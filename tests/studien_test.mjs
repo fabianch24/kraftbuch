@@ -1,5 +1,5 @@
 // Kraftbuch-Studien ohne Netz: PubMed und KI werden nachgestellt. Prüft Zerlegen der PubMed-Antwort, Vorauswahl,
-// Zusammenfassen mit Zweitprüfung, Nachbessern nach Fehlern, Ablehnen, Zeitbudget und das Speichern. Aufruf: node gym/tests/studien_test.mjs
+// Zusammenfassen mit Zweitprüfung, Nachbessern nach Fehlern, Ablehnen, Zeitbudget und das Speichern. Aufruf: node tests/studien_test.mjs
 import fs from "node:fs"; import os from "node:os"; import path from "node:path";
 import { lauf, pubmedAus, vorfilter } from "../werkzeug/studien.mjs";
 let fehler = 0; const ok = (b, t) => { console.log((b ? "ok     " : "FEHLER ") + t); if (!b) fehler++; };

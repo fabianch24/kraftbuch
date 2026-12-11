@@ -1,13 +1,13 @@
 // Kraftbuch-Studien: Metaanalysen zu Kraft und Muskelaufbau aus PubMed, verständlich auf Deutsch.
-// 1. Kernliste (gym/studien/quellen.json) ergänzen. 2. Höchstens alle 6 Tage PubMed nach neuen Metaanalysen durchsuchen.
+// 1. Kernliste (studien/quellen.json) ergänzen. 2. Höchstens alle 6 Tage PubMed nach neuen Metaanalysen durchsuchen.
 // 2b. Ab Kraftbuch 3.17 (Fabian: „mehr Studien hinzufügen“): einmal am Tag eine Rückschau auf ältere Metaanalysen (nach Relevanz, jeden Tag die nächsten 40 Treffer).
 // 4. Ab 3.17 (Fabian: „auf Englisch ist der Bereich für dein Training trotzdem deutsch“): jede Zusammenfassung zusätzlich auf Englisch (Feld en).
 // 3. Titel und Abstract holen, kostenlose KI fasst zusammen (Gemini, Ersatz Cloudflare, Groq, OpenRouter),
-//    eine zweite KI prüft jede Zahl und Aussage gegen den Abstract. Nur Geprüftes kommt in gym/studien/studien.json.
-// Aufruf im Ablauf .github/workflows/gym.yml: node gym/werkzeug/studien.mjs (Zeitbudget STUDIEN_MINUTEN, Standard 12)
+//    eine zweite KI prüft jede Zahl und Aussage gegen den Abstract. Nur Geprüftes kommt in studien/studien.json.
+// Aufruf im Ablauf .github/workflows/gym.yml: node werkzeug/studien.mjs (Zeitbudget STUDIEN_MINUTEN, Standard 12)
 import fs from "node:fs";
 import path from "node:path";
-import { frage } from "../../werkzeug/vorlesung/neu.mjs";
+import { frage } from "./ki_modelle.mjs";
 
 const HIER = path.dirname(new URL(import.meta.url).pathname), GYM = path.join(HIER, "..");
 const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";

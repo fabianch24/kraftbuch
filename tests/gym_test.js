@@ -1,5 +1,5 @@
 // Kraftbuch: Training aus Vorlage, Sätze mit Vorschlag, Pause, Rekord, Steigerungsempfehlung, Verlauf, Übung mit Kurve,
-// eigene Übung, Abgleich-Logik. Layout auf 360, 390 und 1280 px in hell und dunkel. Aufruf: node gym/tests/gym_test.js (nach python3 gym/bauen.py)
+// eigene Übung, Abgleich-Logik. Layout auf 360, 390 und 1280 px in hell und dunkel. Aufruf: node tests/gym_test.js (nach python3 bauen.py)
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 const WURZEL = path.join(__dirname, '..', 'website'), PORT = 8790;

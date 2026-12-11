@@ -1,9 +1,9 @@
-// Kraftbuch 3.4: englische Oberfläche. Sammelt die deutschen Texte aus gym/src/*.js, übersetzt neue mit einer kostenlosen KI (wie die Studien) und
-// schreibt gym/src/i18n_en.json (deutsch → englisch). Vorhandene Übersetzungen bleiben, Korrekturen von Hand stehen in gym/src/i18n_fix.json und gehen vor.
-// Aufruf im Ablauf .github/workflows/gym.yml vor dem Bauen: node gym/werkzeug/uebersetzen.mjs
+// Kraftbuch 3.4: englische Oberfläche. Sammelt die deutschen Texte aus src/*.js, übersetzt neue mit einer kostenlosen KI (wie die Studien) und
+// schreibt src/i18n_en.json (deutsch → englisch). Vorhandene Übersetzungen bleiben, Korrekturen von Hand stehen in src/i18n_fix.json und gehen vor.
+// Aufruf im Ablauf .github/workflows/gym.yml vor dem Bauen: node werkzeug/uebersetzen.mjs
 import fs from "node:fs";
 import path from "node:path";
-import { frage } from "../../werkzeug/vorlesung/neu.mjs";
+import { frage } from "./ki_modelle.mjs";
 
 const HIER = path.dirname(new URL(import.meta.url).pathname), SRC = path.join(HIER, "..", "src"), ZIEL = path.join(SRC, "i18n_en.json");
 const MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash"]; // schnell genug für kurze Texte

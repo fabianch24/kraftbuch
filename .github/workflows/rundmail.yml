@@ -36,4 +36,4 @@ jobs:
           MODUS: ${{ inputs.modus }}
           VORLAGE: ${{ inputs.vorlage }}
           EMPFAENGER: ${{ inputs.empfaenger }}
-        run: node gym/mail/rundmail.mjs
+        run: node mail/rundmail.mjs

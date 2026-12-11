@@ -1,5 +1,5 @@
-# Baut das Kraftbuch (eigene Website, Gym-Tagebuch) nach gym/website.
-# Aufruf: python3 gym/bauen.py    (braucht Pillow für die App-Symbole)
+# Baut das Kraftbuch (eigene Website, Gym-Tagebuch) nach website.
+# Aufruf: python3 bauen.py    (braucht Pillow für die App-Symbole)
 # Öffentlich sind nur: index.html, manifest.webmanifest, sw.js, cloud.json, studien.json, katalog.json, anleitung/, _headers, Symbole, Übungsbilder und die Firebase-Bausteine.
 import glob, hashlib, json, os, pathlib, shutil, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -13,7 +13,7 @@ DUNKEL, KREIDE, BLAU, ROT, GELB = "#121418", "#F1EFEA", "#2F6BEA", "#D9483B", "#
 
 
 def symbol(groesse):
-    # ab 3.29: Fabians Logo (aufgeschlagenes Buch mit Hantel, gym/symbol.png, 09.12.2026); die alte Zeichnung bleibt als Ersatz
+    # ab 3.29: Fabians Logo (aufgeschlagenes Buch mit Hantel, symbol.png, 09.12.2026); die alte Zeichnung bleibt als Ersatz
     eigen = os.path.join(os.path.dirname(os.path.abspath(__file__)), "symbol.png")
     if os.path.exists(eigen): return Image.open(eigen).convert("RGB").resize((groesse, groesse), Image.LANCZOS)
     # Hantel aus Hantelscheiben (rot 25 kg, blau 20 kg, gelb 15 kg) auf dunklem Grund, 4-fach gezeichnet und verkleinert
@@ -92,7 +92,7 @@ def laden(url, ziel):
 
 
 def repdb():
-    # Kraftbuch 3.0: Übungskatalog, Anleitungen und Illustrationen von RepDB (Exercise data by RepDB, repdb.co). Zwischenspeicher gym/.cache/repdb
+    # Kraftbuch 3.0: Übungskatalog, Anleitungen und Illustrationen von RepDB (Exercise data by RepDB, repdb.co). Zwischenspeicher .cache/repdb
     # (in GitHub Actions über actions/cache). Bilder nur verkleinert (erlaubt), nie als Datensatz weitergegeben. Rückgabe: {Kennung: 2 Start und Ende, 1 ein Bild}
     cache = os.path.join(HIER, ".cache", "repdb"); os.makedirs(os.path.join(cache, "bilder"), exist_ok=True)
     quelle = laden(REPDB + "exercises.json", os.path.join(cache, "exercises.json"))
@@ -148,7 +148,7 @@ def main():
     videos = sorted(f[:-4] for f in os.listdir(media) if f.endswith(".mp4")) if os.path.isdir(media) else []
     assert html.count("const VIDEOS = [];") == 1
     html = html.replace("const VIDEOS = [];", "const VIDEOS = " + json.dumps(videos) + ";")
-    # Englische Oberfläche (ab 3.4): Wörterbuch aus gym/src/i18n_en.json (KI, werkzeug/uebersetzen.mjs) und gym/src/i18n_fix.json (Korrekturen von Hand)
+    # Englische Oberfläche (ab 3.4): Wörterbuch aus src/i18n_en.json (KI, werkzeug/uebersetzen.mjs) und src/i18n_fix.json (Korrekturen von Hand)
     woerter = {}
     for name in ("i18n_en.json", "i18n_fix.json"):
         pfad = os.path.join(src, name)
@@ -160,13 +160,13 @@ def main():
     # zwei App-Instanzen und getAuth scheitert („Component auth has not been registered yet“). Der Import zeigt auf die Kopie daneben.
     cdn = f'from"https://www.gstatic.com/firebasejs/{FIREBASE_VERSION}/firebase-app.js"'
     for f in ("firebase-app.js", "firebase-auth.js", "firebase-firestore.js"):
-        s = open(os.path.join(WURZEL, "src", "firebase", f), encoding="utf-8").read()
+        s = open(os.path.join(HIER, "firebase", f), encoding="utf-8").read()
         if f != "firebase-app.js":
             assert s.count(cdn) == 1, f + ": Import von firebase-app.js nicht gefunden"
             s = s.replace(cdn, 'from"./firebase-app.js"')
         open(os.path.join(ZIEL, "firebase", FIREBASE_VERSION, f), "w", encoding="utf-8").write(s)
     shutil.copy(os.path.join(HIER, "cloud.json"), os.path.join(ZIEL, "cloud.json"))  # ab 3.30 eigenes Firebase-Projekt (nicht mehr src/cloud.json des Klausurtrainers)
-    # Übungsvideos (ab 3.26): gym/media/*.mp4 liegen öffentlich unter media/
+    # Übungsvideos (ab 3.26): media/*.mp4 liegen öffentlich unter media/
     if os.path.isdir(os.path.join(HIER, "media")): shutil.copytree(os.path.join(HIER, "media"), os.path.join(ZIEL, "media"))
     # Studien: nur die Felder, die die App zeigt (ohne Arbeitslisten der Automatik)
     quellen = json.load(open(os.path.join(HIER, "studien", "quellen.json"), encoding="utf-8"))

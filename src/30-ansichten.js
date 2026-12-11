@@ -715,7 +715,7 @@ function sicherungLaden(datei) {
     sichern(); S.hinweis = "Sicherung geladen."; render(); }).catch(() => { S.hinweis = "Diese Datei ist keine Kraftbuch-Sicherung."; render(); });
 }
 
-/* Studien: Metaanalysen zu Kraft und Muskelaufbau (gym/studien/studien.json, wöchentlich ergänzt) */
+/* Studien: Metaanalysen zu Kraft und Muskelaufbau (studien/studien.json, wöchentlich ergänzt) */
 function studienLaden() {
   if (S.studien) return;
   S.studien = "laedt";
@@ -752,7 +752,7 @@ function viewStudien() {
     h("p", { class: "klein leise mitte" }, alle.length + " Übersichtsarbeiten. Zusammengefasst von einer kostenlosen KI, jede Zahl von einer zweiten KI gegen den Abstract geprüft. Im Zweifel gilt die Originalarbeit.")];
 }
 // Frag die Studien (ab 3.17, Fabian: „eine KI bei Studien, die man Sachen für sein Workout fragen kann, zum Beispiel was ist optimaler“).
-// Die eigene KI des Kraftbuchs (ab 3.18, gym/ki/kern.mjs) antwortet nur mit den Studien des Kraftbuchs und nennt sie ab 3.19 beim Namen („Schoenfeld u. a. 2019“). Die letzten Fragen gehen als Verlauf mit.
+// Die eigene KI des Kraftbuchs (ab 3.18, ki/kern.mjs) antwortet nur mit den Studien des Kraftbuchs und nennt sie ab 3.19 beim Namen („Schoenfeld u. a. 2019“). Die letzten Fragen gehen als Verlauf mit.
 S.kiFragen = [];
 async function studienFragen(frage) {
   frage = String(frage || "").trim(); if (!S.nutzer || frage.length < 3 || S.kiFrageLaeuft) return;
@@ -800,9 +800,9 @@ function studienFrageTeil() {
         h("button", { type: "submit", class: "ki-senden" + (S.kiFrageLaeuft ? " laedt" : ""), "data-k": "studien-fragen", "aria-label": "Senden", disabled: !!S.kiFrageLaeuft }, ic("senden"))));
 }
 // Übungsbild mit weichem Übergang zwischen Start und Ende, ab 3.20 mit Regler zum selbst Durchgehen
-const VIDEOS = []; // wird beim Bauen mit den Dateien aus gym/media gefüllt (bauen.py)
+const VIDEOS = []; // wird beim Bauen mit den Dateien aus media gefüllt (bauen.py)
 function clipTeil(u) {
-  if (VIDEOS.includes(u.id)) { // echtes Video (Gemini, Schleife), ab 3.27 für jede Übung mit Datei gym/media/<Kennung>.mp4
+  if (VIDEOS.includes(u.id)) { // echtes Video (Gemini, Schleife), ab 3.27 für jede Übung mit Datei media/<Kennung>.mp4
     const v = h("video", { src: "media/" + u.id + ".mp4", muted: true, loop: true, playsinline: true, preload: "auto", "aria-label": u.name + ", Bewegung als Video" });
     v.muted = true; v.setAttribute("playsinline", ""); if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { v.autoplay = true; v.addEventListener("canplay", () => v.play().catch(() => {}), { once: true }); }
     return h("figure", { class: "clip video", "data-k": "clip", onclick: () => { v.paused ? v.play().catch(() => {}) : v.pause(); } }, v, h("figcaption", { class: "klein" }, "Tippen zum Anhalten"));

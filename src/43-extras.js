@@ -1096,7 +1096,7 @@ function reserveHinweis(xi, si, r) {
 }
 
 /* ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit aus dem Foto schätzen.
-   Das Foto geht verkleinert (640 px, JPEG) an die eigene KI (Schritt „essen“ in gym/ki/kern.mjs, nur Gemini versteht Bilder).
+   Das Foto geht verkleinert (640 px, JPEG) an die eigene KI (Schritt „essen“ in ki/kern.mjs, nur Gemini versteht Bilder).
    Die Zahlen landen in den Feldern des Blatts und lassen sich vor dem Speichern ändern. Gespeichert in e.makros mit quelle "ki". */
 function kiBildKlein(url) {
   return new Promise((ok, nein) => { const i = new Image(); i.onerror = () => nein(new Error("Bild")); i.onload = () => {

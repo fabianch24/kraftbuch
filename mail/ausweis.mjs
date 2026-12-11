@@ -1,4 +1,4 @@
-// Prüft den Firebase-Ausweis (ID-Token) einer angemeldeten Person gegen die öffentlichen Google-Schlüssel (wie gym/ki/kern.mjs).
+// Prüft den Firebase-Ausweis (ID-Token) einer angemeldeten Person gegen die öffentlichen Google-Schlüssel (wie ki/kern.mjs).
 const JWK_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
 let jwk = { bis: 0, keys: {} };

@@ -1,5 +1,5 @@
 /* ---------- Übernahme aus dem alten gemeinsamen Firebase-Projekt (ab 3.30, Fabian 09.12.2026: „Kraftbuch und Klausurtrainer trennen“) ----------
-   Das Kraftbuch hat ein eigenes Firebase-Projekt (gym/cloud.json). Dieselbe Google-Person bekommt dort eine ANDERE Kennung (uid) als im alten Projekt
+   Das Kraftbuch hat ein eigenes Firebase-Projekt (cloud.json). Dieselbe Google-Person bekommt dort eine ANDERE Kennung (uid) als im alten Projekt
    „prufungstrainer“. Darum holt jede Person ihre Daten einmal selbst aus dem alten Projekt (zweite Google-Anmeldung, nur lesend), die App übernimmt:
    - Stamm, Trainingsmonate und Essen: eingemischt (je Eintrag gewinnt der neuere), Essensfotos unverändert kopiert,
    - eigene Posts (neue Kennung, Kommentare der Person unter dem eigenen Post, „Stark“ nur von schon umgezogenen Freunden),

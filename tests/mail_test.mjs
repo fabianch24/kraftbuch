@@ -1,4 +1,4 @@
-// Mailversand des Kraftbuchs (gym/mail): SMTP-Dialog gegen einen nachgestellten Server, Texte, Ausweis-Prüfung. Aufruf: node gym/tests/mail_test.mjs
+// Mailversand des Kraftbuchs (mail): SMTP-Dialog gegen einen nachgestellten Server, Texte, Ausweis-Prüfung. Aufruf: node tests/mail_test.mjs
 import net from "node:net";
 import { sendeMail, baueMail, gueltig } from "../mail/smtp.mjs";
 import { willkommen, neuesSymbol, vorname } from "../mail/texte.mjs";

@@ -1,9 +1,9 @@
 // Kraftbuch 3.5: deutsche Namen für Übungen, die bei RepDB nur englisch oder halb englisch heißen. Übersetzt neue mit einer kostenlosen KI
-// und schreibt gym/werkzeug/namen_de.json (RepDB-Kennung → deutscher Name). Vorhandene Einträge bleiben, Korrekturen von Hand direkt dort.
-// Aufruf im Ablauf .github/workflows/gym.yml vor dem Bauen: node gym/werkzeug/namen.mjs
+// und schreibt werkzeug/namen_de.json (RepDB-Kennung → deutscher Name). Vorhandene Einträge bleiben, Korrekturen von Hand direkt dort.
+// Aufruf im Ablauf .github/workflows/gym.yml vor dem Bauen: node werkzeug/namen.mjs
 import fs from "node:fs";
 import path from "node:path";
-import { frage } from "../../werkzeug/vorlesung/neu.mjs";
+import { frage } from "./ki_modelle.mjs";
 
 const HIER = path.dirname(new URL(import.meta.url).pathname), ZIEL = path.join(HIER, "namen_de.json");
 const CACHE = path.join(HIER, "..", ".cache", "repdb", "exercises.json");

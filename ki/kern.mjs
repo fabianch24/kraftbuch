@@ -1,5 +1,5 @@
 // Eigene KI des Kraftbuchs (ab 3.18, Fabian: „Die KI im Kraftbuch soll keinen Code lesen, sie soll nur mit Studien gefüttert sein“ und
-// „eigene KI“). Unabhängig von der KI-Zentrale des Klausurtrainers: eigene Netlify-Funktion auf der Kraftbuch-Seite (gym/netlify/functions/ki.mjs),
+// „eigene KI“). Unabhängig von der KI-Zentrale des Klausurtrainers: eigene Netlify-Funktion auf der Kraftbuch-Seite (netlify/functions/ki.mjs),
 // kennt nur die Studien des Kraftbuchs (studien.json der eigenen Seite) und kann (bis 3.93) genau zwei Dinge: Fragen an die Studien beantworten
 // („studienfrage“) und einen Trainingsplan bewerten („trainingsplan“). Kein Material aus dem Studium, kein Quellcode, keine Werkzeuge.
 // Anmeldung mit dem Firebase-Ausweis der App (Projekt FIREBASE_PROJEKT, bis zum eigenen Firebase das gemeinsame „prufungstrainer“).

@@ -1,5 +1,5 @@
 // Netlify-Funktion „ki“ der Kraftbuch-Seite: die eigene KI des Kraftbuchs (ab 3.18), erreichbar unter /.netlify/functions/ki,
-// nur von der eigenen Seite (gleiche Adresse, kein CORS). Die Logik steht in gym/ki/kern.mjs. Schlüssel: Umgebungsvariablen der Seite.
+// nur von der eigenen Seite (gleiche Adresse, kein CORS). Die Logik steht in ki/kern.mjs. Schlüssel: Umgebungsvariablen der Seite.
 import { erstelle } from "../../ki/kern.mjs";
 
 const env = (k) => (globalThis.Netlify && globalThis.Netlify.env ? globalThis.Netlify.env.get(k) : undefined) ?? process.env[k];

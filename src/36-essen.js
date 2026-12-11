@@ -7,10 +7,10 @@
    Feed: „Im Feed posten“ legt feed/<uid>_essen-<id> an, mit denselben Feldern wie ein Trainings-Post (titel = Art, text = Notiz, bild, tr = "essen-<id>"),
    deshalb braucht es keine neue Firestore-Regel. Sehen können es wie alle Posts nur die eigenen Freunde (Feld sicht).
 
-   Ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Knopf „Nährwerte mit KI schätzen“ im Blatt (essenKiTeil in 43-extras.js), Schritt „essen“ in gym/ki/kern.mjs.
+   Ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Knopf „Nährwerte mit KI schätzen“ im Blatt (essenKiTeil in 43-extras.js), Schritt „essen“ in ki/kern.mjs.
    Früher vorbereitet (Fabian damals: „in Zukunft, aber erstmal nicht“):
    - das Feld makros je Mahlzeit, Form siehe ESSEN_MAKROS (alles in Gramm, kcal ganzzahlig, dazu quelle: "ki" und t),
-   - fotoDaten(id) liefert das Foto als data:-Adresse (zum Schicken an die KI-Funktion in gym/ki/kern.mjs),
+   - fotoDaten(id) liefert das Foto als data:-Adresse (zum Schicken an die KI-Funktion in ki/kern.mjs),
    - makroTeil(e) zeigt vorhandene Makros schon auf der Karte an; essenMakrosSetzen(id, makros) speichert sie und gleicht ab.
    */
 const ESSEN_ARTEN = [["fruehstueck", "Frühstück"], ["mittag", "Mittagessen"], ["abend", "Abendessen"], ["snack", "Snack"]];

@@ -1,14 +1,14 @@
 # Kraftbuch 3.0: Übungskatalog aus dem freien Datensatz von RepDB (repdb.co, github.com/RepDB/exercise-dataset).
-# Aufruf: python3 gym/werkzeug/katalog.py <pfad zu RepDB exercises.json>
+# Aufruf: python3 werkzeug/katalog.py <pfad zu RepDB exercises.json>
 # Quelle fest auf Stand f12da458a90f353a86c953f204304d5a8bd98275 (raw.githubusercontent.com/RepDB/exercise-dataset/<stand>/exercises.json und images/flat/<id>-start|peak|main.webp).
 # Schreibt gym/katalog/katalog.json (kompakt, kommt in die App) und gym/katalog/anleitung.json (Anleitungen und Tipps, lädt die App bei Bedarf).
 # Lizenz: Nutzung in Apps und Websites erlaubt, sichtbarer Vermerk „Exercise data by RepDB (repdb.co)“ (in „Mehr“), nicht als Datensatz
 # weitergeben, Bilder nur verkleinern, zuschneiden oder umfärben, nie als Eingabe für generative KI. Erzeugte Dateien nicht ins Repository legen
-# (zu groß für repo_aendern): bauen.py soll sie beim Bauen erzeugen (Zwischenspeicher gym/.cache, in GitHub Actions mit actions/cache).
+# (zu groß für repo_aendern): bauen.py soll sie beim Bauen erzeugen (Zwischenspeicher .cache, in GitHub Actions mit actions/cache).
 import json, re, sys, pathlib
 
 ZIEL = pathlib.Path(__file__).resolve().parent.parent / "katalog"
-# Deutsche Namen für Übungen, die bei RepDB nur englisch heißen (ab 3.5, erzeugt von gym/werkzeug/namen.mjs, Korrekturen von Hand direkt dort)
+# Deutsche Namen für Übungen, die bei RepDB nur englisch heißen (ab 3.5, erzeugt von werkzeug/namen.mjs, Korrekturen von Hand direkt dort)
 NAMEN = pathlib.Path(__file__).resolve().parent / "namen_de.json"
 # Die 50 Übungen von Kraftbuch 1 und 2 behalten ihre Kennung (gespeicherte Trainings), Bild, Muskeln und Anleitung kommen von RepDB.
 ALIAS = {
@@ -117,7 +117,7 @@ FEST = {rid: k for k, ids in ZUSAMMEN.items() for rid in ids}
 # Kompakte Liste (ab Kraftbuch 3.28, Fabian 09.12.2026: „so so viele Übungen … nur die wesentlichen und bekannten Übungen, spezielle Übungen
 # ebenfalls in Varianten“, zum Beispiel doppelt Butterfly und Butterfly-Maschine). UMLEITEN hängt Sondergruppen an eine bekannte Übung an
 # (Gruppenschlüssel → Zielgruppe), KERN sind die Gruppen und Übungen, die in der Liste stehen. Alles andere bleibt für alte Trainings und die
-# Suche erhalten, steht aber nur unter „Weitere Übungen zeigen“. Kennungen ändern sich nicht (gespeicherte Trainings, Pläne, Videos in gym/media).
+# Suche erhalten, steht aber nur unter „Weitere Übungen zeigen“. Kennungen ändern sich nicht (gespeicherte Trainings, Pläne, Videos in media).
 UMLEITEN = {
     "decline-bench-press": "bench-press", "floor-press": "bench-press", "incline-fly": "fly", "decline-fly": "fly", "bench-dips": "dips",
     "close-grip-push-ups": "push-up", "decline-push-up": "push-up", "diamond-push-ups": "push-up", "incline-push-ups": "push-up", "knee-push-ups": "push-up",
@@ -358,7 +358,7 @@ def main(quelle):
                        0 if (var.get(e["id"], {}).get("v") or gruppenschluessel(e["id"])) in KERN_SET and e["category"] != "stretching" and e["id"] not in OHNE_GRUPPE else 1])
         anleitung[uid] = [e.get("instructions_de") or [], e.get("tips_de") or [], e.get("instructions_en") or [], e.get("tips_en") or []]
     ZIEL.mkdir(exist_ok=True)
-    kopf = {"hinweis": "Erzeugt von gym/werkzeug/katalog.py aus RepDB (free tier, " + str(daten.get("count")) + " Übungen). Exercise data by RepDB (repdb.co).",
+    kopf = {"hinweis": "Erzeugt von werkzeug/katalog.py aus RepDB (free tier, " + str(daten.get("count")) + " Übungen). Exercise data by RepDB (repdb.co).",
             "felder": ["id", "repdb", "name", "gruppe", "geraet", "haupt", "hilf", "art", "einseitig", "bilder", "met", "name_en", "aus", "v", "vt", "vte", "vh", "vn", "vne", "selten"]}
     (ZIEL / "katalog.json").write_text(json.dumps({**kopf, "uebungen": zeilen}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     (ZIEL / "anleitung.json").write_text(json.dumps(anleitung, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

@@ -1,4 +1,4 @@
-// Eigene KI des Kraftbuchs (gym/ki/kern.mjs): Ablauf mit nachgestellten Modellen, ohne Netz. Aufruf: node gym/tests/ki_test.mjs
+// Eigene KI des Kraftbuchs (ki/kern.mjs): Ablauf mit nachgestellten Modellen, ohne Netz. Aufruf: node tests/ki_test.mjs
 import { erstelle, MODELLE, GRENZE, Fehler } from "../ki/kern.mjs";
 let fehler = 0; const ok = (b, t) => { console.log((b ? "OK   " : "FEHLER ") + t); if (!b) fehler++; };
 const STUDIEN = { eintraege: [

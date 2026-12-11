@@ -1,5 +1,5 @@
 // Kraftbuch live: Seite wie ein Besucher laden (mit Firebase-Vorladen und Offline-Hilfe). Geprüft: keine Fehler der eigenen Seite,
-// Offline-Hilfe angemeldet, Studien ladbar, interne Dateien nicht erreichbar. Aufruf: node gym/tests/live_check.js https://fabians-kraftbuch.netlify.app/
+// Offline-Hilfe angemeldet, Studien ladbar, interne Dateien nicht erreichbar. Aufruf: node tests/live_check.js https://fabians-kraftbuch.netlify.app/
 const { chromium } = require('playwright');
 const BASIS = process.argv[2] || 'https://fabians-kraftbuch.netlify.app/', EIGEN = new URL(BASIS).hostname;
 (async () => {
