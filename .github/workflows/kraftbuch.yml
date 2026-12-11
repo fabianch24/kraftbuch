@@ -88,12 +88,19 @@ jobs:
           git pull -q --rebase origin main
           git push -q origin HEAD:main
           echo "neu=1" >> "$GITHUB_OUTPUT"
+      - name: Browser aus dem Zwischenspeicher
+        if: github.event_name != 'schedule' || steps.speichern.outputs.neu == '1' || steps.uebersetzen.outputs.neu == '1' || steps.namen.outputs.neu == '1'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.63.0-chromium
       - name: Werkzeuge
         if: github.event_name != 'schedule' || steps.speichern.outputs.neu == '1' || steps.uebersetzen.outputs.neu == '1' || steps.namen.outputs.neu == '1'
         run: |
           pip install --quiet pillow
           npm install --no-save --no-audit --no-fund playwright@1.63.0
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
+          npx playwright install-deps chromium
       - name: Bauen und prüfen
         if: github.event_name != 'schedule' || steps.speichern.outputs.neu == '1' || steps.uebersetzen.outputs.neu == '1' || steps.namen.outputs.neu == '1'
         run: |
