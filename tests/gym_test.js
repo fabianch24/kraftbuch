@@ -84,6 +84,12 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(/1 bis 2 in Reserve/.test(await p.textContent(k('hinweis'))), 'Nach der Reserve sagt ein Hinweis, was sie bewirkt (3.91)');
     ok(!!(await p.$(k('timer'))) && /2:(2\d|30)/.test(await p.textContent(k('timer-zeit'))), 'Nach dem Haken läuft die Pause der Vorlage (2:30)');
     ok(await p.getAttribute(k('kg-0-1'), 'placeholder') === '60' && await p.getAttribute(k('wdh-0-1'), 'placeholder') === '8', 'Nächster Satz schlägt 60 × 8 vor');
+    { const vorher = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u));
+      await p.click(k('ue-menue-0')); await p.click(k('ue-runter')); await p.click(k('ue-runter'));
+      const nach = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u)), platz = await p.textContent(k('ue-platz'));
+      ok(nach[2] === vorher[0] && nach[0] === vorher[1] && /Platz 3 von/.test(platz) && (await layout(p)).length === 0, 'Übung im Menü zweimal nach unten verschoben, Menü bleibt offen (ab 3.109) ' + platz);
+      await p.click(k('ue-hoch')); await p.click(k('ue-hoch')); ok(await p.evaluate((v) => JSON.stringify(window.__kb.S.aktiv.uebungen.map((x) => x.u)) === JSON.stringify(v), vorher), 'Und wieder ganz nach oben');
+      await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.render(); }); }
     ok(await p.getAttribute(k('kg-0-2'), 'placeholder') === '60', 'Auch der übernächste Satz schlägt 60 kg vor');
     await satz(p, 0, 1); await satz(p, 0, 2);
     ok(await p.locator('.satz.ok').count() === 3, 'Leerer Haken übernimmt den Vorschlag');

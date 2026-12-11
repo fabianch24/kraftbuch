@@ -917,7 +917,13 @@ function dialog() {
     inhalt = postenDialog(D, zu); if (!inhalt) { S.dialog = null; return null; }
   } else if (D.art === "uemenue") {
     const x = S.aktiv.uebungen[D.xi], u = uebung(x.u), w = arbeitsGewicht(x), sch = (u.geraet === "lh" || u.geraet === "sz") && w > 0 ? scheibenFuer(w, u.geraet) : null;
+    // ab 3.109 (Fabian: „Das Verschieben der Übungen während eines Workouts funktioniert sehr schlecht und mühevoll. Vereinfache es.“):
+    // Hoch/Runter direkt im Übungsmenü, das Menü bleibt offen, damit man mehrere Plätze auf einmal verschieben kann
+    const n = S.aktiv.uebungen.length, schieben = (d) => { if (umstellen(S.aktiv.uebungen, D.xi, D.xi + d)) { D.xi += d; S.rirFrage = null; sichern(); render(); } };
     inhalt = [h("h2", null, u.name),
+      n > 1 ? h("div", { class: "zeile schiebe-zeile", "data-k": "ue-schieben" }, h("span", { class: "klein leise dehn", "data-k": "ue-platz" }, "Platz " + (D.xi + 1) + " von " + n),
+        h("button", { type: "button", class: "knopf zweit klein", "data-k": "ue-hoch", disabled: D.xi === 0, onclick: () => schieben(-1) }, "↑ Nach oben"),
+        h("button", { type: "button", class: "knopf zweit klein", "data-k": "ue-runter", disabled: D.xi === n - 1, onclick: () => schieben(1) }, "↓ Nach unten")) : null,
       h("p", { class: "klein leise" }, "Wiederholungsbereich"),
       h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Wiederholungsbereich" }, [[3, 5], [5, 8], [6, 10], [8, 12], [10, 15], [15, 20]].map(([a, b]) => h("button", { type: "button", "data-k": "bereich-" + a + "-" + b, "aria-pressed": x.ziel === a && (x.bis || a) === b ? "true" : "false", onclick: () => { x.ziel = a; x.bis = b; sichern(); render(); } }, a + "–" + b))),
       sch ? h("div", { class: "stapel eng", "data-k": "scheiben" }, h("p", { class: "klein leise" }, "Scheiben pro Seite für " + kgText(w) + " kg (" + (u.geraet === "sz" ? "SZ-Stange " : "Stange ") + kgText(sch.stange) + " kg): " + (sch.seite.length ? sch.seite.map(kgText).join(", ") : "keine") + (sch.rest ? ". " + kgText(sch.rest) + " kg lassen sich nicht genau stecken." : "")), scheibenBild(sch)) : null,
