@@ -817,7 +817,7 @@ function strongName(name) {
     "seated row (machine)": "chest-supported-machine-row", "crunch (machine)": "machine-seated-crunch", "triceps dip": "dips", "triceps extension (cable)": "cable-overhead-tricep-extension",
     "lat pulldown (single arm)": "one-arm-lat-pulldown", "incline row (dumbbell)": "chest-supported-db-row", "bent over one arm row (dumbbell)": "kh-rudern",
     "knee raise (captain's chair)": "captains-chair-knee-raise", "hanging knee raise": "hanging-knee-raise", "seated wide-grip row (cable)": "wide-grip-seated-cable-row",
-    "standing calf raise (machine)": "machine-calf-raise", "pullover (machine)": null, "chest fly (band)": null, "incline chest press (machine)": null };
+    "standing calf raise (machine)": "machine-calf-raise", "pullover (machine)": "db-pullover", "chest fly (band)": "cable-fly", "incline chest press (machine)": "brustpresse" }; /* ab 3.110 (Fabian: keine englischen Übungen ohne Bilder): auch diese drei auf die nächstliegende deutsche Übung */
   const k = String(name).trim().toLowerCase(); if (!(k in T)) return undefined; const id = T[k]; return id && (KATALOG[id] || UEBUNGEN[id]) ? id : id === null ? null : undefined;
 }
 function importUebung(name, cache) {
@@ -825,6 +825,9 @@ function importUebung(name, cache) {
   const fest = strongName(name); if (fest) return (cache[name] = fest);
   if (fest === null) return (cache[name] = importEigen(name)); const ohne = name.replace(/\s*\(.*?\)\s*/g, " ").trim(), klammer = (name.match(/\((.*?)\)/) || [])[1] || "";
   for (const q of [name, (klammer + " " + ohne).trim(), ohne]) { const t = uebungenTreffer(q, null, true)[0]; if (t && suchPunkte(t, suchForm(q).split(" ").filter(Boolean)) != null) return (cache[name] = t.id); }
+  // ab 3.110 (Fabian: „auf Englisch, keine Bilder, einfach scheiße“): nie mehr eigene Übungen anlegen, sondern die nächstliegende vorhandene nehmen
+  const woerter = suchForm(ohne).split(" ").filter((w) => w.length > 2);
+  for (let n = woerter.length; n > 0; n--) for (let i = 0; i + n <= woerter.length; i++) { const t = uebungenTreffer(woerter.slice(i, i + n).join(" "), null, true)[0]; if (t) return (cache[name] = t.id); }
   return (cache[name] = importEigen(name));
 }
 function importEigen(name) {
@@ -1183,4 +1186,20 @@ function reserveSichtbar(xi, si) {
     const frei = u.getBoundingClientRect().top - 12, r = el.getBoundingClientRect();
     if (r.bottom > frei) window.scrollBy({ top: Math.min(r.bottom - frei, Math.max(0, r.top - 80)), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }));
+}
+
+// ab 3.110 (Fabian: Strong-Import legte englische Übungen ohne Bilder an): beim Start und nach dem Abgleich alle „eigen-imp-…“-Übungen
+// auf die passende deutsche Übung umziehen. Sätze und Verlauf bleiben, nur die Kennung in Trainings, Vorlagen, Plan, Notizen und im laufenden Training wechselt.
+function importReparatur() {
+  if (!Object.keys(KATALOG).length) return 0; const weg = {}, cache = {};
+  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && /^eigen-imp-/.test(e.id)) { delete cache[e.name]; const neu = importUebung(e.name, cache); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; }
+  if (!Object.keys(weg).length) return 0;
+  const tausch = (o) => { let n = 0; if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { if (typeof o[i] === "string" && weg[o[i]]) { o[i] = weg[o[i]]; n++; } else if (o[i] && typeof o[i] === "object") n += tausch(o[i]); } return n; }
+    for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === "string" && weg[v]) { o[k] = weg[v]; n++; } else if (v && typeof v === "object") n += tausch(v);
+      if (weg[k] && !(weg[k] in o)) { o[weg[k]] = o[k]; delete o[k]; n++; } } return n; };
+  for (const tr of Object.values(S.db.trainings)) if (tr && tausch(tr)) { tr.t = jetzt(); S.offen.add("t-" + monatVon(tr.start)); }
+  for (const k of ["vorlagen", "notizen"]) for (const x of Object.values(S.db[k] || {})) if (x && tausch(x)) x.t = jetzt();
+  if (S.db.plan && tausch(S.db.plan)) S.db.plan.t = jetzt(); if (S.aktiv) tausch(S.aktiv); if (S.db.notizen) tausch(S.db.notizen);
+  for (const id in weg) S.db.uebungen[id] = { id, weg: true, t: jetzt() };
+  S.offen.add("stamm"); sichern(); return Object.keys(weg).length;
 }

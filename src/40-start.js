@@ -1,5 +1,5 @@
 /* ---------- Start ---------- */
-const VERSION = "3.109.0";
+const VERSION = "3.110.0";
 S.db = ls.get("kb-db", null) || leereDb();
 for (const k of ["uebungen", "vorlagen", "trainings", "koerper", "essen", "notizen"]) S.db[k] = S.db[k] || {};
 if (S.db.plan === undefined) S.db.plan = null;
@@ -17,7 +17,7 @@ fetch("katalog.json").then((r) => r.json()).then((j) => { for (const z of j.uebu
   const roh = (id) => UEBUNGEN[id] || KATALOG[id]; // Varianten (ab 3.8): Hauptvariante zuerst, dann nach Gerät
   for (const u of [...Object.values(UEBUNGEN), ...Object.values(KATALOG)]) if (u.v && !u.aus) (VARIANTEN[u.v] = VARIANTEN[u.v] || []).push(u.id);
   for (const k in VARIANTEN) VARIANTEN[k].sort((a, b) => (roh(b).vh || 0) - (roh(a).vh || 0) || String(roh(a).vt).localeCompare(String(roh(b).vt), "de"));
-  render(); }).catch(() => {});
+  importReparatur(); /* ab 3.110 */ render(); }).catch(() => {});
 // Firebase vorladen, damit sich das Google-Fenster noch im Tippen öffnet. War die Person angemeldet, gleich abgleichen.
 if (!window.__kb_test) {
   const laden = () => fbLaden().catch(() => {});
@@ -26,7 +26,7 @@ if (!window.__kb_test) {
 }
 document.addEventListener("visibilitychange", () => { wachHalten(); if (document.visibilityState === "visible") { tick(); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } });
 if (!window.__kb_test) setTimeout(() => updatePruefen(false), 4000);
-window.__kb = { S, FB, wochenRangliste, importLesen, importUebung, uebung, essenPostVon, fotoDaten, essenMakrosSetzen, FOTOS, abgleich, renderLeise, aussehenSetzen, feedLaden, postVon, bildVerkleinern, gymStand, freundeLaden, gymBefreunden, einladungAusAdresse, render, zeige, rekorde, empfehlung, vorschlag, naechstesGewicht, standardBereich, mische, planErstellen, planRueckmeldung, PLAN_STANDARD, planMuskeln, planKg, planGewicht, planAenderungen, muskelnVon, scheibenFuer, gewichtTrend, arbeitsGewicht, bilder: BILDER }; // für die Tests
+window.__kb = { S, FB, importReparatur, wochenRangliste, importLesen, importUebung, uebung, essenPostVon, fotoDaten, essenMakrosSetzen, FOTOS, abgleich, renderLeise, aussehenSetzen, feedLaden, postVon, bildVerkleinern, gymStand, freundeLaden, gymBefreunden, einladungAusAdresse, render, zeige, rekorde, empfehlung, vorschlag, naechstesGewicht, standardBereich, mische, planErstellen, planRueckmeldung, PLAN_STANDARD, planMuskeln, planKg, planGewicht, planAenderungen, muskelnVon, scheibenFuer, gewichtTrend, arbeitsGewicht, bilder: BILDER }; // für die Tests
 
 // Updates (ab 3.29, Fabian: „wenn es Updates gibt, muss man die App schließen und wieder öffnen, und teilweise kommt selbst dann nicht das neue Update“).
 // Grund: Der Service Worker zeigt die Seite sofort aus dem Speicher und holt die neue erst im Hintergrund, man war also immer ein Öffnen hinterher.

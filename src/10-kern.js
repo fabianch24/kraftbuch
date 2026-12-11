@@ -324,6 +324,7 @@ async function abgleich() {
     const es = await FB.fs.getDoc(dok("essen")), re = es.exists() ? es.data().essen || {} : {};
     S.db.essen = mische(S.db.essen || {}, re); if (JSON.stringify(re) !== JSON.stringify(S.db.essen)) S.offen.add("essen");
     for (const e of lebend(S.db.essen)) if (e.foto && !fotoOben(uid).has(e.id)) S.offen.add("foto-" + e.id); // z. B. ohne Anmeldung fotografiert
+    if (typeof importReparatur === "function") importReparatur(); /* ab 3.110: englische Import-Übungen auch nach dem Abgleich umziehen */
     S.offen.add("stamm"); ls.set("kb-db", S.db);
     await hochladen(true); S.sync = "ok"; gymVeroeffentlichen(); // Wochenstand für Freunde (ab 3.7)
   } catch (e) { S.sync = "fehler"; }
