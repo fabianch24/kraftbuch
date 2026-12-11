@@ -1,4 +1,4 @@
-# Kraftbuch (Gym-Tagebuch, eigene Website): Bei Änderungen unter gym/ bauen, prüfen und nur bei Grün veröffentlichen.
+# Kraftbuch (Gym-Tagebuch, eigene Website): Bei jeder Änderung bauen, prüfen und nur bei Grün veröffentlichen.
 # Täglich ergänzt eine kostenlose KI die Studien (fehlende Kernarbeiten, Neufassungen, alle 6 Tage neue Metaanalysen); nur wenn sich dabei etwas ändert, wird neu gebaut.
 # Die Netlify-Seite legt der Ablauf beim ersten Mal selbst an (Geheimnis NETLIFY_AUTH_TOKEN wie beim Klausurtrainer). „[entwurf]“ in der Nachricht: nur prüfen, nicht veröffentlichen.
 name: Kraftbuch
