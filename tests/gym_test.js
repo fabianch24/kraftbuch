@@ -109,6 +109,27 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!!(await p.$(k('dialog-fertig'))) && /Tim und Lena/.test(await p.textContent(k('dialog-fertig'))), 'Partner in der Zusammenfassung ergänzt, Zusammenfassung bleibt offen');
     ok(/1\.440/.test(await p.textContent(k('dialog-fertig'))), 'Zusammenfassung: 1.440 kg bewegt');
     await p.click(k('fertig-zu'));
+    // ab 3.111: automatische Aufwärmsätze vor großen Grundübungen, Einstellung je Übung in der Vorlage, Übernahme aus dem Training
+    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('empfehlung-0'));
+    const aw = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => ({ u: x.u, w: x.saetze.filter((s) => s.art === 'w').length, a: x.saetze.filter((s) => s.art !== 'w').length, aw0: x.aw0 || 0, kg: x.saetze.filter((s) => s.art === 'w').map((s) => s.kg) })));
+    ok(aw[0].w === 2 && aw[0].a === 3 && aw[0].aw0 === 2 && aw[0].kg[0] < aw[0].kg[1] && aw[0].kg[1] < 62.5, 'Automatik: große Grundübung (Bankdrücken) startet mit 2 Aufwärmsätzen vor 3 Arbeitssätzen ' + JSON.stringify(aw[0]));
+    ok(aw.slice(1).every((x) => x.w === 0 || ['schraegbank', 'schulterdruecken', 'kh-schulter'].includes(x.u)), 'Automatik: Isolationsübungen bekommen keine Aufwärmsätze ' + JSON.stringify(aw.map((x) => x.u + ':' + x.w)));
+    ok(await p.evaluate(() => !window.__kb.planAenderungen(window.__kb.S.aktiv).liste.some((a) => a.typ === 'aufwaerm')), 'Automatische Aufwärmsätze allein ändern die Vorlage nicht');
+    const awTr = await p.evaluate(() => { const A = window.__kb.S.aktiv, x = A.uebungen[0]; x.saetze = x.saetze.filter((s) => s.art !== 'w'); const l1 = window.__kb.planAenderungen(A).liste.find((a) => a.typ === 'aufwaerm');
+      x.saetze.unshift({ kg: 40, wdh: 5, art: 'w', ok: false }, { kg: 50, wdh: 3, art: 'w', ok: false }, { kg: 55, wdh: 2, art: 'w', ok: false }); const l2 = window.__kb.planAenderungen(A).liste.find((a) => a.typ === 'aufwaerm'); return { l1: l1 && l1.neu, l2: l2 && l2.neu }; });
+    ok(awTr.l1 === 0 && awTr.l2 === 3, 'Aufwärmsätze weg oder dazu im Training werden für die Vorlage vorgeschlagen ' + JSON.stringify(awTr));
+    await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.S.db.einst.aufwaermAuto = false; window.__kb.zeige('training'); });
+    await p.click(k('vorlage-bearbeiten-start-push')); await p.waitForSelector(k('v-aw-0'));
+    ok(await p.inputValue(k('v-aw-0')) === '', 'Vorlage: Aufwärmen steht auf „Automatisch“'); await p.selectOption(k('v-aw-0'), '2');
+    ok(await p.evaluate(() => window.__kb.S.db.vorlagen['start-push'].uebungen[0].aw) === 2, 'Vorlage: 2 Aufwärmsätze gespeichert');
+    await p.evaluate(() => window.__kb.zeige('training'));
+    await p.evaluate(() => { window.__kb.S.db.einst.aufwaermAuto = false; });
+    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('empfehlung-0'));
+    ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.filter((s) => s.art === 'w').length) === 2, 'Aufwärmsätze aus der Vorlage gelten auch bei ausgeschalteter Automatik');
+    await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.S.db.vorlagen['start-push'].uebungen[0].aw = 0; window.__kb.S.db.einst.aufwaermAuto = true; window.__kb.zeige('training'); });
+    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('empfehlung-0'));
+    ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.filter((s) => s.art === 'w').length) === 0, 'Vorlage „Keine“ schlägt die Automatik');
+    await p.evaluate(() => { const S = window.__kb.S; S.aktiv = null; delete S.db.vorlagen['start-push'].uebungen[0].aw; S.db.einst.aufwaermAuto = false; window.__kb.zeige('training'); });
     // zweites Training: Empfehlung und Rekord
     await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('empfehlung-0'));
     ok(/62,5 kg/.test(await p.textContent(k('empfehlung-0'))), 'Empfehlung nach allen Zielwiederholungen: 62,5 kg');
