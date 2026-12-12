@@ -201,7 +201,7 @@ self.addEventListener("fetch", (e) => {{
   if (e.request.method !== "GET" || u.origin !== location.origin || /\\.mp4$/.test(u.pathname)) return; // Videos (Bereichsanfragen) lädt der Browser selbst
   if (/\\.(webp|png)$/.test(u.pathname) || u.pathname.includes("/anleitung/")) {{ // Bilder und Anleitungen: aus dem Speicher, sonst laden und merken
     e.respondWith(caches.match(e.request).then((r) => r || caches.open(DAUER).then((c) => holen(e.request, c)))); return; }}
-  if (u.pathname.includes("/firebase/")) {{ e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request))); return; }}
+  if (u.pathname.includes("/firebase/")) {{ e.respondWith(caches.match(e.request, {{ ignoreSearch: true }}).then((r) => r || fetch(e.request))); return; }}
   const seite = e.request.mode === "navigate", schluessel = seite ? "./" : e.request;
   e.respondWith(caches.open(CACHE).then(async (c) => {{ // sofort aus dem Speicher, im Hintergrund erneuern
     const alt = await c.match(schluessel, {{ ignoreSearch: seite }}), neu = fetch(e.request).then((r) => {{ if (r.ok) c.put(schluessel, r.clone()); return r; }});

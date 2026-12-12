@@ -2,6 +2,12 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.110.1: Anmeldung/KI im Gym, Leisten (12.12.2026)
+- Anmeldung und KI gingen trotz Netz nicht: Schlug das Laden von Firebase einmal fehl (Funkloch beim Öffnen), merkt sich Safari den Fehlschlag bis zum Neuladen. Jetzt stiller Neuversuch bei Netz/Zurückkehren, danach einmal Neuladen (nicht mitten im Training von selbst, nur auf Tippen). Service Worker findet Firebase-Dateien auch mit ?v=2.
+- Platz unter dem Inhalt = echte Höhe der schwebenden Leisten (--unten-h), nichts mehr verdeckt.
+- Datumszeile oben: Streifen unter der Statusleiste ohne Weichzeichner, mehr Abstand (der Fehler war vermutlich schon seit 3.78 behoben, Screenshot evtl. alter Stand).
+- Offene Tastatur: untere Leiste sitzt direkt über der Tastatur, Tabs und KI-Knopf ausgeblendet.
+
 ## Ab 3.32: Nachtschicht vom 10./11.12.2026 (Fabian: „App weiter verbessern, Ideen von anderen Apps, besser machen“)
 Neue Teile stehen fast alle in `src/43-extras.js` (läuft nach `40-start.js`, das schon zeichnet: dort oben deshalb nur Funktionen, keine Werte mit const, let oder var). Gestaltung als Blöcke „ab 3.3x“ am Ende von `src/stil.css`. Tests im Block „Nachtschicht“ am Ende von `tests/gym_test.js` (360 px dunkel und 390 px hell).
 - **3.32 Notiz als Haftnotiz:** Im Training ein Knopf „Notiz“ unter dem Übungsnamen klappt einen gelben Zettel auf (`notizFeld`, `notizKnopf`, `notizOffen`, `S.notizAuf`). Mit Text ist er von selbst offen und der Knopf gelb. Kein Beispiel „Sitzposition“ mehr (Fabian). In der Übungsansicht immer offen.

@@ -1241,3 +1241,11 @@ label.knopf { text-align: center; justify-content: center; }
 .farb-wahl button { width: 100%; height: auto; aspect-ratio: 1; min-width: 0; }
 .verlauf-liste { gap: 14px; } /* ab 3.106 */
 .schiebe-zeile { gap: 8px; align-items: center; } .schiebe-zeile .knopf:disabled { opacity: .4; } /* ab 3.109 */
+
+/* ab 3.110.1 (Fabian: ganz nach unten gescrollt, Kraftrechner trotzdem verdeckt; Tab-Leiste schwebte über der Tastatur) */
+.seite { padding-bottom: calc(max(190px, var(--unten-h, 0px) + 24px) + 20px); }
+.tastatur .unten { bottom: var(--tast, 0px); }
+.tastatur .unten .tabs, .tastatur .unten .ki-punkt, .tastatur .unten .laeuft { display: none; }
+/* ab 3.110.1 (Fabian: Datumszeile oben verschwommen): Streifen unter der Statusleiste nie mit Weichzeichner, Inhalt beginnt sicher darunter */
+body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.seite { padding-top: max(14px, calc(env(safe-area-inset-top, 0px) + 12px)); }
