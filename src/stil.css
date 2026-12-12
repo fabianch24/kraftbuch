@@ -1249,6 +1249,7 @@ label.knopf { text-align: center; justify-content: center; }
 /* ab 3.110.1 (Fabian: Datumszeile oben verschwommen): Streifen unter der Statusleiste nie mit Weichzeichner, Inhalt beginnt sicher darunter */
 body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .seite { padding-top: max(14px, calc(env(safe-area-inset-top, 0px) + 12px)); }
+@media (pointer: coarse) { .tast-fokus .unten .tabs, .tast-fokus .unten .ki-punkt, .tast-fokus .unten .laeuft { display: none; } }
 /* ab 3.111: kompakte Liste zum Verschieben der Übungen per Langdruck */
 .ue-kopf { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .sortier { position: fixed; inset: 0; z-index: 80; overflow-y: auto; overscroll-behavior: contain; touch-action: none; background: color-mix(in srgb, var(--papier) 94%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px calc(env(safe-area-inset-bottom, 0px) + 28px); }

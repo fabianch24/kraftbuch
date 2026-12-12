@@ -1230,7 +1230,7 @@ function sortierListe(von, x0, y0, id) {
   const rolle = () => { const r = bl.getBoundingClientRect(), d = y < r.top + 70 ? -10 : y > r.bottom - 70 ? 10 : 0; if (d) { bl.scrollTop += d; setzen(); } lauf = requestAnimationFrame(rolle); };
   const bew = (ev) => { y = ev.clientY; setzen(); }, halt = (ev) => ev.preventDefault();
   const ende = (ev) => { cancelAnimationFrame(lauf); document.removeEventListener("pointermove", bew); document.removeEventListener("pointerup", ende); document.removeEventListener("pointercancel", ende); document.removeEventListener("touchmove", halt);
-    const klick = (c) => { c.stopPropagation(); c.preventDefault(); }; document.addEventListener("click", klick, true); setTimeout(() => document.removeEventListener("click", klick, true), 40);
+    const klick = (c) => { c.stopPropagation(); c.preventDefault(); }; document.addEventListener("click", klick, true); setTimeout(() => document.removeEventListener("click", klick, true), 0);
     bl.remove(); if (ev.type !== "pointercancel" && ziel !== von && S.aktiv === A && umstellen(A.uebungen, von, ziel)) { S.rirFrage = null; sichern(); render();
       setTimeout(() => { const el = document.querySelector('[data-k="ue-' + ziel + '"]'); if (el) { el.scrollIntoView({ block: "center" }); el.classList.remove("zeigen"); void el.offsetWidth; el.classList.add("zeigen"); } }); } };
   document.addEventListener("pointermove", bew); document.addEventListener("pointerup", ende); document.addEventListener("pointercancel", ende); document.addEventListener("touchmove", halt, { passive: false });
