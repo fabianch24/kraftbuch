@@ -97,14 +97,17 @@ function essenPostVon(e, bild) {
   const d = { uid: S.nutzer.uid, name: meinName(), t: jetzt(), titel: (art + mitText).slice(0, 60), tr: ("essen-" + e.id).slice(0, 40) }; // „mit wem“ steht im Titel, so braucht es keine neue Regel
   if (e.notiz) d.text = String(e.notiz).slice(0, 500);
   if (bild) d.bild = bild;
+  const m = e.makros, mak = {}; if (m) for (const k of ESSEN_MAKROS) if (Number.isFinite(+m[k]) && +m[k] >= 0 && m[k] !== null) mak[k] = Math.min(100000, Math.round(+m[k]));
+  if (Object.keys(mak).length) d.mak = mak; // ab 3.111 (Fabian): Makros im Beitrag
+  mitAnPost(d, e.mit || []);
   return d;
 }
 async function essenPosten(id) {
   const e = S.db.essen[id]; if (!e || !S.nutzer || !FB.fs) return;
   S.essenPostet = id; render();
   try {
-    const bild = e.foto ? await fotoDaten(id) : null; // ab 3.26 auch ohne Foto
-    const post = essenPostVon(e, bild); post.sicht = await sichtListe();
+    let bild = e.foto ? await fotoDaten(id) : null; // ab 3.26 auch ohne Foto
+    const post = essenPostVon(e, bild); if (bild && post.mak) post.bild = await makrosAufBild(bild, post.mak); /* ab 3.111: Makros auf dem Foto */ post.sicht = await sichtListe();
     await FB.fs.setDoc(feedDok(S.nutzer.uid + "_essen-" + id), post);
     e.gepostet = jetzt(); e.t = jetzt(); sichern("essen");
     S.feedRegeln = true; S.feed = null; S.hinweis = "Gepostet. Deine Freunde sehen es jetzt im Feed.";

@@ -510,7 +510,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => {
       const K = window.__kb, DB = window.__fsDB = {}, ich = 'ichUid12345';
       const nein = () => { const e = new Error('Missing or insufficient permissions.'); e.code = 'permission-denied'; throw e; };
-      const FELDER = ['uid', 'name', 't', 'titel', 'text', 'dauer', 'saetze', 'kg', 'uebungen', 'bild', 'tr', 'likes', 'sicht'];
+      const FELDER = ['uid', 'name', 't', 'titel', 'text', 'dauer', 'saetze', 'kg', 'uebungen', 'bild', 'tr', 'likes', 'sicht', 'sterne', 'mak', 'mit', 'begl'];
       K.FB.db = {};
       K.FB.fs = { doc: (db, ...t) => ({ pfad: t.join('/') }), collection: (db, ...t) => ({ n: t.join('/') }), limit: (n) => ({ limit: n }), query: (c, ...teile) => ({ c, teile }), where: (f, op, v) => ({ wo: { f, op, v } }),
         getDoc: async (r) => ({ exists: () => !!DB[r.pfad], data: () => JSON.parse(JSON.stringify(DB[r.pfad])) }),

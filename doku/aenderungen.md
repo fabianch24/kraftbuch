@@ -2,6 +2,12 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.111: Beiträge mit Makros, Sternen und Begleitung (Fabian)
+- Essens-Beitrag: Die Makros (kcal, Eiweiß, KH, Fett) werden unten ins Foto gezeichnet (`makrosAufBild`) und stehen als Text unter dem Beitrag (Feld `mak`).
+- Trainings-Beitrag: vergebene Sterne (`sterne`) und „Mit …“ (`mit`) stehen unter dem Beitrag (`postZusatz`).
+- Wer als Begleitung aus der App markiert ist (`begl` = Kennungen), hat den Beitrag auch im eigenen Profil und im Profil beim Freund (`postBegleitet`); im Beitrag steht für ihn „Mit dir“.
+- firestore.rules: feedOk erlaubt die neuen Felder sterne, mak, mit, begl. **Regeln müssen veröffentlicht werden**, sonst schlägt das Posten fehl.
+
 ## Ab 3.32: Nachtschicht vom 10./11.12.2026 (Fabian: „App weiter verbessern, Ideen von anderen Apps, besser machen“)
 Neue Teile stehen fast alle in `src/43-extras.js` (läuft nach `40-start.js`, das schon zeichnet: dort oben deshalb nur Funktionen, keine Werte mit const, let oder var). Gestaltung als Blöcke „ab 3.3x“ am Ende von `src/stil.css`. Tests im Block „Nachtschicht“ am Ende von `tests/gym_test.js` (360 px dunkel und 390 px hell).
 - **3.32 Notiz als Haftnotiz:** Im Training ein Knopf „Notiz“ unter dem Übungsnamen klappt einen gelben Zettel auf (`notizFeld`, `notizKnopf`, `notizOffen`, `S.notizAuf`). Mit Text ist er von selbst offen und der Knopf gelb. Kein Beispiel „Sitzposition“ mehr (Fabian). In der Übungsansicht immer offen.

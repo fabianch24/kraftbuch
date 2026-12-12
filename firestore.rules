@@ -77,7 +77,7 @@ service cloud.firestore {
       allow delete: if angemeldet() && (resource.data.uid == request.auth.uid || get(/databases/$(database)/documents/feed/$(id)).data.uid == request.auth.uid);
     }
     function feedOk(d) {
-      return d.keys().hasOnly(['uid', 'name', 't', 'titel', 'text', 'dauer', 'saetze', 'kg', 'uebungen', 'bild', 'tr', 'likes', 'sicht'])
+      return d.keys().hasOnly(['uid', 'name', 't', 'titel', 'text', 'dauer', 'saetze', 'kg', 'uebungen', 'bild', 'tr', 'likes', 'sicht', 'sterne', 'mak', 'mit', 'begl'])
         && d.keys().hasAll(['uid', 'name', 't', 'titel'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 24
         && d.titel is string && d.titel.size() <= 60
@@ -89,6 +89,10 @@ service cloud.firestore {
         && (!('uebungen' in d) || (d.uebungen is list && d.uebungen.size() <= 12))
         && (!('bild' in d) || (d.bild is string && d.bild.size() <= 700000))
         && (!('tr' in d) || (d.tr is string && d.tr.size() <= 40))
+        && (!('sterne' in d) || (d.sterne is int && d.sterne >= 1 && d.sterne <= 5))
+        && (!('mak' in d) || (d.mak is map && d.mak.size() <= 4))
+        && (!('mit' in d) || (d.mit is list && d.mit.size() <= 6))
+        && (!('begl' in d) || (d.begl is list && d.begl.size() <= 6))
         && (!('likes' in d) || (d.likes is list && d.likes.size() <= 1000))
         && (!('sicht' in d) || (d.sicht is list && d.sicht.size() <= 300 && d.uid in d.sicht));
     }
