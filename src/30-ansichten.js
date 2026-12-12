@@ -335,7 +335,7 @@ function uebungKarte(x, xi) {
       const a = S.aktiv.uebungen, j = a.findIndex((y, k) => k > xi && y.ss === x.ss), p = j >= 0 ? j : a.findIndex((y, k) => k !== xi && y.ss === x.ss), el = document.querySelector('[data-k="ue-' + p + '"]');
       if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("zeigen"); void el.offsetWidth; el.classList.add("zeigen"); } } },
       ic("rechts"), "Supersatz mit " + S.aktiv.uebungen.filter((y) => y !== x && y.ss === x.ss).map((y) => uebung(y.u).name).join(", ")) : null,
-    h("div", { class: "zeile ue-kopf", onpointerdown: (e) => sortierWarten(e, xi) }, daumen(x.u), /* ab 3.112: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("div", { class: "notiz-zeile" }, h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x)), notizKnopf(x.u, "notiz-" + xi + "-knopf"))),
+    h("div", { class: "zeile ue-kopf", onpointerdown: (e) => sortierWarten(e, xi) }, daumen(x.u), /* ab 3.111: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("div", { class: "notiz-zeile" }, h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x)), notizKnopf(x.u, "notiz-" + xi + "-knopf"))),
       h("button", { type: "button", class: "text-knopf klein", "data-k": "ue-menue-" + xi, "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uemenue", xi }; render(); } }, ic("punkte"))),
     variantenAuswahl(u, (id) => { tauschen(xi, id); sichern(); render(); }, "varianten-" + xi),
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : null,
@@ -923,7 +923,7 @@ function dialog() {
     inhalt = postenDialog(D, zu); if (!inhalt) { S.dialog = null; return null; }
   } else if (D.art === "uemenue") {
     const x = S.aktiv.uebungen[D.xi], u = uebung(x.u), w = arbeitsGewicht(x), sch = (u.geraet === "lh" || u.geraet === "sz") && w > 0 ? scheibenFuer(w, u.geraet) : null;
-    // ab 3.112 (Fabian): Verschieben nur noch per Langdruck auf die Übung (sortierWarten in 43-extras.js), keine Menüpunkte mehr
+    // ab 3.111 (Fabian): Verschieben nur noch per Langdruck auf die Übung (sortierWarten in 43-extras.js), keine Menüpunkte mehr
     inhalt = [h("h2", null, u.name),
       h("p", { class: "klein leise" }, "Wiederholungsbereich"),
       h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Wiederholungsbereich" }, [[3, 5], [5, 8], [6, 10], [8, 12], [10, 15], [15, 20]].map(([a, b]) => h("button", { type: "button", "data-k": "bereich-" + a + "-" + b, "aria-pressed": x.ziel === a && (x.bis || a) === b ? "true" : "false", onclick: () => { x.ziel = a; x.bis = b; sichern(); render(); } }, a + "–" + b))),
