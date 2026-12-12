@@ -62,10 +62,14 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 3, 'Drei Vorlagen zum Start (Push, Pull, Beine)');
     await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
     ok(await p.evaluate(() => { const K = window.__kb; return K.naechstesGewicht(100, 'lh', 1) === 102.5 && K.naechstesGewicht(22.5, 'kh', 1) === 25 && K.standardBereich('kniebeugen').ziel === 6 && K.scheibenFuer(140).seite.every((s) => s !== 25) && K.bilder['sz-schraeg-skull'] === 2 && K.standardBereich('sz-schraeg-skull').ziel === 10; }), 'Machbare Gewichte (2,5-kg-Kurzhanteln, keine 25-kg-Scheiben) und Wiederholungsbereich');
-    { const erst = await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u), g = await p.locator(k('griff-training-0')).boundingBox();
-      await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await p.mouse.down(); const z = await p.locator(k('griff-training-2')).boundingBox(); await p.mouse.move(g.x + g.width / 2, z.y + z.height / 2 + 40, { steps: 10 }); await p.mouse.up();
+    { const erst = await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u), g = await p.locator(k('ue-0') + ' .ue-kopf').boundingBox();
+      ok(!(await p.$(k('griff-training-0'))), 'Kein Griff mehr an der Übung (ab 3.111)');
+      await p.mouse.move(g.x + 30, g.y + g.height / 2); await p.mouse.down(); await p.waitForSelector(k('sortier'), { timeout: 3000 });
+      ok(await p.locator('.sortier-zeile').count() === await p.evaluate(() => window.__kb.S.aktiv.uebungen.length), 'Langdruck zeigt alle Übungen als kompakte Liste (ab 3.111)');
+      const z = await p.locator(k('sortier-2')).boundingBox(); await p.mouse.move(g.x + 30, z.y + z.height / 2 + 20, { steps: 12 }); await p.mouse.up();
+      ok(!(await p.$(k('sortier'))), 'Loslassen klappt die Liste wieder zu');
       const neu = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u));
-      ok(neu[0] !== erst && neu.includes(erst), 'Übung per Ziehen an eine andere Stelle verschoben');
+      ok(neu[0] !== erst && neu.includes(erst), 'Übung per Langdruck und Ziehen an eine andere Stelle verschoben');
       await p.evaluate((e) => { const a = window.__kb.S.aktiv.uebungen, i = a.findIndex((x) => x.u === e); a.unshift(a.splice(i, 1)[0]); window.__kb.render(); }, erst); }
     await p.click(k('ue-menue-0')); await p.click(k('ue-supersatz'));
     ok(await p.evaluate(() => { const a = window.__kb.S.aktiv.uebungen; return !!a[0].ss && a[0].ss === a[1].ss; }) && !!(await p.$(k('ss-0'))), 'Zwei Übungen als Supersatz verbunden');
@@ -84,11 +88,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(/1 bis 2 in Reserve/.test(await p.textContent(k('hinweis'))), 'Nach der Reserve sagt ein Hinweis, was sie bewirkt (3.91)');
     ok(!!(await p.$(k('timer'))) && /2:(2\d|30)/.test(await p.textContent(k('timer-zeit'))), 'Nach dem Haken läuft die Pause der Vorlage (2:30)');
     ok(await p.getAttribute(k('kg-0-1'), 'placeholder') === '60' && await p.getAttribute(k('wdh-0-1'), 'placeholder') === '8', 'Nächster Satz schlägt 60 × 8 vor');
-    { const vorher = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u));
-      await p.click(k('ue-menue-0')); await p.click(k('ue-runter')); await p.click(k('ue-runter'));
-      const nach = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u)), platz = await p.textContent(k('ue-platz'));
-      ok(nach[2] === vorher[0] && nach[0] === vorher[1] && /Platz 3 von/.test(platz) && (await layout(p)).length === 0, 'Übung im Menü zweimal nach unten verschoben, Menü bleibt offen (ab 3.109) ' + platz);
-      await p.click(k('ue-hoch')); await p.click(k('ue-hoch')); ok(await p.evaluate((v) => JSON.stringify(window.__kb.S.aktiv.uebungen.map((x) => x.u)) === JSON.stringify(v), vorher), 'Und wieder ganz nach oben');
+    { await p.click(k('ue-menue-0'));
+      ok(!(await p.$(k('ue-hoch'))) && !(await p.$(k('ue-runter'))) && !!(await p.$(k('ue-tipp'))) && (await layout(p)).length === 0, 'Im Übungsmenü keine Nach-oben/unten-Punkte mehr, nur ein Tipp (ab 3.111)');
       await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.render(); }); }
     ok(await p.getAttribute(k('kg-0-2'), 'placeholder') === '60', 'Auch der übernächste Satz schlägt 60 kg vor');
     await satz(p, 0, 1); await satz(p, 0, 2);

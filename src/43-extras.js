@@ -1203,3 +1203,36 @@ function importReparatur() {
   for (const id in weg) S.db.uebungen[id] = { id, weg: true, t: jetzt() };
   S.offen.add("stamm"); sichern(); return Object.keys(weg).length;
 }
+
+// ab 3.111 (Fabian: „Wenn man lange auf eine Übung drückt, sollen alle Übungen klein werden wie bei Strong und man schiebt sie an die Stelle“):
+// Langdruck auf den Kopf einer Übungskarte öffnet eine kompakte Liste (Bild und Name), die gedrückte Übung hängt am Finger, Loslassen übernimmt die Reihenfolge.
+function sortierWarten(e, xi) {
+  if (S.aktiv == null || S.aktiv.uebungen.length < 2 || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button:not(.link), input, textarea, a")) return;
+  const x0 = e.clientX, y0 = e.clientY, id = e.pointerId; let fertig = false;
+  const weg = () => { fertig = true; clearTimeout(t); document.removeEventListener("pointermove", bew); document.removeEventListener("pointerup", weg); document.removeEventListener("pointercancel", weg); };
+  const bew = (ev) => { if (ev.pointerId === id && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 9) weg(); };
+  const t = setTimeout(() => { if (fertig) return; weg(); sortierListe(xi, x0, y0, id); }, 450);
+  document.addEventListener("pointermove", bew); document.addEventListener("pointerup", weg); document.addEventListener("pointercancel", weg);
+}
+function sortierListe(von, x0, y0, id) {
+  const A = S.aktiv; if (!A || document.querySelector(".sortier")) return;
+  try { navigator.vibrate && navigator.vibrate(18); } catch (f) {}
+  const n = A.uebungen.length, zeilen = A.uebungen.map((x, i) => { const u = uebung(x.u);
+    return h("div", { class: "sortier-zeile" + (i === von ? " hebt" : ""), "data-k": "sortier-" + i }, daumen(x.u), h("span", { class: "dehn sortier-name" }, u.name, h("span", { class: "klein leise" }, " · " + x.saetze.length + (x.saetze.length === 1 ? " Satz" : " Sätze") + (x.ss ? " · Supersatz" : ""))), ic("griff")); });
+  const liste = h("div", { class: "sortier-liste", "data-k": "sortier-liste" }, zeilen), bl = h("div", { class: "sortier", "data-k": "sortier", role: "dialog", "aria-label": "Übungen verschieben" },
+    h("p", { class: "klein leise mitte" }, "Halte die Übung und ziehe sie an die gewünschte Stelle. Loslassen übernimmt."), liste);
+  document.body.appendChild(bl);
+  const z0 = zeilen[0], schritt = zeilen.length > 1 ? zeilen[1].offsetTop - z0.offsetTop : z0.offsetHeight, rand = z0.offsetTop;
+  bl.scrollTop = Math.max(0, zeilen[von].offsetTop - bl.clientHeight / 2 + schritt / 2); const s0 = bl.scrollTop, r0 = zeilen[von].getBoundingClientRect(), c0 = r0.top + r0.height / 2; let y = y0, ziel = von, lauf = 0;
+  const setzen = () => { const dy = y - c0 + (bl.scrollTop - s0); /* die Zeile springt unter den Finger */ zeilen[von].style.transform = "translateY(" + dy + "px) scale(1.02)";
+    ziel = Math.max(0, Math.min(n - 1, Math.round((zeilen[von].offsetTop - rand + dy) / schritt)));
+    zeilen.forEach((z, j) => { if (j !== von) z.style.transform = von < ziel && j > von && j <= ziel ? "translateY(" + -schritt + "px)" : ziel < von && j >= ziel && j < von ? "translateY(" + schritt + "px)" : ""; }); };
+  const rolle = () => { const r = bl.getBoundingClientRect(), d = y < r.top + 70 ? -10 : y > r.bottom - 70 ? 10 : 0; if (d) { bl.scrollTop += d; setzen(); } lauf = requestAnimationFrame(rolle); };
+  const bew = (ev) => { y = ev.clientY; setzen(); }, halt = (ev) => ev.preventDefault();
+  const ende = (ev) => { cancelAnimationFrame(lauf); document.removeEventListener("pointermove", bew); document.removeEventListener("pointerup", ende); document.removeEventListener("pointercancel", ende); document.removeEventListener("touchmove", halt);
+    const klick = (c) => { c.stopPropagation(); c.preventDefault(); }; document.addEventListener("click", klick, true); setTimeout(() => document.removeEventListener("click", klick, true), 40);
+    bl.remove(); if (ev.type !== "pointercancel" && ziel !== von && S.aktiv === A && umstellen(A.uebungen, von, ziel)) { S.rirFrage = null; sichern(); render();
+      setTimeout(() => { const el = document.querySelector('[data-k="ue-' + ziel + '"]'); if (el) { el.scrollIntoView({ block: "center" }); el.classList.remove("zeigen"); void el.offsetWidth; el.classList.add("zeigen"); } }); } };
+  document.addEventListener("pointermove", bew); document.addEventListener("pointerup", ende); document.addEventListener("pointercancel", ende); document.addEventListener("touchmove", halt, { passive: false });
+  setzen(); lauf = requestAnimationFrame(rolle);
+}
