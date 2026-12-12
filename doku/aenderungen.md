@@ -5,6 +5,9 @@ Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `gre
 ## 3.111.0: Übungen per Langdruck kompakt verschieben (12.12.2026)
 - Fabian: „Wenn man lange auf eine Übung drückt, sollen alle Übungen so klein werden wie bei Strong, dann kann man sie leichter verschieben. Die Menüpunkte nach oben/unten können weg.“ Langdruck (0,45 s) auf den Kopf einer Übung im Training öffnet eine kompakte Liste (Bild, Name, Sätze, `sortierWarten`/`sortierListe` in 43-extras.js); die gedrückte Übung hängt am Finger, die anderen weichen aus, am Rand scrollt die Liste mit, Loslassen übernimmt und klappt wieder auf (die Übung blinkt kurz). Griff und die Menüpunkte „Nach oben/unten“ sind im Training entfernt; im Übungsmenü steht ein Tipp.
 
+## 3.110.2 (12.12.2026)
+- Schwebende Leiste beim Wischen mit offener Tastatur: Tab-Leiste und KI-Knopf verschwinden, sobald ein Zahlenfeld Fokus hat (egal wie Safari die Fensterhöhe meldet); Pausen-Leiste sitzt über der Tastatur.
+
 ## 3.110.1: Anmeldung/KI im Gym, Leisten (12.12.2026)
 - Anmeldung und KI gingen trotz Netz nicht: Schlug das Laden von Firebase einmal fehl (Funkloch beim Öffnen), merkt sich Safari den Fehlschlag bis zum Neuladen. Jetzt stiller Neuversuch bei Netz/Zurückkehren, danach einmal Neuladen (nicht mitten im Training von selbst, nur auf Tippen). Service Worker findet Firebase-Dateien auch mit ?v=2.
 - Platz unter dem Inhalt = echte Höhe der schwebenden Leisten (--unten-h), nichts mehr verdeckt.
