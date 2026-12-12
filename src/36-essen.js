@@ -108,7 +108,7 @@ async function essenPosten(id) {
   try {
     let bild = e.foto ? await fotoDaten(id) : null; // ab 3.26 auch ohne Foto
     const post = essenPostVon(e, bild); if (bild && post.mak) post.bild = await makrosAufBild(bild, post.mak); /* ab 3.111: Makros auf dem Foto */ post.sicht = await sichtListe();
-    await FB.fs.setDoc(feedDok(S.nutzer.uid + "_essen-" + id), post);
+    await feedSchreiben(S.nutzer.uid + "_essen-" + id, post);
     e.gepostet = jetzt(); e.t = jetzt(); sichern("essen");
     S.feedRegeln = true; S.feed = null; S.hinweis = "Gepostet. Deine Freunde sehen es jetzt im Feed.";
   } catch (x) {

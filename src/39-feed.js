@@ -58,6 +58,15 @@ function mitAnPost(d, liste) {
   if (mit.length) d.mit = mit;
   const begl = [...new Set(mit.map((m) => m.uid).filter((u) => u && u !== d.uid))]; if (begl.length) d.begl = begl;
 }
+// ab 3.111: Sind die neuen Felder in den Regeln noch nicht veröffentlicht, wird der Post ohne sie angelegt statt gar nicht
+async function feedSchreiben(id, post) {
+  try { await FB.fs.setDoc(feedDok(id), post); }
+  catch (e) {
+    if (!verweigert(e) || !["sterne", "mak", "mit", "begl"].some((k) => k in post)) throw e;
+    const alt = { ...post }; for (const k of ["sterne", "mak", "mit", "begl"]) delete alt[k];
+    await FB.fs.setDoc(feedDok(id), alt);
+  }
+}
 const postBegleitet = (p, uid) => (p.begl || []).includes(uid); // Beitrag, in dem diese Person markiert ist
 // ab 3.111: Makros einer Mahlzeit als Leiste unten ins Foto zeichnen (so sind sie auf dem Bild, auch beim Teilen und im Profilraster)
 async function makrosAufBild(bild, mak) {
@@ -103,7 +112,7 @@ async function feedPosten(D) {
   D.laeuft = true; render();
   try {
     const id = S.nutzer.uid + "_" + tr.id, post = postVon(tr, D.text, D.bild); post.sicht = await sichtListe();
-    await FB.fs.setDoc(feedDok(id), post);
+    await feedSchreiben(id, post);
     S.feedRegeln = true; S.dialog = null; S.feed = null; S.hinweis = "Gepostet. Deine Freunde sehen es jetzt im Feed.";
     zeige("feed");
   } catch (e) {
