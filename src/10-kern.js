@@ -288,8 +288,8 @@ function tipptGerade() { const el = document.activeElement; return !!(el && el.c
 if (typeof window !== "undefined" && window.visualViewport) {
   const vv = window.visualViewport, anpassen = () => { const r = document.documentElement.style; r.setProperty("--vv-h", vv.height + "px"); r.setProperty("--vv-top", vv.offsetTop + "px");
     // ab 3.110.1 (Fabian: Tab-Leiste schwebte bei offenem Ziffernblock mitten im Bild): bei offener Tastatur sitzt die untere Leiste unten im sichtbaren Bereich, Tabs und KI-Knopf ausgeblendet
-    const tast = window.innerHeight - vv.height - vv.offsetTop; document.documentElement.classList.toggle("tastatur", tast > 120 && tipptGerade()); r.setProperty("--tast", Math.max(0, tast) + "px"); };
-  document.addEventListener("focusin", () => setTimeout(anpassen, 50)); document.addEventListener("focusout", () => setTimeout(anpassen, 50)); vv.addEventListener("resize", anpassen); vv.addEventListener("scroll", anpassen); anpassen();
+    const tast = window.innerHeight - vv.height - vv.offsetTop; document.documentElement.classList.toggle("tastatur", tast > 120); document.documentElement.classList.toggle("tast-fokus", tipptGerade() && /^(numeric|decimal)$/.test(document.activeElement.getAttribute("inputmode") || ""))  /* ab 3.110.2: auch wenn Safari die Fensterhöhe selbst verkleinert */; r.setProperty("--tast", Math.max(0, tast) + "px"); };
+  document.addEventListener("focusin", () => setTimeout(anpassen, 50)); document.addEventListener("focusout", () => setTimeout(anpassen, 50)); vv.addEventListener("resize", anpassen); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ anpassen();
 }
 // Ab 3.25 (Fabian: „manchmal verschwinden die Kommentare und Posts, bis man wieder auf den Reiter geht“): Safari meldet kein focusout,
 // wenn das Feld beim Neuzeichnen entfernt wird. Dann blieb renderWartet hängen und schluckte jedes spätere leise Neuzeichnen. Jetzt wird nachgesehen.

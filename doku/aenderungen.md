@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.110.2 (12.12.2026)
+- Schwebende Leiste beim Wischen mit offener Tastatur: Tab-Leiste und KI-Knopf verschwinden, sobald ein Zahlenfeld Fokus hat (egal wie Safari die Fensterhöhe meldet); Pausen-Leiste sitzt über der Tastatur.
+
 ## 3.110.1: Anmeldung/KI im Gym, Leisten (12.12.2026)
 - Anmeldung und KI gingen trotz Netz nicht: Schlug das Laden von Firebase einmal fehl (Funkloch beim Öffnen), merkt sich Safari den Fehlschlag bis zum Neuladen. Jetzt stiller Neuversuch bei Netz/Zurückkehren, danach einmal Neuladen (nicht mitten im Training von selbst, nur auf Tippen). Service Worker findet Firebase-Dateien auch mit ?v=2.
 - Platz unter dem Inhalt = echte Höhe der schwebenden Leisten (--unten-h), nichts mehr verdeckt.
