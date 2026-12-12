@@ -2,6 +2,13 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.112.0: Automatische Aufwärmsätze (Fabian: „App fügt automatisch Aufwärmsätze hinzu, vor allem vor großen Mehrgelenksübungen; in der Vorlage soll man sie auch hinzufügen können“)
+- Beim Trainingsstart bekommen große Grundübungen mit Gewicht (`grosseGrundUebung`: Kniebeuge, Bankdrücken, Kreuzheben, Beinpresse, Rudern mit Langhantel, Hip Thrust …, nur wenn das Arbeitsgewicht bekannt und mindestens 30 kg ist) automatisch Aufwärmsätze (`aufwaermAutomatik`, `aufwaermLeiter` in `src/20-training.js`): 2 Sätze mit etwa 50 und 75 Prozent, bei einer zweiten großen Übung für dieselbe Muskelgruppe 1 Satz mit 60 Prozent. Nicht in der leichten Woche, nicht bei Mobility. Einstellung „Aufwärmsätze automatisch“ unter Mehr (`einst.aufwaermAuto`, Standard an).
+- Vorlagen-Editor: je Übung „Aufwärmen“ (Automatisch, Keine, 1 bis 3 Sätze; Feld `aw` in der Vorlage). Ein Wert in der Vorlage gilt immer, auch bei ausgeschalteter Automatik; „Keine“ schlägt die Automatik.
+- Aufwärmsatz im Training dazu oder weggenommen: beim Beenden schlägt „Änderungen für Plan/Vorlage“ die Anzahl vor (`typ: "aufwaerm"`, Vergleich mit `x.aw0` = automatisch eingefügte Sätze). „Als Vorlage speichern“ übernimmt die Aufwärmsätze.
+- Studienlage: Aufwärmsätze mit der Übung selbst steigern bei Bankdrücken und Kniebeuge Wiederholungen und Kraft, ohne zu ermüden (Ribeiro et al. 2020, Übersichtsarbeit Motricidade 2021); für leichte Isolationsübungen bringt es wenig.
+- Tests: neuer Block in tests/gym_test.js vor „zweites Training“.
+
 ## 3.111.0: Übungen per Langdruck kompakt verschieben (12.12.2026)
 - Fabian: „Wenn man lange auf eine Übung drückt, sollen alle Übungen so klein werden wie bei Strong, dann kann man sie leichter verschieben. Die Menüpunkte nach oben/unten können weg.“ Langdruck (0,45 s) auf den Kopf einer Übung im Training öffnet eine kompakte Liste (Bild, Name, Sätze, `sortierWarten`/`sortierListe` in 43-extras.js); die gedrückte Übung hängt am Finger, die anderen weichen aus, am Rand scrollt die Liste mit, Loslassen übernimmt und klappt wieder auf (die Übung blinkt kurz). Griff und die Menüpunkte „Nach oben/unten“ sind im Training entfernt; im Übungsmenü steht ein Tipp.
 
