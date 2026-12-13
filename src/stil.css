@@ -1241,3 +1241,5 @@ label.knopf { text-align: center; justify-content: center; }
 .farb-wahl button { width: 100%; height: auto; aspect-ratio: 1; min-width: 0; }
 .verlauf-liste { gap: 14px; } /* ab 3.106 */
 .schiebe-zeile { gap: 8px; align-items: center; } .schiebe-zeile .knopf:disabled { opacity: .4; } /* ab 3.109 */
+/* ab 3.111: kg/lb-Umschalter im Spaltenkopf, sieht aus wie Text */
+.einheit-wahl { background: none; border: 0; padding: 0 2px; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; min-height: 0; }

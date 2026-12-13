@@ -340,22 +340,27 @@ function uebungKarte(x, xi) {
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : null,
     emp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
     h("div", { class: "saetze", role: "table", "aria-label": "Sätze " + u.name },
-      h("div", { class: "satz kopfzeile", role: "row" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : u.geraet === "kg" ? "+kg" : "kg", { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", { role: "columnheader" }, t))),
+      h("div", { class: "satz kopfzeile", role: "row" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", { role: "columnheader" }, t))),
       x.saetze.map((s, si) => satzZeile(x, xi, s, si))),
     h("div", { class: "zeile" }, knopf([ic("plus"), "Satz"], () => satzDazu(xi), "satz-dazu-" + xi, "klein zweit dehn")));
 }
+// ab 3.111: Spaltenkopf „kg“ ist zugleich der Umschalter kg/lb dieser Übung (dezent, nur wer es braucht tippt darauf)
+function lbKnopf(u, plus) {
+  return h("button", { type: "button", class: "einheit-wahl", "data-k": "lb-" + u, title: "Einheit dieser Übung: tippen für " + (istLb(u) ? "kg" : "Pfund (lb)"), "aria-label": "Einheit " + (istLb(u) ? "Pfund" : "Kilogramm") + ", tippen zum Wechseln", onclick: () => { const l = { ...(S.db.einst.lb || {}) }; if (l[u]) delete l[u]; else l[u] = true; S.db.einst.lb = l; sichern(); render(); } }, plus + (istLb(u) ? "lb" : "kg"));
+}
 function satzZeile(x, xi, s, si) {
+  const lb = istLb(x.u), kgAnz = (k) => lb ? kgText(kgZuLb(k)) : kgText(k);
   const v = vorschlag(x, si), nr = x.saetze.slice(0, si + 1).filter((y) => y.art !== "w").length, ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer: kein kg-Feld (ab 3.19)
   // ab 3.20: Vorschlag gegenüber dem letzten Mal farbig (grün = mehr, orange = weniger Gewicht), damit man ihn auf einen Blick sieht
   const richtung = (art) => { if (!v.alt || s.ok) return ""; const a = zahl(v.alt[art]), n = zahl(v[art]); if (!(a >= 0) || !(n >= 0) || a === n) return ""; return art === "wdh" && zahl(v.kg) !== zahl(v.alt.kg) ? "" : n > a ? " steigt" : " sinkt"; };
-  const feld = (art, wert, platz, label) => h("input", { class: "zahl-eingabe" + richtung(art), inputmode: art === "kg" ? "decimal" : "numeric", "data-k": art + "-" + xi + "-" + si, "aria-label": label,
-    value: wert == null ? "" : String(wert).replace(".", ","), placeholder: platz == null ? "" : kgText(platz), disabled: s.ok,
-    oninput: (e) => { s[art] = e.target.value; ls.set("kb-aktiv", S.aktiv); }, onfocus: (e) => { const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (x) { /* ältere Browser */ } }, 0); } });
+  const feld = (art, wert, platz, label) => h("input", { class: "zahl-eingabe" + richtung(art), inputmode: art === "kg" ? "decimal" : "numeric", "data-k": art + "-" + xi + "-" + si, "aria-label": label + (art === "kg" && lb ? " in Pfund" : ""),
+    value: wert == null ? "" : art === "kg" && lb && zahl(wert) >= 0 ? kgText(kgZuLb(zahl(wert))).replace(/\./g, "") : String(wert).replace(".", ","), placeholder: platz == null ? "" : art === "kg" ? kgAnz(platz) : kgText(platz), disabled: s.ok,
+    oninput: (e) => { const w = e.target.value; s[art] = art === "kg" && lb && zahl(w) >= 0 ? String(lbZuKg(zahl(w))) : w; ls.set("kb-aktiv", S.aktiv); }, onfocus: (e) => { const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (x) { /* ältere Browser */ } }, 0); } });
   const frisch = s.ok && S.frischJetzt === xi + "-" + si; // gerade abgehakt: einmal kurz aufleuchten (ab 3.6)
   // ab 3.26 (Fabian: „beliebigen Satz durch Wischen löschen, auch einen in der Mitte“)
   return h("div", { class: "satz" + (s.ok ? " ok" : "") + (s.rekord ? " rekord" : "") + (frisch ? " frisch" : "") + (v.runter && !s.ok ? " runter" : "") + (v.hoch && !s.ok ? " hoch" : ""), role: "row", "data-k": "satz-" + xi + "-" + si, "data-wisch": "", onwisch: () => satzWeg(xi, si) },
     h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art ändern", onclick: () => { S.dialog = { art: "satzart", xi, si }; render(); } }, String(si + 1)),
-    h("button", { type: "button", class: "vorher", "data-k": "vorher-" + xi + "-" + si, disabled: !v.alt || s.ok, onclick: () => { s.kg = v.alt.kg; s.wdh = v.alt.wdh; sichern(); render(); } }, v.alt ? (ohneKg ? kgText(v.alt.wdh) + " min" : kgText(v.alt.kg) + " × " + v.alt.wdh) : "–"),
+    h("button", { type: "button", class: "vorher", "data-k": "vorher-" + xi + "-" + si, disabled: !v.alt || s.ok, onclick: () => { s.kg = v.alt.kg; s.wdh = v.alt.wdh; sichern(); render(); } }, v.alt ? (ohneKg ? kgText(v.alt.wdh) + " min" : kgAnz(v.alt.kg) + " × " + v.alt.wdh) : "–"),
     ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", s.kg, v.kg != null ? v.kg : uebung(x.u).geraet === "kg" ? 0 : null, (uebung(x.u).geraet === "kg" ? "Zusatzgewicht Satz " : "Gewicht Satz ") + (si + 1)), feld("wdh", s.wdh, v.wdh, (ohneKg ? "Minuten Satz " : "Wiederholungen Satz ") + (si + 1)),
     h("button", { type: "button", class: "haken", "data-k": "ok-" + xi + "-" + si, "aria-pressed": s.ok ? "true" : "false", "aria-label": "Satz " + (si + 1) + (s.ok ? " wieder öffnen" : " abhaken"), onclick: () => satzAbhaken(xi, si) }, ic("haken")),
     s.art && s.art !== "n" ? h("span", { class: "art-marke art-" + s.art, "data-k": "artmarke-" + xi + "-" + si }, ART_NAME[s.art]) : null,
