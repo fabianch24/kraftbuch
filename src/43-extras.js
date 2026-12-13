@@ -1181,11 +1181,15 @@ function vorlagenFarben() {
 // ab 3.104 (Screenshot-Prüfung): nach dem Abhaken lag die Pausenleiste über der Frage „Wie viele Wiederholungen wären noch gegangen?“.
 // Jetzt rückt die Seite so weit hoch, dass die Reserve-Knöpfe über Pausenleiste und Reitern stehen.
 function reserveSichtbar(xi, si) {
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  // ab 3.111 (iPhone-Rundgang): die Reserve-Zeile klappt .32 s lang auf; beim ersten Messen war sie noch niedrig, die Knöpfe blieben unter der Pausenleiste.
+  // Jetzt wird nach dem Aufklappen und nochmals später nachgemessen (ohne weiches Scrollen, das iOS bei neuem Layout abbricht).
+  const pruefe = (weich) => {
     const el = document.querySelector('[data-k="reserve-' + xi + '-' + si + '"]'), u = document.querySelector(".unten"); if (!el || !u) return;
     const frei = u.getBoundingClientRect().top - 12, r = el.getBoundingClientRect();
-    if (r.bottom > frei) window.scrollBy({ top: Math.min(r.bottom - frei, Math.max(0, r.top - 80)), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }));
+    if (r.bottom > frei) window.scrollBy({ top: Math.min(r.bottom - frei, Math.max(0, r.top - 80)), behavior: weich && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+  };
+  requestAnimationFrame(() => requestAnimationFrame(() => pruefe(true)));
+  setTimeout(() => pruefe(false), 380); setTimeout(() => pruefe(false), 900);
 }
 
 // ab 3.110 (Fabian: Strong-Import legte englische Übungen ohne Bilder an): beim Start und nach dem Abgleich alle „eigen-imp-…“-Übungen
