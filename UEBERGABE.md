@@ -23,7 +23,7 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 - Reserve (RIR) soll spürbar wirken. KI-Makros per Foto (nur Gemini, Schritt essen in ki/kern.mjs) hat er gewollt.
 
 ## Stand
-- Main: 3.110.0 (Strong-Import ohne englische Übungen). Bericht der Nachtschicht: https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo
+- Zweig claude/project-thread-21h55l: 3.111.0 (Reserve-Knöpfe werden nach dem Aufklappen nachgemessen, live seit 13.12., noch nicht auf main; auf iPhone/WebKit ungeprüft). Main: 3.110.0 (Strong-Import ohne englische Übungen). Bericht der Nachtschicht: https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo
 - iPhone/WebKit-Prüfstrecke: Zwischenstand auf Branch `claude/project-thread-50ndmz` (tests/iphone/: einrichten.sh holt WebKit von mcr.microsoft.com, weil cdn.playwright.dev gesperrt ist; kraftbuch.js = Rundgang über 18 Seiten mit Strong-Testdaten, ~25 s je Farbschema; Bericht in iphone-bilder/bericht.md). Erster echter Fund: Nach einem Satz verdeckt die Pausenleiste die RIR-Knöpfe („Wie viele Wiederholungen wären noch gegangen?“). Offen: Fehlalarme im hellen Modus (plan-erstellen, training) aussortieren, Klausurtrainer-Rundgang, Doku, auf main bringen.
 - Bilder aus dem alten Projekt: doku/bilder/ (Abstände vorher/nachher, Latziehen Start/Ende für die Übungsanimation).
 - Idee: Übungsvideo-/Animationsablauf (uebungsvideo.yml) soll in die KI-Zentrale umziehen (Gemini; Veo kostet Geld; Hintergrundjob wegen Netlify-Zeitlimit).
