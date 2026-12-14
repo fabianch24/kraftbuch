@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-11T00:02:44.291Z",
+ "stand": "2026-12-14T10:10:46.276Z",
  "gesucht": "2026-12-08T23:22:12.914Z",
  "eintraege": [
   {
@@ -324,6 +324,33 @@
     "ergebnis": "The study examined the effect of light training with blood flow restriction (restricting blood flow) on leg strength in older adults. A total of 18 studies with 419 people were evaluated. Light training with blood flow restriction increased leg strength and muscle function more than normal light training, but was weaker than heavy training.",
     "praxis": "If you train with light weights and blood flow restriction, you can improve your strength better than with normal light training. However, it does not quite achieve the results of heavy training.",
     "grenzen": "Poor study quality, small numbers of participants, as well as uncertainties regarding the exact pressure and the training risk limit the results."
+   }
+  },
+  {
+   "pmid": "34319945",
+   "doi": "10.1519/JSC.0000000000004093",
+   "titel": "Repetition Failure Occurs Earlier During Low-Load Resistance Exercise With High But Not Low Blood Flow Restriction Pressures: A Systematic Review and Meta-analysis.",
+   "autoren": "Cerqueira MS, Lira M, Mendonça Barboza JA u. a.",
+   "jahr": 2021,
+   "journal": "J Strength Cond Res",
+   "art": "Metaanalyse",
+   "thema": "last",
+   "kern": false,
+   "kurz": "Training mit kleinem Gewicht und hohem Manschettendruck führt deutlich schneller zum Muskelversagen.",
+   "ergebnis": "Die Studie untersuchte, wie Krafttraining mit kleinem Gewicht und Blutsperre im Vergleich zu normalem Training mit kleinem Gewicht das Muskelversagen beeinflusst. Es wurden 10 Studien mit insgesamt 218 gesunden Teilnehmenden ausgewertet. Mit hohem Manschettendruck (ab 50 Prozent des Arteriendrucks) trat das Muskelversagen im Schnitt um etwa 14,5 Wiederholungen früher ein, während ein niedriger Druck keinen klaren Unterschied zeigte.",
+   "praxis": "Wenn du mit kleinen Gewichten und Blutsperre trainierst, solltest du einen hohen Druck wählen, um Sätze schneller und zeitsparender bis zum Muskelversagen zu beenden.",
+   "grenzen": "",
+   "studien": 10,
+   "teilnehmer": 218,
+   "aufgenommen": "2026-12-14",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Training with light weights and high cuff pressure leads to muscle failure significantly faster.",
+    "ergebnis": "The study investigated how strength training with light weights and blood flow restriction affects muscle failure compared to normal light-weight training. Ten studies with a total of 218 healthy participants were analyzed. With high cuff pressure (50 percent of arterial pressure or more), muscle failure occurred on average about 14.5 repetitions earlier, while low pressure showed no clear difference.",
+    "praxis": "If you train with light weights and blood flow restriction, you should choose a high pressure to finish sets to muscle failure faster and save time.",
+    "grenzen": ""
    }
   },
   {
@@ -918,6 +945,33 @@
     "ergebnis": "The effect of protein, resistance training, and their combination in older adults aged 50 and over was investigated. 38 studies with 2610 participants were evaluated. The combination of protein and resistance training significantly improved fat-free mass and muscle mass compared to protein intake alone. Resistance training alone and the combination also improved muscle strength and physical function the most.",
     "praxis": "If you want to build your muscle mass, strength, and physical function in the best possible way, you should always combine resistance training with protein intake.",
     "grenzen": "Future large studies are necessary to confirm these results."
+   }
+  },
+  {
+   "pmid": "29688559",
+   "doi": "10.1093/nutrit/nuy017",
+   "titel": "Effect of whey protein supplementation on body composition changes in women: a systematic review and meta-analysis.",
+   "autoren": "Bergia RE, Hudson JL, Campbell WW",
+   "jahr": 2018,
+   "journal": "Nutr Rev",
+   "art": "Metaanalyse",
+   "thema": "protein",
+   "kern": false,
+   "kurz": "Molkeneiweiß kann bei Frauen die fettfreie Masse leicht erhöhen, besonders während einer Diät.",
+   "ergebnis": "Untersucht wurden die Effekte von Molkeneiweiß mit oder ohne Kalorienreduktion und Krafttraining auf die Körperzusammensetzung von Frauen anhand von 13 Studien mit 28 Gruppen. Insgesamt steigerte das Eiweißpulver die fettfreie Masse im Schnitt um 0,37 Kilogramm, veränderte die Fettmasse aber nicht. Wurden nur Studien mit einer Kalorieneinschränkung betrachtet, stieg die fettfreie Masse um 0,90 Kilogramm, während in der reinen Betrachtung von Studien mit Krafttraining kein klarer Vorteil messbar war.",
+   "praxis": "Wenn du als Frau eine Diät machst, kann dir Molkeneiweiß helfen, deine fettfreie Masse besser zu erhalten oder leicht aufzubauen. Bei reinem Krafttraining brachte das zusätzliche Pulver in der Auswertung keinen messbaren Zusatzeffekt.",
+   "grenzen": "",
+   "studien": 13,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-14",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Whey protein can slightly increase fat-free mass in women, especially during a diet.",
+    "ergebnis": "The effects of whey protein with or without calorie restriction and resistance training on body composition in women were examined based on 13 studies with 28 groups. Overall, the protein powder increased fat-free mass by an average of 0.37 kilograms, but did not change fat mass. When looking only at studies with calorie restriction, fat-free mass increased by 0.90 kilograms, whereas looking solely at studies with resistance training showed no clear measurable benefit.",
+    "praxis": "If you are a woman on a diet, whey protein can help you better maintain or slightly build your fat-free mass. For resistance training alone, the additional powder provided no measurable extra benefit in the analysis.",
+    "grenzen": ""
    }
   },
   {
@@ -1523,6 +1577,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Angabe zur Teilnehmerzahl gemacht wird."
   },
+  "36862831": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Die Zusammenfassung gibt an, dass Sprint- und Sprungleistung kurz-fristig (nach einer Stunde) abfallen, obwohl der Abstract nur Sprint nach 1 h und Sprung nach 6 h als beeinträchtigt berichtet – die Zeitangabe für die Sprung-Beeinträchtigung ist falsch."
+  },
   "37523092": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts „Set“ in der Zusammenfassung; Statistikbegriffe oder verbotene Wörter (wobei „Set“ explizit genannt wurde)"
@@ -1562,6 +1620,10 @@
   "40917577": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Gesamtzahl genannt wird"
+  },
+  "41187796": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Übertreibung: Die Kurz- und Ergebnis-Beschreibung behauptet, Exergames würden die Muskelkraft deutlich verbessern, obwohl der Abstract wegen extremer Heterogenität und Publikationsbias von unzureichender Evidenz spricht.; Übertreibung: Der Praxistipp empfiehlt Exergames als wirksame Option …"
   },
   "41228181": {
    "versuche": 1,
@@ -1609,10 +1671,13 @@
   }
  },
  "abgelehnt": {
+  "19821388": "Patienten, Kinder oder Tiere",
   "20974785": "Patienten, Kinder oder Tiere",
   "25691582": "Patienten, Kinder oder Tiere",
+  "26770345": "Patienten, Kinder oder Tiere",
   "28040292": "Patienten, Kinder oder Tiere",
   "28366821": "Patienten, Kinder oder Tiere",
+  "29508691": "KI: Die Übersichtsarbeit untersucht ältere Menschen mit akuten oder chronischen Erkrankungen, Mangelernährung oder Gebrechlichkeit und keine gesunden Erwachsenen.",
   "30192317": "Patienten, Kinder oder Tiere",
   "30518122": "Patienten, Kinder oder Tiere",
   "31233069": "Patienten, Kinder oder Tiere",
@@ -1637,8 +1702,10 @@
   "35687555": "Patienten, Kinder oder Tiere",
   "35754291": "Patienten, Kinder oder Tiere",
   "35968662": "Patienten, Kinder oder Tiere",
+  "36399498": "Patienten, Kinder oder Tiere",
   "36497565": "Patienten, Kinder oder Tiere",
   "36882046": "Patienten, Kinder oder Tiere",
+  "37028708": "Patienten, Kinder oder Tiere",
   "37196876": "Patienten, Kinder oder Tiere",
   "37254274": "Patienten, Kinder oder Tiere",
   "37400288": "Patienten, Kinder oder Tiere",
@@ -1646,9 +1713,13 @@
   "37571361": "Patienten, Kinder oder Tiere",
   "37788151": "Patienten, Kinder oder Tiere",
   "37880727": "KI: Die Studie untersucht Patientinnen und Patienten mit Muskel-Skelett-Erkrankungen statt gesunder Erwachsener.",
+  "37924459": "KI: Es handelt sich laut Methodenteil um eine narrative Übersichtsarbeit und nicht um eine Metaanalyse oder ein systematisches Review.",
   "38332806": "Patienten, Kinder oder Tiere",
   "38612975": "Patienten, Kinder oder Tiere",
+  "38708322": "Patienten, Kinder oder Tiere",
+  "38794843": "Patienten, Kinder oder Tiere",
   "38970716": "Patienten, Kinder oder Tiere",
+  "39267026": "Patienten, Kinder oder Tiere",
   "39368450": "Patienten, Kinder oder Tiere",
   "39567607": "Patienten, Kinder oder Tiere",
   "39572015": "Patienten, Kinder oder Tiere",
@@ -1661,7 +1732,9 @@
   "40845422": "Patienten, Kinder oder Tiere",
   "40944241": "Patienten, Kinder oder Tiere",
   "40972257": "KI: Die Arbeit untersucht Intensivpatienten auf der Intensivstation unter beatmeten Bedingungen und keine gesunden Erwachsenen.",
+  "41004414": "Patienten, Kinder oder Tiere",
   "41163292": "Patienten, Kinder oder Tiere",
+  "41194011": "Patienten, Kinder oder Tiere",
   "41204079": "Patienten, Kinder oder Tiere",
   "41205420": "Patienten, Kinder oder Tiere",
   "41365305": "Patienten, Kinder oder Tiere",
@@ -1686,7 +1759,7 @@
   "43128551": "KI: Die Studie untersucht das Ertragen von hohen Fliehkräften bei Kampfpiloten und keine typischen Ziele des Krafttrainings wie Muskelaufbau oder Kraftgewinn."
  },
  "rueckschau": {
-  "tag": "2026-12-11",
-  "start": 520
+  "tag": "2026-12-14",
+  "start": 600
  }
 }
