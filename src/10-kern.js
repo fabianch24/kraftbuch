@@ -25,6 +25,9 @@ const ls = {
 };
 const zahl = (x) => { if (x == null || String(x).trim() === "") return NaN; const n = Number(String(x).trim().replace(",", ".")); return isFinite(n) ? n : NaN; };
 const kgText = (n) => (Math.round(n * 100) / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 });
+// ab 3.111 (Fabian: Kollege in Serbien hat Geräte mit Pfund): Pfund nur als Eingabe/Anzeige im Training, je Übung umschaltbar (einst.lb = { übungId: true }); gespeichert wird immer kg
+const LB = 0.45359237, istLb = (u) => !!(S.db.einst.lb && S.db.einst.lb[u]);
+const kgZuLb = (kg) => Math.round(kg / LB * 10) / 10, lbZuKg = (lb) => Math.round(lb * LB * 100) / 100;
 const dauerText = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min"; };
 const uhr = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const datumText = (t, lang) => new Date(t).toLocaleDateString("de-DE", lang ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" });

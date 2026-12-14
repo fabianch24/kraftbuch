@@ -76,6 +76,9 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.fill(k('kg-0-0'), '60'); await p.fill(k('wdh-0-0'), '8'); await p.click(k('ok-0-0'));
     ok(!(await p.$(k('timer'))), 'Im Supersatz keine Pause nach der ersten Übung');
     await p.click(k('ok-0-0')); await p.fill(k('kg-0-0'), ''); await p.fill(k('wdh-0-0'), '');
+    await p.click(k('lb-' + (await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u)))); await p.fill(k('kg-0-0'), '45');
+    ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze[0].kg) === '20.41' && await p.inputValue(k('kg-0-0')) === '45', 'Pfund-Eingabe: 45 lb werden als 20,41 kg gespeichert (3.111)');
+    await p.click(k('lb-' + (await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u)))); await p.fill(k('kg-0-0'), '');
     await p.click(k('ue-menue-0')); await p.click(k('ue-supersatz-weg'));
     ok(await p.evaluate(() => !window.__kb.S.aktiv.uebungen[0].ss && !window.__kb.S.aktiv.uebungen[1].ss), 'Supersatz gelöst');
     ok(await p.locator('.uebung').count() === 5 && await p.locator('[data-k^="satz-0-"]').count() === 3, 'Push startet mit 5 Übungen zu je 3 Sätzen');
