@@ -214,7 +214,7 @@ self.addEventListener("fetch", (e) => {{
     open(os.path.join(ZIEL, "_headers"), "w", encoding="utf-8").write("""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'self' https://fabians-ki-zentrale.netlify.app
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /index.html
   Cache-Control: no-cache
