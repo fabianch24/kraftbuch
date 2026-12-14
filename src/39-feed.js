@@ -48,7 +48,63 @@ function postVon(tr, text, bild) {
     saetze: Math.min(1000, tr.uebungen.reduce((a, x) => a + x.saetze.filter(zaehlt).length, 0)), kg: Math.min(10000000, Math.round(volumen(tr))), uebungen, tr: String(tr.id).slice(0, 40) };
   const t = String(text || "").trim().slice(0, 500); if (t) d.text = t;
   if (bild) d.bild = bild;
+  if (tr.sterne >= 1 && tr.sterne <= 5) d.sterne = Math.round(tr.sterne); // ab 3.111 (Fabian): vergebene Sterne im Beitrag
+  mitAnPost(d, mitListe(tr));
   return d;
+}
+// ab 3.111 (Fabian: „mit wem man trainiert hat“ und beim Essen „mit Person XY“, dann soll der Beitrag auch im Profil der Person stehen): mit = Namen, begl = Kennungen der Begleitung aus der App
+function mitAnPost(d, liste) {
+  const mit = liste.filter((m) => m && m.n).slice(0, 6).map((m) => ({ n: String(m.n).slice(0, 30), ...(m.uid ? { uid: String(m.uid).slice(0, 60) } : {}) }));
+  if (mit.length) d.mit = mit;
+  const begl = [...new Set(mit.map((m) => m.uid).filter((u) => u && u !== d.uid))]; if (begl.length) d.begl = begl;
+}
+// ab 3.111: Sind die neuen Felder in den Regeln noch nicht veröffentlicht, wird der Post ohne sie angelegt statt gar nicht
+async function feedSchreiben(id, post) {
+  try { await FB.fs.setDoc(feedDok(id), post); }
+  catch (e) {
+    if (!verweigert(e) || !["sterne", "mak", "mit", "begl"].some((k) => k in post)) throw e;
+    const alt = { ...post }; for (const k of ["sterne", "mak", "mit", "begl"]) delete alt[k];
+    await FB.fs.setDoc(feedDok(id), alt);
+  }
+}
+const postBegleitet = (p, uid) => (p.begl || []).includes(uid); // Beitrag, in dem diese Person markiert ist
+// ab 3.111: Makros einer Mahlzeit als Leiste unten ins Foto zeichnen (so sind sie auf dem Bild, auch beim Teilen und im Profilraster)
+async function makrosAufBild(bild, mak) {
+  if (!bild || !mak) return bild;
+  const teile = [["kcal", mak.kcal, ""], ["Eiweiß", mak.eiweiss, " g"], ["KH", mak.kohlenhydrate, " g"], ["Fett", mak.fett, " g"]].filter((x) => x[1] != null);
+  if (!teile.length) return bild;
+  try {
+    const img = await new Promise((ok, nein) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => nein(new Error("Bild")); i.src = bild; });
+    let seite = Math.max(img.naturalWidth, img.naturalHeight), q = 0.82;
+    for (let n = 0; n < 7; n++) {
+      const f = Math.min(1, seite / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * f)); c.height = Math.max(1, Math.round(img.naturalHeight * f));
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0, c.width, c.height);
+      const hoch = Math.round(c.width * 0.2), rand = Math.round(c.width * 0.04), gr = g.createLinearGradient(0, c.height - hoch * 1.6, 0, c.height);
+      gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.72)"); g.fillStyle = gr; g.fillRect(0, c.height - hoch * 1.6, c.width, hoch * 1.6);
+      const spalte = (c.width - 2 * rand) / teile.length, zahlGr = Math.round(c.width * 0.058), wortGr = Math.round(c.width * 0.032);
+      teile.forEach(([name, wert, einheit], i) => {
+        const x = rand + i * spalte;
+        g.fillStyle = "#fff"; g.font = "700 " + zahlGr + "px system-ui, -apple-system, sans-serif"; g.fillText(String(wert) + einheit, x, c.height - rand - wortGr * 1.5);
+        g.fillStyle = "rgba(255,255,255,.85)"; g.font = "500 " + wortGr + "px system-ui, -apple-system, sans-serif"; g.fillText(name === "kcal" ? "kcal" : name, x, c.height - rand);
+      });
+      const daten = c.toDataURL("image/jpeg", q);
+      if (daten.length <= BILD_MAX) return daten;
+      seite = Math.round(seite * 0.85); q = Math.max(0.55, q - 0.06);
+    }
+  } catch (e) { /* ohne Leiste weiter */ }
+  return bild;
+}
+// ab 3.111: Sterne, Begleitung und Makros unter dem Beitrag (auch ohne Foto)
+function postZusatz(p, ich) {
+  const mit = (p.mit || []).filter((m) => m && m.n), m = p.mak;
+  const makros = m ? [m.kcal != null ? m.kcal + " kcal" : null, m.eiweiss != null ? m.eiweiss + " g Eiweiß" : null, m.kohlenhydrate != null ? m.kohlenhydrate + " g KH" : null, m.fett != null ? m.fett + " g Fett" : null].filter(Boolean) : [];
+  if (!p.sterne && !mit.length && !makros.length) return null;
+  const namen = mit.map((x) => ({ n: ich && x.uid === ich ? "dir" : vorname(x.n) }));
+  return h("div", { class: "post-zusatz stapel eng", "data-k": "post-zusatz-" + p.id },
+    p.sterne ? h("span", { class: "sterne-klein", "aria-label": p.sterne + " von 5 Sternen", "data-k": "post-sterne-" + p.id }, "★".repeat(p.sterne) + "☆".repeat(5 - p.sterne)) : null,
+    mit.length ? h("span", { class: "klein", translate: "no", "data-k": "post-mit-" + p.id }, ic("leute"), " Mit " + mitText(namen)) : null,
+    makros.length ? h("span", { class: "klein leise", "data-k": "post-makros-" + p.id }, makros.join(" · ")) : null);
 }
 async function feedPosten(D) {
   const tr = S.db.trainings[D.id];
@@ -56,7 +112,7 @@ async function feedPosten(D) {
   D.laeuft = true; render();
   try {
     const id = S.nutzer.uid + "_" + tr.id, post = postVon(tr, D.text, D.bild); post.sicht = await sichtListe();
-    await FB.fs.setDoc(feedDok(id), post);
+    await feedSchreiben(id, post);
     S.feedRegeln = true; S.dialog = null; S.feed = null; S.hinweis = "Gepostet. Deine Freunde sehen es jetzt im Feed.";
     zeige("feed");
   } catch (e) {
@@ -224,6 +280,7 @@ function postKarte(p) {
     h("div", { class: "post-text-teil" },
       bild || p.bildIdb ? h("p", { class: "post-titel", translate: "no" }, h("strong", null, p.titel || "Training"), werte.length ? h("span", { class: "leise" }, " · " + werte.map(([z, w]) => z + " " + w).join(" · ")) : null) : null,
       p.text ? h("p", { class: "post-text", translate: "no" }, h("strong", null, p.name || "Jemand"), " ", p.text) : null,
+      postZusatz(p, S.nutzer && S.nutzer.uid),
       (p.uebungen || []).length ? h("p", { class: "klein leise", translate: "no" }, p.uebungen.join(" · ")) : null,
       kommVorschau(p)));
 }

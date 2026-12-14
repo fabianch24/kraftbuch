@@ -2,6 +2,30 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.110.2 (12.12.2026)
+- Schwebende Leiste beim Wischen mit offener Tastatur: Tab-Leiste und KI-Knopf verschwinden, sobald ein Zahlenfeld Fokus hat (egal wie Safari die Fensterhöhe meldet); Pausen-Leiste sitzt über der Tastatur.
+## 3.111.0: Übungen per Langdruck kompakt verschieben (12.12.2026)
+- Fabian: „Wenn man lange auf eine Übung drückt, sollen alle Übungen so klein werden wie bei Strong, dann kann man sie leichter verschieben. Die Menüpunkte nach oben/unten können weg.“ Langdruck (0,45 s) auf den Kopf einer Übung im Training öffnet eine kompakte Liste (Bild, Name, Sätze, `sortierWarten`/`sortierListe` in 43-extras.js); die gedrückte Übung hängt am Finger, die anderen weichen aus, am Rand scrollt die Liste mit, Loslassen übernimmt und klappt wieder auf (die Übung blinkt kurz). Griff und die Menüpunkte „Nach oben/unten“ sind im Training entfernt; im Übungsmenü steht ein Tipp.
+## 3.113 (früher 3.111): Beiträge mit Makros, Sternen und Begleitung (Fabian)
+- Essens-Beitrag: Die Makros (kcal, Eiweiß, KH, Fett) werden unten ins Foto gezeichnet (`makrosAufBild`) und stehen als Text unter dem Beitrag (Feld `mak`).
+- Trainings-Beitrag: vergebene Sterne (`sterne`) und „Mit …“ (`mit`) stehen unter dem Beitrag (`postZusatz`).
+- Wer als Begleitung aus der App markiert ist (`begl` = Kennungen), hat den Beitrag auch im eigenen Profil und im Profil beim Freund (`postBegleitet`); im Beitrag steht für ihn „Mit dir“.
+- firestore.rules: feedOk erlaubt die neuen Felder sterne, mak, mit, begl. **Regeln müssen veröffentlicht werden**, sonst schlägt das Posten fehl.
+## 3.112.0: Automatische Aufwärmsätze (Fabian: „App fügt automatisch Aufwärmsätze hinzu, vor allem vor großen Mehrgelenksübungen; in der Vorlage soll man sie auch hinzufügen können“)
+- Beim Trainingsstart bekommen große Grundübungen mit Gewicht (`grosseGrundUebung`: Kniebeuge, Bankdrücken, Kreuzheben, Beinpresse, Rudern mit Langhantel, Hip Thrust …, nur wenn das Arbeitsgewicht bekannt und mindestens 30 kg ist) automatisch Aufwärmsätze (`aufwaermAutomatik`, `aufwaermLeiter` in `src/20-training.js`): 2 Sätze mit etwa 50 und 75 Prozent, bei einer zweiten großen Übung für dieselbe Muskelgruppe 1 Satz mit 60 Prozent. Nicht in der leichten Woche, nicht bei Mobility. Einstellung „Aufwärmsätze automatisch“ unter Mehr (`einst.aufwaermAuto`, Standard an).
+- Vorlagen-Editor: je Übung „Aufwärmen“ (Automatisch, Keine, 1 bis 3 Sätze; Feld `aw` in der Vorlage). Ein Wert in der Vorlage gilt immer, auch bei ausgeschalteter Automatik; „Keine“ schlägt die Automatik.
+- Aufwärmsatz im Training dazu oder weggenommen: beim Beenden schlägt „Änderungen für Plan/Vorlage“ die Anzahl vor (`typ: "aufwaerm"`, Vergleich mit `x.aw0` = automatisch eingefügte Sätze). „Als Vorlage speichern“ übernimmt die Aufwärmsätze.
+- Studienlage: Aufwärmsätze mit der Übung selbst steigern bei Bankdrücken und Kniebeuge Wiederholungen und Kraft, ohne zu ermüden (Ribeiro et al. 2020, Übersichtsarbeit Motricidade 2021); für leichte Isolationsübungen bringt es wenig.
+- Tests: neuer Block in tests/gym_test.js vor „zweites Training“.
+
+## 3.110.1: Anmeldung/KI im Gym, Leisten (12.12.2026)
+- Anmeldung und KI gingen trotz Netz nicht: Schlug das Laden von Firebase einmal fehl (Funkloch beim Öffnen), merkt sich Safari den Fehlschlag bis zum Neuladen. Jetzt stiller Neuversuch bei Netz/Zurückkehren, danach einmal Neuladen (nicht mitten im Training von selbst, nur auf Tippen). Service Worker findet Firebase-Dateien auch mit ?v=2.
+- Platz unter dem Inhalt = echte Höhe der schwebenden Leisten (--unten-h), nichts mehr verdeckt.
+- Datumszeile oben: Streifen unter der Statusleiste ohne Weichzeichner, mehr Abstand (der Fehler war vermutlich schon seit 3.78 behoben, Screenshot evtl. alter Stand).
+- Offene Tastatur: untere Leiste sitzt direkt über der Tastatur, Tabs und KI-Knopf ausgeblendet.
+## 3.114 (früher 3.111) Pfund-Eingabe (Fabian: Kollege in Serbien hat Geräte mit Pfund)
+Im Training ist der Spaltenkopf „kg“ ein dezenter Umschalter kg/lb je Übung (`lbKnopf`, `einst.lb = { übungId: true }`, geht per Konto mit). In lb zeigen und nehmen Gewichtsfeld, Platzhalter und „Zuletzt“ Pfund; gespeichert wird weiter kg (`lbZuKg`, `kgZuLb`), Verlauf und Statistik bleiben in kg. Standard unverändert (kg).
+
 ## Ab 3.32: Nachtschicht vom 10./11.12.2026 (Fabian: „App weiter verbessern, Ideen von anderen Apps, besser machen“)
 Neue Teile stehen fast alle in `src/43-extras.js` (läuft nach `40-start.js`, das schon zeichnet: dort oben deshalb nur Funktionen, keine Werte mit const, let oder var). Gestaltung als Blöcke „ab 3.3x“ am Ende von `src/stil.css`. Tests im Block „Nachtschicht“ am Ende von `tests/gym_test.js` (360 px dunkel und 390 px hell).
 - **3.32 Notiz als Haftnotiz:** Im Training ein Knopf „Notiz“ unter dem Übungsnamen klappt einen gelben Zettel auf (`notizFeld`, `notizKnopf`, `notizOffen`, `S.notizAuf`). Mit Text ist er von selbst offen und der Knopf gelb. Kein Beispiel „Sitzposition“ mehr (Fabian). In der Übungsansicht immer offen.

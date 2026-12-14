@@ -115,7 +115,7 @@ function viewProfil() {
   const ich = ichVorab(), alle = trainingsNeu(), st = gymStand(), E = S.db.einst;
   if (ich) { feedVorbereiten(); if (!S.freunde) { const c = cacheHolen("kb-freunde"); if (c) S.freunde = { liste: c, t: 0 }; } if (S.nutzer && (!S.freunde || jetzt() - S.freunde.t > 60000)) freundeLaden(); }
   if (S.nutzer) S.aktualisieren = () => { freundeLaden(); return feedLaden(false, true); }; // Freunde laden nebenher, der Kreis wartet nur auf die Posts
-  const meine = ich ? ((S.feed || {}).posts || []).filter((p) => p.uid === ich.uid) : [];
+  const meine = ich ? ((S.feed || {}).posts || []).filter((p) => p.uid === ich.uid || postBegleitet(p, ich.uid)) : []; // ab 3.111: auch Beiträge, in denen man als Begleitung markiert ist
   const freunde = ((S.freunde || {}).liste || []);
   return [h("header", { class: "kopf profil-kopf" },
       h("div", { class: "zeile" }, h("h1", { class: "dehn titel-klein", translate: "no" }, ich ? meinName() : "Profil"),
@@ -143,7 +143,7 @@ function viewFreundProfil() {
   const uid = S.para.id, x = ((S.freunde || {}).liste || []).find((f) => f.uid === uid) || { uid, name: "Freund", leer: true };
   feedVorbereiten();
   if (S.nutzer) S.aktualisieren = () => { freundeLaden(); return feedLaden(false, true); }; // Freunde laden nebenher, der Kreis wartet nur auf die Posts
-  const posts = ((S.feed || {}).posts || []).filter((p) => p.uid === uid), z = zusammenZahl(x);
+  const posts = ((S.feed || {}).posts || []).filter((p) => p.uid === uid || postBegleitet(p, uid)), z = zusammenZahl(x); // ab 3.111: auch Beiträge, in denen die Person markiert ist
   return [h("header", { class: "kopf profil-kopf" },
       h("div", { class: "zeile" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("feed") }, ic("links"), "Freunde"), h("span", { class: "dehn" }),
         h("button", { type: "button", class: "symbol-knopf", "data-k": "freund-menue", "aria-label": "Mehr", onclick: () => { S.dialog = { art: "aktion", aktionen: [[ "Als Freund entfernen", () => { S.dialog = null; gymEntfreunden(uid); zurueck("feed"); }, "entfernen-" + uid, true ]] }; render(); } }, ic("punkte"))),

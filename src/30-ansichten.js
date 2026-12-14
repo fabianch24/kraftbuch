@@ -167,6 +167,7 @@ function render() {
       h("nav", { class: "tabs", "aria-label": "Bereiche" }, tabs.map(([id, name, icon]) => h("button", { type: "button", "data-k": "tab-" + id, "aria-current": aktivTab === id ? "page" : null, onclick: () => reiterTippen(id, aktivTab) },
         id === "profil" ? profilBildKlein() : ic(icon), h("span", null, name))))),
     dlg].filter(Boolean);
+  requestAnimationFrame(() => { const u = $app.querySelector(".unten"); if (u) { document.documentElement.style.setProperty("--unten-h", u.offsetHeight + "px"); if (window.ResizeObserver && !window.__kbUntenRO) { window.__kbUntenRO = new ResizeObserver(() => { const x = document.querySelector(".unten"); if (x) document.documentElement.style.setProperty("--unten-h", x.offsetHeight + "px"); }); } if (window.__kbUntenRO) { window.__kbUntenRO.disconnect(); window.__kbUntenRO.observe(u); } } }); // ab 3.110.1: Platz unter dem Inhalt = Höhe der schwebenden Leisten
   for (const t of neu) for (const img of t.querySelectorAll ? t.querySelectorAll("img[src]") : []) { const alt = altBilder.get(img.getAttribute("src"));
     if (alt && alt !== img && !img.isConnected) { alt.className = img.className; alt.alt = img.alt; img.replaceWith(alt); altBilder.delete(img.getAttribute("src")); } }
   $app.replaceChildren(...neu);
@@ -334,28 +335,33 @@ function uebungKarte(x, xi) {
       const a = S.aktiv.uebungen, j = a.findIndex((y, k) => k > xi && y.ss === x.ss), p = j >= 0 ? j : a.findIndex((y, k) => k !== xi && y.ss === x.ss), el = document.querySelector('[data-k="ue-' + p + '"]');
       if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("zeigen"); void el.offsetWidth; el.classList.add("zeigen"); } } },
       ic("rechts"), "Supersatz mit " + S.aktiv.uebungen.filter((y) => y !== x && y.ss === x.ss).map((y) => uebung(y.u).name).join(", ")) : null,
-    h("div", { class: "zeile" }, griff("training", xi, (von, zu) => { if (umstellen(S.aktiv.uebungen, von, zu)) { sichern(); render(); } }, u.name), daumen(x.u), h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("div", { class: "notiz-zeile" }, h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x)), notizKnopf(x.u, "notiz-" + xi + "-knopf"))),
+    h("div", { class: "zeile ue-kopf", onpointerdown: (e) => sortierWarten(e, xi) }, daumen(x.u), /* ab 3.111: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("div", { class: "notiz-zeile" }, h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x)), notizKnopf(x.u, "notiz-" + xi + "-knopf"))),
       h("button", { type: "button", class: "text-knopf klein", "data-k": "ue-menue-" + xi, "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uemenue", xi }; render(); } }, ic("punkte"))),
     variantenAuswahl(u, (id) => { tauschen(xi, id); sichern(); render(); }, "varianten-" + xi),
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : null,
     emp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
     h("div", { class: "saetze", role: "table", "aria-label": "Sätze " + u.name },
-      h("div", { class: "satz kopfzeile", role: "row" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : u.geraet === "kg" ? "+kg" : "kg", { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", { role: "columnheader" }, t))),
+      h("div", { class: "satz kopfzeile", role: "row" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", { role: "columnheader" }, t))),
       x.saetze.map((s, si) => satzZeile(x, xi, s, si))),
     h("div", { class: "zeile" }, knopf([ic("plus"), "Satz"], () => satzDazu(xi), "satz-dazu-" + xi, "klein zweit dehn")));
 }
+// ab 3.111: Spaltenkopf „kg“ ist zugleich der Umschalter kg/lb dieser Übung (dezent, nur wer es braucht tippt darauf)
+function lbKnopf(u, plus) {
+  return h("button", { type: "button", class: "einheit-wahl", "data-k": "lb-" + u, title: "Einheit dieser Übung: tippen für " + (istLb(u) ? "kg" : "Pfund (lb)"), "aria-label": "Einheit " + (istLb(u) ? "Pfund" : "Kilogramm") + ", tippen zum Wechseln", onclick: () => { const l = { ...(S.db.einst.lb || {}) }; if (l[u]) delete l[u]; else l[u] = true; S.db.einst.lb = l; sichern(); render(); } }, plus + (istLb(u) ? "lb" : "kg"));
+}
 function satzZeile(x, xi, s, si) {
+  const lb = istLb(x.u), kgAnz = (k) => lb ? kgText(kgZuLb(k)) : kgText(k);
   const v = vorschlag(x, si), nr = x.saetze.slice(0, si + 1).filter((y) => y.art !== "w").length, ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer: kein kg-Feld (ab 3.19)
   // ab 3.20: Vorschlag gegenüber dem letzten Mal farbig (grün = mehr, orange = weniger Gewicht), damit man ihn auf einen Blick sieht
   const richtung = (art) => { if (!v.alt || s.ok) return ""; const a = zahl(v.alt[art]), n = zahl(v[art]); if (!(a >= 0) || !(n >= 0) || a === n) return ""; return art === "wdh" && zahl(v.kg) !== zahl(v.alt.kg) ? "" : n > a ? " steigt" : " sinkt"; };
-  const feld = (art, wert, platz, label) => h("input", { class: "zahl-eingabe" + richtung(art), inputmode: art === "kg" ? "decimal" : "numeric", "data-k": art + "-" + xi + "-" + si, "aria-label": label,
-    value: wert == null ? "" : String(wert).replace(".", ","), placeholder: platz == null ? "" : kgText(platz), disabled: s.ok,
-    oninput: (e) => { s[art] = e.target.value; ls.set("kb-aktiv", S.aktiv); }, onfocus: (e) => { const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (x) { /* ältere Browser */ } }, 0); } });
+  const feld = (art, wert, platz, label) => h("input", { class: "zahl-eingabe" + richtung(art), inputmode: art === "kg" ? "decimal" : "numeric", "data-k": art + "-" + xi + "-" + si, "aria-label": label + (art === "kg" && lb ? " in Pfund" : ""),
+    value: wert == null ? "" : art === "kg" && lb && zahl(wert) >= 0 ? kgText(kgZuLb(zahl(wert))).replace(/\./g, "") : String(wert).replace(".", ","), placeholder: platz == null ? "" : art === "kg" ? kgAnz(platz) : kgText(platz), disabled: s.ok,
+    oninput: (e) => { const w = e.target.value; s[art] = art === "kg" && lb && zahl(w) >= 0 ? String(lbZuKg(zahl(w))) : w; ls.set("kb-aktiv", S.aktiv); }, onfocus: (e) => { const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (x) { /* ältere Browser */ } }, 0); } });
   const frisch = s.ok && S.frischJetzt === xi + "-" + si; // gerade abgehakt: einmal kurz aufleuchten (ab 3.6)
   // ab 3.26 (Fabian: „beliebigen Satz durch Wischen löschen, auch einen in der Mitte“)
   return h("div", { class: "satz" + (s.ok ? " ok" : "") + (s.rekord ? " rekord" : "") + (frisch ? " frisch" : "") + (v.runter && !s.ok ? " runter" : "") + (v.hoch && !s.ok ? " hoch" : ""), role: "row", "data-k": "satz-" + xi + "-" + si, "data-wisch": "", onwisch: () => satzWeg(xi, si) },
     h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art ändern", onclick: () => { S.dialog = { art: "satzart", xi, si }; render(); } }, String(si + 1)),
-    h("button", { type: "button", class: "vorher", "data-k": "vorher-" + xi + "-" + si, disabled: !v.alt || s.ok, onclick: () => { s.kg = v.alt.kg; s.wdh = v.alt.wdh; sichern(); render(); } }, v.alt ? (ohneKg ? kgText(v.alt.wdh) + " min" : kgText(v.alt.kg) + " × " + v.alt.wdh) : "–"),
+    h("button", { type: "button", class: "vorher", "data-k": "vorher-" + xi + "-" + si, disabled: !v.alt || s.ok, onclick: () => { s.kg = v.alt.kg; s.wdh = v.alt.wdh; sichern(); render(); } }, v.alt ? (ohneKg ? kgText(v.alt.wdh) + " min" : kgAnz(v.alt.kg) + " × " + v.alt.wdh) : "–"),
     ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", s.kg, v.kg != null ? v.kg : uebung(x.u).geraet === "kg" ? 0 : null, (uebung(x.u).geraet === "kg" ? "Zusatzgewicht Satz " : "Gewicht Satz ") + (si + 1)), feld("wdh", s.wdh, v.wdh, (ohneKg ? "Minuten Satz " : "Wiederholungen Satz ") + (si + 1)),
     h("button", { type: "button", class: "haken", "data-k": "ok-" + xi + "-" + si, "aria-pressed": s.ok ? "true" : "false", "aria-label": "Satz " + (si + 1) + (s.ok ? " wieder öffnen" : " abhaken"), onclick: () => satzAbhaken(xi, si) }, ic("haken")),
     s.art && s.art !== "n" ? h("span", { class: "art-marke art-" + s.art, "data-k": "artmarke-" + xi + "-" + si }, ART_NAME[s.art]) : null,
@@ -621,6 +627,8 @@ function viewVorlage() {
     h("button", { type: "button", "data-k": "v-saetze-minus-" + i, "aria-label": "Ein Satz weniger", disabled: (x.saetze || 3) <= 1, onclick: () => { x.saetze = Math.max(1, (x.saetze || 3) - 1); aend(); render(); } }, "−"),
     h("strong", { class: "zahl", "data-k": "v-saetze-" + i }, String(x.saetze || 3)),
     h("button", { type: "button", "data-k": "v-saetze-plus-" + i, "aria-label": "Ein Satz mehr", disabled: (x.saetze || 3) >= 12, onclick: () => { x.saetze = Math.min(12, (x.saetze || 3) + 1); aend(); render(); } }, "+"));
+  const aufwaermWahl = (x, i) => h("select", { class: "pause-wahl", "data-k": "v-aw-" + i, "aria-label": "Aufwärmsätze", onchange: (e) => { const w = e.target.value; if (w === "") delete x.aw; else x.aw = +w; aend(); } },
+    [["", "Automatisch"], ["0", "Keine"], ["1", "1 Satz"], ["2", "2 Sätze"], ["3", "3 Sätze"]].map(([w, t]) => { const o = h("option", { value: w }, t); if (w === (x.aw == null ? "" : String(x.aw))) o.selected = true; return o; }));
   const einheitKurz = (x) => ({ wdh: "Wiederholungen", s: "Sekunden", min: "Minuten" })[standardBereich(x.u).einheit];
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck(S.para.zurueck || "training") }, ic("links"), S.para.zurueck === "meinplan" ? "Mein Plan" : "Training"),
       h("input", { class: "titel-eingabe", "data-k": "vorlage-name", value: v.name, "aria-label": "Name der Vorlage", oninput: (e) => { v.name = e.target.value || "Vorlage"; aend(); } })),
@@ -632,7 +640,8 @@ function viewVorlage() {
       h("div", { class: "vorlage-werte" },
         h("div", { class: "feld" }, h("span", { class: "klein leise" }, "Sätze"), saetzeWahl(x, i)),
         h("div", { class: "feld" }, h("span", { class: "klein leise" }, einheitKurz(x)), h("div", { class: "bereich" }, zahlFeld(x, "ziel", einheitKurz(x) + " von", 1, 300), h("span", { class: "leise" }, "–"), zahlFeld(x, "bis", "bis", 1, 300))),
-        h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Pause"), pauseWahl(x, i))),
+        h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Pause"), pauseWahl(x, i)),
+        h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Aufwärmen"), aufwaermWahl(x, i))), // ab 3.112
       i < v.uebungen.length - 1 ? h("button", { type: "button", class: "text-knopf klein ss-knopf", "data-k": "v-ss-" + i, "aria-pressed": x.ss && v.uebungen[i + 1].ss === x.ss ? "true" : "false",
         onclick: () => { supersatzUmschalten(v.uebungen, i); aend(); render(); } }, x.ss && v.uebungen[i + 1].ss === x.ss ? "Supersatz mit der nächsten Übung ✓" : "Supersatz mit der nächsten Übung") : null)) : leer("Noch keine Übungen in dieser Vorlage."),
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"),
@@ -662,6 +671,8 @@ function viewMehr() {
       h("div", { class: "segment", role: "group", "aria-label": "Erscheinungsbild" }, [["auto", "Automatisch"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(([w, t]) => h("button", { type: "button", "data-k": "modus-" + w, "aria-pressed": (E.modus || "auto") === w ? "true" : "false", onclick: () => setz("modus", w) }, t))),
       h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Pause je Übung automatisch: große Grundübungen 2:30, andere Grundübungen 2:00, Isolationsübungen 1:15"),
         h("input", { type: "checkbox", "data-k": "pause-auto", checked: E.pauseAuto !== false, onchange: (e) => setz("pauseAuto", e.target.checked) })),
+      h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Aufwärmsätze automatisch vor großen Grundübungen (Kniebeuge, Bankdrücken, Kreuzheben …), sobald das Arbeitsgewicht bekannt ist"),
+        h("input", { type: "checkbox", "data-k": "aufwaerm-auto", checked: E.aufwaermAuto !== false, onchange: (e) => setz("aufwaermAuto", e.target.checked) })),
       h("p", { class: "klein leise" }, E.pauseAuto !== false ? "Pause für eigene Übungen" : "Pause nach jedem Satz (wenn die Vorlage nichts anderes sagt)"),
       h("div", { class: "segment", role: "group", "aria-label": "Pause" }, [60, 90, 120, 180].map((s) => h("button", { type: "button", "data-k": "pause-" + s, "aria-pressed": E.pause === s ? "true" : "false", onclick: () => setz("pause", s) }, uhr(s)))),
       h("button", { type: "button", class: "text-knopf", "data-k": "zu-pausen", onclick: () => zeige("studien", { thema: "pausen" }) }, ic("buch"), "Was Studien zu Satzpausen sagen"),
@@ -917,13 +928,8 @@ function dialog() {
     inhalt = postenDialog(D, zu); if (!inhalt) { S.dialog = null; return null; }
   } else if (D.art === "uemenue") {
     const x = S.aktiv.uebungen[D.xi], u = uebung(x.u), w = arbeitsGewicht(x), sch = (u.geraet === "lh" || u.geraet === "sz") && w > 0 ? scheibenFuer(w, u.geraet) : null;
-    // ab 3.109 (Fabian: „Das Verschieben der Übungen während eines Workouts funktioniert sehr schlecht und mühevoll. Vereinfache es.“):
-    // Hoch/Runter direkt im Übungsmenü, das Menü bleibt offen, damit man mehrere Plätze auf einmal verschieben kann
-    const n = S.aktiv.uebungen.length, schieben = (d) => { if (umstellen(S.aktiv.uebungen, D.xi, D.xi + d)) { D.xi += d; S.rirFrage = null; sichern(); render(); } };
+    // ab 3.111 (Fabian): Verschieben nur noch per Langdruck auf die Übung (sortierWarten in 43-extras.js), keine Menüpunkte mehr
     inhalt = [h("h2", null, u.name),
-      n > 1 ? h("div", { class: "zeile schiebe-zeile", "data-k": "ue-schieben" }, h("span", { class: "klein leise dehn", "data-k": "ue-platz" }, "Platz " + (D.xi + 1) + " von " + n),
-        h("button", { type: "button", class: "knopf zweit klein", "data-k": "ue-hoch", disabled: D.xi === 0, onclick: () => schieben(-1) }, "↑ Nach oben"),
-        h("button", { type: "button", class: "knopf zweit klein", "data-k": "ue-runter", disabled: D.xi === n - 1, onclick: () => schieben(1) }, "↓ Nach unten")) : null,
       h("p", { class: "klein leise" }, "Wiederholungsbereich"),
       h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Wiederholungsbereich" }, [[3, 5], [5, 8], [6, 10], [8, 12], [10, 15], [15, 20]].map(([a, b]) => h("button", { type: "button", "data-k": "bereich-" + a + "-" + b, "aria-pressed": x.ziel === a && (x.bis || a) === b ? "true" : "false", onclick: () => { x.ziel = a; x.bis = b; sichern(); render(); } }, a + "–" + b))),
       sch ? h("div", { class: "stapel eng", "data-k": "scheiben" }, h("p", { class: "klein leise" }, "Scheiben pro Seite für " + kgText(w) + " kg (" + (u.geraet === "sz" ? "SZ-Stange " : "Stange ") + kgText(sch.stange) + " kg): " + (sch.seite.length ? sch.seite.map(kgText).join(", ") : "keine") + (sch.rest ? ". " + kgText(sch.rest) + " kg lassen sich nicht genau stecken." : "")), scheibenBild(sch)) : null,
@@ -935,7 +941,7 @@ function dialog() {
             .map(([y, j]) => knopf(uebung(y.u).name, () => { S.dialog = null; supersatzMit(D.xi, j); }, j === D.xi + 1 ? "ue-supersatz" : "ue-supersatz-" + j, "zweit breit links"))) : null,
       h("p", { class: "klein leise" }, "Pause nach jedem Satz"),
       h("div", { class: "segment", role: "group", "aria-label": "Pause" }, [60, 90, 120, 180, 240].map((s) => h("button", { type: "button", "aria-pressed": pauseVon(x) === s ? "true" : "false", onclick: () => { x.pause = s; sichern(); render(); } }, uhr(s)))),
-      knopf("Nach oben", () => { uebungSchieben(D.xi, -1); S.dialog = null; render(); }, "ue-hoch", "zweit breit"), knopf("Nach unten", () => { uebungSchieben(D.xi, 1); S.dialog = null; render(); }, "ue-runter", "zweit breit"),
+      S.aktiv.uebungen.length > 1 ? h("p", { class: "klein leise", "data-k": "ue-tipp" }, "Tipp: Zum Verschieben die Übung lange gedrückt halten.") : null,
       knopf("Übung entfernen", () => { uebungWeg(D.xi); S.dialog = null; render(); }, "ue-weg", "rot breit"), knopf("Schließen", zu, "ue-zu", "text-knopf breit")];
   } else if (D.art === "mit") {
     const tr = D.id === "aktiv" ? S.aktiv : S.db.trainings[D.id]; if (!tr) { S.dialog = null; return null; }

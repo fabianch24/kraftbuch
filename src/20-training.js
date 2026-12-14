@@ -17,8 +17,9 @@ function starteTraining(vorlage) {
   if (S.tabPos) delete S.tabPos["training:aktiv"]; // neues Training beginnt oben
   S.trNotizAuf = null; // ab 3.44: Notiz zum Training beginnt zu
   S.aktiv = { id: neueId(), name: vorlage ? vorlage.name : nameNachZeit(t), start: t, vorlage: vorlage ? vorlage.id : null, mobility: (vorlage && vorlage.mobility) || undefined,
-    uebungen: vorlage ? vorlage.uebungen.map((x, vi) => ({ u: x.u, vi, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.ziel ? x.bis || null : standardBereich(x.u).bis, pause: x.pause || null, ss: x.ss || null, ...(x.kg != null ? { kg: x.kg, kgT: x.kgT || 0 } : {}), saetze: Array.from({ length: x.saetze || 3 }, () => neuerSatz()) })) : [] };
+    uebungen: vorlage ? vorlage.uebungen.map((x, vi) => ({ u: x.u, vi, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.ziel ? x.bis || null : standardBereich(x.u).bis, pause: x.pause || null, ss: x.ss || null, ...(x.kg != null ? { kg: x.kg, kgT: x.kgT || 0 } : {}), ...(x.aw != null ? { aw: x.aw } : {}), saetze: Array.from({ length: x.saetze || 3 }, () => neuerSatz()) })) : [] };
   leichtAnwenden(S.aktiv); // ab 3.54: leichte Woche halbiert die Sätze
+  aufwaermAutomatik(S.aktiv); // ab 3.112
   sichern(); zeige("training");
 }
 const nameNachZeit = (t) => { const h = new Date(t).getHours(); return h < 11 ? "Training am Morgen" : h < 17 ? "Training am Mittag" : "Training am Abend"; };
@@ -79,7 +80,6 @@ function satzArtSetzen(xi, si, art) { S.aktiv.uebungen[xi].saetze[si].art = art;
 function artWechseln(xi, si) { const s = S.aktiv.uebungen[xi].saetze[si], f = ["n", "w", "d", "f"]; s.art = f[(f.indexOf(s.art || "n") + 1) % f.length]; sichern(); render(); }
 function uebungenDazu(ids) { for (const u of ids) S.aktiv.uebungen.push({ u, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null, saetze: [neuerSatz(), neuerSatz(), neuerSatz()] }); sichern(); render(); }
 function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " entfernt."); /* ab 3.88 */ S.aktiv.uebungen.splice(xi, 1); sichern(); render(); }
-function uebungSchieben(xi, d) { const a = S.aktiv.uebungen, j = xi + d; if (j < 0 || j >= a.length) return; [a[xi], a[j]] = [a[j], a[xi]]; sichern(); render(); }
 // Rückmeldung nach dem Training (ab 2.4, Fabian: „Feedback nach jedem Training und Tipps, zum Beispiel wenn ich stagniere“).
 // Vergleich: bester Satz als geschätztes Maximum (Epley), ohne Zusatzgewicht die meisten Wiederholungen. Stillstand: die letzten 3 Trainings nicht besser als die 3 davor.
 function besterWert(saetze) { const z = saetze.filter(zaehlt), mitKg = z.some((s) => s.kg > 0); return { wert: Math.max(0, ...z.map((s) => mitKg ? e1rm(s.kg, s.wdh) : s.wdh)), wdh: !mitKg }; }
@@ -131,6 +131,7 @@ function planGewicht(x, ohne) { // Arbeitsgewicht laut Plan für die Anzeige in 
   const l = letzteMit(x.u, ohne), top = l ? Math.max(0, ...l.x.saetze.filter((s) => s.ok && s.art !== "w").map((s) => s.kg || 0)) : 0;
   return top > 0 ? top : null;
 }
+const warmN = (x) => x.saetze.filter((s) => s.art === "w").length; // Aufwärmsätze einer Übung im Training
 function planAenderungen(tr) {
   const v = tr.vorlage && S.db.vorlagen[tr.vorlage]; if (!v || v.weg || !v.uebungen) return null;
   const alt = v.uebungen, liste = [], da = new Set(), name = (u) => uebung(u).name, bereich = (a, b) => (b > a ? a + "–" + b : String(a));
@@ -142,7 +143,7 @@ function planAenderungen(tr) {
       if (!x.saetze.some((s) => s.ok)) return;
       const vor = tr.uebungen.slice(0, xi).reverse().find((y) => y.vi != null && alt[y.vi]);
       liste.push({ typ: "dazu", text: name(x.u) + " dazu", detail: arbeit + " × " + bereich(x.ziel || standardBereich(x.u).ziel, x.bis || standardBereich(x.u).bis) + (kg > 0 ? " · " + kgText(kg) + " kg" : ""),
-        neu: { u: x.u, saetze: arbeit || 3, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.bis || standardBereich(x.u).bis, pause: x.pause || null, ...(kg > 0 ? { kg } : {}) }, nach: vor ? vor.vi : -1, xi, an: true });
+        neu: { u: x.u, saetze: arbeit || 3, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.bis || standardBereich(x.u).bis, pause: x.pause || null, ...(kg > 0 ? { kg } : {}), ...(warmN(x) ? { aw: warmN(x) } : {}) }, nach: vor ? vor.vi : -1, xi, an: true });
       return;
     }
     da.add(x.vi); const vi = x.vi, getauscht = x.u !== p.u;
@@ -151,6 +152,8 @@ function planAenderungen(tr) {
     const pz = p.ziel || standardBereich(p.u).ziel, pb = p.ziel ? p.bis || p.ziel : standardBereich(p.u).bis, xz = x.ziel || pz, xb = x.bis || xz;
     if (!getauscht && (xz !== pz || xb !== pb)) liste.push({ typ: "bereich", vi, text: name(x.u) + ": Wiederholungen", alt: bereich(pz, pb), neu: [xz, xb], zeigen: bereich(xz, xb), an: true });
     if ((x.pause || null) !== (p.pause || null) && x.pause) liste.push({ typ: "pause", vi, text: name(x.u) + ": Pause", alt: uhr(pauseVon(p)), neu: x.pause, zeigen: uhr(x.pause), an: true });
+    if (!getauscht && warmN(x) !== (x.aw0 || 0)) { const jetztW = Math.min(3, warmN(x)), vorher = p.aw != null ? p.aw : (x.aw0 || 0); // ab 3.112: Aufwärmsatz im Training dazu oder weg -> in die Vorlage
+      if (jetztW !== vorher || p.aw == null) liste.push({ typ: "aufwaerm", vi, text: name(x.u) + ": Aufwärmsätze", alt: String(vorher), neu: jetztW, zeigen: String(jetztW), an: true }); }
     if (!getauscht && kg > 0) { const pg = planGewicht(p, tr.id); if (pg != null && Math.abs(pg - kg) > 0.01) liste.push({ typ: "kg", vi, text: name(x.u) + ": Gewicht", alt: kgText(pg) + " kg", neu: kg, zeigen: kgText(kg) + " kg", an: true }); }
   });
   alt.forEach((p, vi) => { if (!da.has(vi)) liste.push({ typ: "weg", vi, text: name(p.u) + " entfernen", an: true }); });
@@ -168,6 +171,7 @@ function aenderungenUebernehmen() {
     else if (a.typ === "saetze") e.p.saetze = a.neu;
     else if (a.typ === "bereich") { e.p.ziel = a.neu[0]; e.p.bis = a.neu[1]; }
     else if (a.typ === "pause") e.p.pause = a.neu;
+    else if (a.typ === "aufwaerm") e.p.aw = a.neu;
     else if (a.typ === "kg") { e.p.kg = a.neu; e.p.kgT = t; }
     else if (a.typ === "weg") e.weg = true;
   }
@@ -184,7 +188,7 @@ function aenderungenUebernehmen() {
 }
 function alsVorlage(tr) {
   const id = neueId();
-  S.db.vorlagen[id] = { id, name: tr.name, t: jetzt(), uebungen: tr.uebungen.map((x) => ({ u: x.u, ss: x.ss || null, saetze: x.saetze.filter((s) => s.art !== "w").length || x.saetze.length, ziel: x.ziel || Math.max(...x.saetze.map((s) => s.wdh || 0)) || 8, pause: x.pause || null })) };
+  S.db.vorlagen[id] = { id, name: tr.name, t: jetzt(), uebungen: tr.uebungen.map((x) => ({ u: x.u, ss: x.ss || null, saetze: x.saetze.filter((s) => s.art !== "w").length || x.saetze.length, ziel: x.ziel || Math.max(...x.saetze.map((s) => s.wdh || 0)) || 8, pause: x.pause || null, ...(warmN(x) ? { aw: Math.min(3, warmN(x)) } : {}) })) };
   sichern(); S.hinweis = "Als Vorlage „" + tr.name + "“ gespeichert."; render();
 }
 // Arbeitsgewicht einer Übung: erster offener Arbeitssatz (eingetragen oder Vorschlag), sonst der letzte fertige
@@ -193,18 +197,40 @@ function arbeitsGewicht(x) {
   if (i >= 0) { const k = zahl(x.saetze[i].kg); return k >= 0 ? k : vorschlag(x, i).kg; }
   const fertig = x.saetze.filter((s) => s.ok && s.art !== "w"); return fertig.length ? fertig[fertig.length - 1].kg : null;
 }
-// Aufwärmsätze vor den Arbeitssätzen: etwa 40, 60 und 80 Prozent (bei leichten Gewichten 50 und 75 Prozent), gerundet
+// Aufwärmsätze vor den Arbeitssätzen. Leiter nach Anzahl: 1 Satz 60 Prozent; 2 Sätze 50 und 75 Prozent; 3 Sätze 40, 60 und 80 Prozent (bei leichten Gewichten unter 60 kg höchstens 2 Stufen), gerundet
+function aufwaermLeiter(w, g, n) {
+  const schritt = gewichtsSchritt(g), min = g === "lh" || g === "sz" ? stangeVon(g) : 0, rund = (k) => Math.max(min, Math.round(k / schritt) * schritt);
+  const roh = n <= 1 ? [[0.6, 5]] : n === 2 || w < 60 ? [[0.5, 6], [0.75, 3]] : [[0.4, 8], [0.6, 5], [0.8, 3]];
+  return roh.map(([p, wdh]) => ({ kg: rund(w * p), wdh, art: "w", ok: false })).filter((s, i, a) => s.kg < w && (!i || s.kg > a[i - 1].kg));
+}
 function aufwaermen(xi) {
   const x = S.aktiv.uebungen[xi], w = arbeitsGewicht(x), g = uebung(x.u).geraet;
   if (!(w > 0)) { S.hinweis = "Trag zuerst das Arbeitsgewicht ein, dann rechnet das Kraftbuch die Aufwärmsätze aus."; return; }
-  const schritt = gewichtsSchritt(g), min = g === "lh" || g === "sz" ? stangeVon(g) : 0, rund = (k) => Math.max(min, Math.round(k / schritt) * schritt);
-  const stufen = (w >= 60 ? [[0.4, 8], [0.6, 5], [0.8, 3]] : [[0.5, 8], [0.75, 4]]).map(([p, wdh]) => ({ kg: rund(w * p), wdh, art: "w", ok: false }))
-    .filter((s, i, a) => s.kg < w && (!i || s.kg > a[i - 1].kg));
+  const stufen = aufwaermLeiter(w, g, 3);
   // ab 3.26 (Fabian: „wieso kommen gleich drei Aufwärmsätze, wenn man einen hinzufügen möchte“): je Tippen genau ein Satz, die nächste Stufe der Leiter
   const da = x.saetze.filter((s) => s.art === "w"), neu = stufen.length ? stufen[da.length] || { ...stufen[stufen.length - 1] } : null;
   if (!neu) { S.hinweis = "Bei diesem Gewicht brauchst du keinen Aufwärmsatz."; return; }
   const pos = x.saetze.findIndex((s) => s.art !== "w"); x.saetze.splice(pos < 0 ? x.saetze.length : pos, 0, neu);
   S.hinweis = "Aufwärmsatz mit " + kgText(neu.kg) + " kg eingefügt."; sichern();
+}
+// ab 3.112 (Fabian: „automatische Aufwärmsätze, vor allem vor großen Mehrgelenksübungen“): große Grundübungen mit Gewicht bekommen beim Start
+// automatisch Aufwärmsätze (2, bei einer zweiten großen Übung für dieselbe Muskelgruppe 1). Grundlage: Aufwärmsätze mit der Übung selbst
+// verbessern bei Bankdrücken und Kniebeuge Wiederholungen und Kraft, ohne zu ermüden (Ribeiro et al. 2020; Übersichtsarbeit Motricidade 2021);
+// leichte Übungen (Isolation, Körpergewicht) brauchen sie nicht. Die Vorlage kann es je Übung überschreiben (x.aw: 0 bis 3, ohne Wert = automatisch).
+function grosseGrundUebung(u) { const k = KATALOG[u];
+  if (k) return k.art === "v" && (k.geraet === "lh" || k.geraet === "sm") && /quad|ham|po|brust|lat/.test(k.haupt);
+  return GRUND_GROSS.has(u); }
+function aufwaermAutomatik(A) {
+  if (!A || A.mobility || A.leicht) return;
+  const auto = S.db.einst.aufwaermAuto !== false; // die Einstellung der Vorlage (x.aw) gilt immer, die Automatik nur, wenn sie an ist
+  const warm = new Set();
+  A.uebungen.forEach((x, xi) => {
+    const hat = x.aw != null, n0 = hat ? x.aw : auto && grosseGrundUebung(x.u) ? (warm.has(uebung(x.u).gruppe) ? 1 : 2) : 0, g = uebung(x.u).geraet;
+    if (!(n0 > 0) || x.saetze.some((s) => s.art === "w")) return;
+    const w = arbeitsGewicht(x); if (!(w > 0) || (!hat && w < 30)) return;
+    const leiter = aufwaermLeiter(w, g, n0); if (!leiter.length) return;
+    x.saetze.unshift(...leiter); x.aw0 = leiter.length; warm.add(uebung(x.u).gruppe);
+  });
 }
 // Scheibenrechner: welche Scheiben auf jede Seite der Stange
 const SCHEIBEN = [25, 20, 15, 10, 5, 2.5, 1.25];

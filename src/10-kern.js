@@ -25,6 +25,9 @@ const ls = {
 };
 const zahl = (x) => { if (x == null || String(x).trim() === "") return NaN; const n = Number(String(x).trim().replace(",", ".")); return isFinite(n) ? n : NaN; };
 const kgText = (n) => (Math.round(n * 100) / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 });
+// ab 3.111 (Fabian: Kollege in Serbien hat Geräte mit Pfund): Pfund nur als Eingabe/Anzeige im Training, je Übung umschaltbar (einst.lb = { übungId: true }); gespeichert wird immer kg
+const LB = 0.45359237, istLb = (u) => !!(S.db.einst.lb && S.db.einst.lb[u]);
+const kgZuLb = (kg) => Math.round(kg / LB * 10) / 10, lbZuKg = (lb) => Math.round(lb * LB * 100) / 100;
 const dauerText = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min"; };
 const uhr = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 const datumText = (t, lang) => new Date(t).toLocaleDateString("de-DE", lang ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" });
@@ -252,12 +255,24 @@ function fbLaden() {
     au.onAuthStateChanged(FB.auth, (u) => { S.nutzer = u || null; ls.set("kb-angemeldet", u ? { uid: u.uid, displayName: u.displayName || "" } : false); if (u) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; S.sync = "aus"; for (const k of ["kb-feed", "kb-freunde", "kb-mt", "kb-offen"]) ls.del(k); FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; } render(); });
     return FB;
   })();
-  FB.laden.catch(() => { FB.laden = null; });
+  FB.laden.catch(() => { FB.laden = null; FB.fehl = (FB.fehl || 0) + 1; });
   return FB.laden;
 }
+// ab 3.110.1 (Fabian: im Gym trotz Netz „Die Anmeldung lädt gerade nicht“, KI ging nicht): Schlug das Laden einmal fehl (Funkloch beim Öffnen), merkt sich
+// Safari das Fehlschlagen der Firebase-Module bis zum Neuladen der Seite. Darum: bei Netz stiller Neuversuch, nach dem zweiten Fehlschlag einmal neu laden.
+function fbNeuVersuch(neuLaden) {
+  if (FB.auth || FB.laden || !navigator.onLine) return;
+  fbLaden().catch(() => {
+    if (!neuLaden && (FB.fehl || 0) < 2) return;
+    const t = Number(sessionStorage.getItem("kb-fbneu") || 0); if (Date.now() - t < 120000) return;
+    if (S.aktiv && !neuLaden) return; // mitten im Training nicht von selbst neu laden
+    sessionStorage.setItem("kb-fbneu", String(Date.now())); sichern(); location.reload();
+  });
+}
+window.addEventListener("online", () => fbNeuVersuch(false));
 function anmelden() {
   S.fehler = null;
-  if (!FB.auth) { fbLaden().then(() => { S.fehler = "Bitte noch einmal tippen."; render(); }, () => { S.fehler = "Die Anmeldung lädt gerade nicht. Bist du online?"; render(); }); return; }
+  if (!FB.auth) { fbLaden().then(() => { S.fehler = "Bitte noch einmal tippen."; render(); }, () => { S.fehler = "Die Anmeldung lädt gerade nicht. Bist du online?"; render(); if ((FB.fehl || 0) >= 2 && navigator.onLine) fbNeuVersuch(true); }); return; }
   FB.au.signInWithPopup(FB.auth, new FB.au.GoogleAuthProvider()).catch((e) => {
     const code = (e && e.code) || "";
     // Fenster blockiert oder hier nicht möglich (manche Web-Apps auf dem Home-Bildschirm): ganze Seite zu Google und zurück
@@ -274,8 +289,10 @@ const sauber = (x) => JSON.parse(JSON.stringify(x));
 function tipptGerade() { const el = document.activeElement; return !!(el && el.closest && el.closest("#app") && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/.test(el.type)))); }
 // iPhone-Tastatur (3.20): Dialoge passen sich dem sichtbaren Bereich an, damit das Eingabefeld der KI über der Tastatur bleibt.
 if (typeof window !== "undefined" && window.visualViewport) {
-  const vv = window.visualViewport, anpassen = () => { const r = document.documentElement.style; r.setProperty("--vv-h", vv.height + "px"); r.setProperty("--vv-top", vv.offsetTop + "px"); };
-  vv.addEventListener("resize", anpassen); vv.addEventListener("scroll", anpassen); anpassen();
+  const vv = window.visualViewport, anpassen = () => { const r = document.documentElement.style; r.setProperty("--vv-h", vv.height + "px"); r.setProperty("--vv-top", vv.offsetTop + "px");
+    // ab 3.110.1 (Fabian: Tab-Leiste schwebte bei offenem Ziffernblock mitten im Bild): bei offener Tastatur sitzt die untere Leiste unten im sichtbaren Bereich, Tabs und KI-Knopf ausgeblendet
+    const tast = window.innerHeight - vv.height - vv.offsetTop; document.documentElement.classList.toggle("tastatur", tast > 120); document.documentElement.classList.toggle("tast-fokus", tipptGerade() && /^(numeric|decimal)$/.test(document.activeElement.getAttribute("inputmode") || ""))  /* ab 3.110.2: auch wenn Safari die Fensterhöhe selbst verkleinert */; r.setProperty("--tast", Math.max(0, tast) + "px"); };
+  document.addEventListener("focusin", () => setTimeout(anpassen, 50)); document.addEventListener("focusout", () => setTimeout(anpassen, 50)); vv.addEventListener("resize", anpassen); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ anpassen();
 }
 // Ab 3.25 (Fabian: „manchmal verschwinden die Kommentare und Posts, bis man wieder auf den Reiter geht“): Safari meldet kein focusout,
 // wenn das Feld beim Neuzeichnen entfernt wird. Dann blieb renderWartet hängen und schluckte jedes spätere leise Neuzeichnen. Jetzt wird nachgesehen.

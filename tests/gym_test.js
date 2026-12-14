@@ -62,16 +62,23 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 3, 'Drei Vorlagen zum Start (Push, Pull, Beine)');
     await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
     ok(await p.evaluate(() => { const K = window.__kb; return K.naechstesGewicht(100, 'lh', 1) === 102.5 && K.naechstesGewicht(22.5, 'kh', 1) === 25 && K.standardBereich('kniebeugen').ziel === 6 && K.scheibenFuer(140).seite.every((s) => s !== 25) && K.bilder['sz-schraeg-skull'] === 2 && K.standardBereich('sz-schraeg-skull').ziel === 10; }), 'Machbare Gewichte (2,5-kg-Kurzhanteln, keine 25-kg-Scheiben) und Wiederholungsbereich');
-    { const erst = await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u), g = await p.locator(k('griff-training-0')).boundingBox();
-      await p.mouse.move(g.x + g.width / 2, g.y + g.height / 2); await p.mouse.down(); const z = await p.locator(k('griff-training-2')).boundingBox(); await p.mouse.move(g.x + g.width / 2, z.y + z.height / 2 + 40, { steps: 10 }); await p.mouse.up();
+    { const erst = await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u), g = await p.locator(k('ue-0') + ' .ue-kopf').boundingBox();
+      ok(!(await p.$(k('griff-training-0'))), 'Kein Griff mehr an der Übung (ab 3.111)');
+      await p.mouse.move(g.x + 30, g.y + g.height / 2); await p.mouse.down(); await p.waitForSelector(k('sortier'), { timeout: 3000 });
+      ok(await p.locator('.sortier-zeile').count() === await p.evaluate(() => window.__kb.S.aktiv.uebungen.length), 'Langdruck zeigt alle Übungen als kompakte Liste (ab 3.111)');
+      const z = await p.locator(k('sortier-2')).boundingBox(); await p.mouse.move(g.x + 30, z.y + z.height / 2 + 20, { steps: 12 }); await p.mouse.up();
+      ok(!(await p.$(k('sortier'))), 'Loslassen klappt die Liste wieder zu');
       const neu = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u));
-      ok(neu[0] !== erst && neu.includes(erst), 'Übung per Ziehen an eine andere Stelle verschoben');
+      ok(neu[0] !== erst && neu.includes(erst), 'Übung per Langdruck und Ziehen an eine andere Stelle verschoben');
       await p.evaluate((e) => { const a = window.__kb.S.aktiv.uebungen, i = a.findIndex((x) => x.u === e); a.unshift(a.splice(i, 1)[0]); window.__kb.render(); }, erst); }
     await p.click(k('ue-menue-0')); await p.click(k('ue-supersatz'));
     ok(await p.evaluate(() => { const a = window.__kb.S.aktiv.uebungen; return !!a[0].ss && a[0].ss === a[1].ss; }) && !!(await p.$(k('ss-0'))), 'Zwei Übungen als Supersatz verbunden');
     await p.fill(k('kg-0-0'), '60'); await p.fill(k('wdh-0-0'), '8'); await p.click(k('ok-0-0'));
     ok(!(await p.$(k('timer'))), 'Im Supersatz keine Pause nach der ersten Übung');
     await p.click(k('ok-0-0')); await p.fill(k('kg-0-0'), ''); await p.fill(k('wdh-0-0'), '');
+    await p.click(k('lb-' + (await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u)))); await p.fill(k('kg-0-0'), '45');
+    ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze[0].kg) === '20.41' && await p.inputValue(k('kg-0-0')) === '45', 'Pfund-Eingabe: 45 lb werden als 20,41 kg gespeichert (3.111)');
+    await p.click(k('lb-' + (await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u)))); await p.fill(k('kg-0-0'), '');
     await p.click(k('ue-menue-0')); await p.click(k('ue-supersatz-weg'));
     ok(await p.evaluate(() => !window.__kb.S.aktiv.uebungen[0].ss && !window.__kb.S.aktiv.uebungen[1].ss), 'Supersatz gelöst');
     ok(await p.locator('.uebung').count() === 5 && await p.locator('[data-k^="satz-0-"]').count() === 3, 'Push startet mit 5 Übungen zu je 3 Sätzen');
@@ -84,11 +91,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(/1 bis 2 in Reserve/.test(await p.textContent(k('hinweis'))), 'Nach der Reserve sagt ein Hinweis, was sie bewirkt (3.91)');
     ok(!!(await p.$(k('timer'))) && /2:(2\d|30)/.test(await p.textContent(k('timer-zeit'))), 'Nach dem Haken läuft die Pause der Vorlage (2:30)');
     ok(await p.getAttribute(k('kg-0-1'), 'placeholder') === '60' && await p.getAttribute(k('wdh-0-1'), 'placeholder') === '8', 'Nächster Satz schlägt 60 × 8 vor');
-    { const vorher = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u));
-      await p.click(k('ue-menue-0')); await p.click(k('ue-runter')); await p.click(k('ue-runter'));
-      const nach = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u)), platz = await p.textContent(k('ue-platz'));
-      ok(nach[2] === vorher[0] && nach[0] === vorher[1] && /Platz 3 von/.test(platz) && (await layout(p)).length === 0, 'Übung im Menü zweimal nach unten verschoben, Menü bleibt offen (ab 3.109) ' + platz);
-      await p.click(k('ue-hoch')); await p.click(k('ue-hoch')); ok(await p.evaluate((v) => JSON.stringify(window.__kb.S.aktiv.uebungen.map((x) => x.u)) === JSON.stringify(v), vorher), 'Und wieder ganz nach oben');
+    { await p.click(k('ue-menue-0'));
+      ok(!(await p.$(k('ue-hoch'))) && !(await p.$(k('ue-runter'))) && !!(await p.$(k('ue-tipp'))) && (await layout(p)).length === 0, 'Im Übungsmenü keine Nach-oben/unten-Punkte mehr, nur ein Tipp (ab 3.111)');
       await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.render(); }); }
     ok(await p.getAttribute(k('kg-0-2'), 'placeholder') === '60', 'Auch der übernächste Satz schlägt 60 kg vor');
     await satz(p, 0, 1); await satz(p, 0, 2);
@@ -109,6 +113,27 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!!(await p.$(k('dialog-fertig'))) && /Tim und Lena/.test(await p.textContent(k('dialog-fertig'))), 'Partner in der Zusammenfassung ergänzt, Zusammenfassung bleibt offen');
     ok(/1\.440/.test(await p.textContent(k('dialog-fertig'))), 'Zusammenfassung: 1.440 kg bewegt');
     await p.click(k('fertig-zu'));
+    // ab 3.111: automatische Aufwärmsätze vor großen Grundübungen, Einstellung je Übung in der Vorlage, Übernahme aus dem Training
+    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('empfehlung-0'));
+    const aw = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => ({ u: x.u, w: x.saetze.filter((s) => s.art === 'w').length, a: x.saetze.filter((s) => s.art !== 'w').length, aw0: x.aw0 || 0, kg: x.saetze.filter((s) => s.art === 'w').map((s) => s.kg) })));
+    ok(aw[0].w === 2 && aw[0].a === 3 && aw[0].aw0 === 2 && aw[0].kg[0] < aw[0].kg[1] && aw[0].kg[1] < 62.5, 'Automatik: große Grundübung (Bankdrücken) startet mit 2 Aufwärmsätzen vor 3 Arbeitssätzen ' + JSON.stringify(aw[0]));
+    ok(aw.slice(1).every((x) => x.w === 0 || ['schraegbank', 'schulterdruecken', 'kh-schulter'].includes(x.u)), 'Automatik: Isolationsübungen bekommen keine Aufwärmsätze ' + JSON.stringify(aw.map((x) => x.u + ':' + x.w)));
+    ok(await p.evaluate(() => !window.__kb.planAenderungen(window.__kb.S.aktiv).liste.some((a) => a.typ === 'aufwaerm')), 'Automatische Aufwärmsätze allein ändern die Vorlage nicht');
+    const awTr = await p.evaluate(() => { const A = window.__kb.S.aktiv, x = A.uebungen[0]; x.saetze = x.saetze.filter((s) => s.art !== 'w'); const l1 = window.__kb.planAenderungen(A).liste.find((a) => a.typ === 'aufwaerm');
+      x.saetze.unshift({ kg: 40, wdh: 5, art: 'w', ok: false }, { kg: 50, wdh: 3, art: 'w', ok: false }, { kg: 55, wdh: 2, art: 'w', ok: false }); const l2 = window.__kb.planAenderungen(A).liste.find((a) => a.typ === 'aufwaerm'); return { l1: l1 && l1.neu, l2: l2 && l2.neu }; });
+    ok(awTr.l1 === 0 && awTr.l2 === 3, 'Aufwärmsätze weg oder dazu im Training werden für die Vorlage vorgeschlagen ' + JSON.stringify(awTr));
+    await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.S.db.einst.aufwaermAuto = false; window.__kb.zeige('training'); });
+    await p.click(k('vorlage-bearbeiten-start-push')); await p.waitForSelector(k('v-aw-0'));
+    ok(await p.inputValue(k('v-aw-0')) === '', 'Vorlage: Aufwärmen steht auf „Automatisch“'); await p.selectOption(k('v-aw-0'), '2');
+    ok(await p.evaluate(() => window.__kb.S.db.vorlagen['start-push'].uebungen[0].aw) === 2, 'Vorlage: 2 Aufwärmsätze gespeichert');
+    await p.evaluate(() => window.__kb.zeige('training'));
+    await p.evaluate(() => { window.__kb.S.db.einst.aufwaermAuto = false; });
+    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('empfehlung-0'));
+    ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.filter((s) => s.art === 'w').length) === 2, 'Aufwärmsätze aus der Vorlage gelten auch bei ausgeschalteter Automatik');
+    await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.S.db.vorlagen['start-push'].uebungen[0].aw = 0; window.__kb.S.db.einst.aufwaermAuto = true; window.__kb.zeige('training'); });
+    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('empfehlung-0'));
+    ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.filter((s) => s.art === 'w').length) === 0, 'Vorlage „Keine“ schlägt die Automatik');
+    await p.evaluate(() => { const S = window.__kb.S; S.aktiv = null; delete S.db.vorlagen['start-push'].uebungen[0].aw; S.db.einst.aufwaermAuto = false; window.__kb.zeige('training'); });
     // zweites Training: Empfehlung und Rekord
     await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('empfehlung-0'));
     ok(/62,5 kg/.test(await p.textContent(k('empfehlung-0'))), 'Empfehlung nach allen Zielwiederholungen: 62,5 kg');
@@ -510,7 +535,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => {
       const K = window.__kb, DB = window.__fsDB = {}, ich = 'ichUid12345';
       const nein = () => { const e = new Error('Missing or insufficient permissions.'); e.code = 'permission-denied'; throw e; };
-      const FELDER = ['uid', 'name', 't', 'titel', 'text', 'dauer', 'saetze', 'kg', 'uebungen', 'bild', 'tr', 'likes', 'sicht'];
+      const FELDER = ['uid', 'name', 't', 'titel', 'text', 'dauer', 'saetze', 'kg', 'uebungen', 'bild', 'tr', 'likes', 'sicht', 'sterne', 'mak', 'mit', 'begl'];
       K.FB.db = {};
       K.FB.fs = { doc: (db, ...t) => ({ pfad: t.join('/') }), collection: (db, ...t) => ({ n: t.join('/') }), limit: (n) => ({ limit: n }), query: (c, ...teile) => ({ c, teile }), where: (f, op, v) => ({ wo: { f, op, v } }),
         getDoc: async (r) => ({ exists: () => !!DB[r.pfad], data: () => JSON.parse(JSON.stringify(DB[r.pfad])) }),
