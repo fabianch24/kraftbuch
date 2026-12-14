@@ -23,9 +23,9 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 - Reserve (RIR) soll spürbar wirken. KI-Makros per Foto (nur Gemini, Schritt essen in ki/kern.mjs) hat er gewollt.
 
 ## Stand
-- Live auf Netlify (12.12.): 3.113.0 = Beiträge mit Makros/Sternen/Begleitung + Aufwärmsätze 3.112 + Langdruck-Verschieben 3.111 + Tastatur-Fix. Arbeitszweig claude/project-thread-ogrhy4 (noch nicht auf main). Offen: firestore.rules (neue Feed-Felder sterne, mak, mit, begl) in der Firebase-Konsole veröffentlichen. Es veröffentlicht nur eine Sitzung, vorher alle Zweige mergen.
-- Main: 3.110.0 (Strong-Import ohne englische Übungen). Bericht der Nachtschicht: https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo
-- iPhone/WebKit-Prüfstrecke: Zwischenstand auf Branch `claude/project-thread-50ndmz` (tests/iphone/: einrichten.sh holt WebKit von mcr.microsoft.com, weil cdn.playwright.dev gesperrt ist; kraftbuch.js = Rundgang über 18 Seiten mit Strong-Testdaten, ~25 s je Farbschema; Bericht in iphone-bilder/bericht.md). Erster echter Fund: Nach einem Satz verdeckt die Pausenleiste die RIR-Knöpfe („Wie viele Wiederholungen wären noch gegangen?“). Offen: Fehlalarme im hellen Modus (plan-erstellen, training) aussortieren, Klausurtrainer-Rundgang, Doku, auf main bringen.
+- Live auf Netlify (14.12.): 3.114.0 = alles zusammen (Beiträge mit Makros/Sternen/Begleitung, Aufwärmsätze, Langdruck-Verschieben, Tastatur-Fix, Pfund-Eingabe). Main = Live-Stand, alle Zweige eingemergt. Firestore-Regeln live schon mit sterne/mak/mit/begl (14.12. geprüft), nichts offen. Es veröffentlicht nur eine Sitzung.
+- Bericht der Nachtschicht: https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo
+- iPhone/WebKit-Prüfstrecke: Zwischenstand auf Branch `claude/project-thread-50ndmz` (tests/iphone/, in main). Offen: Fehlalarme im hellen Modus aussortieren, Pausenleiste verdeckt RIR-Knöpfe, Klausurtrainer-Rundgang.
 - Bilder aus dem alten Projekt: doku/bilder/ (Abstände vorher/nachher, Latziehen Start/Ende für die Übungsanimation).
 - Idee: Übungsvideo-/Animationsablauf (uebungsvideo.yml) soll in die KI-Zentrale umziehen (Gemini; Veo kostet Geld; Hintergrundjob wegen Netlify-Zeitlimit).
 
