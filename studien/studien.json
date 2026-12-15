@@ -1,6 +1,6 @@
 {
- "stand": "2026-12-14T10:10:46.276Z",
- "gesucht": "2026-12-08T23:22:12.914Z",
+ "stand": "2026-12-15T16:25:55.384Z",
+ "gesucht": "2026-12-15T16:25:55.384Z",
  "eintraege": [
   {
    "pmid": "41343037",
@@ -1272,6 +1272,33 @@
    }
   },
   {
+   "pmid": "28756746",
+   "doi": "10.1089/rej.2017.1921",
+   "titel": "Nordic Walking Can Be Incorporated in the Exercise Prescription to Increase Aerobic Capacity, Strength, and Quality of Life for Elderly: A Systematic Review and Meta-Analysis.",
+   "autoren": "Bullo V, Gobbo S, Vendramin B u. a.",
+   "jahr": 2018,
+   "journal": "Rejuvenation Res",
+   "art": "Metaanalyse",
+   "thema": "ausdauer",
+   "kern": false,
+   "kurz": "Nordic Walking verbessert bei älteren Menschen Ausdauer, Muskelkraft, Balance und Lebensqualität.",
+   "ergebnis": "Die Analyse fasste 15 Studien mit Teilnehmern im Alter von 60 bis 92 Jahren zusammen, die Nordic Walking untersuchten. Im Vergleich zu einer sitzenden Lebensweise zeigte Nordic Walking deutliche Verbesserungen bei dynamischer Balance (0,30), funktioneller Balance (0,62), Muskelkraft der oberen Gliedmaßen (0,66) und der unteren Gliedmaßen (0,43) sowie bei der aeroben Kapazität (0,92). Gegenüber einfachem Gehen war Nordic Walking besser für dynamische Balance (0,30), Flexibilität der unteren Extremitäten (0,47) und die Lebensqualität (0,53), während reines Gehen die aerobe Kapazität leicht stärker steigerte (-0,21). Im Vergleich zu Krafttraining erzielte Nordic Walking ebenfalls höhere Werte bei dynamischer Balance (0,33), Muskelkraft der unteren Extremitäten (0,39), aerober Kapazität (0,75), Flexibilität des Oberkörpers (0,41) und Lebensqualität (0,93).",
+   "praxis": "Du kannst Nordic Walking als ergänzendes Ausdauertraining nutzen; es stärkt neben dem Herz-Kreislauf auch die Bein- und Armmuskulatur und verbessert die Koordination.",
+   "grenzen": "",
+   "studien": 15,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-15",
+   "ki": "cloudflare/gpt-oss-120b",
+   "pruefer": "gemini-3.5-flash-lite",
+   "fassung": 2,
+   "en": {
+    "kurz": "Nordic walking improves endurance, muscle strength, balance, and quality of life in older adults.",
+    "ergebnis": "The review combined 15 studies that included people aged 60 to 92 who did Nordic walking. Compared with a sedentary lifestyle, Nordic walking led to clear improvements in dynamic balance (0.30), functional balance (0.62), upper-body muscle strength (0.66) and lower-body muscle strength (0.43), as well as aerobic capacity (0.92). Compared with ordinary walking, Nordic walking was better for dynamic balance (0.30), lower-leg flexibility (0.47) and quality of life (0.53), while plain walking improved aerobic capacity slightly more (-0.21). Compared with strength training, Nordic walking also showed higher scores for dynamic balance (0.33), lower-body muscle strength (0.39), aerobic capacity (0.75), upper-body flexibility (0.41) and quality of life (0.93).",
+    "praxis": "You can use Nordic walking as an additional cardio workout; it strengthens the heart-and-lung system as well as the leg and arm muscles and improves coordination.",
+    "grenzen": ""
+   }
+  },
+  {
    "pmid": "22002517",
    "doi": "10.1519/JSC.0b013e31823a3e2d",
    "titel": "Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises.",
@@ -1407,6 +1434,33 @@
    }
   },
   {
+   "pmid": "42977993",
+   "doi": "10.1186/s13102-026-01943-y",
+   "titel": "Hypoxic exposure and air-quality reporting in normobaric hypoxic resistance training: a systematic evidence map and exploratory meta-analysis.",
+   "autoren": "Guan Z, Wang Z, Mao C u. a.",
+   "jahr": 2026,
+   "journal": "BMC Sports Sci Med Rehabil",
+   "art": "Systematisches Review",
+   "thema": "sonstiges",
+   "kern": false,
+   "kurz": "Hypoxisches Krafttraining zeigt keinen klaren Vorteil gegenüber normalem Training für Kraft und Muskelmasse.",
+   "ergebnis": "Die Übersicht untersuchte normobarisches hypoxisches Krafttraining im Vergleich zu normalem Krafttraining. 16 unabhängige Studien wurden erfasst, 13 davon lieferten Daten für Meta-Analysen. Für die maximale Kraft der Unterkörper (7 Studien) und die fettfreie Muskelmasse (5 Studien) zeigte sich kein klarer zusätzlicher Nutzen von hypoxischem Training. Der Körperfettanteil tendierte leicht niedriger bei hypoxischem Training (5 Studien), jedoch war das Ergebnis unsicher.",
+   "praxis": "Für dein Krafttraining bringt das Trainieren unter Sauerstoffarmut laut den vorliegenden Daten keinen eindeutigen Mehrwert für Kraft oder Muskelaufbau. Du kannst also auf normales Training setzen, ohne extra hypoxische Bedingungen zu suchen.",
+   "grenzen": "Die Analysen sind explorativ und basieren auf wenigen Studien, besonders für lokale Muskelparameter.",
+   "studien": 16,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-15",
+   "ki": "cloudflare/gpt-oss-120b",
+   "pruefer": "gemini-3.5-flash-lite",
+   "fassung": 2,
+   "en": {
+    "kurz": "Hypoxic strength training shows no clear advantage over normal training for strength and muscle mass.",
+    "ergebnis": "The review looked at normobaric hypoxic strength training compared with normal strength training. Sixteen independent studies were included, 13 of them provided data for meta-analyses. For maximal lower-body strength (7 studies) and fat-free muscle mass (5 studies) there was no clear additional benefit from hypoxic training. Body fat percentage tended to be slightly lower with hypoxic training (5 studies), but the result was uncertain.",
+    "praxis": "For your strength training, training in low-oxygen conditions does not provide a clear extra benefit for strength or muscle growth according to the available data. You can therefore stick with normal training and don’t need to look for hypoxic conditions.",
+    "grenzen": "The analyses are exploratory and based on a small number of studies, especially for local muscle parameters."
+   }
+  },
+  {
    "pmid": "39747583",
    "doi": "10.1007/s00421-024-05700-2",
    "titel": "The additive effect of neuromuscular electrical stimulation and resistance training on muscle mass and strength.",
@@ -1493,6 +1547,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Praxis-Empfehlung (Krafttraining lohnt sich) ist ein Tipp, der nicht aus dem Abstract folgt; Angabe der Teilnehmendenzahl = 0, obwohl im Abstract keine Teilnehmerzahl genannt wird"
   },
+  "26359066": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Ein Tipp, der nicht aus dem Abstract folgt (besonders wenn du noch nicht regelmäßig trainierst)."
+  },
   "27102172": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Statistikbegriff verwendet: Effektgröße; Statistikbegriff verwendet: Effektgröße 0,49 vs. 0,30"
@@ -1541,6 +1599,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Angabe zur Gesamtzahl der Teilnehmenden gemacht wird und 0 offensichtlich falsch ist."
   },
+  "33525908": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie „Set“ oder „Hypertrophie“ / nicht erlaubte Formulierung im Text wie „Effekt“ / implizit Statistik (wobei hier „klarer Nutzen“ steht, aber prüfe auf unerlaubte Wörter)"
+  },
   "33774145": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird und 0 falsch ist; Formulierung \"deutlich\" übertreibt die Stärke des Effekts, der im Abstract nur als moderat (SMD 0.54) beschrieben wird"
@@ -1581,6 +1643,14 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Die Zusammenfassung gibt an, dass Sprint- und Sprungleistung kurz-fristig (nach einer Stunde) abfallen, obwohl der Abstract nur Sprint nach 1 h und Sprung nach 6 h als beeinträchtigt berichtet – die Zeitangabe für die Sprung-Beeinträchtigung ist falsch."
   },
+  "37229231": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Abkürzung ohne Erklärung verwendet (CRF nicht erklärt, sofern als solche gewertet, aber hier spezifischer: Verwendung von Statistikbegriffen/Fachwörtern oder Aussagen, die über den Abstract hinausgehen: im Abstract steht, dass Widerstandstraining UND kombiniertes Training Handgrip strength …"
+  },
+  "37293426": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter / Übersetzung von Fachbegriffen (Verwendung von 'nachgiebiges' statt exzentrisches Training)"
+  },
   "37523092": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts „Set“ in der Zusammenfassung; Statistikbegriffe oder verbotene Wörter (wobei „Set“ explizit genannt wurde)"
@@ -1604,6 +1674,10 @@
   "39794667": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Angabe zur Teilnehmerzahl erfolgt; die Zahl ist nicht korrekt."
+  },
+  "39903375": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie „Set“; Aussage in den Grenzen („beruhen auf einer begrenzten Zahl von Studien“) geht über den Abstract hinaus"
   },
   "39953203": {
    "versuche": 1,
@@ -1658,16 +1732,20 @@
    "grund": "Prüfung nicht bestanden: Zusammenfassung nennt „gesunde Menschen“, obwohl im Abstract die Population nicht als gesund beschrieben wird.; Praxis-Abschnitt impliziert eine sichere kausale Wirkung des Trainings auf Kraft und Sehne, während der Abstract nur vorsichtige, nicht-kausale Schlussfolgerungen zulässt."
   },
   "42954267": {
-   "versuche": 2,
-   "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Angabe zur Teilnehmerzahl gemacht wird"
-  },
-  "42977993": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Abkürzungen NHRT und NRT werden nicht erklärt"
+   "versuche": 3,
+   "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts bzw. nicht übersetzten Begriffs in der Zusammenfassung (\"DEXA\" statt \"DXA\" oder lang, wobei DEXA hier im Abstract steht, aber im deutschen Text ist es ein englisches Fachwort/Abkürzung - prüfe andere Fehler); Statistikbegriff oder englisches Fachwort oder …"
   },
   "43017291": {
-   "versuche": 2,
-   "grund": "Prüfung nicht bestanden: Praxis-Abschnitt enthält einen Hinweis/Tipp, der nicht aus dem Abstract folgt (z. B. die Aussage, dass das Ergebnis keine direkte Handlungsanweisung für das eigene Krafttraining liefert)."
+   "versuche": 3,
+   "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts bzw. Begriffs im JSON-Schlüssel oder Kontext nicht relevant, aber Prüfung auf Statistikbegriffe zeigt: Der Abstract enthält 'significantly', 'SMD', '95% CI', 'P = 0.018', während die Zusammenfassung diese vermeidet; allerdings enthält der Abstract …"
+  },
+  "43155272": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts 'Sets' (bzw. 'halbe Sätze', 'direkte Sätze') teilweise im Text, wobei 'Sets' ein englisches Fachwort ist.; Statistikbegriff oder verbotenes Wort: 'Meta-Regressionen' bzw. 'Meta-Regressions' (Regression/Meta-Regressions); Die Aussage im Praxisteil '...pro Übung …"
+  },
+  "43171007": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe (p-Wert, Effektstärke, Konfidenzintervall, posterior, signifikant) oder englische Fachwörter wie „Set“ oder „Hypertrophie“ (oder unerlaubte Statistik/Fachbegriffe in der Zusammenfassung? Nein, aber ‚gesunden‘ steht im Abstract nicht für die Teilnehmenden)."
   }
  },
  "abgelehnt": {
@@ -1693,6 +1771,7 @@
   "34407619": "Patienten, Kinder oder Tiere",
   "34911483": "Patienten, Kinder oder Tiere",
   "34993651": "Patienten, Kinder oder Tiere",
+  "35023448": "Patienten, Kinder oder Tiere",
   "35160137": "KI: Die Arbeit untersucht Menschen mit Schluckstörungen (Oropharyngeale Dysphagie) und ist damit eine medizinische Untersuchung an Patienten.",
   "35248264": "Patienten, Kinder oder Tiere",
   "35273011": "Patienten, Kinder oder Tiere",
@@ -1702,12 +1781,15 @@
   "35687555": "Patienten, Kinder oder Tiere",
   "35754291": "Patienten, Kinder oder Tiere",
   "35968662": "Patienten, Kinder oder Tiere",
+  "36192838": "KI: Die Arbeit untersucht erwachsene Lebertransplantations-Patienten, nicht gesunde Erwachsene.",
   "36399498": "Patienten, Kinder oder Tiere",
   "36497565": "Patienten, Kinder oder Tiere",
   "36882046": "Patienten, Kinder oder Tiere",
   "37028708": "Patienten, Kinder oder Tiere",
+  "37080388": "Patienten, Kinder oder Tiere",
   "37196876": "Patienten, Kinder oder Tiere",
   "37254274": "Patienten, Kinder oder Tiere",
+  "37386114": "Patienten, Kinder oder Tiere",
   "37400288": "Patienten, Kinder oder Tiere",
   "37417618": "Patienten, Kinder oder Tiere",
   "37571361": "Patienten, Kinder oder Tiere",
@@ -1724,6 +1806,7 @@
   "39567607": "Patienten, Kinder oder Tiere",
   "39572015": "Patienten, Kinder oder Tiere",
   "39636953": "Patienten, Kinder oder Tiere",
+  "39924923": "KI: Studie untersucht krankenhauskritisch Kranke, nicht gesunde Erwachsene.",
   "39946864": "Patienten, Kinder oder Tiere",
   "40090422": "Patienten, Kinder oder Tiere",
   "40456518": "Patienten, Kinder oder Tiere",
@@ -1733,6 +1816,7 @@
   "40944241": "Patienten, Kinder oder Tiere",
   "40972257": "KI: Die Arbeit untersucht Intensivpatienten auf der Intensivstation unter beatmeten Bedingungen und keine gesunden Erwachsenen.",
   "41004414": "Patienten, Kinder oder Tiere",
+  "41126135": "Patienten, Kinder oder Tiere",
   "41163292": "Patienten, Kinder oder Tiere",
   "41194011": "Patienten, Kinder oder Tiere",
   "41204079": "Patienten, Kinder oder Tiere",
@@ -1740,10 +1824,12 @@
   "41365305": "Patienten, Kinder oder Tiere",
   "41525792": "KI: Die Arbeit untersucht auch Jugendliche unter 18 Jahren (ab 15 Jahren).",
   "41654002": "KI: Die Studie untersucht Personen mit einer Krankheit (Schlafapnoe) und keine gesunden Erwachsenen.",
+  "41661307": "Patienten, Kinder oder Tiere",
   "41663490": "KI: Die Studie untersucht das Rumpftraining bei Rückschlagsportlern für sportartspezifische Leistungen und nicht die allgemeinen Effekte von Krafttraining für …",
   "41877354": "KI: Die Studie untersucht Behandlungen mit Medikamenten gegen Übergewicht oder Adipositas und ist daher nicht für gesundes Krafttraining relevant.",
   "42045298": "KI: Studie untersucht ältere Menschen mit kognitiver Beeinträchtigung, nicht gesunde Erwachsene.",
   "42155970": "Patienten, Kinder oder Tiere",
+  "42309659": "Patienten, Kinder oder Tiere",
   "42484554": "kein Abstract",
   "42698552": "Patienten, Kinder oder Tiere",
   "42904163": "Patienten, Kinder oder Tiere",
@@ -1756,10 +1842,11 @@
   "43032781": "Patienten, Kinder oder Tiere",
   "43069206": "Patienten, Kinder oder Tiere",
   "43092945": "Patienten, Kinder oder Tiere",
-  "43128551": "KI: Die Studie untersucht das Ertragen von hohen Fliehkräften bei Kampfpiloten und keine typischen Ziele des Krafttrainings wie Muskelaufbau oder Kraftgewinn."
+  "43128551": "KI: Die Studie untersucht das Ertragen von hohen Fliehkräften bei Kampfpiloten und keine typischen Ziele des Krafttrainings wie Muskelaufbau oder Kraftgewinn.",
+  "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-14",
-  "start": 600
+  "tag": "2026-12-15",
+  "start": 680
  }
 }
