@@ -1058,6 +1058,18 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       ok(!(await layout(p)).length, breite + ' px: Training bearbeiten: Layout ' + JSON.stringify(await layout(p)));
       await p.evaluate(() => { const K = window.__kb; K.S.dialog = null; K.S.hinweis = null; delete K.S.db.trainings.edit1; K.S.trEdit = null; K.zeige('training'); });
     }
+    // ab 3.115: Favoriten
+    {
+      await p.evaluate(() => { const K = window.__kb; K.S.db.einst.fav = {}; K.zeige('uebung', { id: 'bankdruecken' }); });
+      await p.waitForSelector(k('fav-bankdruecken')); await p.click(k('fav-bankdruecken'));
+      ok(await p.evaluate(() => !!window.__kb.S.db.einst.fav.bankdruecken) && (await p.getAttribute(k('fav-bankdruecken'), 'aria-pressed')) === 'true', breite + ' px: Favorit gesetzt');
+      await p.evaluate(() => { const K = window.__kb; K.zeige('uebungen'); });
+      await p.waitForSelector(k('gruppe-Favoriten')); await p.click(k('gruppe-Favoriten'));
+      const fl = await p.locator('.ue-zeile').count();
+      ok(fl === 1 && /Bankdrücken/.test(await p.textContent('.ue-zeile')), breite + ' px: Filter Favoriten zeigt nur Favoriten (' + fl + ')');
+      ok(!(await layout(p)).length, breite + ' px: Favoriten Layout ' + JSON.stringify(await layout(p)));
+      await p.evaluate(() => { const K = window.__kb; K.S.db.einst.fav = {}; K.S.para = {}; K.zeige('training'); });
+    }
     ok(!fehler.length, breite + ' px Nachtschicht: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     await ctx.close();
   }

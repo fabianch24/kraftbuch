@@ -1006,9 +1006,11 @@ function zuletztUebungen(gruppe, n) {
 function zuletztTeil(D, zeileVon) {
   if (suchForm(D.suche || "")) return [];
   const da = D.einzeln && D.fuer === "tausch" && S.aktiv ? new Set(S.aktiv.uebungen.map((x) => x.u)) : null;
-  const liste = zuletztUebungen(D.gruppe, 6).filter((u) => !da || !da.has(u.id));
-  if (!liste.length) return [];
-  return [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-zuletzt" }, "Zuletzt benutzt"), ...liste.map((u) => zeileVon(u, "z-")),
+  const favs = favoritenListe().map(uebung).filter((u) => (!D.gruppe || u.gruppe === D.gruppe) && (!da || !da.has(u.id))).slice(0, 8);
+  const liste = zuletztUebungen(D.gruppe, 6).filter((u) => (!da || !da.has(u.id)) && !favs.some((f) => f.id === u.id));
+  if (!liste.length && !favs.length) return [];
+  return [...(favs.length ? [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-favoriten" }, "Favoriten"), ...favs.map((u) => zeileVon(u, "f-"))] : []),
+    ...(liste.length ? [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-zuletzt" }, "Zuletzt benutzt"), ...liste.map((u) => zeileVon(u, "z-"))] : []),
     h("p", { class: "wahl-titel klein leise fett" }, "Alle Übungen")];
 }
 
@@ -1066,7 +1068,7 @@ function gemachtTreffer(suche, z) {
   const liste = ids.map(uebung).filter((u) => !w.length || w.every((x) => suchForm(listenName(u) + " " + u.name).includes(x)));
   return liste.sort((a, b) => z[b.id].n - z[a.id].n || z[b.id].zuletzt - z[a.id].zuletzt);
 }
-function gemachtUnter(e) { return e ? e.n + "× trainiert · zuletzt " + datumText(e.zuletzt) : ""; }
+function gemachtUnter(e) { return e ? e.fav && !e.n ? "noch nicht trainiert" : e.n + "× trainiert · zuletzt " + datumText(e.zuletzt) : ""; }
 
 // ab 3.84: Satz kurz als Text ohne „0 × 8“ bei Körpergewicht; Sekunden und Minuten mit Einheit
 function satzKurz(uid, s, eng) {
@@ -1300,4 +1302,17 @@ function trNachtragen(ids) {
   if (!uebungen.length) return;
   S.db.trainings[id] = { id, name: "Nachgetragenes Training", start, ende: start + 3600e3, t: jetzt(), nachgetragen: true, uebungen };
   S.trEdit = id; sichern("t-" + monatVon(start)); zeige("tr", { id });
+}
+
+// ab 3.115 (Nachtschicht): Favoriten. Stern neben der Muskelgruppe in der Übungsansicht (`einst.fav = { übungId: true }`, geht per Konto mit),
+// in der Übungsliste der Filter „Favoriten“ (nur sichtbar, wenn es welche gibt) und in der Übungswahl stehen Favoriten oben bei „Zuletzt benutzt“.
+function favoritenListe() { const f = (S.db && S.db.einst && S.db.einst.fav) || {}; return Object.keys(f).filter((id) => f[id] && uebung(id).name !== "Unbekannte Übung"); }
+function favoritenZahlen() {
+  const z = {}, g = gemachtZahlen(); for (const id of favoritenListe()) { const k = (uebung(id).v && VARIANTEN[uebung(id).v] && VARIANTEN[uebung(id).v].length > 1 ? VARIANTEN[uebung(id).v][0] : id); z[id] = { fav: true, n: (g[k] || g[id] || {}).n || 0, zuletzt: (g[k] || g[id] || {}).zuletzt || 0 }; }
+  return z;
+}
+function favKnopf(id) {
+  const an = !!((S.db.einst.fav || {})[id]);
+  return h("button", { type: "button", class: "fav-knopf" + (an ? " an" : ""), "data-k": "fav-" + id, "aria-pressed": an ? "true" : "false", "aria-label": an ? "Aus Favoriten entfernen" : "Zu Favoriten",
+    onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; sichern(); render(); } }, ic("stern"), an ? "Favorit" : "Favorit?");
 }

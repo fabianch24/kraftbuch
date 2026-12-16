@@ -1280,3 +1280,9 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
   :root:not([data-modus="hell"]) .niveau-stufe.s3 { color: var(--blau); }
 }
 :root[data-modus="dunkel"] .niveau-stufe.s4 { color: #34d399; } :root[data-modus="dunkel"] .niveau-stufe.s5 { color: #fbbf24; } :root[data-modus="dunkel"] .niveau-stufe.s3 { color: var(--blau); }
+.mv-name { min-height: 40px; display: inline-flex; align-items: center; } .zurueck { padding: 12px 0; } .chips.varianten .var-mehr { min-height: 44px; }
+/* ab 3.115: Favoriten */
+.fav-knopf { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linie); background: none; color: var(--leise); font-weight: 650; position: relative; }
+.fav-knopf::after { content: ""; position: absolute; inset: -4px; }
+.fav-knopf.an { color: #b45309; border-color: currentColor; background: color-mix(in srgb, #d97706 14%, transparent); } .fav-knopf.an svg { fill: currentColor; }
+@media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) .fav-knopf.an { color: #fbbf24; } } :root[data-modus="dunkel"] .fav-knopf.an { color: #fbbf24; }
