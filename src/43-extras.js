@@ -377,8 +377,8 @@ function wochenRangliste() {
 // „Neu im Kraftbuch“ (ab 3.50): einmalige Karte oben auf der Startseite mit den Neuerungen der Nachtschicht. Weg mit „Verstanden“
 // (einst.neuGesehen, geht auf andere Geräte mit). Wer das Kraftbuch neu anfängt (noch kein Training), sieht sie nicht.
 function neuKarte() {
-  const E = S.db.einst, stand = "3.101"; if (E.neuGesehen === stand || !trainingsNeu().length) return null; /* ab 3.101 neuer Stand: das Neue vom 11.12. zuerst */
-  const punkte = [["kamera", "Nährwerte mit KI schätzen", "Foto der Mahlzeit, die KI trägt Kalorien und Eiweiß ein"], ["liste", "Programme GZCLP und Push/Pull/Beine", "Vorlagen › Fertige, mit Tag für Tag im Plan"],
+  const E = S.db.einst, stand = "3.119"; if (E.neuGesehen === stand || !trainingsNeu().length) return null; /* ab 3.101 neuer Stand: das Neue vom 11.12. zuerst */
+  const punkte = [["notiz", "Training bearbeiten und nachtragen", "im Verlauf: Zahlen korrigieren, Satz oder Übung dazu, vergessene Trainings"], ["stern", "Favoriten und Vorlage duplizieren", "Stern bei der Übung, Kopie in der Vorlage"], ["plus", "Plus-/Minus-Knöpfe am Gewicht", "optional in den Einstellungen"], ["kamera", "Nährwerte mit KI schätzen", "Foto der Mahlzeit, die KI trägt Kalorien und Eiweiß ein"], ["liste", "Programme GZCLP und Push/Pull/Beine", "Vorlagen › Fertige, mit Tag für Tag im Plan"],
     ["plus", "Import aus Strong und Hevy", "auch der neue Strong-Export und kopierter Text, in den Einstellungen"], ["funken", "Reserve zählt", "4+ in Reserve macht den nächsten Satz schwerer"],
     ["notiz", "Notizen als Haftnotiz", "je Übung und fürs ganze Training"], ["funken", "Vorschlag für heute", "passend zu erholten Muskeln, hier auf der Startseite"],
     ["kurve", "Kraftrechner, Ziele, alle Bestwerte", "in jeder Übung und im Fortschritt"], ["uhr", "Wenig Zeit? Kürzere Version jeder Vorlage", "Uhr-Knopf an der Vorlage"],
@@ -1321,4 +1321,19 @@ function favKnopf(id) {
 function vorlageDuplizieren(v) {
   const id = neueId(), kopie = JSON.parse(JSON.stringify(v)); kopie.id = id; kopie.name = (v.name + " (Kopie)").slice(0, 40); kopie.t = jetzt(); delete kopie.plan; delete kopie.weg;
   S.db.vorlagen[id] = kopie; sichern(); S.hinweis = "Kopie angelegt."; zeige("vorlage", { id });
+}
+
+// ab 3.119 (Nachtschicht, Vorbild JEFIT): optionale Plus-/Minus-Knöpfe unter dem Gewicht (Einstellungen › „Plus- und Minus-Knöpfe“, `einst.plusMinus`).
+// Schritt = Gewichtssprung der Übung (`gewichtsSchritt`); Ausgangswert ist das Feld, sonst der Vorschlag. In Pfund-Übungen ändert er das Pfundfeld um 5 lb.
+function gewichtSchritte(x, xi, s, si, v) {
+  const lb = istLb(x.u), u = uebung(x.u), schritt = lb ? 5 : gewichtsSchritt(u.geraet) || 2.5;
+  const aendern = (r) => {
+    const kg0 = s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? zahl(v.kg) : 0, anz0 = lb ? kgZuLb(isFinite(kg0) ? kg0 : 0) : (isFinite(kg0) ? kg0 : 0);
+    const neu = Math.max(0, Math.round((anz0 + r * schritt) * 100) / 100); s.kg = lb ? String(lbZuKg(neu)) : String(neu);
+    if (s.wdh == null || s.wdh === "") { const w = vorschlag(x, si).wdh; if (w > 0) s.wdh = String(w); }
+    sichern(); render();
+  };
+  return h("div", { class: "gewicht-schritte", "data-k": "schritte-" + xi + "-" + si },
+    h("button", { type: "button", class: "schritt-knopf", "data-k": "minus-" + xi + "-" + si, "aria-label": "Gewicht um " + kgText(schritt) + (lb ? " lb" : " kg") + " verringern", onclick: () => aendern(-1) }, "− " + kgText(schritt)),
+    h("button", { type: "button", class: "schritt-knopf", "data-k": "plus-" + xi + "-" + si, "aria-label": "Gewicht um " + kgText(schritt) + (lb ? " lb" : " kg") + " erhöhen", onclick: () => aendern(1) }, "+ " + kgText(schritt)));
 }

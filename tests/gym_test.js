@@ -788,9 +788,9 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => window.__kb.render());
     ok(/Ziel 3×/.test(await p.textContent(k('wochenziel'))) && /0\/3/.test(await p.textContent(k('woche'))) && await p.locator('.tag-punkt').count() === 7, breite + ' px: Wochenziel-Karte mit Ring und sieben Tagen');
     ok(!!(await p.$(k('neu-karte'))) && (await layout(p)).length === 0, breite + ' px: Karte „Neu im Kraftbuch“ bei vorhandenen Trainings');
-    ok(await p.locator('.neu-liste li').count() === 3, breite + ' px: Neu-Karte zeigt erst 3 Punkte'); await p.click(k('neu-alle')); ok(await p.locator('.neu-liste li').count() === 9, breite + ' px: alle 9 Neuerungen aufklappbar');
+    ok(await p.locator('.neu-liste li').count() === 3, breite + ' px: Neu-Karte zeigt erst 3 Punkte'); await p.click(k('neu-alle')); ok(await p.locator('.neu-liste li').count() === 12, breite + ' px: alle 12 Neuerungen aufklappbar');
     await p.click(k('neu-ok'));
-    ok(!(await p.$(k('neu-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.neuGesehen) === '3.101', breite + ' px: „Verstanden“ blendet die Neuigkeiten dauerhaft aus');
+    ok(!(await p.$(k('neu-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.neuGesehen) === '3.119', breite + ' px: „Verstanden“ blendet die Neuigkeiten dauerhaft aus');
     await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' })); await p.waitForSelector(k('anleitung-auf'));
     ok(await p.locator('[data-k="anleitung"] ol li').count() === 2 && await p.getAttribute('h1 + p .muskel-chip, .kopf .muskel-chip', 'class') !== null, breite + ' px: Übung schon trainiert: Anleitung kurz, Gruppe im Akzent-Chip (ab 3.103)');
     await p.click(k('anleitung-auf')); ok(await p.locator('[data-k="anleitung"] ol li').count() > 2 && (await layout(p)).length === 0, breite + ' px: Ganze Anleitung aufklappbar');
@@ -1078,6 +1078,16 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       const n1 = await p.evaluate(() => { const V = Object.values(window.__kb.S.db.vorlagen).filter((v) => !v.weg); return [V.length, V.some((v) => /\(Kopie\)/.test(v.name))]; });
       ok(n1[0] === n0 + 1 && n1[1], breite + ' px: Vorlage dupliziert');
       await p.evaluate(() => { const K = window.__kb; for (const v of Object.values(K.S.db.vorlagen)) if (/\(Kopie\)/.test(v.name)) delete K.S.db.vorlagen[v.id]; K.S.hinweis = null; K.zeige('training'); });
+    }
+    // ab 3.119: Plus-/Minus-Knöpfe am Gewicht
+    {
+      await p.evaluate(() => { window.__kb.S.db.einst.plusMinus = true; });
+      await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('plus-0-0'));
+      await p.fill(k('kg-0-0'), '60'); await p.evaluate(() => window.__kb.render()); await p.click(k('plus-0-0')); await p.click(k('plus-0-0')); await p.click(k('minus-0-0'));
+      const w = await p.inputValue(k('kg-0-0'));
+      ok(w === '62,5', breite + ' px: Plus/Minus ändert das Gewicht (' + w + ')');
+      ok(!(await layout(p)).length, breite + ' px: Plus/Minus Layout ' + JSON.stringify(await layout(p)));
+      await p.evaluate(() => { const K = window.__kb; K.S.db.einst.plusMinus = false; K.S.aktiv = null; K.S.timer = null; K.S.rirFrage = null; K.zeige('training'); });
     }
     ok(!fehler.length, breite + ' px Nachtschicht: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     await ctx.close();

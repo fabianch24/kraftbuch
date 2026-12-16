@@ -1287,3 +1287,7 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .fav-knopf.an { color: #b45309; border-color: currentColor; background: color-mix(in srgb, #d97706 14%, transparent); } .fav-knopf.an svg { fill: currentColor; }
 @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) .fav-knopf.an { color: #fbbf24; } } :root[data-modus="dunkel"] .fav-knopf.an { color: #fbbf24; }
 .emp-quelle { opacity: 1; color: var(--leise); }
+/* ab 3.119: Plus-/Minus-Knöpfe unter dem Gewicht */
+.gewicht-schritte { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; padding: 0 50px 2px 0; }
+.schritt-knopf { min-width: 76px; height: 40px; border-radius: 11px; border: 1px solid var(--linie); background: var(--blatt-2); color: var(--tinte); font-weight: 700; font-variant-numeric: tabular-nums; }
+.schritt-knopf:active { background: var(--blau-hell); color: var(--blau-tief); }
