@@ -2,6 +2,8 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.117.0: Vorlage duplizieren (Vorlagen-Ansicht › „Vorlage duplizieren“, `vorlageDuplizieren`, Kopie mit „(Kopie)“)
+
 ## 3.116.0: Favoriten (Nachtschicht 16./17.12.2026)
 - Stern „Favorit“ neben der Muskelgruppe in der Übungsansicht (`favKnopf`, `einst.fav`, geht per Konto mit). Übungsliste: Filter „Favoriten“ (nur wenn es welche gibt). Übungswahl: Favoriten stehen ganz oben vor „Zuletzt benutzt“.
 - Größere Tippflächen: Muskelnamen im Raster, „Zurück“, „+ N weitere“.

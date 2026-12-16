@@ -1070,6 +1070,15 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       ok(!(await layout(p)).length, breite + ' px: Favoriten Layout ' + JSON.stringify(await layout(p)));
       await p.evaluate(() => { const K = window.__kb; K.S.db.einst.fav = {}; K.S.para = {}; K.zeige('training'); });
     }
+    // ab 3.117: Vorlage duplizieren
+    {
+      const n0 = await p.evaluate(() => Object.values(window.__kb.S.db.vorlagen).filter((v) => !v.weg).length);
+      await p.evaluate(() => { const K = window.__kb; K.zeige('vorlage', { id: 'start-push' }); });
+      await p.waitForSelector(k('v-duplizieren')); await p.click(k('v-duplizieren'));
+      const n1 = await p.evaluate(() => { const V = Object.values(window.__kb.S.db.vorlagen).filter((v) => !v.weg); return [V.length, V.some((v) => /\(Kopie\)/.test(v.name))]; });
+      ok(n1[0] === n0 + 1 && n1[1], breite + ' px: Vorlage dupliziert');
+      await p.evaluate(() => { const K = window.__kb; for (const v of Object.values(K.S.db.vorlagen)) if (/\(Kopie\)/.test(v.name)) delete K.S.db.vorlagen[v.id]; K.S.hinweis = null; K.zeige('training'); });
+    }
     ok(!fehler.length, breite + ' px Nachtschicht: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     await ctx.close();
   }
