@@ -1275,7 +1275,7 @@ function trainingBearbeiten(tr) {
   const zeit = h("input", { type: "time", class: "zahl-eingabe edit-zeit", "data-k": "edit-zeit", "aria-label": "Uhrzeit", value: p(d.getHours()) + ":" + p(d.getMinutes()) });
   const zeitNeu = () => { if (!trEditZeit(tr, datum.value, zeit.value)) { S.hinweis = "Datum oder Uhrzeit passt nicht (nicht in der Zukunft)."; } render(); };
   datum.onchange = zeitNeu; zeit.onchange = zeitNeu;
-  return [h("section", { class: "karte stapel eng edit-kopf", "data-k": "edit-kopf" }, h("h2", null, "Training bearbeiten"), h("p", { class: "leise mini" }, "Jede Änderung ist sofort gespeichert. Auf die Satznummer tippen wechselt die Satzart."),
+  return [h("section", { class: "karte stapel eng edit-kopf", "data-k": "edit-kopf" }, h("h2", null, "Training bearbeiten"), h("input", { class: "suche edit-name", "data-k": "edit-name", "aria-label": "Name des Trainings", maxlength: 40, value: tr.name, oninput: (e) => { const n = e.target.value.trim(); if (n) { tr.name = n.slice(0, 40); trEditSpeichern(tr); } } }), h("p", { class: "leise mini" }, "Jede Änderung ist sofort gespeichert. Auf die Satznummer tippen wechselt die Satzart."),
       h("div", { class: "zeile umbruch" }, h("label", { class: "edit-feld dehn" }, h("span", { class: "leise klein" }, "Datum"), datum), h("label", { class: "edit-feld" }, h("span", { class: "leise klein" }, "Uhrzeit"), zeit))),
     tr.uebungen.map((x, xi) => h("article", { class: "karte stapel", "data-k": "edit-ue-" + xi },
       h("div", { class: "zeile" }, h("h3", { class: "dehn" }, uebung(x.u).name),
@@ -1289,4 +1289,15 @@ function trEditUebungenDazu(ids) {
   const tr = S.db.trainings[S.para.id]; if (!tr) return;
   for (const u of ids) tr.uebungen.push({ u, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null, saetze: [{ kg: null, wdh: standardBereich(u).ziel || 8, art: "n", ok: true }] });
   trEditSpeichern(tr);
+}
+
+// ab 3.115: Training nachtragen (vergessen aufzuzeichnen): Verlauf › „Training nachtragen“ wählt Übungen, legt ein Training für gestern 18 Uhr an
+// (Sätze vom letzten Mal vorbelegt, sonst 3 × 8) und öffnet es im Bearbeiten-Modus mit Namensfeld, Datum und Uhrzeit.
+function trNachtragen(ids) {
+  const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(18, 0, 0, 0); const start = d.getTime(), id = neueId();
+  const uebungen = ids.map((u) => { const l = letzteMit(u), sb = standardBereich(u), alt = l ? l.x.saetze.filter(zaehlt) : [];
+    return { u, ziel: sb.ziel, bis: sb.bis, pause: null, saetze: (alt.length ? alt.slice(0, 4) : [0, 1, 2]).map((s) => ({ kg: s && s.kg != null ? s.kg : null, wdh: s && s.wdh ? s.wdh : (sb.ziel || 8), art: "n", ok: true })) }; });
+  if (!uebungen.length) return;
+  S.db.trainings[id] = { id, name: "Nachgetragenes Training", start, ende: start + 3600e3, t: jetzt(), nachgetragen: true, uebungen };
+  S.trEdit = id; sichern("t-" + monatVon(start)); zeige("tr", { id });
 }

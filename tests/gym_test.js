@@ -1046,6 +1046,15 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       await p.evaluate(() => { const K = window.__kb; K.S.dialog = { art: 'wahl', fuer: 'tr-edit', gew: [] }; K.render(); });
       await p.evaluate(() => window.__kb.trEditUebungenDazu(['kniebeugen']));
       ok((await p.evaluate(() => window.__kb.S.db.trainings.edit1.uebungen.length)) === 2, breite + ' px: Training bearbeiten: Übung dazu');
+      const vorN = await p.evaluate(() => Object.keys(window.__kb.S.db.trainings).length);
+      await p.evaluate(() => { const K = window.__kb; K.zeige('verlauf'); });
+      await p.waitForSelector(k('tr-nachtragen')); await p.click(k('tr-nachtragen'));
+      await p.evaluate(() => { const K = window.__kb; K.S.dialog = null; K.S.trEdit = null; K.render(); });
+      await p.evaluate(() => window.__kb.trNachtragen(['bankdruecken', 'kniebeugen']));
+      await p.waitForSelector(k('edit-name')); await p.fill(k('edit-name'), 'Beine nachgetragen');
+      const nach = await p.evaluate(() => Object.values(window.__kb.S.db.trainings).find((t) => t.nachgetragen));
+      ok(nach && nach.name === 'Beine nachgetragen' && nach.uebungen.length === 2 && nach.uebungen[0].saetze.every((s) => s.ok && s.wdh > 0) && nach.start < Date.now(), breite + ' px: Training nachtragen legt ein bearbeitbares Training für gestern an');
+      await p.evaluate((id) => { const K = window.__kb; delete K.S.db.trainings[id]; K.S.trEdit = null; K.S.stapel = []; K.zeige('training'); K.zeige('tr', { id: 'edit1' }); K.S.trEdit = 'edit1'; K.render(); }, nach.id);
       ok(!(await layout(p)).length, breite + ' px: Training bearbeiten: Layout ' + JSON.stringify(await layout(p)));
       await p.evaluate(() => { const K = window.__kb; K.S.dialog = null; K.S.hinweis = null; delete K.S.db.trainings.edit1; K.S.trEdit = null; K.zeige('training'); });
     }
