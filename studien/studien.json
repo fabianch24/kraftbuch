@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-15T16:25:55.384Z",
+ "stand": "2026-12-16T10:06:08.834Z",
  "gesucht": "2026-12-15T16:25:55.384Z",
  "eintraege": [
   {
@@ -1515,6 +1515,33 @@
    }
   },
   {
+   "pmid": "33359798",
+   "doi": "10.1016/j.jshs.2020.12.005",
+   "titel": "The effects of plyometric jump training on physical fitness attributes in basketball players: A meta-analysis.",
+   "autoren": "Ramirez-Campillo R, García-Hermoso A, Moran J u. a.",
+   "jahr": 2022,
+   "journal": "J Sport Health Sci",
+   "art": "Metaanalyse",
+   "thema": "sonstiges",
+   "kern": false,
+   "kurz": "Plyometrisches Sprungtraining verbessert bei Basketballern Sprungkraft, Sprint- und Richtungswechselschnelligkeit, Balance und Maximalkraft.",
+   "ergebnis": "Untersucht wurden die Auswirkungen von plyometrischem Sprungtraining (Reaktivkrafttraining mit schnellen Dehnungs-Verkürzungs-Zyklen) im Vergleich zu Kontrollgruppen anhand von 32 Studien mit 818 Basketballern. Das Training führte zu deutlichen Verbesserungen bei der Sprunghöhe, der Sprintzeit, der Richtungswechselschnelligkeit, der Balance sowie der Maximalkraft. Mehr als zwei Einheiten pro Woche brachten größere Fortschritte bei der Weitsprungdistanz als zwei oder weniger Einheiten.",
+   "praxis": "Wenn du Basketball spielst, steigerst du mit plyometrischem Sprungtraining deine Schnellkraft, Schnelligkeit, Balance und Maximalkraft, wobei mehr als zwei Einheiten pro Woche deine Weitsprungdistanz noch weiter verbessern können.",
+   "grenzen": "",
+   "studien": 32,
+   "teilnehmer": 818,
+   "aufgenommen": "2026-12-16",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Plyometric jump training improves jump power, sprint and change-direction speed, balance and maximal strength in basketball players.",
+    "ergebnis": "The effects of plyometric jump training (reactive strength training with fast stretch-shortening cycles) were examined compared with control groups in 32 studies involving 818 basketball players. The training produced clear improvements in jump height, sprint time, change-direction speed, balance and maximal strength. More than two sessions per week led to greater gains in long-jump distance than two or fewer sessions.",
+    "praxis": "If you play basketball, plyometric jump training will increase your explosive power, speed, balance and maximal strength, and doing more than two sessions per week can further improve your long-jump distance.",
+    "grenzen": ""
+   }
+  },
+  {
    "pmid": "28936703",
    "doi": "10.1007/s00421-017-3720-z",
    "titel": "Cross-education of muscular strength following unilateral resistance training: a meta-analysis.",
@@ -1550,6 +1577,10 @@
   "26359066": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Ein Tipp, der nicht aus dem Abstract folgt (besonders wenn du noch nicht regelmäßig trainierst)."
+  },
+  "26420238": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Verwendung des Statistikbegriffs 'Effektgröße'; Verwendung des englischen Fachworts 'Set'"
   },
   "27102172": {
    "versuche": 3,
@@ -1627,6 +1658,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl 0 ist im Abstract nicht angegeben und ist somit ein falscher Wert; Formulierung 'deutlichen Einbußen' übertreibt die im Abstract beschriebenen moderaten Rückgänge"
   },
+  "34937974": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben – im Abstract wird keine Teilnehmerzahl genannt und 0 ist offensichtlich falsch."
+  },
   "35564788": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe \"teilnehmer\": 0 – eine Teilnehmerzahl wird im Abstract nicht genannt und die 0 ist offensichtlich falsch.; Die Aussage, dass die körperliche Leistungsfähigkeit mittelstark verbessert wurde, widerspricht dem Abstract, das sowohl einen positiven (SMD = 0.55) als auch einen negativen (SMD = …"
@@ -1658,6 +1693,10 @@
   "38090747": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Ergebnis: Formulierung, dass ein höheres wöchentliches Volumen positiv mit dem Kraftgewinn zusammenhing, übertreibt die im Abstract angegebene nur annähernde Signifikanz (p = 0.053).; Praxis: Hinweis auf mehr Trainingseinheiten pro Woche geht über die im Abstract genannte Gesamtanzahl der …"
+  },
+  "39129754": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie „Concurrent Resistance Training“ oder „Power Training“ im Fließtext verwendet; Aussage in den Untergruppenanalysen weicht vom Abstract ab („profitierten nur [...] von den Leistungszuwächsen“ statt „improved swimming performance by increasing the …"
   },
   "39235953": {
    "versuche": 1,
@@ -1703,6 +1742,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Praxis-Hinweis, dass Molkenprotein zwingend mit Krafttraining kombiniert werden muss, um fettfreie Muskelmasse aufzubauen – diese Aussage geht über den Abstract hinaus und ist kein direkter Tipp aus dem Abstract."
   },
+  "41496806": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Praxis-Hinweis (Gelenke schonen) ist nicht im Abstract enthalten; Abkürzung BFRE wird nicht erklärt"
+  },
   "41712097": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl wird mit 0 angegeben, obwohl im Abstract keine Gesamtzahl genannt wird und diese Angabe offensichtlich falsch ist.; Die Behauptung, dass „genaue Messungen zum Energieverbrauch fehlten“, stammt nicht aus dem Abstract; dort wird nur von fehlender strenger Kontrolle der Energieaufnahme …"
@@ -1718,6 +1761,10 @@
   "42282453": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts „Set“ oder hier nicht zutreffend, aber Abkürzungen/Begriffe wie „MaxV“/„SubmaxV“ nicht erklärt, oder das englische Fachwort in der Zusammenfassung „MaxV“ (wurde hier zwar umschrieben, aber im Abstract stehen spezifische Begriffe).; Statistikbegriffe oder …"
+  },
+  "42591203": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: teilnehmer: 0 – Zahl fehlt im Abstract und ist falsch; Definition von Maximalkraft (höchstes Gewicht für genau eine Wiederholung) – Tipp, der nicht im Abstract steht; Empfehlung \"Du kannst Koffein vor dem Training ausprobieren…\" – Tipp, der nicht aus dem Abstract folgt"
   },
   "42660338": {
    "versuche": 1,
@@ -1751,11 +1798,14 @@
  "abgelehnt": {
   "19821388": "Patienten, Kinder oder Tiere",
   "20974785": "Patienten, Kinder oder Tiere",
+  "22765281": "KI: Die Arbeit untersucht Atemmuskeltraining zur Steigerung der Ausdauerleistung und nicht klassisches Krafttraining oder Muskelaufbau.",
+  "24362925": "KI: Die Arbeit untersucht Personen mit der Krankheit Fibromyalgle und nicht gesunde Erwachsene.",
   "25691582": "Patienten, Kinder oder Tiere",
   "26770345": "Patienten, Kinder oder Tiere",
   "28040292": "Patienten, Kinder oder Tiere",
   "28366821": "Patienten, Kinder oder Tiere",
   "29508691": "KI: Die Übersichtsarbeit untersucht ältere Menschen mit akuten oder chronischen Erkrankungen, Mangelernährung oder Gebrechlichkeit und keine gesunden Erwachsenen.",
+  "30128805": "Patienten, Kinder oder Tiere",
   "30192317": "Patienten, Kinder oder Tiere",
   "30518122": "Patienten, Kinder oder Tiere",
   "31233069": "Patienten, Kinder oder Tiere",
@@ -1766,6 +1816,7 @@
   "32889774": "KI: Die Arbeit untersucht Tierversuche an Nagetieren und keine Menschen.",
   "32943392": "kein Abstract",
   "33592324": "Patienten, Kinder oder Tiere",
+  "33709647": "Patienten, Kinder oder Tiere",
   "33715964": "Patienten, Kinder oder Tiere",
   "34174085": "KI: Untersucht wird nur Personen mit chronischen Krankheiten, nicht gesunde Erwachsene.",
   "34407619": "Patienten, Kinder oder Tiere",
@@ -1781,12 +1832,15 @@
   "35687555": "Patienten, Kinder oder Tiere",
   "35754291": "Patienten, Kinder oder Tiere",
   "35968662": "Patienten, Kinder oder Tiere",
+  "36091394": "Patienten, Kinder oder Tiere",
   "36192838": "KI: Die Arbeit untersucht erwachsene Lebertransplantations-Patienten, nicht gesunde Erwachsene.",
   "36399498": "Patienten, Kinder oder Tiere",
   "36497565": "Patienten, Kinder oder Tiere",
+  "36828318": "KI: Die meisten Teilnehmenden in den ausgewerteten Studien waren unter 18 Jahre alt.",
   "36882046": "Patienten, Kinder oder Tiere",
   "37028708": "Patienten, Kinder oder Tiere",
   "37080388": "Patienten, Kinder oder Tiere",
+  "37181154": "Patienten, Kinder oder Tiere",
   "37196876": "Patienten, Kinder oder Tiere",
   "37254274": "Patienten, Kinder oder Tiere",
   "37386114": "Patienten, Kinder oder Tiere",
@@ -1796,6 +1850,7 @@
   "37788151": "Patienten, Kinder oder Tiere",
   "37880727": "KI: Die Studie untersucht Patientinnen und Patienten mit Muskel-Skelett-Erkrankungen statt gesunder Erwachsener.",
   "37924459": "KI: Es handelt sich laut Methodenteil um eine narrative Übersichtsarbeit und nicht um eine Metaanalyse oder ein systematisches Review.",
+  "38018392": "Patienten, Kinder oder Tiere",
   "38332806": "Patienten, Kinder oder Tiere",
   "38612975": "Patienten, Kinder oder Tiere",
   "38708322": "Patienten, Kinder oder Tiere",
@@ -1813,6 +1868,7 @@
   "40469857": "Patienten, Kinder oder Tiere",
   "40493599": "kein Abstract",
   "40845422": "Patienten, Kinder oder Tiere",
+  "40917423": "Patienten, Kinder oder Tiere",
   "40944241": "Patienten, Kinder oder Tiere",
   "40972257": "KI: Die Arbeit untersucht Intensivpatienten auf der Intensivstation unter beatmeten Bedingungen und keine gesunden Erwachsenen.",
   "41004414": "Patienten, Kinder oder Tiere",
@@ -1846,7 +1902,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-15",
-  "start": 680
+  "tag": "2026-12-16",
+  "start": 760
  }
 }
