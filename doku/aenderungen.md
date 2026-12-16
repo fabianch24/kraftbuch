@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.115.0: Nachtschicht 16./17.12.2026 (Fabian: „Ideen sammeln, umsetzen, testen, veröffentlichen“)
+- **Training bearbeiten (Vorbild Strong, Hevy):** Trainingsansicht › „Training bearbeiten“ (`trainingBearbeiten`, `trEditSatz` in 43-extras.js, `S.trEdit`). Sätze sind Eingabefelder (kg, Wdh), Satzart per Tippen auf die Nummer, Satz löschen (mit Rückgängig), Satz dazu, Übung entfernen/hinzufügen, Datum und Uhrzeit ändern (Dauer bleibt, nicht in der Zukunft). Jede Eingabe speichert sofort (`tr.t` neu, bei Monatswechsel gehen beide Monate in den Abgleich). Ungültige Eingaben (0 Wdh) werden rot markiert und nicht gespeichert. Keine neuen Firestore-Regeln nötig.
+- iPhone-Prüfung: Stufe „Stark“ und „Elite“ im Kraftniveau im Dunkeln mit Kontrast (war 2,5 : 1), Textknöpfe mind. 44 pt hoch, kg/lb-Umschalter mit größerer Tippfläche, Kopfleiste im Training deckender.
 ## 3.110.2 (12.12.2026)
 - Schwebende Leiste beim Wischen mit offener Tastatur: Tab-Leiste und KI-Knopf verschwinden, sobald ein Zahlenfeld Fokus hat (egal wie Safari die Fensterhöhe meldet); Pausen-Leiste sitzt über der Tastatur.
 ## 3.111.0: Übungen per Langdruck kompakt verschieben (12.12.2026)

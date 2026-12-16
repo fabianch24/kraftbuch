@@ -1236,3 +1236,57 @@ function sortierListe(von, x0, y0, id) {
   document.addEventListener("pointermove", bew); document.addEventListener("pointerup", ende); document.addEventListener("pointercancel", ende); document.addEventListener("touchmove", halt, { passive: false });
   setzen(); lauf = requestAnimationFrame(rolle);
 }
+
+// ab 3.115 (Nachtschicht 16.12., Vorbild Strong und Hevy): Ein beendetes Training lässt sich nachträglich bearbeiten (Tippfehler bei kg oder Wdh,
+// vergessener Satz, falsches Datum). „Training bearbeiten“ in der Trainingsansicht schaltet S.trEdit auf die Kennung des Trainings; die Sätze werden dann
+// zu Eingabefeldern. Jede Eingabe speichert sofort (tr.t neu, damit der Abgleich die neuere Fassung nimmt); wechselt der Monat, gehen beide Monate hoch.
+function trEditSpeichern(tr, alterMonat) {
+  tr.t = jetzt(); const m = monatVon(tr.start); sichern("t-" + m);
+  if (alterMonat && alterMonat !== m && S.nutzer) { S.offen.add("t-" + alterMonat); offenMerken(); }
+}
+function trEditRueck(tr, text) {
+  const vorher = JSON.parse(JSON.stringify(tr.uebungen)), id = tr.id;
+  rueckMerken(text, () => { const t = S.db.trainings[id]; if (t) { t.uebungen = vorher; trEditSpeichern(t); } });
+}
+function trEditZeit(tr, d, z) {
+  const neu = new Date(d + "T" + (z || "12:00")).getTime(); if (!isFinite(neu) || neu > jetzt()) return false;
+  const alt = monatVon(tr.start), delta = neu - tr.start; tr.start = neu; if (tr.ende != null) tr.ende += delta; trEditSpeichern(tr, alt); return true;
+}
+function trEditSatz(tr, x, xi, s, si) {
+  const e = standardBereich(x.u).einheit, ohneKg = e === "min", p = (n) => String(n).padStart(2, "0");
+  const feld = (art, label, einheit) => {
+    const el = h("input", { class: "zahl-eingabe", inputmode: art === "kg" ? "decimal" : "numeric", "data-k": "edit-" + art + "-" + xi + "-" + si, "aria-label": label + " Satz " + (si + 1), value: s[art] == null ? "" : String(s[art]).replace(".", ","), placeholder: einheit,
+      oninput: (ev) => { const n = zahl(ev.target.value), gut = art === "kg" ? n >= 0 || ev.target.value.trim() === "" : n > 0; ev.target.setAttribute("aria-invalid", gut ? "false" : "true");
+        if (!gut) return; s[art] = art === "kg" && !(n >= 0) ? 0 : n; trEditSpeichern(tr); },
+      onfocus: (ev) => { const f = ev.target; setTimeout(() => { try { f.setSelectionRange(0, f.value.length); } catch (x2) { /* ältere Browser */ } }, 0); } });
+    return h("label", { class: "edit-feld" }, el, h("span", { class: "leise klein" }, einheit));
+  };
+  return h("div", { class: "satz-edit", role: "row", "data-k": "edit-satz-" + xi + "-" + si },
+    h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "edit-art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art ändern",
+      onclick: () => { const f = ["n", "w", "d", "f"]; s.art = f[(f.indexOf(s.art || "n") + 1) % f.length]; trEditSpeichern(tr); render(); } }, String(si + 1)),
+    ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", "Gewicht", "kg"), feld("wdh", ohneKg ? "Minuten" : e === "s" ? "Sekunden" : "Wiederholungen", ohneKg ? "min" : e === "s" ? "s" : "Wdh"),
+    h("button", { type: "button", class: "edit-weg", "data-k": "edit-satz-weg-" + xi + "-" + si, "aria-label": "Satz " + (si + 1) + " löschen",
+      onclick: () => { if (tr.uebungen.length === 1 && x.saetze.length === 1) { S.hinweis = "Der letzte Satz bleibt. Zum Entfernen das ganze Training löschen."; return render(); }
+        trEditRueck(tr, "Satz gelöscht."); x.saetze.splice(si, 1); if (!x.saetze.length) tr.uebungen.splice(xi, 1); trEditSpeichern(tr); render(); } }, ic("x")));
+}
+function trainingBearbeiten(tr) {
+  const p = (n) => String(n).padStart(2, "0"), d = new Date(tr.start), heute = new Date();
+  const datum = h("input", { type: "date", class: "zahl-eingabe edit-datum", "data-k": "edit-datum", "aria-label": "Datum", value: d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()), max: heute.getFullYear() + "-" + p(heute.getMonth() + 1) + "-" + p(heute.getDate()) });
+  const zeit = h("input", { type: "time", class: "zahl-eingabe edit-zeit", "data-k": "edit-zeit", "aria-label": "Uhrzeit", value: p(d.getHours()) + ":" + p(d.getMinutes()) });
+  const zeitNeu = () => { if (!trEditZeit(tr, datum.value, zeit.value)) { S.hinweis = "Datum oder Uhrzeit passt nicht (nicht in der Zukunft)."; } render(); };
+  datum.onchange = zeitNeu; zeit.onchange = zeitNeu;
+  return [h("section", { class: "karte stapel eng edit-kopf", "data-k": "edit-kopf" }, h("h2", null, "Training bearbeiten"), h("p", { class: "leise mini" }, "Jede Änderung ist sofort gespeichert. Auf die Satznummer tippen wechselt die Satzart."),
+      h("div", { class: "zeile umbruch" }, h("label", { class: "edit-feld dehn" }, h("span", { class: "leise klein" }, "Datum"), datum), h("label", { class: "edit-feld" }, h("span", { class: "leise klein" }, "Uhrzeit"), zeit))),
+    tr.uebungen.map((x, xi) => h("article", { class: "karte stapel", "data-k": "edit-ue-" + xi },
+      h("div", { class: "zeile" }, h("h3", { class: "dehn" }, uebung(x.u).name),
+        h("button", { type: "button", class: "text-knopf rot klein", "data-k": "edit-ue-weg-" + xi, onclick: () => { if (tr.uebungen.length === 1) { S.hinweis = "Die letzte Übung bleibt. Zum Entfernen das ganze Training löschen."; return render(); }
+          trEditRueck(tr, uebung(x.u).name + " entfernt."); tr.uebungen.splice(xi, 1); trEditSpeichern(tr); render(); } }, "Übung entfernen")),
+      x.saetze.map((s, si) => trEditSatz(tr, x, xi, s, si)),
+      knopf([ic("plus"), "Satz"], () => { const l = x.saetze[x.saetze.length - 1] || {}; x.saetze.push({ kg: l.kg == null ? null : l.kg, wdh: l.wdh == null ? 8 : l.wdh, art: "n", ok: true }); trEditSpeichern(tr); render(); }, "edit-satz-dazu-" + xi, "zweit breit"))),
+    knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: "tr-edit", gew: [] }; render(); }, "edit-ue-dazu", "zweit breit")];
+}
+function trEditUebungenDazu(ids) {
+  const tr = S.db.trainings[S.para.id]; if (!tr) return;
+  for (const u of ids) tr.uebungen.push({ u, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null, saetze: [{ kg: null, wdh: standardBereich(u).ziel || 8, art: "n", ok: true }] });
+  trEditSpeichern(tr);
+}

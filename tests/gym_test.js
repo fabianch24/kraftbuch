@@ -1024,6 +1024,31 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
     ok(!(await p.$(k('sprach-knopf'))), breite + ' px: Kein Knopf „Satz sagen“ im Training (ab 3.108)');
     await p.evaluate(() => { const K = window.__kb; K.S.aktiv = null; K.S.timer = null; K.S.rirFrage = null; K.zeige('training'); });
+    // ab 3.115: beendetes Training bearbeiten (kg ändern, Satz löschen mit Rückgängig, Satz dazu, Datum, Übung dazu)
+    {
+      const v = Date.now() - 3 * 864e5;
+      await p.evaluate((v) => { const K = window.__kb; K.S.db.trainings['edit1'] = { id: 'edit1', t: v, start: v, ende: v + 3600e3, name: 'Editprobe', uebungen: [{ u: 'bankdruecken', ziel: 8, bis: 10, pause: null, saetze: [{ kg: 80, wdh: 8, art: 'n', ok: true }, { kg: 80, wdh: 7, art: 'n', ok: true }] }] }; K.zeige('tr', { id: 'edit1' }); }, v);
+      await p.waitForSelector(k('tr-edit')); await p.click(k('tr-edit')); await p.waitForSelector(k('edit-kg-0-0'));
+      await p.fill(k('edit-kg-0-0'), '82,5'); await p.fill(k('edit-wdh-0-1'), '9');
+      let t = await p.evaluate(() => window.__kb.S.db.trainings.edit1);
+      ok(t.uebungen[0].saetze[0].kg === 82.5 && t.uebungen[0].saetze[1].wdh === 9 && t.t > v, breite + ' px: Training bearbeiten: kg und Wdh geändert und sofort gespeichert');
+      await p.fill(k('edit-wdh-0-1'), '0');
+      ok((await p.getAttribute(k('edit-wdh-0-1'), 'aria-invalid')) === 'true' && (await p.evaluate(() => window.__kb.S.db.trainings.edit1.uebungen[0].saetze[1].wdh)) === 9, breite + ' px: Training bearbeiten: ungültige Eingabe wird nicht gespeichert');
+      await p.fill(k('edit-wdh-0-1'), '9');
+      await p.click(k('edit-satz-dazu-0')); await p.click(k('edit-satz-weg-0-0'));
+      t = await p.evaluate(() => window.__kb.S.db.trainings.edit1);
+      ok(t.uebungen[0].saetze.length === 2 && t.uebungen[0].saetze[0].kg === 80, breite + ' px: Training bearbeiten: Satz dazu und gelöscht');
+      const rueck = await p.evaluate(() => { const K = window.__kb; if (K.S.rueck) K.rueckgaengig(); return K.S.db.trainings.edit1.uebungen[0].saetze.length; });
+      ok(rueck === 3, breite + ' px: Training bearbeiten: Rückgängig bringt den Satz zurück (' + rueck + ')');
+      await p.fill(k('edit-datum'), new Date(v - 40 * 864e5).toISOString().slice(0, 10)); await p.waitForSelector(k('edit-datum'));
+      t = await p.evaluate(() => window.__kb.S.db.trainings.edit1);
+      ok(Math.abs(t.start - (v - 40 * 864e5)) < 2 * 864e5 && t.ende - t.start === 3600e3, breite + ' px: Training bearbeiten: Datum geändert, Dauer bleibt');
+      await p.evaluate(() => { const K = window.__kb; K.S.dialog = { art: 'wahl', fuer: 'tr-edit', gew: [] }; K.render(); });
+      await p.evaluate(() => window.__kb.trEditUebungenDazu(['kniebeugen']));
+      ok((await p.evaluate(() => window.__kb.S.db.trainings.edit1.uebungen.length)) === 2, breite + ' px: Training bearbeiten: Übung dazu');
+      ok(!(await layout(p)).length, breite + ' px: Training bearbeiten: Layout ' + JSON.stringify(await layout(p)));
+      await p.evaluate(() => { const K = window.__kb; K.S.dialog = null; K.S.hinweis = null; delete K.S.db.trainings.edit1; K.S.trEdit = null; K.zeige('training'); });
+    }
     ok(!fehler.length, breite + ' px Nachtschicht: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     await ctx.close();
   }

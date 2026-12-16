@@ -1262,3 +1262,21 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .sortier-zeile.hebt { transition: none; position: relative; z-index: 2; box-shadow: 0 14px 34px rgba(0, 0, 0, .28), inset 0 0 0 2px var(--blau); }
 /* ab 3.111: kg/lb-Umschalter im Spaltenkopf, sieht aus wie Text */
 .einheit-wahl { background: none; border: 0; padding: 0 2px; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; min-height: 0; }
+
+/* ab 3.115 (Nachtschicht 16.12.): Training nachträglich bearbeiten, Kontrast „Stark“ im Dunkeln, größere Tippflächen, Kopfleiste deckender */
+.satz-edit { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
+.satz-edit .satz-nr { height: 44px; }
+.edit-feld { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.edit-feld .zahl-eingabe { flex: 1; min-width: 0; }
+.edit-feld.dehn { flex: 1 1 140px; } .edit-feld input[type="date"], .edit-feld input[type="time"] { text-align: left; min-width: 130px; }
+.satz-edit .kein-kg { display: block; }
+.edit-weg { height: 44px; width: 44px; border: 0; border-radius: 10px; background: var(--blatt-2); color: var(--rot); display: inline-flex; align-items: center; justify-content: center; }
+.zahl-eingabe[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--rot); }
+.einheit-wahl { position: relative; } .einheit-wahl::after { content: ""; position: absolute; inset: -14px -16px; }
+.text-knopf { min-height: 44px; }
+.training-kopf { background: color-mix(in srgb, var(--papier) 86%, transparent); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modus="hell"]) .niveau-stufe.s4 { color: #34d399; } :root:not([data-modus="hell"]) .niveau-stufe.s5 { color: #fbbf24; }
+  :root:not([data-modus="hell"]) .niveau-stufe.s3 { color: var(--blau); }
+}
+:root[data-modus="dunkel"] .niveau-stufe.s4 { color: #34d399; } :root[data-modus="dunkel"] .niveau-stufe.s5 { color: #fbbf24; } :root[data-modus="dunkel"] .niveau-stufe.s3 { color: var(--blau); }
