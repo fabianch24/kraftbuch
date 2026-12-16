@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.118.0: Plan-Editor im hellen Modus (Fund der iPhone-Prüfung, 16.12.2026)
+- Im „Plan erstellen“ und „Mein Plan“ waren Übungsnamen, −/+, ×, Supersatz im hellen Modus weiß auf weiß (alte Regel für farbige Kacheln, die Kacheln sind seit 3.24 helle Karten). Jetzt Tintenfarbe, aktive Werkzeuge im Akzent. „Studienlage“-Zeile in der Empfehlung mit lesbarem Kontrast. Prüfstrecke hell: 0 Fehler.
+
 ## 3.117.0: Vorlage duplizieren (Vorlagen-Ansicht › „Vorlage duplizieren“, `vorlageDuplizieren`, Kopie mit „(Kopie)“)
 
 ## 3.116.0: Favoriten (Nachtschicht 16./17.12.2026)
