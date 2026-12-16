@@ -1089,6 +1089,19 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       ok(!(await layout(p)).length, breite + ' px: Plus/Minus Layout ' + JSON.stringify(await layout(p)));
       await p.evaluate(() => { const K = window.__kb; K.S.db.einst.plusMinus = false; K.S.aktiv = null; K.S.timer = null; K.S.rirFrage = null; K.zeige('training'); });
     }
+    // ab 3.120: Vorlagen-Ordner
+    {
+      await p.evaluate(() => { const K = window.__kb; K.S.db.vorlagen['start-pull'].ordner = 'Mein Split'; K.zeige('training'); });
+      await p.waitForSelector(k('ordner-kopf-Mein Split'));
+      const vor = await p.locator('[data-k="ordner-Mein Split"] .kachel').count();
+      await p.click(k('ordner-kopf-Mein Split'));
+      const nach = await p.locator('[data-k="ordner-Mein Split"] .kachel').count();
+      ok(vor === 1 && nach === 0 && (await p.locator(k('vorlagen-ordner') + ' > .raster .kachel').count()) >= 1, breite + ' px: Vorlagen-Ordner gruppiert und klappt zu (' + vor + '/' + nach + ')');
+      await p.evaluate(() => { window.__kb.zeige('vorlage', { id: 'start-pull' }); }); await p.waitForSelector(k('vorlage-ordner'));
+      ok((await p.inputValue(k('vorlage-ordner'))) === 'Mein Split', breite + ' px: Ordnerfeld in der Vorlage');
+      ok(!(await layout(p)).length, breite + ' px: Ordner Layout ' + JSON.stringify(await layout(p)));
+      await p.evaluate(() => { const K = window.__kb; delete K.S.db.vorlagen['start-pull'].ordner; K.S.ordnerZu = {}; K.zeige('training'); });
+    }
     ok(!fehler.length, breite + ' px Nachtschicht: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     await ctx.close();
   }

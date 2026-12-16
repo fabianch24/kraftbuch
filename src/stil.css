@@ -1291,3 +1291,7 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .gewicht-schritte { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; padding: 0 50px 2px 0; }
 .schritt-knopf { min-width: 76px; height: 40px; border-radius: 11px; border: 1px solid var(--linie); background: var(--blatt-2); color: var(--tinte); font-weight: 700; font-variant-numeric: tabular-nums; }
 .schritt-knopf:active { background: var(--blau-hell); color: var(--blau-tief); }
+/* ab 3.120: Vorlagen-Ordner */
+.ordner-feld { display: flex; flex-direction: column; gap: 4px; }
+.ordner-kopf { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); text-align: left; }
+.ordner-kopf svg { color: var(--leise); }

@@ -230,7 +230,7 @@ function viewStart() {
     // ab 3.24: Vorlagen vor „Essen heute“ (Training ist die Hauptsache der Seite); „Neue Vorlage“ als Textknopf
     h("div", { class: "zeile abstand" }, h("h2", { class: "dehn" }, "Vorlagen"), h("button", { type: "button", class: "text-knopf", "data-k": "vorlagen-bib", onclick: () => { S.bibAuf = !S.bibAuf; render(); } }, "Fertige"), h("button", { type: "button", class: "text-knopf", "data-k": "vorlage-neu", onclick: () => neueVorlage() }, "Neue Vorlage")),
     bibliothekTeil(), // ab 3.75
-    vorlagen.length ? h("div", { class: "raster" }, vorlagen.map(vorlageKachel)) : leer("Noch keine Vorlagen. Erstell einen Plan, leg eine Vorlage an oder speichere ein Training als Vorlage."),
+    vorlagen.length ? vorlagenGruppiert(vorlagen) : leer("Noch keine Vorlagen. Erstell einen Plan, leg eine Vorlage an oder speichere ein Training als Vorlage."),
     h("div", { class: "neben" }, essenTeil(), mobilityTeil()),
   ];
 }
@@ -634,7 +634,8 @@ function viewVorlage() {
     [["", "Automatisch"], ["0", "Keine"], ["1", "1 Satz"], ["2", "2 Sätze"], ["3", "3 Sätze"]].map(([w, t]) => { const o = h("option", { value: w }, t); if (w === (x.aw == null ? "" : String(x.aw))) o.selected = true; return o; }));
   const einheitKurz = (x) => ({ wdh: "Wiederholungen", s: "Sekunden", min: "Minuten" })[standardBereich(x.u).einheit];
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck(S.para.zurueck || "training") }, ic("links"), S.para.zurueck === "meinplan" ? "Mein Plan" : "Training"),
-      h("input", { class: "titel-eingabe", "data-k": "vorlage-name", value: v.name, "aria-label": "Name der Vorlage", oninput: (e) => { v.name = e.target.value || "Vorlage"; aend(); } })),
+      h("input", { class: "titel-eingabe", "data-k": "vorlage-name", value: v.name, "aria-label": "Name der Vorlage", oninput: (e) => { v.name = e.target.value || "Vorlage"; aend(); } }),
+      ordnerFeld(v, aend)), // ab 3.120
     v.uebungen.length ? v.uebungen.map((x, i) => h("article", { class: "karte stapel eng vorlage-karte", "data-sort": "vorlage" },
       h("div", { class: "zeile" }, griff("vorlage", i, (von, zu) => { if (umstellen(v.uebungen, von, zu)) { aend(); render(); } }, uebung(x.u).name), h("h3", { class: "dehn" }, uebung(x.u).vn && variantenVon(uebung(x.u)).length ? uebung(x.u).vn : uebung(x.u).name),
         h("button", { type: "button", class: "text-knopf klein", "aria-label": "Nach oben", disabled: i === 0, onclick: () => { [v.uebungen[i - 1], v.uebungen[i]] = [v.uebungen[i], v.uebungen[i - 1]]; aend(); render(); } }, ic("hoch")),

@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.120.0: Vorlagen-Ordner
+- Vorlagen-Editor: Feld „Ordner“ (`v.ordner`, Vorschläge aus vorhandenen Ordnern). Startseite: Vorlagen ohne Ordner wie bisher, darunter je Ordner eine aufklappbare Zeile (`vorlagenGruppiert`, `S.ordnerZu`). Ohne Ordner ändert sich nichts.
+
 ## 3.119.0: Plus-/Minus-Knöpfe am Gewicht (optional)
 - Einstellungen › „Plus- und Minus-Knöpfe“ (`einst.plusMinus`, Standard aus): unter dem Gewicht eines offenen Satzes zwei Knöpfe, die um den Gewichtssprung der Übung (`gewichtsSchritt`, bei Pfund 5 lb) ändern (`gewichtSchritte`). Neu-Karte auf Stand 3.119.
 

@@ -1337,3 +1337,27 @@ function gewichtSchritte(x, xi, s, si, v) {
     h("button", { type: "button", class: "schritt-knopf", "data-k": "minus-" + xi + "-" + si, "aria-label": "Gewicht um " + kgText(schritt) + (lb ? " lb" : " kg") + " verringern", onclick: () => aendern(-1) }, "− " + kgText(schritt)),
     h("button", { type: "button", class: "schritt-knopf", "data-k": "plus-" + xi + "-" + si, "aria-label": "Gewicht um " + kgText(schritt) + (lb ? " lb" : " kg") + " erhöhen", onclick: () => aendern(1) }, "+ " + kgText(schritt)));
 }
+
+// ab 3.120 (Nachtschicht, Vorbild Hevy „Ordner“): Vorlagen in Ordnern. Feld `ordner` (Text) an der Vorlage, im Vorlagen-Editor unter dem Namen.
+// Auf der Startseite stehen Vorlagen ohne Ordner wie bisher, darunter je Ordner eine aufklappbare Zeile (`S.ordnerZu`: zugeklappt). Ohne Ordner ändert sich nichts.
+function ordnerFeld(v, aend) {
+  const namen = [...new Set(Object.values(S.db.vorlagen).filter((x) => x && !x.weg && x.ordner).map((x) => x.ordner))];
+  const liste = h("datalist", { id: "ordner-liste" }, namen.map((n) => h("option", { value: n })));
+  return h("label", { class: "ordner-feld" }, h("span", { class: "klein leise" }, "Ordner"),
+    h("input", { class: "suche", list: "ordner-liste", maxlength: 30, "data-k": "vorlage-ordner", placeholder: "z. B. Push-Pull-Beine (leer = kein Ordner)", "aria-label": "Ordner der Vorlage", value: v.ordner || "",
+      oninput: (e) => { const t = e.target.value.trim().slice(0, 30); if (t) v.ordner = t; else delete v.ordner; aend(); } }), liste);
+}
+function vorlagenGruppiert(vorlagen) {
+  const frei = vorlagen.filter((v) => !v.ordner), ordner = {};
+  for (const v of vorlagen) if (v.ordner) (ordner[v.ordner] = ordner[v.ordner] || []).push(v);
+  const namen = Object.keys(ordner).sort((a, b) => a.localeCompare(b, "de"));
+  if (!namen.length) return h("div", { class: "raster" }, vorlagen.map(vorlageKachel));
+  S.ordnerZu = S.ordnerZu || {};
+  return h("div", { class: "stapel", "data-k": "vorlagen-ordner" },
+    frei.length ? h("div", { class: "raster" }, frei.map(vorlageKachel)) : null,
+    namen.map((n) => { const zu = !!S.ordnerZu[n];
+      return h("section", { class: "stapel", "data-k": "ordner-" + n },
+        h("button", { type: "button", class: "ordner-kopf", "data-k": "ordner-kopf-" + n, "aria-expanded": zu ? "false" : "true", onclick: () => { S.ordnerZu[n] = !zu; render(); } },
+          h("span", { class: "fett dehn" }, n), h("span", { class: "klein leise" }, ordner[n].length + (ordner[n].length === 1 ? " Vorlage" : " Vorlagen")), ic(zu ? "rechts" : "hoch")),
+        zu ? null : h("div", { class: "raster" }, ordner[n].map(vorlageKachel))); }));
+}
