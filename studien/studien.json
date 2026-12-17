@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-16T10:06:08.834Z",
+ "stand": "2026-12-17T02:32:34.582Z",
  "gesucht": "2026-12-15T16:25:55.384Z",
  "eintraege": [
   {
@@ -1110,6 +1110,33 @@
    }
   },
   {
+   "pmid": "43171007",
+   "doi": "10.1186/s40798-026-01178-8",
+   "titel": "The Effects of Acute Carbohydrate Mouth Rinsing on Muscle Strength and Endurance: A Systematic Review with Network Meta-analysis.",
+   "autoren": "King A, Helms ER, Jukic I",
+   "jahr": 2026,
+   "journal": "Sports Med Open",
+   "art": "Systematisches Review",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Kohlenhydrat-Mundspülungen können die Kraftabnahme während einer Trainingseinheit leicht verringern, zeigen aber kaum Einfluss auf maximale Kraft.",
+   "ergebnis": "Die Analyse untersuchte, ob das Spülen des Mundes mit Maltodextrin oder Glukose die Kraftleistung beim Widerstandstraining verbessert. Es wurden 27 Studien mit insgesamt 437 Teilnehmenden ausgewertet, von denen 69 % regelmäßig Krafttraining machten und 76 % Männer waren. Das Spülen mit beiden Kohlenhydraten verringerte im Schnitt den Kraftverlust von Beginn bis zum Ende der Einheit, wobei Maltodextrin zudem das Gesamtvolumen der Trainingseinheit leicht erhöhte. Auf die maximale dynamische Kraft hatte das Spülen keinen klaren Einfluss, und auch subjektive oder stoffwechselbezogene Messwerte blieben unverändert.",
+   "praxis": "Wenn du kurz vor dem Training einen Kohlenhydrat-Mundspülung machst, könnte das helfen, die Kraft über die Serie hinweg etwas besser zu halten, besonders bei Maltodextrin. Es wird jedoch kaum deine maximale Kraft steigern.",
+   "grenzen": "Die Evidenz ist von sehr niedriger bis niedriger Qualität, sodass die Ergebnisse mit Vorsicht zu interpretieren sind.",
+   "studien": 27,
+   "teilnehmer": 437,
+   "aufgenommen": "2026-12-17",
+   "ki": "cloudflare/gpt-oss-120b",
+   "pruefer": "gemini-3.5-flash-lite",
+   "fassung": 2,
+   "en": {
+    "kurz": "Carbohydrate mouth rinses can slightly reduce the loss of strength during a workout, but they have little effect on maximal strength.",
+    "ergebnis": "The analysis looked at whether rinsing the mouth with maltodextrin or glucose improves strength performance during resistance training. It evaluated 27 studies with a total of 437 participants, of which 69% regularly did strength training and 76% were men. Rinsing with both carbohydrates reduced, on average, the strength loss from the start to the end of the session, with maltodextrin also slightly increasing the total training volume. There was no clear effect on maximal dynamic strength, and subjective or metabolic measurements remained unchanged.",
+    "praxis": "If you do a carbohydrate mouth rinse right before training, it might help you keep your strength a bit better across the sets, especially with maltodextrin. However, it will hardly increase your maximal strength.",
+    "grenzen": "The evidence is of very low to low quality, so the results should be interpreted with caution."
+   }
+  },
+  {
    "pmid": "39074168",
    "doi": "10.1519/JSC.0000000000004862",
    "titel": "The Effect of Creatine Supplementation on Resistance Training-Based Changes to Body Composition: A Systematic Review and Meta-analysis.",
@@ -1134,6 +1161,33 @@
     "ergebnis": "The additional effect of creatine during resistance training on body composition in adults under 50 years of age was examined based on 12 studies. Compared to resistance training alone, creatine increased fat-free mass by 1.14 kg. In addition, body fat percentage decreased by 0.88 percent and pure fat mass by 0.73 kg.",
     "praxis": "If you take creatine (about 7 g or 0.3 g per kilogram of body weight per day), you can build more muscle and lose fat. According to the data, additional carbohydrates in your shake do not provide an extra benefit for muscle building.",
     "grenzen": ""
+   }
+  },
+  {
+   "pmid": "37688400",
+   "doi": "10.1177/19417381231197389",
+   "titel": "Performance-Enhancing Drugs in Healthy Athletes: An Umbrella Review of Systematic Reviews and Meta-analyses.",
+   "autoren": "Warrier AA, Azua EN, Kasson LB u. a.",
+   "jahr": 2024,
+   "journal": "Sports Health",
+   "art": "Systematisches Review",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Kreatin erhöht sicher Muskelmasse und Kraft; andere PEDs zeigen wenig Nutzen und erhebliche Risiken.",
+   "ergebnis": "Die Übersicht fasst 27 systematische Reviews und Metaanalysen zu fünf Substanzen zusammen. Sie prüfte Auswirkungen auf Körpermasse, Muskelkraft, sportliche Leistung und Erholung. Kreatin zeigte klare Verbesserungen von Muskelmasse, Kraft und Kurzzeit-Leistung, während anabole Steroide die Kraft um 5-52 % steigerten, aber Nebenwirkungen verursachten. Wachstumshormon, rekombinantes Erythropoetin und Cannabis lieferten keinen klaren Leistungszuwachs und waren mit gesundheitlichen Risiken verbunden.",
+   "praxis": "Wenn du deine Kraft und Muskelmasse steigern willst, kann eine kontrollierte Kreatin-Supplementierung sinnvoll sein; andere Substanzen wie Steroide oder Wachstumshormon bringen zwar Kraft- oder Gewichts-Zunahmen, sind aber riskant und nicht empfehlenswert. Cannabis solltest du meiden, da es die Leistung eher mindert.",
+   "grenzen": "Die Analyse beruht nur auf vorhandene Reviews und enthält keine eigenen Langzeitstudien; für einige Substanzen fehlen Daten.",
+   "studien": 27,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-17",
+   "ki": "cloudflare/gpt-oss-120b",
+   "pruefer": "gemini-3.5-flash-lite",
+   "fassung": 2,
+   "en": {
+    "kurz": "Creatine definitely increases muscle mass and strength; other PEDs show little benefit and significant risks.",
+    "ergebnis": "The overview summarizes 27 systematic reviews and meta-analyses on five substances. It examined effects on body mass, muscle strength, athletic performance and recovery. Creatine showed clear improvements in muscle mass, strength and short-term performance, while anabolic steroids increased strength by 5-52 % but caused side effects. Growth hormone, recombinant erythropoietin and cannabis did not provide clear performance gains and were linked to health risks.",
+    "praxis": "If you want to increase your strength and muscle mass, a controlled creatine supplement can be sensible; other substances like steroids or growth hormone may bring strength or weight gains, but they are risky and not recommended. You should avoid cannabis, as it tends to reduce performance.",
+    "grenzen": "The analysis is based only on existing reviews and contains no original long-term studies; data are missing for some substances."
    }
   },
   {
@@ -1377,6 +1431,33 @@
     "ergebnis": "The meta-analysis examined the effect of a training break on muscle strength and included 103 of the 284 studies found. Stopping strength training reduced submaximal strength (SMD -0.62), maximal strength (SMD -0.46) and maximal power (SMD -0.20). The loss was larger the longer the break, in people over 65 years old and in inactive people.",
     "praxis": "If you take a training break, your strength will decline; the loss is greater for older or less-trained people.",
     "grenzen": ""
+   }
+  },
+  {
+   "pmid": "42816732",
+   "doi": "10.1186/s40798-026-01116-8",
+   "titel": "Strategic Application of Post-exercise Cold-Water Immersion to Enhance Performance Recovery and Adaptation: An Umbrella Review of 15 Published Systematic Reviews with Meta-analysis.",
+   "autoren": "Berjisian E, Miraftabi H, Ihsan M u. a.",
+   "jahr": 2026,
+   "journal": "Sports Med Open",
+   "art": "Systematisches Review",
+   "thema": "erholung",
+   "kern": false,
+   "kurz": "Eisbäder nach dem Training können die kurzfristige Erholung fördern, bremsen aber langfristig den Muskelaufbau und Kraftzuwachs aus.",
+   "ergebnis": "Die Übersichtsarbeit fasste 15 Metaanalysen mit insgesamt 161 Einzelstudien zusammen. Sie verglich Eisbäder nach dem Sport mit passiver Erholung oder anderen Methoden. Eisbäder linderten Muskelkater bis zu 96 Stunden lang und verbesserten die Schnellkraft nach 24 bis 48 Stunden. Allerdings verbesserten sie die Maximalkraft nicht und beeinträchtigten langfristig sowohl das Muskelwachstum als auch Kraftzuwächse.",
+   "praxis": "Nutze Eisbäder nicht regelmäßig nach dem Krafttraining, wenn du Muskeln oder Kraft aufbauen willst. Setze sie nur gezielt ein, wenn du dich für einen baldigen Wettkampf schnell wieder erholen musst.",
+   "grenzen": "Die methodische Qualität der eingeschlossenen Übersichtsarbeiten war gering bis sehr gering und die Zuverlässigkeit der Daten niedrig.",
+   "studien": 161,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-17",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Ice baths after training can boost short-term recovery, but they hinder long-term muscle growth and strength gains.",
+    "ergebnis": "The review combined 15 meta-analyses covering a total of 161 individual studies. It compared ice baths after exercise with passive recovery or other methods. Ice baths reduced muscle soreness for up to 96 hours and increased explosive power after 24 to 48 hours. However, they did not improve maximal strength and they impaired long-term muscle growth and strength gains.",
+    "praxis": "Don’t use ice baths regularly after strength training if you want to build muscle or strength. Use them only deliberately when you need to recover quickly for an upcoming competition.",
+    "grenzen": "The methodological quality of the included reviews was low to very low and the reliability of the data was poor."
    }
   },
   {
@@ -1690,6 +1771,10 @@
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts „Set“ in der Zusammenfassung; Statistikbegriffe oder verbotene Wörter (wobei „Set“ explizit genannt wurde)"
   },
+  "38028795": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe (signifikant)"
+  },
   "38090747": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Ergebnis: Formulierung, dass ein höheres wöchentliches Volumen positiv mit dem Kraftgewinn zusammenhing, übertreibt die im Abstract angegebene nur annähernde Signifikanz (p = 0.053).; Praxis: Hinweis auf mehr Trainingseinheiten pro Woche geht über die im Abstract genannte Gesamtanzahl der …"
@@ -1729,6 +1814,10 @@
   "40456806": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe \"studien\": 54 ist nicht korrekt – im Abstract werden für verschiedene Endpunkte 20, 54, 18, 41, 10 und 28 Studien genannt, nicht insgesamt 54.; Angabe \"teilnehmer\": 0 ist falsch – der Abstract enthält keine Angabe zur Teilnehmerzahl, aber 0 ist eindeutig nicht zutreffend."
+  },
+  "40605097": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Das Wort 'gesunden' im Satz '23 randomisierte Studien mit insgesamt 743 gesunden Tennisspielern' geht über den Abstract hinaus (dort steht nur 'tennis players').; Das englische Fachwort 'setzt' bzw. 'setze' wurde in der Praxis verwendet ('setze auf Stabilisationsübungen')."
   },
   "40917577": {
    "versuche": 1,
@@ -1789,10 +1878,6 @@
   "43155272": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts 'Sets' (bzw. 'halbe Sätze', 'direkte Sätze') teilweise im Text, wobei 'Sets' ein englisches Fachwort ist.; Statistikbegriff oder verbotenes Wort: 'Meta-Regressionen' bzw. 'Meta-Regressions' (Regression/Meta-Regressions); Die Aussage im Praxisteil '...pro Übung …"
-  },
-  "43171007": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Statistikbegriffe (p-Wert, Effektstärke, Konfidenzintervall, posterior, signifikant) oder englische Fachwörter wie „Set“ oder „Hypertrophie“ (oder unerlaubte Statistik/Fachbegriffe in der Zusammenfassung? Nein, aber ‚gesunden‘ steht im Abstract nicht für die Teilnehmenden)."
   }
  },
  "abgelehnt": {
@@ -1804,17 +1889,21 @@
   "26770345": "Patienten, Kinder oder Tiere",
   "28040292": "Patienten, Kinder oder Tiere",
   "28366821": "Patienten, Kinder oder Tiere",
+  "28602046": "Patienten, Kinder oder Tiere",
   "29508691": "KI: Die Übersichtsarbeit untersucht ältere Menschen mit akuten oder chronischen Erkrankungen, Mangelernährung oder Gebrechlichkeit und keine gesunden Erwachsenen.",
   "30128805": "Patienten, Kinder oder Tiere",
   "30192317": "Patienten, Kinder oder Tiere",
   "30518122": "Patienten, Kinder oder Tiere",
+  "30622734": "Patienten, Kinder oder Tiere",
   "31233069": "Patienten, Kinder oder Tiere",
   "31505890": "Patienten, Kinder oder Tiere",
+  "31914039": "Patienten, Kinder oder Tiere",
   "32415386": "Patienten, Kinder oder Tiere",
   "32483625": "KI: Die Arbeit untersucht ältere Menschen mit Sarkopenie (einer Muskelerkrankung) und richtet sich nicht an gesunde Erwachsene.",
   "32750124": "Patienten, Kinder oder Tiere",
   "32889774": "KI: Die Arbeit untersucht Tierversuche an Nagetieren und keine Menschen.",
   "32943392": "kein Abstract",
+  "33530715": "Patienten, Kinder oder Tiere",
   "33592324": "Patienten, Kinder oder Tiere",
   "33709647": "Patienten, Kinder oder Tiere",
   "33715964": "Patienten, Kinder oder Tiere",
@@ -1856,14 +1945,17 @@
   "38708322": "Patienten, Kinder oder Tiere",
   "38794843": "Patienten, Kinder oder Tiere",
   "38970716": "Patienten, Kinder oder Tiere",
+  "39071082": "Patienten, Kinder oder Tiere",
   "39267026": "Patienten, Kinder oder Tiere",
   "39368450": "Patienten, Kinder oder Tiere",
   "39567607": "Patienten, Kinder oder Tiere",
   "39572015": "Patienten, Kinder oder Tiere",
   "39636953": "Patienten, Kinder oder Tiere",
+  "39650714": "Patienten, Kinder oder Tiere",
   "39924923": "KI: Studie untersucht krankenhauskritisch Kranke, nicht gesunde Erwachsene.",
   "39946864": "Patienten, Kinder oder Tiere",
   "40090422": "Patienten, Kinder oder Tiere",
+  "40166718": "Patienten, Kinder oder Tiere",
   "40456518": "Patienten, Kinder oder Tiere",
   "40469857": "Patienten, Kinder oder Tiere",
   "40493599": "kein Abstract",
@@ -1879,13 +1971,16 @@
   "41205420": "Patienten, Kinder oder Tiere",
   "41365305": "Patienten, Kinder oder Tiere",
   "41525792": "KI: Die Arbeit untersucht auch Jugendliche unter 18 Jahren (ab 15 Jahren).",
+  "41562412": "Patienten, Kinder oder Tiere",
   "41654002": "KI: Die Studie untersucht Personen mit einer Krankheit (Schlafapnoe) und keine gesunden Erwachsenen.",
   "41661307": "Patienten, Kinder oder Tiere",
   "41663490": "KI: Die Studie untersucht das Rumpftraining bei Rückschlagsportlern für sportartspezifische Leistungen und nicht die allgemeinen Effekte von Krafttraining für …",
+  "41669221": "KI: Die Arbeit untersucht Rehabilitation nach ACL-Operation, also Patient*innen mit Verletzung, nicht gesunde Erwachsene.",
   "41877354": "KI: Die Studie untersucht Behandlungen mit Medikamenten gegen Übergewicht oder Adipositas und ist daher nicht für gesundes Krafttraining relevant.",
   "42045298": "KI: Studie untersucht ältere Menschen mit kognitiver Beeinträchtigung, nicht gesunde Erwachsene.",
   "42155970": "Patienten, Kinder oder Tiere",
   "42309659": "Patienten, Kinder oder Tiere",
+  "42422842": "Patienten, Kinder oder Tiere",
   "42484554": "kein Abstract",
   "42698552": "Patienten, Kinder oder Tiere",
   "42904163": "Patienten, Kinder oder Tiere",
@@ -1902,7 +1997,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-16",
-  "start": 760
+  "tag": "2026-12-17",
+  "start": 0
  }
 }
