@@ -2,7 +2,26 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
-## 3.115.0: Live-Summe im Training (Nachtschicht 18.12.)
+## 3.120.0: Vorlagen-Ordner
+- Vorlagen-Editor: Feld „Ordner“ (`v.ordner`, Vorschläge aus vorhandenen Ordnern). Startseite: Vorlagen ohne Ordner wie bisher, darunter je Ordner eine aufklappbare Zeile (`vorlagenGruppiert`, `S.ordnerZu`). Ohne Ordner ändert sich nichts.
+
+## 3.119.0: Plus-/Minus-Knöpfe am Gewicht (optional)
+- Einstellungen › „Plus- und Minus-Knöpfe“ (`einst.plusMinus`, Standard aus): unter dem Gewicht eines offenen Satzes zwei Knöpfe, die um den Gewichtssprung der Übung (`gewichtsSchritt`, bei Pfund 5 lb) ändern (`gewichtSchritte`). Neu-Karte auf Stand 3.119.
+
+## 3.118.0: Plan-Editor im hellen Modus (Fund der iPhone-Prüfung, 16.12.2026)
+- Im „Plan erstellen“ und „Mein Plan“ waren Übungsnamen, −/+, ×, Supersatz im hellen Modus weiß auf weiß (alte Regel für farbige Kacheln, die Kacheln sind seit 3.24 helle Karten). Jetzt Tintenfarbe, aktive Werkzeuge im Akzent. „Studienlage“-Zeile in der Empfehlung mit lesbarem Kontrast. Prüfstrecke hell: 0 Fehler.
+
+## 3.117.0: Vorlage duplizieren (Vorlagen-Ansicht › „Vorlage duplizieren“, `vorlageDuplizieren`, Kopie mit „(Kopie)“)
+
+## 3.116.0: Favoriten (Nachtschicht 16./17.12.2026)
+- Stern „Favorit“ neben der Muskelgruppe in der Übungsansicht (`favKnopf`, `einst.fav`, geht per Konto mit). Übungsliste: Filter „Favoriten“ (nur wenn es welche gibt). Übungswahl: Favoriten stehen ganz oben vor „Zuletzt benutzt“.
+- Größere Tippflächen: Muskelnamen im Raster, „Zurück“, „+ N weitere“.
+- Geschützte Leerzeichen zwischen Zahl und Einheit ausprobiert und wieder verworfen (viele Tests und Regeln vergleichen Text mit normalem Leerzeichen).
+
+## 3.115.0: Nachtschicht 16./17.12.2026 (Fabian: „Ideen sammeln, umsetzen, testen, veröffentlichen“)
+- **Training bearbeiten (Vorbild Strong, Hevy):** Trainingsansicht › „Training bearbeiten“ (`trainingBearbeiten`, `trEditSatz` in 43-extras.js, `S.trEdit`). Sätze sind Eingabefelder (kg, Wdh), Satzart per Tippen auf die Nummer, Satz löschen (mit Rückgängig), Satz dazu, Übung entfernen/hinzufügen, Datum und Uhrzeit ändern (Dauer bleibt, nicht in der Zukunft). Jede Eingabe speichert sofort (`tr.t` neu, bei Monatswechsel gehen beide Monate in den Abgleich). Ungültige Eingaben (0 Wdh) werden rot markiert und nicht gespeichert. Keine neuen Firestore-Regeln nötig.
+- iPhone-Prüfung: Stufe „Stark“ und „Elite“ im Kraftniveau im Dunkeln mit Kontrast (war 2,5 : 1), Textknöpfe mind. 44 pt hoch, kg/lb-Umschalter mit größerer Tippfläche, Kopfleiste im Training deckender.
+## 3.121.0: Live-Summe im Training (Nachtschicht 18.12.)
 Im Kopf des laufenden Trainings stehen neben der Uhr erledigte Sätze und bewegtes Gewicht (`liveSumme` in `src/43-extras.js`), erst ab dem ersten erledigten Satz.
 
 ## 3.110.2 (12.12.2026)

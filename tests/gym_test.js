@@ -788,9 +788,9 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => window.__kb.render());
     ok(/Ziel 3×/.test(await p.textContent(k('wochenziel'))) && /0\/3/.test(await p.textContent(k('woche'))) && await p.locator('.tag-punkt').count() === 7, breite + ' px: Wochenziel-Karte mit Ring und sieben Tagen');
     ok(!!(await p.$(k('neu-karte'))) && (await layout(p)).length === 0, breite + ' px: Karte „Neu im Kraftbuch“ bei vorhandenen Trainings');
-    ok(await p.locator('.neu-liste li').count() === 3, breite + ' px: Neu-Karte zeigt erst 3 Punkte'); await p.click(k('neu-alle')); ok(await p.locator('.neu-liste li').count() === 9, breite + ' px: alle 9 Neuerungen aufklappbar');
+    ok(await p.locator('.neu-liste li').count() === 3, breite + ' px: Neu-Karte zeigt erst 3 Punkte'); await p.click(k('neu-alle')); ok(await p.locator('.neu-liste li').count() === 12, breite + ' px: alle 12 Neuerungen aufklappbar');
     await p.click(k('neu-ok'));
-    ok(!(await p.$(k('neu-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.neuGesehen) === '3.101', breite + ' px: „Verstanden“ blendet die Neuigkeiten dauerhaft aus');
+    ok(!(await p.$(k('neu-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.neuGesehen) === '3.119', breite + ' px: „Verstanden“ blendet die Neuigkeiten dauerhaft aus');
     await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' })); await p.waitForSelector(k('anleitung-auf'));
     ok(await p.locator('[data-k="anleitung"] ol li').count() === 2 && await p.getAttribute('h1 + p .muskel-chip, .kopf .muskel-chip', 'class') !== null, breite + ' px: Übung schon trainiert: Anleitung kurz, Gruppe im Akzent-Chip (ab 3.103)');
     await p.click(k('anleitung-auf')); ok(await p.locator('[data-k="anleitung"] ol li').count() > 2 && (await layout(p)).length === 0, breite + ' px: Ganze Anleitung aufklappbar');
@@ -1029,6 +1029,84 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const live = await p.textContent('.training-kopf p');
     ok(/1 Satz · 400 kg/.test(live), breite + ' px: Live-Summe im Training ' + live);
     await p.evaluate(() => { const K = window.__kb; K.S.aktiv = null; K.S.timer = null; K.S.rirFrage = null; K.zeige('training'); });
+    // ab 3.115: beendetes Training bearbeiten (kg ändern, Satz löschen mit Rückgängig, Satz dazu, Datum, Übung dazu)
+    {
+      const v = Date.now() - 3 * 864e5;
+      await p.evaluate((v) => { const K = window.__kb; K.S.db.trainings['edit1'] = { id: 'edit1', t: v, start: v, ende: v + 3600e3, name: 'Editprobe', uebungen: [{ u: 'bankdruecken', ziel: 8, bis: 10, pause: null, saetze: [{ kg: 80, wdh: 8, art: 'n', ok: true }, { kg: 80, wdh: 7, art: 'n', ok: true }] }] }; K.zeige('tr', { id: 'edit1' }); }, v);
+      await p.waitForSelector(k('tr-edit')); await p.click(k('tr-edit')); await p.waitForSelector(k('edit-kg-0-0'));
+      await p.fill(k('edit-kg-0-0'), '82,5'); await p.fill(k('edit-wdh-0-1'), '9');
+      let t = await p.evaluate(() => window.__kb.S.db.trainings.edit1);
+      ok(t.uebungen[0].saetze[0].kg === 82.5 && t.uebungen[0].saetze[1].wdh === 9 && t.t > v, breite + ' px: Training bearbeiten: kg und Wdh geändert und sofort gespeichert');
+      await p.fill(k('edit-wdh-0-1'), '0');
+      ok((await p.getAttribute(k('edit-wdh-0-1'), 'aria-invalid')) === 'true' && (await p.evaluate(() => window.__kb.S.db.trainings.edit1.uebungen[0].saetze[1].wdh)) === 9, breite + ' px: Training bearbeiten: ungültige Eingabe wird nicht gespeichert');
+      await p.fill(k('edit-wdh-0-1'), '9');
+      await p.click(k('edit-satz-dazu-0')); await p.click(k('edit-satz-weg-0-0'));
+      t = await p.evaluate(() => window.__kb.S.db.trainings.edit1);
+      ok(t.uebungen[0].saetze.length === 2 && t.uebungen[0].saetze[0].kg === 80, breite + ' px: Training bearbeiten: Satz dazu und gelöscht');
+      const rueck = await p.evaluate(() => { const K = window.__kb; if (K.S.rueck) K.rueckgaengig(); return K.S.db.trainings.edit1.uebungen[0].saetze.length; });
+      ok(rueck === 3, breite + ' px: Training bearbeiten: Rückgängig bringt den Satz zurück (' + rueck + ')');
+      await p.fill(k('edit-datum'), new Date(v - 40 * 864e5).toISOString().slice(0, 10)); await p.waitForSelector(k('edit-datum'));
+      t = await p.evaluate(() => window.__kb.S.db.trainings.edit1);
+      ok(Math.abs(t.start - (v - 40 * 864e5)) < 2 * 864e5 && t.ende - t.start === 3600e3, breite + ' px: Training bearbeiten: Datum geändert, Dauer bleibt');
+      await p.evaluate(() => { const K = window.__kb; K.S.dialog = { art: 'wahl', fuer: 'tr-edit', gew: [] }; K.render(); });
+      await p.evaluate(() => window.__kb.trEditUebungenDazu(['kniebeugen']));
+      ok((await p.evaluate(() => window.__kb.S.db.trainings.edit1.uebungen.length)) === 2, breite + ' px: Training bearbeiten: Übung dazu');
+      const vorN = await p.evaluate(() => Object.keys(window.__kb.S.db.trainings).length);
+      await p.evaluate(() => { const K = window.__kb; K.zeige('verlauf'); });
+      await p.waitForSelector(k('tr-nachtragen')); await p.click(k('tr-nachtragen'));
+      await p.evaluate(() => { const K = window.__kb; K.S.dialog = null; K.S.trEdit = null; K.render(); });
+      await p.evaluate(() => window.__kb.trNachtragen(['bankdruecken', 'kniebeugen']));
+      await p.waitForSelector(k('edit-name')); await p.fill(k('edit-name'), 'Beine nachgetragen');
+      const nach = await p.evaluate(() => Object.values(window.__kb.S.db.trainings).find((t) => t.nachgetragen));
+      ok(nach && nach.name === 'Beine nachgetragen' && nach.uebungen.length === 2 && nach.uebungen[0].saetze.every((s) => s.ok && s.wdh > 0) && nach.start < Date.now(), breite + ' px: Training nachtragen legt ein bearbeitbares Training für gestern an');
+      await p.evaluate((id) => { const K = window.__kb; delete K.S.db.trainings[id]; K.S.trEdit = null; K.S.stapel = []; K.zeige('training'); K.zeige('tr', { id: 'edit1' }); K.S.trEdit = 'edit1'; K.render(); }, nach.id);
+      ok(!(await layout(p)).length, breite + ' px: Training bearbeiten: Layout ' + JSON.stringify(await layout(p)));
+      await p.evaluate(() => { const K = window.__kb; K.S.dialog = null; K.S.hinweis = null; delete K.S.db.trainings.edit1; K.S.trEdit = null; K.zeige('training'); });
+    }
+    // ab 3.115: Favoriten
+    {
+      await p.evaluate(() => { const K = window.__kb; K.S.db.einst.fav = {}; K.zeige('uebung', { id: 'bankdruecken' }); });
+      await p.waitForSelector(k('fav-bankdruecken')); await p.click(k('fav-bankdruecken'));
+      ok(await p.evaluate(() => !!window.__kb.S.db.einst.fav.bankdruecken) && (await p.getAttribute(k('fav-bankdruecken'), 'aria-pressed')) === 'true', breite + ' px: Favorit gesetzt');
+      await p.evaluate(() => { const K = window.__kb; K.zeige('uebungen'); });
+      await p.waitForSelector(k('gruppe-Favoriten')); await p.click(k('gruppe-Favoriten'));
+      const fl = await p.locator('.ue-zeile').count();
+      ok(fl === 1 && /Bankdrücken/.test(await p.textContent('.ue-zeile')), breite + ' px: Filter Favoriten zeigt nur Favoriten (' + fl + ')');
+      ok(!(await layout(p)).length, breite + ' px: Favoriten Layout ' + JSON.stringify(await layout(p)));
+      await p.evaluate(() => { const K = window.__kb; K.S.db.einst.fav = {}; K.S.para = {}; K.zeige('training'); });
+    }
+    // ab 3.117: Vorlage duplizieren
+    {
+      const n0 = await p.evaluate(() => Object.values(window.__kb.S.db.vorlagen).filter((v) => !v.weg).length);
+      await p.evaluate(() => { const K = window.__kb; K.zeige('vorlage', { id: 'start-push' }); });
+      await p.waitForSelector(k('v-duplizieren')); await p.click(k('v-duplizieren'));
+      const n1 = await p.evaluate(() => { const V = Object.values(window.__kb.S.db.vorlagen).filter((v) => !v.weg); return [V.length, V.some((v) => /\(Kopie\)/.test(v.name))]; });
+      ok(n1[0] === n0 + 1 && n1[1], breite + ' px: Vorlage dupliziert');
+      await p.evaluate(() => { const K = window.__kb; for (const v of Object.values(K.S.db.vorlagen)) if (/\(Kopie\)/.test(v.name)) delete K.S.db.vorlagen[v.id]; K.S.hinweis = null; K.zeige('training'); });
+    }
+    // ab 3.119: Plus-/Minus-Knöpfe am Gewicht
+    {
+      await p.evaluate(() => { window.__kb.S.db.einst.plusMinus = true; });
+      await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('plus-0-0'));
+      await p.fill(k('kg-0-0'), '60'); await p.evaluate(() => window.__kb.render()); await p.click(k('plus-0-0')); await p.click(k('plus-0-0')); await p.click(k('minus-0-0'));
+      const w = await p.inputValue(k('kg-0-0'));
+      ok(w === '62,5', breite + ' px: Plus/Minus ändert das Gewicht (' + w + ')');
+      ok(!(await layout(p)).length, breite + ' px: Plus/Minus Layout ' + JSON.stringify(await layout(p)));
+      await p.evaluate(() => { const K = window.__kb; K.S.db.einst.plusMinus = false; K.S.aktiv = null; K.S.timer = null; K.S.rirFrage = null; K.zeige('training'); });
+    }
+    // ab 3.120: Vorlagen-Ordner
+    {
+      await p.evaluate(() => { const K = window.__kb; K.S.db.vorlagen['start-pull'].ordner = 'Mein Split'; K.zeige('training'); });
+      await p.waitForSelector(k('ordner-kopf-Mein Split'));
+      const vor = await p.locator('[data-k="ordner-Mein Split"] .kachel').count();
+      await p.click(k('ordner-kopf-Mein Split'));
+      const nach = await p.locator('[data-k="ordner-Mein Split"] .kachel').count();
+      ok(vor === 1 && nach === 0 && (await p.locator(k('vorlagen-ordner') + ' > .raster .kachel').count()) >= 1, breite + ' px: Vorlagen-Ordner gruppiert und klappt zu (' + vor + '/' + nach + ')');
+      await p.evaluate(() => { window.__kb.zeige('vorlage', { id: 'start-pull' }); }); await p.waitForSelector(k('vorlage-ordner'));
+      ok((await p.inputValue(k('vorlage-ordner'))) === 'Mein Split', breite + ' px: Ordnerfeld in der Vorlage');
+      ok(!(await layout(p)).length, breite + ' px: Ordner Layout ' + JSON.stringify(await layout(p)));
+      await p.evaluate(() => { const K = window.__kb; delete K.S.db.vorlagen['start-pull'].ordner; K.S.ordnerZu = {}; K.zeige('training'); });
+    }
     ok(!fehler.length, breite + ' px Nachtschicht: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     await ctx.close();
   }
