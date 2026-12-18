@@ -149,7 +149,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('uebung-dazu')); await p.fill(k('wahl-suche'), 'hammer'); await p.click(k('wahl-hammercurls')); await p.click(k('wahl-los'));
     ok(await p.locator('.uebung').count() === 6, 'Übung über die Suche hinzugefügt');
     await beenden(p); ok(await p.locator('[data-k^="rueck-"]').count() > 0 && /kg|Wiederholungen/.test(await p.textContent(k('rueckmeldung'))), 'Rückmeldung nach dem Training mit Vergleich');
-    ok(!(await p.$(k('fertig-health'))), 'Kein Apple-Health-Knopf mehr (3.5)'); await p.click(k('fertig-zu'));
+    ok(!!(await p.$(k('fertig-health'))), 'Apple-Health-Knopf nach dem Training (ab 3.115, Kurzbefehl)'); await p.click(k('fertig-zu'));
     await p.click(k('tab-fortschritt'));
     ok(/2/.test(await p.textContent('.kennzahl')) && !!(await p.$('svg.saeulen')), 'Fortschritt: zwei Trainings diese Woche, Säulen der Arbeitssätze');
     const wert = (name) => p.evaluate((n) => { const z = [...document.querySelectorAll('.muskel-zeile')].find((e) => e.firstChild.textContent === n); return z ? parseFloat(z.lastChild.textContent.replace(',', '.')) : -1; }, name);
@@ -912,6 +912,15 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.waitForSelector(k('mass-taille'));
     const masse = await p.evaluate(() => Object.values(window.__kb.S.db.koerper).find((e) => e.masse));
     ok(masse && masse.masse.taille === 84.5 && masse.masse.arm === 36 && /84,5/.test(await p.textContent(k('mass-taille'))) && /Geglättet 80/.test(await p.textContent(k('gewicht-trend'))) && (await layout(p)).length === 0, breite + ' px: Körpermaße gespeichert und angezeigt, Gewicht unverändert ' + JSON.stringify(await layout(p)));
+    // ab 3.115: Apple Health über Kurzbefehl-Link (#health=…)
+    await p.evaluate(() => { location.hash = '#health=kg:81,2;schritte:9500;puls:57;schlaf:7,5;kcal:480;datum:2026-12-01'; });
+    await p.waitForSelector(k('health-letzt'));
+    const hl = await p.evaluate(() => Object.values(window.__kb.S.db.koerper).filter((e) => e.hl || e.id === 'kg-2026-12-01'));
+    ok(hl.length === 2 && hl.some((e) => e.kg === 81.2) && hl.some((e) => e.hl && e.hl.schritte === 9500 && e.hl.puls === 57 && e.hl.schlaf === 7.5 && e.hl.kcal === 480) && !/health/.test(await p.evaluate(() => location.hash)) && /9\.500 Schritte/.test(await p.textContent(k('health-letzt'))) && (await layout(p)).length === 0, breite + ' px: Health-Link übernimmt Gewicht, Schritte, Puls, Schlaf ' + JSON.stringify(hl));
+    await p.evaluate(() => { location.hash = '#health=kg:5;schritte:abc;puls:999'; });
+    await p.waitForFunction(() => /unlesbar/.test(window.__kb.S.hinweis || ''));
+    ok(await p.evaluate(() => Object.values(window.__kb.S.db.koerper).filter((e) => e.hl || (e.kg && e.kg < 20)).length === 1), breite + ' px: unsinnige Health-Werte werden verworfen');
+    ok(await p.evaluate(() => { const tr = { start: Date.UTC(2026, 11, 1, 10), ende: Date.UTC(2026, 11, 1, 11), name: 'Push', uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }, { kg: 40, wdh: 8, art: 'w', ok: true }] }] }; const u = new URL(window.__kb.healthBefehl(tr).replace('shortcuts://', 'http://x/')), d = JSON.parse(u.searchParams.get('text')); return u.searchParams.get('name') === 'Kraftbuch Training' && d.minuten === 60 && d.saetze === 1 && d.kg === 480 && d.start === '2026-12-01T10:00:00.000Z'; }), breite + ' px: Training-Rückweg zum Kurzbefehl');
     // ab 3.51: Fortschrittsfotos nur auf dem Gerät, Vergleich Vorher/Jetzt, Löschen mit zweitem Tippen
     const png = { name: 'ich.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAFCAIAAADtz9qMAAAAEElEQVR4nGM4kWIERwxkcACE0htZfIvpKgAAAABJRU5ErkJggg==', 'base64') };
     await p.setInputFiles(k('bild-datei'), png); await p.waitForSelector(k('bild-erstes foto') + ' img');

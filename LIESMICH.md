@@ -25,7 +25,7 @@
 - Eigenes Repo seit 11.12.2026 (vorher Ordner gym/ im Repo klausurtrainer, Verlauf übernommen).
 
 ## Ideen für später
-Körpermaße sind ab 3.38 drin. Übungsbewegung als echte Animation geht nicht: RepDB hat je Übung nur Start- und Endbild (keine Videos), errechnete Zwischenbilder (optischer Fluss, 28.11. getestet) zeigen die Stange doppelt. Es bleibt beim Wechsel zwischen Start und Ende. Gestrichen (28.11.2026): Apple Health über Kurzbefehle, Ton zum Pausenende bei gesperrtem Bildschirm über Push (bräuchte ein Konto bei einem Zeitplan-Dienst), Garmin.
+Körpermaße sind ab 3.38 drin. Übungsbewegung als echte Animation geht nicht: RepDB hat je Übung nur Start- und Endbild (keine Videos), errechnete Zwischenbilder (optischer Fluss, 28.11. getestet) zeigen die Stange doppelt. Es bleibt beim Wechsel zwischen Start und Ende. Apple Health über Kurzbefehle war am 28.11.2026 gestrichen und ist ab 3.115 (18.12.) wieder da (`doku/apple-health.md`). Gestrichen (28.11.2026): Ton zum Pausenende bei gesperrtem Bildschirm über Push (bräuchte ein Konto bei einem Zeitplan-Dienst), Garmin.
 
 ## Versionsverlauf
 Steht in [doku/aenderungen.md](doku/aenderungen.md) (ab 3.6, neueste Abschnitte oben). Neue Versionen dort oben eintragen.
