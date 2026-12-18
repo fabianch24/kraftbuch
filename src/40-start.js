@@ -1,5 +1,5 @@
 /* ---------- Start ---------- */
-const VERSION = "3.114.0";
+const VERSION = "3.115.0";
 S.db = ls.get("kb-db", null) || leereDb();
 for (const k of ["uebungen", "vorlagen", "trainings", "koerper", "essen", "notizen"]) S.db[k] = S.db[k] || {};
 if (S.db.plan === undefined) S.db.plan = null;
@@ -11,7 +11,7 @@ Object.assign(UEBUNGEN["kabelcurl-einarmig"], { name_en: "Single-Arm Cable Curl"
 // iPhone (ab 3.6): Safari zeigt :active beim Antippen nur, wenn die Seite auf Berührungen hört
 document.addEventListener("touchstart", () => {}, { passive: true });
 ansichtWiederherstellen(); render(); tick();
-einladungAusAdresse(); window.addEventListener("hashchange", einladungAusAdresse); // Freunde-Einladung …/#freund-<uid> (ab 3.7)
+einladungAusAdresse(); window.addEventListener("hashchange", einladungAusAdresse); healthAusAdresse(); window.addEventListener("hashchange", healthAusAdresse); /* ab 3.115 */ // Freunde-Einladung …/#freund-<uid> (ab 3.7)
 // Übungskatalog (ab 3.0): über 700 Übungen, Exercise data by RepDB (repdb.co). Die 50 eigenen Kennungen bleiben, ihre Namen und Muskeln auch.
 fetch("katalog.json").then((r) => r.json()).then((j) => { for (const z of j.uebungen) { const e = Object.fromEntries(j.felder.map((n, i) => [n, z[i]])); if (!UEBUNGEN[e.id]) KATALOG[e.id] = { ...e, katalog: true }; else Object.assign(UEBUNGEN[e.id], { name_en: e.name_en, v: e.v, vt: e.vt, vte: e.vte, vh: e.vh, vn: e.vn, vne: e.vne, selten: e.selten }); }
   const roh = (id) => UEBUNGEN[id] || KATALOG[id]; // Varianten (ab 3.8): Hauptvariante zuerst, dann nach Gerät
@@ -26,7 +26,7 @@ if (!window.__kb_test) {
 }
 document.addEventListener("visibilitychange", () => { wachHalten(); if (document.visibilityState === "visible") { tick(); fbNeuVersuch(false); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } });
 if (!window.__kb_test) setTimeout(() => updatePruefen(false), 4000);
-window.__kb = { S, planAenderungen, FB, importReparatur, wochenRangliste, importLesen, importUebung, uebung, essenPostVon, fotoDaten, essenMakrosSetzen, FOTOS, abgleich, renderLeise, aussehenSetzen, feedLaden, postVon, bildVerkleinern, gymStand, freundeLaden, gymBefreunden, einladungAusAdresse, render, zeige, rekorde, empfehlung, vorschlag, naechstesGewicht, standardBereich, mische, planErstellen, planRueckmeldung, PLAN_STANDARD, planMuskeln, planKg, planGewicht, planAenderungen, muskelnVon, scheibenFuer, gewichtTrend, arbeitsGewicht, bilder: BILDER }; // für die Tests
+window.__kb = { S, healthBefehl, planAenderungen, FB, importReparatur, wochenRangliste, importLesen, importUebung, uebung, essenPostVon, fotoDaten, essenMakrosSetzen, FOTOS, abgleich, renderLeise, aussehenSetzen, feedLaden, postVon, bildVerkleinern, gymStand, freundeLaden, gymBefreunden, einladungAusAdresse, render, zeige, rekorde, empfehlung, vorschlag, naechstesGewicht, standardBereich, mische, planErstellen, planRueckmeldung, PLAN_STANDARD, planMuskeln, planKg, planGewicht, planAenderungen, muskelnVon, scheibenFuer, gewichtTrend, arbeitsGewicht, bilder: BILDER }; // für die Tests
 
 // Updates (ab 3.29, Fabian: „wenn es Updates gibt, muss man die App schließen und wieder öffnen, und teilweise kommt selbst dann nicht das neue Update“).
 // Grund: Der Service Worker zeigt die Seite sofort aus dem Speicher und holt die neue erst im Hintergrund, man war also immer ein Öffnen hinterher.

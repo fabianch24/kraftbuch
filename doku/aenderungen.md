@@ -2,6 +2,12 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.115.0: Apple Health über die Kurzbefehle-App (18.12.2026)
+- Fabian will Apple Health wieder (am 28.11. gestrichen). Ohne Server, Schlüssel und Entwicklerkonto: Ein Kurzbefehl liest Health und öffnet `…/#health=kg:82,4;schritte:8200;puls:58;schlaf:7,2;kcal:450;datum:2026-12-18` (`src/44-health.js`). Das Kraftbuch übernimmt Gewicht (wie die Eingabe, `kg-<Tag>`) und Schritte, Ruhepuls, Schlaf, aktive kcal (`hl-<Tag>` in `S.db.koerper`), prüft Grenzen und räumt die Adresse auf.
+- Rückweg: Nach dem Training Knopf „In Apple Health speichern“, öffnet `shortcuts://run-shortcut?name=Kraftbuch%20Training` mit JSON (start, ende, minuten, saetze, kg, name); der Kurzbefehl legt das Training in Health an.
+- Karte „Apple Health“ unter Fortschritt (letzte Werte, Schritte-Schnitt 7 Tage, ausblendbar mit `health`) und in Mehr (Kurzanleitung, Testknopf). Anleitung zum Nachbauen der Kurzbefehle: `doku/apple-health.md`.
+- Kurven (Schritte, Ruhepuls, Schlaf, Kalorien; letzte 60 Tageswerte) und „Schlaf gegen Leistung“: je Training der Schlaf des Tages (`hl-<Tag>.schlaf`) gegen den Leistungsindex (Ø bester Satz je Übung im Vergleich zum eigenen Bestwert, 100 %), ab 4 Trainings, mit Hinweis „Zusammenhang, keine Ursache“.
+- Test geändert: „Kein Apple-Health-Knopf“ gilt nicht mehr. Neue Tests für Link, Grenzen, Rückweg.
 ## 3.110.2 (12.12.2026)
 - Schwebende Leiste beim Wischen mit offener Tastatur: Tab-Leiste und KI-Knopf verschwinden, sobald ein Zahlenfeld Fokus hat (egal wie Safari die Fensterhöhe meldet); Pausen-Leiste sitzt über der Tastatur.
 ## 3.111.0: Übungen per Langdruck kompakt verschieben (12.12.2026)
