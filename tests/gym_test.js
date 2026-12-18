@@ -1023,6 +1023,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     // ab 3.108: „Satz sagen“ entfernt (Fabian will es nicht)
     await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
     ok(!(await p.$(k('sprach-knopf'))), breite + ' px: Kein Knopf „Satz sagen“ im Training (ab 3.108)');
+    // ab 3.115: Live-Summe im Kopf des Trainings
+    ok(!/Sätze? ·|\d Sätze?$/.test(await p.textContent('.training-kopf p')), breite + ' px: Live-Summe erst nach dem ersten Satz');
+    await p.evaluate(() => { const K = window.__kb, s = K.S.aktiv.uebungen[0].saetze[0]; s.kg = 80; s.wdh = 5; s.ok = true; s.art = null; K.render(); });
+    const live = await p.textContent('.training-kopf p');
+    ok(/1 Satz · 400 kg/.test(live), breite + ' px: Live-Summe im Training ' + live);
     await p.evaluate(() => { const K = window.__kb; K.S.aktiv = null; K.S.timer = null; K.S.rirFrage = null; K.zeige('training'); });
     ok(!fehler.length, breite + ' px Nachtschicht: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     await ctx.close();

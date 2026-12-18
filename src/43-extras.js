@@ -1236,3 +1236,6 @@ function sortierListe(von, x0, y0, id) {
   document.addEventListener("pointermove", bew); document.addEventListener("pointerup", ende); document.addEventListener("pointercancel", ende); document.addEventListener("touchmove", halt, { passive: false });
   setzen(); lauf = requestAnimationFrame(rolle);
 }
+
+// ab 3.115 (Kopf des laufenden Trainings): erledigte Sätze und bewegtes Gewicht zum Mitverfolgen, erst ab dem ersten erledigten Satz
+function liveSumme(A) { let n = 0; for (const x of A.uebungen) for (const s of x.saetze) if (zaehlt(s)) n++; if (!n) return ""; const kg = volumen(A); return " · " + n + (n === 1 ? " Satz" : " Sätze") + (kg > 0 ? " · " + (kg >= 10000 ? (kg / 1000).toFixed(1).replace(".", ",") + " t" : Math.round(kg).toLocaleString("de-DE") + " kg") : ""); }

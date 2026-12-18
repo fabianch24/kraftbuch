@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.115.0: Live-Summe im Training (Nachtschicht 18.12.)
+Im Kopf des laufenden Trainings stehen neben der Uhr erledigte Sätze und bewegtes Gewicht (`liveSumme` in `src/43-extras.js`), erst ab dem ersten erledigten Satz.
+
 ## 3.110.2 (12.12.2026)
 - Schwebende Leiste beim Wischen mit offener Tastatur: Tab-Leiste und KI-Knopf verschwinden, sobald ein Zahlenfeld Fokus hat (egal wie Safari die Fensterhöhe meldet); Pausen-Leiste sitzt über der Tastatur.
 ## 3.111.0: Übungen per Langdruck kompakt verschieben (12.12.2026)
