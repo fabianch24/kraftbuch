@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-17T02:32:34.582Z",
+ "stand": "2026-12-18T01:56:20.004Z",
  "gesucht": "2026-12-15T16:25:55.384Z",
  "eintraege": [
   {
@@ -84,6 +84,27 @@
    }
   },
   {
+   "pmid": "20300012",
+   "doi": "10.1519/JSC.0b013e3181d4d436",
+   "titel": "Single vs. multiple sets of resistance exercise for muscle hypertrophy: a meta-analysis.",
+   "autoren": "Krieger JW",
+   "jahr": 2010,
+   "journal": "J Strength Cond Res",
+   "art": "Metaanalyse",
+   "thema": "volumen",
+   "kern": false,
+   "kurz": "Mehrere Sätze pro Übung bringen im Schnitt 40 Prozent mehr Muskelwachstum als nur ein einzelner Satz.",
+   "ergebnis": "Die Untersuchung verglich an 8 Studien die Wirkung von einem Satz gegenüber mehreren Sätzen pro Übung auf das Muskelwachstum. Mehrere Sätze führten bei Trainierten und Untrainierten zu besseren Ergebnissen als ein einziger Satz. Zwischen 2 bis 3 Sätzen und 4 bis 6 Sätzen gab es keinen klaren Unterschied, aber die Werte stiegen mit mehr Sätzen tendenziell weiter an.",
+   "praxis": "Mache pro Übung am besten mehrere Sätze statt nur einen einzigen, um mehr Muskelwachstum zu erzielen.",
+   "grenzen": "",
+   "studien": 8,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-18",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
    "pmid": "30558493",
    "doi": "10.1080/02640414.2018.1555906",
    "titel": "How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency.",
@@ -161,6 +182,60 @@
     "kurz": "Split and full-body training lead to comparable muscle growth and strength gains when the volume is the same.",
     "ergebnis": "The effects of split routines compared to full-body training in healthy adults were examined based on 14 studies with 392 participants. When training volume was equal, similar strength gains were found for the bench press and for the legs. There was also no clear difference between the two methods regarding muscle growth in the arms, thighs, or in fat-free mass.",
     "praxis": "You can freely decide whether you train your body divided into splits or as a whole per session. Simply choose the split you personally prefer, as long as your total volume matches.",
+    "grenzen": ""
+   }
+  },
+  {
+   "pmid": "32948100",
+   "doi": "10.1080/02640414.2020.1822595",
+   "titel": "A meta-regression of the effects of resistance training frequency on muscular strength and hypertrophy in adults over 60 years of age.",
+   "autoren": "Kneffel Z, Murlasits Z, Reed J u. a.",
+   "jahr": 2021,
+   "journal": "J Sports Sci",
+   "art": "Meta-Regression",
+   "thema": "frequenz",
+   "kern": false,
+   "kurz": "Für über 60-Jährige bringen mehr als zwei Krafttrainingstage pro Woche kaum zusätzliche Vorteile für Kraft und Muskelwachstum.",
+   "ergebnis": "Untersucht wurde der Einfluss der wöchentlichen Trainingshäufigkeit auf Maximalkraft und Muskelwachstum bei Erwachsenen über 60 Jahren anhand von 14 Studien. Für das Muskelwachstum brachte eine höhere Frequenz keinen klaren Unterschied. Bei der Maximalkraft stieg der Kraftzuwachs mit jedem zusätzlichen Trainingstag pro Woche nur leicht an.",
+   "praxis": "Wenn du ältere Menschen betreust oder im höheren Alter trainierst, reichen zwei Trainingseinheiten pro Woche meist völlig aus. Mehr Tage bringen kaum extra Kraft und keinen zusätzlichen Muskelaufbau.",
+   "grenzen": "",
+   "studien": 14,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-18",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "For people over 60, doing more than two strength-training days per week gives almost no extra benefit for strength or muscle growth.",
+    "ergebnis": "The effect of weekly training frequency on maximal strength and muscle growth in adults over 60 was examined in 14 studies. A higher frequency did not show a clear difference for muscle growth. For maximal strength, the strength gain increased only slightly with each additional training day per week.",
+    "praxis": "If you coach older people or train yourself at an older age, two sessions per week are usually enough. More days give hardly any extra strength and no extra muscle growth.",
+    "grenzen": ""
+   }
+  },
+  {
+   "pmid": "33886099",
+   "doi": "10.1007/s40279-021-01460-7",
+   "titel": "Effects of Variations in Resistance Training Frequency on Strength Development in Well-Trained Populations and Implications for In-Season Athlete Training: A Systematic Review and Meta-analysis.",
+   "autoren": "Cuthbert M, Haff GG, Arent SM u. a.",
+   "jahr": 2021,
+   "journal": "Sports Med",
+   "art": "Metaanalyse",
+   "thema": "frequenz",
+   "kern": false,
+   "kurz": "Bei gut Trainierten macht die Trainingshäufigkeit pro Woche über 6 bis 12 Wochen kaum einen Unterschied für den Kraftzuwachs.",
+   "ergebnis": "Untersucht wurde, wie sich unterschiedliche Trainingshäufigkeiten pro Woche bei gut Trainierten auf die Maximalkraft (das meiste Gewicht für eine saubere Wiederholung) im Ober- und Unterkörper auswirken. Alle untersuchten Trainingshäufigkeiten führten zu klaren Kraftgewinnen. Zwischen den verschiedenen Häufigkeiten gab es über einen Zeitraum von 6 bis 12 Wochen jedoch nur geringe Unterschiede beim Kraftaufbau.",
+   "praxis": "Du kannst dein Krafttraining flexibel aufteilen. Wenn du wenig Zeit am Stück hast, kannst du dein Training auf kürzere, aber häufigere Einheiten pro Woche verteilen, ohne Einbußen bei der Kraft zu befürchten.",
+   "grenzen": "",
+   "studien": null,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-18",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "In well-trained people, training frequency per week over 6 to 12 weeks makes almost no difference for strength gains.",
+    "ergebnis": "The study looked at how different weekly training frequencies in well-trained individuals affect maximal strength (the most weight you can lift for a clean repetition) in the upper and lower body. All frequencies tested produced clear strength gains. Over a period of 6 to 12 weeks, the differences in strength development between the various frequencies were only small.",
+    "praxis": "You can split your strength training flexibly. If you have little time in one go, you can spread your workouts into shorter but more frequent sessions each week, without fearing any loss in strength.",
     "grenzen": ""
    }
   },
@@ -516,6 +591,33 @@
    }
   },
   {
+   "pmid": "33555822",
+   "doi": "10.1519/JSC.0000000000003936",
+   "titel": "Effects of Resistance Training Performed to Failure or Not to Failure on Muscle Strength, Hypertrophy, and Power Output: A Systematic Review With Meta-Analysis.",
+   "autoren": "Vieira AF, Umpierre D, Teodoro JL u. a.",
+   "jahr": 2021,
+   "journal": "J Strength Cond Res",
+   "art": "Metaanalyse",
+   "thema": "versagen",
+   "kern": false,
+   "kurz": "Training ohne Muskelversagen bringt ähnliche oder teils bessere Kraftzuwächse, während Muskelwachstum bei gleichem Volumen gleich ist.",
+   "ergebnis": "Die Übersichtsarbeit fasste 13 Studien mit mindestens 6 Wochen Dauer bei Erwachsenen zusammen und verglich Krafttraining bis zum Muskelversagen mit Training ohne Muskelversagen. Bei der Maximalkraft gab es insgesamt keinen Unterschied, bei ungleichem Trainingsvolumen stieg die Kraft ohne Muskelversagen jedoch etwas mehr an. Für das Muskelwachstum brachte Muskelversagen insgesamt mehr Zuwachs, bei angeglichenem Trainingsvolumen gab es aber keinen klaren Unterschied. Auch die Schnellkraft verbesserte sich bei ungleichem Trainingsvolumen ohne Muskelversagen etwas mehr.",
+   "praxis": "Du kannst für Kraft und Schnellkraft vergleichbare oder sogar bessere Fortschritte erzielen, wenn du Sätze nicht bis zum Muskelversagen ausführst. Für dein Muskelwachstum macht es bei gleichem Trainingsvolumen keinen Unterschied, ob du bis zum Versagen gehst oder nicht.",
+   "grenzen": "",
+   "studien": 13,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-18",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Training without muscle failure brings similar or sometimes better strength gains, while muscle growth is the same when the volume is equal.",
+    "ergebnis": "The review combined 13 studies that lasted at least 6 weeks with adults and compared strength training to muscle failure with training without muscle failure. For maximal strength there was overall no difference; when the training volume was not equal, strength increased a little more without muscle failure. For muscle growth, training to failure gave a bit more increase overall, but when the training volume was matched there was no clear difference. Also, explosive strength improved a little more without muscle failure when the training volume was not equal.",
+    "praxis": "You can get comparable or even better strength and explosive strength progress by not taking sets to muscle failure. For your muscle growth it makes no difference whether you train to failure or not if the training volume is the same.",
+    "grenzen": ""
+   }
+  },
+  {
    "pmid": "39205815",
    "doi": "10.3389/fspor.2024.1429789",
    "titel": "Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy.",
@@ -621,6 +723,33 @@
     "ergebnis": "The study investigated how different repetition durations affect muscle growth. Eight experimental studies with healthy adults who trained to muscle failure for at least six weeks were included. The analysis showed that hypertrophy results are comparable for tempos from 0.5 to 8 seconds. Very slow repetitions of more than 10 seconds appear to be less effective, although the evidence for this is limited.",
     "praxis": "You can choose your repetition tempo between 0.5 s and 8 s – this provides similar muscle building. Very slow repetitions over 10 s might be less effective.",
     "grenzen": "Few controlled studies on very slow tempos (>10 s) limit the conclusiveness."
+   }
+  },
+  {
+   "pmid": "41192799",
+   "doi": "10.1016/j.arr.2025.102933",
+   "titel": "The effects of eccentric versus traditional resistance training on muscle strength, power, hypertrophy, and functional performance in older adults: A systematic review with multilevel meta-analysis of randomized controlled trials.",
+   "autoren": "Chaabene H, Müller P, Dhahbi W u. a.",
+   "jahr": 2026,
+   "journal": "Ageing Res Rev",
+   "art": "Metaanalyse",
+   "thema": "tempo",
+   "kern": false,
+   "kurz": "Exzentrisches Krafttraining bringt älteren Erwachsenen etwas mehr Muskelkraft als herkömmliches Krafttraining.",
+   "ergebnis": "Die Studie verglich exzentrisches Krafttraining (betontes Nachgeben) mit herkömmlichem Krafttraining bei gesunden älteren Erwachsenen anhand von 11 Studien. Exzentrisches Training führte zu etwas mehr Muskelkraft als das normale Training. Bei Muskelwachstum (Zunahme der Muskelmasse), Muskelleistung und der alltäglichen Leistungsfähigkeit gab es keinen klaren Unterschied zwischen den beiden Methoden.",
+   "praxis": "Wenn du älter bist oder mit Älteren trainierst, kannst du mit betont nachgebenden Bewegungen etwas mehr Muskelkraft aufbauen als mit herkömmlichem Training.",
+   "grenzen": "",
+   "studien": 11,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-18",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Eccentric strength training brings older adults slightly more muscle strength than conventional strength training.",
+    "ergebnis": "The study compared eccentric strength training (emphasized lowering phase) with conventional strength training in healthy older adults based on 11 studies. Eccentric training led to slightly more muscle strength than normal training. For muscle growth (increase in muscle mass), muscle power, and everyday functional capacity, there was no clear difference between the two methods.",
+    "praxis": "If you are older or train with older individuals, you can build slightly more muscle strength with emphasized lowering movements than with conventional training.",
+    "grenzen": ""
    }
   },
   {
@@ -810,6 +939,33 @@
     "ergebnis": "The effects of exercise on muscle fascicle architecture were examined using 66 studies with 2090 people. Resistance training led to significantly greater increases in muscle fascicle length than endurance training or stretching. Changes in this muscle structure were also related to gains in muscle size and muscle strength.",
     "praxis": "If you want to increase your muscle fascicle length and fascicle angle, research shows that resistance training leads to this.",
     "grenzen": "There was evidence of small-study bias, and only four of the 66 studies had a low risk of methodological bias."
+   }
+  },
+  {
+   "pmid": "32077380",
+   "doi": "10.1080/17461391.2020.1733672",
+   "titel": "What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy? A systematic review and meta-analysis.",
+   "autoren": "Nunes JP, Grgic J, Cunha PM u. a.",
+   "jahr": 2021,
+   "journal": "Eur J Sport Sci",
+   "art": "Metaanalyse",
+   "thema": "programm",
+   "kern": false,
+   "kurz": "Kraftzuwächse sind am größten bei den Übungen, die zu Beginn des Trainings gemacht werden; das Muskelwachstum ist von der Reihenfolge unbeeinflusst.",
+   "ergebnis": "Die Analyse umfasste elf Studien mit guter bis ausgezeichneter Methodik. Insgesamt zeigte sich kein Unterschied in der Kraft, wenn alle Übungen zusammen betrachtet wurden. Bei einem Vergleich zeigte sich jedoch, dass das Training mit mehrgelenkigen Übungen zuerst die Kraft in diesen Übungen stärker steigert, während das Training mit ein-gelenkigen Übungen zuerst die Kraft in den ein-gelenkigen Übungen stärker steigert. Für das Muskelwachstum gab es keinen klaren Unterschied zwischen den Reihenfolgen.",
+   "praxis": "Mache die großen, mehrgelenkigen Übungen zuerst, wenn du deine Kraft maximieren willst; die Reihenfolge ist für das Muskelwachstum weniger wichtig.",
+   "grenzen": "",
+   "studien": 11,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-18",
+   "ki": "cloudflare/gpt-oss-120b",
+   "pruefer": "gemini-3.5-flash-lite",
+   "fassung": 2,
+   "en": {
+    "kurz": "Strength gains are greatest in the exercises performed at the beginning of the workout; muscle growth is unaffected by the order.",
+    "ergebnis": "The analysis included eleven studies with good to excellent methodology. Overall, there was no difference in strength when all exercises were considered together. However, a comparison showed that starting with multi-joint exercises increases strength more in those exercises, while starting with single-joint exercises increases strength more in the single-joint exercises. For muscle growth, there was no clear difference between the exercise orders.",
+    "praxis": "Do the big, multi-joint exercises first if you want to maximize your strength; the order is less important for muscle growth.",
+    "grenzen": ""
    }
   },
   {
@@ -1137,6 +1293,33 @@
    }
   },
   {
+   "pmid": "41433021",
+   "doi": "10.1080/15502783.2025.2586523",
+   "titel": "Creatine supplementation and resistance training: a comparison between novice and experienced lifters - a systematic review and dose-response meta-analysis.",
+   "autoren": "Ashtary-Larky D, Mohammadi S, Hajizadeh L u. a.",
+   "jahr": 2025,
+   "journal": "J Int Soc Sports Nutr",
+   "art": "Metaanalyse",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Kreatin fördert den Aufbau fettfreier Masse sowohl bei Anfängern als auch bei Fortgeschrittenen.",
+   "ergebnis": "Die Übersichtsarbeit fasste 61 Studien zusammen und untersuchte, wie sich die Einnahme von Kreatin zusammen mit Krafttraining auf die Körperzusammensetzung auswirkt. Im Schnitt bauten die Teilnehmenden 1,39 Kilogramm fettfreie Masse und 0,89 Kilogramm Körpergewicht mehr auf als mit einem Scheinpräparat. Fortgeschrittene bauten im Schnitt etwa 0,6 Kilogramm mehr fettfreie Masse auf als Anfänger (1,82 gegenüber 1,23 Kilogramm), dieser Unterschied war jedoch nicht eindeutig.",
+   "praxis": "Wenn du Krafttraining machst, kannst du unabhängig von deinem Trainingsstand durch Kreatin mehr fettfreie Masse aufbauen.",
+   "grenzen": "",
+   "studien": 61,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-18",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Creatine promotes the building of lean mass in both beginners and advanced trainees.",
+    "ergebnis": "The review combined 61 studies and examined how taking creatine together with resistance training affects body composition. On average, participants gained 1.39 kg more lean mass and 0.89 kg more body weight than with a placebo. Advanced trainees gained on average about 0.6 kg more lean mass than beginners (1.82 versus 1.23 kg), but this difference was not clear.",
+    "praxis": "If you do resistance training, you can build more lean mass with creatine regardless of your training level.",
+    "grenzen": ""
+   }
+  },
+  {
    "pmid": "39074168",
    "doi": "10.1519/JSC.0000000000004862",
    "titel": "The Effect of Creatine Supplementation on Resistance Training-Based Changes to Body Composition: A Systematic Review and Meta-analysis.",
@@ -1191,6 +1374,33 @@
    }
   },
   {
+   "pmid": "39519498",
+   "doi": "10.3390/nu16213665",
+   "titel": "Effects of Creatine Supplementation and Resistance Training on Muscle Strength Gains in Adults <50 Years of Age: A Systematic Review and Meta-Analysis.",
+   "autoren": "Wang Z, Qiu B, Li R u. a.",
+   "jahr": 2024,
+   "journal": "Nutrients",
+   "art": "Metaanalyse",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Kreatin steigert zusammen mit Krafttraining die Kraft im Ober- und Unterkörper bei Erwachsenen unter 50 Jahren deutlich.",
+   "ergebnis": "Untersucht wurden 23 Studien mit insgesamt 509 Teilnehmenden unter 50 Jahren. Die Einnahme von Kreatin steigerte die Kraft im Oberkörper im Schnitt um 4,43 Kilogramm und im Unterkörper um 11,35 Kilogramm mehr als ein Scheinpräparat (Placebo). Bei Männern zeigte sich ein Trend zu höheren Zuwächsen im Oberkörper als bei Frauen, und höhere Dosierungen deuteten auf etwas mehr Kraftzuwachs im Unterkörper hin.",
+   "praxis": "Wenn du unter 50 Jahre alt bist, kannst du durch die Einnahme von Kreatin deine Kraftzuwächse im Krafttraining spürbar verbessern. Eine etwas höhere Dosierung könnte dabei besonders für deine Beinkraft von Vorteil sein.",
+   "grenzen": "Es wurden deutlich mehr Daten zu Männern ausgewertet als zu Frauen, da nur drei der Studien weibliche Teilnehmerinnen einschlossen.",
+   "studien": 23,
+   "teilnehmer": 509,
+   "aufgenommen": "2026-12-18",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Creatine, together with strength training, significantly increases upper- and lower-body strength in adults under 50 years old.",
+    "ergebnis": "23 studies with a total of 509 participants under 50 were examined. Creatine supplementation increased upper-body strength by an average of 4.43 kilograms and lower-body strength by 11.35 kilograms more than a placebo. In men there was a trend toward larger gains in the upper body compared with women, and higher doses suggested slightly greater lower-body strength gains.",
+    "praxis": "If you are under 50 years old, you can noticeably improve your strength gains in resistance training by taking creatine. A slightly higher dose may be especially beneficial for your leg strength.",
+    "grenzen": "Much more data were analyzed from men than from women, because only three of the studies included female participants."
+   }
+  },
+  {
    "pmid": "35684018",
    "doi": "10.3390/nu14112221",
    "titel": "Effects of Omega-3 Supplementation Alone and Combined with Resistance Exercise on Skeletal Muscle in Older Adults: A Systematic Review and Meta-Analysis.",
@@ -1215,6 +1425,33 @@
     "ergebnis": "The effect of omega-3 fatty acids with or without resistance training was investigated in older adults aged 55 and older. 16 studies with a total of 2438 participants (1660 women and 778 men) were evaluated. Omega-3 improved leg strength as well as performance in the chair rise test by 1.93 repetitions, but had no effect on muscle mass, upper body strength, or walking performance.",
     "praxis": "If you are older, taking omega-3 fatty acids can help you improve your leg strength and mobility in everyday life.",
     "grenzen": ""
+   }
+  },
+  {
+   "pmid": "34836013",
+   "doi": "10.3390/nu13113757",
+   "titel": "Efficacy of Creatine Supplementation Combined with Resistance Training on Muscle Strength and Muscle Mass in Older Females: A Systematic Review and Meta-Analysis.",
+   "autoren": "Dos Santos EEP, de Araújo RC, Candow DG u. a.",
+   "jahr": 2021,
+   "journal": "Nutrients",
+   "art": "Systematisches Review",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Kreatin zusammen mit Krafttraining steigert die Muskelkraft bei älteren Frauen, besonders bei einer Dauer von mindestens 24 Wochen.",
+   "ergebnis": "Die Wissenschaftler untersuchten die Wirkung von Kreatin in Kombination mit Krafttraining bei älteren Frauen. In die Übersichtsarbeit wurden 10 Studien mit insgesamt 211 Teilnehmerinnen einbezogen. Die Einnahme von Kreatin steigerte die Kraft des Oberkörpers. Bei einer Trainingsdauer von mindestens 24 Wochen verbesserten sich sowohl die Oberkörper- als auch die Unterkörperkraft deutlich mehr als mit einem Scheinpräparat. Es gab keinen Effekt auf das Muskelwachstum.",
+   "praxis": "Wenn du als ältere Frau deine Muskelkraft verbessern möchtest, kann dir eine Einnahme von Kreatin über mindestens 24 Wochen dabei helfen.",
+   "grenzen": "Es braucht in Zukunft noch mehr qualitativ hochwertige Studien, um diese Ergebnisse zu bestätigen.",
+   "studien": 10,
+   "teilnehmer": 211,
+   "aufgenommen": "2026-12-18",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Creatine combined with strength training increases muscle strength in older women, especially when done for at least 24 weeks.",
+    "ergebnis": "The researchers examined the effect of creatine together with strength training in older women. The review included 10 studies with a total of 211 participants. Taking creatine increased upper-body strength. When the training lasted at least 24 weeks, both upper-body and lower-body strength improved significantly more than with a placebo. There was no effect on muscle growth.",
+    "praxis": "If you are an older woman and want to improve your muscle strength, taking creatine for at least 24 weeks can help you.",
+    "grenzen": "More high-quality studies are needed in the future to confirm these results."
    }
   },
   {
@@ -1651,6 +1888,10 @@
   }
  ],
  "offen": {
+  "18981046": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Die Praxis-Empfehlung („Nutze die nachgebende, abbremsende Phase … um mehr Muskelwachstum und Kraft zu erzielen“) geht über den Abstract hinaus und ist kein im Abstract erwähnter Tipp."
+  },
   "24151875": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Praxis-Empfehlung (Krafttraining lohnt sich) ist ein Tipp, der nicht aus dem Abstract folgt; Angabe der Teilnehmendenzahl = 0, obwohl im Abstract keine Teilnehmerzahl genannt wird"
@@ -1703,6 +1944,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Angabe zur Teilnehmerzahl gemacht wird – die Zahl ist falsch.; Erklärung zu Maximalkraft („das höchste Gewicht für genau eine Wiederholung“) ist ein zusätzlicher Tipp, der nicht im Abstract steht."
   },
+  "32740889": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Behauptet, dass das gesamte Muskelwachstum (whole-muscle hypertrophy) auch bei Personen ab 80 Jahren signifikant war, obwohl der Abstract nur einen signifikanten Effekt auf die Muskelkraft für diese Altersgruppe angibt."
+  },
   "32911822": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe der Teilnehmendenzahl (0) fehlt im Abstract und ist wahrscheinlich falsch"
@@ -1724,8 +1969,8 @@
    "grund": "Prüfung nicht bestanden: Praxisempfehlung (Tipp) 'Du musst kein Citrullin-Malat einnehmen...' ist nicht im Abstract enthalten und stellt eine übertriebene Schlussfolgerung dar."
   },
   "34199420": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Angabe von \"studien\": 0 und \"teilnehmer\": 0 – Zahlen, die im Abstract nicht genannt werden und fälschlicherweise suggerieren, dass keine Studien bzw. Teilnehmer vorlagen.; Der Praxis-Hinweis („Du kannst Kreatin …“) ist ein Tipp, der nicht im Abstract enthalten ist."
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Praxis-Abschnitt enthält einen Handlungstipp (Ladephase zu Beginn kann Kraftzuwächse schneller erzielen), der im Abstract nicht erwähnt wird"
   },
   "34510028": {
    "versuche": 1,
@@ -1752,8 +1997,8 @@
    "grund": "Prüfung nicht bestanden: Angabe der Teilnehmerzahl (0) ist nicht im Abstract enthalten bzw. falsch"
   },
   "36235862": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Angabe zur Teilnehmerzahl gemacht wird."
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Gesamtzahl der Teilnehmenden genannt wird und 0 ist offensichtlich falsch"
   },
   "36862831": {
    "versuche": 1,
@@ -1779,6 +2024,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Ergebnis: Formulierung, dass ein höheres wöchentliches Volumen positiv mit dem Kraftgewinn zusammenhing, übertreibt die im Abstract angegebene nur annähernde Signifikanz (p = 0.053).; Praxis: Hinweis auf mehr Trainingseinheiten pro Woche geht über die im Abstract genannte Gesamtanzahl der …"
   },
+  "38744142": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Übertreibung: Formulierung \"Ein höheres Trainingsvolumen bringt ... mehr Muskelwachstum\" ist sicherer als das im Abstract nur als \"suggests\" dargestellte Ergebnis.; Tipp, der nicht aus dem Abstract folgt: Hinweis auf \"mehr Gesamtwiederholungen und Sätze\" wird im Abstract nicht erwähnt."
+  },
   "39129754": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie „Concurrent Resistance Training“ oder „Power Training“ im Fließtext verwendet; Aussage in den Untergruppenanalysen weicht vom Abstract ab („profitierten nur [...] von den Leistungszuwächsen“ statt „improved swimming performance by increasing the …"
@@ -1786,10 +2035,6 @@
   "39235953": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe (Effektstärke) bzw. falsche Interpretation der SMD („0,6-mal höher“ statt standardisierter Mittelwertunterschied)"
-  },
-  "39519498": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Praxis-Abschnitt gibt eine Handlungsempfehlung, die im Abstract nicht ausdrücklich genannt wird"
   },
   "39579806": {
    "versuche": 1,
@@ -1959,6 +2204,7 @@
   "40456518": "Patienten, Kinder oder Tiere",
   "40469857": "Patienten, Kinder oder Tiere",
   "40493599": "kein Abstract",
+  "40745968": "Patienten, Kinder oder Tiere",
   "40845422": "Patienten, Kinder oder Tiere",
   "40917423": "Patienten, Kinder oder Tiere",
   "40944241": "Patienten, Kinder oder Tiere",
@@ -1997,7 +2243,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-17",
-  "start": 0
+  "tag": "2026-12-18",
+  "start": 80
  }
 }
