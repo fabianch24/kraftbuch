@@ -2,6 +2,11 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.122.0: Verlauf-Titel ohne Überlappung, Kettlebell & Co. als Varianten
+- Verlauf-Karte: Sterne und Datum bilden eine Gruppe (`.verlauf-meta`), die bei wenig Platz unter den Namen rutscht; „Ganzkörper B“ bricht nicht mehr in die Sterne (Fabian, Bild 17.12.).
+- werkzeug/katalog.py: die Regel „keine Kettlebell-Varianten in Kern-Gruppen“ (3.28) entfällt: „Kettlebell Bulgarische Kniebeuge“ ist jetzt Variante „Kettlebell“ der Bulgarischen Kniebeuge, ebenso Kettlebell-Kniebeuge, -Kreuzheben, -Ausfallschritt, -Curl usw.
+- UMLEITEN: Band-, TRX-, Ringe-, Zusatzgewicht-/Pausen-Klimmzug-Abwandlungen hängen an ihrer Hauptübung (Kniebeuge, Hip Thrust, Liegestütz, Klimmzug, Rudern, Face Pull, Dips, Hüftabduktion u. a.). Kennungen bleiben, alte Trainings, Pläne und Vorlagen unverändert.
+
 ## 3.120.0: Vorlagen-Ordner
 - Vorlagen-Editor: Feld „Ordner“ (`v.ordner`, Vorschläge aus vorhandenen Ordnern). Startseite: Vorlagen ohne Ordner wie bisher, darunter je Ordner eine aufklappbare Zeile (`vorlagenGruppiert`, `S.ordnerZu`). Ohne Ordner ändert sich nichts.
 
