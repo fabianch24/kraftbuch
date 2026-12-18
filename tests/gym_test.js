@@ -921,6 +921,15 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.waitForFunction(() => /unlesbar/.test(window.__kb.S.hinweis || ''));
     ok(await p.evaluate(() => Object.values(window.__kb.S.db.koerper).filter((e) => e.hl || (e.kg && e.kg < 20)).length === 1), breite + ' px: unsinnige Health-Werte werden verworfen');
     ok(await p.evaluate(() => { const tr = { start: Date.UTC(2026, 11, 1, 10), ende: Date.UTC(2026, 11, 1, 11), name: 'Push', uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }, { kg: 40, wdh: 8, art: 'w', ok: true }] }] }; const u = new URL(window.__kb.healthBefehl(tr).replace('shortcuts://', 'http://x/')), d = JSON.parse(u.searchParams.get('text')); return u.searchParams.get('name') === 'Kraftbuch Training' && d.minuten === 60 && d.saetze === 1 && d.kg === 480 && d.start === '2026-12-01T10:00:00.000Z'; }), breite + ' px: Training-Rückweg zum Kurzbefehl');
+    // ab 3.115: Kurven und Schlaf gegen Leistung
+    const hlSaat = await p.evaluate(() => { const K = window.__kb, d2 = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); let n = 0;
+      for (const tr of Object.values(K.S.db.trainings)) if (tr.ende) { const id = 'hl-' + d2(new Date(tr.start)); K.S.db.koerper[id] = { id, t: Date.now(), datum: tr.start, hl: { ...((K.S.db.koerper[id] || {}).hl || {}), schlaf: n % 2 ? 8 : 6 } }; n++; }
+      for (let i = 1; i <= 3; i++) { const dt = new Date(Date.now() - i * 864e5 * 40); dt.setHours(12); const id = 'hl-' + d2(dt); K.S.db.koerper[id] = { id, t: Date.now(), datum: dt.getTime(), hl: { schritte: 6000 + i * 1000, puls: 55 + i } }; }
+      K.zeige('fortschritt'); return n; });
+    await p.waitForSelector(k('health'));
+    ok(await p.locator('[data-k="health"] svg.kurve').count() >= 1 && (await layout(p)).length === 0, breite + ' px: Health-Kurve (Schritte) ' + hlSaat + ' Trainings mit Schlaf');
+    await p.click(k('health-f-puls')); await p.waitForSelector('[data-k="health"] svg[aria-label^="Ruhepuls"]');
+    ok(hlSaat < 4 ? true : /Schlaf gegen Leistung/.test(await p.textContent(k('health'))) && (await layout(p)).length === 0, breite + ' px: Schlaf gegen Leistung ' + hlSaat + ' ' + (await p.textContent(k('health'))).slice(-260));
     // ab 3.51: Fortschrittsfotos nur auf dem Gerät, Vergleich Vorher/Jetzt, Löschen mit zweitem Tippen
     const png = { name: 'ich.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAFCAIAAADtz9qMAAAAEElEQVR4nGM4kWIERwxkcACE0htZfIvpKgAAAABJRU5ErkJggg==', 'base64') };
     await p.setInputFiles(k('bild-datei'), png); await p.waitForSelector(k('bild-erstes foto') + ' img');
