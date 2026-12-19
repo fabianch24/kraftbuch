@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-18T01:56:20.004Z",
+ "stand": "2026-12-19T01:32:40.494Z",
  "gesucht": "2026-12-15T16:25:55.384Z",
  "eintraege": [
   {
@@ -102,7 +102,13 @@
    "aufgenommen": "2026-12-18",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Multiple sets per exercise yield an average of 40 percent more muscle growth than just a single set.",
+    "ergebnis": "The review compared the effect of one set versus multiple sets per exercise on muscle growth across 8 studies. Multiple sets led to better results than a single set in both trained and untrained individuals. There was no clear difference between 2 to 3 sets and 4 to 6 sets, but values tended to increase further with more sets.",
+    "praxis": "It is best to do multiple sets instead of just a single one per exercise to achieve more muscle growth.",
+    "grenzen": ""
+   }
   },
   {
    "pmid": "30558493",
@@ -1563,6 +1569,33 @@
    }
   },
   {
+   "pmid": "41762427",
+   "doi": "10.1007/s40279-026-02401-y",
+   "titel": "Maximizing Adaptations in Concurrent Training: An Umbrella Review of Meta-analyses.",
+   "autoren": "Held S, Wolf L, Rappelt L u. a.",
+   "jahr": 2026,
+   "journal": "Sports Med",
+   "art": "Systematisches Review",
+   "thema": "ausdauer",
+   "kern": false,
+   "kurz": "Kombiniertes Ausdauer- und Krafttraining verbessert Kraft und Ausdauer effektiv, wobei Krafttraining vor Ausdauer von Vorteil sein kann.",
+   "ergebnis": "Untersucht wurde das gleichzeitige Ausdauer- und Krafttraining im Vergleich zu den Einzelmethoden anhand von 17 Metaanalysen mit 144 Studien und 1.492 gesunden Personen. Das kombinierte Training steigerte die Muskelkraft deutlich mehr als reines Ausdauertraining und verbesserte die Ausdauer im Vergleich zu reinem Krafttraining. Muskelkraft, Schnellkraft und Muskelwachstum waren bei kombiniertem Training ähnlich gut wie bei reinem Krafttraining.",
+   "praxis": "Du kannst Ausdauer- und Krafttraining gut miteinander kombinieren, ohne deine Muskelzuwächse zu gefährden. Wenn du dein Muskelwachstum und deine Muskelkraft maximieren möchtest, mache das Krafttraining vor dem Ausdauertraining.",
+   "grenzen": "Es gibt bisher kaum Daten zu hochgradig trainierten Sportlern oder Leistungssportlern.",
+   "studien": 144,
+   "teilnehmer": 1492,
+   "aufgenommen": "2026-12-19",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Combined endurance and strength training effectively improves strength and endurance, and doing strength training before endurance can be beneficial.",
+    "ergebnis": "Concurrent endurance and strength training was examined in comparison to the individual methods based on 17 meta-analyses with 144 studies and 1,492 healthy individuals. Combined training increased muscle strength significantly more than endurance training alone and improved endurance compared to strength training alone. Muscle strength, explosive power, and muscle growth were similarly good with combined training as with strength training alone.",
+    "praxis": "You can easily combine endurance and strength training without putting your muscle gains at risk. If you want to maximize your muscle growth and muscle strength, do your strength training before your endurance training.",
+    "grenzen": "So far, there is hardly any data on highly trained athletes or competitive athletes."
+   }
+  },
+  {
    "pmid": "28756746",
    "doi": "10.1089/rej.2017.1921",
    "titel": "Nordic Walking Can Be Incorporated in the Exercise Prescription to Increase Aerobic Capacity, Strength, and Quality of Life for Elderly: A Systematic Review and Meta-Analysis.",
@@ -1928,6 +1961,10 @@
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Statistikbegriff 'signifikant' bzw. sinngemäße Verwendung im Abstract (wird in den Regeln explizit genannt)"
   },
+  "29138605": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Übertreibung: Formulierung \"deutlich stärker\" übertreibt die im Abstract angegebenen moderaten Effektgrößen (SMD 0.35 und 0.24).; Tipp: Der Praxis-Hinweis, dass Kreatin im höheren Alter helfen kann, geht über den reinen Ergebnis-Bericht des Abstracts hinaus und stellt einen nicht im Abstract …"
+  },
   "29462923": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl: Es wird '0' angegeben, obwohl im Abstract keine Angabe zur Teilnehmerzahl gemacht wird."
@@ -1960,6 +1997,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie „Set“ oder „Hypertrophie“ / nicht erlaubte Formulierung im Text wie „Effekt“ / implizit Statistik (wobei hier „klarer Nutzen“ steht, aber prüfe auf unerlaubte Wörter)"
   },
+  "33670701": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: teilnehmer: 0 – Zahl steht nicht im Abstract, es gibt keine Angabe zur Teilnehmerzahl.; praxis: Empfehlung, beide Proteinquellen zu nutzen – ein Tipp, der nicht aus dem Abstract folgt."
+  },
   "33774145": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird und 0 falsch ist; Formulierung \"deutlich\" übertreibt die Stärke des Effekts, der im Abstract nur als moderat (SMD 0.54) beschrieben wird"
@@ -1976,6 +2017,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Im Feld „ergebnis“ wird von „Beinkraft“ gesprochen, das im Abstract nicht erwähnt wird (nur „Muskelkraft\").; Im Feld „grenzen“ wird die Aussage ergänzt, dass die fehlende Aufrechterhaltung der Kraft nur bei einer Trainingsdauer < 24 Wochen gilt, obwohl das Abstract die Bedingung DD > RTD ohne …"
   },
+  "34536199": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Der Praxis-Abschnitt gibt einen konkreten Tipp zum Training, der im Abstract nicht vorkommt.; Angabe der Teilnehmenden mit 0 Personen – im Abstract wird keine Teilnehmerzahl genannt, die Angabe ist falsch."
+  },
   "34623696": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Verwendung des Statistikbegriffs „effektstärke“ bzw. des Symbols „-0,5“ (Abkürzung/Statistikbegriff im Text); Verwendung des englischen Fachworts „Gruppen“ bzw. des Kontextes"
@@ -1991,6 +2036,10 @@
   "35564788": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe \"teilnehmer\": 0 – eine Teilnehmerzahl wird im Abstract nicht genannt und die 0 ist offensichtlich falsch.; Die Aussage, dass die körperliche Leistungsfähigkeit mittelstark verbessert wurde, widerspricht dem Abstract, das sowohl einen positiven (SMD = 0.55) als auch einen negativen (SMD = …"
+  },
+  "35608815": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird und 0 falsch ist.; Praxis-Empfehlung übertreibt: behauptet, höhere Trainingshäufigkeit unterstütze beide Ziele am besten, obwohl das Abstract keine signifikante Wirkung für beide zeigte."
   },
   "35689750": {
    "versuche": 1,
@@ -2021,8 +2070,8 @@
    "grund": "Prüfung nicht bestanden: Statistikbegriffe (signifikant)"
   },
   "38090747": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Ergebnis: Formulierung, dass ein höheres wöchentliches Volumen positiv mit dem Kraftgewinn zusammenhing, übertreibt die im Abstract angegebene nur annähernde Signifikanz (p = 0.053).; Praxis: Hinweis auf mehr Trainingseinheiten pro Woche geht über die im Abstract genannte Gesamtanzahl der …"
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Die Aussage, dass Krafttraining den Körperfettanteil \"verbessert\", ist unpräzise und kehrt die im Abstract beschriebene Richtung (Reduktion, SMD = -0.4) um."
   },
   "38744142": {
    "versuche": 1,
@@ -2057,8 +2106,12 @@
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter / unerlaubte Begriffe: Verwendung des englischen Fachworts „Hypertrophie“ in der Praxis-Sektion.; Ein Tipp, der nicht aus dem Abstract folgt: Der Satz „Du kannst davon ausgehen, dass du als Frau...“ spricht den Leser direkt an (Du-Form) und formuliert …"
   },
   "40456806": {
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Angabe zu Veränderungen der Muskelfasertypen, obwohl im Abstract kein signifikanter Effekt gefunden wurde; Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird"
+  },
+  "40570881": {
    "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Angabe \"studien\": 54 ist nicht korrekt – im Abstract werden für verschiedene Endpunkte 20, 54, 18, 41, 10 und 28 Studien genannt, nicht insgesamt 54.; Angabe \"teilnehmer\": 0 ist falsch – der Abstract enthält keine Angabe zur Teilnehmerzahl, aber 0 ist eindeutig nicht zutreffend."
+   "grund": "Prüfung nicht bestanden: Die Angabe \"teilnehmer\": 0 ist falsch – im Abstract wird keine Teilnehmerzahl genannt, und 0 ist keine plausible Zahl."
   },
   "40605097": {
    "versuche": 1,
@@ -2081,12 +2134,16 @@
    "grund": "Prüfung nicht bestanden: Praxis-Hinweis (Gelenke schonen) ist nicht im Abstract enthalten; Abkürzung BFRE wird nicht erklärt"
   },
   "41712097": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Teilnehmerzahl wird mit 0 angegeben, obwohl im Abstract keine Gesamtzahl genannt wird und diese Angabe offensichtlich falsch ist.; Die Behauptung, dass „genaue Messungen zum Energieverbrauch fehlten“, stammt nicht aus dem Abstract; dort wird nur von fehlender strenger Kontrolle der Energieaufnahme …"
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Praxis-Hinweis („Solange du genug Eiweiß und Kalorien zu dir nimmst…“) ist ein Tipp, der nicht aus dem Abstract folgt und damit über die dortige Aussage hinausgeht."
   },
   "41857158": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Der Praxis-Abschnitt gibt eine Handlungsempfehlung („könnte ... einen mittleren Reiz … bieten“), die im Abstract nicht vorkommt."
+  },
+  "41951916": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Angabe von 0 Studien und 0 Teilnehmern, obwohl im Abstract keine Zahlen genannt werden und die tatsächliche Zahl offensichtlich nicht 0 ist."
   },
   "42228847": {
    "versuche": 1,
@@ -2103,6 +2160,10 @@
   "42660338": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter verwendet: 'Standardabweichungen'; Ein Tipp, der nicht aus dem Abstract folgt oder über ihn hinausgeht bzw. ungenau ist ('für Schnellkraft eher zweimal pro Woche' statt 'low-frequency training (≤2 sessions per week)')"
+  },
+  "42709703": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Die Angabe \"teilnehmer\": 0 ist im Abstract nicht angegeben und ist offensichtlich falsch."
   },
   "42729406": {
    "versuche": 1,
@@ -2153,11 +2214,15 @@
   "33709647": "Patienten, Kinder oder Tiere",
   "33715964": "Patienten, Kinder oder Tiere",
   "34174085": "KI: Untersucht wird nur Personen mit chronischen Krankheiten, nicht gesunde Erwachsene.",
+  "34385687": "KI: Die Arbeit untersucht ältere Menschen mit Bluthochdruck (einer Krankheit) und konzentriert sich auf die Senkung des Blutdrucks.",
   "34407619": "Patienten, Kinder oder Tiere",
+  "34758045": "Patienten, Kinder oder Tiere",
   "34911483": "Patienten, Kinder oder Tiere",
   "34993651": "Patienten, Kinder oder Tiere",
+  "34997759": "Patienten, Kinder oder Tiere",
   "35023448": "Patienten, Kinder oder Tiere",
   "35160137": "KI: Die Arbeit untersucht Menschen mit Schluckstörungen (Oropharyngeale Dysphagie) und ist damit eine medizinische Untersuchung an Patienten.",
+  "35183490": "Patienten, Kinder oder Tiere",
   "35248264": "Patienten, Kinder oder Tiere",
   "35273011": "Patienten, Kinder oder Tiere",
   "35411694": "Patienten, Kinder oder Tiere",
@@ -2243,7 +2308,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-18",
-  "start": 80
+  "tag": "2026-12-19",
+  "start": 160
  }
 }
