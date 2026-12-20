@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-19T01:32:40.494Z",
+ "stand": "2026-12-20T01:17:41.221Z",
  "gesucht": "2026-12-15T16:25:55.384Z",
  "eintraege": [
   {
@@ -351,6 +351,33 @@
     "ergebnis": "Eight studies with a total of 195 participants were examined, comparing low (20-30% of maximum strength) and high (60-90% of maximum strength) loads. The estimates were slightly negative for low loads and slightly positive for high loads, but without a clear separation. The authors emphasize that the results remain uncertain due to the small number of studies.",
     "praxis": "For your training, it cannot be clearly derived from this whether you should choose lighter or heavier weights – both load ranges can be similarly effective.",
     "grenzen": "The few included studies and the associated uncertainty limit the conclusiveness."
+   }
+  },
+  {
+   "pmid": "42366614",
+   "doi": "10.1111/ggi.70607",
+   "titel": "Effectiveness of High-Intensity Versus Low-To-Moderate-Intensity Resistance Training in Improving Muscle Strength and Bone Mineral Density in Older Adults: A Systematic Review and Meta-Analysis of Randomized Controlled Trials.",
+   "autoren": "Shen YC, Chen KH, Hou WH u. a.",
+   "jahr": 2026,
+   "journal": "Geriatr Gerontol Int",
+   "art": "Metaanalyse",
+   "thema": "last",
+   "kern": false,
+   "kurz": "Hohe Gewichte steigern die Beinkraft bei älteren Erwachsenen stärker als niedrige bis mittlere Gewichte.",
+   "ergebnis": "Die Studie verglich Krafttraining mit hohen Gewichten (ab 70 Prozent des Maximalgewichts) und niedrigen bis mittleren Gewichten bei Menschen ab 50 Jahren. Es wurden 18 Studien mit insgesamt 1.283 Teilnehmenden ausgewertet. Training mit hohen Gewichten steigerte die Beinkraft in der Beinpresse und beim Beinstrecken deutlich mehr. Bei der Knochendichte an der Lendenwirbelsäule und am Schenkelhals, der Anzahl von Stürzen sowie Nebenwirkungen gab es keinen klaren Unterschied zwischen den Intensitäten.",
+   "praxis": "Wenn du deine Beinkraft im Alter bestmöglich steigern willst, solltest du mit höheren Gewichten ab 70 Prozent deines Maximalgewichts trainieren.",
+   "grenzen": "Es sind weitere Studien mit genau definierten Personen und standardisierten Trainingsabläufen nötig, um die Ergebnisse zu bestätigen.",
+   "studien": 18,
+   "teilnehmer": 1283,
+   "aufgenommen": "2026-12-20",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Heavy weights increase leg strength in older adults more than low to moderate weights.",
+    "ergebnis": "The study compared resistance training with heavy weights (70 percent of one-repetition maximum and above) and low to moderate weights in people aged 50 and older. A total of 18 studies with 1.283 participants were evaluated. Training with heavy weights increased leg strength in the leg press and leg extension significantly more. There was no clear difference between the intensities regarding bone mineral density at the lumbar spine and femoral neck, the number of falls, or side effects.",
+    "praxis": "If you want to maximize your leg strength as you get older, you should train with heavier weights starting from 70 percent of your maximum weight.",
+    "grenzen": "Further studies with precisely defined populations and standardized training protocols are needed to confirm the results."
    }
   },
   {
@@ -1785,6 +1812,33 @@
    }
   },
   {
+   "pmid": "29471456",
+   "doi": "10.1093/ageing/afy009",
+   "titel": "Effects of resistance training, endurance training and whole-body vibration on lean body mass, muscle strength and physical performance in older people: a systematic review and network meta-analysis.",
+   "autoren": "Lai CC, Tu YK, Wang TG u. a.",
+   "jahr": 2018,
+   "journal": "Age Ageing",
+   "art": "Netzwerk-Metaanalyse",
+   "thema": "personen",
+   "kern": false,
+   "kurz": "Krafttraining verbessert Muskelkraft und körperliche Leistung bei älteren Menschen am effektivsten.",
+   "ergebnis": "Die Studie untersuchte die Wirkungen von Krafttraining, Ausdauertraining und Ganzkörper-Vibrationstraining bei älteren Menschen ab 60 Jahren. Insgesamt wurden Daten aus 30 Studien mit 1.405 Teilnehmenden ausgewertet. Krafttraining steigerte die Muskelkraft um 12,8 kg im Vergleich zur normalen Alltagstätigkeit und verbesserte die körperliche Leistung um das 2,6-Fache. Keines der Trainings hatte einen klaren Einfluss auf die fettfreie Körpermasse.",
+   "praxis": "Wenn du deine Muskelkraft und körperliche Leistung im Alter steigern möchtest, deutet die Studie darauf hin, dass Krafttraining die wirksamste Methode ist.",
+   "grenzen": "",
+   "studien": 30,
+   "teilnehmer": 1405,
+   "aufgenommen": "2026-12-20",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Resistance training improves muscle strength and physical performance most effectively in older adults.",
+    "ergebnis": "The study investigated the effects of resistance training, endurance training, and whole-body vibration training in older adults aged 60 and above. In total, data from 30 studies with 1.405 participants were evaluated. Resistance training increased muscle strength by 12.8 kg compared to normal daily activity and improved physical performance by 2.6 times. None of the training types had a clear effect on fat-free body mass.",
+    "praxis": "If you want to increase your muscle strength and physical performance in old age, the study suggests that resistance training is the most effective method.",
+    "grenzen": ""
+   }
+  },
+  {
    "pmid": "42977993",
    "doi": "10.1186/s13102-026-01943-y",
    "titel": "Hypoxic exposure and air-quality reporting in normobaric hypoxic resistance training: a systematic evidence map and exploratory meta-analysis.",
@@ -1925,9 +1979,17 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Die Praxis-Empfehlung („Nutze die nachgebende, abbremsende Phase … um mehr Muskelwachstum und Kraft zu erzielen“) geht über den Abstract hinaus und ist kein im Abstract erwähnter Tipp."
   },
-  "24151875": {
+  "20476841": {
    "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Praxis-Empfehlung (Krafttraining lohnt sich) ist ein Tipp, der nicht aus dem Abstract folgt; Angabe der Teilnehmendenzahl = 0, obwohl im Abstract keine Teilnehmerzahl genannt wird"
+   "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird.; Der Praxistipp richtet sich an einzelne ältere Personen, während das Abstract nur Therapeuten zu responsive Messungen und Multi-Komponenten-Ansatz rät – der Tipp stammt nicht aus dem Abstract.; Die …"
+  },
+  "24151875": {
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Angabe der Teilnehmerzahl mit 0 ist falsch; im Abstract wird keine Gesamtzahl der Teilnehmenden genannt.; Formulierung \"deutliche Zunahme\" übertrieben – der Abstract berichtet nur von einer sehr kleinen Zunahme (0,2 % bzw. 2,31 cm²) und nennt keinen Hinweis auf eine deutliche Veränderung."
+  },
+  "24190049": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Angabe von 0 Studien und 0 Teilnehmenden, obwohl im Abstract von Meta-Analysen mehrerer Studien die Rede ist."
   },
   "26359066": {
    "versuche": 1,
@@ -1972,6 +2034,10 @@
   "29527137": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe im Abstract wurden vermieden, aber die Zusammenfassung enthält keine verbotenen Begriffe. Allerdings enthält sie unerlaubte Angaben, die nicht im Abstract stehen: „kleinen, aber klaren Anstieg“ (im Abstract steht SMD = 0.20/0.17); Enthält Tipp, der so direkt nicht aus dem …"
+  },
+  "29658408": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Angabe \"studien\": 0 – es wird eine Zahl genannt, die im Abstract nicht steht (es gibt mindestens einige eingeschlossene Studien).; Angabe \"teilnehmer\": 0 – ebenfalls eine falsche Zahl, die im Abstract nicht angegeben wird.; Verwendung der Abkürzungen \"HIIT\" und \"RT\" ohne vorherige Erklärung im …"
   },
   "32233989": {
    "versuche": 1,
@@ -2142,8 +2208,8 @@
    "grund": "Prüfung nicht bestanden: Der Praxis-Abschnitt gibt eine Handlungsempfehlung („könnte ... einen mittleren Reiz … bieten“), die im Abstract nicht vorkommt."
   },
   "41951916": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Angabe von 0 Studien und 0 Teilnehmern, obwohl im Abstract keine Zahlen genannt werden und die tatsächliche Zahl offensichtlich nicht 0 ist."
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Übertreibung: behauptet, Schwungrad-Training (Flywheel) sei die stärkste Methode für Sprungleistung, obwohl Abstract betont, dass Rest-Redistribution bei höherer Trainingsfrequenz sogar bessere Sprungadaptationen zeigte."
   },
   "42228847": {
    "versuche": 1,
@@ -2190,13 +2256,20 @@
   "19821388": "Patienten, Kinder oder Tiere",
   "20974785": "Patienten, Kinder oder Tiere",
   "22765281": "KI: Die Arbeit untersucht Atemmuskeltraining zur Steigerung der Ausdauerleistung und nicht klassisches Krafttraining oder Muskelaufbau.",
+  "23562413": "KI: Die Übersichtsarbeit untersucht auch ältere Menschen mit Krankheiten und gesundheitlichen Störungen.",
   "24362925": "KI: Die Arbeit untersucht Personen mit der Krankheit Fibromyalgle und nicht gesunde Erwachsene.",
+  "24696049": "Patienten, Kinder oder Tiere",
   "25691582": "Patienten, Kinder oder Tiere",
+  "25936252": "Patienten, Kinder oder Tiere",
+  "26015595": "Patienten, Kinder oder Tiere",
+  "26690738": "Patienten, Kinder oder Tiere",
   "26770345": "Patienten, Kinder oder Tiere",
   "28040292": "Patienten, Kinder oder Tiere",
   "28366821": "Patienten, Kinder oder Tiere",
+  "28431618": "Patienten, Kinder oder Tiere",
   "28602046": "Patienten, Kinder oder Tiere",
   "29508691": "KI: Die Übersichtsarbeit untersucht ältere Menschen mit akuten oder chronischen Erkrankungen, Mangelernährung oder Gebrechlichkeit und keine gesunden Erwachsenen.",
+  "29626334": "Patienten, Kinder oder Tiere",
   "30128805": "Patienten, Kinder oder Tiere",
   "30192317": "Patienten, Kinder oder Tiere",
   "30518122": "Patienten, Kinder oder Tiere",
@@ -2251,6 +2324,7 @@
   "37924459": "KI: Es handelt sich laut Methodenteil um eine narrative Übersichtsarbeit und nicht um eine Metaanalyse oder ein systematisches Review.",
   "38018392": "Patienten, Kinder oder Tiere",
   "38332806": "Patienten, Kinder oder Tiere",
+  "38428290": "Patienten, Kinder oder Tiere",
   "38612975": "Patienten, Kinder oder Tiere",
   "38708322": "Patienten, Kinder oder Tiere",
   "38794843": "Patienten, Kinder oder Tiere",
@@ -2308,7 +2382,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-19",
-  "start": 160
+  "tag": "2026-12-20",
+  "start": 240
  }
 }
