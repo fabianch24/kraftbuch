@@ -2,6 +2,12 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.123.0: Laufen als Zusatzfunktion
+- Einstellungen › „Zusatzfunktionen“ › Laufen (`einst.laufen`, Standard aus). Erst nach dem Einschalten erscheinen die Karte „Laufen“ im Fortschritt und die Ansicht „Laufen“ (src/44-laufen.js).
+- Läufe von der Uhr von Hand eintragen: Art (Dauerlauf, Intervalle, Tempolauf, Langer Lauf, Wettkampf), Datum, Strecke, Zeit (mm:ss oder h:mm:ss), Puls Ø/max, Höhenmeter, Gefühl, Notiz. Tempo wird berechnet.
+- Runden wie in der Rundenliste der Uhr (Meter, Zeit, Puls, Pause markierbar) und „Schnell anlegen“ für n × Distanz mit Pause. Ohne Gesamtwerte zählen die Runden.
+- Auswertung: Läufe, Kilometer, Ø-Tempo, längster und schnellster Lauf, Kilometer der letzten 8 Wochen; Laufliste mit Rundendetails, Bearbeiten, Löschen. Speicherung als `S.db.koerper["lauf-…"]` (Abgleich wie Gewicht und Maße).
+
 ## 3.122.0: Verlauf-Titel ohne Überlappung, Kettlebell & Co. als Varianten
 - Verlauf-Karte: Sterne und Datum bilden eine Gruppe (`.verlauf-meta`), die bei wenig Platz unter den Namen rutscht; „Ganzkörper B“ bricht nicht mehr in die Sterne (Fabian, Bild 17.12.).
 - werkzeug/katalog.py: die Regel „keine Kettlebell-Varianten in Kern-Gruppen“ (3.28) entfällt: „Kettlebell Bulgarische Kniebeuge“ ist jetzt Variante „Kettlebell“ der Bulgarischen Kniebeuge, ebenso Kettlebell-Kniebeuge, -Kreuzheben, -Ausfallschritt, -Curl usw.

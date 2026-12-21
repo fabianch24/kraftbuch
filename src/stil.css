@@ -1300,3 +1300,16 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .verlauf-kopf { flex-wrap: wrap; row-gap: 2px; }
 .verlauf-kopf .dehn { flex: 1 1 9em; overflow-wrap: anywhere; }
 .verlauf-meta { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
+/* ab 3.123: Laufen (Zusatzfunktion) */
+.lauf-arten { flex-wrap: wrap; }
+.lauf-runde, .lauf-gen { display: flex; align-items: center; gap: 6px; }
+.lauf-runde input, .lauf-gen input { min-width: 0; flex: 1 1 0; width: 0; }
+.lauf-gen { flex-wrap: wrap; } .lauf-gen input { flex: 0 0 52px; width: 52px; }
+.lauf-typ { flex: 0 0 52px; min-height: 40px; border-radius: 10px; border: 1px solid var(--linie, #ccc); background: var(--blatt-2); font-weight: 650; font-size: 13px; }
+.lauf-typ.pause { color: var(--leise); }
+.lauf-balken { display: flex; align-items: flex-end; gap: 6px; height: 88px; }
+.lauf-spalte { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; }
+.lauf-spalte i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--blau) 45%, var(--blatt)); }
+.lauf-spalte i.jetzt { background: var(--blau); }
+.lauf-rz { gap: 10px; } .lauf-nr { flex: 0 0 44px; font-weight: 650; }
+.lauf-best { color: var(--blau-tief); font-weight: 650; }

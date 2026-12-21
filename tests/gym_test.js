@@ -911,6 +911,19 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('masse-auf')); await p.fill(k('masse-taille'), '84,5'); await p.fill(k('masse-arm'), '36'); await p.click(k('masse-speichern'));
     await p.waitForSelector(k('mass-taille'));
     const masse = await p.evaluate(() => Object.values(window.__kb.S.db.koerper).find((e) => e.masse));
+    // ab 3.123: Laufen als Zusatz, erst in den Einstellungen einschalten
+    ok(await p.locator(k('laufen-karte')).count() === 0, breite + ' px: Laufen ohne Zusatz unsichtbar');
+    await p.evaluate(() => window.__kb.zeige('mehr')); await p.click(k('laufen-schalter')); await p.evaluate(() => window.__kb.zeige('fortschritt'));
+    await p.waitForSelector(k('laufen-karte')); await p.click(k('laufen-auf')); await p.click(k('lauf-neu'));
+    await p.click(k('lauf-art-Intervalle')); await p.fill(k('lauf-gen-n'), '3'); await p.fill(k('lauf-gen-m'), '400'); await p.fill(k('lauf-gen-z'), '1:40'); await p.fill(k('lauf-gen-p'), '1:30'); await p.click(k('lauf-gen-los'));
+    await p.fill(k('lauf-km'), '6,5'); await p.fill(k('lauf-zeit'), '35:00'); await p.fill(k('lauf-puls'), '152'); await p.click(k('lauf-speichern'));
+    await p.waitForSelector(k('lauf-runden-liste'));
+    const lauf = await p.evaluate(() => Object.values(window.__kb.S.db.koerper).find((e) => e.lauf));
+    ok(lauf && lauf.lauf.km === 6.5 && lauf.lauf.sek === 2100 && lauf.lauf.runden.length === 5 && lauf.lauf.runden[0].sek === 100 && lauf.lauf.runden[1].typ === 'pause' && /5:23 \/km/.test(await p.textContent(k('lauf-' + lauf.id))) && (await layout(p)).length === 0, breite + ' px: Intervall-Lauf gespeichert ' + JSON.stringify(lauf && lauf.lauf).slice(0, 160) + ' ' + JSON.stringify(await layout(p)));
+    await p.evaluate(() => window.__kb.zeige('fortschritt')); ok(/6,5 km diese Woche/.test(await p.textContent(k('laufen-karte'))), breite + ' px: Laufen-Karte zeigt Wochenkilometer');
+    await p.click(k('laufen-oeffnen')); await p.click(k('lauf-weg'));
+    ok(await p.evaluate((id) => !!window.__kb.S.db.koerper[id].weg, lauf.id), breite + ' px: Lauf gelöscht');
+    await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = false; K.zeige('fortschritt'); });
     ok(masse && masse.masse.taille === 84.5 && masse.masse.arm === 36 && /84,5/.test(await p.textContent(k('mass-taille'))) && /Geglättet 80/.test(await p.textContent(k('gewicht-trend'))) && (await layout(p)).length === 0, breite + ' px: Körpermaße gespeichert und angezeigt, Gewicht unverändert ' + JSON.stringify(await layout(p)));
     // ab 3.51: Fortschrittsfotos nur auf dem Gerät, Vergleich Vorher/Jetzt, Löschen mit zweitem Tippen
     const png = { name: 'ich.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAFCAIAAADtz9qMAAAAEElEQVR4nGM4kWIERwxkcACE0htZfIvpKgAAAABJRU5ErkJggg==', 'base64') };
