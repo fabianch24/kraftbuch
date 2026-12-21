@@ -2,6 +2,12 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.129.0: Keine Gewichte in Vorlagen und Pläne übernehmen
+- Beim Beenden fragt „In den Plan/die Vorlage übernehmen?“ nur noch nach Übungen, Sätzen, Wiederholungen, Pause, Aufwärmsätzen und Reihenfolge, nicht mehr nach Gewichten (Fabian, 21.12.). Neue oder getauschte Übungen kommen ohne Gewicht in die Vorlage, `planKg` ignoriert alte Vorlagengewichte, das Training rechnet immer aus dem letzten Training.
+
+## 3.128.0: Kein „Laut Plan heute“ mehr
+- Der grüne Hinweis „Laut Plan heute X kg.“ im Training entfällt (Fabian, 21.12.); der Tipp zeigt nur noch die Steigerungsempfehlung.
+
 ## 3.127.0: Training aufgeräumt
 - Das Feld „Gym/Gerät“ ist aus dem Training weg (steht nur noch in der Übungsansicht). Der grüne Tipp (Empfehlung) ist eingeklappt („Tipp zeigen“), Antippen klappt ihn auf und wieder zu (Fabian, 21.12.).
 

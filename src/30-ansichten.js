@@ -341,7 +341,7 @@ function ortFeld(uid, k) {
     h("datalist", { id }, liste.map((o) => h("option", { value: o }))));
 }
 function uebungKarte(x, xi) {
-  const u = uebung(x.u), pk = planKg(x, S.aktiv.id), emp0 = empfehlung(x, S.aktiv.id), emp = pk != null && !(emp0 && emp0.kg === pk) ? { text: "Laut Plan heute " + kgText(pk) + " kg." } : emp0;
+  const u = uebung(x.u), pk = planKg(x, S.aktiv.id), emp = empfehlung(x, S.aktiv.id); /* ab 3.128 (Fabian: „Was meinst du mit laut Plan. Mach das weg“): kein Hinweis „Laut Plan heute …“ mehr */
   return h("article", { class: "karte uebung" + (x.ss ? " im-supersatz" : ""), "data-k": "ue-" + xi, "data-sort": "training" },
     x.ss ? h("button", { type: "button", class: "mini ss-marke", "data-k": "ss-" + xi, title: "Zur anderen Übung springen", onclick: () => { // ab 3.6: antippen springt zum Partner
       const a = S.aktiv.uebungen, j = a.findIndex((y, k) => k > xi && y.ss === x.ss), p = j >= 0 ? j : a.findIndex((y, k) => k !== xi && y.ss === x.ss), el = document.querySelector('[data-k="ue-' + p + '"]');
@@ -939,7 +939,7 @@ function dialog() {
       h("div", { class: "stapel eng", "data-k": "pa-liste" }, A.liste.map((a, i) => h("button", { type: "button", class: "wahl-art pa-zeile" + (a.an ? " an" : ""), "data-k": "pa-" + i, "aria-pressed": a.an ? "true" : "false", onclick: () => { a.an = !a.an; render(); } },
         h("span", { class: "zeile pa-kopf" }, h("span", { class: "auswahl" }, a.an ? ic("haken") : null), h("span", { class: "fett dehn" }, a.text)),
         a.zeigen ? h("span", { class: "klein" }, h("span", { class: "leise durch" }, a.alt), " → ", h("span", { class: "fett" }, a.zeigen)) : a.detail ? h("span", { class: "klein leise" }, a.detail) : null))),
-      A.liste.some((a) => a.typ === "kg" && a.an) ? h("p", { class: "klein leise" }, "Das Gewicht gilt beim nächsten Training dieser Übung, danach steigert das Kraftbuch wie gewohnt weiter.") : null,
+     
       knopf(n ? "Übernehmen (" + n + ")" : "Nichts ausgewählt", () => { aenderungenUebernehmen(); S.dialog = D.zurueck || null; render(); }, "pa-ja", "haupt breit" + (n ? "" : " aus")),
       knopf("Nicht übernehmen", () => { S.planAend = null; S.dialog = D.zurueck || null; render(); }, "pa-nein", "zweit breit")];
     if (!n) inhalt[inhalt.length - 2].disabled = true;
