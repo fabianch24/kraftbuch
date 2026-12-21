@@ -382,7 +382,7 @@ function wochenRangliste() {
 // „Neu im Kraftbuch“ (ab 3.50): einmalige Karte oben auf der Startseite mit den Neuerungen der Nachtschicht. Weg mit „Verstanden“
 // (einst.neuGesehen, geht auf andere Geräte mit). Wer das Kraftbuch neu anfängt (noch kein Training), sieht sie nicht.
 function neuKarte() {
-  const E = S.db.einst, stand = "3.119"; if (E.neuGesehen === stand || !trainingsNeu().length) return null; /* ab 3.101 neuer Stand: das Neue vom 11.12. zuerst */
+  const E = S.db.einst, stand = "3.119"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand || !trainingsNeu().length) return null; /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */ /* ab 3.101 neuer Stand: das Neue vom 11.12. zuerst */
   const punkte = [["notiz", "Training bearbeiten und nachtragen", "im Verlauf: Zahlen korrigieren, Satz oder Übung dazu, vergessene Trainings"], ["stern", "Favoriten und Vorlage duplizieren", "Stern bei der Übung, Kopie in der Vorlage"], ["plus", "Plus-/Minus-Knöpfe am Gewicht", "optional in den Einstellungen"], ["kamera", "Nährwerte mit KI schätzen", "Foto der Mahlzeit, die KI trägt Kalorien und Eiweiß ein"], ["liste", "Programme GZCLP und Push/Pull/Beine", "Vorlagen › Fertige, mit Tag für Tag im Plan"],
     ["plus", "Import aus Strong und Hevy", "auch der neue Strong-Export und kopierter Text, in den Einstellungen"], ["funken", "Reserve zählt", "4+ in Reserve macht den nächsten Satz schwerer"],
     ["notiz", "Notizen als Haftnotiz", "je Übung und fürs ganze Training"], ["funken", "Vorschlag für heute", "passend zu erholten Muskeln, hier auf der Startseite"],
@@ -391,7 +391,7 @@ function neuKarte() {
   return h("section", { class: "karte stapel neu-karte", "data-k": "neu-karte" }, h("div", { class: "zeile" }, h("span", { class: "neu-marke" }, "Neu"), h("h2", { class: "dehn" }, "Neu im Kraftbuch")),
     h("ul", { class: "neu-liste" }, (S.neuAlle ? punkte : punkte.slice(0, 3)).map(([i, t, z]) => h("li", null, h("span", { class: "neu-symbol" }, ic(i)), h("span", { class: "stapel eng" }, h("strong", null, t), h("span", { class: "klein leise" }, z))))),
     S.neuAlle ? null : h("button", { type: "button", class: "text-knopf klein links", "data-k": "neu-alle", onclick: () => { S.neuAlle = true; render(); } }, "Und " + (punkte.length - 3) + " weitere zeigen"), /* ab 3.69 kompakt */
-    knopf("Verstanden", () => { E.neuGesehen = stand; E.t = jetzt(); sichern(); render(); }, "neu-ok", "zweit breit"));
+    knopf("Verstanden", () => { ls.set("kb-neu-gesehen", stand); E.neuGesehen = stand; E.t = jetzt(); sichern(); render(); }, "neu-ok", "zweit breit"));
 }
 
 // Fortschrittsfotos (ab 3.51, Ideenliste der Nachtschicht; Vorbild: Fotovergleich in MacroFactor und Hevy). Die Fotos bleiben nur auf diesem

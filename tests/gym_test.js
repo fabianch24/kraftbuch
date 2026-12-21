@@ -914,7 +914,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     // ab 3.124: Laufen als Zusatz, erst in den Einstellungen einschalten
     ok(await p.locator(k('laufen-karte')).count() === 0, breite + ' px: Laufen ohne Zusatz unsichtbar');
     await p.evaluate(() => window.__kb.zeige('mehr')); await p.click(k('laufen-schalter')); await p.evaluate(() => window.__kb.zeige('fortschritt'));
-    await p.waitForSelector(k('laufen-karte')); await p.click(k('laufen-auf')); await p.click(k('lauf-neu'));
+    await p.waitForSelector(k('laufen-karte')); ok(await p.locator(k('tab-laufen')).count() === 1 && (await layout(p)).length === 0, breite + ' px: Laufen-Reiter im Menü ' + JSON.stringify(await layout(p))); await p.click(k('tab-laufen')); await p.evaluate(() => window.__kb.zeige('fortschritt')); await p.click(k('laufen-auf')); await p.click(k('lauf-neu'));
     await p.click(k('lauf-art-Intervalle')); await p.fill(k('lauf-gen-n'), '3'); await p.fill(k('lauf-gen-m'), '400'); await p.fill(k('lauf-gen-z'), '1:40'); await p.fill(k('lauf-gen-p'), '1:30'); await p.click(k('lauf-gen-los'));
     await p.fill(k('lauf-km'), '6,5'); await p.fill(k('lauf-zeit'), '35:00'); await p.fill(k('lauf-puls'), '152'); await p.click(k('lauf-speichern'));
     await p.waitForSelector(k('lauf-runden-liste'));

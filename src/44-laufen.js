@@ -1,5 +1,5 @@
 /* Laufen (ab 3.124, Fabian: „füge Laufen in die App ein, aber nur als Zusatz in den Einstellungen, den man erst aktivieren muss. Man soll die Daten von
-   seiner Uhr manuell einfügen können, vor allem Dauerlauf, Intervalle“; Vorbilder: Strava, Garmin Connect). Aus: Karte und Ansicht verschwinden ganz.
+   seiner Uhr manuell einfügen können, vor allem Dauerlauf, Intervalle“; Vorbilder: Strava, Garmin Connect). Aus: Karte, Menüpunkt und Ansicht verschwinden ganz. Ab 3.125 eigener Reiter im Menü und Knopf auf der Startseite.
    Gespeichert in S.db.koerper als Eintrag „lauf-<Zeit>“ mit lauf: { art, km, sek, puls, pmax, hm, gef, notiz, runden: [{ typ, m, sek, puls }] },
    also mit demselben Abgleich wie Gewicht und Maße. Einstellung: einst.laufen. */
 function laufenAn() { return !!(S.db && S.db.einst && S.db.einst.laufen); }
@@ -110,7 +110,7 @@ function laufStatistik(liste) {
 }
 function viewLaufen() {
   const liste = laufListe();
-  return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("fortschritt") }, ic("links"), "Fortschritt"), h("h1", null, "Laufen")),
+  return [h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Laufen")),
     S.laufAuf ? laufFormTeil() : h("section", { class: "karte stapel", "data-k": "lauf-start" }, liste.length ? [laufStatistik(liste), laufZusammen(liste)] : h("p", { class: "klein leise" }, "Trag Läufe von deiner Uhr ein: Dauerläufe, Intervalle, Tempoläufe. Hier siehst du dann Kilometer pro Woche, dein Tempo und jede Runde."),
       knopf([ic("plus"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; render(); }, "lauf-neu", "haupt breit")),
     liste.length ? h("section", { class: "karte stapel", "data-k": "lauf-liste" }, h("h2", null, "Deine Läufe"), h("ul", { class: "verlauf-liste" }, liste.slice(0, S.laufMehr || 20).map(laufZeile)),

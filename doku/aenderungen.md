@@ -2,6 +2,10 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.125.0: Laufen im Menü, „Verstanden“ bleibt
+- Mit eingeschaltetem Zusatz erscheint „Laufen“ als eigener Reiter im unteren Menü (neben Fortschritt) und auf der Startseite der Knopf „Lauf eintragen“ unter dem Training-Start (Fabian: „soll ins Menü kommen und integriert sein wie die Workouts“).
+- „Neu im Kraftbuch“: „Verstanden“ wird zusätzlich lokal gemerkt (`kb-neu-gesehen`); die Karte kam wieder, wenn ein anderes Gerät mit neuerem Einstellungs-Stand den Wert überschrieb.
+
 ## 3.124.0: Laufen als Zusatzfunktion
 - Einstellungen › „Zusatzfunktionen“ › Laufen (`einst.laufen`, Standard aus). Erst nach dem Einschalten erscheinen die Karte „Laufen“ im Fortschritt und die Ansicht „Laufen“ (src/44-laufen.js).
 - Läufe von der Uhr von Hand eintragen: Art (Dauerlauf, Intervalle, Tempolauf, Langer Lauf, Wettkampf), Datum, Strecke, Zeit (mm:ss oder h:mm:ss), Puls Ø/max, Höhenmeter, Gefühl, Notiz. Tempo wird berechnet.
