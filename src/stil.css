@@ -185,7 +185,8 @@ input, select, textarea { font-size: max(16px, 1em); }
 .plan-liste .zahl { display: inline-block; min-width: 4.8em; opacity: .9; }
 
 .uebungsliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 15px; }
-.uebungsliste .zahl { display: inline-block; min-width: 3.4em; }
+.uebungsliste li { display: grid; grid-template-columns: 3.4em 1fr; } /* ab 3.131: lange Namen brechen unter dem Namen um, nicht unter der Zahl */
+.uebungsliste .nowrap { white-space: nowrap; }
 .werte { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .monat { margin-top: 10px; color: var(--leise); font-size: 15px; }
 .verlauf-karte { cursor: pointer; }
@@ -1020,7 +1021,7 @@ h2.abschnitt:has(+ .post-raster), h2.abschnitt:has(+ [data-k=raster-leer]) { mar
 .niveau-skala b { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--blatt); box-shadow: 0 0 0 3px var(--blau), 0 1px 3px rgba(0, 0, 0, .3); }
 .niveau-stufe { font-weight: 650; padding: 2px 8px; border-radius: 999px; background: var(--blatt-2); }
 .niveau-stufe.s3 { background: color-mix(in srgb, var(--blau) 16%, var(--blatt)); color: var(--blau-tief); } /* ab 3.89 Kontrast */
-.niveau-stufe.s4 { background: color-mix(in srgb, #059669 18%, var(--blatt)); color: #047857; }
+.niveau-stufe.s4 { background: color-mix(in srgb, #059669 18%, var(--blatt)); color: #046c4e; }
 .niveau-stufe.s5 { background: color-mix(in srgb, #d97706 20%, var(--blatt)); color: #b45309; }
 /* ab 3.38: Körpermaße */
 .masse-raster { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
@@ -1323,3 +1324,10 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 }
 /* ab 3.130: unter der klebenden Namenszeile scrollt der Rest des Trainingskopfs mit */
 .training-info { margin-top: -6px; }
+
+/* ab 3.131: kleine Knöpfe leichter treffen (Tippfläche größer, Aussehen gleich) */
+.text-knopf.notiz-knopf { position: relative; }
+.satz-kopf .notiz-knopf::after, .uebung .notiz-knopf::after { content: ""; position: absolute; inset: -8px -4px; }
+[data-k^="v-weg-"], [data-k^="v-hoch-"] { min-width: 36px; }
+/* ab 3.131: Stoppuhr hat das Ziel erreicht */
+.stoppuhr.ziel-da { background: var(--gruen); color: var(--auf-gruen); }

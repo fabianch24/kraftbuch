@@ -2,6 +2,11 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.131.0: Zeit-Signal und Kleinigkeiten (Nachtschicht 22.12.)
+- Zeit-Übungen (z. B. Plank): die Stoppuhr piepst und wird grün, sobald die Zielzeit erreicht ist.
+- Verlauf: lange Übungsnamen brechen sauber um.
+- „Notiz“ und die Knöpfe im Vorlagen-Editor sind leichter zu treffen.
+
 ## 3.130.0: Eintragen mit weniger Tippen (Nachtschicht 22.12.)
 - Leiste über der Zahlentastatur im Training: „Weiter“ (kg → Wiederholungen → nächster Satz) und „Satz fertig“.
 - Startseite: „Starten“ steht ohne Scrollen da, „Neu im Kraftbuch“ rückt darunter.

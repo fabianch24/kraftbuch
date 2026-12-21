@@ -1041,6 +1041,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => { const K = window.__kb, s = K.S.aktiv.uebungen[0].saetze[0]; s.kg = 80; s.wdh = 5; s.ok = true; s.art = null; K.render(); });
     const live = await p.textContent('.training-info p');
     ok(/1 Satz · 400 kg/.test(live), breite + ' px: Live-Summe im Training ' + live);
+    // ab 3.131: Stoppuhr meldet die Zielzeit (Plank)
+    const zielDa = await p.evaluate(async () => { const K = window.__kb; K.S.aktiv.uebungen.push({ u: 'plank', ziel: 20, bis: 45, saetze: [{ ok: false }] }); const xi = K.S.aktiv.uebungen.length - 1; K.render();
+      document.querySelector('[data-k="stoppuhr-' + xi + '-0"]').click(); K.S.aktiv.stoppuhr.start -= 46000; await new Promise((r) => setTimeout(r, 600));
+      const da = document.querySelector('[data-k="stoppuhr-' + xi + '-0"]').classList.contains('ziel-da'); K.S.aktiv.uebungen.pop(); K.S.aktiv.stoppuhr = null; K.render(); return da; });
+    ok(zielDa, breite + ' px: Stoppuhr meldet die Zielzeit');
     // ab 3.130: Leiste über der Zahlentastatur („Weiter“, „Satz fertig“)
     if (breite < 800) {
       const tast = await p.evaluate(async () => { const K = window.__kb, z = () => new Promise((r) => setTimeout(r, 100)), feld = document.querySelector('[data-k="kg-0-1"]'); feld.focus(); await z();

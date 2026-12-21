@@ -264,8 +264,17 @@ let tickUhr = null;
 function tick() {
   clearTimeout(tickUhr);
   if (S.timer && !S.timer.fertig && S.timer.ende <= jetzt()) { S.timer.fertig = true; ton("pause"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); setTimeout(() => { if (S.timer && S.timer.fertig) { stoppeTimer(); renderLeise(); } }, 4000); }
+  zielSignal();
   zeichneUhren();
   if (S.timer || S.aktiv) tickUhr = setTimeout(tick, 250);
+}
+// ab 3.131 (Nachtschicht; Wunsch bei Strong: Zeit-Übungen mit Signal): hat die Stoppuhr die Zielzeit erreicht, piepst und vibriert es einmal.
+function stoppZiel(xi) { const x = S.aktiv.uebungen[xi]; if (!x) return 0; const s = standardBereich(x.u), ziel = +x.bis || +x.ziel || s.bis; return s.einheit === "min" ? ziel * 60 : ziel; }
+function zielSignal() {
+  const l = S.aktiv && S.aktiv.stoppuhr; if (!l) return;
+  const z = stoppZiel(l.xi); if (!z || (jetzt() - l.start) / 1000 < z) return;
+  if (!l.gemeldet) { l.gemeldet = true; ton("pause"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+  const b = document.querySelector('[data-k="stoppuhr-' + l.xi + '-' + l.si + '"]'); if (b) b.classList.add("ziel-da");
 }
 function zeichneUhren() {
   const t = document.querySelector("[data-k=timer-zeit]"); if (t && S.timer) { t.textContent = S.timer.fertig ? "Weiter geht's" : uhr((S.timer.ende - jetzt()) / 1000); const b = document.querySelector(".timer-balken i"); if (b) b.style.width = Math.max(0, Math.min(100, 100 * (S.timer.ende - jetzt()) / S.timer.dauer)) + "%"; }

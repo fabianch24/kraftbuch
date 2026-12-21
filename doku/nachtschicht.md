@@ -8,7 +8,9 @@ Ausgang: 3.129.0 (Zweig p87ykj). Ende: Dienstag 22.12., 10:00 Uhr.
 - [x] B. Startseite: „Neu im Kraftbuch“ schiebt „Starten“ unter den Rand. Nutzen hoch, Aufwand klein.
 - [x] C. Trainingskopf klebt mit ~210 px oben. Beim Scrollen kompakt machen. Nutzen mittel, Aufwand klein.
 - [x] F. „Als Nächstes“ in der Pausenleiste zeigte den falschen Satz.
-- [ ] E. Verlauf: Zeile „2 × … · 5 Wdh.“ bricht unschön um. Nutzen klein, Aufwand klein.
+- [x] E. Verlauf: Zeile „2 × … · 5 Wdh.“ bricht unschön um. Nutzen klein, Aufwand klein.
+- [x] G. Zeit-Übungen: Signal bei erreichter Zielzeit (Wunsch bei Strong).
+- [x] H. Kleine Tippflächen und ein schwacher Kontrast im hellen Modus.
 
 ## Geprüft, nicht mehr aktuell
 - „Änderungen in die Vorlage übernehmen“ (Hevy-Kritik): gibt es schon („In die Vorlage übernehmen?“ nach dem Training).
