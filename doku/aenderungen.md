@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.134.0: „Neu im Kraftbuch“ zeigt die Neuerungen der Nacht
+- Die Karte unter „Starten“ nennt Tastaturleiste, Einklappen und Zeit-Signal.
+
 ## 3.133.0: Kleinigkeiten (Nachtschicht 22.12.)
 - Plan erstellen: die grünen Haken sind im hellen Modus gut lesbar.
 - „8 Wochen“ und „10 Sätze“ brechen nicht mehr auseinander.
