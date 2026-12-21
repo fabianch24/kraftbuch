@@ -804,7 +804,7 @@ async function studienFragen(frage) {
 function studienFrageTeil() {
   const feld = h("textarea", { class: "ki-eingabe", rows: 1, "data-k": "studien-frage", enterkeyhint: "send", placeholder: S.kiFragen.length ? "Noch eine Frage …" : "Frag etwas zum Training",
     oninput: (e) => { S.kiFrageText = e.target.value; e.target.style.height = "auto"; e.target.style.height = Math.min(120, e.target.scrollHeight) + "px"; },
-    onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer: fine)").matches) { e.preventDefault(); studienFragen(feld.value); } } });
+    onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); studienFragen(feld.value); } } }); // ab 3.130 auch am Handy: die Taste heißt „Senden“
   feld.value = S.kiFrageText || "";
   const beleg = (s) => h("div", { class: "ki-beleg" }, h("span", { class: "dehn", translate: "no" }, s.name ? h("span", { class: "fett" }, s.name) : null, s.web ? h("span", { class: "ki-netz" }, "PubMed-Suche") : null, h("br"), h("span", { class: "leise" }, s.titel)),
     s.web && s.pmid ? h("a", { class: "text-knopf klein", href: "https://pubmed.ncbi.nlm.nih.gov/" + s.pmid + "/", target: "_blank", rel: "noopener" }, "Öffnen")
