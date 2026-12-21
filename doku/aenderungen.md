@@ -2,6 +2,13 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.130.0: Eintragen mit weniger Tippen (Nachtschicht 22.12.)
+- Leiste über der Zahlentastatur im Training: „Weiter“ (kg → Wiederholungen → nächster Satz) und „Satz fertig“.
+- Startseite: „Starten“ steht ohne Scrollen da, „Neu im Kraftbuch“ rückt darunter.
+- Im Training klebt nur noch Name und „Fertig“ oben, der Rest scrollt weg.
+- „Als Nächstes“ in der Pausenleiste folgt dem zuletzt abgehakten Satz.
+- Studien-Frage: die Taste „Senden“ sendet auch am Handy.
+
 ## 3.129.0: Keine Gewichte in Vorlagen und Pläne übernehmen
 - Beim Beenden fragt „In den Plan/die Vorlage übernehmen?“ nur noch nach Übungen, Sätzen, Wiederholungen, Pause, Aufwärmsätzen und Reihenfolge, nicht mehr nach Gewichten (Fabian, 21.12.). Neue oder getauschte Übungen kommen ohne Gewicht in die Vorlage, `planKg` ignoriert alte Vorlagengewichte, das Training rechnet immer aus dem letzten Training.
 

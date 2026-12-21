@@ -167,7 +167,8 @@ function render() {
       // KI als kleiner runder Punkt unten rechts (ab 3.19, Fabian: „wie bei der KI von Mediamarkt als Icon“), nicht während des Trainings
       (S.ansicht === "training" && S.aktiv) || (S.ansicht === "laufen" && S.laufAuf) ? null : h("button", { type: "button", class: "ki-punkt", "data-k": "ki-punkt", "aria-label": "Frag die Studien (KI)", onclick: () => { S.dialog = { art: "ki" }; render(); setTimeout(() => { const f = document.querySelector("[data-k=studien-frage]"); if (f && matchMedia("(pointer: fine)").matches) f.focus(); }); } }, ic("funken")),
       h("nav", { class: "tabs", "aria-label": "Bereiche" }, tabs.map(([id, name, icon]) => h("button", { type: "button", "data-k": "tab-" + id, "aria-current": aktivTab === id ? "page" : null, onclick: () => reiterTippen(id, aktivTab) },
-        id === "profil" ? profilBildKlein() : ic(icon), h("span", null, name))))),
+        id === "profil" ? profilBildKlein() : ic(icon), h("span", null, name)))),
+      S.aktiv && S.ansicht === "training" ? tastLeiste() : null),
     dlg].filter(Boolean);
   requestAnimationFrame(() => { const u = $app.querySelector(".unten"); if (u) { document.documentElement.style.setProperty("--unten-h", u.offsetHeight + "px"); if (window.ResizeObserver && !window.__kbUntenRO) { window.__kbUntenRO = new ResizeObserver(() => { const x = document.querySelector(".unten"); if (x) document.documentElement.style.setProperty("--unten-h", x.offsetHeight + "px"); }); } if (window.__kbUntenRO) { window.__kbUntenRO.disconnect(); window.__kbUntenRO.observe(u); } } }); // ab 3.110.1: Platz unter dem Inhalt = Höhe der schwebenden Leisten
   for (const t of neu) for (const img of t.querySelectorAll ? t.querySelectorAll("img[src]") : []) { const alt = altBilder.get(img.getAttribute("src"));
@@ -220,12 +221,12 @@ function viewStart() {
       h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "weiss")));
   return [
     h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training")),
-    neuKarte(), // ab 3.50
     leichtKarte(true), // ab 3.54: laufende leichte Woche oben
     wochenKarte(), // ab 3.34 statt der Zeile „Diese Woche …“
     // ab 3.24: Mit Plan ist „Als Nächstes“ die Hauptaktion, ohne Plan das leere Training (vor der Plan-Karte)
     ...(mitPlan ? [planTeil, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()]
       : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]), /* ab 3.80 Vorschlag für heute direkt unter dem Start-Knopf */
+    neuKarte(), // ab 3.50; ab 3.130 unter der Hauptaktion, damit „Starten“ ohne Scrollen sichtbar ist
     laufenAn() ? knopf([ic("laufen"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "start-lauf", "zweit breit") : null, // ab 3.125
     einHinweis(leichtKarte(false), monatKarte(), sicherungKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
     erholungKarte(), // ab 3.39: nach der Hauptaktion, vor den Vorlagen
@@ -285,9 +286,10 @@ function wochenText() {
 function viewAktiv() {
   const A = S.aktiv;
   return [
-    h("header", { class: "kopf training-kopf" },
+    h("header", { class: "kopf training-kopf" }, // ab 3.130 nur Name und „Fertig“ kleben oben, der Rest scrollt weg (vorher ein Viertel des Bildschirms)
       h("div", { class: "zeile" }, h("input", { class: "titel-eingabe dehn", "data-k": "name", value: A.name, "aria-label": "Name des Trainings", oninput: (e) => { A.name = e.target.value; ls.set("kb-aktiv", A); } }),
-        knopf("Fertig", () => { S.dialog = { art: "beenden" }; render(); }, "beenden", "klein gruen")),
+        knopf("Fertig", () => { S.dialog = { art: "beenden" }; render(); }, "beenden", "klein gruen"))),
+    h("div", { class: "stapel eng training-info" },
       h("p", { class: "leise klein" }, ic("uhr"), " ", h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - A.start) / 1000)), " · " + datumText(A.start, true) + liveSumme(A)),
       kopfKnoepfe(A), leichtHinweis(A)), /* ab 3.68: Mit wem, Notiz und Sprache als eine Reihe */ /* ab 3.58 Notiz und Spracheingabe in einer Zeile */ // ab 3.44 Notiz zum Training, ab 3.54 leichte Woche
     A.uebungen.length ? A.uebungen.map((x, xi) => uebungKarte(x, xi)) : leer("Füge deine erste Übung hinzu."),

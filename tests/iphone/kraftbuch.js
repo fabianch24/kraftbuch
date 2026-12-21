@@ -73,4 +73,5 @@ const LAUF = {
   ],
 };
 // eigener Server, damit niemand vorher etwas starten muss
-server(WURZEL, PORT).then(async (s) => { try { await rundgang(LAUF); } finally { s.close(); } });
+if (require.main === module) server(WURZEL, PORT).then(async (s) => { try { await rundgang(LAUF); } finally { s.close(); } });
+module.exports = { vor, zeige, k, WURZEL, PORT }; // ab 3.130: auch für eigene Probe-Skripte

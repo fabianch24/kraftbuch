@@ -271,9 +271,12 @@ function tabelleSpeichern() {
 // für Gewicht und Wiederholungen. Reihenfolge: erst die Übung, in der zuletzt abgehakt wurde, sonst der erste offene Satz.
 function naechsterSatz() {
   const A = S.aktiv; if (!A) return null; const offen = (x) => x.saetze.findIndex((s) => !s.ok);
-  let xi = A.uebungen.findIndex((x) => x.saetze.some((s) => s.ok) && offen(x) >= 0);
+  // ab 3.130: nach dem zuletzt abgehakten Satz weiter (vorher sprang die Leiste zurück zur ersten offenen Übung oder zum ausgelassenen Aufwärmsatz)
+  const [fx, fs] = String(S.frisch || "").split("-").map(Number), f = A.uebungen[fx];
+  const danach = f && !f.ss && f.saetze[fs] && f.saetze[fs].ok ? f.saetze.findIndex((s, i) => i > fs && !s.ok) : -1;
+  let xi = danach >= 0 ? fx : A.uebungen.findIndex((x) => x.saetze.some((s) => s.ok) && offen(x) >= 0);
   if (xi < 0) xi = A.uebungen.findIndex((x) => offen(x) >= 0); if (xi < 0) return null;
-  const x = A.uebungen[xi], si = offen(x), v = vorschlag(x, si) || {}, e = standardBereich(x.u).einheit;
+  const x = A.uebungen[xi], si = danach >= 0 ? danach : offen(x), v = vorschlag(x, si) || {}, e = standardBereich(x.u).einheit;
   const wert = e === "wdh" ? (v.kg ? kgText(v.kg) + " kg × " : "") + (v.wdh || "") : (v.wdh || "") + (e === "s" ? " s" : " min");
   return uebung(x.u).name + (String(wert).trim() ? " · " + wert : "");
 }
@@ -1183,6 +1186,24 @@ function vorlagenFarben() {
   for (const v of liste) { const wunsch = v.farbe || (Array.from(String(v.id)).reduce((a, c) => a + c.charCodeAt(0), 0) % 6) + 1, f = frei();
     m[v.id] = !f.length ? wunsch : f.includes(wunsch) ? wunsch : f[0]; }
   S.farbenCache = { k: schluessel, m }; return m;
+}
+
+// ab 3.130 (Nachtschicht; Nutzerkritik an Hevy: „kein Weiter beim Eintragen“): Leiste direkt über der Zahlentastatur. „Weiter“ springt von kg zu
+// Wiederholungen und zum nächsten offenen Satz, „Satz fertig“ hakt ab, ohne die Tastatur erst zu schließen. Sichtbar nur, solange ein Satzfeld den Fokus hat (stil.css).
+function tastFeld() { const el = document.activeElement; return el && el.matches && el.matches(".satz input.zahl-eingabe") ? el : null; }
+function tastLeiste() {
+  const knopfT = (text, klasse, k, was) => h("button", { type: "button", class: "knopf " + klasse, "data-k": k, ontouchend: (e) => { e.preventDefault(); was(); }, /* am Handy: ohne Klick-Nachbildung, der Fokus bleibt im Feld und die Tastatur offen */ onmousedown: (e) => e.preventDefault(), onclick: was }, text);
+  return h("div", { class: "tast-leiste", "data-k": "tast-leiste" }, knopfT("Weiter", "zweit", "tast-weiter", tastWeiter), knopfT([ic("haken"), "Satz fertig"], "haupt", "tast-fertig", tastFertig));
+}
+function tastWeiter() {
+  const el = tastFeld(); if (!el) return;
+  const alle = [...document.querySelectorAll(".satz:not(.ok) input.zahl-eingabe")], n = alle[alle.indexOf(el) + 1];
+  if (n) { n.focus(); n.scrollIntoView({ block: "nearest" }); } else el.blur();
+}
+function tastFertig() {
+  const el = tastFeld(); if (!el) return;
+  const m = /^(?:kg|wdh)-(\d+)-(\d+)$/.exec(el.getAttribute("data-k") || ""); el.blur(); if (!m) return;
+  const x = S.aktiv && S.aktiv.uebungen[+m[1]], s = x && x.saetze[+m[2]]; if (s && !s.ok) satzAbhaken(+m[1], +m[2]);
 }
 
 // ab 3.104 (Screenshot-Prüfung): nach dem Abhaken lag die Pausenleiste über der Frage „Wie viele Wiederholungen wären noch gegangen?“.

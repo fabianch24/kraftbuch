@@ -1037,10 +1037,16 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
     ok(!(await p.$(k('sprach-knopf'))), breite + ' px: Kein Knopf „Satz sagen“ im Training (ab 3.108)');
     // ab 3.115: Live-Summe im Kopf des Trainings
-    ok(!/Sätze? ·|\d Sätze?$/.test(await p.textContent('.training-kopf p')), breite + ' px: Live-Summe erst nach dem ersten Satz');
+    ok(!/Sätze? ·|\d Sätze?$/.test(await p.textContent('.training-info p')), breite + ' px: Live-Summe erst nach dem ersten Satz');
     await p.evaluate(() => { const K = window.__kb, s = K.S.aktiv.uebungen[0].saetze[0]; s.kg = 80; s.wdh = 5; s.ok = true; s.art = null; K.render(); });
-    const live = await p.textContent('.training-kopf p');
+    const live = await p.textContent('.training-info p');
     ok(/1 Satz · 400 kg/.test(live), breite + ' px: Live-Summe im Training ' + live);
+    // ab 3.130: Leiste über der Zahlentastatur („Weiter“, „Satz fertig“)
+    if (breite < 800) {
+      const tast = await p.evaluate(async () => { const K = window.__kb, z = () => new Promise((r) => setTimeout(r, 100)), feld = document.querySelector('[data-k="kg-0-1"]'); feld.focus(); await z();
+        document.querySelector('[data-k="tast-weiter"]').click(); const a = document.activeElement.dataset.k; document.querySelector('[data-k="tast-fertig"]').click(); await z(); return [a, K.S.aktiv.uebungen[0].saetze[1].ok]; });
+      ok(tast[0] === 'wdh-0-1', breite + ' px: Tastaturleiste „Weiter“ springt von kg zu Wiederholungen ' + JSON.stringify(tast));
+    }
     await p.evaluate(() => { const K = window.__kb; K.S.aktiv = null; K.S.timer = null; K.S.rirFrage = null; K.zeige('training'); });
     // ab 3.115: beendetes Training bearbeiten (kg ändern, Satz löschen mit Rückgängig, Satz dazu, Datum, Übung dazu)
     {

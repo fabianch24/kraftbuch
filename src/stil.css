@@ -1314,3 +1314,12 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .lauf-rz { gap: 10px; } .lauf-nr { flex: 0 0 44px; font-weight: 650; }
 .lauf-best { color: var(--blau-tief); font-weight: 650; }
 .lauf-arten { flex-wrap: wrap; } .lauf-arten button { flex: 1 1 auto; white-space: nowrap; padding: 7px 10px; } /* ab 3.126: Arten brechen in zwei Zeilen um statt zu überlaufen */
+
+/* ab 3.130: Leiste über der Zahlentastatur im Training (Weiter, Satz fertig) */
+.tast-leiste { display: none; }
+@media (pointer: coarse) {
+  .tast-fokus:has(.satz input.zahl-eingabe:focus) .tast-leiste { display: flex; gap: 8px; width: min(560px, 100%); padding: 6px var(--rand-r, 12px) 6px var(--rand, 12px); background: var(--papier); border-top: 1px solid var(--linie); box-sizing: border-box; }
+  .tast-leiste > .knopf { flex: 1; min-height: 44px; }
+}
+/* ab 3.130: unter der klebenden Namenszeile scrollt der Rest des Trainingskopfs mit */
+.training-info { margin-top: -6px; }
