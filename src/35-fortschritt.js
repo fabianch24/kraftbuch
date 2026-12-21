@@ -184,7 +184,7 @@ function viewFortschritt() {
     kalender(),
     wochenVergleich(), // ab 3.48
     h("section", { class: "karte stapel" }, h("h2", null, "Arbeitssätze pro Woche"), saeulen(wochenVerlauf(8))),
-    h("section", { class: "karte stapel", "data-k": "fs-muskeln" }, h("h2", null, "Sätze pro Muskel"), h("p", { class: "klein leise" }, "Letzte 7 Tage. Hauptmuskel zählt einen Satz, Hilfsmuskel einen halben. Die Linie markiert 10 Sätze."),
+    h("section", { class: "karte stapel", "data-k": "fs-muskeln" }, h("h2", null, "Sätze pro Muskel"), h("p", { class: "klein leise" }, "Letzte 7 Tage. Hauptmuskel zählt einen Satz, Hilfsmuskel einen halben. Die Linie markiert 10\u00a0Sätze."),
       muskelKarte(n), muskelBalken(n, quellen), h("button", { type: "button", class: "text-knopf links", "data-k": "fs-volumen", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Was Studien zum Trainingsvolumen sagen")),
     muskelVerlaufTeil(), // ab 3.52
     balanceTeil(), // ab 3.72

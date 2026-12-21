@@ -181,7 +181,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .zieht { position: relative; z-index: 5; box-shadow: 0 14px 34px rgba(0, 0, 0, .28); transition: none; }
 .plan-ue { display: flex; align-items: center; gap: 6px; } .plan-ue-name { text-align: left; padding: 2px 0; font-size: 14px; }
 .plan-rm { align-items: flex-start; } .rm-zeichen { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
-.rm-zeichen.gut { background: color-mix(in srgb, var(--g-gruen) 18%, transparent); color: var(--g-gruen); } .rm-zeichen.achtung { background: var(--gold-hell); color: var(--g-gelb); }
+.rm-zeichen.gut { background: var(--gruen); color: var(--auf-gruen); } .rm-zeichen.achtung { background: var(--gold-hell); color: var(--g-gelb); }
 .plan-liste .zahl { display: inline-block; min-width: 4.8em; opacity: .9; }
 
 .uebungsliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 15px; }

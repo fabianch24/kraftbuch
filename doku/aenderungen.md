@@ -2,6 +2,11 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.133.0: Kleinigkeiten (Nachtschicht 22.12.)
+- Plan erstellen: die grünen Haken sind im hellen Modus gut lesbar.
+- „8 Wochen“ und „10 Sätze“ brechen nicht mehr auseinander.
+- Anzeige-Merker (eingeklappt, zuletzt abgehakt) werden nicht im Verlauf gespeichert.
+
 ## 3.132.0: Fertige Übungen klappen ein (Nachtschicht 22.12.)
 - Ist eine Übung komplett abgehakt und du machst bei einer anderen weiter, schrumpft sie auf eine Zeile. Antippen öffnet sie wieder.
 - „Als Nächstes“ in der Pausenleiste richtig (der Fix aus 3.130 griff noch nicht).

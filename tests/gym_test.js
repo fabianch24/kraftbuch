@@ -1041,6 +1041,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => { const K = window.__kb, s = K.S.aktiv.uebungen[0].saetze[0]; s.kg = 80; s.wdh = 5; s.ok = true; s.art = null; K.render(); });
     const live = await p.textContent('.training-info p');
     ok(/1 Satz · 400 kg/.test(live), breite + ' px: Live-Summe im Training ' + live);
+    // ab 3.133: Anzeige-Merker landen nicht im gespeicherten Training
+    const sauber = await p.evaluate(async () => { const K = window.__kb, alt = JSON.stringify(K.S.aktiv); const A = K.S.aktiv, id = A.id; A.letzter = [0, 0]; A.uebungen[0].offen = true; A.uebungen[0].saetze[0] = { ok: true, kg: 40, wdh: 8 }; K.render();
+      document.querySelector('[data-k="beenden"]').click(); document.querySelector('[data-k="beenden-ja"]').click(); await new Promise((r) => setTimeout(r, 100));
+      const tr = K.S.db.trainings[id], r = !!tr && !('letzter' in tr) && !tr.uebungen.some((x) => 'offen' in x); delete K.S.db.trainings[id]; K.S.dialog = null; K.S.planAend = null; K.S.aktiv = JSON.parse(alt); K.S.timer = null; K.render(); return r; });
+    ok(sauber, breite + ' px: Anzeige-Merker nicht im Verlauf gespeichert');
     // ab 3.132: „Als Nächstes“ folgt dem zuletzt abgehakten Satz (nicht dem übersprungenen Aufwärmsatz davor)
     const nx = await p.evaluate(() => { const K = window.__kb, A = K.S.aktiv, alt = JSON.stringify(A); K.S.aktiv.uebungen[1].saetze[1] && (A.uebungen[1].saetze[1].ok = true); A.letzter = [1, 1]; K.S.timer = { ende: Date.now() + 60000, dauer: 60000 }; K.render();
       const t = (document.querySelector('[data-k="timer-naechst"]') || {}).textContent || ''; const n = document.querySelector('[data-k="ue-1"] h3').textContent; K.S.aktiv = JSON.parse(alt); K.S.timer = null; K.render(); return [t, n]; });

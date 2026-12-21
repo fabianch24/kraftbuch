@@ -543,7 +543,7 @@ function leichtKarte(oben) {
   if (oben || !leichtFaellig()) return null;
   return h("section", { class: "karte stapel eng leicht-karte", "data-k": "leicht-vorschlag" },
     h("strong", null, serieWochen() + " Wochen am Stück trainiert. Zeit für eine leichte Woche?"),
-    h("p", { class: "klein leise" }, "Eine Woche mit halben Sätzen und etwas weniger Gewicht lässt Gelenke und Kopf durchatmen. Danach geht es meist mit mehr Schwung weiter. Viele planen das alle 4 bis 8 Wochen ein."),
+    h("p", { class: "klein leise" }, "Eine Woche mit halben Sätzen und etwas weniger Gewicht lässt Gelenke und Kopf durchatmen. Danach geht es meist mit mehr Schwung weiter. Viele planen das alle 4 bis 8\u00a0Wochen ein."),
     h("div", { class: "zeile" }, knopf("Leichte Woche starten", leichtStarten, "leicht-start", "haupt klein dehn"),
       knopf("Später", () => { const E = S.db.einst; E.leichtSpaeter = jetzt(); E.t = jetzt(); sichern(); render(); }, "leicht-spaeter", "zweit klein")));
 }
