@@ -1331,3 +1331,8 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 [data-k^="v-weg-"], [data-k^="v-hoch-"] { min-width: 36px; }
 /* ab 3.131: Stoppuhr hat das Ziel erreicht */
 .stoppuhr.ziel-da { background: var(--gruen); color: var(--auf-gruen); }
+
+/* ab 3.132: fertige Übung als eine Zeile */
+.karte.uebung.fertig-zeile { padding: 0; }
+.fertig-auf { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 12px 14px; gap: 12px; min-height: 60px; }
+.fertig-haken { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--gruen); color: var(--auf-gruen); }

@@ -1041,6 +1041,15 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => { const K = window.__kb, s = K.S.aktiv.uebungen[0].saetze[0]; s.kg = 80; s.wdh = 5; s.ok = true; s.art = null; K.render(); });
     const live = await p.textContent('.training-info p');
     ok(/1 Satz · 400 kg/.test(live), breite + ' px: Live-Summe im Training ' + live);
+    // ab 3.132: „Als Nächstes“ folgt dem zuletzt abgehakten Satz (nicht dem übersprungenen Aufwärmsatz davor)
+    const nx = await p.evaluate(() => { const K = window.__kb, A = K.S.aktiv, alt = JSON.stringify(A); K.S.aktiv.uebungen[1].saetze[1] && (A.uebungen[1].saetze[1].ok = true); A.letzter = [1, 1]; K.S.timer = { ende: Date.now() + 60000, dauer: 60000 }; K.render();
+      const t = (document.querySelector('[data-k="timer-naechst"]') || {}).textContent || ''; const n = document.querySelector('[data-k="ue-1"] h3').textContent; K.S.aktiv = JSON.parse(alt); K.S.timer = null; K.render(); return [t, n]; });
+    ok(nx[0].includes(nx[1]), breite + ' px: „Als Nächstes“ bleibt bei der laufenden Übung ' + JSON.stringify(nx));
+    // ab 3.132: fertige Übung klappt ein, sobald bei einer anderen abgehakt wird
+    const zu = await p.evaluate(async () => { const K = window.__kb, A = K.S.aktiv, alt = JSON.stringify(A.uebungen), frisch = A.letzter;
+      A.uebungen[0].saetze.forEach((s) => { s.ok = true; s.kg = 40; s.wdh = 8; }); K.S.rirFrage = null; A.letzter = [1, 0]; K.render(); const zeile = !!document.querySelector('[data-k="auf-0"]');
+      if (zeile) document.querySelector('[data-k="auf-0"]').click(); const offen = !!document.querySelector('[data-k="ok-0-0"]'); A.uebungen = JSON.parse(alt); A.letzter = frisch; K.render(); return [zeile, offen]; });
+    ok(zu[0] && zu[1], breite + ' px: Fertige Übung klappt ein und wieder auf ' + JSON.stringify(zu));
     // ab 3.131: Stoppuhr meldet die Zielzeit (Plank)
     const zielDa = await p.evaluate(async () => { const K = window.__kb; K.S.aktiv.uebungen.push({ u: 'plank', ziel: 20, bis: 45, saetze: [{ ok: false }] }); const xi = K.S.aktiv.uebungen.length - 1; K.render();
       document.querySelector('[data-k="stoppuhr-' + xi + '-0"]').click(); K.S.aktiv.stoppuhr.start -= 46000; await new Promise((r) => setTimeout(r, 600));

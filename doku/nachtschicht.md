@@ -11,6 +11,7 @@ Ausgang: 3.129.0 (Zweig p87ykj). Ende: Dienstag 22.12., 10:00 Uhr.
 - [x] E. Verlauf: Zeile „2 × … · 5 Wdh.“ bricht unschön um. Nutzen klein, Aufwand klein.
 - [x] G. Zeit-Übungen: Signal bei erreichter Zielzeit (Wunsch bei Strong).
 - [x] H. Kleine Tippflächen und ein schwacher Kontrast im hellen Modus.
+- [x] I. Fertige Übungen im Training einklappen (Wunsch bei Hevy: weniger scrollen).
 
 ## Geprüft, nicht mehr aktuell
 - „Änderungen in die Vorlage übernehmen“ (Hevy-Kritik): gibt es schon („In die Vorlage übernehmen?“ nach dem Training).

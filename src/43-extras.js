@@ -272,7 +272,7 @@ function tabelleSpeichern() {
 function naechsterSatz() {
   const A = S.aktiv; if (!A) return null; const offen = (x) => x.saetze.findIndex((s) => !s.ok);
   // ab 3.130: nach dem zuletzt abgehakten Satz weiter (vorher sprang die Leiste zurück zur ersten offenen Übung oder zum ausgelassenen Aufwärmsatz)
-  const [fx, fs] = String(S.frisch || "").split("-").map(Number), f = A.uebungen[fx];
+  const [fx, fs] = A.letzter || [], f = A.uebungen[fx];
   const danach = f && !f.ss && f.saetze[fs] && f.saetze[fs].ok ? f.saetze.findIndex((s, i) => i > fs && !s.ok) : -1;
   let xi = danach >= 0 ? fx : A.uebungen.findIndex((x) => x.saetze.some((s) => s.ok) && offen(x) >= 0);
   if (xi < 0) xi = A.uebungen.findIndex((x) => offen(x) >= 0); if (xi < 0) return null;

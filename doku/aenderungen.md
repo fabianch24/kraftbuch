@@ -2,6 +2,10 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.132.0: Fertige Übungen klappen ein (Nachtschicht 22.12.)
+- Ist eine Übung komplett abgehakt und du machst bei einer anderen weiter, schrumpft sie auf eine Zeile. Antippen öffnet sie wieder.
+- „Als Nächstes“ in der Pausenleiste richtig (der Fix aus 3.130 griff noch nicht).
+
 ## 3.131.0: Zeit-Signal und Kleinigkeiten (Nachtschicht 22.12.)
 - Zeit-Übungen (z. B. Plank): die Stoppuhr piepst und wird grün, sobald die Zielzeit erreicht ist.
 - Verlauf: lange Übungsnamen brechen sauber um.

@@ -292,7 +292,7 @@ function viewAktiv() {
     h("div", { class: "stapel eng training-info" },
       h("p", { class: "leise klein" }, ic("uhr"), " ", h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - A.start) / 1000)), " · " + datumText(A.start, true) + liveSumme(A)),
       kopfKnoepfe(A), leichtHinweis(A)), /* ab 3.68: Mit wem, Notiz und Sprache als eine Reihe */ /* ab 3.58 Notiz und Spracheingabe in einer Zeile */ // ab 3.44 Notiz zum Training, ab 3.54 leichte Woche
-    A.uebungen.length ? A.uebungen.map((x, xi) => uebungKarte(x, xi)) : leer("Füge deine erste Übung hinzu."),
+    A.uebungen.length ? A.uebungen.map((x, xi) => eingeklappt(x, xi) ? fertigZeile(x, xi) : uebungKarte(x, xi)) : leer("Füge deine erste Übung hinzu."),
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: "training", gew: [] }; render(); }, "uebung-dazu", "zweit breit"),
     knopf("Training verwerfen", () => { S.dialog = { art: "verwerfen" }; render(); }, "verwerfen", "text-knopf rot breit"),
   ];
@@ -341,6 +341,19 @@ function ortFeld(uid, k) {
     h("input", { class: "ort-feld dehn", type: "text", maxlength: "40", "data-k": k, "aria-label": "Gym oder Gerät für diese Übung", placeholder: "wie bisher", list: id, value: an,
       onchange: (e) => { const E = S.db.einst, o = { ...(E.ort || {}) }, w = e.target.value.trim(); if (w) o[uid] = w; else delete o[uid]; E.ort = o; E.t = jetzt(); sichern(); render(); } }),
     h("datalist", { id }, liste.map((o) => h("option", { value: o }))));
+}
+// ab 3.132 (Nachtschicht; Wunsch bei Hevy: Übungen einklappen): Ist eine Übung fertig und du hakst schon bei einer anderen ab, schrumpft sie auf eine
+// Zeile. Antippen klappt sie wieder auf. So muss man im Training weniger scrollen.
+function eingeklappt(x, xi) {
+  if (!x.saetze.length || !x.saetze.every((s) => s.ok) || x.offen) return false;
+  const l = S.aktiv.letzter;
+  return !!l && l[0] !== xi && !(S.rirFrage && S.rirFrage.xi === xi);
+}
+function fertigZeile(x, xi) {
+  return h("article", { class: "karte uebung fertig-zeile", "data-k": "ue-" + xi, "data-sort": "training" },
+    h("button", { type: "button", class: "zeile fertig-auf", "data-k": "auf-" + xi, "aria-expanded": "false", onclick: () => { x.offen = true; ls.set("kb-aktiv", S.aktiv); render(); } },
+      h("span", { class: "fertig-haken", "aria-hidden": "true" }, ic("haken")),
+      h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, uebung(x.u).name), h("span", { class: "klein leise" }, x.saetze.length + (x.saetze.length === 1 ? " Satz" : " Sätze") + " fertig")), ic("rechts")));
 }
 function uebungKarte(x, xi) {
   const u = uebung(x.u), pk = planKg(x, S.aktiv.id), emp = empfehlung(x, S.aktiv.id); /* ab 3.128 (Fabian: „Was meinst du mit laut Plan. Mach das weg“): kein Hinweis „Laut Plan heute …“ mehr */

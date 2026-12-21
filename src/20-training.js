@@ -69,7 +69,7 @@ function satzAbhaken(xi, si) {
   if (naechste) { stoppeTimer(); S.hinweis = "Weiter mit " + uebung(naechste.u).name + " (Supersatz)"; } else if (einheit !== "min") starteTimer(Math.max(...gruppe.map(pauseVon)));
   // Reserve nur bei Wiederholungen (ab 3.17, Fabian: „bei Ausdauerübungen macht es keinen Sinn, nach Reps in Reserve zu fragen“)
   S.rirFrage = s.art !== "w" && S.db.einst.reserve !== false && einheit === "wdh" && uebung(x.u).gruppe !== "Ausdauer" ? { xi, si } : null;
-  S.frisch = xi + "-" + si; if (navigator.vibrate) navigator.vibrate(12);
+  S.frisch = xi + "-" + si; S.aktiv.letzter = [xi, si]; /* bleibt über das Neuzeichnen: für „Als Nächstes“ und das Einklappen */ if (navigator.vibrate) navigator.vibrate(12);
   sichern(); render();
   if (S.rirFrage) reserveSichtbar(xi, si); // ab 3.104
 }
