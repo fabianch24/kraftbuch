@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-20T01:17:41.221Z",
+ "stand": "2026-12-21T01:23:17.451Z",
  "gesucht": "2026-12-15T16:25:55.384Z",
  "eintraege": [
   {
@@ -1002,6 +1002,33 @@
    }
   },
   {
+   "pmid": "28457933",
+   "doi": "10.1016/j.arr.2017.04.003",
+   "titel": "Circuit resistance training is an effective means to enhance muscle strength in older and middle aged adults: A systematic review and meta-analysis.",
+   "autoren": "Buch A, Kis O, Carmeli E u. a.",
+   "jahr": 2017,
+   "journal": "Ageing Res Rev",
+   "art": "Metaanalyse",
+   "thema": "programm",
+   "kern": false,
+   "kurz": "Zirkeltraining steigert die Muskelkraft bei mittleren und älteren Erwachsenen effektiv.",
+   "ergebnis": "Die Untersuchung umfasste 10 Studien mit insgesamt 362 Teilnehmenden im durchschnittlichen Alter von etwa 65 Jahren. Die Personen trainierten im Schnitt 3-mal pro Woche für rund 42 Minuten pro Einheit. Die Kraft im Oberkörper stieg im Schnitt leicht um 1,14 kg, während die Kraft im Unterkörper mit einem Plus von 11,99 kg deutlich stärker zulegte. Ein höheres Gesamtvolumen von mehr als 24 Einheiten wirkte sich besonders positiv auf die Oberkörperkraft und die Ausdauer aus.",
+   "praxis": "Wenn du im mittleren oder höheren Alter bist, kannst du Zirkeltraining als zeitsparende Alternative nutzen, um deine Kraft und Ausdauer aufzubauen. Achte darauf, mehr als 24 Trainingseinheiten zu absolvieren, um bessere Ergebnisse im Oberkörper zu erzielen.",
+   "grenzen": "Die Aussagekraft ist durch die unterschiedlich hohe Qualität der Studien und die geringe Anzahl an enthaltenen Untersuchungen eingeschränkt.",
+   "studien": 10,
+   "teilnehmer": 362,
+   "aufgenommen": "2026-12-21",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Circuit training effectively increases muscle strength in middle-aged and older adults.",
+    "ergebnis": "The investigation included 10 studies with a total of 362 participants with an average age of about 65 years. On average, the individuals trained 3 times per week for around 42 minutes per session. Upper body strength increased slightly on average by 1.14 kg, while lower body strength gained significantly more with a plus of 11.99 kg. A higher total volume of more than 24 sessions had a particularly positive effect on upper body strength and endurance.",
+    "praxis": "If you are in middle or older age, you can use circuit training as a time-saving alternative to build your strength and endurance. Make sure to complete more than 24 training sessions to achieve better results in the upper body.",
+    "grenzen": "The conclusive power is limited by the varying quality of the studies and the small number of included investigations."
+   }
+  },
+  {
    "pmid": "35187864",
    "doi": "10.1002/jcsm.12922",
    "titel": "Systematic review and meta-analysis of protein intake to support muscle mass and function in healthy adults.",
@@ -1485,6 +1512,33 @@
     "ergebnis": "The researchers examined the effect of creatine together with strength training in older women. The review included 10 studies with a total of 211 participants. Taking creatine increased upper-body strength. When the training lasted at least 24 weeks, both upper-body and lower-body strength improved significantly more than with a placebo. There was no effect on muscle growth.",
     "praxis": "If you are an older woman and want to improve your muscle strength, taking creatine for at least 24 weeks can help you.",
     "grenzen": "More high-quality studies are needed in the future to confirm these results."
+   }
+  },
+  {
+   "pmid": "28729308",
+   "doi": "10.1136/bmjopen-2016-014619",
+   "titel": "The effect of combined resistance exercise training and vitamin D3 supplementation on musculoskeletal health and function in older adults: a systematic review and meta-analysis.",
+   "autoren": "Antoniak AE, Greig CA",
+   "jahr": 2017,
+   "journal": "BMJ Open",
+   "art": "Metaanalyse",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Die Ergänzung von Vitamin D3 zum Krafttraining zeigt vorläufige Hinweise auf eine zusätzliche Verbesserung der Beinkraft bei älteren Erwachsenen.",
+   "ergebnis": "Untersucht wurde der kombinierte Effekt von Krafttraining und Vitamin D3 bei älteren Menschen ab 65 Jahren im Vergleich zu Krafttraining allein oder Vitamin D3 allein. Es wurden 7 Studien mit insgesamt 792 Teilnehmenden ausgewertet. Wenn Vitamin D3 zusätzlich zum Krafttraining gegeben wurde, verbesserte sich die Muskelkraft der Beine im Schnitt etwas mehr. Für andere Bereiche wie die allgemeine Beweglichkeit zeigte sich kein klarer zusätzlicher Nutzen über das Krafttraining hinaus.",
+   "praxis": "Wenn du älter bist, deutet die Studienlage darauf hin, dass Vitamin D3 deine Beinkraft im Krafttraining möglicherweise unterstützen könnte.",
+   "grenzen": "Die Autoren betonen, dass weitere Nachweise nötig sind, um feste Schlussfolgerungen oder genaue Empfehlungen abzugeben.",
+   "studien": 7,
+   "teilnehmer": 792,
+   "aufgenommen": "2026-12-21",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Supplementing with vitamin D3 alongside resistance training shows preliminary evidence of an additional improvement in leg strength in older adults.",
+    "ergebnis": "The combined effect of resistance training and vitamin D3 was investigated in older adults aged 65 and over compared to resistance training alone or vitamin D3 alone. A total of 7 studies with 792 participants were evaluated. When vitamin D3 was given in addition to resistance training, leg muscle strength improved slightly more on average. For other areas, such as general mobility, no clear additional benefit beyond resistance training was shown.",
+    "praxis": "If you are older, the available evidence suggests that vitamin D3 might potentially support your leg strength during resistance training.",
+    "grenzen": "The authors emphasize that further evidence is needed to draw firm conclusions or make precise recommendations."
    }
   },
   {
@@ -2007,6 +2061,10 @@
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie „Set“ oder „Hypertrophie“ (im Abstract kommen diese vor, aber in der deutschen Zusammenfassung wurde 'Sätze' verwendet, jedoch enthält die Zusammenfassung den englischen Fachbegriff nicht, prüfe auf verbotene Begriffe wie p-Wert etc.: 'Effektstärke' …"
   },
+  "27681867": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Angabe \"studien\": 0 – im Abstract wird eine Meta-Analyse mehrerer Studien erwähnt, daher ist die Zahl 0 falsch bzw. nicht angegeben.; Angabe \"teilnehmer\": 0 – der Abstract gibt keine Teilnehmerzahl an, aber die Angabe 0 ist nicht aus dem Abstract ableitbar und widerspricht der Tatsache, dass Daten …"
+  },
   "28105573": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe der Teilnehmendenzahl (0) ist nicht im Abstract angegeben bzw. falsch"
@@ -2264,28 +2322,39 @@
   "26015595": "Patienten, Kinder oder Tiere",
   "26690738": "Patienten, Kinder oder Tiere",
   "26770345": "Patienten, Kinder oder Tiere",
+  "27843045": "Patienten, Kinder oder Tiere",
   "28040292": "Patienten, Kinder oder Tiere",
+  "28054255": "Patienten, Kinder oder Tiere",
   "28366821": "Patienten, Kinder oder Tiere",
   "28431618": "Patienten, Kinder oder Tiere",
+  "28438380": "Patienten, Kinder oder Tiere",
   "28602046": "Patienten, Kinder oder Tiere",
+  "28814401": "KI: Die Arbeit untersucht ältere Menschen mit Blick auf die Vorbeugung von altersbedingtem Muskelverlust und die Behandlung von Patienten.",
+  "29023317": "KI: Die Studie untersucht ältere Menschen mit bereits eingeschränkter körperlicher Leistungsfähigkeit und erhöhtem Pflegebedürftigkeitsrisiko.",
   "29508691": "KI: Die Übersichtsarbeit untersucht ältere Menschen mit akuten oder chronischen Erkrankungen, Mangelernährung oder Gebrechlichkeit und keine gesunden Erwachsenen.",
   "29626334": "Patienten, Kinder oder Tiere",
   "30128805": "Patienten, Kinder oder Tiere",
   "30192317": "Patienten, Kinder oder Tiere",
+  "30475963": "Patienten, Kinder oder Tiere",
   "30518122": "Patienten, Kinder oder Tiere",
   "30622734": "Patienten, Kinder oder Tiere",
   "31233069": "Patienten, Kinder oder Tiere",
+  "31345646": "Patienten, Kinder oder Tiere",
   "31505890": "Patienten, Kinder oder Tiere",
   "31914039": "Patienten, Kinder oder Tiere",
+  "32026845": "Patienten, Kinder oder Tiere",
   "32415386": "Patienten, Kinder oder Tiere",
   "32483625": "KI: Die Arbeit untersucht ältere Menschen mit Sarkopenie (einer Muskelerkrankung) und richtet sich nicht an gesunde Erwachsene.",
   "32750124": "Patienten, Kinder oder Tiere",
+  "32772865": "Patienten, Kinder oder Tiere",
   "32889774": "KI: Die Arbeit untersucht Tierversuche an Nagetieren und keine Menschen.",
   "32943392": "kein Abstract",
   "33530715": "Patienten, Kinder oder Tiere",
   "33592324": "Patienten, Kinder oder Tiere",
   "33709647": "Patienten, Kinder oder Tiere",
   "33715964": "Patienten, Kinder oder Tiere",
+  "33789068": "Patienten, Kinder oder Tiere",
+  "34115344": "KI: Die Studie untersucht den Verlust von Muskelmasse und Kraft während der Raumfahrt in Schwerelosigkeit.",
   "34174085": "KI: Untersucht wird nur Personen mit chronischen Krankheiten, nicht gesunde Erwachsene.",
   "34385687": "KI: Die Arbeit untersucht ältere Menschen mit Bluthochdruck (einer Krankheit) und konzentriert sich auf die Senkung des Blutdrucks.",
   "34407619": "Patienten, Kinder oder Tiere",
@@ -2322,6 +2391,7 @@
   "37788151": "Patienten, Kinder oder Tiere",
   "37880727": "KI: Die Studie untersucht Patientinnen und Patienten mit Muskel-Skelett-Erkrankungen statt gesunder Erwachsener.",
   "37924459": "KI: Es handelt sich laut Methodenteil um eine narrative Übersichtsarbeit und nicht um eine Metaanalyse oder ein systematisches Review.",
+  "37964288": "Patienten, Kinder oder Tiere",
   "38018392": "Patienten, Kinder oder Tiere",
   "38332806": "Patienten, Kinder oder Tiere",
   "38428290": "Patienten, Kinder oder Tiere",
@@ -2382,7 +2452,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-20",
-  "start": 240
+  "tag": "2026-12-21",
+  "start": 320
  }
 }
