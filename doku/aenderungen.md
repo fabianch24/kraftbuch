@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.127.0: Training aufgeräumt
+- Das Feld „Gym/Gerät“ ist aus dem Training weg (steht nur noch in der Übungsansicht). Der grüne Tipp (Empfehlung) ist eingeklappt („Tipp zeigen“), Antippen klappt ihn auf und wieder zu (Fabian, 21.12.).
+
 ## 3.126.0: Laufen-Formular auf dem iPhone
 - Lauf-Arten (Dauerlauf … Wettkampf) brechen in Zeilen um, nichts klebt oder ragt über den Rand. Der KI-Punkt ist im offenen Lauf-Formular weg und überdeckt „Abbrechen“ nicht mehr (Fabians Screenshot 21.12.).
 

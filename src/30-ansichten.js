@@ -351,8 +351,8 @@ function uebungKarte(x, xi) {
       h("button", { type: "button", class: "text-knopf klein", "data-k": "ue-menue-" + xi, "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uemenue", xi }; render(); } }, ic("punkte"))),
     variantenAuswahl(u, (id) => { tauschen(xi, id); sichern(); render(); }, "varianten-" + xi),
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : null,
-    ortFeld(x.u, "ort-" + xi),
-    emp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
+    emp && !(S.empAuf && S.empAuf[x.u]) ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-expanded": "false", onclick: () => { S.empAuf = { ...(S.empAuf || {}), [x.u]: true }; render(); } }, ic("pfeil"), "Tipp zeigen") : // ab 3.127: Tipp standardmäßig eingeklappt
+    emp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi, onclick: () => { S.empAuf = { ...(S.empAuf || {}), [x.u]: false }; render(); } }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
     h("div", { class: "saetze", role: "table", "aria-label": "Sätze " + u.name },
       h("div", { class: "satz kopfzeile", role: "row" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", { role: "columnheader" }, t))),
       x.saetze.map((s, si) => satzZeile(x, xi, s, si))),
