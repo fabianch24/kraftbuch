@@ -140,6 +140,11 @@ UMLEITEN = {
     "hanging-knee-raise": "hanging-leg-raise", "captains-chair": "hanging-leg-raise", "lying-leg-raise": "hanging-leg-raise", "toes-to-bar": "hanging-leg-raise",
     "side-plank": "plank", "plank-knee-tuck": "plank", "side-plank-leg-lift": "plank", "copenhagen-plank": "plank",
     "ab-rollout": "ab-wheel-rollout", "suitcase-carry": "farmers-walk",
+    # ab 3.122 (Fabian: „manche Übungen sind keine Varianten, sondern eigene Übung“): Gerät- oder Griff-Abwandlungen mit Band, TRX, Ringen, Zusatzgewicht
+    "banded-squat": "squat", "banded-hip-thrust": "hip-thrust", "banded-kneeling-hip-thrust": "hip-thrust", "banded-romanian-deadlift": "romanian-deadlift",
+    "banded-push-up": "push-up", "banded-seated-hip-abduction": "hip-abduction", "banded-standing-hip-abduction": "hip-abduction", "side-lying-hip-abduction": "hip-abduction",
+    "band-assisted-pull-ups": "pull-up", "weighted-pull-up": "pull-up", "pause-pull-up": "pull-up", "trx-chest-press": "chest-press", "trx-lunge": "lunge", "trx-squat": "squat",
+    "trx-face-pull": "face-pull", "ring-face-pull": "face-pull", "ring-push-up": "push-up", "ring-dips": "dips", "trx-bicep-curl": "curl", "ring-row": "row", "trx-row": "row",
 }
 KERN = [
     "bench-press", "incline-bench-press", "pec-deck", "fly", "chest-press", "dips", "push-up",
@@ -237,6 +242,9 @@ VT = {
     "tricep-pushdown": ("Stange", "Bar"), "v-bar-tricep-pushdown": ("V-Griff", "V-bar"), "single-arm-tricep-pushdown": ("Einarmig", "Single-arm"),
 }
 
+VT.update({"weighted-pull-up": ("Mit Zusatzgewicht", "Weighted"), "band-assisted-pull-ups": ("Mit Band", "Band-assisted"), "pause-pull-up": ("Mit Pause", "Paused"),
+    "banded-squat": ("Band", "Band"), "banded-push-up": ("Band", "Band"), "trx-squat": ("TRX", "TRX"), "trx-lunge": ("TRX", "TRX"), "trx-row": ("TRX", "TRX"), "ring-row": ("Ringe", "Rings"),
+    "ring-push-up": ("Ringe", "Rings"), "ring-dips": ("Ringe", "Rings"), "trx-bicep-curl": ("TRX", "TRX"), "trx-chest-press": ("TRX", "TRX"), "trx-face-pull": ("TRX", "TRX"), "ring-face-pull": ("Ringe", "Rings")})
 VT.update({"seated-calf-raise": ("Sitzend", "Seated"), "donkey-calf-raise": ("Esel", "Donkey"), "plate-loaded-donkey-calf-raise": ("Esel an der Maschine", "Donkey machine"),
     "arnold-press": ("Arnold Press", "Arnold press"), "goblet-squat": ("Goblet Kettlebell", "Goblet, kettlebell"), "db-goblet-squat": ("Goblet Kurzhantel", "Goblet, dumbbell"),
     "pec-deck": ("Maschine", "Machine"), "glute-bridge": ("Glute Bridge", "Glute bridge"), "single-leg-glute-bridge": ("Glute Bridge einbeinig", "Glute bridge, single-leg"),
@@ -310,11 +318,7 @@ def varianten(alle, rueck, deutsch):
         gruppen.setdefault(gruppenschluessel(e["id"]), []).append(e)
     aus = {}
     for k, liste in gruppen.items():
-        # ab 3.28: in den Gruppen der kompakten Liste keine Kettlebell-Varianten (im Studio selten, machten die Auswahl lang)
-        if k in KERN_SET and any(e.get("equipment") != "kettlebell" for e in liste):
-            for e in liste:
-                if e.get("equipment") == "kettlebell": OHNE_GRUPPE.add(e["id"])
-            liste[:] = [e for e in liste if e.get("equipment") != "kettlebell"]
+        # ab 3.122 (Fabian: „Kettlebell Bulgarische Kniebeuge sollte Variante sein“): Kettlebell-Übungen sind wieder Varianten ihrer Gruppe
         if len(liste) < 2: continue
         fest = ZUSAMMEN.get(k)
         rang = lambda e: (fest.index(e["id"]) if fest and e["id"] in fest else 99, e["id"] not in rueck, e["id"] != k, e.get("equipment") != "barbell", e.get("is_unilateral") or False, e["id"])

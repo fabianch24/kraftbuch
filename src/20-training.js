@@ -25,7 +25,7 @@ function starteTraining(vorlage) {
 const nameNachZeit = (t) => { const h = new Date(t).getHours(); return h < 11 ? "Training am Morgen" : h < 17 ? "Training am Mittag" : "Training am Abend"; };
 // Vorschlag für einen Satz: nach einem fertigen Arbeitssatz dessen Gewicht, sonst die Empfehlung, sonst der gleiche Satz vom letzten Mal
 function vorschlag(x, i) {
-  const ohne = S.aktiv && S.aktiv.id, l = letzteMit(x.u, ohne), warm = !!(x.saetze[i] && x.saetze[i].art === "w");
+  const ohne = S.aktiv && S.aktiv.id, l = letzteMit(x.u, ohne, ortAktuell(x.u)), warm = !!(x.saetze[i] && x.saetze[i].art === "w");
   const nr = x.saetze.slice(0, i).filter((s) => (s.art === "w") === warm).length; // Aufwärm- und Arbeitssätze getrennt mit dem letzten Mal vergleichen
   const alt = l ? l.x.saetze.filter((s) => s.ok && (s.art === "w") === warm)[nr] || null : null;
   const oben = i > 0 ? x.saetze[i - 1] : null, emp = empfehlung(x, ohne), pk = planKg(x, ohne);
@@ -57,9 +57,9 @@ function satzAbhaken(xi, si) {
   if (!(kg >= 0) || !(wdh > 0)) { S.hinweis = ohneKg ? "Trag erst die Minuten ein." : "Trag erst Gewicht und Wiederholungen ein."; return render(); }
   s.kg = kg; s.wdh = wdh; s.ok = true;
   if (s.art !== "w") { // Rekord gegen alle früheren Trainings und die Sätze davor in diesem Training
-    const r = rekorde(x.u, S.aktiv.id);
+    const r = rekorde(x.u, S.aktiv.id, ortAktuell(x.u));
     for (const y of S.aktiv.uebungen) if (y.u === x.u) for (const z of y.saetze) if (z !== s && zaehlt(z)) { r.kg = Math.max(r.kg, z.kg); r.e1rm = Math.max(r.e1rm, e1rm(z.kg, z.wdh)); r.satzVol = Math.max(r.satzVol, z.kg * z.wdh); }
-    const hatteDaten = letzteMit(x.u, S.aktiv.id);
+    const hatteDaten = letzteMit(x.u, S.aktiv.id, ortAktuell(x.u));
     const neu = []; if (s.kg > r.kg) neu.push("Gewicht"); if (e1rm(s.kg, s.wdh) > r.e1rm + 0.01) neu.push("Maximum"); if (s.kg * s.wdh > r.satzVol) neu.push("Volumen");
     if (neu.length && hatteDaten && s.kg > 0) { s.rekord = neu; ton("rekord"); konfetti(); } else delete s.rekord; // ab 3.61 Konfetti
   }
@@ -85,9 +85,9 @@ function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " ent
 function besterWert(saetze) { const z = saetze.filter(zaehlt), mitKg = z.some((s) => s.kg > 0); return { wert: Math.max(0, ...z.map((s) => mitKg ? e1rm(s.kg, s.wdh) : s.wdh)), wdh: !mitKg }; }
 function trainingRueckmeldung(tr) {
   return tr.uebungen.map((x) => {
-    const jetzt1 = besterWert(x.saetze), vor = letzteMit(x.u, tr.id), alt = vor ? besterWert(vor.x.saetze) : null;
-    const reihe = Object.values(S.db.trainings).filter((t) => t.ende && t.start <= tr.start).sort((a, b) => a.start - b.start)
-      .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u).flatMap((y) => y.saetze)).wert).filter((v) => v > 0).slice(-6);
+    const ort = ortVon(x), jetzt1 = besterWert(x.saetze), vor = letzteMit(x.u, tr.id, ort), alt = vor ? besterWert(vor.x.saetze) : null;
+    const reihe = Object.values(S.db.trainings).filter((t) => t.ende && t.start <= tr.start && t.start >= tr.start - 56 * 864e5).sort((a, b) => a.start - b.start) // ab 3.123: nur die letzten 8 Wochen
+      .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u && ortVon(y) === ort).flatMap((y) => y.saetze)).wert).filter((v) => v > 0).slice(-6);
     const e = empfehlung({ u: x.u, ziel: x.ziel, bis: x.bis });
     return { name: uebung(x.u).name, wdh: jetzt1.wdh, diff: alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? Math.round((jetzt1.wert - alt.wert) * 2) / 2 : null,
       stillstand: reihe.length >= 6 && Math.max(...reihe.slice(3)) <= Math.max(...reihe.slice(0, 3)) * 1.005,
@@ -110,7 +110,7 @@ function trainingVerwerfen() { S.aktiv = null; stoppeTimer(); S.dialog = null; s
 function trainingBeenden() {
   const tr = S.aktiv; if (!tr) return;
   const aend = tr.leicht || tr.kurz ? null : planAenderungen(tr); // ab 3.54: leichte Woche ändert den Plan nicht. vor dem Aufräumen: auch nicht abgehakte, aber eingestellte Sätze zählen
-  tr.uebungen = tr.uebungen.map((x) => ({ ...x, saetze: x.saetze.filter((s) => s.ok).map(({ kg, wdh, art, rekord, rir }) => ({ kg, wdh, art: art || "n", ok: true, ...(rekord ? { rekord } : {}), ...(rir != null ? { rir } : {}) })) })).filter((x) => x.saetze.length);
+  tr.uebungen = tr.uebungen.map((x) => ({ ...x, ...(ortAktuell(x.u) ? { ort: ortAktuell(x.u) } : {}), saetze: x.saetze.filter((s) => s.ok).map(({ kg, wdh, art, rekord, rir }) => ({ kg, wdh, art: art || "n", ok: true, ...(rekord ? { rekord } : {}), ...(rir != null ? { rir } : {}) })) })).filter((x) => x.saetze.length);
   if (!tr.uebungen.length) { S.dialog = null; S.hinweis = "Noch kein Satz abgehakt. Hake erst Sätze ab oder verwirf das Training."; return render(); }
   tr.ende = jetzt(); tr.t = jetzt();
   S.db.trainings[tr.id] = tr; S.aktiv = null; stoppeTimer(); S.rirFrage = null;
@@ -124,11 +124,12 @@ function trainingBeenden() {
 // umgestellt, Zahl der Arbeitssätze, Wiederholungsbereich, Pause und Gewicht. Die Zusammenfassung zeigt sie, übernommen wird nur nach Bestätigung.
 // Gewicht: Die Vorlage hat kein festes Gewicht, sonst rechnet die Steigerung aus dem letzten Training. Ein übernommenes Gewicht (kg, kgT) gilt
 // für das nächste Training dieser Übung, danach rechnet die Steigerung wieder von dort weiter.
-function planKg(x, ohne) { if (x.kg == null) return null; const l = letzteMit(x.u, ohne); return !l || (l.tr.ende || l.tr.start) <= (x.kgT || 0) ? x.kg : null; }
+function planKg(x, ohne) { return null; /* ab 3.129 (Fabian: „das Gewicht in mein neues Workout übernehmen ist Quatsch, nur Übungen, Sätze etc.“): Vorlagen und Pläne tragen kein Gewicht mehr */
+  if (x.kg == null) return null; const l = letzteMit(x.u, ohne, ortAktuell(x.u)); return !l || (l.tr.ende || l.tr.start) <= (x.kgT || 0) ? x.kg : null; }
 function planGewicht(x, ohne) { // Arbeitsgewicht laut Plan für die Anzeige in „Mein Plan“ und den Vergleich beim Beenden
   const pk = planKg(x, ohne); if (pk != null) return pk;
   const e = empfehlung(x, ohne); if (e && e.kg != null) return e.kg;
-  const l = letzteMit(x.u, ohne), top = l ? Math.max(0, ...l.x.saetze.filter((s) => s.ok && s.art !== "w").map((s) => s.kg || 0)) : 0;
+  const l = letzteMit(x.u, ohne, ortAktuell(x.u)), top = l ? Math.max(0, ...l.x.saetze.filter((s) => s.ok && s.art !== "w").map((s) => s.kg || 0)) : 0;
   return top > 0 ? top : null;
 }
 const warmN = (x) => x.saetze.filter((s) => s.art === "w").length; // Aufwärmsätze einer Übung im Training
@@ -142,19 +143,18 @@ function planAenderungen(tr) {
     if (!p) { // neu im Training
       if (!x.saetze.some((s) => s.ok)) return;
       const vor = tr.uebungen.slice(0, xi).reverse().find((y) => y.vi != null && alt[y.vi]);
-      liste.push({ typ: "dazu", text: name(x.u) + " dazu", detail: arbeit + " × " + bereich(x.ziel || standardBereich(x.u).ziel, x.bis || standardBereich(x.u).bis) + (kg > 0 ? " · " + kgText(kg) + " kg" : ""),
-        neu: { u: x.u, saetze: arbeit || 3, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.bis || standardBereich(x.u).bis, pause: x.pause || null, ...(kg > 0 ? { kg } : {}), ...(warmN(x) ? { aw: warmN(x) } : {}) }, nach: vor ? vor.vi : -1, xi, an: true });
+      liste.push({ typ: "dazu", text: name(x.u) + " dazu", detail: arbeit + " × " + bereich(x.ziel || standardBereich(x.u).ziel, x.bis || standardBereich(x.u).bis),
+        neu: { u: x.u, saetze: arbeit || 3, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.bis || standardBereich(x.u).bis, pause: x.pause || null, ...(warmN(x) ? { aw: warmN(x) } : {}) }, nach: vor ? vor.vi : -1, xi, an: true });
       return;
     }
     da.add(x.vi); const vi = x.vi, getauscht = x.u !== p.u;
-    if (getauscht) liste.push({ typ: "tausch", vi, text: name(x.u) + " statt " + name(p.u), neu: x.u, kg: kg > 0 ? kg : null, an: true });
+    if (getauscht) liste.push({ typ: "tausch", vi, text: name(x.u) + " statt " + name(p.u), neu: x.u, an: true });
     if (arbeit && arbeit !== (p.saetze || 3)) liste.push({ typ: "saetze", vi, text: name(x.u) + ": Sätze", alt: String(p.saetze || 3), neu: arbeit, zeigen: String(arbeit), an: true });
     const pz = p.ziel || standardBereich(p.u).ziel, pb = p.ziel ? p.bis || p.ziel : standardBereich(p.u).bis, xz = x.ziel || pz, xb = x.bis || xz;
     if (!getauscht && (xz !== pz || xb !== pb)) liste.push({ typ: "bereich", vi, text: name(x.u) + ": Wiederholungen", alt: bereich(pz, pb), neu: [xz, xb], zeigen: bereich(xz, xb), an: true });
     if ((x.pause || null) !== (p.pause || null) && x.pause) liste.push({ typ: "pause", vi, text: name(x.u) + ": Pause", alt: uhr(pauseVon(p)), neu: x.pause, zeigen: uhr(x.pause), an: true });
     if (!getauscht && warmN(x) !== (x.aw0 || 0)) { const jetztW = Math.min(3, warmN(x)), vorher = p.aw != null ? p.aw : (x.aw0 || 0); // ab 3.112: Aufwärmsatz im Training dazu oder weg -> in die Vorlage
       if (jetztW !== vorher || p.aw == null) liste.push({ typ: "aufwaerm", vi, text: name(x.u) + ": Aufwärmsätze", alt: String(vorher), neu: jetztW, zeigen: String(jetztW), an: true }); }
-    if (!getauscht && kg > 0) { const pg = planGewicht(p, tr.id); if (pg != null && Math.abs(pg - kg) > 0.01) liste.push({ typ: "kg", vi, text: name(x.u) + ": Gewicht", alt: kgText(pg) + " kg", neu: kg, zeigen: kgText(kg) + " kg", an: true }); }
   });
   alt.forEach((p, vi) => { if (!da.has(vi)) liste.push({ typ: "weg", vi, text: name(p.u) + " entfernen", an: true }); });
   const folge = tr.uebungen.map((x) => x.vi).filter((vi) => vi != null && da.has(vi));
@@ -167,19 +167,18 @@ function aenderungenUebernehmen() {
   let l = v.uebungen.map((p, vi) => ({ p: { ...p }, vi }));
   for (const a of an) {
     const e = a.vi != null ? l.find((q) => q.vi === a.vi) : null; if (!e) continue;
-    if (a.typ === "tausch") { e.p.u = a.neu; delete e.p.kg; delete e.p.kgT; if (a.kg) { e.p.kg = a.kg; e.p.kgT = t; } }
+    if (a.typ === "tausch") { e.p.u = a.neu; delete e.p.kg; delete e.p.kgT; }
     else if (a.typ === "saetze") e.p.saetze = a.neu;
     else if (a.typ === "bereich") { e.p.ziel = a.neu[0]; e.p.bis = a.neu[1]; }
     else if (a.typ === "pause") e.p.pause = a.neu;
     else if (a.typ === "aufwaerm") e.p.aw = a.neu;
-    else if (a.typ === "kg") { e.p.kg = a.neu; e.p.kgT = t; }
     else if (a.typ === "weg") e.weg = true;
   }
   const reihe = an.find((a) => a.typ === "reihenfolge");
   if (reihe) { const rang = new Map(reihe.folge.map((vi, i) => [vi, i])); l = [...l.filter((q) => rang.has(q.vi)).sort((a, b) => rang.get(a.vi) - rang.get(b.vi)), ...l.filter((q) => !rang.has(q.vi))]; }
   const zuletzt = new Map(); // mehrere neue Übungen hintereinander behalten ihre Reihenfolge
   for (const a of an.filter((b) => b.typ === "dazu")) { // hinter die Übung, die im Training davor stand
-    const n = { p: { ...a.neu, ...(a.neu.kg ? { kgT: t } : {}) }, vi: null }, vor = zuletzt.get(a.nach), j = vor ? l.indexOf(vor) : l.findIndex((q) => q.vi === a.nach);
+    const n = { p: { ...a.neu }, vi: null }, vor = zuletzt.get(a.nach), j = vor ? l.indexOf(vor) : l.findIndex((q) => q.vi === a.nach);
     l.splice(j >= 0 ? j + 1 : a.nach === -1 ? 0 : l.length, 0, n); zuletzt.set(a.nach, n); }
   const neu = l.filter((q) => !q.weg).map((q) => q.p);
   neu.forEach((p, i) => { if (p.ss && !neu.some((q, j) => j !== i && q.ss === p.ss)) delete p.ss; }); // Supersatz ohne Partner lösen

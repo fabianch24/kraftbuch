@@ -2,6 +2,59 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.129.0: Keine Gewichte in Vorlagen und Pläne übernehmen
+- Beim Beenden fragt „In den Plan/die Vorlage übernehmen?“ nur noch nach Übungen, Sätzen, Wiederholungen, Pause, Aufwärmsätzen und Reihenfolge, nicht mehr nach Gewichten (Fabian, 21.12.). Neue oder getauschte Übungen kommen ohne Gewicht in die Vorlage, `planKg` ignoriert alte Vorlagengewichte, das Training rechnet immer aus dem letzten Training.
+
+## 3.128.0: Kein „Laut Plan heute“ mehr
+- Der grüne Hinweis „Laut Plan heute X kg.“ im Training entfällt (Fabian, 21.12.); der Tipp zeigt nur noch die Steigerungsempfehlung.
+
+## 3.127.0: Training aufgeräumt
+- Das Feld „Gym/Gerät“ ist aus dem Training weg (steht nur noch in der Übungsansicht). Der grüne Tipp (Empfehlung) ist eingeklappt („Tipp zeigen“), Antippen klappt ihn auf und wieder zu (Fabian, 21.12.).
+
+## 3.126.0: Laufen-Formular auf dem iPhone
+- Lauf-Arten (Dauerlauf … Wettkampf) brechen in Zeilen um, nichts klebt oder ragt über den Rand. Der KI-Punkt ist im offenen Lauf-Formular weg und überdeckt „Abbrechen“ nicht mehr (Fabians Screenshot 21.12.).
+
+## 3.125.0: Laufen im Menü, „Verstanden“ bleibt
+- Mit eingeschaltetem Zusatz erscheint „Laufen“ als eigener Reiter im unteren Menü (neben Fortschritt) und auf der Startseite der Knopf „Lauf eintragen“ unter dem Training-Start (Fabian: „soll ins Menü kommen und integriert sein wie die Workouts“).
+- „Neu im Kraftbuch“: „Verstanden“ wird zusätzlich lokal gemerkt (`kb-neu-gesehen`); die Karte kam wieder, wenn ein anderes Gerät mit neuerem Einstellungs-Stand den Wert überschrieb.
+
+## 3.124.0: Laufen als Zusatzfunktion
+- Einstellungen › „Zusatzfunktionen“ › Laufen (`einst.laufen`, Standard aus). Erst nach dem Einschalten erscheinen die Karte „Laufen“ im Fortschritt und die Ansicht „Laufen“ (src/44-laufen.js).
+- Läufe von der Uhr von Hand eintragen: Art (Dauerlauf, Intervalle, Tempolauf, Langer Lauf, Wettkampf), Datum, Strecke, Zeit (mm:ss oder h:mm:ss), Puls Ø/max, Höhenmeter, Gefühl, Notiz. Tempo wird berechnet.
+- Runden wie in der Rundenliste der Uhr (Meter, Zeit, Puls, Pause markierbar) und „Schnell anlegen“ für n × Distanz mit Pause. Ohne Gesamtwerte zählen die Runden.
+- Auswertung: Läufe, Kilometer, Ø-Tempo, längster und schnellster Lauf, Kilometer der letzten 8 Wochen; Laufliste mit Rundendetails, Bearbeiten, Löschen. Speicherung als `S.db.koerper["lauf-…"]` (Abgleich wie Gewicht und Maße).
+
+## 3.123.0: Rekord-Hinweis nur mit aktuellen Daten, Gym/Gerät je Übung
+- Stagnation („Seit X Trainings kein neues Maximum“, Tipp „Leichte Woche“) rechnet nur mit den letzten 8 Wochen (mindestens 5 Trainings darin). Die Karte zeigt den besten Wert der letzten 8 Wochen und daneben den Allzeit-Rekord. Vorher zählte der Rekord von vor 1-2 Jahren (Fabian, nach dem Import). Gleiches für den Stillstand-Tipp nach dem Training (`trainingRueckmeldung`).
+- Neu: Feld „Gym/Gerät“ je Übung (im Training und in der Übungsansicht, `ortFeld`; aktuell in `einst.ort[übung]`, beim Beenden als `x.ort` im Training). Rekorde, Verlauf, Vorher, Empfehlung, Rekord-Konfetti und Stillstand gelten je Ort; ohne Angabe wie bisher (alle alten Trainings = „“).
+
+## 3.122.0: Verlauf-Titel ohne Überlappung, Kettlebell & Co. als Varianten
+- Verlauf-Karte: Sterne und Datum bilden eine Gruppe (`.verlauf-meta`), die bei wenig Platz unter den Namen rutscht; „Ganzkörper B“ bricht nicht mehr in die Sterne (Fabian, Bild 17.12.).
+- werkzeug/katalog.py: die Regel „keine Kettlebell-Varianten in Kern-Gruppen“ (3.28) entfällt: „Kettlebell Bulgarische Kniebeuge“ ist jetzt Variante „Kettlebell“ der Bulgarischen Kniebeuge, ebenso Kettlebell-Kniebeuge, -Kreuzheben, -Ausfallschritt, -Curl usw.
+- UMLEITEN: Band-, TRX-, Ringe-, Zusatzgewicht-/Pausen-Klimmzug-Abwandlungen hängen an ihrer Hauptübung (Kniebeuge, Hip Thrust, Liegestütz, Klimmzug, Rudern, Face Pull, Dips, Hüftabduktion u. a.). Kennungen bleiben, alte Trainings, Pläne und Vorlagen unverändert.
+
+## 3.120.0: Vorlagen-Ordner
+- Vorlagen-Editor: Feld „Ordner“ (`v.ordner`, Vorschläge aus vorhandenen Ordnern). Startseite: Vorlagen ohne Ordner wie bisher, darunter je Ordner eine aufklappbare Zeile (`vorlagenGruppiert`, `S.ordnerZu`). Ohne Ordner ändert sich nichts.
+
+## 3.119.0: Plus-/Minus-Knöpfe am Gewicht (optional)
+- Einstellungen › „Plus- und Minus-Knöpfe“ (`einst.plusMinus`, Standard aus): unter dem Gewicht eines offenen Satzes zwei Knöpfe, die um den Gewichtssprung der Übung (`gewichtsSchritt`, bei Pfund 5 lb) ändern (`gewichtSchritte`). Neu-Karte auf Stand 3.119.
+
+## 3.118.0: Plan-Editor im hellen Modus (Fund der iPhone-Prüfung, 16.12.2026)
+- Im „Plan erstellen“ und „Mein Plan“ waren Übungsnamen, −/+, ×, Supersatz im hellen Modus weiß auf weiß (alte Regel für farbige Kacheln, die Kacheln sind seit 3.24 helle Karten). Jetzt Tintenfarbe, aktive Werkzeuge im Akzent. „Studienlage“-Zeile in der Empfehlung mit lesbarem Kontrast. Prüfstrecke hell: 0 Fehler.
+
+## 3.117.0: Vorlage duplizieren (Vorlagen-Ansicht › „Vorlage duplizieren“, `vorlageDuplizieren`, Kopie mit „(Kopie)“)
+
+## 3.116.0: Favoriten (Nachtschicht 16./17.12.2026)
+- Stern „Favorit“ neben der Muskelgruppe in der Übungsansicht (`favKnopf`, `einst.fav`, geht per Konto mit). Übungsliste: Filter „Favoriten“ (nur wenn es welche gibt). Übungswahl: Favoriten stehen ganz oben vor „Zuletzt benutzt“.
+- Größere Tippflächen: Muskelnamen im Raster, „Zurück“, „+ N weitere“.
+- Geschützte Leerzeichen zwischen Zahl und Einheit ausprobiert und wieder verworfen (viele Tests und Regeln vergleichen Text mit normalem Leerzeichen).
+
+## 3.115.0: Nachtschicht 16./17.12.2026 (Fabian: „Ideen sammeln, umsetzen, testen, veröffentlichen“)
+- **Training bearbeiten (Vorbild Strong, Hevy):** Trainingsansicht › „Training bearbeiten“ (`trainingBearbeiten`, `trEditSatz` in 43-extras.js, `S.trEdit`). Sätze sind Eingabefelder (kg, Wdh), Satzart per Tippen auf die Nummer, Satz löschen (mit Rückgängig), Satz dazu, Übung entfernen/hinzufügen, Datum und Uhrzeit ändern (Dauer bleibt, nicht in der Zukunft). Jede Eingabe speichert sofort (`tr.t` neu, bei Monatswechsel gehen beide Monate in den Abgleich). Ungültige Eingaben (0 Wdh) werden rot markiert und nicht gespeichert. Keine neuen Firestore-Regeln nötig.
+- iPhone-Prüfung: Stufe „Stark“ und „Elite“ im Kraftniveau im Dunkeln mit Kontrast (war 2,5 : 1), Textknöpfe mind. 44 pt hoch, kg/lb-Umschalter mit größerer Tippfläche, Kopfleiste im Training deckender.
+## 3.121.0: Live-Summe im Training (Nachtschicht 18.12.)
+Im Kopf des laufenden Trainings stehen neben der Uhr erledigte Sätze und bewegtes Gewicht (`liveSumme` in `src/43-extras.js`), erst ab dem ersten erledigten Satz.
+
 ## 3.110.2 (12.12.2026)
 - Schwebende Leiste beim Wischen mit offener Tastatur: Tab-Leiste und KI-Knopf verschwinden, sobald ein Zahlenfeld Fokus hat (egal wie Safari die Fensterhöhe meldet); Pausen-Leiste sitzt über der Tastatur.
 ## 3.111.0: Übungen per Langdruck kompakt verschieben (12.12.2026)

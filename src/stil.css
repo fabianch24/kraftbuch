@@ -454,10 +454,10 @@ h2.abschnitt { font-size: 15px; color: var(--leise); margin: 6px 2px -4px; }
 .text-knopf.runter svg { transform: rotate(180deg); }
 .plan-ue.im-supersatz { box-shadow: inset 3px 0 0 var(--violett); padding-left: 8px; }
 /* auf den farbigen Kacheln des Plans weiße Knöpfe (blau auf blau war kaum lesbar) */
-.kachel .plan-ue .text-knopf { color: rgba(255, 255, 255, .95); }
+.kachel .plan-ue .text-knopf { color: var(--tinte); } /* ab 3.118: Kacheln sind helle Karten (war weiß auf weiß im hellen Modus) */
 .kachel .plan-ue .text-knopf:disabled { opacity: .45; }
-.kachel .plan-werkzeug .text-knopf[aria-pressed="true"] { color: #fff; background: rgba(255, 255, 255, .24); border-radius: 999px; padding: 0 10px; }
-.kachel .plan-ue.im-supersatz { box-shadow: inset 3px 0 0 rgba(255, 255, 255, .85); }
+.kachel .plan-werkzeug .text-knopf[aria-pressed="true"] { color: var(--blau-tief); background: var(--blau-hell); border-radius: 999px; padding: 0 10px; }
+.kachel .plan-ue.im-supersatz { box-shadow: inset 3px 0 0 var(--violett); }
 .plan-ue-name { justify-content: flex-start; }
 /* KI-Rückmeldung zum Plan (ab 3.10) */
 .ki-plan-liste { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 4px; }
@@ -1262,3 +1262,55 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .sortier-zeile.hebt { transition: none; position: relative; z-index: 2; box-shadow: 0 14px 34px rgba(0, 0, 0, .28), inset 0 0 0 2px var(--blau); }
 /* ab 3.111: kg/lb-Umschalter im Spaltenkopf, sieht aus wie Text */
 .einheit-wahl { background: none; border: 0; padding: 0 2px; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; min-height: 0; }
+
+/* ab 3.115 (Nachtschicht 16.12.): Training nachträglich bearbeiten, Kontrast „Stark“ im Dunkeln, größere Tippflächen, Kopfleiste deckender */
+.satz-edit { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
+.satz-edit .satz-nr { height: 44px; }
+.edit-feld { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.edit-feld .zahl-eingabe { flex: 1; min-width: 0; }
+.edit-feld.dehn { flex: 1 1 140px; } .edit-feld input[type="date"], .edit-feld input[type="time"] { text-align: left; min-width: 130px; }
+.satz-edit .kein-kg { display: block; }
+.edit-weg { height: 44px; width: 44px; border: 0; border-radius: 10px; background: var(--blatt-2); color: var(--rot); display: inline-flex; align-items: center; justify-content: center; }
+.zahl-eingabe[aria-invalid="true"] { box-shadow: 0 0 0 2px var(--rot); }
+.einheit-wahl { position: relative; } .einheit-wahl::after { content: ""; position: absolute; inset: -14px -16px; }
+.text-knopf { min-height: 44px; }
+.training-kopf { background: color-mix(in srgb, var(--papier) 86%, transparent); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modus="hell"]) .niveau-stufe.s4 { color: #34d399; } :root:not([data-modus="hell"]) .niveau-stufe.s5 { color: #fbbf24; }
+  :root:not([data-modus="hell"]) .niveau-stufe.s3 { color: var(--blau); }
+}
+:root[data-modus="dunkel"] .niveau-stufe.s4 { color: #34d399; } :root[data-modus="dunkel"] .niveau-stufe.s5 { color: #fbbf24; } :root[data-modus="dunkel"] .niveau-stufe.s3 { color: var(--blau); }
+.mv-name { min-height: 40px; display: inline-flex; align-items: center; } .zurueck { padding: 12px 0; } .chips.varianten .var-mehr { min-height: 44px; }
+/* ab 3.115: Favoriten */
+.fav-knopf { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--linie); background: none; color: var(--leise); font-weight: 650; position: relative; }
+.fav-knopf::after { content: ""; position: absolute; inset: -4px; }
+.fav-knopf.an { color: #b45309; border-color: currentColor; background: color-mix(in srgb, #d97706 14%, transparent); } .fav-knopf.an svg { fill: currentColor; }
+@media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) .fav-knopf.an { color: #fbbf24; } } :root[data-modus="dunkel"] .fav-knopf.an { color: #fbbf24; }
+.emp-quelle { opacity: 1; color: var(--leise); }
+/* ab 3.119: Plus-/Minus-Knöpfe unter dem Gewicht */
+.gewicht-schritte { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; padding: 0 50px 2px 0; }
+.schritt-knopf { min-width: 76px; height: 40px; border-radius: 11px; border: 1px solid var(--linie); background: var(--blatt-2); color: var(--tinte); font-weight: 700; font-variant-numeric: tabular-nums; }
+.schritt-knopf:active { background: var(--blau-hell); color: var(--blau-tief); }
+/* ab 3.120: Vorlagen-Ordner */
+.ordner-feld { display: flex; flex-direction: column; gap: 4px; }
+.ordner-kopf { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); text-align: left; }
+.ordner-kopf svg { color: var(--leise); }
+
+/* ab 3.122: Verlauf-Karte, Name bricht nie in Sterne/Datum */
+.verlauf-kopf { flex-wrap: wrap; row-gap: 2px; }
+.verlauf-kopf .dehn { flex: 1 1 9em; overflow-wrap: anywhere; }
+.verlauf-meta { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
+/* ab 3.124: Laufen (Zusatzfunktion) */
+.lauf-arten { flex-wrap: wrap; }
+.lauf-runde, .lauf-gen { display: flex; align-items: center; gap: 6px; }
+.lauf-runde input, .lauf-gen input { min-width: 0; flex: 1 1 0; width: 0; }
+.lauf-gen { flex-wrap: wrap; } .lauf-gen input { flex: 0 0 52px; width: 52px; }
+.lauf-typ { flex: 0 0 52px; min-height: 40px; border-radius: 10px; border: 1px solid var(--linie, #ccc); background: var(--blatt-2); font-weight: 650; font-size: 13px; }
+.lauf-typ.pause { color: var(--leise); }
+.lauf-balken { display: flex; align-items: flex-end; gap: 6px; height: 88px; }
+.lauf-spalte { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; }
+.lauf-spalte i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--blau) 45%, var(--blatt)); }
+.lauf-spalte i.jetzt { background: var(--blau); }
+.lauf-rz { gap: 10px; } .lauf-nr { flex: 0 0 44px; font-weight: 650; }
+.lauf-best { color: var(--blau-tief); font-weight: 650; }
+.lauf-arten { flex-wrap: wrap; } .lauf-arten button { flex: 1 1 auto; white-space: nowrap; padding: 7px 10px; } /* ab 3.126: Arten brechen in zwei Zeilen um statt zu überlaufen */

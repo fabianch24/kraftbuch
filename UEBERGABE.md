@@ -23,11 +23,18 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 - Reserve (RIR) soll spürbar wirken. KI-Makros per Foto (nur Gemini, Schritt essen in ki/kern.mjs) hat er gewollt.
 
 ## Stand
-- Live auf Netlify (14.12.): 3.114.0 = alles zusammen (Beiträge mit Makros/Sternen/Begleitung, Aufwärmsätze, Langdruck-Verschieben, Tastatur-Fix, Pfund-Eingabe). Main = Live-Stand, alle Zweige eingemergt. Firestore-Regeln live schon mit sterne/mak/mit/begl (14.12. geprüft), nichts offen. Es veröffentlicht nur eine Sitzung.
+- Live (21.12.): 3.124.0 auf Zweig claude/project-thread-p87ykj (enthält 3.123.0 Rekord-Hinweis/Gym je Übung aus 4aac1k plus Laufen als Zusatz in Einstellungen › Zusatzfunktionen). Main noch alt.
+- Live auf Netlify (18.12.): 3.122.0 (Zweig claude/project-thread-lt88jw, nicht main; Verlauf-Titel-Fix, Kettlebell/Band/TRX als Varianten). Davor 17.12.: 3.117.0 = Training bearbeiten/nachtragen, Favoriten, Vorlage duplizieren, Kontrast/Tippflächen (Details doku/aenderungen.md). Davor (14.12.): 3.114.0 = alles zusammen (Beiträge mit Makros/Sternen/Begleitung, Aufwärmsätze, Langdruck-Verschieben, Tastatur-Fix, Pfund-Eingabe). Main = Live-Stand, alle Zweige eingemergt. Firestore-Regeln live schon mit sterne/mak/mit/begl (14.12. geprüft), nichts offen. Es veröffentlicht nur eine Sitzung.
 - Bericht der Nachtschicht: https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo
 - iPhone/WebKit-Prüfstrecke: Zwischenstand auf Branch `claude/project-thread-50ndmz` (tests/iphone/, in main). Offen: Fehlalarme im hellen Modus aussortieren, Pausenleiste verdeckt RIR-Knöpfe, Klausurtrainer-Rundgang.
 - Bilder aus dem alten Projekt: doku/bilder/ (Abstände vorher/nachher, Latziehen Start/Ende für die Übungsanimation).
 - Übungsvideo (14.12.): Ablauf aus dem Kraftbuch entfernt (uebungsvideo.yml gelöscht), jetzt Werkzeug `uebungsvideo` der KI-Zentrale (Veo als Netlify-Hintergrundfunktion, legt werkzeug/rohvideo/<id>.mp4 hier ab; Commits dorthin starten keinen Kraftbuch-Lauf). Veo kostet Geld: nur mit bestaetigt: true nach Fabians Ja; braucht Netlify-Variable GEMINI_VEO_KEY in der KI-Zentrale.
+
+## Wenn Fabian „PC an“ sagt (ohne Rückfrage erledigen, 18.12.)
+Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über die Gerätewerkzeuge:
+1. Nachtschicht-Bericht.md dort durch die aktuelle Fassung des Docs (https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo) ersetzen. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon. Keine zweite Datei anlegen.
+2. Prüfen, dass Drive die Änderung gespiegelt hat.
+3. Weitere Dokumente im selben Ordner ablegen; vorhandene aktualisieren, nichts löschen ohne Sicherung.
 
 ## Regeln für alle Projekte (Kurzfassung)
 - Deutsch, kurz und einfach, Abkürzungen ausschreiben. Volle Entscheidungsfreiheit: umsetzen, hinterher berichten (Änderungen + Ideenliste). Fragen nur bei großen Folgen, Blockern oder Kosten.

@@ -25,15 +25,20 @@ function kraftRechner(u, r) {
 // Hevy zeigen nur Kurven, sagen aber nicht, was man tun kann. Grundlage: Eine leichtere Woche (Deload) ist unter Trainer:innen üblich und
 // wird meist alle 4 bis 8 Wochen eingeplant (Bell u. a. 2023, Befragung); ein anderer Wiederholungsbereich bringt ähnlich viel Muskelaufbau
 // (Schoenfeld u. a. 2017, Metaanalyse), kann also ohne Nachteil abgewechselt werden.
+// ab 3.123 (Fabian: nach dem Import kam „seit Wochen kein Maximum“, obwohl der Rekord 1-2 Jahre alt war): Es zählt nur der aktuelle Rekord der letzten 8 Wochen
+// (mindestens 5 Trainings darin); der Allzeit-Rekord wird nur daneben gezeigt. Gleicher Ort (Gym/Gerät) wie beim letzten Mal.
+const STAG_TAGE = 56;
 function stagnation(uid) {
-  const v = verlaufUebung(uid); if (v.length < 5) return null;
+  const ort = ortAktuell(uid), alle = verlaufUebung(uid, ort), v = alle.filter((d) => d.t >= jetzt() - STAG_TAGE * 864e5); if (v.length < 5) return null;
   let best = -1, bi = 0; v.forEach((d, i) => { if (d.e1rm > best * 1.005) { best = d.e1rm; bi = i; } });
-  const seit = v.length - 1 - bi; return seit >= 4 ? { seit, best, wann: v[bi].t } : null;
+  let all = alle[0]; for (const d of alle) if (d.e1rm > all.e1rm) all = d;
+  const seit = v.length - 1 - bi; return seit >= 4 ? { seit, best, wann: v[bi].t, allzeit: all.e1rm, allzeitWann: all.t, ort } : null;
 }
 function stagnationTeil(uid) {
   const s = stagnation(uid); if (!s) return null;
   return h("section", { class: "karte hinweis-karte", "data-k": "stagnation" }, h("h2", null, "Seit " + s.seit + " Trainings kein neues Maximum"),
-    h("p", { class: "klein" }, "Dein bestes geschätztes Maximum (" + kgText(Math.round(s.best * 2) / 2) + " kg) war am " + datumText(s.wann) + " erreicht. Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
+    h("p", { class: "klein" }, "Bestes geschätztes Maximum der letzten 8 Wochen: " + kgText(Math.round(s.best * 2) / 2) + " kg (" + datumText(s.wann) + ")."
+      + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + kgText(Math.round(s.allzeit * 2) / 2) + " kg (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
     h("ul", { class: "tipp-liste klein" },
       h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, Gewicht 10 Prozent runter. Danach geht es meist weiter."),
       h("li", null, h("strong", null, "Anderer Wiederholungsbereich: "), "zum Beispiel 4 Wochen 5 bis 8 statt 8 bis 12. Für Muskelaufbau wirkt das ähnlich."),
@@ -377,8 +382,8 @@ function wochenRangliste() {
 // „Neu im Kraftbuch“ (ab 3.50): einmalige Karte oben auf der Startseite mit den Neuerungen der Nachtschicht. Weg mit „Verstanden“
 // (einst.neuGesehen, geht auf andere Geräte mit). Wer das Kraftbuch neu anfängt (noch kein Training), sieht sie nicht.
 function neuKarte() {
-  const E = S.db.einst, stand = "3.101"; if (E.neuGesehen === stand || !trainingsNeu().length) return null; /* ab 3.101 neuer Stand: das Neue vom 11.12. zuerst */
-  const punkte = [["kamera", "Nährwerte mit KI schätzen", "Foto der Mahlzeit, die KI trägt Kalorien und Eiweiß ein"], ["liste", "Programme GZCLP und Push/Pull/Beine", "Vorlagen › Fertige, mit Tag für Tag im Plan"],
+  const E = S.db.einst, stand = "3.119"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand || !trainingsNeu().length) return null; /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */ /* ab 3.101 neuer Stand: das Neue vom 11.12. zuerst */
+  const punkte = [["notiz", "Training bearbeiten und nachtragen", "im Verlauf: Zahlen korrigieren, Satz oder Übung dazu, vergessene Trainings"], ["stern", "Favoriten und Vorlage duplizieren", "Stern bei der Übung, Kopie in der Vorlage"], ["plus", "Plus-/Minus-Knöpfe am Gewicht", "optional in den Einstellungen"], ["kamera", "Nährwerte mit KI schätzen", "Foto der Mahlzeit, die KI trägt Kalorien und Eiweiß ein"], ["liste", "Programme GZCLP und Push/Pull/Beine", "Vorlagen › Fertige, mit Tag für Tag im Plan"],
     ["plus", "Import aus Strong und Hevy", "auch der neue Strong-Export und kopierter Text, in den Einstellungen"], ["funken", "Reserve zählt", "4+ in Reserve macht den nächsten Satz schwerer"],
     ["notiz", "Notizen als Haftnotiz", "je Übung und fürs ganze Training"], ["funken", "Vorschlag für heute", "passend zu erholten Muskeln, hier auf der Startseite"],
     ["kurve", "Kraftrechner, Ziele, alle Bestwerte", "in jeder Übung und im Fortschritt"], ["uhr", "Wenig Zeit? Kürzere Version jeder Vorlage", "Uhr-Knopf an der Vorlage"],
@@ -386,7 +391,7 @@ function neuKarte() {
   return h("section", { class: "karte stapel neu-karte", "data-k": "neu-karte" }, h("div", { class: "zeile" }, h("span", { class: "neu-marke" }, "Neu"), h("h2", { class: "dehn" }, "Neu im Kraftbuch")),
     h("ul", { class: "neu-liste" }, (S.neuAlle ? punkte : punkte.slice(0, 3)).map(([i, t, z]) => h("li", null, h("span", { class: "neu-symbol" }, ic(i)), h("span", { class: "stapel eng" }, h("strong", null, t), h("span", { class: "klein leise" }, z))))),
     S.neuAlle ? null : h("button", { type: "button", class: "text-knopf klein links", "data-k": "neu-alle", onclick: () => { S.neuAlle = true; render(); } }, "Und " + (punkte.length - 3) + " weitere zeigen"), /* ab 3.69 kompakt */
-    knopf("Verstanden", () => { E.neuGesehen = stand; E.t = jetzt(); sichern(); render(); }, "neu-ok", "zweit breit"));
+    knopf("Verstanden", () => { ls.set("kb-neu-gesehen", stand); E.neuGesehen = stand; E.t = jetzt(); sichern(); render(); }, "neu-ok", "zweit breit"));
 }
 
 // Fortschrittsfotos (ab 3.51, Ideenliste der Nachtschicht; Vorbild: Fotovergleich in MacroFactor und Hevy). Die Fotos bleiben nur auf diesem
@@ -1006,9 +1011,11 @@ function zuletztUebungen(gruppe, n) {
 function zuletztTeil(D, zeileVon) {
   if (suchForm(D.suche || "")) return [];
   const da = D.einzeln && D.fuer === "tausch" && S.aktiv ? new Set(S.aktiv.uebungen.map((x) => x.u)) : null;
-  const liste = zuletztUebungen(D.gruppe, 6).filter((u) => !da || !da.has(u.id));
-  if (!liste.length) return [];
-  return [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-zuletzt" }, "Zuletzt benutzt"), ...liste.map((u) => zeileVon(u, "z-")),
+  const favs = favoritenListe().map(uebung).filter((u) => (!D.gruppe || u.gruppe === D.gruppe) && (!da || !da.has(u.id))).slice(0, 8);
+  const liste = zuletztUebungen(D.gruppe, 6).filter((u) => (!da || !da.has(u.id)) && !favs.some((f) => f.id === u.id));
+  if (!liste.length && !favs.length) return [];
+  return [...(favs.length ? [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-favoriten" }, "Favoriten"), ...favs.map((u) => zeileVon(u, "f-"))] : []),
+    ...(liste.length ? [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-zuletzt" }, "Zuletzt benutzt"), ...liste.map((u) => zeileVon(u, "z-"))] : []),
     h("p", { class: "wahl-titel klein leise fett" }, "Alle Übungen")];
 }
 
@@ -1066,7 +1073,7 @@ function gemachtTreffer(suche, z) {
   const liste = ids.map(uebung).filter((u) => !w.length || w.every((x) => suchForm(listenName(u) + " " + u.name).includes(x)));
   return liste.sort((a, b) => z[b.id].n - z[a.id].n || z[b.id].zuletzt - z[a.id].zuletzt);
 }
-function gemachtUnter(e) { return e ? e.n + "× trainiert · zuletzt " + datumText(e.zuletzt) : ""; }
+function gemachtUnter(e) { return e ? e.fav && !e.n ? "noch nicht trainiert" : e.n + "× trainiert · zuletzt " + datumText(e.zuletzt) : ""; }
 
 // ab 3.84: Satz kurz als Text ohne „0 × 8“ bei Körpergewicht; Sekunden und Minuten mit Einheit
 function satzKurz(uid, s, eng) {
@@ -1236,3 +1243,128 @@ function sortierListe(von, x0, y0, id) {
   document.addEventListener("pointermove", bew); document.addEventListener("pointerup", ende); document.addEventListener("pointercancel", ende); document.addEventListener("touchmove", halt, { passive: false });
   setzen(); lauf = requestAnimationFrame(rolle);
 }
+
+// ab 3.115 (Nachtschicht 16.12., Vorbild Strong und Hevy): Ein beendetes Training lässt sich nachträglich bearbeiten (Tippfehler bei kg oder Wdh,
+// vergessener Satz, falsches Datum). „Training bearbeiten“ in der Trainingsansicht schaltet S.trEdit auf die Kennung des Trainings; die Sätze werden dann
+// zu Eingabefeldern. Jede Eingabe speichert sofort (tr.t neu, damit der Abgleich die neuere Fassung nimmt); wechselt der Monat, gehen beide Monate hoch.
+function trEditSpeichern(tr, alterMonat) {
+  tr.t = jetzt(); const m = monatVon(tr.start); sichern("t-" + m);
+  if (alterMonat && alterMonat !== m && S.nutzer) { S.offen.add("t-" + alterMonat); offenMerken(); }
+}
+function trEditRueck(tr, text) {
+  const vorher = JSON.parse(JSON.stringify(tr.uebungen)), id = tr.id;
+  rueckMerken(text, () => { const t = S.db.trainings[id]; if (t) { t.uebungen = vorher; trEditSpeichern(t); } });
+}
+function trEditZeit(tr, d, z) {
+  const neu = new Date(d + "T" + (z || "12:00")).getTime(); if (!isFinite(neu) || neu > jetzt()) return false;
+  const alt = monatVon(tr.start), delta = neu - tr.start; tr.start = neu; if (tr.ende != null) tr.ende += delta; trEditSpeichern(tr, alt); return true;
+}
+function trEditSatz(tr, x, xi, s, si) {
+  const e = standardBereich(x.u).einheit, ohneKg = e === "min", p = (n) => String(n).padStart(2, "0");
+  const feld = (art, label, einheit) => {
+    const el = h("input", { class: "zahl-eingabe", inputmode: art === "kg" ? "decimal" : "numeric", "data-k": "edit-" + art + "-" + xi + "-" + si, "aria-label": label + " Satz " + (si + 1), value: s[art] == null ? "" : String(s[art]).replace(".", ","), placeholder: einheit,
+      oninput: (ev) => { const n = zahl(ev.target.value), gut = art === "kg" ? n >= 0 || ev.target.value.trim() === "" : n > 0; ev.target.setAttribute("aria-invalid", gut ? "false" : "true");
+        if (!gut) return; s[art] = art === "kg" && !(n >= 0) ? 0 : n; trEditSpeichern(tr); },
+      onfocus: (ev) => { const f = ev.target; setTimeout(() => { try { f.setSelectionRange(0, f.value.length); } catch (x2) { /* ältere Browser */ } }, 0); } });
+    return h("label", { class: "edit-feld" }, el, h("span", { class: "leise klein" }, einheit));
+  };
+  return h("div", { class: "satz-edit", role: "row", "data-k": "edit-satz-" + xi + "-" + si },
+    h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "edit-art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art ändern",
+      onclick: () => { const f = ["n", "w", "d", "f"]; s.art = f[(f.indexOf(s.art || "n") + 1) % f.length]; trEditSpeichern(tr); render(); } }, String(si + 1)),
+    ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", "Gewicht", "kg"), feld("wdh", ohneKg ? "Minuten" : e === "s" ? "Sekunden" : "Wiederholungen", ohneKg ? "min" : e === "s" ? "s" : "Wdh"),
+    h("button", { type: "button", class: "edit-weg", "data-k": "edit-satz-weg-" + xi + "-" + si, "aria-label": "Satz " + (si + 1) + " löschen",
+      onclick: () => { if (tr.uebungen.length === 1 && x.saetze.length === 1) { S.hinweis = "Der letzte Satz bleibt. Zum Entfernen das ganze Training löschen."; return render(); }
+        trEditRueck(tr, "Satz gelöscht."); x.saetze.splice(si, 1); if (!x.saetze.length) tr.uebungen.splice(xi, 1); trEditSpeichern(tr); render(); } }, ic("x")));
+}
+function trainingBearbeiten(tr) {
+  const p = (n) => String(n).padStart(2, "0"), d = new Date(tr.start), heute = new Date();
+  const datum = h("input", { type: "date", class: "zahl-eingabe edit-datum", "data-k": "edit-datum", "aria-label": "Datum", value: d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()), max: heute.getFullYear() + "-" + p(heute.getMonth() + 1) + "-" + p(heute.getDate()) });
+  const zeit = h("input", { type: "time", class: "zahl-eingabe edit-zeit", "data-k": "edit-zeit", "aria-label": "Uhrzeit", value: p(d.getHours()) + ":" + p(d.getMinutes()) });
+  const zeitNeu = () => { if (!trEditZeit(tr, datum.value, zeit.value)) { S.hinweis = "Datum oder Uhrzeit passt nicht (nicht in der Zukunft)."; } render(); };
+  datum.onchange = zeitNeu; zeit.onchange = zeitNeu;
+  return [h("section", { class: "karte stapel eng edit-kopf", "data-k": "edit-kopf" }, h("h2", null, "Training bearbeiten"), h("input", { class: "suche edit-name", "data-k": "edit-name", "aria-label": "Name des Trainings", maxlength: 40, value: tr.name, oninput: (e) => { const n = e.target.value.trim(); if (n) { tr.name = n.slice(0, 40); trEditSpeichern(tr); } } }), h("p", { class: "leise mini" }, "Jede Änderung ist sofort gespeichert. Auf die Satznummer tippen wechselt die Satzart."),
+      h("div", { class: "zeile umbruch" }, h("label", { class: "edit-feld dehn" }, h("span", { class: "leise klein" }, "Datum"), datum), h("label", { class: "edit-feld" }, h("span", { class: "leise klein" }, "Uhrzeit"), zeit))),
+    tr.uebungen.map((x, xi) => h("article", { class: "karte stapel", "data-k": "edit-ue-" + xi },
+      h("div", { class: "zeile" }, h("h3", { class: "dehn" }, uebung(x.u).name),
+        h("button", { type: "button", class: "text-knopf rot klein", "data-k": "edit-ue-weg-" + xi, onclick: () => { if (tr.uebungen.length === 1) { S.hinweis = "Die letzte Übung bleibt. Zum Entfernen das ganze Training löschen."; return render(); }
+          trEditRueck(tr, uebung(x.u).name + " entfernt."); tr.uebungen.splice(xi, 1); trEditSpeichern(tr); render(); } }, "Übung entfernen")),
+      x.saetze.map((s, si) => trEditSatz(tr, x, xi, s, si)),
+      knopf([ic("plus"), "Satz"], () => { const l = x.saetze[x.saetze.length - 1] || {}; x.saetze.push({ kg: l.kg == null ? null : l.kg, wdh: l.wdh == null ? 8 : l.wdh, art: "n", ok: true }); trEditSpeichern(tr); render(); }, "edit-satz-dazu-" + xi, "zweit breit"))),
+    knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: "tr-edit", gew: [] }; render(); }, "edit-ue-dazu", "zweit breit")];
+}
+function trEditUebungenDazu(ids) {
+  const tr = S.db.trainings[S.para.id]; if (!tr) return;
+  for (const u of ids) tr.uebungen.push({ u, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null, saetze: [{ kg: null, wdh: standardBereich(u).ziel || 8, art: "n", ok: true }] });
+  trEditSpeichern(tr);
+}
+
+// ab 3.115: Training nachtragen (vergessen aufzuzeichnen): Verlauf › „Training nachtragen“ wählt Übungen, legt ein Training für gestern 18 Uhr an
+// (Sätze vom letzten Mal vorbelegt, sonst 3 × 8) und öffnet es im Bearbeiten-Modus mit Namensfeld, Datum und Uhrzeit.
+function trNachtragen(ids) {
+  const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(18, 0, 0, 0); const start = d.getTime(), id = neueId();
+  const uebungen = ids.map((u) => { const l = letzteMit(u), sb = standardBereich(u), alt = l ? l.x.saetze.filter(zaehlt) : [];
+    return { u, ziel: sb.ziel, bis: sb.bis, pause: null, saetze: (alt.length ? alt.slice(0, 4) : [0, 1, 2]).map((s) => ({ kg: s && s.kg != null ? s.kg : null, wdh: s && s.wdh ? s.wdh : (sb.ziel || 8), art: "n", ok: true })) }; });
+  if (!uebungen.length) return;
+  S.db.trainings[id] = { id, name: "Nachgetragenes Training", start, ende: start + 3600e3, t: jetzt(), nachgetragen: true, uebungen };
+  S.trEdit = id; sichern("t-" + monatVon(start)); zeige("tr", { id });
+}
+
+// ab 3.115 (Nachtschicht): Favoriten. Stern neben der Muskelgruppe in der Übungsansicht (`einst.fav = { übungId: true }`, geht per Konto mit),
+// in der Übungsliste der Filter „Favoriten“ (nur sichtbar, wenn es welche gibt) und in der Übungswahl stehen Favoriten oben bei „Zuletzt benutzt“.
+function favoritenListe() { const f = (S.db && S.db.einst && S.db.einst.fav) || {}; return Object.keys(f).filter((id) => f[id] && uebung(id).name !== "Unbekannte Übung"); }
+function favoritenZahlen() {
+  const z = {}, g = gemachtZahlen(); for (const id of favoritenListe()) { const k = (uebung(id).v && VARIANTEN[uebung(id).v] && VARIANTEN[uebung(id).v].length > 1 ? VARIANTEN[uebung(id).v][0] : id); z[id] = { fav: true, n: (g[k] || g[id] || {}).n || 0, zuletzt: (g[k] || g[id] || {}).zuletzt || 0 }; }
+  return z;
+}
+function favKnopf(id) {
+  const an = !!((S.db.einst.fav || {})[id]);
+  return h("button", { type: "button", class: "fav-knopf" + (an ? " an" : ""), "data-k": "fav-" + id, "aria-pressed": an ? "true" : "false", "aria-label": an ? "Aus Favoriten entfernen" : "Zu Favoriten",
+    onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; sichern(); render(); } }, ic("stern"), an ? "Favorit" : "Favorit?");
+}
+
+// ab 3.117: Vorlage duplizieren (zum Abwandeln, z. B. Push A → Push B). Kopie ohne Planzugehörigkeit, Name + „(Kopie)“.
+function vorlageDuplizieren(v) {
+  const id = neueId(), kopie = JSON.parse(JSON.stringify(v)); kopie.id = id; kopie.name = (v.name + " (Kopie)").slice(0, 40); kopie.t = jetzt(); delete kopie.plan; delete kopie.weg;
+  S.db.vorlagen[id] = kopie; sichern(); S.hinweis = "Kopie angelegt."; zeige("vorlage", { id });
+}
+
+// ab 3.119 (Nachtschicht, Vorbild JEFIT): optionale Plus-/Minus-Knöpfe unter dem Gewicht (Einstellungen › „Plus- und Minus-Knöpfe“, `einst.plusMinus`).
+// Schritt = Gewichtssprung der Übung (`gewichtsSchritt`); Ausgangswert ist das Feld, sonst der Vorschlag. In Pfund-Übungen ändert er das Pfundfeld um 5 lb.
+function gewichtSchritte(x, xi, s, si, v) {
+  const lb = istLb(x.u), u = uebung(x.u), schritt = lb ? 5 : gewichtsSchritt(u.geraet) || 2.5;
+  const aendern = (r) => {
+    const kg0 = s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? zahl(v.kg) : 0, anz0 = lb ? kgZuLb(isFinite(kg0) ? kg0 : 0) : (isFinite(kg0) ? kg0 : 0);
+    const neu = Math.max(0, Math.round((anz0 + r * schritt) * 100) / 100); s.kg = lb ? String(lbZuKg(neu)) : String(neu);
+    if (s.wdh == null || s.wdh === "") { const w = vorschlag(x, si).wdh; if (w > 0) s.wdh = String(w); }
+    sichern(); render();
+  };
+  return h("div", { class: "gewicht-schritte", "data-k": "schritte-" + xi + "-" + si },
+    h("button", { type: "button", class: "schritt-knopf", "data-k": "minus-" + xi + "-" + si, "aria-label": "Gewicht um " + kgText(schritt) + (lb ? " lb" : " kg") + " verringern", onclick: () => aendern(-1) }, "− " + kgText(schritt)),
+    h("button", { type: "button", class: "schritt-knopf", "data-k": "plus-" + xi + "-" + si, "aria-label": "Gewicht um " + kgText(schritt) + (lb ? " lb" : " kg") + " erhöhen", onclick: () => aendern(1) }, "+ " + kgText(schritt)));
+}
+
+// ab 3.120 (Nachtschicht, Vorbild Hevy „Ordner“): Vorlagen in Ordnern. Feld `ordner` (Text) an der Vorlage, im Vorlagen-Editor unter dem Namen.
+// Auf der Startseite stehen Vorlagen ohne Ordner wie bisher, darunter je Ordner eine aufklappbare Zeile (`S.ordnerZu`: zugeklappt). Ohne Ordner ändert sich nichts.
+function ordnerFeld(v, aend) {
+  const namen = [...new Set(Object.values(S.db.vorlagen).filter((x) => x && !x.weg && x.ordner).map((x) => x.ordner))];
+  const liste = h("datalist", { id: "ordner-liste" }, namen.map((n) => h("option", { value: n })));
+  return h("label", { class: "ordner-feld" }, h("span", { class: "klein leise" }, "Ordner"),
+    h("input", { class: "suche", list: "ordner-liste", maxlength: 30, "data-k": "vorlage-ordner", placeholder: "z. B. Push-Pull-Beine (leer = kein Ordner)", "aria-label": "Ordner der Vorlage", value: v.ordner || "",
+      oninput: (e) => { const t = e.target.value.trim().slice(0, 30); if (t) v.ordner = t; else delete v.ordner; aend(); } }), liste);
+}
+function vorlagenGruppiert(vorlagen) {
+  const frei = vorlagen.filter((v) => !v.ordner), ordner = {};
+  for (const v of vorlagen) if (v.ordner) (ordner[v.ordner] = ordner[v.ordner] || []).push(v);
+  const namen = Object.keys(ordner).sort((a, b) => a.localeCompare(b, "de"));
+  if (!namen.length) return h("div", { class: "raster" }, vorlagen.map(vorlageKachel));
+  S.ordnerZu = S.ordnerZu || {};
+  return h("div", { class: "stapel", "data-k": "vorlagen-ordner" },
+    frei.length ? h("div", { class: "raster" }, frei.map(vorlageKachel)) : null,
+    namen.map((n) => { const zu = !!S.ordnerZu[n];
+      return h("section", { class: "stapel", "data-k": "ordner-" + n },
+        h("button", { type: "button", class: "ordner-kopf", "data-k": "ordner-kopf-" + n, "aria-expanded": zu ? "false" : "true", onclick: () => { S.ordnerZu[n] = !zu; render(); } },
+          h("span", { class: "fett dehn" }, n), h("span", { class: "klein leise" }, ordner[n].length + (ordner[n].length === 1 ? " Vorlage" : " Vorlagen")), ic(zu ? "rechts" : "hoch")),
+        zu ? null : h("div", { class: "raster" }, ordner[n].map(vorlageKachel))); }));
+}
+// ab 3.121 (Kopf des laufenden Trainings): erledigte Sätze und bewegtes Gewicht zum Mitverfolgen, erst ab dem ersten erledigten Satz
+function liveSumme(A) { let n = 0; for (const x of A.uebungen) for (const s of x.saetze) if (zaehlt(s)) n++; if (!n) return ""; const kg = volumen(A); return " · " + n + (n === 1 ? " Satz" : " Sätze") + (kg > 0 ? " · " + (kg >= 10000 ? (kg / 1000).toFixed(1).replace(".", ",") + " t" : Math.round(kg).toLocaleString("de-DE") + " kg") : ""); }
