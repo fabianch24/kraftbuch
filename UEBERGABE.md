@@ -23,6 +23,7 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 - Reserve (RIR) soll spürbar wirken. KI-Makros per Foto (nur Gemini, Schritt essen in ki/kern.mjs) hat er gewollt.
 
 ## Stand
+- Live (21.12.): 3.124.0 auf Zweig claude/project-thread-p87ykj (enthält 3.123.0 Rekord-Hinweis/Gym je Übung aus 4aac1k plus Laufen als Zusatz in Einstellungen › Zusatzfunktionen). Main noch alt.
 - Live auf Netlify (18.12.): 3.122.0 (Zweig claude/project-thread-lt88jw, nicht main; Verlauf-Titel-Fix, Kettlebell/Band/TRX als Varianten). Davor 17.12.: 3.117.0 = Training bearbeiten/nachtragen, Favoriten, Vorlage duplizieren, Kontrast/Tippflächen (Details doku/aenderungen.md). Davor (14.12.): 3.114.0 = alles zusammen (Beiträge mit Makros/Sternen/Begleitung, Aufwärmsätze, Langdruck-Verschieben, Tastatur-Fix, Pfund-Eingabe). Main = Live-Stand, alle Zweige eingemergt. Firestore-Regeln live schon mit sterne/mak/mit/begl (14.12. geprüft), nichts offen. Es veröffentlicht nur eine Sitzung.
 - Bericht der Nachtschicht: https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo
 - iPhone/WebKit-Prüfstrecke: Zwischenstand auf Branch `claude/project-thread-50ndmz` (tests/iphone/, in main). Offen: Fehlalarme im hellen Modus aussortieren, Pausenleiste verdeckt RIR-Knöpfe, Klausurtrainer-Rundgang.
