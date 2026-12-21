@@ -25,15 +25,20 @@ function kraftRechner(u, r) {
 // Hevy zeigen nur Kurven, sagen aber nicht, was man tun kann. Grundlage: Eine leichtere Woche (Deload) ist unter Trainer:innen üblich und
 // wird meist alle 4 bis 8 Wochen eingeplant (Bell u. a. 2023, Befragung); ein anderer Wiederholungsbereich bringt ähnlich viel Muskelaufbau
 // (Schoenfeld u. a. 2017, Metaanalyse), kann also ohne Nachteil abgewechselt werden.
+// ab 3.123 (Fabian: nach dem Import kam „seit Wochen kein Maximum“, obwohl der Rekord 1-2 Jahre alt war): Es zählt nur der aktuelle Rekord der letzten 8 Wochen
+// (mindestens 5 Trainings darin); der Allzeit-Rekord wird nur daneben gezeigt. Gleicher Ort (Gym/Gerät) wie beim letzten Mal.
+const STAG_TAGE = 56;
 function stagnation(uid) {
-  const v = verlaufUebung(uid); if (v.length < 5) return null;
+  const ort = ortAktuell(uid), alle = verlaufUebung(uid, ort), v = alle.filter((d) => d.t >= jetzt() - STAG_TAGE * 864e5); if (v.length < 5) return null;
   let best = -1, bi = 0; v.forEach((d, i) => { if (d.e1rm > best * 1.005) { best = d.e1rm; bi = i; } });
-  const seit = v.length - 1 - bi; return seit >= 4 ? { seit, best, wann: v[bi].t } : null;
+  let all = alle[0]; for (const d of alle) if (d.e1rm > all.e1rm) all = d;
+  const seit = v.length - 1 - bi; return seit >= 4 ? { seit, best, wann: v[bi].t, allzeit: all.e1rm, allzeitWann: all.t, ort } : null;
 }
 function stagnationTeil(uid) {
   const s = stagnation(uid); if (!s) return null;
   return h("section", { class: "karte hinweis-karte", "data-k": "stagnation" }, h("h2", null, "Seit " + s.seit + " Trainings kein neues Maximum"),
-    h("p", { class: "klein" }, "Dein bestes geschätztes Maximum (" + kgText(Math.round(s.best * 2) / 2) + " kg) war am " + datumText(s.wann) + " erreicht. Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
+    h("p", { class: "klein" }, "Bestes geschätztes Maximum der letzten 8 Wochen: " + kgText(Math.round(s.best * 2) / 2) + " kg (" + datumText(s.wann) + ")."
+      + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + kgText(Math.round(s.allzeit * 2) / 2) + " kg (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
     h("ul", { class: "tipp-liste klein" },
       h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, Gewicht 10 Prozent runter. Danach geht es meist weiter."),
       h("li", null, h("strong", null, "Anderer Wiederholungsbereich: "), "zum Beispiel 4 Wochen 5 bis 8 statt 8 bis 12. Für Muskelaufbau wirkt das ähnlich."),

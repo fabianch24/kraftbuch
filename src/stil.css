@@ -1300,7 +1300,7 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .verlauf-kopf { flex-wrap: wrap; row-gap: 2px; }
 .verlauf-kopf .dehn { flex: 1 1 9em; overflow-wrap: anywhere; }
 .verlauf-meta { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; margin-left: auto; white-space: nowrap; }
-/* ab 3.123: Laufen (Zusatzfunktion) */
+/* ab 3.124: Laufen (Zusatzfunktion) */
 .lauf-arten { flex-wrap: wrap; }
 .lauf-runde, .lauf-gen { display: flex; align-items: center; gap: 6px; }
 .lauf-runde input, .lauf-gen input { min-width: 0; flex: 1 1 0; width: 0; }

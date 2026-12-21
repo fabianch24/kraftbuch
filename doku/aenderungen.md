@@ -2,11 +2,15 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
-## 3.123.0: Laufen als Zusatzfunktion
+## 3.124.0: Laufen als Zusatzfunktion
 - Einstellungen › „Zusatzfunktionen“ › Laufen (`einst.laufen`, Standard aus). Erst nach dem Einschalten erscheinen die Karte „Laufen“ im Fortschritt und die Ansicht „Laufen“ (src/44-laufen.js).
 - Läufe von der Uhr von Hand eintragen: Art (Dauerlauf, Intervalle, Tempolauf, Langer Lauf, Wettkampf), Datum, Strecke, Zeit (mm:ss oder h:mm:ss), Puls Ø/max, Höhenmeter, Gefühl, Notiz. Tempo wird berechnet.
 - Runden wie in der Rundenliste der Uhr (Meter, Zeit, Puls, Pause markierbar) und „Schnell anlegen“ für n × Distanz mit Pause. Ohne Gesamtwerte zählen die Runden.
 - Auswertung: Läufe, Kilometer, Ø-Tempo, längster und schnellster Lauf, Kilometer der letzten 8 Wochen; Laufliste mit Rundendetails, Bearbeiten, Löschen. Speicherung als `S.db.koerper["lauf-…"]` (Abgleich wie Gewicht und Maße).
+
+## 3.123.0: Rekord-Hinweis nur mit aktuellen Daten, Gym/Gerät je Übung
+- Stagnation („Seit X Trainings kein neues Maximum“, Tipp „Leichte Woche“) rechnet nur mit den letzten 8 Wochen (mindestens 5 Trainings darin). Die Karte zeigt den besten Wert der letzten 8 Wochen und daneben den Allzeit-Rekord. Vorher zählte der Rekord von vor 1-2 Jahren (Fabian, nach dem Import). Gleiches für den Stillstand-Tipp nach dem Training (`trainingRueckmeldung`).
+- Neu: Feld „Gym/Gerät“ je Übung (im Training und in der Übungsansicht, `ortFeld`; aktuell in `einst.ort[übung]`, beim Beenden als `x.ort` im Training). Rekorde, Verlauf, Vorher, Empfehlung, Rekord-Konfetti und Stillstand gelten je Ort; ohne Angabe wie bisher (alle alten Trainings = „“).
 
 ## 3.122.0: Verlauf-Titel ohne Überlappung, Kettlebell & Co. als Varianten
 - Verlauf-Karte: Sterne und Datum bilden eine Gruppe (`.verlauf-meta`), die bei wenig Platz unter den Namen rutscht; „Ganzkörper B“ bricht nicht mehr in die Sterne (Fabian, Bild 17.12.).

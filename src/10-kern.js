@@ -157,27 +157,31 @@ const zaehlt = (s) => s.ok && s.art !== "w" && s.kg >= 0 && s.wdh > 0;
 const e1rm = (kg, wdh) => (wdh <= 1 ? kg : kg * (1 + wdh / 30)); // Epley-Formel
 function volumen(tr) { let v = 0; for (const x of tr.uebungen) for (const s of x.saetze) if (zaehlt(s)) v += s.kg * s.wdh; return v; }
 // Rekorde einer Übung aus allen fertigen Trainings, optional ohne ein bestimmtes Training
-function rekorde(uid, ohne) {
+// ab 3.123 (Fabian: anderes Gym oder andere Maschine → andere Gewichte): optionales Gym/Gerät je Übung (einst.ort[uid] aktuell, x.ort im Training).
+// Rekorde, Verlauf, Empfehlung und Stillstand rechnen nur mit Trainings desselben Ortes; ohne Angabe gilt "" (alle bisherigen Trainings).
+const ortAktuell = (uid) => ((S.db.einst.ort || {})[uid] || "").trim();
+const ortVon = (x) => (x.ort || "").trim();
+function rekorde(uid, ohne, ort) {
   const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null };
   for (const tr of trainingsNeu()) {
     if (tr.id === ohne) continue;
-    for (const x of tr.uebungen) if (x.u === uid) for (const s of x.saetze) if (zaehlt(s)) {
+    for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort)) for (const s of x.saetze) if (zaehlt(s)) {
       r.kg = Math.max(r.kg, s.kg); r.e1rm = Math.max(r.e1rm, e1rm(s.kg, s.wdh)); if (s.kg * s.wdh > r.satzVol) { r.satzVol = s.kg * s.wdh; r.satz = { kg: s.kg, wdh: s.wdh }; } r.wdh = Math.max(r.wdh, s.wdh);
     }
   }
   return r;
 }
 // Das letzte fertige Training mit dieser Übung (für „Vorher“ und die Empfehlung)
-function letzteMit(uid, ohne) {
-  for (const tr of trainingsNeu()) if (tr.id !== ohne) { const x = tr.uebungen.find((y) => y.u === uid && y.saetze.some((s) => s.ok)); if (x) return { tr, x }; }
+function letzteMit(uid, ohne, ort) {
+  for (const tr of trainingsNeu()) if (tr.id !== ohne) { const x = tr.uebungen.find((y) => y.u === uid && (ort === undefined || ortVon(y) === ort) && y.saetze.some((s) => s.ok)); if (x) return { tr, x }; }
   return null;
 }
 // Verlauf je Training für die Kurve: bester geschätzter Maximalwert, schwerster Satz, Volumen der Übung
-function verlaufUebung(uid) {
+function verlaufUebung(uid, ort) {
   const aus = [];
   for (const tr of trainingsNeu().slice().reverse()) {
     let best = 0, kg = 0, vol = 0, n = 0;
-    for (const x of tr.uebungen) if (x.u === uid) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, e1rm(s.kg, s.wdh)); kg = Math.max(kg, s.kg); vol += s.kg * s.wdh; n++; }
+    for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort)) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, e1rm(s.kg, s.wdh)); kg = Math.max(kg, s.kg); vol += s.kg * s.wdh; n++; }
     if (n) aus.push({ t: tr.start, e1rm: best, kg, vol });
   }
   return aus;
@@ -187,7 +191,7 @@ function verlaufUebung(uid) {
 // des Bereichs, dann das nächste machbare Gewicht und zurück zum unteren Ende. Mehr Wiederholungen wirken für Muskelaufbau ähnlich wie mehr Gewicht
 // (Plotkin et al. 2022). Viel Luft (im Schnitt 3 oder mehr Wiederholungen in Reserve) erlaubt einen größeren Schritt, weniger als beim Training davor
 // bei gleichem Gewicht spricht gegen eine Steigerung (Helms et al. 2016).
-function letzteZwei(uid, ohne) { const aus = []; for (const tr of trainingsNeu()) { if (aus.length > 1) break; if (tr.id === ohne || tr.leicht) continue; /* ab 3.54: leichte Woche zählt nicht für die Steigerung */ const x = tr.uebungen.find((y) => y.u === uid && y.saetze.some((s) => s.ok)); if (x) aus.push({ tr, x }); } return aus; }
+function letzteZwei(uid, ohne) { const aus = []; for (const tr of trainingsNeu()) { if (aus.length > 1) break; if (tr.id === ohne || tr.leicht) continue; /* ab 3.54: leichte Woche zählt nicht für die Steigerung */ const x = tr.uebungen.find((y) => y.u === uid && ortVon(y) === ortAktuell(uid) && y.saetze.some((s) => s.ok)); if (x) aus.push({ tr, x }); } return aus; }
 function empfehlung(x, ohne) { const e = empfehlungRoh(x, ohne); if (e && !e.quelle) e.quelle = "Plotkin u. a. 2022"; return e; }
 function empfehlungRoh(x, ohne) {
   const [l, v] = letzteZwei(x.u, ohne); if (!l) return null;

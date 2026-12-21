@@ -911,7 +911,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('masse-auf')); await p.fill(k('masse-taille'), '84,5'); await p.fill(k('masse-arm'), '36'); await p.click(k('masse-speichern'));
     await p.waitForSelector(k('mass-taille'));
     const masse = await p.evaluate(() => Object.values(window.__kb.S.db.koerper).find((e) => e.masse));
-    // ab 3.123: Laufen als Zusatz, erst in den Einstellungen einschalten
+    // ab 3.124: Laufen als Zusatz, erst in den Einstellungen einschalten
     ok(await p.locator(k('laufen-karte')).count() === 0, breite + ' px: Laufen ohne Zusatz unsichtbar');
     await p.evaluate(() => window.__kb.zeige('mehr')); await p.click(k('laufen-schalter')); await p.evaluate(() => window.__kb.zeige('fortschritt'));
     await p.waitForSelector(k('laufen-karte')); await p.click(k('laufen-auf')); await p.click(k('lauf-neu'));

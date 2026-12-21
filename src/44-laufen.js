@@ -1,4 +1,4 @@
-/* Laufen (ab 3.123, Fabian: „füge Laufen in die App ein, aber nur als Zusatz in den Einstellungen, den man erst aktivieren muss. Man soll die Daten von
+/* Laufen (ab 3.124, Fabian: „füge Laufen in die App ein, aber nur als Zusatz in den Einstellungen, den man erst aktivieren muss. Man soll die Daten von
    seiner Uhr manuell einfügen können, vor allem Dauerlauf, Intervalle“; Vorbilder: Strava, Garmin Connect). Aus: Karte und Ansicht verschwinden ganz.
    Gespeichert in S.db.koerper als Eintrag „lauf-<Zeit>“ mit lauf: { art, km, sek, puls, pmax, hm, gef, notiz, runden: [{ typ, m, sek, puls }] },
    also mit demselben Abgleich wie Gewicht und Maße. Einstellung: einst.laufen. */
