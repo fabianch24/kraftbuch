@@ -1313,3 +1313,4 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .lauf-spalte i.jetzt { background: var(--blau); }
 .lauf-rz { gap: 10px; } .lauf-nr { flex: 0 0 44px; font-weight: 650; }
 .lauf-best { color: var(--blau-tief); font-weight: 650; }
+.lauf-arten { flex-wrap: wrap; } .lauf-arten button { flex: 1 1 auto; white-space: nowrap; padding: 7px 10px; } /* ab 3.126: Arten brechen in zwei Zeilen um statt zu überlaufen */

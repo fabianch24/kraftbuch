@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.126.0: Laufen-Formular auf dem iPhone
+- Lauf-Arten (Dauerlauf … Wettkampf) brechen in Zeilen um, nichts klebt oder ragt über den Rand. Der KI-Punkt ist im offenen Lauf-Formular weg und überdeckt „Abbrechen“ nicht mehr (Fabians Screenshot 21.12.).
+
 ## 3.125.0: Laufen im Menü, „Verstanden“ bleibt
 - Mit eingeschaltetem Zusatz erscheint „Laufen“ als eigener Reiter im unteren Menü (neben Fortschritt) und auf der Startseite der Knopf „Lauf eintragen“ unter dem Training-Start (Fabian: „soll ins Menü kommen und integriert sein wie die Workouts“).
 - „Neu im Kraftbuch“: „Verstanden“ wird zusätzlich lokal gemerkt (`kb-neu-gesehen`); die Karte kam wieder, wenn ein anderes Gerät mit neuerem Einstellungs-Stand den Wert überschrieb.
