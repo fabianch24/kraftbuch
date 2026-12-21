@@ -23,7 +23,9 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 - Reserve (RIR) soll spürbar wirken. KI-Makros per Foto (nur Gemini, Schritt essen in ki/kern.mjs) hat er gewollt.
 
 ## Stand
-- Live (21.12.): 3.124.0 auf Zweig claude/project-thread-p87ykj (enthält 3.123.0 Rekord-Hinweis/Gym je Übung aus 4aac1k plus Laufen als Zusatz in Einstellungen › Zusatzfunktionen). Main noch alt.
+- Live (22.12. nachts): 3.133.0 auf Zweig claude/project-thread-t7iy0y (baut auf p87ykj/3.129.0 auf). Main noch alt. Nachtschicht: Liste, Vergleich mit anderen Apps und Ideen in doku/nachtschicht.md.
+- Live-Seite vom Cloud-Container aus gesperrt (fabians-kraftbuch.netlify.app nicht erlaubt): Deploy wird nur über Netlify „ready“ geprüft.
+- iPhone-Rundgang: `bash tests/iphone/einrichten.sh`, dann `node tests/iphone/kraftbuch.js`; eigene Proben: `require('tests/iphone/kraftbuch.js')` liefert vor/zeige/k.
 - Live auf Netlify (18.12.): 3.122.0 (Zweig claude/project-thread-lt88jw, nicht main; Verlauf-Titel-Fix, Kettlebell/Band/TRX als Varianten). Davor 17.12.: 3.117.0 = Training bearbeiten/nachtragen, Favoriten, Vorlage duplizieren, Kontrast/Tippflächen (Details doku/aenderungen.md). Davor (14.12.): 3.114.0 = alles zusammen (Beiträge mit Makros/Sternen/Begleitung, Aufwärmsätze, Langdruck-Verschieben, Tastatur-Fix, Pfund-Eingabe). Main = Live-Stand, alle Zweige eingemergt. Firestore-Regeln live schon mit sterne/mak/mit/begl (14.12. geprüft), nichts offen. Es veröffentlicht nur eine Sitzung.
 - Bericht der Nachtschicht: https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo
 - iPhone/WebKit-Prüfstrecke: Zwischenstand auf Branch `claude/project-thread-50ndmz` (tests/iphone/, in main). Offen: Fehlalarme im hellen Modus aussortieren, Pausenleiste verdeckt RIR-Knöpfe, Klausurtrainer-Rundgang.
