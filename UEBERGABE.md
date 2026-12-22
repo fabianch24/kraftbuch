@@ -23,7 +23,7 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 - Reserve (RIR) soll spürbar wirken. KI-Makros per Foto (nur Gemini, Schritt essen in ki/kern.mjs) hat er gewollt.
 
 ## Stand
-- Live (22.12.): 3.137.0, seit diesem Tag wieder auf main. Bericht im Doc „Kraftbuch – Stand & Aufgaben“ und in Drive Nachtschicht-2026-12-22.md.
+- Live (22.12.): 3.139.0, seit diesem Tag wieder auf main. Bericht im Doc „Kraftbuch – Stand & Aufgaben“ und in Drive Nachtschicht-2026-12-22.md.
 - FALLE: Der GitHub-Ablauf „Kraftbuch“ läuft jede Nacht und veröffentlicht main. Liegt main hinter dem Live-Stand, wird die Live-Seite zurückgesetzt (so passiert am 22.12.). Nach jedem Netlify-Deploy den Stand auch auf main bringen.
 - Live prüfen: `node tests/live_check.js https://fabians-kraftbuch.netlify.app/` (Seite ist seit 22.12. im Netz der Cloud erlaubt).
 - iPhone-Rundgang: `bash tests/iphone/einrichten.sh`, dann `node tests/iphone/kraftbuch.js`; eigene Proben: `require('tests/iphone/kraftbuch.js')` liefert vor/zeige/k.
