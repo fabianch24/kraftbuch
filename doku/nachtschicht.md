@@ -18,6 +18,8 @@ Ausgang: 3.129.0 (Zweig p87ykj). Ende: Dienstag 22.12., 10:00 Uhr.
 - [x] M. Supersatz-Hinweis blieb stehen, Grammatik im Beenden-Fenster.
 - [x] N. Deine Wünsche am Morgen: Verlauf-Karte, Suchfeld weg (3.138), Läufe mit Foto in den Feed (3.139).
 - [x] O. Scheiben pro Seite direkt beim Eintragen (3.140).
+- [x] P. Erneutes Posten löschte die „Stark“ der Freunde (3.141).
+- [x] Q. Lauf, Vorlage, eigene Übung löschen und Plan beenden waren mit einem Tippen weg: fragt jetzt nach (3.142).
 
 ## Geprüft, nicht mehr aktuell
 - „Änderungen in die Vorlage übernehmen“ (Hevy-Kritik): gibt es schon („In die Vorlage übernehmen?“ nach dem Training).
