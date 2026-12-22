@@ -911,7 +911,7 @@ function dialog() {
       liste, D.einzeln ? null : los];
   } else if (D.art === "beenden") {
     const offen = S.aktiv.uebungen.reduce((a, x) => a + x.saetze.filter((s) => !s.ok).length, 0);
-    inhalt = [h("h2", null, "Training beenden?"), h("p", { class: "leise" }, offen ? offen + (offen === 1 ? " Satz ist" : " Sätze sind") + " nicht abgehakt und werden nicht gespeichert." : "Alle Sätze sind abgehakt."),
+    inhalt = [h("h2", null, "Training beenden?"), h("p", { class: "leise" }, offen ? offen + (offen === 1 ? " Satz ist nicht abgehakt und wird" : " Sätze sind nicht abgehakt und werden") + " nicht gespeichert." : "Alle Sätze sind abgehakt."),
       knopf("Training beenden", trainingBeenden, "beenden-ja", "gruen breit"), knopf("Weiter trainieren", zu, "beenden-nein", "zweit breit")];
   } else if (D.art === "verwerfen") {
     inhalt = [h("h2", null, "Training verwerfen?"), h("p", { class: "leise" }, "Alle Sätze dieses Trainings gehen verloren."), knopf("Verwerfen", trainingVerwerfen, "verwerfen-ja", "rot breit"), knopf("Abbrechen", zu, "verwerfen-nein", "zweit breit")];

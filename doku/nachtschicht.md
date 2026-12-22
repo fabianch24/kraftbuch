@@ -14,6 +14,8 @@ Ausgang: 3.129.0 (Zweig p87ykj). Ende: Dienstag 22.12., 10:00 Uhr.
 - [x] I. Fertige Übungen im Training einklappen (Wunsch bei Hevy: weniger scrollen).
 - [x] J. Übungsseite: bestes Gewicht je Wiederholungszahl (Wunsch bei Strong).
 - [x] K. Übungssuche auch nach Hauptmuskel (Wunsch bei Strong).
+- [x] L. Nachtlauf auf GitHub veröffentlichte jede Nacht den alten main-Stand (3.114) über die Live-Seite: wiederhergestellt, Zweig auf main gebracht.
+- [x] M. Supersatz-Hinweis blieb stehen, Grammatik im Beenden-Fenster.
 
 ## Geprüft, nicht mehr aktuell
 - „Änderungen in die Vorlage übernehmen“ (Hevy-Kritik): gibt es schon („In die Vorlage übernehmen?“ nach dem Training).
