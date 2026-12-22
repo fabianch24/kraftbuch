@@ -2,6 +2,10 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.144.0: Apple Health über Kurzbefehle
+- Ein Kurzbefehl auf dem iPhone holt Gewicht, Schritte, Ruhepuls, Schlaf und aktive Kalorien. Im Kraftbuch übernimmt „Aus Zwischenablage einfügen“ die Werte (klappt auch in der App vom Home-Bildschirm), alternativ der Link `#health=…` in Safari.
+- Nach dem Training „In Apple Health speichern“ (Kurzbefehl „Kraftbuch Training“). Abschaltbar unter „Karten anzeigen“. Anleitung: `doku/apple-health.md`.
+
 ## 3.143.0
 - Beim Posten steht jetzt dabei, wenn das Training oder der Lauf schon im Feed ist („Neu posten“) (Nachtschicht).
 

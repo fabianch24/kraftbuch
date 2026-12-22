@@ -729,6 +729,7 @@ function viewMehr() {
       h("p", { class: "klein leise" }, "Arbeitssätze pro Muskelgruppe in den letzten 7 Tagen"),
       h("div", { class: "werte", "data-k": "wochensaetze" }, wochenSaetze().map(([g, n]) => h("span", null, h("strong", { class: "zahl" }, n), " " + g))),
       h("button", { type: "button", class: "text-knopf", "data-k": "zu-volumen", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Was Studien zum Trainingsvolumen sagen")),
+    healthMehrKarte(), // ab 3.115
     h("section", { class: "karte stapel" }, h("h2", null, "Sicherung als Datei"),
       h("p", { class: "klein leise" }, "Speichert alle Trainings, Vorlagen und eigenen Übungen in einer Datei. Laden führt sie mit dem Stand hier zusammen."),
       h("div", { class: "zeile" }, knopf("Sicherung speichern", sicherungSpeichern, "export", "klein zweit"),
@@ -942,6 +943,7 @@ function dialog() {
       S.planAend && S.planAend.tr === tr.id ? planAendKarte(D) : null,
       knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "fertig-posten", "zweit breit"),
       knopf([ic("teilen"), "Als Bild teilen"], () => trainingTeilen(tr), "fertig-teilen", "zweit breit"), // ab 3.36
+      karteAus("health") ? null : knopf("In Apple Health speichern", () => healthZurueck(tr), "fertig-health", "zweit breit"), // ab 3.115 (Kurzbefehl „Kraftbuch Training“)
       tr.vorlage ? null : knopf("Als Vorlage speichern", () => { alsVorlage(tr); S.dialog = null; render(); }, "fertig-vorlage", "zweit breit"),
       knopf("Fertig", zu, "fertig-zu", "haupt breit")];
   } else if (D.art === "planaend") {
