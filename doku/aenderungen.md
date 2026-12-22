@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.141.0
+- Ein Training oder Lauf erneut posten löscht nicht mehr die „Stark“ von Freunden. Ohne neues Foto oder neuen Text bleibt das alte erhalten (Nachtschicht).
+
 ## 3.140.0
 - Beim kg-Feld einer Lang- oder SZ-Hantel steht über der Tastatur, welche Scheiben auf jede Seite gehören (Idee wie bei Alpha Progression, Nachtschicht).
 

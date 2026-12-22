@@ -123,6 +123,9 @@ async function feedPosten(D) {
   D.laeuft = true; render();
   try {
     const id = S.nutzer.uid + "_" + (tr || lauf).id, post = tr ? postVon(tr, D.text, D.bild) : laufPostVon(lauf, D.text, D.bild); post.sicht = await sichtListe();
+    // ab 3.141: erneutes Posten ersetzt den Beitrag, „Stark“, Foto und Text von vorher bleiben (nichts Neues gewählt)
+    try { const s = await FB.fs.getDoc(feedDok(id)), alt = s.exists() ? s.data() : null;
+      if (alt) { if ((alt.likes || []).length) post.likes = alt.likes; for (const k of ["bild", "text"]) if (!post[k] && alt[k]) post[k] = alt[k]; } } catch (e) {} // noch kein Beitrag da: die Regel verweigert das Lesen
     await feedSchreiben(id, post);
     S.feedRegeln = true; S.dialog = null; S.feed = null; S.hinweis = "Gepostet. Deine Freunde sehen es jetzt im Feed.";
     zeige("feed");

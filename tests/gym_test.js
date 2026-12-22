@@ -503,6 +503,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       'Lauf mit Foto im Feed: Strecke, Zeit, Tempo, keine privaten Werte, keine neue Regel nötig ' + JSON.stringify({ ...lp, bild: '' }));
     await p.waitForSelector(k('post-lauf-ichUid12345_lauf-1700000000000'));
     ok((await layout(p)).length === 0 && !fehler.length, breite + ' px: Lauf-Post im Feed, keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
+    // ab 3.141: erneut posten behält „Stark“ und Foto
+    await p.evaluate(() => { const K = window.__kb; window.__fsDB['feed/ichUid12345_lauf-1700000000000'].likes = ['leaUid123456']; K.FB.fs.getDoc = async (r) => ({ exists: () => !!window.__fsDB[r.pfad], data: () => window.__fsDB[r.pfad] }); K.S.dialog = { art: 'posten', id: 'lauf-1700000000000', text: 'Nachtrag' }; K.render(); });
+    await p.click(k('posten-los')); await p.waitForFunction(() => window.__fsDB['feed/ichUid12345_lauf-1700000000000'].text === 'Nachtrag');
+    const neu = await p.evaluate(() => window.__fsDB['feed/ichUid12345_lauf-1700000000000']);
+    ok((neu.likes || []).join() === 'leaUid123456' && /^data:image/.test(neu.bild), 'Erneut posten behält „Stark“ und Foto');
     await ctx.close();
   }
   // Ab 3.24: ruhigeres Design (Fabian 08.12.2026: „es soll professioneller aussehen“): kein Farbschleier, Reiterleiste am unteren Rand über die
