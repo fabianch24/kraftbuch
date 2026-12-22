@@ -491,6 +491,18 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(gross.n <= 400000 && Math.max(gross.w, gross.h) <= 1080, 'Großes Foto (4000 × 3000) wird auf ' + gross.w + ' × ' + gross.h + ' und ' + Math.round(gross.n / 1000) + ' KB verkleinert');
     await p.click(k('post-menue-' + pid)); await p.click(k('post-loeschen-' + pid)); await p.click(k('post-loeschen-ja')); await p.waitForFunction((x) => !window.__fsDB['feed/' + x], pid);
     ok(!(await p.$(k('post-' + pid))) && !fehler.length, 'Eigenen Post löschen (zweimal tippen), keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
+    // ab 3.139: Lauf mit Foto in den Feed, nur mit Feldern der bestehenden Feed-Regel, ohne Puls und Notiz
+    await p.evaluate(() => { const K = window.__kb, id = 'lauf-1700000000000'; K.S.db.koerper[id] = { id, t: Date.now(), datum: Date.now(), lauf: { art: 'Dauerlauf', km: 5, sek: 1661, puls: 151, hm: 80, notiz: 'geheim' } }; K.S.laufOffen = id; K.zeige('laufen'); });
+    await p.click(k('lauf-posten')); await p.waitForSelector(k('posten-foto'));
+    ok((await layout(p)).length === 0, breite + ' px: Posten-Blatt für Läufe passt in die Breite');
+    await p.setInputFiles(k('posten-datei'), path.join(WURZEL, 'icon-192.png')); await p.waitForSelector(k('posten-vorschau'));
+    await p.click(k('posten-los')); await p.waitForFunction(() => window.__fsDB['feed/ichUid12345_lauf-1700000000000']);
+    const lp = await p.evaluate(() => window.__fsDB['feed/ichUid12345_lauf-1700000000000']);
+    const erlaubt = fs.readFileSync(path.join(WURZEL, '..', 'firestore.rules'), 'utf8').match(/function feedOk[^]*?hasOnly\(\[([^\]]*)\]/)[1].match(/\w+/g);
+    ok(lp.titel === 'Dauerlauf, 5 km' && lp.dauer === 28 && lp.uebungen.join() === '5:32 /km,80 Höhenmeter' && /^data:image\/jpeg/.test(lp.bild) && Object.keys(lp).every((x) => erlaubt.includes(x)) && !/geheim|151/.test(JSON.stringify({ ...lp, bild: '', t: 0 })),
+      'Lauf mit Foto im Feed: Strecke, Zeit, Tempo, keine privaten Werte, keine neue Regel nötig ' + JSON.stringify({ ...lp, bild: '' }));
+    await p.waitForSelector(k('post-lauf-ichUid12345_lauf-1700000000000'));
+    ok((await layout(p)).length === 0 && !fehler.length, breite + ' px: Lauf-Post im Feed, keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     await ctx.close();
   }
   // Ab 3.24: ruhigeres Design (Fabian 08.12.2026: „es soll professioneller aussehen“): kein Farbschleier, Reiterleiste am unteren Rand über die

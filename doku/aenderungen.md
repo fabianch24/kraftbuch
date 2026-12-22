@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.139.0
+- Läufe in den Feed posten, mit Foto und Text (Fabian): Knopf „Im Feed posten“ beim Lauf und „Letzter Lauf“ beim Plus im Feed. Gezeigt werden Art, Strecke, Zeit, Tempo und Höhenmeter, nicht Puls und Notiz. Keine neue Firebase-Regel nötig.
+
 ## 3.138.0: Verlauf-Karte aufgeräumt
 - Name oben, darunter linksbündig Datum und Sterne in einer Zeile (vorher rechts versetzt).
 - Das Suchfeld im Verlauf ist weg.

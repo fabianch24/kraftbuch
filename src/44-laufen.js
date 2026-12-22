@@ -99,7 +99,7 @@ function laufZeile(e) {
     rn.length ? h("div", { class: "stapel eng", "data-k": "lauf-runden-liste" }, rn.map((r) => { const pause = r.typ === "pause", t = r.m && r.sek ? laufTempo(r.sek, r.m / 1000) : "";
       return h("div", { class: "zeile klein lauf-rz" + (pause ? " leise" : "") + (r === best && lauf.length > 2 ? " lauf-best" : "") }, h("span", { class: "lauf-nr" }, pause ? "Pause" : String(++nr)), h("span", { class: "dehn" }, (r.m ? r.m + " m" : "") + (r.sek ? (r.m ? " in " : "") + laufZeitText(r.sek) : "")), h("span", null, t), r.puls ? h("span", { class: "leise" }, r.puls + " bpm") : null); })) : null,
     l.notiz ? h("p", { class: "klein" }, l.notiz) : null,
-    h("div", { class: "zeile umbruch" }, knopf("Bearbeiten", () => laufBearbeiten(e), "lauf-bearb", "klein zweit"), knopf("Löschen", () => laufLoeschen(e.id), "lauf-weg", "klein text-knopf rot")));
+    h("div", { class: "zeile umbruch" }, knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: e.id }; render(); }, "lauf-posten", "klein zweit"), knopf("Bearbeiten", () => laufBearbeiten(e), "lauf-bearb", "klein zweit"), knopf("Löschen", () => laufLoeschen(e.id), "lauf-weg", "klein text-knopf rot")));
 }
 function laufStatistik(liste) {
   const km = liste.reduce((a, e) => a + laufKm(e.lauf), 0), sek = liste.reduce((a, e) => a + (laufKm(e.lauf) > 0 ? laufSek(e.lauf) : 0), 0), kmMitZeit = liste.reduce((a, e) => a + (laufSek(e.lauf) > 0 ? laufKm(e.lauf) : 0), 0);

@@ -52,6 +52,17 @@ function postVon(tr, text, bild) {
   mitAnPost(d, mitListe(tr));
   return d;
 }
+// ab 3.139 (Fabian: „bei Läufen soll man auch ein Foto im Feed posten“): nur Felder, die die Feed-Regel schon erlaubt. Puls und Notiz bleiben privat.
+const laufEintrag = (id) => { const e = String(id).startsWith("lauf-") && S.db.koerper[id]; return e && !e.weg && e.lauf ? e : null; };
+const laufTitel = (l) => (l.art || "Lauf") + (laufKm(l) > 0 ? ", " + kgText(Math.round(laufKm(l) * 100) / 100) + " km" : "");
+function laufPostVon(e, text, bild) {
+  const l = e.lauf, sek = laufSek(l), tempo = laufTempo(sek, laufKm(l));
+  const d = { uid: S.nutzer.uid, name: meinName(), t: jetzt(), titel: laufTitel(l).slice(0, 60), tr: String(e.id).slice(0, 40), uebungen: [tempo, l.hm ? l.hm + " Höhenmeter" : ""].filter(Boolean) };
+  if (sek > 0) d.dauer = Math.min(1440, Math.round(sek / 60));
+  const t = String(text || "").trim().slice(0, 500); if (t) d.text = t;
+  if (bild) d.bild = bild;
+  return d;
+}
 // ab 3.111 (Fabian: „mit wem man trainiert hat“ und beim Essen „mit Person XY“, dann soll der Beitrag auch im Profil der Person stehen): mit = Namen, begl = Kennungen der Begleitung aus der App
 function mitAnPost(d, liste) {
   const mit = liste.filter((m) => m && m.n).slice(0, 6).map((m) => ({ n: String(m.n).slice(0, 30), ...(m.uid ? { uid: String(m.uid).slice(0, 60) } : {}) }));
@@ -107,11 +118,11 @@ function postZusatz(p, ich) {
     makros.length ? h("span", { class: "klein leise", "data-k": "post-makros-" + p.id }, makros.join(" · ")) : null);
 }
 async function feedPosten(D) {
-  const tr = S.db.trainings[D.id];
-  if (!tr || !S.nutzer || !FB.fs || D.laeuft) return;
+  const tr = S.db.trainings[D.id], lauf = tr ? null : laufEintrag(D.id);
+  if (!(tr || lauf) || !S.nutzer || !FB.fs || D.laeuft) return;
   D.laeuft = true; render();
   try {
-    const id = S.nutzer.uid + "_" + tr.id, post = postVon(tr, D.text, D.bild); post.sicht = await sichtListe();
+    const id = S.nutzer.uid + "_" + (tr || lauf).id, post = tr ? postVon(tr, D.text, D.bild) : laufPostVon(lauf, D.text, D.bild); post.sicht = await sichtListe();
     await feedSchreiben(id, post);
     S.feedRegeln = true; S.dialog = null; S.feed = null; S.hinweis = "Gepostet. Deine Freunde sehen es jetzt im Feed.";
     zeige("feed");
@@ -261,18 +272,18 @@ function postBild(id, bild, alt) {
 }
 function postKarte(p) {
   const mein = S.nutzer && p.uid === S.nutzer.uid, likes = p.likes || [], an = S.nutzer && likes.includes(S.nutzer.uid);
-  const bild = typeof p.bild === "string" && p.bild.startsWith("data:image/") ? p.bild : null, essen = String(p.tr || "").startsWith("essen-"); // ab 3.23 auch Mahlzeiten
+  const bild = typeof p.bild === "string" && p.bild.startsWith("data:image/") ? p.bild : null, essen = String(p.tr || "").startsWith("essen-"), lauf = String(p.tr || "").startsWith("lauf-"); // ab 3.23 auch Mahlzeiten, ab 3.139 Läufe
   const K = S.komm[p.id], n = K && K.liste ? K.liste.length : 0;
   const werte = [p.dauer != null ? [dauerText(p.dauer * 60000), "Dauer"] : null, p.saetze != null ? [String(p.saetze), "Sätze"] : null, p.kg ? [kgText(p.kg), "kg bewegt"] : null].filter(Boolean);
   const zahlTeil = (wort, z) => [h("span", { class: "sr" }, wort + (z ? " · " : "")), z ? h("span", { class: "zahl" }, String(z)) : null];
   return h("article", { class: "post", "data-k": "post-" + p.id },
     h("div", { class: "post-kopf" }, h("button", { type: "button", class: "post-avatar", "aria-label": "Profil von " + (p.name || "jemandem"), onclick: () => (mein ? zeige("profil") : zeige("freund", { id: p.uid })) }, avatarVon(p.name, null, p.uid)),
-      h("div", { class: "dehn post-wer" }, h("strong", { translate: "no" }, p.name || "Jemand"), h("span", { class: "klein leise" }, essen ? h("span", { "data-k": "post-essen-" + p.id }, "Mahlzeit · ") : null, feedZeit(p.t || 0))),
+      h("div", { class: "dehn post-wer" }, h("strong", { translate: "no" }, p.name || "Jemand"), h("span", { class: "klein leise" }, essen ? h("span", { "data-k": "post-essen-" + p.id }, "Mahlzeit · ") : lauf ? h("span", { "data-k": "post-lauf-" + p.id }, "Lauf · ") : null, feedZeit(p.t || 0))),
       mein ? h("button", { type: "button", class: "symbol-knopf leise", "data-k": "post-menue-" + p.id, "aria-label": "Mehr zum Post",
         onclick: () => { S.dialog = { art: "aktion", aktionen: [["Löschen", () => { S.dialog = { art: "aktion", titel: "Post löschen? Er verschwindet auch bei deinen Freunden.", aktionen: [["Löschen", () => feedLoeschen(p.id), "post-loeschen-ja", true]] }; render(); }, "post-loeschen-" + p.id, true]] }; render(); } }, ic("punkte")) : null),
-    bild ? postBild(p.id, bild, (essen ? "Foto vom Essen von " : "Foto zum Training von ") + (p.name || "jemandem"))
+    bild ? postBild(p.id, bild, (essen ? "Foto vom Essen von " : lauf ? "Foto vom Lauf von " : "Foto zum Training von ") + (p.name || "jemandem"))
       : p.bildIdb ? h("div", { class: "post-bild platzhalter", "aria-hidden": "true" })
-      : h("div", { class: "post-tafel" }, h("span", { class: "klein leise" }, essen ? "Mahlzeit" : "Training"), h("strong", { class: "post-tafel-titel", translate: "no" }, p.titel || "Training"),
+      : h("div", { class: "post-tafel" }, h("span", { class: "klein leise" }, essen ? "Mahlzeit" : lauf ? "Lauf" : "Training"), h("strong", { class: "post-tafel-titel", translate: "no" }, p.titel || "Training"),
         werte.length ? h("div", { class: "post-tafel-werte" }, werte.map(([z, w]) => h("span", null, h("strong", { class: "zahl" }, z), h("span", { class: "klein leise" }, w)))) : null),
     h("div", { class: "post-aktionen" },
       h("button", { type: "button", class: "symbol-knopf stark-knopf" + (an ? " an" : ""), "data-k": "stark-" + p.id, "aria-pressed": an ? "true" : "false", title: "Stark", disabled: mein ? true : null, onclick: () => feedStark(p) }, ic("flamme"), ...zahlTeil("Stark", likes.length)),
@@ -290,9 +301,10 @@ function freundeRing(x) { return x.leer || !x.letztes || !x.letztes.d ? "" : wan
 function zuFreund(uid) { if (uid === "ich" || (S.nutzer && uid === S.nutzer.uid)) zeige("profil"); else zeige("freund", { id: uid }); }
 // Plus im Feed (ab 3.26, Fabian: „beim Feed, wenn man auf das Plus drückt, auch Essen hinzufügen können“): Auswahl wie bei Instagram
 function postenAuswahl() {
-  const letztes = trainingsNeu()[0];
+  const letztes = trainingsNeu()[0], lauf = laufListe()[0];
   S.dialog = { art: "aktion", titel: "Was möchtest du posten?", aktionen: [
     letztes ? ["Letztes Training: " + (letztes.name || "Training"), () => { S.dialog = { art: "posten", id: letztes.id }; render(); }, "plus-training"] : null,
+    lauf ? ["Letzter Lauf: " + laufTitel(lauf.lauf), () => { S.dialog = { art: "posten", id: lauf.id }; render(); }, "plus-lauf"] : null,
     ["Essen", () => { S.dialog = { art: "essen", zeit: jetzt(), posten: true }; render(); }, "plus-essen"]].filter(Boolean) };
   render();
 }
@@ -345,8 +357,8 @@ function viewFeed() {
 }
 // Blatt „Im Feed posten“ (Dialog art „posten“, aufgerufen aus der Zusammenfassung, dem Training im Verlauf und dem Feed)
 function postenDialog(D, zu) {
-  const tr = S.db.trainings[D.id]; if (!tr) return null;
-  if (!S.nutzer) return [h("h2", null, "Im Feed posten"), h("p", { class: "leise", "data-k": "posten-anmelden" }, "Melde dich mit Google an, dann kannst du dein Training posten."),
+  const tr = S.db.trainings[D.id], lauf = tr ? null : laufEintrag(D.id); if (!tr && !lauf) return null;
+  if (!S.nutzer) return [h("h2", null, "Im Feed posten"), h("p", { class: "leise", "data-k": "posten-anmelden" }, "Melde dich mit Google an, dann kannst du " + (lauf ? "deinen Lauf" : "dein Training") + " posten."),
     knopf("Mit Google anmelden", anmelden, "posten-zu-mehr", "haupt breit"), knopf("Abbrechen", zu, "posten-zu", "text-knopf breit")];
   const datei = h("input", { type: "file", accept: "image/*", class: "unsichtbar", "aria-label": "Foto wählen", tabindex: "-1", "data-k": "posten-datei", onchange: async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -356,7 +368,9 @@ function postenDialog(D, zu) {
     D.bildLaedt = false; render(); } });
   const feld = h("textarea", { class: "suche post-feld", "data-k": "posten-text", rows: "3", maxlength: "500", placeholder: "Wie lief's? (freiwillig)", value: D.text || "", oninput: (e) => { D.text = e.target.value; } });
   return [h("h2", null, "Im Feed posten"),
-    h("div", { class: "karte stapel eng" }, h("strong", { translate: "no" }, tr.name || "Training"),
+    lauf ? h("div", { class: "karte stapel eng" }, h("strong", null, laufTitel(lauf.lauf)),
+      h("span", { class: "klein leise" }, [datumText(lauf.datum), laufSek(lauf.lauf) > 0 ? laufZeitText(laufSek(lauf.lauf)) : "", laufTempo(laufSek(lauf.lauf), laufKm(lauf.lauf))].filter(Boolean).join(" · ")))
+    : h("div", { class: "karte stapel eng" }, h("strong", { translate: "no" }, tr.name || "Training"),
       h("span", { class: "klein leise" }, datumText(tr.start) + " · " + dauerText((tr.ende || jetzt()) - tr.start) + " · " + tr.uebungen.reduce((a, x) => a + x.saetze.filter(zaehlt).length, 0) + " Sätze · " + kgText(Math.round(volumen(tr))) + " kg bewegt")),
     D.bild ? h("div", { class: "stapel eng" }, h("img", { class: "post-bild", src: D.bild, alt: "Gewähltes Foto", "data-k": "posten-vorschau" }),
       knopf("Foto entfernen", () => { D.bild = null; render(); }, "posten-foto-weg", "text-knopf rot")) : null,
@@ -364,7 +378,7 @@ function postenDialog(D, zu) {
     D.bild ? null : knopf([ic("kamera"), D.bildLaedt ? "Foto wird vorbereitet …" : "Foto hinzufügen (freiwillig)"], () => datei.click(), "posten-foto", "zweit breit"),
     feld,
     D.fehler ? h("p", { class: "klein fehler", "data-k": "posten-fehler" }, D.fehler) : null,
-    h("p", { class: "klein leise" }, "Nur deine Freunde sehen deinen Vornamen, das Training und das Foto."),
+    h("p", { class: "klein leise" }, "Nur deine Freunde sehen deinen Vornamen, " + (lauf ? "den Lauf (ohne Puls und Notiz)" : "das Training") + " und das Foto."),
     knopf(D.laeuft ? "Wird gepostet …" : "Posten", () => feedPosten(D), "posten-los", "haupt breit"),
     knopf("Abbrechen", zu, "posten-zu", "text-knopf breit")];
 }
