@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.142.0
+- Lauf, Vorlage, eigene Übung löschen und Plan beenden fragen erst nach (zweites Tippen). Vorher war bei einem Fehltipp alles sofort weg (Nachtschicht).
+
 ## 3.141.0
 - Ein Training oder Lauf erneut posten löscht nicht mehr die „Stark“ von Freunden. Ohne neues Foto oder neuen Text bleibt das alte erhalten (Nachtschicht).
 

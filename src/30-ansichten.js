@@ -2,6 +2,8 @@
 const $app = document.getElementById("app");
 const knopf = (text, onclick, k, cls) => h("button", { type: "button", class: "knopf " + (cls || ""), "data-k": k, onclick }, text);
 const leer = (text) => h("p", { class: "leer" }, text);
+// ab 3.142 (Nachtschicht): Löschen erst beim zweiten Tippen, wie bei Mahlzeiten und Fotos. id sagt, was gefragt wird.
+const sicherKnopf = (text, tun, k, cls, id, frage) => (S.wegFrage === id ? knopf(frage || "Wirklich löschen?", () => { S.wegFrage = null; tun(); }, k, cls) : knopf(text, () => { S.wegFrage = id; render(); }, k, cls));
 const GRUPPE_KLASSE = { Brust: "g-rot", "Rücken": "g-blau", Beine: "g-gelb", Schultern: "g-gruen", Arme: "g-lila", Bauch: "g-grau" };
 const chip = (gruppe) => h("span", { class: "muskel-chip haupt" }, gruppe || "Eigene"); // ab 3.103 im selben Akzentton wie die Muskel-Chips weiter unten (vorher Rot für Brust, Blau unten)
 // Nach dem Neuladen auf derselben Seite bleiben (ab 2.2, Fabian): Ansicht in der Adresse (#…), Angaben dazu in sessionStorage
@@ -51,6 +53,7 @@ const DETAIL = new Set(["rueckblick", "uebung", "tr", "vorlage", "meinplan", "pl
 S.stapel = [];
 function zeige(ansicht, para, o) {
   o = o || {};
+  S.wegFrage = null;
   if (S.trEdit && (ansicht !== "tr" || (para && para.id !== S.trEdit))) S.trEdit = null; // ab 3.115: Bearbeiten endet beim Verlassen
   posMerken();
   const vor = !o.zurueck && DETAIL.has(ansicht) && ansicht !== S.ansicht; // gleiche Ansicht mit anderem Inhalt (z. B. Variante) ersetzt nur
@@ -618,7 +621,7 @@ function viewUebung() {
     verlauf.length ? h("section", { class: "karte" }, h("h2", null, "Letzte Trainings"), h("ul", { class: "verlauf-liste" }, verlauf.map((tr) => h("li", null, h("span", { class: "leise klein" }, datumText(tr.start)), " ",
       tr.uebungen.filter((x) => x.u === u.id).flatMap((x) => x.saetze.filter((s) => s.art !== "w")).map((s) => satzKurz(u.id, s, true)).join(", "))))) : null,
     kraftRechner(u, r),
-    S.db.uebungen[u.id] ? knopf("Eigene Übung löschen", () => { S.db.uebungen[u.id] = { id: u.id, weg: true, t: jetzt() }; sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit") : null];
+    S.db.uebungen[u.id] ? sicherKnopf("Eigene Übung löschen", () => { S.db.uebungen[u.id] = { id: u.id, weg: true, t: jetzt() }; sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit", "ue-" + u.id) : null];
 }
 // Kurve als SVG: Zeitachse waagerecht, Wert senkrecht, letzter Punkt beschriftet
 function kurve(daten, mass) {
@@ -674,7 +677,7 @@ function viewVorlage() {
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"),
     knopf("Fertig", () => zeige("training"), "v-fertig", "haupt breit"),
     knopf("Vorlage duplizieren", () => vorlageDuplizieren(v), "v-duplizieren", "zweit breit"), // ab 3.117
-    knopf("Vorlage löschen", () => { S.db.vorlagen[v.id] = { id: v.id, weg: true, t: jetzt() }; sichern(); zeige("training"); }, "v-loeschen", "text-knopf rot breit")];
+    sicherKnopf("Vorlage löschen", () => { S.db.vorlagen[v.id] = { id: v.id, weg: true, t: jetzt() }; sichern(); zeige("training"); }, "v-loeschen", "text-knopf rot breit", "v-" + v.id)];
 }
 
 /* Mehr: Konto, Einstellungen, Sicherung, Zahlen */
@@ -689,7 +692,7 @@ function viewMehr() {
           knopf("Mit Google anmelden", anmelden, "anmelden", "haupt"), S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null]),
     uebernahmeKarte(),
     h("section", { class: "karte stapel" }, h("h2", null, "Trainingsplan"), aktiverPlan() ? [h("p", null, h("strong", null, aktiverPlan().name), h("span", { class: "leise" }, ", " + aktiverPlan().tage.length + " Trainingstage im Wechsel")),
-      h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), knopf("Plan beenden", () => { S.db.plan = { id: aktiverPlan().id, weg: true, t: jetzt() }; sichern(); render(); }, "plan-beenden", "klein text-knopf rot"))]
+      h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), sicherKnopf("Plan beenden", () => { S.db.plan = { id: aktiverPlan().id, weg: true, t: jetzt() }; sichern(); render(); }, "plan-beenden", "klein text-knopf rot", "plan", "Wirklich beenden?"))]
       : [h("p", { class: "leise klein" }, "Noch kein Plan. Das Kraftbuch stellt dir einen zusammen, passend zu Ziel, Zeit und Ausstattung."), h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-mehr", "klein haupt"))]),
     h("section", { class: "karte stapel" }, h("h2", null, "Einstellungen"),
       h("div", { class: "segment", role: "group", "aria-label": "Sprache", translate: "no" }, [["de", "Deutsch"], ["en", "English"]].map(([w, t]) => h("button", { type: "button", "data-k": "sprache-" + w, "aria-pressed": (E.sprache || "de") === w ? "true" : "false", onclick: () => { document.documentElement.lang = w; setz("sprache", w); } }, t))),
