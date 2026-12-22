@@ -1,0 +1,16 @@
+name: Kurzbefehl-Versuch
+on:
+  push:
+    branches: [claude/project-thread-fj0019]
+permissions:
+  contents: read
+jobs:
+  signieren:
+    runs-on: macos-15
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 werkzeug/kurzbefehl/test.py
+          shortcuts sign --mode anyone --input test.shortcut --output signiert.shortcut
+          ls -l signiert.shortcut; head -c 4 signiert.shortcut; echo
