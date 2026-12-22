@@ -2,6 +2,10 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.138.0: Verlauf-Karte aufgeräumt
+- Name oben, darunter linksbündig Datum und Sterne in einer Zeile (vorher rechts versetzt).
+- Das Suchfeld im Verlauf ist weg.
+
 ## 3.137.0: Supersatz-Hinweis und Grammatik (Nachtschicht 22.12.)
 - Der Hinweis „Weiter mit … (Supersatz)“ bleibt nicht mehr nach der Runde stehen.
 - „1 Satz ist nicht abgehakt und wird nicht gespeichert.“
