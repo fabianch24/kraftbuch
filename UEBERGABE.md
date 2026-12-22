@@ -38,6 +38,7 @@ Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über d
 1. Nachtschicht-Bericht.md dort durch die aktuelle Fassung des Docs (https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo) ersetzen. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon. Keine zweite Datei anlegen.
 2. Prüfen, dass Drive die Änderung gespiegelt hat.
 3. Weitere Dokumente im selben Ordner ablegen; vorhandene aktualisieren, nichts löschen ohne Sicherung.
+4. Nachtschicht-2026-12-22.md dort mit dem Stand 3.142.0 aus dem Doc ergänzen.
 
 ## Regeln für alle Projekte (Kurzfassung)
 - Deutsch, kurz und einfach, Abkürzungen ausschreiben. Volle Entscheidungsfreiheit: umsetzen, hinterher berichten (Änderungen + Ideenliste). Fragen nur bei großen Folgen, Blockern oder Kosten.
