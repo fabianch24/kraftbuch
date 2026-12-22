@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.145.1: Ladekreis beim Herunterziehen sitzt mittig
+- Beim Laden bekam der Kreis die Klasse der Leiste „Training läuft“ und damit deren Innenabstand; der blaue Ring saß dadurch versetzt. Eigene Klasse `laedt`.
+- Der Kreis verschwindet jetzt auch, wenn iOS die Geste abbricht oder das Neuladen einen Fehler wirft.
+
 ## 3.145.0: Reserve-Frage bleibt über der Pausenleiste
 - Nach dem Abhaken wird die Reserve-Frage bis zu 1,8 Sekunden nach Layoutänderungen erneut geprüft. Wächst die untere Leiste verzögert, wird nur die nötige Strecke nachgescrollt; eine Nutzerbewegung beendet die Korrektur.
 

@@ -865,7 +865,7 @@ html.gesperrt, html.gesperrt body { overflow: hidden; } /* ab 3.28 ohne fixierte
 /* Herunterziehen zum Aktualisieren */
 #ziehen { position: fixed; z-index: 40; left: 50%; top: calc(env(safe-area-inset-top) - 30px); width: 30px; height: 30px; border-radius: 50%; background: var(--blatt); box-shadow: 0 2px 10px rgba(0, 0, 0, .15); opacity: 0; transform: translate(-50%, 0); pointer-events: none; display: grid; place-items: center; }
 #ziehen i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--blau); border-right-color: transparent; }
-#ziehen.laeuft i { animation: kb-dreh .7s linear infinite; }
+#ziehen.laedt i { animation: kb-dreh .7s linear infinite; }
 @keyframes kb-dreh { to { transform: rotate(360deg); } }
 /* Wischen zum Löschen (Sätze) */
 .saetze { overflow-x: hidden; }
