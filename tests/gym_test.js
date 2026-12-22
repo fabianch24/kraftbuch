@@ -1041,6 +1041,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => { const K = window.__kb, s = K.S.aktiv.uebungen[0].saetze[0]; s.kg = 80; s.wdh = 5; s.ok = true; s.art = null; K.render(); });
     const live = await p.textContent('.training-info p');
     ok(/1 Satz · 400 kg/.test(live), breite + ' px: Live-Summe im Training ' + live);
+    // ab 3.135: bestes Gewicht je Wiederholungszahl auf der Übungsseite
+    const jw = await p.evaluate(async () => { const K = window.__kb, S = K.S, alt = JSON.stringify(S.aktiv), t0 = Date.now() - 864e5; S.db.trainings.jw1 = { id: 'jw1', start: t0, ende: t0 + 3600000, t: t0, name: 'x', uebungen: [{ u: 'kh-rudern', saetze: [{ ok: true, kg: 30, wdh: 5 }, { ok: true, kg: 25, wdh: 8 }] }] };
+      S.aktiv = null; K.zeige('uebung', { id: 'kh-rudern' }); await new Promise((r) => setTimeout(r, 50)); const k = document.querySelector('[data-k="je-wdh-auf"]'); if (k) k.click(); const r = (document.querySelector('[data-k="je-wdh-8"]') || {}).textContent;
+      delete S.db.trainings.jw1; S.jeWdhAuf = false; S.aktiv = JSON.parse(alt); K.zeige('training'); return r; });
+    ok(/25 × 8/.test(jw || ''), breite + ' px: Bestes Gewicht je Wiederholungszahl ' + jw);
     // ab 3.133: Anzeige-Merker landen nicht im gespeicherten Training
     const sauber = await p.evaluate(async () => { const K = window.__kb, alt = JSON.stringify(K.S.aktiv); const A = K.S.aktiv, id = A.id; A.letzter = [0, 0]; A.uebungen[0].offen = true; A.uebungen[0].saetze[0] = { ok: true, kg: 40, wdh: 8 }; K.render();
       document.querySelector('[data-k="beenden"]').click(); document.querySelector('[data-k="beenden-ja"]').click(); await new Promise((r) => setTimeout(r, 100));

@@ -12,6 +12,7 @@ Ausgang: 3.129.0 (Zweig p87ykj). Ende: Dienstag 22.12., 10:00 Uhr.
 - [x] G. Zeit-Übungen: Signal bei erreichter Zielzeit (Wunsch bei Strong).
 - [x] H. Kleine Tippflächen und ein schwacher Kontrast im hellen Modus.
 - [x] I. Fertige Übungen im Training einklappen (Wunsch bei Hevy: weniger scrollen).
+- [x] J. Übungsseite: bestes Gewicht je Wiederholungszahl (Wunsch bei Strong).
 
 ## Geprüft, nicht mehr aktuell
 - „Änderungen in die Vorlage übernehmen“ (Hevy-Kritik): gibt es schon („In die Vorlage übernehmen?“ nach dem Training).
@@ -26,3 +27,10 @@ Ausgang: 3.129.0 (Zweig p87ykj). Ende: Dienstag 22.12., 10:00 Uhr.
 - Jefit: nur Werbeseite gefunden, keine brauchbare Kritik. https://justuseapp.com/en/app/449810000/jefit-workout-planner-gym-log/reviews
 
 Schon im Kraftbuch: RIR, Werte vom letzten Mal, leichte Woche, Plattenrechner, Aufwärmsätze, Supersätze, Gym je Übung, Notiz je Übung, Erholung, Sicherung.
+
+## Beste offene Ideen (nicht gebaut)
+1. Plattenrechner direkt am Gewichtsfeld statt nur im Übungsmenü (wie Alpha Progression).
+2. Pausenton, wenn das Handy gesperrt ist: braucht Push und einen Zeitplan-Dienst (früher gestrichen).
+3. Pull Request 5 (Apple Health) ansehen und entscheiden.
+4. Trainingsdauer anhalten können (Wunsch bei Strong).
+5. Übungssuche nach Teilmuskel, z. B. „hintere Schulter“ (Wunsch bei Strong).

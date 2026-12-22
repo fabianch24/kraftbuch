@@ -1204,6 +1204,18 @@ function tastFertig() {
   const x = S.aktiv && S.aktiv.uebungen[+m[1]], s = x && x.saetze[+m[2]]; if (s && !s.ok) satzAbhaken(+m[1], +m[2]);
 }
 
+// ab 3.135 (Nachtschicht; Wunsch bei Strong: Verlauf je Wiederholungsbereich): das schwerste Gewicht je Wiederholungszahl, nur zum Nachsehen.
+function jeWdhTeil(uid, ort) {
+  const best = {};
+  for (const tr of trainingsNeu()) for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort)) for (const s of x.saetze) {
+    const n = Math.round(s.wdh); if (zaehlt(s) && s.kg > 0 && n >= 1 && n <= 20 && (!best[n] || s.kg > best[n].kg)) best[n] = { kg: s.kg, wdh: n, wann: tr.start };
+  }
+  const l = Object.values(best).sort((a, b) => a.wdh - b.wdh); if (l.length < 2 || standardBereich(uid).einheit !== "wdh") return null;
+  return h("section", { class: "karte stapel", "data-k": "je-wdh" }, h("button", { type: "button", class: "zeile je-wdh-auf", "data-k": "je-wdh-auf", "aria-expanded": S.jeWdhAuf ? "true" : "false", onclick: () => { S.jeWdhAuf = !S.jeWdhAuf; render(); } },
+    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Bestes Gewicht je Wiederholungszahl"), h("span", { class: "klein leise" }, "Was du für wie viele Wiederholungen schon geschafft hast")), ic("rechts")),
+    S.jeWdhAuf ? l.map((r) => h("div", { class: "zeile je-wdh-zeile", "data-k": "je-wdh-" + r.wdh }, h("span", { class: "fett dehn" }, r.wdh + (r.wdh === 1 ? " Wiederholung" : " Wiederholungen")), h("span", { class: "klein leise" }, datumText(r.wann)), h("strong", { class: "zahl" }, satzKurz(uid, r)))) : null);
+}
+
 // ab 3.104 (Screenshot-Prüfung): nach dem Abhaken lag die Pausenleiste über der Frage „Wie viele Wiederholungen wären noch gegangen?“.
 // Jetzt rückt die Seite so weit hoch, dass die Reserve-Knöpfe über Pausenleiste und Reitern stehen.
 function reserveSichtbar(xi, si) {

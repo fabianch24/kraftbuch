@@ -1336,3 +1336,9 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .karte.uebung.fertig-zeile { padding: 0; }
 .fertig-auf { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 12px 14px; gap: 12px; min-height: 60px; }
 .fertig-haken { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--gruen); color: var(--auf-gruen); }
+
+/* ab 3.135: Bestes Gewicht je Wiederholungszahl */
+.je-wdh-auf { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; min-height: 44px; }
+.je-wdh-auf[aria-expanded="true"] > .ic { transform: rotate(90deg); }
+.je-wdh-zeile { gap: 10px; border-top: 1px solid var(--linie); padding-top: 8px; }
+.je-wdh-zeile .zahl { min-width: 5.5em; text-align: right; }

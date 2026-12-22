@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.135.0: Bestes Gewicht je Wiederholungszahl (Nachtschicht 22.12.)
+- Auf jeder Übungsseite aufklappbar: dein schwerstes Gewicht für 1, 2, 3 … Wiederholungen mit Datum.
+
 ## 3.134.0: „Neu im Kraftbuch“ zeigt die Neuerungen der Nacht
 - Die Karte unter „Starten“ nennt Tastaturleiste, Einklappen und Zeit-Signal.
 
