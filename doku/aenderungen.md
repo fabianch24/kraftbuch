@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.143.0
+- Beim Posten steht jetzt dabei, wenn das Training oder der Lauf schon im Feed ist („Neu posten“) (Nachtschicht).
+
 ## 3.142.0
 - Lauf, Vorlage, eigene Übung löschen und Plan beenden fragen erst nach (zweites Tippen). Vorher war bei einem Fehltipp alles sofort weg (Nachtschicht).
 

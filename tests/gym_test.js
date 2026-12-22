@@ -505,6 +505,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok((await layout(p)).length === 0 && !fehler.length, breite + ' px: Lauf-Post im Feed, keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     // ab 3.141: erneut posten behält „Stark“ und Foto
     await p.evaluate(() => { const K = window.__kb; window.__fsDB['feed/ichUid12345_lauf-1700000000000'].likes = ['leaUid123456']; K.FB.fs.getDoc = async (r) => ({ exists: () => !!window.__fsDB[r.pfad], data: () => window.__fsDB[r.pfad] }); K.S.dialog = { art: 'posten', id: 'lauf-1700000000000', text: 'Nachtrag' }; K.render(); });
+    ok(/schon im Feed/.test(await p.textContent(k('posten-schon'))) && /Neu posten/.test(await p.textContent(k('posten-los'))), 'Posten-Blatt sagt, dass der Beitrag schon im Feed steht');
     await p.click(k('posten-los')); await p.waitForFunction(() => window.__fsDB['feed/ichUid12345_lauf-1700000000000'].text === 'Nachtrag');
     const neu = await p.evaluate(() => window.__fsDB['feed/ichUid12345_lauf-1700000000000']);
     ok((neu.likes || []).join() === 'leaUid123456' && /^data:image/.test(neu.bild), 'Erneut posten behält „Stark“ und Foto');

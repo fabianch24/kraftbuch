@@ -370,6 +370,7 @@ function postenDialog(D, zu) {
     catch (x) { D.bild = null; D.fehler = "Dieses Foto lässt sich nicht öffnen. Nimm ein anderes."; }
     D.bildLaedt = false; render(); } });
   const feld = h("textarea", { class: "suche post-feld", "data-k": "posten-text", rows: "3", maxlength: "500", placeholder: "Wie lief's? (freiwillig)", value: D.text || "", oninput: (e) => { D.text = e.target.value; } });
+  const schon = ((S.feed || {}).posts || []).some((p) => p.id === S.nutzer.uid + "_" + D.id); // ab 3.143
   return [h("h2", null, "Im Feed posten"),
     lauf ? h("div", { class: "karte stapel eng" }, h("strong", null, laufTitel(lauf.lauf)),
       h("span", { class: "klein leise" }, [datumText(lauf.datum), laufSek(lauf.lauf) > 0 ? laufZeitText(laufSek(lauf.lauf)) : "", laufTempo(laufSek(lauf.lauf), laufKm(lauf.lauf))].filter(Boolean).join(" · ")))
@@ -382,7 +383,8 @@ function postenDialog(D, zu) {
     feld,
     D.fehler ? h("p", { class: "klein fehler", "data-k": "posten-fehler" }, D.fehler) : null,
     h("p", { class: "klein leise" }, "Nur deine Freunde sehen deinen Vornamen, " + (lauf ? "den Lauf (ohne Puls und Notiz)" : "das Training") + " und das Foto."),
-    knopf(D.laeuft ? "Wird gepostet …" : "Posten", () => feedPosten(D), "posten-los", "haupt breit"),
+    schon ? h("p", { class: "klein", "data-k": "posten-schon" }, "Das steht schon im Feed. Neu posten ersetzt den Beitrag, „Stark“ und Kommentare bleiben.") : null,
+    knopf(D.laeuft ? "Wird gepostet …" : schon ? "Neu posten" : "Posten", () => feedPosten(D), "posten-los", "haupt breit"),
     knopf("Abbrechen", zu, "posten-zu", "text-knopf breit")];
 }
 Object.assign(ICONS, { blase: "M5 5.5h14A1.5 1.5 0 0 1 20.5 7v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z", bild: "M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.01",
