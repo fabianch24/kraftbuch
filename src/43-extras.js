@@ -1191,8 +1191,20 @@ function vorlagenFarben() {
 function tastFeld() { const el = document.activeElement; return el && el.matches && el.matches(".satz input.zahl-eingabe") ? el : null; }
 function tastLeiste() {
   const knopfT = (text, klasse, k, was) => h("button", { type: "button", class: "knopf " + klasse, "data-k": k, ontouchend: (e) => { e.preventDefault(); was(); }, /* am Handy: ohne Klick-Nachbildung, der Fokus bleibt im Feld und die Tastatur offen */ onmousedown: (e) => e.preventDefault(), onclick: was }, text);
-  return h("div", { class: "tast-leiste", "data-k": "tast-leiste" }, knopfT("Weiter", "zweit", "tast-weiter", tastWeiter), knopfT([ic("haken"), "Satz fertig"], "haupt", "tast-fertig", tastFertig));
+  return h("div", { class: "tast-leiste", "data-k": "tast-leiste" }, h("p", { class: "tast-platten klein leise zahl", "data-k": "tast-platten" }, plattenZeile(tastFeld())), knopfT("Weiter", "zweit", "tast-weiter", tastWeiter), knopfT([ic("haken"), "Satz fertig"], "haupt", "tast-fertig", tastFertig));
 }
+// ab 3.140 (Nachtschicht; Alpha Progression zeigt die Scheiben direkt beim Eintragen): beim kg-Feld einer Lang- oder SZ-Hantel steht über der Tastatur, was auf jede Seite gehört.
+function plattenZeile(el) {
+  const m = el && /^kg-(\d+)-\d+$/.exec(el.getAttribute("data-k") || ""), x = m && S.aktiv && S.aktiv.uebungen[+m[1]], g = x && uebung(x.u).geraet;
+  const kg = x && zahl(el.value || el.placeholder);
+  const sch = (g === "lh" || g === "sz") && kg > 0 ? scheibenFuer(kg, g) : null;
+  if (!sch) return "";
+  if (!sch.seite.length && !sch.rest) return "Nur die Stange (" + kgText(sch.stange) + " kg)";
+  return "Pro Seite: " + (sch.seite.map(kgText).join(" + ") || "nichts") + " kg" + (sch.rest ? " · " + kgText(sch.rest) + " kg gehen nicht auf" : "");
+}
+for (const art of ["focusin", "input"]) document.addEventListener(art, (e) => {
+  const p = document.querySelector(".tast-platten"); if (p && e.target.matches && e.target.matches(".satz input.zahl-eingabe")) p.textContent = plattenZeile(e.target);
+});
 function tastWeiter() {
   const el = tastFeld(); if (!el) return;
   const alle = [...document.querySelectorAll(".satz:not(.ok) input.zahl-eingabe")], n = alle[alle.indexOf(el) + 1];

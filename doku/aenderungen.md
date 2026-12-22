@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.140.0
+- Beim kg-Feld einer Lang- oder SZ-Hantel steht über der Tastatur, welche Scheiben auf jede Seite gehören (Idee wie bei Alpha Progression, Nachtschicht).
+
 ## 3.139.0
 - Läufe in den Feed posten, mit Foto und Text (Fabian): Knopf „Im Feed posten“ beim Lauf und „Letzter Lauf“ beim Plus im Feed. Gezeigt werden Art, Strecke, Zeit, Tempo und Höhenmeter, nicht Puls und Notiz. Keine neue Firebase-Regel nötig.
 

@@ -1083,6 +1083,10 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       const tast = await p.evaluate(async () => { const K = window.__kb, z = () => new Promise((r) => setTimeout(r, 100)), feld = document.querySelector('[data-k="kg-0-1"]'); feld.focus(); await z();
         document.querySelector('[data-k="tast-weiter"]').click(); const a = document.activeElement.dataset.k; document.querySelector('[data-k="tast-fertig"]').click(); await z(); return [a, K.S.aktiv.uebungen[0].saetze[1].ok]; });
       ok(tast[0] === 'wdh-0-1', breite + ' px: Tastaturleiste „Weiter“ springt von kg zu Wiederholungen ' + JSON.stringify(tast));
+      // ab 3.140: Scheiben pro Seite direkt über der Tastatur
+      const platten = await p.evaluate(async () => { const K = window.__kb, A = K.S.aktiv, u = A.uebungen[0].u; A.uebungen[0].u = 'bankdruecken'; A.uebungen[0].saetze.push({ ok: false }); K.render(); const si = A.uebungen[0].saetze.length - 1, f = document.querySelector('[data-k="kg-0-' + si + '"]'); f.focus(); f.value = '80'; f.dispatchEvent(new Event('input', { bubbles: true }));
+        const t = document.querySelector('[data-k="tast-platten"]').textContent; f.value = ''; f.blur(); A.uebungen[0].saetze.pop(); A.uebungen[0].u = u; K.render(); return t; });
+      ok(/^Pro Seite: (25 \+ 5|20 \+ 10) kg$/.test(platten), breite + ' px: Scheiben pro Seite beim Eintragen ' + JSON.stringify(platten));
     }
     await p.evaluate(() => { const K = window.__kb; K.S.aktiv = null; K.S.timer = null; K.S.rirFrage = null; K.zeige('training'); });
     // ab 3.115: beendetes Training bearbeiten (kg ändern, Satz löschen mit Rückgängig, Satz dazu, Datum, Übung dazu)

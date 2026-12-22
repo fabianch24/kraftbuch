@@ -16,6 +16,8 @@ Ausgang: 3.129.0 (Zweig p87ykj). Ende: Dienstag 22.12., 10:00 Uhr.
 - [x] K. Übungssuche auch nach Hauptmuskel (Wunsch bei Strong).
 - [x] L. Nachtlauf auf GitHub veröffentlichte jede Nacht den alten main-Stand (3.114) über die Live-Seite: wiederhergestellt, Zweig auf main gebracht.
 - [x] M. Supersatz-Hinweis blieb stehen, Grammatik im Beenden-Fenster.
+- [x] N. Deine Wünsche am Morgen: Verlauf-Karte, Suchfeld weg (3.138), Läufe mit Foto in den Feed (3.139).
+- [x] O. Scheiben pro Seite direkt beim Eintragen (3.140).
 
 ## Geprüft, nicht mehr aktuell
 - „Änderungen in die Vorlage übernehmen“ (Hevy-Kritik): gibt es schon („In die Vorlage übernehmen?“ nach dem Training).
@@ -32,7 +34,7 @@ Ausgang: 3.129.0 (Zweig p87ykj). Ende: Dienstag 22.12., 10:00 Uhr.
 Schon im Kraftbuch: RIR, Werte vom letzten Mal, leichte Woche, Plattenrechner, Aufwärmsätze, Supersätze, Gym je Übung, Notiz je Übung, Erholung, Sicherung.
 
 ## Beste offene Ideen (nicht gebaut)
-1. Plattenrechner direkt am Gewichtsfeld (wie Alpha Progression).
+1. Kurzer Hinweis, wenn ein Lauf-Rekord fällt (längster oder schnellster Lauf).
 2. Trainingsdauer anhalten können (Wunsch bei Strong).
 3. Pausenton bei gesperrtem Handy: braucht Push und einen Zeitplan-Dienst (früher gestrichen).
 4. Körpermaße mit Verlaufskurve ausbauen.
