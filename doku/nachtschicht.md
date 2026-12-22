@@ -30,8 +30,10 @@ Ausgang: 3.129.0 (Zweig p87ykj). Ende: Dienstag 22.12., 10:00 Uhr.
 Schon im Kraftbuch: RIR, Werte vom letzten Mal, leichte Woche, Plattenrechner, Aufwärmsätze, Supersätze, Gym je Übung, Notiz je Übung, Erholung, Sicherung.
 
 ## Beste offene Ideen (nicht gebaut)
-1. Plattenrechner direkt am Gewichtsfeld statt nur im Übungsmenü (wie Alpha Progression).
-2. Pausenton, wenn das Handy gesperrt ist: braucht Push und einen Zeitplan-Dienst (früher gestrichen).
-3. Pull Request 5 (Apple Health) ansehen und entscheiden.
-4. Trainingsdauer anhalten können (Wunsch bei Strong).
-5. Verlauf der Körpermaße und Kalorienverbrauch schätzen (Wunsch bei Strong und Hevy; Schätzung wäre ungenau).
+1. Plattenrechner direkt am Gewichtsfeld (wie Alpha Progression).
+2. Trainingsdauer anhalten können (Wunsch bei Strong).
+3. Pausenton bei gesperrtem Handy: braucht Push und einen Zeitplan-Dienst (früher gestrichen).
+4. Körpermaße mit Verlaufskurve ausbauen.
+5. Vorlagen mit Freunden per Link teilen.
+
+Abschluss: 22.12. gegen 02:15 Uhr deutscher Zeit, Version 3.136.0 live (laut Netlify).
