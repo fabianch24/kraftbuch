@@ -722,6 +722,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const planks = await p.textContent('main');
     ok(/Plank/.test(planks) && !/Workoutk|Resistance Banded/.test(planks), 'Englisch: Plank heißt Plank (nicht „Workoutk“)');
     await p.evaluate(() => { const K = window.__kb; K.S.db.einst.sprache = 'de'; K.render(); });
+    // ab 3.136: Suche nach Muskel
+    await p.fill(k('suche'), 'hintere schulter'); await p.waitForTimeout(200); ok(/Butterfly|Fliegende|Face|Reverse/i.test(await p.textContent(k('ue-liste'))), 'Suche „hintere Schulter“ findet Übungen nach Muskel');
     await p.fill(k('suche'), 'scott'); await p.waitForTimeout(200);
     ok(/Preacher Curl/.test(await p.textContent('main')) && !/Scott-Curl/.test(await p.textContent('main')), 'Deutsch: Preacher Curl statt Scott-Curl, Suche nach Scott findet ihn');
     await p.click(k('tab-fortschritt')); ok(!(await p.$(k('fs-freunde'))), 'Fortschritt ohne Freunde');

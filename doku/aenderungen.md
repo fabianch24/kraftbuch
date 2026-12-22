@@ -2,6 +2,9 @@
 
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
+## 3.136.0: Übungen nach Muskel suchen (Nachtschicht 22.12.)
+- Die Suche findet auch den Hauptmuskel, z. B. „hintere Schulter“ oder „Gesäß“.
+
 ## 3.135.0: Bestes Gewicht je Wiederholungszahl (Nachtschicht 22.12.)
 - Auf jeder Übungsseite aufklappbar: dein schwerstes Gewicht für 1, 2, 3 … Wiederholungen mit Datum.
 

@@ -569,7 +569,7 @@ const SUCH_CACHE = new Map();
 function suchDaten(u) { // je Übung einmal: Name (eigener Teil) und Varianten, als Text, ohne Leerzeichen und als Wörter
   const schluessel = u.id + "|" + u.name + "|" + (VARIANTEN[u.v] || []).length; let d = SUCH_CACHE.get(schluessel); if (d) return d;
   const name = suchForm([u.name, u.name_en, u.name_de, u.vn, u.vne].filter(Boolean).join(" ")), rest = suchForm(variantenVon(u).map((x) => [x.name, x.name_en, x.name_de, x.vt, x.vte].filter(Boolean).join(" ")).join(" ") + " " + (u.gruppe || ""));
-  const alles = name + " " + rest; d = { name, kompakt: alles.replace(/ /g, ""), namekompakt: name.replace(/ /g, ""), woerter: [...new Set(alles.split(" ").filter((w) => w.length > 2))], namewoerter: name.split(" "), alleWoerter: alles.split(" ") };
+  const alles = name + " " + rest + " " + suchForm(muskelnVon(u.id).haupt.map((k) => MUSKEL_NAME[k]).join(" ")) /* ab 3.136: auch nach Muskel suchen, z. B. „hintere Schulter“ */; d = { name, kompakt: alles.replace(/ /g, ""), namekompakt: name.replace(/ /g, ""), woerter: [...new Set(alles.split(" ").filter((w) => w.length > 2))], namewoerter: name.split(" "), alleWoerter: alles.split(" ") };
   SUCH_CACHE.set(schluessel, d); return d;
 }
 function suchPunkte(u, woerter) { // null = kein Treffer, sonst kleiner ist besser
