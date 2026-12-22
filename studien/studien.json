@@ -1,6 +1,6 @@
 {
- "stand": "2026-12-21T01:23:17.451Z",
- "gesucht": "2026-12-15T16:25:55.384Z",
+ "stand": "2026-12-22T03:42:36.327Z",
+ "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
    "pmid": "41343037",
@@ -81,6 +81,33 @@
     "ergebnis": "The study examined the effects of high and low training volume on muscle strength, functional ability in daily life, and body composition of older adults. 31 studies with a total of 1,744 individuals aged 60 to 83 years were evaluated. On average, a high training volume increased arm and leg strength more significantly than a low volume, especially in training programs lasting longer than 12 weeks.",
     "praxis": "If you are older or train older adults, a higher training volume over a longer period leads to better strength gains.",
     "grenzen": ""
+   }
+  },
+  {
+   "pmid": "36307745",
+   "doi": "10.1007/s40279-022-01769-x",
+   "titel": "Manipulating the Resistance Training Volume in Middle-Aged and Older Adults: A Systematic Review with Meta-Analysis of the Effects on Muscle Strength and Size, Muscle Quality, and Functional Capacity.",
+   "autoren": "Marques DL, Neiva HP, Marinho DA u. a.",
+   "jahr": 2023,
+   "journal": "Sports Med",
+   "art": "Metaanalyse",
+   "thema": "volumen",
+   "kern": false,
+   "kurz": "Mehrere Sätze pro Übung bringen bei älteren Erwachsenen etwas mehr Kraft in den Beinen als ein einzelner Satz.",
+   "ergebnis": "Die Forscher verglichen einen einzelnen Satz pro Übung mit mehreren Sätzen bei Menschen ab 50 Jahren. Sie werteten 15 Studien mit 430 Teilnehmenden aus. Mehrere Sätze führten zu etwas mehr Kraft in den Beinen und einer besseren Muskelqualität. Bei der Kraft im Oberkörper, dem Muskelwachstum und der Alltagsfunktion gab es keinen klaren Unterschied zwischen einem Satz und mehreren Sätzen.",
+   "praxis": "Wenn du älter bist, reicht für den Oberkörper und das Muskelwachstum oft ein Satz pro Übung aus. Für mehr Beinkraft solltest du mehrere Sätze pro Übung machen.",
+   "grenzen": "Es braucht in Zukunft weitere qualitativ hochwertige und verblindete Studien, um die Ergebnisse zu festigen.",
+   "studien": 15,
+   "teilnehmer": 430,
+   "aufgenommen": "2026-12-22",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Multiple sets per exercise give older adults a little more leg strength than a single set.",
+    "ergebnis": "The researchers compared a single set per exercise with multiple sets in people aged 50 and older. They evaluated 15 studies with 430 participants. Multiple sets led to slightly more leg strength and better muscle quality. For upper-body strength, muscle growth, and everyday function there was no clear difference between one set and multiple sets.",
+    "praxis": "If you’re older, one set per exercise is often enough for the upper body and muscle growth. For more leg strength, you should do multiple sets per exercise.",
+    "grenzen": "Future high-quality, blinded studies are needed to confirm the results."
    }
   },
   {
@@ -783,6 +810,60 @@
     "ergebnis": "The study compared eccentric strength training (emphasized lowering phase) with conventional strength training in healthy older adults based on 11 studies. Eccentric training led to slightly more muscle strength than normal training. For muscle growth (increase in muscle mass), muscle power, and everyday functional capacity, there was no clear difference between the two methods.",
     "praxis": "If you are older or train with older individuals, you can build slightly more muscle strength with emphasized lowering movements than with conventional training.",
     "grenzen": ""
+   }
+  },
+  {
+   "pmid": "37353049",
+   "doi": "10.1016/j.neubiorev.2023.105289",
+   "titel": "Corticospinal adaptations following resistance training and its relationship with strength: A systematic review and multivariate meta-analysis.",
+   "autoren": "Gómez-Feria J, Martín-Rodríguez JF, Mir P",
+   "jahr": 2023,
+   "journal": "Neurosci Biobehav Rev",
+   "art": "Metaanalyse",
+   "thema": "tempo",
+   "kern": false,
+   "kurz": "Ein Training mit fest vorgegebenem Takt steigert die Erregbarkeit der Nervenbahnen und hängt mit dem Kraftzuwachs zusammen.",
+   "ergebnis": "Die Übersichtsarbeit untersuchte Anpassungen im Gehirn und Nervensystem nach Krafttraining mit vorgegebenem Takt (durch ein Metronom), im eigenen Tempo oder bei statischem Halten (isometrisches Training). Nur beim Training mit vorgegebenem Takt stieg die Erregbarkeit der Nervenbahnen zum Muskel deutlich an und hing mit dem Kraftzuwachs zusammen. Beim Training im eigenen Tempo oder bei Halteübungen gab es diesen Zusammenhang mit dem Kraftgewinn nicht.",
+   "praxis": "Wenn du deine Kraft über neuronale Anpassungen steigern möchtest, kannst du versuchen, die Wiederholungen nach einem fest vorgegebenen Takt auszuführen. Achte darauf, das Bewegungstempo gezielt zu steuern, anstatt die Wiederholungen rein nach Gefühl abzuspulen.",
+   "grenzen": "",
+   "studien": null,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-22",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Training with a set, fixed tempo increases the excitability of neural pathways and is linked to strength gains.",
+    "ergebnis": "The review examined adaptations in the brain and nervous system after strength training with a set tempo (using a metronome), at one's own pace, or with static holds (isometric training). Only training with a set tempo significantly increased the excitability of the neural pathways to the muscle, and this was linked to strength gains. With self-paced training or static holds, this connection to strength gains was not found.",
+    "praxis": "If you want to increase your strength through neural adaptations, you can try performing your repetitions to a set, fixed tempo. Make sure to deliberately control your movement tempo instead of just cranking out repetitions purely by feel.",
+    "grenzen": ""
+   }
+  },
+  {
+   "pmid": "35564788",
+   "doi": "10.3390/ijerph19095390",
+   "titel": "The Effects of High-Speed Resistance Training on Health Outcomes in Independent Older Adults: A Systematic Review and Meta-Analysis.",
+   "autoren": "Martins AD, Fernandes O, Pereira A u. a.",
+   "jahr": 2022,
+   "journal": "Int J Environ Res Public Health",
+   "art": "Metaanalyse",
+   "thema": "tempo",
+   "kern": false,
+   "kurz": "Schnellkräftiges Krafttraining verbessert die geistige Fitness sowie die Muskel- und Alltagsfunktion bei älteren Erwachsenen.",
+   "ergebnis": "Untersucht wurden die Auswirkungen von Krafttraining mit hoher Bewegungsgeschwindigkeit auf die Gesundheit von selbstständig lebenden älteren Erwachsenen. Insgesamt wurden 14 Studien im systematischen Review und zehn Studien in der quantitativen Auswertung zusammengefasst. Das schnelle Training verbesserte die geistige Leistung deutlich sowie das Zusammenspiel von Nerven und Muskeln und die körperliche Funktionsfähigkeit spürbar. Besonders Programme ab zehn Wochen Dauer mit drei Einheiten pro Woche brachten klare Verbesserungen für die Nerv-Muskel-Funktion.",
+   "praxis": "Wenn du ältere Menschen beim Training betreust oder selbst im Alter fit bleiben willst, kann schnelles Bewegen der Gewichte dreimal pro Woche über mindestens zehn Wochen sinnvoll sein.",
+   "grenzen": "Künftige Studien müssen längere Nachbeobachtungen von mindestens sechs Monaten nutzen, um zu prüfen, wie lange die Erfolge anhalten.",
+   "studien": 14,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-22",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Fast strength training improves mental fitness and muscle and everyday function in older adults.",
+    "ergebnis": "The effects of high-velocity strength training on the health of independently living older adults were examined. In total, 14 studies were included in the systematic review and 10 studies in the quantitative analysis. The fast training significantly improved mental performance, as well as neuromuscular coordination and physical functional ability. Programs lasting at least 10 weeks with 3 sessions per week produced clear improvements in neuromuscular function.",
+    "praxis": "If you train older people or want to stay fit yourself as you age, moving the weights quickly three times a week for at least 10 weeks can be beneficial.",
+    "grenzen": "Future studies need to use longer follow-up periods of at least 6 months to see how long the benefits last."
    }
   },
   {
@@ -1677,6 +1758,33 @@
    }
   },
   {
+   "pmid": "35976540",
+   "doi": "10.1186/s40798-022-00497-w",
+   "titel": "Acute Neuromuscular, Physiological and Performance Responses After Strength Training in Runners: A Systematic Review and Meta-Analysis.",
+   "autoren": "de Carvalho E Silva GI, Brandão LHA, Dos Santos Silva D u. a.",
+   "jahr": 2022,
+   "journal": "Sports Med Open",
+   "art": "Metaanalyse",
+   "thema": "ausdauer",
+   "kern": false,
+   "kurz": "Ein vorheriges Krafttraining mindert kurzfristig die Kraft und Ausdauer beim Laufen und verstärkt Muskelkater sowie Anstrengung.",
+   "ergebnis": "Untersucht wurden die direkten Auswirkungen einer Krafttrainingseinheit auf die Laufleistung und körperliche Reaktionen von Läufern anhand von 19 Studien, von denen 13 in die Metaanalyse eingingen. Nach dem Krafttraining sanken das Drehmoment der Muskulatur (Spitzenkraft) und die Laufleistung, während Muskelkater, Muskelabbaustoffe im Blut und die gefühlte Anstrengung deutlich anstiegen. Bei Herzfrequenz, Sauerstoffaufnahme, Laktat oder Sprunghöhe gab es hingegen keine klaren Unterschiede.",
+   "praxis": "Wenn du Laufen und Krafttraining kombinierst, plane anstrengende Laufeinheiten besser nicht direkt nach dem Krafttraining ein. Du bist sonst schneller erschöpft und deine Laufgeschwindigkeit kann leiden.",
+   "grenzen": "Die methodische Qualität der eingeschlossenen Studien wurde von den Autoren lediglich als annehmbar eingestuft.",
+   "studien": 19,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-22",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Prior strength training reduces strength and endurance while running in the short term, and increases muscle soreness and perceived effort.",
+    "ergebnis": "The immediate effects of a strength training session on running performance and physiological responses in runners were examined based on 19 studies, 13 of which were included in the meta-analysis. After strength training, muscle torque (peak force) and running performance decreased, while muscle soreness, muscle damage markers in the blood, and perceived effort increased significantly. In contrast, there were no clear differences in heart rate, oxygen uptake, lactate, or jump height.",
+    "praxis": "If you combine running and strength training, it is better not to schedule demanding running sessions directly after strength training. Otherwise, you will exhaust faster, and your running speed may suffer.",
+    "grenzen": "The methodological quality of the included studies was rated by the authors as only acceptable."
+   }
+  },
+  {
    "pmid": "28756746",
    "doi": "10.1089/rej.2017.1921",
    "titel": "Nordic Walking Can Be Incorporated in the Exercise Prescription to Increase Aerobic Capacity, Strength, and Quality of Life for Elderly: A Systematic Review and Meta-Analysis.",
@@ -1947,6 +2055,33 @@
    }
   },
   {
+   "pmid": "39994007",
+   "doi": "10.1007/s00421-025-05736-y",
+   "titel": "The effects of normobaric hypoxic resistance training on muscle strength in healthy adults.",
+   "autoren": "Wang H, Tuerhongjiang M, Zeng Z u. a.",
+   "jahr": 2025,
+   "journal": "Eur J Appl Physiol",
+   "art": "Metaanalyse",
+   "thema": "sonstiges",
+   "kern": false,
+   "kurz": "Krafttraining bei verringertem Sauerstoffgehalt kann die Maximalkraft bei gesunden Erwachsenen leicht bis moderat steigern.",
+   "ergebnis": "Untersucht wurde Krafttraining unter Sauerstoffmangel bei normalem Luftdruck im Vergleich zu gewöhnlichem Training anhand von 22 Studien mit 487 gesunden Erwachsenen. Das Training steigerte die Maximalkraft (das höchste Gewicht für genau eine Wiederholung) leicht bis moderat, hatte aber keinen klaren Einfluss auf statische oder gleichbleibend schnelle Muskelkraft. Die besten Zuwächse zeigten sich bei einem Sauerstoffgehalt von 14 bis 16 Prozent und Gewichten von 60 bis 80 Prozent der Maximalkraft, besonders bei Untrainierten.",
+   "praxis": "Wenn du deine Maximalkraft weiter steigern möchtest, könnte Krafttraining unter reduziertem Sauerstoffgehalt mit moderaten Gewichten nützlich sein. Besonders als Einsteiger erzielst du damit laut der Datenlage die stärksten Zuwächse.",
+   "grenzen": "Es werden weitere qualitativ hochwertige Studien benötigt, um die Ergebnisse zu bestätigen und die Mechanismen dahinter zu verstehen.",
+   "studien": 22,
+   "teilnehmer": 487,
+   "aufgenommen": "2026-12-22",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Strength training in low-oxygen conditions can slightly to moderately increase maximal strength in healthy adults.",
+    "ergebnis": "The review looked at strength training with reduced oxygen at normal air pressure compared with regular training, using 22 studies with 487 healthy adults. The training slightly to moderately increased maximal strength (the heaviest weight you can lift for one rep) but had no clear effect on static or consistently fast muscle strength. The biggest gains were seen with an oxygen level of 14 to 16 percent and loads of 60 to 80 percent of maximal strength, especially in untrained people.",
+    "praxis": "If you want to boost your maximal strength, training in reduced-oxygen air with moderate weights might help. As a beginner, the data show you can get the strongest gains this way.",
+    "grenzen": "More high-quality studies are needed to confirm the findings and to understand the underlying mechanisms."
+   }
+  },
+  {
    "pmid": "39484808",
    "doi": "10.1139/apnm-2024-0128",
    "titel": "Resistance training, skeletal muscle hypertrophy, and glucose homeostasis: how related are they? A Systematic review and Meta-analysis.",
@@ -1971,6 +2106,33 @@
     "ergebnis": "The researchers looked at 33 studies on the link between strength training, gains in lean mass, and improvements in sugar metabolism. Strength training led, compared with before training, to more lean mass as well as better glucose tolerance (blood sugar processing) and higher insulin sensitivity. However, the increase in lean mass was not a clear cause of the improvements in blood sugar values.",
     "praxis": "When you do strength training, you can improve your metabolic health without that success having to be tied to visible muscle growth.",
     "grenzen": "More precisely controlled studies with exact details on training parameters are needed to create concrete guidelines for metabolic health."
+   }
+  },
+  {
+   "pmid": "38876638",
+   "doi": "10.1016/j.jbmt.2024.02.007",
+   "titel": "Effect of resistance training on quadriceps femoris muscle thickness obtained by ultrasound: A systematic review with meta-analysis.",
+   "autoren": "Soares ALC, Carvalho RF, Mogami R u. a.",
+   "jahr": 2024,
+   "journal": "J Bodyw Mov Ther",
+   "art": "Metaanalyse",
+   "thema": "sonstiges",
+   "kern": false,
+   "kurz": "Krafttraining baut die Oberschenkelmuskeln im Schnitt um 16,6 Prozent auf, messbar aber erst ab acht Wochen.",
+   "ergebnis": "Die Untersuchung prüfte anhand von 10 Studien an gesunden Erwachsenen, wie stark Krafttraining die Muskeldicke des vorderen Oberschenkels vergrößert. Im Schnitt wuchs der Muskel durch das Training um 16,6 Prozent. Ein deutlicher Zuwachs ließ sich in den Untergruppen jedoch erst nach mindestens acht Trainingswochen feststellen.",
+   "praxis": "Hab Geduld beim Beintraining: Sichtbare und messbare Muskelzuwächse am Oberschenkel stellen sich meist erst nach mindestens acht Wochen ein.",
+   "grenzen": "",
+   "studien": 10,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-22",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Strength training builds thigh muscles by an average of 16.6 percent, but measurably only from eight weeks on.",
+    "ergebnis": "Based on 10 studies in healthy adults, the review examined how much strength training increases the muscle thickness of the front thigh. On average, the muscle grew by 16.6 percent through training. In the subgroups, however, significant growth was only detected after at least eight weeks of training.",
+    "praxis": "Be patient with your leg training: Visible and measurable muscle gains on the thighs usually only appear after at least eight weeks.",
+    "grenzen": ""
    }
   },
   {
@@ -2121,6 +2283,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie „Set“ oder „Hypertrophie“ / nicht erlaubte Formulierung im Text wie „Effekt“ / implizit Statistik (wobei hier „klarer Nutzen“ steht, aber prüfe auf unerlaubte Wörter)"
   },
+  "33554654": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Übertreibung: Formulierung \"spürbar verbessern\" suggeriert einen wahrnehmbaren Effekt, obwohl der Abstract nur einen trivialen (Stärke) bzw. kleinen (Ausdauer) Effekt berichtet.; Tipp, der nicht aus dem Abstract folgt: Der Praxisteil empfiehlt das Ausprobieren nitratreicher Lebensmittel, was im …"
+  },
   "33670701": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: teilnehmer: 0 – Zahl steht nicht im Abstract, es gibt keine Angabe zur Teilnehmerzahl.; praxis: Empfehlung, beide Proteinquellen zu nutzen – ein Tipp, der nicht aus dem Abstract folgt."
@@ -2157,9 +2323,9 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben – im Abstract wird keine Teilnehmerzahl genannt und 0 ist offensichtlich falsch."
   },
-  "35564788": {
+  "35038063": {
    "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Angabe \"teilnehmer\": 0 – eine Teilnehmerzahl wird im Abstract nicht genannt und die 0 ist offensichtlich falsch.; Die Aussage, dass die körperliche Leistungsfähigkeit mittelstark verbessert wurde, widerspricht dem Abstract, das sowohl einen positiven (SMD = 0.55) als auch einen negativen (SMD = …"
+   "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts „resistance-trainierten“ im Text; Verwendung des Statistikbegriffs im Abstract, der im deutschen Text vorkommt (wobei hier spezifisch englische Fachwörter wie 'Set' oder 'Hypertrophie' genannt sind; 'resistance-trainierten' ist ein englisches Fachwort/Anglizismus)"
   },
   "35608815": {
    "versuche": 1,
@@ -2168,6 +2334,10 @@
   "35689750": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe der Teilnehmerzahl (0) ist nicht im Abstract enthalten bzw. falsch"
+  },
+  "36223874": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Zusammenfassung behauptet, dass Muskelmasse bereits nach 2–12 Wochen Krafttraining steigt, obwohl der Abstract diese Zeitspanne nur für Kraft, RFD und Muskelaktivierung nennt"
   },
   "36235862": {
    "versuche": 2,
@@ -2242,8 +2412,8 @@
    "grund": "Prüfung nicht bestanden: Das Wort 'gesunden' im Satz '23 randomisierte Studien mit insgesamt 743 gesunden Tennisspielern' geht über den Abstract hinaus (dort steht nur 'tennis players').; Das englische Fachwort 'setzt' bzw. 'setze' wurde in der Praxis verwendet ('setze auf Stabilisationsübungen')."
   },
   "40917577": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Gesamtzahl genannt wird"
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Praxis-Abschnitt enthält eine Empfehlung („Für sichtbaren Muskelaufbau …\") die im Abstract nicht erwähnt wird"
   },
   "41187796": {
    "versuche": 1,
@@ -2306,11 +2476,12 @@
    "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts bzw. Begriffs im JSON-Schlüssel oder Kontext nicht relevant, aber Prüfung auf Statistikbegriffe zeigt: Der Abstract enthält 'significantly', 'SMD', '95% CI', 'P = 0.018', während die Zusammenfassung diese vermeidet; allerdings enthält der Abstract …"
   },
   "43155272": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts 'Sets' (bzw. 'halbe Sätze', 'direkte Sätze') teilweise im Text, wobei 'Sets' ein englisches Fachwort ist.; Statistikbegriff oder verbotenes Wort: 'Meta-Regressionen' bzw. 'Meta-Regressions' (Regression/Meta-Regressions); Die Aussage im Praxisteil '...pro Übung …"
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Angabe der Anzahl Studien und Teilnehmenden mit 0 stimmt nicht mit dem Abstract (es wurden mehrere Studien analysiert)."
   }
  },
  "abgelehnt": {
+  "11753768": "KI: Die Arbeit untersucht Patienten mit chronischen Rückenschmerzen und Maßnahmen zur Rehabilitation statt gesunde Trainierende.",
   "19821388": "Patienten, Kinder oder Tiere",
   "20974785": "Patienten, Kinder oder Tiere",
   "22765281": "KI: Die Arbeit untersucht Atemmuskeltraining zur Steigerung der Ausdauerleistung und nicht klassisches Krafttraining oder Muskelaufbau.",
@@ -2337,7 +2508,9 @@
   "30192317": "Patienten, Kinder oder Tiere",
   "30475963": "Patienten, Kinder oder Tiere",
   "30518122": "Patienten, Kinder oder Tiere",
+  "30573007": "Patienten, Kinder oder Tiere",
   "30622734": "Patienten, Kinder oder Tiere",
+  "31227491": "kein Abstract",
   "31233069": "Patienten, Kinder oder Tiere",
   "31345646": "Patienten, Kinder oder Tiere",
   "31505890": "Patienten, Kinder oder Tiere",
@@ -2367,6 +2540,7 @@
   "35183490": "Patienten, Kinder oder Tiere",
   "35248264": "Patienten, Kinder oder Tiere",
   "35273011": "Patienten, Kinder oder Tiere",
+  "35409505": "Patienten, Kinder oder Tiere",
   "35411694": "Patienten, Kinder oder Tiere",
   "35577407": "Patienten, Kinder oder Tiere",
   "35619569": "Patienten, Kinder oder Tiere",
@@ -2389,6 +2563,7 @@
   "37417618": "Patienten, Kinder oder Tiere",
   "37571361": "Patienten, Kinder oder Tiere",
   "37788151": "Patienten, Kinder oder Tiere",
+  "37803506": "KI: Die Arbeit untersucht Atemmuskeltraining zur Senkung des Blutdrucks und kein klassisches Krafttraining für Muskelaufbau oder Kraftzuwachs.",
   "37880727": "KI: Die Studie untersucht Patientinnen und Patienten mit Muskel-Skelett-Erkrankungen statt gesunder Erwachsener.",
   "37924459": "KI: Es handelt sich laut Methodenteil um eine narrative Übersichtsarbeit und nicht um eine Metaanalyse oder ein systematisches Review.",
   "37964288": "Patienten, Kinder oder Tiere",
@@ -2452,7 +2627,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-21",
-  "start": 320
+  "tag": "2026-12-22",
+  "start": 400
  }
 }
