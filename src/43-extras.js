@@ -1231,11 +1231,26 @@ function jeWdhTeil(uid, ort) {
 // ab 3.104 (Screenshot-Prüfung): nach dem Abhaken lag die Pausenleiste über der Frage „Wie viele Wiederholungen wären noch gegangen?“.
 // Jetzt rückt die Seite so weit hoch, dass die Reserve-Knöpfe über Pausenleiste und Reitern stehen.
 function reserveSichtbar(xi, si) {
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    const el = document.querySelector('[data-k="reserve-' + xi + '-' + si + '"]'), u = document.querySelector(".unten"); if (!el || !u) return;
+  const ende = performance.now() + 1800; let finger = false, geplant = 0;
+  const abbruch = () => { finger = true; cancelAnimationFrame(geplant); aufraeumen(); };
+  const eingaben = ["touchstart", "pointerdown", "wheel", "keydown"];
+  function aufraeumen() { for (const art of eingaben) window.removeEventListener(art, abbruch, true); }
+  for (const art of eingaben) window.addEventListener(art, abbruch, { capture: true, passive: true, once: true });
+  let scrollY = window.scrollY;
+  const pruefen = () => {
+    if (finger || performance.now() > ende) return aufraeumen();
+    const el = document.querySelector('[data-k="reserve-' + xi + '-' + si + '"]'), u = document.querySelector(".unten");
+    if (!el || !u) return aufraeumen();
+    // Nach jedem Layout-Frame erneut prüfen: Timer und untere Leiste können nach dem Rendern noch wachsen.
     const frei = u.getBoundingClientRect().top - 12, r = el.getBoundingClientRect();
-    if (r.bottom > frei) window.scrollBy({ top: Math.min(r.bottom - frei, Math.max(0, r.top - 80)), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  }));
+    if (r.bottom > frei) {
+      const dy = Math.min(r.bottom - frei, Math.max(0, r.top - 80));
+      if (dy > 0) { window.scrollBy({ top: dy, behavior: "auto" }); scrollY = window.scrollY; }
+    }
+    if (Math.abs(window.scrollY - scrollY) > 2) return aufraeumen();
+    geplant = requestAnimationFrame(pruefen);
+  };
+  geplant = requestAnimationFrame(() => requestAnimationFrame(pruefen));
 }
 
 // ab 3.110 (Fabian: Strong-Import legte englische Übungen ohne Bilder an): beim Start und nach dem Abgleich alle „eigen-imp-…“-Übungen

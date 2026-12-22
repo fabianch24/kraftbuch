@@ -84,6 +84,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(await p.locator('.uebung').count() === 5 && await p.locator('[data-k^="satz-0-"]').count() === 3, 'Push startet mit 5 Übungen zu je 3 Sätzen');
     await satz(p, 0, 0, '60', '8');
     ok(await p.isVisible(k('reserve-0-0')), 'Nach dem Haken fragt das Kraftbuch nach der Reserve');
+    ok(!!(await p.$(k('timer-naechst'))), 'Pausenleiste zeigt nach dem ersten Satz „Als Nächstes“ und wächst um eine Zeile');
     await p.waitForTimeout(700); { const lage = await p.evaluate(() => { const r = document.querySelector('[data-k="reserve-0-0"]').getBoundingClientRect(), u = document.querySelector('.unten').getBoundingClientRect(); return [Math.round(r.bottom), Math.round(u.top)]; });
       ok(lage[0] <= lage[1], 'Reserve-Frage steht über der Pausenleiste (ab 3.104) ' + JSON.stringify(lage)); }
     await p.click(k('rir-0-0-2'));

@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.145.0: Reserve-Frage bleibt über der Pausenleiste
+- Nach dem Abhaken wird die Reserve-Frage bis zu 1,8 Sekunden nach Layoutänderungen erneut geprüft. Wächst die untere Leiste verzögert, wird nur die nötige Strecke nachgescrollt; eine Nutzerbewegung beendet die Korrektur.
+
 Neueste Version oben (aus LIESMICH.md ausgelagert, 11.12.2026). Überblick: `grep -n '^## ' doku/aenderungen.md`.
 
 ## 3.144.0: Apple Health über Kurzbefehle
