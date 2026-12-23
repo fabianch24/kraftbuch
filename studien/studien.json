@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-22T03:42:36.327Z",
+ "stand": "2026-12-23T02:50:56.994Z",
  "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
@@ -840,6 +840,33 @@
    }
   },
   {
+   "pmid": "37494124",
+   "doi": "10.1519/JSC.0000000000004490",
+   "titel": "Intentionally Slow Concentric Velocity Resistance Exercise and Strength Adaptations: A Meta-Analysis.",
+   "autoren": "Hermes MJ, Fry AC",
+   "jahr": 2023,
+   "journal": "J Strength Cond Res",
+   "art": "Metaanalyse",
+   "thema": "tempo",
+   "kern": false,
+   "kurz": "Schnelles oder normales Training steigert die Muskelkraft stärker als absichtlich langsames Anheben des Gewichts.",
+   "ergebnis": "Die Arbeit verglich absichtlich langsames Anheben mit schnellerem oder normalem Bewegungstempo im Krafttraining. Insgesamt wurden 24 Studien mit 625 gesunden Personen ausgewertet. Schnelleres oder normales Training führte zu einem etwas größeren Kraftzuwachs als sehr langsames Training. Frauen profitierten dabei besonders deutlich von schnellerem Training.",
+   "praxis": "Wenn du deine Muskelkraft maximal steigern willst, solltest du das Gewicht nicht absichtlich langsam anheben, sondern mit normaler oder schneller Geschwindigkeit.",
+   "grenzen": "",
+   "studien": 24,
+   "teilnehmer": 625,
+   "aufgenommen": "2026-12-23",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Fast or normal training increases muscle strength more than intentionally lifting the weight slowly.",
+    "ergebnis": "The work compared intentionally slow lifting with a faster or normal movement tempo in strength training. In total, 24 studies with 625 healthy individuals were evaluated. Faster or normal training led to a slightly greater gain in strength than very slow training. Women profited particularly clearly from faster training.",
+    "praxis": "If you want to maximally increase your muscle strength, you should not intentionally lift the weight slowly, but at a normal or fast speed.",
+    "grenzen": ""
+   }
+  },
+  {
    "pmid": "35564788",
    "doi": "10.3390/ijerph19095390",
    "titel": "The Effects of High-Speed Resistance Training on Health Outcomes in Independent Older Adults: A Systematic Review and Meta-Analysis.",
@@ -944,6 +971,33 @@
     "kurz": "Different types of strength training increase strength in older age, with machine-based training showing the strongest effect.",
     "ergebnis": "The effects of machine-based training, free weights, bodyweight exercises, elastic bands, and mixed training on strength in older adults were investigated. 102 studies with a total of 4.754 participants with an average age of 70 years were evaluated. All training types significantly increased strength compared to a control group, with machine-based training achieving the largest gains, followed by free weights, elastic bands, mixed training, and bodyweight training.",
     "praxis": "You can choose the type of training that you enjoy the most and is most practical for you, as long as the intensity and volume are right. If you want to maximize strength in older age, machines are the most effective according to the study.",
+    "grenzen": ""
+   }
+  },
+  {
+   "pmid": "35742311",
+   "doi": "10.3390/ijerph19127061",
+   "titel": "Effect of Flywheel versus Traditional Resistance Training on Change of Direction Performance in Male Athletes: A Systematic Review with Meta-Analysis.",
+   "autoren": "Chaabene H, Markov A, Prieske O u. a.",
+   "jahr": 2022,
+   "journal": "Int J Environ Res Public Health",
+   "art": "Metaanalyse",
+   "thema": "uebungen",
+   "kern": false,
+   "kurz": "Schwungrad-Krafttraining verbessert die Richtungswechsel-Leistung bei männlichen Sportlern stärker als herkömmliches Krafttraining.",
+   "ergebnis": "Die Studie verglich die Wirkung von Schwungrad-Krafttraining mit herkömmlichem Krafttraining auf die Richtungswechsel-Leistung bei männlichen Sportlern. Insgesamt wurden 7 Studien ausgewertet. Das Schwungrad-Krafttraining führte im Vergleich zum herkömmlichen Krafttraining zu einer deutlich stärkeren Verbesserung der Richtungswechsel-Leistung. Maximal 2 Einheiten pro Woche und insgesamt höchstens 12 Einheiten Schwungrad-Training zeigten dabei die besten Ergebnisse.",
+   "praxis": "Wenn du deine Richtungswechsel-Leistung verbessern möchtest, kannst du Schwungrad-Krafttraining in dein Training einbauen. Bereits bis zu 2 Einheiten pro Woche mit insgesamt maximal 12 Einheiten bringen dir dabei den größten Nutzen.",
+   "grenzen": "",
+   "studien": 7,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-23",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Flywheel resistance training improves change-of-direction performance in male athletes more than conventional resistance training.",
+    "ergebnis": "The study compared the effect of flywheel resistance training with conventional resistance training on change-of-direction performance in male athletes. A total of 7 studies were evaluated. Flywheel resistance training led to a significantly greater improvement in change-of-direction performance compared to conventional resistance training. A maximum of 2 sessions per week and a maximum of 12 sessions in total of flywheel training showed the best results.",
+    "praxis": "If you want to improve your change-of-direction performance, you can incorporate flywheel resistance training into your workout. Up to 2 sessions per week with a maximum of 12 sessions in total already bring you the greatest benefit.",
     "grenzen": ""
    }
   },
@@ -1053,6 +1107,33 @@
     "ergebnis": "The effects of exercise on muscle fascicle architecture were examined using 66 studies with 2090 people. Resistance training led to significantly greater increases in muscle fascicle length than endurance training or stretching. Changes in this muscle structure were also related to gains in muscle size and muscle strength.",
     "praxis": "If you want to increase your muscle fascicle length and fascicle angle, research shows that resistance training leads to this.",
     "grenzen": "There was evidence of small-study bias, and only four of the 66 studies had a low risk of methodological bias."
+   }
+  },
+  {
+   "pmid": "39163393",
+   "doi": "10.1080/02640414.2024.2391657",
+   "titel": "Effects of complex training compared to resistance training alone on physical fitness of healthy individuals: A systematic review with meta-analysis.",
+   "autoren": "Thapa RK, Uysal HŞ, Clemente FM u. a.",
+   "jahr": 2024,
+   "journal": "J Sports Sci",
+   "art": "Metaanalyse",
+   "thema": "programm",
+   "kern": false,
+   "kurz": "Komplextraining verbessert Schnelligkeit und Sprungkraft etwas besser als reines Krafttraining.",
+   "ergebnis": "Die Studie verglich Komplextraining (Kombination aus Kraftübungen und explosiven Übungen) mit reinem Krafttraining in 32 Studien mit 726 Teilnehmenden. Beide Trainingsformen verbesserten die Maximalkraft (das höchste Gewicht für eine Wiederholung) bei Kniebeugen und Bankdrücken ähnlich gut. Komplextraining führte jedoch zu etwas besseren Ergebnissen beim Sprinten über 5 und 20 Meter, bei Richtungswechseln und bei Sprüngen aus der Ausholbewegung.",
+   "praxis": "Du kannst Kraftübungen mit explosiven Sprung- oder Sprintübungen kombinieren, um deine Schnelligkeit und Sprungkraft noch gezielter zu verbessern. Am besten planst du dafür etwa 3 Einheiten pro Woche über mindestens 7 Wochen ein.",
+   "grenzen": "Die Verlässlichkeit der Ergebnisse ist laut den Forschenden niedrig bis sehr niedrig.",
+   "studien": 32,
+   "teilnehmer": 726,
+   "aufgenommen": "2026-12-23",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Complex training improves speed and jumping power slightly better than strength training alone.",
+    "ergebnis": "The study compared complex training (combining strength exercises and explosive exercises) with strength training alone across 32 studies with 726 participants. Both forms of training improved maximum strength (the heaviest weight for one repetition) in squats and bench press similarly well. However, complex training led to slightly better results in sprinting over 5 and 20 meters, in changes of direction, and in countermovement jumps.",
+    "praxis": "You can combine strength exercises with explosive jumping or sprinting exercises to improve your speed and jumping power in an even more targeted way. It is best to schedule about 3 sessions per week for at least 7 weeks for this.",
+    "grenzen": "According to the researchers, the reliability of the results is low to very low."
    }
   },
   {
@@ -1974,6 +2055,33 @@
    }
   },
   {
+   "pmid": "37053143",
+   "doi": "10.1371/journal.pone.0284216",
+   "titel": "Muscle strength gains per week are higher in the lower-body than the upper-body in resistance training experienced healthy young women-A systematic review with meta-analysis.",
+   "autoren": "Jung R, Gehlert S, Geisler S u. a.",
+   "jahr": 2023,
+   "journal": "PLoS One",
+   "art": "Metaanalyse",
+   "thema": "personen",
+   "kern": false,
+   "kurz": "Erfahrene Frauen bauen im Unterkörper schneller Kraft auf als im Oberkörper, bei Anfängerinnen gibt es diesen Unterschied nicht.",
+   "ergebnis": "Die Untersuchung von 31 Studien mit 621 Frauen analysierte die Wirkung von Wiederholungen pro Satz und Trainingshäufigkeit auf die Maximalkraft (das höchste Gewicht für genau eine Wiederholung). Im Unterkörper brachten 1 bis 6 Wiederholungen den höchsten Kraftgewinn von 17,4 Prozent. Der Unterkörper sollte zweimal pro Woche trainiert werden, der Oberkörper zwei- bis dreimal pro Woche.",
+   "praxis": "Wenn du als fortgeschritten trainierende Frau deine Kraft steigern willst, erreichst du im Unterkörper schnellere Fortschritte als im Oberkörper. Plane für den Unterkörper zwei Einheiten pro Woche ein und für den Oberkörper zwei bis drei.",
+   "grenzen": "",
+   "studien": 31,
+   "teilnehmer": 621,
+   "aufgenommen": "2026-12-23",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Experienced women build lower-body strength faster than upper-body strength, while beginners do not show this difference.",
+    "ergebnis": "The review of 31 studies with 621 women analyzed the effect of repetitions per set and training frequency on maximum strength (the heaviest weight for exactly one repetition). In the lower body, 1 to 6 repetitions produced the highest strength gain of 17.4 percent. The lower body should be trained twice per week, and the upper body two to three times per week.",
+    "praxis": "If you want to increase your strength as an advanced female lifter, you will make faster progress in your lower body than in your upper body. Schedule two sessions per week for your lower body and two to three for your upper body.",
+    "grenzen": ""
+   }
+  },
+  {
    "pmid": "29471456",
    "doi": "10.1093/ageing/afy009",
    "titel": "Effects of resistance training, endurance training and whole-body vibration on lean body mass, muscle strength and physical performance in older people: a systematic review and network meta-analysis.",
@@ -2367,9 +2475,21 @@
    "versuche": 2,
    "grund": "Prüfung nicht bestanden: Die Aussage, dass Krafttraining den Körperfettanteil \"verbessert\", ist unpräzise und kehrt die im Abstract beschriebene Richtung (Reduktion, SMD = -0.4) um."
   },
+  "38637473": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Die Erklärung von Maximalkraft als „das höchste Gewicht für genau eine Wiederholung“ ist ein Tipp, der nicht aus dem Abstract stammt.; Die Formulierung „etwas deutlichere Effekte“ übertreibt die im Abstract angegebenen kleinen Effektgrößen (d = 0.20-0.30) und weicht von der dortigen Beschreibung …"
+  },
   "38744142": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Übertreibung: Formulierung \"Ein höheres Trainingsvolumen bringt ... mehr Muskelwachstum\" ist sicherer als das im Abstract nur als \"suggests\" dargestellte Ergebnis.; Tipp, der nicht aus dem Abstract folgt: Hinweis auf \"mehr Gesamtwiederholungen und Sätze\" wird im Abstract nicht erwähnt."
+  },
+  "39063580": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Typo: '系统ischen Blutdruck' enthält chinesische Zeichen und ist kein Begriff aus dem Abstract; Falsche Bezeichnung: 'systemischen Blutdruck' statt 'systolischer Blutdruck', weicht vom Abstract ab"
+  },
+  "39064615": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Angabe von 'studien': 0 und 'teilnehmer': 0 – im Abstract werden keine Zahlen zu Studien- oder Teilnehmeranzahl genannt; die Nullen sind nicht aus dem Abstract ableitbar und widersprechen der Aussage, dass eine Meta-Analyse durchgeführt wurde."
   },
   "39129754": {
    "versuche": 1,
@@ -2549,6 +2669,8 @@
   "35968662": "Patienten, Kinder oder Tiere",
   "36091394": "Patienten, Kinder oder Tiere",
   "36192838": "KI: Die Arbeit untersucht erwachsene Lebertransplantations-Patienten, nicht gesunde Erwachsene.",
+  "36326018": "Patienten, Kinder oder Tiere",
+  "36326999": "Patienten, Kinder oder Tiere",
   "36399498": "Patienten, Kinder oder Tiere",
   "36497565": "Patienten, Kinder oder Tiere",
   "36828318": "KI: Die meisten Teilnehmenden in den ausgewerteten Studien waren unter 18 Jahre alt.",
@@ -2570,12 +2692,16 @@
   "38018392": "Patienten, Kinder oder Tiere",
   "38332806": "Patienten, Kinder oder Tiere",
   "38428290": "Patienten, Kinder oder Tiere",
+  "38592200": "Patienten, Kinder oder Tiere",
   "38612975": "Patienten, Kinder oder Tiere",
+  "38633989": "Patienten, Kinder oder Tiere",
   "38708322": "Patienten, Kinder oder Tiere",
   "38794843": "Patienten, Kinder oder Tiere",
   "38970716": "Patienten, Kinder oder Tiere",
   "39071082": "Patienten, Kinder oder Tiere",
+  "39153023": "KI: Die Studie untersucht Krebspatienten während einer Chemotherapie und keine gesunden Erwachsenen.",
   "39267026": "Patienten, Kinder oder Tiere",
+  "39291293": "Patienten, Kinder oder Tiere",
   "39368450": "Patienten, Kinder oder Tiere",
   "39567607": "Patienten, Kinder oder Tiere",
   "39572015": "Patienten, Kinder oder Tiere",
@@ -2585,6 +2711,7 @@
   "39946864": "Patienten, Kinder oder Tiere",
   "40090422": "Patienten, Kinder oder Tiere",
   "40166718": "Patienten, Kinder oder Tiere",
+  "40455786": "Patienten, Kinder oder Tiere",
   "40456518": "Patienten, Kinder oder Tiere",
   "40469857": "Patienten, Kinder oder Tiere",
   "40493599": "kein Abstract",
@@ -2609,6 +2736,7 @@
   "41877354": "KI: Die Studie untersucht Behandlungen mit Medikamenten gegen Übergewicht oder Adipositas und ist daher nicht für gesundes Krafttraining relevant.",
   "42045298": "KI: Studie untersucht ältere Menschen mit kognitiver Beeinträchtigung, nicht gesunde Erwachsene.",
   "42155970": "Patienten, Kinder oder Tiere",
+  "42245548": "kein Abstract",
   "42309659": "Patienten, Kinder oder Tiere",
   "42422842": "Patienten, Kinder oder Tiere",
   "42484554": "kein Abstract",
@@ -2627,7 +2755,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-22",
-  "start": 400
+  "tag": "2026-12-23",
+  "start": 480
  }
 }
