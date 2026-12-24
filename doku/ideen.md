@@ -1,6 +1,6 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.186.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.187.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
 Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182, das Zusammenlegen eigener Übungen mit 3.186 erledigt.
@@ -12,6 +12,11 @@ Nicht übernommen: Video je Satz und Erholungs-Schätzung je Muskel (viel Aufwan
 Klein, braucht Fabians Ja (Firestore-Regeln): Wer sein Konto löscht, nachdem eine Freundschaft schon beendet war, hinterlässt bei alten Beiträgen sein „Stark“ (nur eine zufällige Kennung, kein Name).
 
 Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierfach gedrosselter Prozessor, keine Ansicht über 0,4 s), Dunkelmodus, Kontrast (axe, WCAG AA, 16 Ansichten), Sicherung speichern und laden. Freunde und Feed am 24.12. im Emulator durchgespielt (3.178), Vorlesen nur mit axe, KI-Funktionen nur über die vorhandenen Tests.
+
+## Aufgeräumt-Durchgang (3.187, 24.12.): noch offen
+- Vorlage bearbeiten ist lang (7 Übungen = vier Bildschirme): Übungen einklappen, nur die angetippte zeigt Sätze, Pause, Aufwärmen.
+- Startseite mit Plan: „Vorschlag für heute“ steht neben dem Plan als zweiter Vorschlag. Vorschlag an Fabian: mit Plan nur noch unter „Vorlagen“ zeigen (nicht entfernen).
+- Training: je Übung eine eigene Zeile für Variante und Notiz; bei nur selten gewechselter Variante könnte sie ins „…“-Menü (Fabian hat die Auswahl gewollt, erst fragen).
 
 ## Nur bei Bedarf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.

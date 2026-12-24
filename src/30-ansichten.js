@@ -538,11 +538,13 @@ function viewTraining() {
     S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name),
       h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, istRekord(x.u, s) ? h("span", { class: "gold" }, " · Rekord") : null))))),
     h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: tr.uebungen.map((x) => ({ u: x.u, saetze: x.saetze.length, ziel: x.ziel, pause: x.pause, pausen: x.saetze.map((s) => s.pause || null) })) }), "nochmal", "haupt breit"),
-      knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "tr-posten", "zweit breit"),
-      knopf([ic("teilen"), "Als Bild teilen"], () => trainingTeilen(tr), "tr-teilen", "zweit breit"), // ab 3.36
-      knopf([ic("notiz"), "Als Text kopieren"], () => textKopieren(trainingText([tr]), "Training als Text kopiert."), "tr-text", "zweit breit"), // ab 3.73
-      S.trEdit === tr.id ? knopf("Bearbeiten beenden", () => { S.trEdit = null; render(); }, "edit-fertig", "haupt breit") : knopf("Training bearbeiten", () => { S.trEdit = tr.id; render(); }, "tr-edit", "zweit breit"), // ab 3.115
-      knopf("Als Vorlage speichern", () => alsVorlage(tr), "als-vorlage", "zweit breit"),
+      h("div", { class: "knopf-reihe", "data-k": "tr-weiter" }, // ab 3.187: Teilen nebeneinander statt drei breiter Knöpfe
+        knopf([ic("leute"), "Posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "tr-posten", "zweit"),
+        knopf([ic("teilen"), "Als Bild"], () => trainingTeilen(tr), "tr-teilen", "zweit"), // ab 3.36
+        knopf([ic("notiz"), "Als Text"], () => textKopieren(trainingText([tr]), "Training als Text kopiert."), "tr-text", "zweit")), // ab 3.73
+      h("div", { class: "knopf-reihe" },
+        S.trEdit === tr.id ? knopf("Bearbeiten beenden", () => { S.trEdit = null; render(); }, "edit-fertig", "haupt") : knopf("Bearbeiten", () => { S.trEdit = tr.id; render(); }, "tr-edit", "zweit"), // ab 3.115
+        knopf("Als Vorlage", () => alsVorlage(tr), "als-vorlage", "zweit")),
       knopf("Training löschen", () => { S.dialog = { art: "loeschen", id: tr.id }; render(); }, "tr-loeschen", "text-knopf rot breit"))];
 }
 
@@ -1053,9 +1055,10 @@ function dialog() {
           r.stillstand ? h("span", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt" + (r.bereich ? " bei " + r.bereich : "") + ". Tipp: eine leichtere Woche mit " + (r.hilfe ? "etwas mehr Hilfe" : "etwa 10 % weniger Gewicht") + ", danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null)),
         trainingRueckmeldung(tr).some((r) => r.stillstand) && !leichteWoche() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54 */
       S.planAend && S.planAend.tr === tr.id ? planAendKarte(D) : null,
-      knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "fertig-posten", "zweit breit"),
-      knopf([ic("teilen"), "Als Bild teilen"], () => trainingTeilen(tr), "fertig-teilen", "zweit breit"), // ab 3.36
-      karteAus("health") ? null : knopf("In Apple Health speichern", () => healthZurueck(tr), "fertig-health", "zweit breit"), // ab 3.115 (Kurzbefehl „Kraftbuch Training“)
+      h("div", { class: "knopf-reihe" }, // ab 3.187: nebeneinander, damit „Fertig“ ohne Scrollen erreichbar bleibt
+        knopf([ic("leute"), "Posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "fertig-posten", "zweit"),
+        knopf([ic("teilen"), "Als Bild"], () => trainingTeilen(tr), "fertig-teilen", "zweit"), // ab 3.36
+        karteAus("health") ? null : knopf([ic("herz"), "Apple Health"], () => healthZurueck(tr), "fertig-health", "zweit")), // ab 3.115 (Kurzbefehl „Kraftbuch Training“)
       tr.vorlage ? null : knopf("Als Vorlage speichern", () => { alsVorlage(tr); S.dialog = null; render(); }, "fertig-vorlage", "zweit breit"),
       knopf("Fertig", zu, "fertig-zu", "haupt breit")];
   } else if (D.art === "teilen") {
@@ -1170,7 +1173,7 @@ function scheibenBild(sch) {
 const ICONS = {
   laufen: "M14 4.5a1.6 1.6 0 1 0 0 .01M9 21l2.5-5.5-3-2.5 2-5 4.5 2 3.5.5M10.5 8.5L7 11M13 15l3 2 1 3.5",
   funken: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z",
-  hantel: "M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10", uhr: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", liste: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
+  herz: "M12 20s-7-4.4-8.5-9C2.5 7.8 4.6 5 7.6 5c1.9 0 3.4 1 4.4 2.6C13 6 14.5 5 16.4 5c3 0 5.1 2.8 4.1 6-1.5 4.6-8.5 9-8.5 9z", hantel: "M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10", uhr: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", liste: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
   punkte: "M5 12h.01M12 12h.01M19 12h.01", griff: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", plus: "M12 5v14M5 12h14", haken: "M5 12.5l4.5 4.5L19 7.5", pokal: "M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6",
   pfeil: "M5 19L19 5M10 5h9v9", leute: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3 5.5", kurve: "M4 19h16M5 15l4-5 4 3 6-7", buch: "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6", links: "M15 5l-7 7 7 7", rechts: "M9 5l7 7-7 7", hoch: "M6 15l6-6 6 6", senden: "M12 19V5M5.5 11.5L12 5l6.5 6.5", x: "M6 6l12 12M18 6L6 18",
   teilen: "M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7",

@@ -1459,3 +1459,8 @@ html:has(#intro:not(.aus)), html:has(#intro:not(.aus)) body { background: #070D1
 .zusammen-pfeil { align-self: center; color: var(--leise); display: flex; }
 .zusammen-pfeil .ic { width: 20px; height: 20px; transform: rotate(90deg); }
 .zusammen-achtung { background: var(--gold-hell); color: var(--g-gelb); border-radius: 12px; padding: 10px 12px; }
+/* ab 3.187: zwei bis drei Nebenaktionen in einer Reihe (Training im Verlauf, Zusammenfassung) */
+.knopf-reihe { display: flex; gap: 8px; }
+.knopf-reihe > .knopf { flex: 1 1 0; min-width: 0; padding: 8px 6px; font-size: 15px; white-space: nowrap; }
+.knopf-reihe > .knopf .ic { flex: none; }
+.knopf-reihe > .knopf:has(> .ic) { flex-direction: column; justify-content: center; gap: 3px; font-size: 13.5px; }

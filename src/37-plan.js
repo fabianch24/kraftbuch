@@ -304,7 +304,7 @@ function viewMeinPlan() {
         h("span", { class: "dehn" }, uebung(x.u).name, (() => { const g = planGewicht(x); return g > 0 ? h("span", { class: "mini leise zahl", "data-k": "mp-kg-" + i + "-" + xi }, "\u00a0· " + kgText(g) + (istHilfe(x.u) ? " kg Hilfe" : " kg")) : null; })(), x.ss && v.uebungen[xi + 1] && v.uebungen[xi + 1].ss === x.ss ? h("span", { class: "mini leise" }, " · Supersatz mit der nächsten") : null)))) : leer("Noch keine Übungen an diesem Tag."),
       h("div", { class: "zeile umbruch" },
         knopf("Bearbeiten", () => zeige("vorlage", { id: v.id, zurueck: "meinplan" }), "mp-bearbeiten-" + i, "klein zweit"),
-        v.id !== naechsteId ? knopf("Als Nächstes", () => { P.naechster = P.tage.indexOf(v.id); P.t = jetzt(); sichern(); render(); }, "mp-naechster-" + i, "klein zweit") : null,
+        v.id !== naechsteId ? knopf("Vorziehen", () => { P.naechster = P.tage.indexOf(v.id); P.t = jetzt(); sichern(); render(); }, "mp-naechster-" + i, "klein zweit") : null,
         knopf("Starten", () => starteTraining(v), "mp-start-" + i, "klein")))),
     h("section", { class: "karte stapel" }, h("h2", null, "Sätze pro Muskel und Woche"), muskelBalken(planMuskeln({ tage: tage.map((v) => ({ uebungen: v.uebungen })) }), {})),
     kiPlanTeil(planFuerKi(P.name, tage, P.optionen)),

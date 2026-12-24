@@ -30,6 +30,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.187.0 = aufgeräumt: Nebenaktionen nach dem Training und im Verlauf in Reihen (`.knopf-reihe`), „Kürzer?“ statt Uhr-Symbol, „Vorziehen“ in Mein Plan, „Erholt sich noch“ kürzer. Offene Punkte dazu in doku/ideen.md.
 - 24.12.: 3.186.0 = eigene Übung mit einer anderen zusammenlegen (src/26-zusammenlegen.js). Die eigene bekommt `zu`, `umziehen()` rechnet bei jedem Speichern, Start und Abgleich um und merkt sich die Herkunft in `x.von`. Dabei `t` der Trainings nie ändern, sonst verliert ein zweites Gerät ungesicherte Sätze. Eigene Übungen auflisten: `!istUmgezogen(id)` mitprüfen. Wer `x.u` aus einem Eintrag ausliest, bekommt immer schon die richtige. Test: `node tests/zusammenlegen_test.js` (läuft in gym_test mit).
 - 24.12.: 3.185.0 = Fehler aus Fabians Training. Feld „Gym/Gerät“ ist aus der Oberfläche raus (Fabian: „soll komplett weg“), nicht wieder einbauen. Aufwärmsätze aus dem letzten Mal (`aufwaermWieZuletzt`). Leisten bei Tastatur hängen an `--vv-top + --vv-h`, nicht an der Fensterhöhe. Falle: Verschieben per Skript beim Antippen ohne offene Tastatur lässt Tests ins Leere klicken.
 - 24.12.: 3.182.0 = feste Notiz je Vorlage (`v.notiz`, `notizZurVorlage`/`vorlageNotizTeil` in src/43-extras.js, beim Teilen Feld `no`). Nächste Punkte: doku/ideen.md.

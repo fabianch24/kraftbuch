@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.187.0: Weniger Knöpfe, klarer beschriftet
+- Training im Verlauf: statt sechs breiter Knöpfe untereinander stehen „Posten“, „Als Bild“, „Als Text“ in einer Reihe, darunter „Bearbeiten“ und „Als Vorlage“.
+- Nach dem Training: „Posten“, „Als Bild“, „Apple Health“ in einer Reihe, „Fertig“ ist näher.
+- Statt des Uhr-Symbols neben „Starten“ steht jetzt „Kürzer?“.
+- Mein Plan: Der Knopf „Als Nächstes“ heißt „Vorziehen“ (dasselbe Wort stand schon als Markierung am Tag), die drei Knöpfe passen in eine Zeile.
+- Startseite: „Erholt sich noch“ ist kürzer (ohne „noch“, zwei Muskeln nebeneinander).
+
 ## 3.186.0: Eigene Übung mit einer vorhandenen zusammenlegen
 - Auf der Seite einer eigenen Übung gibt es „Mit anderer Übung zusammenlegen“, mit Vorschlägen zum Namen und Suche. Vor dem Zusammenlegen steht da, wie viele Trainings, Sätze und Vorlagen umziehen, und ein Hinweis, wenn etwas nicht zusammenpasst (Sekunden statt Wiederholungen, Hilfsgewicht, beide in einer Vorlage).
 - Verlauf, Bestwerte, Kurve, Vorlagen, Plan-Tage, Notiz, Favorit und Ziel ziehen mit. Sofort „Rückgängig“, später jederzeit „Wieder trennen“ auf der Seite der anderen Übung. Was seitdem dort eingetragen wurde, bleibt dort.

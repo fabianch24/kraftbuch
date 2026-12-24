@@ -251,7 +251,7 @@ function erholung() {
 function erholungKarte() {
   if (karteAus("erholung")) return null; // ab 3.67 ausblendbar
   const liste = erholung(); if (!liste.length) return null;
-  const rest = (h) => h >= 30 ? "noch " + kgText(Math.round(h / 12) / 2) + " Tage" : "noch " + h + " h";
+  const rest = (h) => h >= 30 ? kgText(Math.round(h / 12) / 2) + " Tage" : h + " h"; // ab 3.187 ohne „noch“ (steht in der Überschrift), so passen zwei nebeneinander
   return h("section", { class: "karte stapel eng erholung-karte", "data-k": "erholung" },
     h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Erholt sich noch"), h("span", { class: "klein leise" }, "alles andere ist bereit")),
     h("div", { class: "erholung-liste" }, liste.map((e) => h("span", { class: "erholung-chip", "data-k": "erholt-" + e.k, title: e.prozent + " % erholt" },
@@ -807,7 +807,7 @@ function kurzStarten(v, min) { S.kurzFuer = null; starteTraining(kurzVorlage(v, 
 function kurzKnopf(v) {
   if (!v || v.mobility || kurzSek(v.uebungen) <= 35 * 60) return null;
   return h("button", { type: "button", class: "text-knopf hell klein kurz-knopf", "data-k": "kurz-" + v.id, "aria-label": "Wenig Zeit: kürzer trainieren", "aria-expanded": S.kurzFuer === v.id ? "true" : "false",
-    onclick: () => { S.kurzFuer = S.kurzFuer === v.id ? null : v.id; render(); } }, ic("uhr"));
+    onclick: () => { S.kurzFuer = S.kurzFuer === v.id ? null : v.id; render(); } }, "Kürzer?"); // ab 3.187: Wort statt Uhr-Symbol, das verstand man nicht
 }
 function kurzWahl(v) {
   if (!v || S.kurzFuer !== v.id) return null; const voll = kurzSek(v.uebungen) / 60;
