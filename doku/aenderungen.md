@@ -1,11 +1,14 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.172.0: vier Funde aus Daten, Laufen und Store-Seiten
+## 3.173.0: vier Funde aus Daten, Laufen und Store-Seiten
 - Import der eigenen Tabelle (CSV): selbst angelegte Übungen bleiben erhalten. Vorher landeten sie bei irgendeiner ähnlich klingenden (eine Seil-Übung bei „Plank“).
 - Voller Browser-Speicher blieb unbemerkt, neue Einträge waren beim nächsten Öffnen weg. Jetzt weicht zuerst der Feed-Zwischenspeicher, sonst warnt die Startseite.
 - Die Sicherungsdatei enthält jetzt auch die Essensfotos.
 - „Konto löschen“ gibt es auch auf Englisch (konto-loeschen-en.html).
 - Kleines: „1 Lauf“, Datumsfeld beim Lauf nicht mehr abgeschnitten, Balken „Sätze pro Muskel“ auf sehr schmalen Handys sichtbar.
+
+## 3.172.0: Zurück aus den Einstellungen
+- In der App vom iPhone-Home-Bildschirm führte Zurückwischen aus einem Bereich der Einstellungen auf das Profil: iOS und die App gingen je einen Schritt zurück. Jetzt wischt dort nur die App. Gilt auch für andere Unterseiten von Unterseiten (z. B. Plan → Vorlage).
 
 ## 3.171.0: Ältere Trainings zählen beim bewegten Gewicht gleich
 - Auch Trainings vor 3.155 und importierte rechnen beide Hanteln und Seiten mit. Gespeicherte Sätze bleiben unverändert.

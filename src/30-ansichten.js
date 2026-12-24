@@ -49,6 +49,9 @@ if (typeof window !== "undefined") {
 // Zurück wie in einer App (ab 3.17, Fabian: „Nach rechts wischen geht zurück“ und „bei den Übungen kommt man wieder ganz nach oben“): Detailseiten merken,
 // woher man kam (Ansicht, Suche, Scrollstelle, wie viele Listeneinträge geladen waren). Zurück (Knopf, Wischen vom linken Rand, Zurück im Browser) stellt das wieder her.
 // Im Browser bekommt jede Detailseite einen Eintrag im Verlauf, damit das Wischen von Safari dasselbe tut.
+// ab 3.172 (Fabian: aus einem Bereich der Einstellungen landete er beim Zurück auf dem Profil): In der App vom iPhone-Home-Bildschirm wischt nur noch
+// die App selbst, ohne Einträge im Verlauf. Vorher gingen bei einem Wisch iOS und die App je einen Schritt zurück, also zwei Seiten.
+const HOME_APP_IOS = typeof navigator !== "undefined" && navigator.standalone === true;
 const DETAIL = new Set(["rueckblick", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "mehr", "studien", "freund", "recht"]);
 S.stapel = [];
 // ab 3.146 (Fabian: „soll sich wie eine App anfühlen“): Die Scrollstelle setzt nur die App. Vorher hat Safari beim Zurückwischen zusätzlich selbst gescrollt, die Seite zuckte.
@@ -63,7 +66,7 @@ function zeige(ansicht, para, o) {
   const vor = !o.zurueck && DETAIL.has(ansicht) && (ansicht !== S.ansicht || unterseite); // gleiche Ansicht mit anderem Inhalt (z. B. Variante) ersetzt nur
   if (vor) {
     S.stapel = S.stapel.slice(-19); S.stapel.push({ a: S.ansicht, p: S.para, y: seitenY(), n: listenZahl() });
-    try { history.pushState({ kb: S.stapel.length }, "", "#" + ansicht); } catch (e) {}
+    if (!HOME_APP_IOS) try { history.pushState({ kb: S.stapel.length }, "", "#" + ansicht); } catch (e) {}
   } else if (!o.zurueck && !DETAIL.has(ansicht) && S.stapel.length) { verlaufLeeren(); }
   // Ziel-Scrollstelle: zurück = wie vorher, neuer Reiter = wo man dort zuletzt war, neue Detailseite = oben
   let y = o.y; if (y == null && !vor && !o.oben) { const z = S.tabPos[posKey(ansicht, para)]; if (z) { y = z.y; S.mehrMindest = Math.max(S.mehrMindest || 0, z.n || 0); } }
@@ -76,11 +79,11 @@ function reiterTippen(id, aktivTab) {
   if (S.ansicht !== id || (S.para && S.para.teil && id !== "fortschritt")) return zeige(id, {}, { y: S.ansicht === id ? 0 : undefined });
   S.scrollZiel = null; window.scrollTo({ top: 0, behavior: document.documentElement.classList.contains("bewegt") ? "smooth" : "auto" });
 }
-function verlaufLeeren() { const n = S.stapel.length; S.stapel = []; if (n) { S.popIgnorieren = (S.popIgnorieren || 0) + 1; try { history.go(-n); } catch (e) { S.popIgnorieren--; } } }
+function verlaufLeeren() { const n = S.stapel.length; S.stapel = []; if (n && !HOME_APP_IOS) { S.popIgnorieren = (S.popIgnorieren || 0) + 1; try { history.go(-n); } catch (e) { S.popIgnorieren--; } } }
 function zurueck(standard, para) {
   const z = S.stapel.pop();
   if (!z) return zeige(standard, para, { zurueck: true });
-  S.popIgnorieren = (S.popIgnorieren || 0) + 1; try { history.back(); } catch (e) { S.popIgnorieren--; }
+  if (!HOME_APP_IOS) { S.popIgnorieren = (S.popIgnorieren || 0) + 1; try { history.back(); } catch (e) { S.popIgnorieren--; } }
   S.mehrMindest = z.n; zeige(z.a, z.p, { zurueck: true, y: z.y });
 }
 window.addEventListener("popstate", () => { // Zurück im Browser oder Wischen in Safari
@@ -89,7 +92,7 @@ window.addEventListener("popstate", () => { // Zurück im Browser oder Wischen i
   if (S.dialog) { S.dialog = null; render(); }
   const z = S.stapel.pop(); if (z) { S.mehrMindest = z.n; zeige(z.a, z.p, { zurueck: true, y: z.y, still: true }); } // ab 3.146: Safari hat die Seite schon hereingewischt, nicht noch einmal einblenden
 });
-// Als App vom Home-Bildschirm gibt es kein Wischen des Systems: vom linken Rand nach rechts wischen schließt den Dialog oder geht zurück
+// Als App vom Home-Bildschirm wischt die App selbst: vom linken Rand nach rechts wischen schließt den Dialog oder geht zurück
 function zurueckWischen() {
   if (S.dialog) { S.dialog = null; render(); return; }
   const b = document.querySelector("[data-k=zurueck]"); if (b) b.click();

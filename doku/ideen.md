@@ -1,6 +1,6 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.172.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.173.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
 1. **Import aus Strong/Hevy, unbekannte Übungen:** Ohne Treffer genügt ein gemeinsames Wort, so kann eine ganz andere Übung herauskommen. Besser nur bei gleichem Gerät und Muskel zuordnen, sonst beim Import nachfragen. Nutzen mittel (nur beim Umstieg), Aufwand mittel. Fabians Regel „keine englischen Übungen ohne Bilder“ gilt.
