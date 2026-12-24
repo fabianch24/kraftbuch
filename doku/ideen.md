@@ -1,6 +1,6 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.176.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.177.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
 Derzeit nichts mit klarem Nutzen offen. Offen zu prüfen: Freunde und Feed angemeldet durchspielen (braucht ein Testkonto).

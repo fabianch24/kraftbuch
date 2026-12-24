@@ -1,9 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.176.0: Import aus Strong und Hevy ordnet nichts mehr still falsch zu
+## 3.177.0: Import aus Strong und Hevy ordnet nichts mehr still falsch zu
 - Gemessen mit 287 typischen Übungsnamen (englisch und deutsch): vorher 144 still bei einer anderen Übung (z. B. Schrägbank bei flach, „JM Press“ bei Beinpresse), jetzt keiner. 252 werden sicher zugeordnet, der Rest wird gefragt.
 - Neue Rückfrage „Kurz prüfen“: je unsicherer Übung ein Vorschlag mit Bild, ein Knopf übernimmt alle. Antippen zeigt Alternativen, Suche und „Als eigene Übung behalten“. Ohne passenden Vorschlag ist „eigene Übung“ vorausgewählt.
 - Lange Namen von Vorlagen und Trainings brechen um, statt abgeschnitten zu sein.
+
+## 3.176.0: Startanimation
+- Beim Öffnen drückt eine Figur die Langhantel über den Kopf, daraus wird das Logo mit dem aufgeschlagenen Buch (rund 2,5 Sekunden, `src/01-startbild.js`).
+- Antippen überspringt. Keine Animation beim Neuladen, über einen Link, mitten im Training oder bei „Bewegung reduzieren“. In Tests nur mit `window.__kb_intro` (`"halt"` = Einzelbilder über `window.__kb_bild(Sekunden)`).
 
 ## 3.175.0: Videos fürs Latziehen und Trizepsdrücken am Kabel
 - Beide zeigen jetzt die Bewegung als Video (Gemini, nur aus Text erstellt). Blau an die anderen Videos angeglichen, Schleife ohne Zucken; dafür werkzeug/video_angleichen.py.

@@ -1,6 +1,6 @@
 /* ---------- Ansichten ---------- */
 const $app = document.getElementById("app");
-// ab 3.176: lange Namen brechen um, statt am schmalen Handy abgeschnitten zu sein. Die Höhe folgt dem Text (field-sizing kennt iOS erst ab 26).
+// ab 3.177: lange Namen brechen um, statt am schmalen Handy abgeschnitten zu sein. Die Höhe folgt dem Text (field-sizing kennt iOS erst ab 26).
 function titelFeld(k, label, wert, fn) {
   const hoch = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
   const t = h("textarea", { class: "titel-eingabe", rows: "1", "data-k": k, "aria-label": label, value: wert, onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } }, oninput: (e) => { hoch(e.target); fn(e.target.value.replace(/\s*\n\s*/g, " ")); } });

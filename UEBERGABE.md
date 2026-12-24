@@ -17,7 +17,7 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 
 ## Fabians Entscheidungen (nicht wieder rückgängig machen)
 - KEIN „Satz per Sprache“ und KEINE Erfolge/Medaillen/„Erfolge feiern“ (ab 3.108 entfernt).
-- Strong-Import legt nie still eigene englische Übungen ohne Bilder an (ab 3.110). Seit 3.176 wird bei Unsicherheit mit deutschem Vorschlag gefragt; importReparatur() zieht alte eigen-imp-… nur bei sicherem Treffer um. Strong exportiert bei ihm als Textdatei: Import nimmt .txt und eingefügten Text.
+- Strong-Import legt nie still eigene englische Übungen ohne Bilder an (ab 3.110). Seit 3.177 wird bei Unsicherheit mit deutschem Vorschlag gefragt; importReparatur() zieht alte eigen-imp-… nur bei sicherem Treffer um. Strong exportiert bei ihm als Textdatei: Import nimmt .txt und eingefügten Text.
 - Alle Vorlagen/Akzente in EINEM Blau (Akzentton --blau), keine bunten Vorlagenfarben. Kontrast WCAG AA (Blau hell #2A62D8).
 - Abstände: einheitlich, bei neuen Karten 8 px halten (ihm war es zu eng).
 - Notiz je Übung als Haftnotiz (Sticky Note) hinter einem Symbol; kein Sitzposition-Beispiel.
@@ -30,7 +30,8 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
-- 24.12.: 3.176.0 = Strong/Hevy-Import (src/25-import.js, Namensliste src/24-import-namen.js): still nur sichere Treffer, sonst Rückfrage (`S.impFrage`, gespeichert wird erst nach „So übernehmen“). Neue Namen: in IMPORT_NAMEN eintragen (nur gleiche Bewegung und Gerät), Ungefähres in IMPORT_AEHNLICH.
+- 24.12.: 3.177.0 = Strong/Hevy-Import (src/25-import.js, Namensliste src/24-import-namen.js): still nur sichere Treffer, sonst Rückfrage (`S.impFrage`, gespeichert wird erst nach „So übernehmen“). Neue Namen: in IMPORT_NAMEN eintragen (nur gleiche Bewegung und Gerät), Ungefähres in IMPORT_AEHNLICH.
+- 24.12.: 3.176.0 = Startanimation (src/01-startbild.js, Fabian: „sowas will ich jetzt für kraftbuch noch haben“, wie in Sideout). Kurz, flüssig, Logo und Schriftzug genau mittig; Einzelbilder prüfen mit `window.__kb_intro = "halt"`.
 - 24.12.: 3.175.0 = neue Videos Latziehen und Trizepsdrücken am Kabel (nur aus Text, storetauglich). Nächstes Video: doku/uebungsvideos.md.
 - 24.12.: 3.174.0 = KI-Fragen (`ki/kern.mjs`, STUDIENFRAGE): antwortet immer, ohne Studie aus allgemeinem Trainingswissen (`wissen`, Zeile unter der Antwort), nie erfundene Quellen (`ohneErfundenes`). Das ersetzt das frühere „nur mit Studien“ (Fabian).
 - 24.12.: 3.173.0 = `ls.set` meldet Misserfolg (`S.speicherVoll`), Sicherung mit `essenbilder`, eigene CSV legt unbekannte Übungen als eigene an. Stand immer aus src/40-start.js (VERSION) und doku/aenderungen.md lesen.
