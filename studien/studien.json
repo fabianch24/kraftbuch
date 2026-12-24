@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-24T00:56:46.955Z",
+ "stand": "2026-12-24T01:23:00.232Z",
  "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
@@ -426,7 +426,13 @@
    "aufgenommen": "2026-12-24",
    "ki": "gemini-3.6-flash",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Blood flow restriction training combined with strength training significantly increases leg strength and muscle growth in athletes.",
+    "ergebnis": "This meta-analysis included 10 studies with a total of 181 athletes. Combining blood flow restriction training (a training method using restricted blood flow to the limbs) with strength training led to a significant increase in leg muscle strength and more muscle growth (hypertrophy) compared to regular training. However, sport-specific performance did not improve using this method.",
+    "praxis": "If you want to increase your leg strength and muscle mass, you can include blood flow restriction training in your strength training. However, do not expect a direct improvement in your sport-specific performance from it.",
+    "grenzen": "The results for muscle strength showed a high degree of variability between the included studies."
+   }
   },
   {
    "pmid": "42223143",
@@ -447,7 +453,13 @@
    "aufgenommen": "2026-12-24",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Heavy resistance training with restricted blood flow yields neither more muscle growth nor more strength than regular heavy training.",
+    "ergebnis": "The review investigated the short-term and long-term effects of heavy resistance training (from 60 percent of maximum strength) with additional blood flow restriction (training with cuffs to restrict blood flow). In total, 8 long-term studies and 34 short-term studies with healthy adults were evaluated. Compared to regular heavy resistance training, restricting blood flow led to no additional benefits for muscle growth or strength gains.",
+    "praxis": "If you already train with heavy weights, you do not need to use pressure cuffs, as they provide no added benefit for muscle building or maximum strength. A short-term application might at most be interesting if you specifically want to increase your barbell speed during training.",
+    "grenzen": "The certainty of the scientific evidence for muscle strength and muscle growth is rated as very low."
+   }
   },
   {
    "pmid": "35015560",
