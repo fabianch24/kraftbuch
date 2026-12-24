@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-24T01:23:00.232Z",
+ "stand": "2026-12-24T01:58:25.719Z",
  "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
@@ -1587,7 +1587,13 @@
    "aufgenommen": "2026-12-24",
    "ki": "gemini-3.6-flash",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Taking beta-hydroxy-beta-methylbutyrate (HMB) during resistance training in older age brings no benefits for muscle mass or strength.",
+    "ergebnis": "The researchers investigated the effect of beta-hydroxy-beta-methylbutyrate (HMB) in combination with resistance training in people aged 50 and older. For this, 13 studies with a total of 561 participants were evaluated. The dietary supplementation showed no clear benefit for body fat, muscle mass, or muscle strength.",
+    "praxis": "If you are already doing resistance training, you do not need to take beta-hydroxy-beta-methylbutyrate (HMB). It brings you no additional benefit for your muscle building or your strength.",
+    "grenzen": "There were high differences between the individual studies regarding the values for muscle strength."
+   }
   },
   {
    "pmid": "41475020",
@@ -1608,7 +1614,13 @@
    "aufgenommen": "2026-12-24",
    "ki": "gemini-3.6-flash",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Vitamin D in addition to training does not improve body composition and increases strength only minimally.",
+    "ergebnis": "A meta-analysis of 28 studies with 1675 participants investigated the combination of vitamin D supplementation and training compared to training alone. Taking vitamin D led to no changes in body weight, body fat, or fat-free mass. For muscle strength, there were overall hardly any differences, but a slight improvement in strength was shown for leg extension (on average by 4.36 kilograms) as well as an improved hand grip strength in older individuals and with a higher vitamin D dose.",
+    "praxis": "If you already train, taking extra vitamin D brings you no benefit for muscle building or fat loss. A higher dose could at most slightly support your muscle strength, especially at an older age.",
+    "grenzen": ""
+   }
   },
   {
    "pmid": "41433021",
