@@ -52,7 +52,7 @@ async function zustimmungen(b) {
   ok((await p.inputValue(k('studien-frage'))) === 'Wie lange Pause?' && (await p.evaluate(() => window.__anfragen.length)) === 0, 'Abgelehnt: Frage bleibt stehen, nichts gesendet');
   await p.click(k('studien-fragen')); await p.click(k('ki-ok-ja')); await p.waitForSelector(k('studien-antwort-0'));
   ok((await p.evaluate(() => window.__anfragen.length)) === 1, 'Zugestimmt: Frage geht einmal raus, Antwort steht im Blatt');
-  await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.zeige('mehr'); }); await p.uncheck(k('ki-schalter'));
+  await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.zeige('mehr', { teil: 'recht' }); }); await p.uncheck(k('ki-schalter'));
   ok((await p.evaluate(() => window.__kb.S.db.einst.kiOk)) === 0, 'Einwilligung in den Einstellungen widerrufen');
   await p.click(k('ki-schalter')); ok(!!(await p.$(k('dialog-ki-ok'))), 'Wieder einschalten fragt erneut'); await p.click(k('ki-ok-nein')); ok(!(await p.isChecked(k('ki-schalter'))), 'Ohne Zustimmung bleibt der Schalter aus');
   await p.locator(k('schutz-teil')).scrollIntoViewIfNeeded(); ok(!(await breit(p)).length, 'Einstellungen passen auf 360 px ' + (await breit(p))); await bild(p, 'einstellungen');
@@ -80,7 +80,7 @@ async function meldenBlockieren(b) {
   ok(d.f.join() === 'freundschaften/ichUid12345_leaUid123456' && d.s.blockiert.maxUid123456 === 'Max' && d.s.code !== codeVorher && d.sicht.includes('leaUid123456') && !(await p.$(k('freund-maxUid123456'))), 'Blockiert: Freundschaft weg, meine Beiträge für Max unsichtbar, Lea sieht sie weiter, alter Link ungültig');
   await p.evaluate(async () => { const K = window.__kb; window.__fsDB['freundschaften/maxUid123456_ichUid12345'] = { von: 'maxUid123456', an: 'ichUid12345', t: 2 }; K.S.freunde = null; await K.freundeLaden(); });
   await p.waitForFunction(() => !window.__fsDB['freundschaften/maxUid123456_ichUid12345']); ok(!(await p.$(k('freund-maxUid123456'))), 'Trägt sich Max wieder ein, fliegt der Eintrag raus');
-  await p.evaluate(() => window.__kb.zeige('mehr')); await p.click(k('freigeben-maxUid123456')); await p.waitForFunction(() => !document.querySelector('[data-k="blockiert-liste"]')); ok(true, 'Blockierung aufgehoben');
+  await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'recht' })); await p.click(k('freigeben-maxUid123456')); await p.waitForFunction(() => !document.querySelector('[data-k="blockiert-liste"]')); ok(true, 'Blockierung aufgehoben');
   // Einladungscode
   await p.evaluate(() => { navigator.share = async (x) => { window.__geteilt = x.url; }; }); await p.evaluate(() => window.__kb.einladen()); const link = await p.evaluate(() => window.__geteilt);
   ok(/#freund-ichUid12345-[a-z0-9]{16}$/.test(link), 'Einladungslink trägt den Code'); const oeffne = (h) => p.evaluate((x) => { location.hash = x; window.__kb.einladungAusAdresse(); }, h);
@@ -90,7 +90,7 @@ async function meldenBlockieren(b) {
 }
 async function kontoWeg(b) {
   const { ctx, p, fehler } = await seite(b, 360, 'light');
-  await p.evaluate(() => { const K = window.__kb; K.S.db.trainings.x1 = { id: 'x1', t: 1, name: 'Push', start: Date.now() - 9e6, ende: Date.now() - 8e6, uebungen: [] }; localStorage.setItem('kb-db', JSON.stringify(K.S.db)); K.zeige('mehr'); });
+  await p.evaluate(() => { const K = window.__kb; K.S.db.trainings.x1 = { id: 'x1', t: 1, name: 'Push', start: Date.now() - 9e6, ende: Date.now() - 8e6, uebungen: [] }; localStorage.setItem('kb-db', JSON.stringify(K.S.db)); K.zeige('mehr', { teil: 'recht' }); });
   await p.click(k('konto-loeschen')); ok(!(await breit(p)).length, 'Blatt „Konto löschen“ passt auf 360 px ' + (await breit(p))); await bild(p, 'konto-loeschen');
   await p.click(k('konto-los')); ok(!(await p.evaluate(() => window.__neuAngemeldet)) && /Endgültig/.test(await p.textContent(k('konto-los'))), 'Erster Tipp löscht nichts');
   await p.evaluate(() => { window.__popupZu = true; }); await p.click(k('konto-los')); await p.waitForSelector(k('konto-fehler')); ok(/nichts gelöscht/.test(await p.textContent(k('konto-fehler'))) && !!(await p.evaluate(() => window.__fsDB['feed/ichUid12345_1'])), 'Google-Fenster geschlossen: nichts gelöscht');

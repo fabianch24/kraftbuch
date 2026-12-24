@@ -154,9 +154,12 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!!(await p.$(k('fertig-health'))), 'Apple-Health-Knopf nach dem Training (ab 3.115, Kurzbefehl)'); await p.click(k('fertig-zu'));
     await p.click(k('tab-fortschritt'));
     ok(/2/.test(await p.textContent('.kennzahl')) && !!(await p.$('svg.saeulen')), 'Fortschritt: zwei Trainings diese Woche, Säulen der Arbeitssätze');
+    await p.click(k('fs-muskeln'));
     const wert = (name) => p.evaluate((n) => { const z = [...document.querySelectorAll('.muskel-zeile')].find((e) => e.firstChild.textContent === n); return z ? parseFloat(z.lastChild.textContent.replace(',', '.')) : -1; }, name);
     ok(await wert('Brust') === 4 && await wert('Trizeps') === 2, 'Fortschritt: Sätze pro Muskel (Brust 4, Trizeps als Hilfsmuskel 2)');
+    await p.click(k('fs-kraft'));
     ok(!!(await p.$(k('kraft-bankdruecken'))), 'Fortschritt: Kraftkurve für Bankdrücken');
+    await p.click(k('fs-koerper'));
     await p.fill(k('gewicht'), '80,5'); await p.click(k('gewicht-eintragen'));
     ok(/80,5/.test(await p.textContent(k('gewicht-trend'))), 'Körpergewicht eingetragen, geglätteter Wert erscheint');
     await p.click(k('fs-verlauf'));
@@ -194,8 +197,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.fill(k('studien-suche'), ''); await p.click(k('studie-mehr-27433992'));
     ok(await p.isVisible(k('studie-text-27433992')) && /Für dein Training/.test(await p.textContent(k('studie-text-27433992'))) && /pubmed\.ncbi\.nlm\.nih\.gov\/27433992/.test(await p.innerHTML(k('studie-text-27433992'))), 'Studien: Karte klappt auf, Link zu PubMed');
     await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-einstellungen'));
-    ok(/Brust/.test(await p.textContent(k('wochensaetze'))), 'Mehr: Arbeitssätze pro Muskelgruppe der letzten 7 Tage');
-    await p.click(k('zu-pausen'));
+    ok(await p.locator('.einst-zeile').count() >= 7, 'Einstellungen: Übersicht mit den Bereichen (ab 3.148)');
+    await p.click(k('einst-training')); await p.click(k('zu-pausen'));
     ok(await p.locator('article.studie').count() === 1 && await p.getAttribute(k('thema-pausen'), 'aria-pressed') === 'true', 'Aus den Einstellungen direkt zu den Studien über Satzpausen');
     await p.click(k('tab-training'));
     // Speicherung im Browser und Laden nach Neustart, laufendes Training bleibt
@@ -312,9 +315,9 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('uebung-dazu')); await pruef('Übungen wählen'); await p.click(k('dialog-zu'));
     await p.click(k('mit')); await p.fill(k('mit-name'), 'Maximilian Mustermann'); await p.click(k('mit-dazu')); await p.click(k('mit-dazu')); await pruef('Mit wem trainiert'); await p.click(k('mit-zu'));
     await beenden(p); await pruef('Zusammenfassung'); await p.click(k('fertig-zu'));
-    await p.click(k('tab-fortschritt')); await pruef('Fortschritt'); await p.click(k('fs-verlauf')); await pruef('Verlauf'); await p.click('.verlauf-karte'); await pruef('Training');
+    await p.click(k('tab-fortschritt')); await pruef('Fortschritt'); for (const t of ['muskeln', 'kraft', 'koerper']) { await p.click(k('fs-' + t)); await pruef('Fortschritt ' + t); } await p.click(k('fs-verlauf')); await pruef('Verlauf'); await p.click('.verlauf-karte'); await pruef('Training');
     await p.click(k('tab-uebungen')); await pruef('Übungen'); await p.click(k('uebung-kreuzheben')); await pruef('Übung');
-    await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-einstellungen')); await pruef('Mehr');
+    await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-einstellungen')); await pruef('Mehr'); for (const t of ['training', 'gewichte', 'aussehen', 'plan', 'anzeige', 'daten', 'health', 'recht']) { await p.click(k('einst-' + t)); await pruef('Einstellungen ' + t); await p.click(k('zurueck')); await p.waitForSelector(k('einst-' + t)); }
     await p.click(k('tab-training')); await p.click(k('plan-erstellen')); await p.click(k('pw-tage-5')); await pruef('Plan erstellen');
     await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-studien')); await p.waitForSelector(k('studie-27433992')); await p.click(k('studie-mehr-27433992')); await pruef('Studien');
     ok(!funde.length, breite + ' px ' + (schema === 'dark' ? 'dunkel' : 'hell') + ': alles passt' + (funde.length ? ' – ' + funde.join(' | ') : ''));
@@ -707,6 +710,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const tage = await p.locator('.kal-tag.an').count();
     ok(tage >= 1 && /Trainingstag/.test(await p.textContent(k('kal-zahl'))), 'Kalender markiert Trainingstage (' + tage + ')');
     await p.click(k('kal-zurueck')); await p.click(k('kal-vor'));
+    await p.click(k('fs-muskeln'));
     ok(await p.locator('.muskelkarte .muskel-form.stufe-0').count() > 5 && await p.locator('.muskelkarte [data-m="brust"]:not(.stufe-0)').count() === 2, 'Muskelkarte färbt trainierte Muskeln');
     ok((await layout(p)).length === 0, 'Fortschritt mit Kalender und Muskelkarte: Layout ok ' + (await layout(p)).join(', '));
     await p.screenshot({ path: '/tmp/kb-fortschritt.png', fullPage: true });
@@ -764,7 +768,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const blatt = await p.evaluate(() => { const d = document.querySelector('[data-k="dialog-ki"]').getBoundingClientRect(), f = document.querySelector('.ki-fuss').getBoundingClientRect(); return { h: d.height / innerHeight, unten: d.bottom - f.bottom }; });
     ok(blatt.h > 0.4 && blatt.h < 0.72 && Math.abs(blatt.unten) < 2, 'KI-Chat: Popout, nicht ganzes Fenster, Eingabe unten im Popout (' + blatt.h.toFixed(2) + ')');
     await p.evaluate(() => { const K = window.__kb; K.S.nutzer = null; K.S.dialog = null; K.render(); });
-    await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-einstellungen')); await p.click(k('farbe-pink')); await p.click(k('modus-dunkel'));
+    await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-einstellungen')); await p.click(k('einst-aussehen')); await p.click(k('farbe-pink')); await p.click(k('modus-dunkel'));
     const aussehen = await p.evaluate(() => [document.documentElement.dataset.farbe, document.documentElement.dataset.modus, getComputedStyle(document.documentElement).getPropertyValue('--papier').trim()]);
     ok(aussehen[0] === 'pink' && aussehen[1] === 'dunkel' && /0F1114/i.test(aussehen[2]), 'Farbe Pink und Dunkel fest eingestellt (' + aussehen.join(', ') + ')');
     await p.click(k('farbe-blau')); await p.click(k('modus-auto'));
@@ -893,6 +897,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => { const S = window.__kb.S, n = Date.now() - 60000; S.db.trainings.wv1 = { id: 'wv1', t: n, start: n, ende: n + 1000, name: 'X', uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 50, wdh: 10, art: 'n', ok: true }] }] }; window.__kb.render(); });
     ok(/Trainings\s*1(▲|▼|±)/.test(await p.textContent(k('wv-n'))) && /0,5 t/.test(await p.textContent(k('wv-vol'))), breite + ' px: Woche im Vergleich ' + (await p.textContent(k('wochenvergleich'))));
     await p.evaluate(() => { delete window.__kb.S.db.trainings.wv1; window.__kb.render(); });
+    await p.click(k('fs-muskeln'));
     ok(await p.locator('[data-k="mv-raster"] .mv-zelle').count() === 14 * 12 && (await p.textContent(k('mv-zuwenig'))).split(',').length === 4 && !/Brust/.test(await p.textContent(k('mv-zuwenig'))) && Number((await p.textContent(k('mv-brust'))).replace(',', '.')) > 0 && (await layout(p)).length === 0, breite + ' px: Muskeln über 12 Wochen ' + JSON.stringify([await p.textContent(k('mv-brust')), await p.textContent(k('mv-zuwenig')), await layout(p)]));
     await p.evaluate(() => { const K = window.__kb, n = Date.now() - 864e5; K.S.db.trainings.bal1 = { id: 'bal1', t: n, start: n, ende: n + 1000, name: 'X', uebungen: [{ u: 'bankdruecken', saetze: [1, 2, 3, 4, 5, 6].map(() => ({ kg: 50, wdh: 10, art: 'n', ok: true })) }] }; K.render(); });
     ok(/Drücken \d+/.test(await p.textContent(k('balance-oben'))) && /Mehr Drücken als Ziehen/.test(await p.textContent(k('balance-oben'))) && (await layout(p)).length === 0, breite + ' px: Balance Drücken/Ziehen ' + (await p.textContent(k('balance'))));
@@ -900,9 +905,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('mv-name-brust')); await p.waitForSelector(k('mv-uebungen'));
     ok(/Bankdrücken/.test(await p.textContent(k('mv-uebungen'))) && /trainiert/.test(await p.textContent(k('mv-ue-bankdruecken'))) && (await layout(p)).length === 0, breite + ' px: Übungen für einen Muskel ' + (await p.textContent(k('mv-uebungen'))).slice(0, 120));
     await p.click(k('mv-name-brust'));
-    await p.click(k('sprung-fs-kraft')); await p.waitForTimeout(1200);
-    const sprungTop = await p.evaluate(() => Math.round(document.querySelector('[data-k="fs-kraft"]').getBoundingClientRect().top));
-    ok(sprungTop > -20 && sprungTop < 220 && (await layout(p)).length === 0, breite + ' px: Sprungleiste springt zur Kraft-Karte ' + sprungTop);
+    await p.click(k('fs-kraft')); await p.waitForTimeout(300);
+    ok(!!(await p.$(k('fs-kraft'))) && (await layout(p)).length === 0, breite + ' px: Reiter Kraft');
     await p.evaluate(() => window.scrollTo(0, 0));
     await p.evaluate(() => { const K = window.__kb, n = Date.now() - 864e5; K.S.db.trainings.bw1 = { id: 'bw1', t: n, start: n, ende: n + 1000, name: 'X', uebungen: [{ u: 'kniebeugen', saetze: [{ kg: 100, wdh: 5, art: 'n', ok: true }] }] }; K.render(); });
     ok(/Kniebeugen/.test(await p.textContent(k('bestwerte'))) && /116,5/.test(await p.textContent(k('best-kniebeugen'))) && /70×8/.test(await p.textContent(k('best-bankdruecken'))) && (await layout(p)).length === 0, breite + ' px: Alle Bestwerte ' + (await p.textContent(k('bestwerte'))).slice(0, 160));
@@ -924,18 +928,20 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('heute-start'));
     ok(await p.evaluate(() => window.__kb.S.aktiv && window.__kb.S.aktiv.name === 'Vorschlag für heute' && window.__kb.S.aktiv.uebungen.length >= 3 && window.__kb.S.aktiv.uebungen.every((x) => x.saetze.length >= 2)), breite + ' px: Vorschlag startet ein Training');
     await p.evaluate(() => { const K = window.__kb; K.S.aktiv = null; K.S.heuteAuf = false; K.zeige('fortschritt'); window.scrollTo(0, 0); });
+    await p.click(k('fs-kraft'));
     ok(/88,5 \/ 100 kg/.test(await p.textContent(k('ziel-bankdruecken'))), breite + ' px: Ziele im Fortschritt ' + (await p.textContent(k('ziele'))));
     ok(/Trag unten dein Körpergewicht ein/.test(await p.textContent(k('kraftniveau'))), breite + ' px: Kraftniveau bittet ohne Körpergewicht um einen Eintrag');
-    await p.fill(k('gewicht'), '80'); await p.click(k('gewicht-eintragen')); await p.waitForSelector(k('niveau-bankdruecken'));
+    await p.click(k('fs-koerper')); await p.fill(k('gewicht'), '80'); await p.click(k('gewicht-eintragen')); await p.click(k('fs-kraft')); await p.waitForSelector(k('niveau-bankdruecken'));
     const niv = await p.textContent(k('niveau-bankdruecken'));
     await p.click(k('niveau-w')); const nivW = await p.textContent(k('niveau-bankdruecken'));
     ok(/1,11 × Körpergewicht/.test(niv) && /Fortgeschritten/.test(niv) && /Stark/.test(nivW) && (await layout(p)).length === 0, breite + ' px: Kraftniveau (70×8 bei 80 kg = 1,11×, Männer Fortgeschritten, Frauen Stark) ' + JSON.stringify([niv, nivW, await layout(p)]));
+    await p.click(k('fs-koerper'));
     await p.click(k('masse-auf')); await p.fill(k('masse-taille'), '84,5'); await p.fill(k('masse-arm'), '36'); await p.click(k('masse-speichern'));
     await p.waitForSelector(k('mass-taille'));
     const masse = await p.evaluate(() => Object.values(window.__kb.S.db.koerper).find((e) => e.masse));
     // ab 3.124: Laufen als Zusatz, erst in den Einstellungen einschalten
     ok(await p.locator(k('laufen-karte')).count() === 0, breite + ' px: Laufen ohne Zusatz unsichtbar');
-    await p.evaluate(() => window.__kb.zeige('mehr')); await p.click(k('laufen-schalter')); await p.evaluate(() => window.__kb.zeige('fortschritt'));
+    await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'anzeige' })); await p.click(k('laufen-schalter')); await p.evaluate(() => window.__kb.zeige('fortschritt'));
     await p.waitForSelector(k('laufen-karte')); ok(await p.locator(k('tab-laufen')).count() === 1 && (await layout(p)).length === 0, breite + ' px: Laufen-Reiter im Menü ' + JSON.stringify(await layout(p))); await p.click(k('tab-laufen')); await p.evaluate(() => window.__kb.zeige('fortschritt')); await p.click(k('laufen-auf')); await p.click(k('lauf-neu'));
     await p.click(k('lauf-art-Intervalle')); await p.fill(k('lauf-gen-n'), '3'); await p.fill(k('lauf-gen-m'), '400'); await p.fill(k('lauf-gen-z'), '1:40'); await p.fill(k('lauf-gen-p'), '1:30'); await p.click(k('lauf-gen-los'));
     await p.fill(k('lauf-km'), '6,5'); await p.fill(k('lauf-zeit'), '35:00'); await p.fill(k('lauf-puls'), '152'); await p.click(k('lauf-speichern'));
@@ -947,7 +953,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(await p.evaluate((id) => !window.__kb.S.db.koerper[id].weg, lauf.id) && /Wirklich/.test(await p.textContent(k('lauf-weg'))), breite + ' px: Lauf löschen fragt erst nach');
     await p.click(k('lauf-weg'));
     ok(await p.evaluate((id) => !!window.__kb.S.db.koerper[id].weg, lauf.id), breite + ' px: Lauf gelöscht');
-    await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = false; K.zeige('fortschritt'); });
+    await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = false; K.zeige('fortschritt', { teil: 'koerper' }); });
     ok(masse && masse.masse.taille === 84.5 && masse.masse.arm === 36 && /84,5/.test(await p.textContent(k('mass-taille'))) && /Geglättet 80/.test(await p.textContent(k('gewicht-trend'))) && (await layout(p)).length === 0, breite + ' px: Körpermaße gespeichert und angezeigt, Gewicht unverändert ' + JSON.stringify(await layout(p)));
     // ab 3.115: Apple Health über Kurzbefehl-Link (#health=…)
     await p.evaluate(() => { location.hash = '#health=kg:81,2;schritte:9500;puls:57;schlaf:7,5;kcal:480;datum:2026-12-01'; });
@@ -962,7 +968,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const hlSaat = await p.evaluate(() => { const K = window.__kb, d2 = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); let n = 0;
       for (const tr of Object.values(K.S.db.trainings)) if (tr.ende) { const id = 'hl-' + d2(new Date(tr.start)); K.S.db.koerper[id] = { id, t: Date.now(), datum: tr.start, hl: { ...((K.S.db.koerper[id] || {}).hl || {}), schlaf: n % 2 ? 8 : 6 } }; n++; }
       for (let i = 1; i <= 3; i++) { const dt = new Date(Date.now() - i * 864e5 * 40); dt.setHours(12); const id = 'hl-' + d2(dt); K.S.db.koerper[id] = { id, t: Date.now(), datum: dt.getTime(), hl: { schritte: 6000 + i * 1000, puls: 55 + i } }; }
-      K.zeige('fortschritt'); return n; });
+      K.zeige('fortschritt', { teil: 'koerper' }); return n; });
     await p.waitForSelector(k('health'));
     ok(await p.locator('[data-k="health"] svg.kurve').count() >= 1 && (await layout(p)).length === 0, breite + ' px: Health-Kurve (Schritte) ' + hlSaat + ' Trainings mit Schlaf');
     await p.click(k('health-f-puls')); await p.waitForSelector('[data-k="health"] svg[aria-label^="Ruhepuls"]');
@@ -989,6 +995,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(/Ziel 76 kg: bei diesem Tempo in etwa \d+ Wochen/.test(await p.textContent(k('gewicht-prognose'))) && await p.evaluate(() => window.__kb.S.db.einst.gewichtZiel) === 76 && (await layout(p)).length === 0, breite + ' px: Zielgewicht mit Prognose ' + (await p.textContent(k('gewicht-prognose'))));
     await p.evaluate(() => { const K = window.__kb; for (let i = 1; i <= 8; i++) delete K.S.db.koerper['gt' + i]; K.render(); });
     await p.evaluate(() => window.scrollTo(0, 0));
+    await p.click(k('fs-ueberblick'));
     await p.click(k('rueckblick-auf')); await p.waitForSelector(k('rb-held'));
     ok(/^\D*\d+\s*Trainings/.test((await p.textContent(k('rb-held'))).replace(/^Seit[^0-9]*\d+\.[^0-9]*/, '')) && !!(await p.$(k('rb-liebling'))) && await p.locator('[data-k="rb-raster"] rect').count() >= 365 && (await layout(p)).length === 0, breite + ' px: Jahresrückblick öffnet sich mit Zahlen und passt ' + JSON.stringify(await layout(p)));
     await p.evaluate(() => window.__kb.zeige('tr', { id: 'ex6' })); await p.waitForSelector(k('tr-teilen'));
@@ -1002,7 +1009,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(/kraftbuch-.*\.jpg/.test(bild.suggestedFilename()) && groesse > 20000 && (await layout(p)).length === 0, breite + ' px: Training als Bild (ohne Teilen-Menü als Datei, ' + groesse + ' Bytes)');
     await p.evaluate(() => window.__kb.zeige('profil')); await p.waitForTimeout(100);
     ok(!(await p.$(k('erfolge'))) && (await layout(p)).length === 0, breite + ' px: Profil ohne Erfolge (ab 3.108)');
-    await p.evaluate(() => window.__kb.zeige('mehr')); await p.waitForSelector(k('export-csv'));
+    await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'daten' })); await p.waitForSelector(k('export-csv'));
     const [csv] = await Promise.all([p.waitForEvent('download'), p.click(k('export-csv'))]);
     const csvText = fs.readFileSync(await csv.path(), 'utf8');
     ok(/^\ufeffDatum;Uhrzeit;Training/.test(csvText) && /;Bankdrücken;1;Normaler Satz;70;8;;;88,7\r?$/m.test(csvText) && /\.csv$/.test(csv.suggestedFilename()), breite + ' px: Export als Tabelle (CSV mit Semikolon und Dezimalkomma) ' + csvText.split('\n')[1]);
@@ -1017,12 +1024,14 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const zurueck = await p.evaluate((id) => new Promise((ok) => setTimeout(() => { const r = indexedDB.open('kb-fotos'); r.onsuccess = () => { const g = r.result.transaction('fotos').objectStore('fotos').get('koerperbild-' + id); g.onsuccess = () => ok(!!g.result); }; }, 300)), bildIds[0]);
     ok(zurueck, breite + ' px: Sicherung laden stellt Foto und Körpermaße wieder her');
     // ab 3.67: Karten ausblenden
+    await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'anzeige' }));
     await p.click(k('karte-woche'));
     ok(JSON.stringify(await p.evaluate(() => window.__kb.S.db.einst.aus)) === '["woche"]' && (await layout(p)).length === 0, breite + ' px: Karte in den Einstellungen ausgeblendet');
     await p.evaluate(() => window.__kb.zeige('training')); await p.waitForSelector(k('start-leer'));
     ok(!(await p.$(k('woche'))), breite + ' px: ausgeblendete Wochenziel-Karte fehlt auf der Startseite');
-    await p.evaluate(() => window.__kb.zeige('mehr')); await p.waitForSelector(k('karte-woche')); await p.click(k('karte-woche'));
+    await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'anzeige' })); await p.waitForSelector(k('karte-woche')); await p.click(k('karte-woche'));
     ok(JSON.stringify(await p.evaluate(() => window.__kb.S.db.einst.aus)) === '[]', breite + ' px: Karte wieder eingeblendet');
+    await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'daten' }));
     await p.evaluate(() => { window.__kopie = null; navigator.clipboard.writeText = (t) => { window.__kopie = t; return Promise.resolve(); }; });
     await p.click(k('ki-text-kopieren')); await p.waitForFunction(() => !!window.__kopie);
     ok(/letzten 4 Wochen/.test(await p.evaluate(() => window.__kopie)) && /Bankdrücken/.test(await p.evaluate(() => window.__kopie)), breite + ' px: Trainings für eine KI kopiert');
@@ -1058,6 +1067,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(txtDe.name === 'Push' && txtDe.uebungen[0].u === 'bankdruecken' && txtDe.uebungen[0].saetze.map((x) => x.wdh).join() === '8,7' && new Date(txtDe.start).getDate() === 4 && (await layout(p)).length === 0, breite + ' px: Strong-Text (Deutsch) eingefügt ' + JSON.stringify(txtDe.uebungen));
     await p.evaluate(() => { const S = window.__kb.S; for (const t of Object.values(S.db.trainings)) if (t.importiert) delete S.db.trainings[t.id]; window.__kb.render(); });
     // ab 3.55: Trainingszeiten als .ics
+    await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'plan' }));
     await p.click(k('kal-tag-2')); await p.click(k('kal-tag-1')); await p.fill(k('kal-zeit'), '07:30'); await p.dispatchEvent(k('kal-zeit'), 'change');
     const [ics] = await Promise.all([p.waitForEvent('download'), p.click(k('kal-speichern'))]);
     const icsText = fs.readFileSync(await ics.path(), 'utf8');

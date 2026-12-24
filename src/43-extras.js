@@ -477,7 +477,7 @@ function muskelVerlaufTeil() {
       wochen.map((w, i) => { const z = Math.round((w.n[k] || 0) * 2) / 2; return h("span", { class: "mv-zelle stufe-" + stufeVon(k, z) + (i === wochen.length - 1 ? " jetzt" : ""), title: t + ", Woche ab " + datumText(w.start) + ": " + kgText(z) + " Sätze" }); }),
       h("span", { class: "mv-schnitt klein zahl", "data-k": "mv-" + k }, kgText(Math.round(schnitt(k) * 2) / 2))]));
   return h("section", { class: "karte stapel", "data-k": "muskelverlauf" }, h("h2", null, "Muskeln über 12 Wochen"),
-    h("p", { class: "klein leise" }, "Jede Spalte eine Woche, ganz rechts die laufende. Farben wie oben bei der Muskelkarte. Ø = Sätze pro Woche im Schnitt seit deinem ersten Training in diesem Zeitraum, ohne die laufende Woche."),
+    h("p", { class: "klein leise" }, "Jede Spalte eine Woche. Ø = Sätze pro Woche im Schnitt."),
     raster, S.mvWahl ? muskelUebungen(S.mvWahl) : h("p", { class: "mini leise" }, "Tippe auf einen Muskel für passende Übungen."),
     zuWenig.length ? h("p", { class: "klein", "data-k": "mv-zuwenig" }, h("span", { class: "fett" }, "Kommt zu kurz: "), zuWenig.join(", ") + ". Im Schnitt am weitesten unter dem Richtwert.")
       : h("p", { class: "klein", "data-k": "mv-zuwenig" }, "Alle Muskeln bekommen im Schnitt mindestens die Hälfte des Richtwerts. Gut verteilt."));
@@ -583,20 +583,13 @@ function kalenderSpeichern() {
 function kalenderTeil() {
   const W = kalenderWahl();
   return h("section", { class: "karte stapel", "data-k": "kalender-export" }, h("h2", null, "Trainingszeiten im Kalender"),
-    h("p", { class: "klein leise" }, "Wöchentliche Termine mit Erinnerung 30 Minuten vorher, direkt im Kalender deines Handys. So erinnert dich das Handy, auch wenn das Kraftbuch zu ist."),
+    h("p", { class: "klein leise" }, "Wöchentliche Termine mit Erinnerung 30 Minuten vorher."),
     h("div", { class: "kal-tage", role: "group", "aria-label": "Trainingstage" }, tagKurz().map((t, i) => h("button", { type: "button", class: "kal-tag", "data-k": "kal-tag-" + i, "aria-pressed": W.tage.includes(i) ? "true" : "false",
       onclick: () => kalenderSetzen({ tage: W.tage.includes(i) ? W.tage.filter((x) => x !== i) : [...W.tage, i] }) }, t))),
     h("div", { class: "stapel eng" } /* ab 3.79: Knopf unter der Uhrzeit, sonst überlappt die 12-Stunden-Anzeige */, h("label", { class: "zeile kal-zeit" }, h("span", { class: "klein leise" }, "Uhrzeit"),
       h("input", { type: "time", class: "suche", "data-k": "kal-zeit", value: W.zeit, onchange: (e) => { if (/^\d\d:\d\d$/.test(e.target.value)) kalenderSetzen({ zeit: e.target.value }); } })),
       knopf("In den Kalender", kalenderSpeichern, "kal-speichern", "haupt breit")),
     h("p", { class: "mini leise" }, "Dauer der Termine: " + kalenderDauer() + " Minuten (Schnitt deiner letzten Trainings)." + (aktiverPlan() ? " Wählst du so viele Tage wie dein Plan hat (" + aktiverPlan().tage.length + "), heißt jeder Termin wie sein Plantag." : "") + " Ändern sich die Zeiten, die alten Termine im Kalender löschen."));
-}
-
-// Sprungleiste im Fortschritt (ab 3.57): Die Seite ist mit allen Karten lang geworden. Chips unter den Kennzahlen springen weich zur Karte.
-function sprungLeiste() {
-  const ziele = [["wochenvergleich", "Woche"], ["fs-muskeln", "Muskeln"], ["fs-kraft", "Kraft"], ["ziele", "Ziele"], ["kraftniveau", "Niveau"], ["fs-koerper", "Körper"], ["bilder", "Fotos"]];
-  return h("nav", { class: "sprung-leiste", "aria-label": "Springen zu" }, ziele.map(([k, t]) => h("button", { type: "button", class: "sprung-chip", "data-k": "sprung-" + k,
-    onclick: () => { const el = document.querySelector('[data-k="' + k + '"]'); if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }); else { S.hinweis = "Dafür gibt es noch keine Daten."; render(); } } }, t)));
 }
 
 function kopfKnoepfe(A) { const [notizK, zettel] = trainingsNotizAktiv(A); return [h("div", { class: "kopf-knoepfe" }, mitKnopf(A, "aktiv"), notizK), zettel]; } /* ab 3.108 ohne „Satz sagen“ (Fabian will es nicht) */
@@ -762,7 +755,7 @@ function balanceTeil() {
     const urteil = a + b < 6 ? "Zu wenig Sätze für eine Aussage." : z.k === "oben" ? (b >= a * 0.9 ? "Ausgewogen." : "Mehr Drücken als Ziehen. Ein, zwei Zugübungen mehr tun den Schultern gut.") : (b >= a * 0.6 ? "Ausgewogen." : "Die Beinrückseite kommt zu kurz. Zum Beispiel Rumänisches Kreuzheben oder Beinbeuger dazu.");
     return h("div", { class: "stapel eng balance-zeile", "data-k": "balance-" + z.k }, h("div", { class: "zeile klein" }, h("span", { class: "dehn" }, z.links[0] + " " + a), h("span", null, b + " " + z.rechts[0])),
       h("div", { class: "balance-balken", role: "img", "aria-label": z.links[0] + " " + a + " Sätze, " + z.rechts[0] + " " + b + " Sätze" }, h("i", { style: "width:" + anteil + "%" })), h("span", { class: "klein leise" }, urteil)); };
-  return h("section", { class: "karte stapel", "data-k": "balance" }, h("h2", null, "Balance"), h("p", { class: "klein leise" }, "Arbeitssätze der letzten 4 Wochen, nur Hauptmuskeln. Knie heißt Quadrizeps, Hüfte heißt Beinrückseite und Gesäß."), d.filter((z) => z.links[1] + z.rechts[1] >= 6).map(zeile));
+  return h("section", { class: "karte stapel", "data-k": "balance" }, h("h2", null, "Balance"), h("p", { class: "klein leise" }, "Arbeitssätze der letzten 4 Wochen. Knie: Quadrizeps. Hüfte: Beinrückseite und Gesäß."), d.filter((z) => z.links[1] + z.rechts[1] >= 6).map(zeile));
 }
 
 // Training als Text (ab 3.73, Vorbild: Hevy schickt Trainings an ChatGPT und Claude). „Als Text kopieren“ in der Trainingsansicht und in den
@@ -789,7 +782,7 @@ function kiText() {
 function kiTextTeil() {
   if (!trainingsNeu().length) return null;
   return h("section", { class: "karte stapel", "data-k": "ki-text" }, h("h2", null, "Für eine KI kopieren"),
-    h("p", { class: "klein leise" }, "Kopiert deine Trainings der letzten 4 Wochen als Text mit einer Bitte um Rückmeldung. Einfach in ChatGPT, Claude oder Gemini einfügen."),
+    h("p", { class: "klein leise" }, "Die letzten 4 Wochen als Text, zum Einfügen in ChatGPT, Claude oder Gemini."),
     h("div", { class: "zeile" }, knopf("Text kopieren", () => textKopieren(kiText(), "Kopiert. Jetzt in einen KI-Chat einfügen."), "ki-text-kopieren", "klein zweit")));
 }
 
@@ -909,7 +902,7 @@ function textLesen(text) {
 }
 function importTeil() {
   return h("section", { class: "karte stapel", "data-k": "import-csv" }, h("h2", null, "Aus Strong oder Hevy übernehmen"),
-    h("p", { class: "klein leise" }, "In Strong: Einstellungen › Daten exportieren, in Hevy: Profil › Einstellungen › Daten exportieren. Die Datei hier laden, egal ob .csv oder .txt. Oder ein geteiltes Training als Text einfügen. Übungen werden zugeordnet, Pfund in kg umgerechnet."),
+    h("p", { class: "klein leise" }, "Dort in den Einstellungen „Daten exportieren“, dann die Datei hier laden."),
     h("div", { class: "zeile umbruch" }, h("label", { class: "knopf klein zweit", "data-k": "import-csv-knopf" }, "Datei laden", h("input", { type: "file", accept: ".csv,.txt,text/csv,text/plain,text/*", hidden: true, "data-k": "import-csv-datei", "aria-label": "Exportdatei wählen", onchange: (e) => importieren(e.target.files[0]) })),
       h("button", { type: "button", class: "knopf klein zweit", "data-k": "import-text-auf", "aria-expanded": S.importAuf ? "true" : "false", onclick: () => { S.importAuf = !S.importAuf; render(); } }, "Text einfügen")),
     S.importAuf ? h("div", { class: "stapel eng" }, h("textarea", { class: "suche import-feld", rows: "6", "data-k": "import-text", "aria-label": "Trainingstext", placeholder: "Push\nDonnerstag, 3. Dezember 2026 um 18:02\n\nBankdrücken (Langhantel)\nSatz 1: 80 kg × 8\nSatz 2: 80 kg × 8", oninput: (e) => { S.importTextWert = e.target.value; }, value: S.importTextWert || "" }),

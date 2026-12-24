@@ -58,7 +58,8 @@ function zeige(ansicht, para, o) {
   S.wegFrage = null;
   if (S.trEdit && (ansicht !== "tr" || (para && para.id !== S.trEdit))) S.trEdit = null; // ab 3.115: Bearbeiten endet beim Verlassen
   posMerken();
-  const vor = !o.zurueck && DETAIL.has(ansicht) && ansicht !== S.ansicht; // gleiche Ansicht mit anderem Inhalt (z. B. Variante) ersetzt nur
+  const unterseite = ansicht === "mehr" && !!(para && para.teil) && !(S.para && S.para.teil); // ab 3.148: Bereich der Einstellungen, Zurück führt zur Übersicht
+  const vor = !o.zurueck && DETAIL.has(ansicht) && (ansicht !== S.ansicht || unterseite); // gleiche Ansicht mit anderem Inhalt (z. B. Variante) ersetzt nur
   if (vor) {
     S.stapel = S.stapel.slice(-19); S.stapel.push({ a: S.ansicht, p: S.para, y: seitenY(), n: listenZahl() });
     try { history.pushState({ kb: S.stapel.length }, "", "#" + ansicht); } catch (e) {}
@@ -682,69 +683,80 @@ function viewVorlage() {
     sicherKnopf("Vorlage löschen", () => { S.db.vorlagen[v.id] = { id: v.id, weg: true, t: jetzt() }; sichern(); zeige("training"); }, "v-loeschen", "text-knopf rot breit", "v-" + v.id)];
 }
 
-/* Mehr: Konto, Einstellungen, Sicherung, Zahlen */
-function viewMehr() {
-  const alle = trainingsNeu(), vol = alle.reduce((a, tr) => a + volumen(tr), 0), E = S.db.einst;
+/* Einstellungen. Ab 3.148 (Fabian: „zu voll, man findet nichts“): eine kurze Übersicht, jeder Bereich ist eine eigene Seite (S.para.teil). */
+function einstBereiche() {
+  const E = S.db.einst, an = (b) => (b ? "an" : "aus"), plan = aktiverPlan();
+  return [
+    ["training", "Training", "Pause " + (E.pauseAuto !== false ? "automatisch" : uhr(E.pause)) + ", Aufwärmsätze " + an(E.aufwaermAuto !== false)],
+    ["gewichte", "Gewichte und Hanteln", "Stange " + (E.stange || 20) + " kg, Kurzhanteln in " + kgText(E.khSchritt || 2.5) + "-kg-Schritten"],
+    ["aussehen", "Sprache und Aussehen", (E.sprache === "en" ? "English" : "Deutsch") + ", " + ({ hell: "hell", dunkel: "dunkel" }[E.modus] || "Farbschema wie das Handy")],
+    ["plan", "Plan und Kalender", plan ? plan.name : "Noch kein Plan"],
+    ["anzeige", "Karten und Zusatzfunktionen", "Ausblenden, Laufen dazuschalten"],
+    ["daten", "Daten", "Sichern, exportieren, aus Strong oder Hevy"],
+    karteAus("health") ? null : ["health", "Apple Health", "Gewicht und Schritte übernehmen"],
+    ["recht", "Datenschutz und Regeln", "KI, Freunde, Konto"]].filter(Boolean);
+}
+function einstSeite(teil) {
+  const E = S.db.einst;
   const setz = (k, w) => { E[k] = w; E.t = jetzt(); sichern(); render(); };
+  const karte = (titel, ...inhalt) => h("section", { class: "karte stapel" }, titel ? h("h2", null, titel) : null, inhalt);
+  const wahl = (titel, pre, werte, ist, klick, text) => [h("p", { class: "klein leise" }, titel),
+    h("div", { class: "segment", role: "group", "aria-label": titel }, werte.map((w) => h("button", { type: "button", "data-k": pre + "-" + w, "aria-pressed": ist === w ? "true" : "false", onclick: () => klick(w) }, text(w))))];
+  const schalter = (k, titel, hilfe, an, klick) => h("label", { class: "schalter" }, h("span", { class: "dehn stapel eng" }, h("span", null, titel), hilfe ? h("span", { class: "mini leise" }, hilfe) : null),
+    h("input", { type: "checkbox", "data-k": k, checked: an, onchange: (e) => klick(e.target.checked) }));
+  if (teil === "training") return [
+    karte("Pause", schalter("pause-auto", "Je Übung automatisch", "1:15 bis 2:30, je nach Übung", E.pauseAuto !== false, (x) => setz("pauseAuto", x)),
+      wahl(E.pauseAuto !== false ? "Pause für eigene Übungen" : "Pause nach jedem Satz", "pause", [60, 90, 120, 180], E.pause, (w) => setz("pause", w), uhr),
+      h("button", { type: "button", class: "text-knopf links", "data-k": "zu-pausen", onclick: () => zeige("studien", { thema: "pausen" }) }, ic("buch"), "Was Studien zu Satzpausen sagen")),
+    karte("Beim Training",
+      schalter("aufwaerm-auto", "Aufwärmsätze automatisch", "Vor großen Grundübungen wie Bankdrücken", E.aufwaermAuto !== false, (x) => setz("aufwaermAuto", x)),
+      schalter("reserve-schalter", "Nach jedem Satz nach der Reserve fragen", "Wie viele Wiederholungen noch gegangen wären", E.reserve !== false, (x) => setz("reserve", x)),
+      schalter("wach-schalter", "Bildschirm anlassen", "Sonst kommt der Pausenton am iPhone erst beim Entsperren", E.wach !== false, (x) => setz("wach", x)),
+      schalter("plus-minus", "Plus- und Minus-Knöpfe", "Unter dem Gewicht, ein Gewichtssprung je Tippen", !!E.plusMinus, (x) => setz("plusMinus", x)))];
+  if (teil === "gewichte") return [
+    karte("Stangen", wahl("Langhantel", "stange", [20, 15, 10], E.stange || 20, (w) => setz("stange", w), (w) => w + " kg"),
+      wahl("SZ-Stange", "sz-stange", [7, 8, 10, 12], E.szStange || 10, (w) => setz("szStange", w), (w) => w + " kg")),
+    karte("Dein Gym", h("p", { class: "klein leise" }, "Hantelscheiben"),
+      h("div", { class: "chips umbruch", role: "group", "aria-label": "Hantelscheiben" }, [25, 20, 15, 10, 5, 2.5, 1.25].map((p) => { const an = (E.scheiben || []).includes(p);
+        return h("button", { type: "button", "data-k": "scheibe-" + p, "aria-pressed": an ? "true" : "false", onclick: () => setz("scheiben", an ? E.scheiben.filter((y) => y !== p) : [...(E.scheiben || []), p].sort((a, b) => b - a)) }, kgText(p) + " kg"); })),
+      wahl("Kurzhantel-Schritte", "khschritt", [1, 2, 2.5], E.khSchritt || 2.5, (w) => setz("khSchritt", w), (w) => kgText(w) + " kg"),
+      wahl("Sprung bei Maschinen und Kabel", "schritt", [1.25, 2.5, 5], E.schritt, (w) => setz("schritt", w), (w) => kgText(w) + " kg"))];
+  if (teil === "aussehen") return [karte(null,
+    h("div", { class: "segment", role: "group", "aria-label": "Sprache", translate: "no" }, [["de", "Deutsch"], ["en", "English"]].map(([w, t]) => h("button", { type: "button", "data-k": "sprache-" + w, "aria-pressed": (E.sprache || "de") === w ? "true" : "false", onclick: () => { document.documentElement.lang = w; setz("sprache", w); } }, t))),
+    h("p", { class: "klein leise" }, "Farbe"),
+    h("div", { class: "farb-wahl", role: "group", "aria-label": "Farbe" }, FARBEN.map(([w, t, f]) => h("button", { type: "button", "data-k": "farbe-" + w, title: t, "aria-label": t, "aria-pressed": (E.farbe || "blau") === w ? "true" : "false", style: "--f:" + f, onclick: () => setz("farbe", w) }))),
+    wahl("Erscheinungsbild", "modus", ["auto", "hell", "dunkel"], E.modus || "auto", (w) => setz("modus", w), (w) => ({ auto: "Automatisch", hell: "Hell", dunkel: "Dunkel" })[w]))];
+  if (teil === "plan") return [
+    karte("Trainingsplan", aktiverPlan() ? [h("p", null, h("strong", null, aktiverPlan().name), h("span", { class: "leise" }, ", " + aktiverPlan().tage.length + " Trainingstage im Wechsel")),
+      h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), sicherKnopf("Plan beenden", () => { S.db.plan = { id: aktiverPlan().id, weg: true, t: jetzt() }; sichern(); render(); }, "plan-beenden", "klein text-knopf rot", "plan", "Wirklich beenden?"))]
+      : [h("p", { class: "leise klein" }, "Noch kein Plan. Er richtet sich nach Ziel, Zeit und Ausstattung."), h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-mehr", "klein haupt"))]),
+    kalenderTeil()]; // ab 3.55
+  if (teil === "anzeige") return [laufenEinstellungTeil(), kartenWahlTeil()]; // ab 3.124, ab 3.67
+  if (teil === "daten") return [
+    karte("Sicherung als Datei", h("p", { class: "klein leise" }, "Alles in einer Datei. Laden führt sie mit dem Stand hier zusammen."),
+      h("div", { class: "zeile" }, knopf("Sicherung speichern", sicherungSpeichern, "export", "klein zweit"),
+        h("label", { class: "knopf klein zweit", "data-k": "import" }, "Sicherung laden", h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: (e) => sicherungLaden(e.target.files[0]) })))),
+    importTeil(), // ab 3.74
+    karte("Als Tabelle exportieren", h("p", { class: "klein leise" }, "Alle Sätze als CSV für Excel, Numbers oder Google Tabellen."), // ab 3.40
+      h("div", { class: "zeile" }, knopf("Tabelle speichern", tabelleSpeichern, "export-csv", "klein zweit"))),
+    kiTextTeil()]; // ab 3.73
+  if (teil === "health") return [healthMehrKarte()]; // ab 3.115
+  if (teil === "recht") return [schutzTeil(), // ab 3.147
+    karte("Freunde", schalter("freunde-schalter", "Freunde sehen meinen Wochenstand", "Trainings, Sätze, neue Rekorde", E.freundeSicht !== false, (x) => { setz("freundeSicht", x); gymVeroeffentlichen(); }))];
+  return [];
+}
+function viewMehr() {
+  const bereiche = einstBereiche(), offen = bereiche.find((b) => b[0] === S.para.teil);
+  if (offen) return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("mehr", {}) }, ic("links"), "Einstellungen"), h("h1", null, offen[1])), einstSeite(offen[0])];
   const syncText = { aus: "", laeuft: "Gleicht ab …", ok: "Gesichert", fehler: "Abgleich gerade nicht möglich, alles bleibt im Browser." }[S.sync] || "";
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("profil") }, ic("links"), "Profil"), h("h1", null, "Einstellungen")),
     h("section", { class: "karte stapel" }, h("h2", null, "Sichern mit Google"),
       S.nutzer ? [h("p", null, "Angemeldet als ", h("strong", null, S.nutzer.displayName || S.nutzer.email || "du"), ". ", h("span", { class: "leise", "data-k": "sync" }, syncText)), knopf("Abmelden", abmelden, "abmelden", "klein zweit")]
-        : [h("p", { class: "leise" }, "Ohne Anmeldung bleiben deine Trainings nur in diesem Browser. Mit Google sind sie auf allen Geräten und sicher gespeichert, in einem eigenen Konto nur für das Kraftbuch."),
+        : [h("p", { class: "leise klein" }, "Ohne Anmeldung bleiben deine Trainings nur in diesem Browser."),
           knopf("Mit Google anmelden", anmelden, "anmelden", "haupt"), anmeldeHinweis(), S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null]),
     uebernahmeKarte(),
-    h("section", { class: "karte stapel" }, h("h2", null, "Trainingsplan"), aktiverPlan() ? [h("p", null, h("strong", null, aktiverPlan().name), h("span", { class: "leise" }, ", " + aktiverPlan().tage.length + " Trainingstage im Wechsel")),
-      h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), sicherKnopf("Plan beenden", () => { S.db.plan = { id: aktiverPlan().id, weg: true, t: jetzt() }; sichern(); render(); }, "plan-beenden", "klein text-knopf rot", "plan", "Wirklich beenden?"))]
-      : [h("p", { class: "leise klein" }, "Noch kein Plan. Das Kraftbuch stellt dir einen zusammen, passend zu Ziel, Zeit und Ausstattung."), h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-mehr", "klein haupt"))]),
-    h("section", { class: "karte stapel" }, h("h2", null, "Einstellungen"),
-      h("div", { class: "segment", role: "group", "aria-label": "Sprache", translate: "no" }, [["de", "Deutsch"], ["en", "English"]].map(([w, t]) => h("button", { type: "button", "data-k": "sprache-" + w, "aria-pressed": (E.sprache || "de") === w ? "true" : "false", onclick: () => { document.documentElement.lang = w; setz("sprache", w); } }, t))),
-      h("p", { class: "klein leise" }, "Farbe"),
-      h("div", { class: "farb-wahl", role: "group", "aria-label": "Farbe" }, FARBEN.map(([w, t, f]) => h("button", { type: "button", "data-k": "farbe-" + w, title: t, "aria-label": t, "aria-pressed": (E.farbe || "blau") === w ? "true" : "false", style: "--f:" + f, onclick: () => setz("farbe", w) }))),
-      h("p", { class: "klein leise" }, "Erscheinungsbild"),
-      h("div", { class: "segment", role: "group", "aria-label": "Erscheinungsbild" }, [["auto", "Automatisch"], ["hell", "Hell"], ["dunkel", "Dunkel"]].map(([w, t]) => h("button", { type: "button", "data-k": "modus-" + w, "aria-pressed": (E.modus || "auto") === w ? "true" : "false", onclick: () => setz("modus", w) }, t))),
-      h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Pause je Übung automatisch: große Grundübungen 2:30, andere Grundübungen 2:00, Isolationsübungen 1:15"),
-        h("input", { type: "checkbox", "data-k": "pause-auto", checked: E.pauseAuto !== false, onchange: (e) => setz("pauseAuto", e.target.checked) })),
-      h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Aufwärmsätze automatisch vor großen Grundübungen (Kniebeuge, Bankdrücken, Kreuzheben …), sobald das Arbeitsgewicht bekannt ist"),
-        h("input", { type: "checkbox", "data-k": "aufwaerm-auto", checked: E.aufwaermAuto !== false, onchange: (e) => setz("aufwaermAuto", e.target.checked) })),
-      h("p", { class: "klein leise" }, E.pauseAuto !== false ? "Pause für eigene Übungen" : "Pause nach jedem Satz (wenn die Vorlage nichts anderes sagt)"),
-      h("div", { class: "segment", role: "group", "aria-label": "Pause" }, [60, 90, 120, 180].map((s) => h("button", { type: "button", "data-k": "pause-" + s, "aria-pressed": E.pause === s ? "true" : "false", onclick: () => setz("pause", s) }, uhr(s)))),
-      h("button", { type: "button", class: "text-knopf", "data-k": "zu-pausen", onclick: () => zeige("studien", { thema: "pausen" }) }, ic("buch"), "Was Studien zu Satzpausen sagen"),
-      h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Plus- und Minus-Knöpfe unter dem Gewicht (ändern es um einen Gewichtssprung; praktisch, weil die Zahlentastatur am iPhone keine Weiter-Taste hat)"),
-        h("input", { type: "checkbox", "data-k": "plus-minus", checked: !!E.plusMinus, onchange: (e) => setz("plusMinus", e.target.checked) })), // ab 3.119
-      h("p", { class: "klein leise" }, "Gewichtssprung für Maschinen und Kabel"),
-      h("div", { class: "segment", role: "group", "aria-label": "Gewichtssprung" }, [1.25, 2.5, 5].map((s) => h("button", { type: "button", "data-k": "schritt-" + s, "aria-pressed": E.schritt === s ? "true" : "false", onclick: () => setz("schritt", s) }, kgText(s) + " kg"))),
-      h("p", { class: "klein leise" }, "Gewicht der Langhantelstange (für Scheibenrechner und Aufwärmsätze)"),
-      h("div", { class: "segment", role: "group", "aria-label": "Stange" }, [20, 15, 10].map((s) => h("button", { type: "button", "data-k": "stange-" + s, "aria-pressed": (E.stange || 20) === s ? "true" : "false", onclick: () => setz("stange", s) }, s + " kg"))),
-      h("p", { class: "klein leise" }, "Gewicht der SZ-Stange"),
-      h("div", { class: "segment", role: "group", "aria-label": "SZ-Stange" }, [7, 8, 10, 12].map((s) => h("button", { type: "button", "data-k": "sz-stange-" + s, "aria-pressed": (E.szStange || 10) === s ? "true" : "false", onclick: () => setz("szStange", s) }, s + " kg"))),
-      h("p", { class: "klein leise" }, "Hantelscheiben in deinem Gym (für Scheibenrechner und machbare Gewichte)"),
-      h("div", { class: "chips", role: "group", "aria-label": "Hantelscheiben" }, [25, 20, 15, 10, 5, 2.5, 1.25].map((p) => { const an = (E.scheiben || []).includes(p);
-        return h("button", { type: "button", "data-k": "scheibe-" + p, "aria-pressed": an ? "true" : "false", onclick: () => setz("scheiben", an ? E.scheiben.filter((y) => y !== p) : [...(E.scheiben || []), p].sort((a, b) => b - a)) }, kgText(p) + " kg"); })),
-      h("p", { class: "klein leise" }, "Kurzhanteln gibt es in Schritten von"),
-      h("div", { class: "segment", role: "group", "aria-label": "Kurzhantel-Schritte" }, [1, 2, 2.5].map((s) => h("button", { type: "button", "data-k": "khschritt-" + s, "aria-pressed": (E.khSchritt || 2.5) === s ? "true" : "false", onclick: () => setz("khSchritt", s) }, kgText(s) + " kg"))),
-      h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Bildschirm während des Trainings anlassen (am iPhone empfohlen, denn bei gesperrtem Bildschirm pausiert iOS die Web-App und der Pausenton kommt erst beim Entsperren)"), h("input", { type: "checkbox", "data-k": "wach-schalter", checked: E.wach !== false, onchange: (e) => setz("wach", e.target.checked) })),
-      h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Nach jedem Satz fragen, wie viele Wiederholungen noch gegangen wären"), h("input", { type: "checkbox", "data-k": "reserve-schalter", checked: E.reserve !== false, onchange: (e) => setz("reserve", e.target.checked) })),
-      h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Freunde sehen meinen Wochenstand (Trainings, Sätze, neue Rekorde)"), h("input", { type: "checkbox", "data-k": "freunde-schalter", checked: E.freundeSicht !== false, onchange: (e) => { setz("freundeSicht", e.target.checked); gymVeroeffentlichen(); } }))),
-    h("section", { class: "karte stapel" }, h("h2", null, "Deine Zahlen"),
-      h("div", { class: "werte" }, h("span", null, h("strong", { class: "zahl" }, alle.length), " Trainings"), h("span", null, h("strong", { class: "zahl" }, kgText(Math.round(vol / 1000 * 10) / 10)), " Tonnen bewegt"),
-        h("span", null, h("strong", { class: "zahl" }, alle.reduce((a, tr) => a + tr.uebungen.reduce((b, x) => b + x.saetze.filter((s) => s.rekord).length, 0), 0)), " Rekorde")),
-      h("p", { class: "klein leise" }, "Arbeitssätze pro Muskelgruppe in den letzten 7 Tagen"),
-      h("div", { class: "werte", "data-k": "wochensaetze" }, wochenSaetze().map(([g, n]) => h("span", null, h("strong", { class: "zahl" }, n), " " + g))),
-      h("button", { type: "button", class: "text-knopf", "data-k": "zu-volumen", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Was Studien zum Trainingsvolumen sagen")),
-    healthMehrKarte(), // ab 3.115
-    h("section", { class: "karte stapel" }, h("h2", null, "Sicherung als Datei"),
-      h("p", { class: "klein leise" }, "Speichert alle Trainings, Vorlagen und eigenen Übungen in einer Datei. Laden führt sie mit dem Stand hier zusammen."),
-      h("div", { class: "zeile" }, knopf("Sicherung speichern", sicherungSpeichern, "export", "klein zweit"),
-        h("label", { class: "knopf klein zweit", "data-k": "import" }, "Sicherung laden", h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: (e) => sicherungLaden(e.target.files[0]) })))),
-    h("section", { class: "karte stapel" }, h("h2", null, "Als Tabelle exportieren"), // ab 3.40
-      h("p", { class: "klein leise" }, "Alle Sätze als CSV-Datei für Excel, Numbers oder Google Tabellen: Datum, Übung, Gewicht, Wiederholungen, Reserve und geschätztes Maximum."),
-      h("div", { class: "zeile" }, knopf("Tabelle speichern", tabelleSpeichern, "export-csv", "klein zweit"))),
-    laufenEinstellungTeil(), // ab 3.124
-    importTeil(), // ab 3.74
-    kalenderTeil(), // ab 3.55
-    kartenWahlTeil(), // ab 3.67
-    kiTextTeil(), // ab 3.73
-    schutzTeil(), // ab 3.147
+    h("nav", { class: "karte einst-liste", "aria-label": "Bereiche der Einstellungen" }, bereiche.map(([k, t, stand]) => h("button", { type: "button", class: "zeile einst-zeile", "data-k": "einst-" + k, onclick: () => zeige("mehr", { teil: k }) },
+      h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, t), h("span", { class: "mini leise" }, stand)), ic("rechts")))),
     knopf(S.neueVersion ? "Version " + S.neueVersion + " laden" : "Nach Update suchen", () => (S.neueVersion ? updateLaden() : updatePruefen("knopf")), "update-knopf", (S.neueVersion ? "haupt" : "zweit") + " breit"),
     h("p", { class: "klein leise mitte" }, "Kraftbuch · Version " + VERSION + " · Exercise data by ", h("a", { href: "https://repdb.co", target: "_blank", rel: "noopener", "data-k": "repdb" }, "RepDB (repdb.co)"))];
 }
@@ -878,13 +890,6 @@ function studieKarte(e, namen) {
     h("p", { class: "klein leise" }, e.autoren + " · " + e.journal),
     mehr, auf);
 }
-function wochenSaetze() {
-  const ab = jetzt() - 7 * 86400000, n = {};
-  for (const tr of trainingsNeu()) if (tr.start >= ab) for (const x of tr.uebungen) { const g = uebung(x.u).gruppe || "Eigene"; n[g] = (n[g] || 0) + x.saetze.filter(zaehlt).length; }
-  const l = GRUPPEN.filter((g) => n[g]).map((g) => [g, n[g]]);
-  return l.length ? l : [["Noch keine", 0]];
-}
-
 // Änderungen für den Plan in der Zusammenfassung (ab 3.16)
 function planAendKarte(D) {
   const A = S.planAend;

@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.148.0: Einstellungen und Fortschritt aufgeräumt (Fabian: „zu voll, man findet nichts“)
+- Einstellungen: kurze Übersicht mit Bereichen (Training, Gewichte und Hanteln, Sprache und Aussehen, Plan und Kalender, Karten und Zusatzfunktionen, Daten, Apple Health, Datenschutz und Regeln), jeder auf eigener Seite mit „Zurück“. Zeilen zeigen den aktuellen Stand.
+- Fortschritt: fünf Reiter (Überblick, Muskeln, Kraft, Körper, Verlauf) statt einer sehr langen Seite mit Sprungmarken.
+- Weniger Erklärtext. „Deine Zahlen“ steht nicht mehr in den Einstellungen, die Summen stehen unten im Überblick.
+
 ## 3.147.0: Bereit für App Store und Google Play
 - Datenschutz- und Regelseite in der App (Einstellungen, „Datenschutz und Regeln“) und im Web (`datenschutz.html`, `regeln.html`). Angaben zum Betreiber stehen zentral in `src/anbieter.json`.
 - Vor der ersten KI-Frage und dem ersten Essensfoto fragt die App um Erlaubnis und nennt die Anbieter. Ohne Zustimmung geht nichts raus, Widerruf in den Einstellungen.

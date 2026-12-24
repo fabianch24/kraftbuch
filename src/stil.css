@@ -1134,9 +1134,6 @@ h2.abschnitt:has(+ .post-raster), h2.abschnitt:has(+ [data-k=raster-leer]) { mar
 .kal-zeit input { max-width: 180px; min-width: 8.5em; } /* ab 3.79: 12-Stunden-Anzeige passte nicht */
 
 /* Sprungleiste im Fortschritt (ab 3.57) */
-.sprung-leiste { display: flex; flex-wrap: wrap; gap: 6px; }
-.sprung-leiste::-webkit-scrollbar { display: none; }
-.sprung-chip { flex: none; border: 1px solid var(--linie-2); background: var(--blatt); color: inherit; font: inherit; font-size: 14px; font-weight: 600; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 [data-k="wochenvergleich"], [data-k="fs-muskeln"], [data-k="fs-kraft"], [data-k="ziele"], [data-k="kraftniveau"], [data-k="fs-koerper"], [data-k="bilder"] { scroll-margin-top: 16px; }
 
 /* Spracheingabe (ab 3.58) */
@@ -1348,3 +1345,11 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .recht ul, .recht ol, .recht-liste { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .recht p, .recht li { line-height: 1.5; overflow-wrap: anywhere; }
 .text-knopf.inline { display: inline; min-height: 0; padding: 0; font-size: inherit; }
+
+/* ab 3.148: Einstellungen als Übersicht, Fortschritt in fünf Reitern */
+.einst-liste { padding: 0 16px; display: flex; flex-direction: column; }
+.einst-zeile { width: 100%; border: 0; background: none; color: var(--tinte); text-align: left; padding: 12px 0; min-height: 60px; font: inherit; }
+.einst-zeile + .einst-zeile { border-top: 1px solid var(--linie); }
+.einst-zeile svg { flex: none; width: 18px; height: 18px; color: var(--leise); }
+.segment.fs-reiter button { font-size: 13px; padding-left: 1px; padding-right: 1px; flex: 1 1 auto; }
+.chips.umbruch { flex-wrap: wrap; overflow: visible; }

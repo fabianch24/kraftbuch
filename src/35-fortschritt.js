@@ -29,7 +29,7 @@ function muskelBalken(n, quellen) {
       h("span", { class: "klein" }, name),
       h("span", { class: "balken" }, h("i", { style: "width:" + Math.min(100, (n[k] / max) * 100).toFixed(1) + "%" }), h("b", { class: "band", style: "left:" + (a / max * 100).toFixed(1) + "%;width:" + ((b - a) / max * 100).toFixed(1) + "%" })),
       h("span", { class: "klein zahl" }, h("span", { class: "fett" }, kgText(Math.round(n[k] * 2) / 2)), h("span", { class: "leise" }, " / " + a + "–" + b))); }),
-    h("p", { class: "mini leise" }, "Striche: Richtwert pro Woche aus Studien (meist 10 bis 20 Sätze, Schoenfeld 2017, Baz-Valle 2022). Hilfsmuskeln zählen halb."));
+    h("p", { class: "mini leise" }, "Striche: Richtwert pro Woche aus Studien (meist 10 bis 20 Sätze, Schoenfeld 2017, Baz-Valle 2022)."));
 }
 function wochenVerlauf(anzahl) {
   const d = montag(jetzt()), wochen = [];
@@ -166,44 +166,65 @@ function muskelKarte(n) {
   return h("div", { class: "stapel eng", "data-k": "muskelkarte" }, svg, anzeige,
     h("div", { class: "legende klein leise" }, [[0, "keine"], [1, "wenig"], [2, "unter Richtwert"], [3, "im Richtwert"], [4, "darüber"]].map(([s, t]) => h("span", null, h("i", { class: "stufe-" + s }), t))));
 }
+// ab 3.148 (Fabian: „zu voll, man findet nichts“): fünf kurze Reiter statt einer langen Seite mit Sprungmarken
+const FS_TEILE = [["ueberblick", "Überblick"], ["muskeln", "Muskeln"], ["kraft", "Kraft"], ["koerper", "Körper"], ["verlauf", "Verlauf"]];
 function viewFortschritt() {
-  const teil = S.ansicht === "verlauf" ? "verlauf" : S.para.teil || "ueberblick";
+  const teil = S.ansicht === "verlauf" ? "verlauf" : FS_TEILE.some((t) => t[0] === S.para.teil) ? S.para.teil : "ueberblick";
   const kopf = h("header", { class: "kopf" }, h("h1", null, "Fortschritt"),
-    h("div", { class: "segment", role: "group", "aria-label": "Ansicht" }, [["ueberblick", "Überblick"], ["verlauf", "Verlauf"]].map(([k, t]) => h("button", { type: "button", "data-k": "fs-" + k, "aria-pressed": teil === k ? "true" : "false", onclick: () => zeige(k === "verlauf" ? "verlauf" : "fortschritt", { teil: k }) }, t))));
+    h("div", { class: "segment fs-reiter", role: "group", "aria-label": "Ansicht" }, FS_TEILE.map(([k, t]) => h("button", { type: "button", "data-k": "fs-" + k, "aria-pressed": teil === k ? "true" : "false", onclick: () => zeige(k === "verlauf" ? "verlauf" : "fortschritt", { teil: k }) }, t))));
   if (teil === "verlauf") return [kopf, viewVerlauf()];
+  if (teil === "muskeln") return [kopf, fsMuskeln()];
+  if (teil === "kraft") return [kopf, fsKraft()];
+  if (teil === "koerper") return [kopf, fsKoerper()];
+  return [kopf, fsUeberblick()];
+}
+function fsUeberblick() {
   const alle = trainingsNeu(), wochenBeginn = montag(jetzt()).setHours(0, 0, 0, 0), dieseWoche = alle.filter((tr) => tr.start >= wochenBeginn).length;
-  const rekorde30 = alle.filter((tr) => tr.start >= jetzt() - 30 * TAG).flatMap((tr) => tr.uebungen.flatMap((x) => x.saetze.filter((s) => s.rekord).map((s) => ({ tr, x, s }))));
-  const { n, quellen } = saetzeProMuskel(jetzt() - 7 * TAG), kurven = kraftKurven(), kg = gewichtTrend(gewichte());
-  const eingabe = h("input", { class: "zahl-eingabe gewicht-eingabe", inputmode: "decimal", "data-k": "gewicht", placeholder: kg.length ? kgText(kg[kg.length - 1].kg) : "kg", "aria-label": "Körpergewicht heute in Kilogramm" });
-  const letzt = kg[kg.length - 1], diff = kg.length > 1 ? Math.round((letzt.trend - kg[0].trend) * 10) / 10 : 0;
-  return [kopf,
-    h("div", { class: "kennzahlen" }, [[dieseWoche, dieseWoche === 1 ? "Training diese Woche" : "Trainings diese Woche"], [serieWochen(), "Wochen in Folge"], [rekorde30.length, "Rekorde in 30 Tagen"]].map(([z, t]) => h("div", { class: "kennzahl" }, h("strong", null, z), h("span", null, t)))),
-    alle.length ? sprungLeiste() : null, // ab 3.57
+  const tonnen = alle.reduce((a, tr) => a + volumen(tr), 0) / 1000, rekorde = alle.reduce((a, tr) => a + tr.uebungen.reduce((b, x) => b + x.saetze.filter((s) => s.rekord).length, 0), 0);
+  return [
+    h("div", { class: "kennzahlen" }, [[dieseWoche, dieseWoche === 1 ? "Training diese Woche" : "Trainings diese Woche"], [serieWochen(), "Wochen in Folge"], [fsRekorde30().length, "Rekorde in 30 Tagen"]].map(([z, t]) => h("div", { class: "kennzahl" }, h("strong", null, z), h("span", null, t)))),
     rueckblickKarte(), // ab 3.35
-    alle.length ? null : leer("Sobald du dein erstes Training beendest, siehst du hier deine Woche, deine Muskeln und deine Kraftkurven."),
+    alle.length ? null : leer("Nach deinem ersten Training siehst du hier deine Woche."),
     kalender(),
     wochenVergleich(), // ab 3.48
     h("section", { class: "karte stapel" }, h("h2", null, "Arbeitssätze pro Woche"), saeulen(wochenVerlauf(8))),
-    h("section", { class: "karte stapel", "data-k": "fs-muskeln" }, h("h2", null, "Sätze pro Muskel"), h("p", { class: "klein leise" }, "Letzte 7 Tage. Hauptmuskel zählt einen Satz, Hilfsmuskel einen halben. Die Linie markiert 10\u00a0Sätze."),
+    laufenKarte(), // ab 3.124 (nur mit Zusatz „Laufen“)
+    alle.length ? h("p", { class: "klein leise mitte", "data-k": "fs-gesamt" }, "Insgesamt " + alle.length + (alle.length === 1 ? " Training, " : " Trainings, ") + kgText(Math.round(tonnen * 10) / 10) + " Tonnen, " + rekorde + (rekorde === 1 ? " Rekord" : " Rekorde")) : null];
+}
+function fsRekorde30() { return trainingsNeu().filter((tr) => tr.start >= jetzt() - 30 * TAG).flatMap((tr) => tr.uebungen.flatMap((x) => x.saetze.filter((s) => s.rekord).map((s) => ({ tr, x, s })))); }
+function fsMuskeln() {
+  const { n, quellen } = saetzeProMuskel(jetzt() - 7 * TAG);
+  return [
+    h("section", { class: "karte stapel", "data-k": "fs-muskeln" }, h("h2", null, "Sätze pro Muskel"), h("p", { class: "klein leise" }, "Letzte 7 Tage, Hilfsmuskeln zählen halb."),
       muskelKarte(n), muskelBalken(n, quellen), h("button", { type: "button", class: "text-knopf links", "data-k": "fs-volumen", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Was Studien zum Trainingsvolumen sagen")),
     muskelVerlaufTeil(), // ab 3.52
-    balanceTeil(), // ab 3.72
-    kurven.length ? h("section", { class: "karte stapel", "data-k": "fs-kraft" }, h("h2", null, "Kraft"), h("p", { class: "klein leise" }, "Geschätztes Maximum für eine Wiederholung, letzte 90 Tage."),
+    balanceTeil()]; // ab 3.72
+}
+function fsKraft() {
+  const kurven = kraftKurven(), rekorde30 = fsRekorde30();
+  return [
+    kurven.length ? h("section", { class: "karte stapel", "data-k": "fs-kraft" }, h("h2", null, "Kraft"), h("p", { class: "klein leise" }, "Geschätztes Maximum für 1 Wiederholung, 90 Tage."),
       kurven.map(([u, v]) => { const a = v[0].e1rm, b = v[v.length - 1].e1rm, d = Math.round((b - a) * 2) / 2;
         return h("button", { type: "button", class: "zeile kraft-zeile", "data-k": "kraft-" + u, onclick: () => zeige("uebung", { id: u }) }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, uebung(u).name),
-          h("span", { class: "klein leise" }, kgText(Math.round(b * 2) / 2) + " kg" + (d ? ", " + (d > 0 ? "+" : "") + kgText(d) + " kg" : ""))), funkel(v.map((p) => p.e1rm), d >= 0 ? "hoch" : "runter")); })) : null,
+          h("span", { class: "klein leise" }, kgText(Math.round(b * 2) / 2) + " kg" + (d ? ", " + (d > 0 ? "+" : "") + kgText(d) + " kg" : ""))), funkel(v.map((p) => p.e1rm), d >= 0 ? "hoch" : "runter")); }))
+      : leer("Sobald du eine Übung öfter trainiert hast, siehst du hier deine Kraftkurven."),
     zieleUebersicht(), // ab 3.47
+    rekorde30.length ? h("section", { class: "karte stapel", "data-k": "fs-rekorde" }, h("h2", null, "Neue Rekorde"), h("ul", { class: "verlauf-liste" }, rekorde30.slice(0, 5).map(({ tr, x, s }) => h("li", null, h("span", { class: "gold" }, ic("pokal")), " " + uebung(x.u).name + ", " + satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ") + ", " + datumText(tr.start))))) : null,
     bestwerteTeil(), // ab 3.76
-    kraftNiveauTeil(), // ab 3.37
+    kraftNiveauTeil()]; // ab 3.37
+}
+function fsKoerper() {
+  const kg = gewichtTrend(gewichte());
+  const eingabe = h("input", { class: "zahl-eingabe gewicht-eingabe", inputmode: "decimal", "data-k": "gewicht", placeholder: kg.length ? kgText(kg[kg.length - 1].kg) : "kg", "aria-label": "Körpergewicht heute in Kilogramm" });
+  const letzt = kg[kg.length - 1], diff = kg.length > 1 ? Math.round((letzt.trend - kg[0].trend) * 10) / 10 : 0;
+  return [
     h("section", { class: "karte stapel", "data-k": "fs-koerper" }, h("h2", null, "Körpergewicht"),
       letzt ? h("p", { class: "leise", "data-k": "gewicht-trend" }, "Geglättet " + kgText(Math.round(letzt.trend * 10) / 10) + " kg" + (kg.length > 1 ? ", seit " + datumText(kg[0].datum) + " " + (diff >= 0 ? "+" : "") + kgText(diff) + " kg" : ""))
-        : h("p", { class: "klein leise" }, "Trag dein Gewicht ab und zu morgens ein. Die geglättete Linie zeigt den Trend, auch wenn die Waage von Tag zu Tag schwankt."),
+        : h("p", { class: "klein leise" }, "Am besten morgens eintragen. Die Linie zeigt dann den Trend."),
       kg.length >= 2 ? gewichtKurve(kg.slice(-60)) : null,
       gewichtTempoTeil(kg), // ab 3.59
       h("div", { class: "zeile" }, eingabe, knopf("Eintragen", () => gewichtEintragen(eingabe.value), "gewicht-eintragen", "klein haupt"))),
-    laufenKarte(), // ab 3.124 (nur mit Zusatz „Laufen“)
     masseTeil(), // ab 3.38
-    healthTeil(), // ab 3.115
     bilderTeil(), // ab 3.51
-    rekorde30.length ? h("section", { class: "karte stapel" }, h("h2", null, "Neue Rekorde"), h("ul", { class: "verlauf-liste" }, rekorde30.slice(0, 8).map(({ tr, x, s }) => h("li", null, h("span", { class: "gold" }, ic("pokal")), " " + uebung(x.u).name + ", " + satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ") + ", " + datumText(tr.start))))) : null];
+    healthTeil()]; // ab 3.115
 }

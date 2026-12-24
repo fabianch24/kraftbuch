@@ -31,6 +31,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.148.0 = Einstellungen als Übersicht mit Unterseiten (`zeige("mehr", { teil })`), Fortschritt in fünf Reitern (`{ teil: "muskeln" | "kraft" | "koerper" }`). Neue Einstellung oder Karte in den passenden Bereich, nicht unten anhängen.
 - 24.12.: 3.147.0 auf main = Vorbereitung für App Store und Google Play (doku/app-stores.md).
 - Live (22.12. abends): 3.144.0 = Apple Health über Kurzbefehle (PR 5 eingearbeitet, Fabian: „veröffentliche es einfach“; doku/apple-health.md). Offen: Fabian richtet die Kurzbefehle am iPhone ein.
 - Davor 3.143.0, seit 22.12. wieder auf main. Bericht im Doc „Kraftbuch – Stand & Aufgaben“ und in Drive Nachtschicht-2026-12-22.md.
