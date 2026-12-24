@@ -88,7 +88,7 @@ function einladungAusAdresse() {
   const m = location.hash.match(/^#freund-([A-Za-z0-9]{10,40}(?:-[a-z0-9]{12,40})?)$/);
   if (!m) return;
   ls.set("kb-einladung", m[1]); history.replaceState(null, "", location.pathname + location.search);
-  if (S.nutzer) einladungAnnehmen(); else { S.hinweis = "Melde dich mit Google an, dann seid ihr verbunden."; zeige("profil"); }
+  if (S.nutzer) einladungAnnehmen(); else { S.hinweis = HUELLE ? "Melde dich an, dann seid ihr verbunden." : "Melde dich mit Google an, dann seid ihr verbunden."; zeige("profil"); }
 }
 async function einladungAnnehmen() {
   const f = ls.get("kb-einladung", null);

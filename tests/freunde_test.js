@@ -9,7 +9,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'kb-freunde-')), W = path.join
 // Kopie der gebauten Seite, die statt der echten Datenbank den Emulator benutzt
 fs.cpSync(path.join(__dirname, '..', 'website'), W, { recursive: true });
 { const cj = path.join(W, 'cloud.json'), c = JSON.parse(fs.readFileSync(cj)); delete c.alt; Object.assign(c, { apiKey: 'fake-key', projectId: 'demo-kraftbuch', authDomain: 'demo-kraftbuch.firebaseapp.com', appId: '1:1:web:1' }); fs.writeFileSync(cj, JSON.stringify(c));
-  const ih = path.join(W, 'index.html'), h = fs.readFileSync(ih, 'utf8'), a = 'FB.auth = au.getAuth(FB.app); FB.db = fs.getFirestore(FB.app);';
+  const ih = path.join(W, 'index.html'), h = fs.readFileSync(ih, 'utf8'), a = 'FB.db = fs.getFirestore(FB.app);';
   if (!h.includes(a)) throw new Error('Anschlussstelle in fbLaden nicht gefunden');
   fs.writeFileSync(ih, h.replace(a, () => a + ' au.connectAuthEmulator(FB.auth, "http://127.0.0.1:9099", { disableWarnings: true }); fs.connectFirestoreEmulator(FB.db, "127.0.0.1", 8085);')); }
 const T={'.html':'text/html; charset=utf-8','.js':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp'};

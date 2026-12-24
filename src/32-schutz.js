@@ -116,7 +116,7 @@ function kontoWegDialog(D, zu) {
   if (D.laeuft) return [h("h2", null, "Konto wird gelöscht …"), h("p", { class: "leise", role: "status" }, "Lass das Kraftbuch kurz offen.")];
   return [h("h2", null, "Konto löschen"),
     h("p", null, "Gelöscht werden dein Kraftbuch-Konto, alle Trainings, Pläne, Mahlzeiten, Fotos und Körperwerte, deine Beiträge und Kommentare und alle Freundschaften. Das lässt sich nicht rückgängig machen."),
-    h("p", { class: "klein leise" }, "Dein Google-Konto bleibt. Melde dich vorher auf anderen Geräten ab, sonst laden sie ihren Stand wieder hoch."),
+    h("p", { class: "klein leise" }, HUELLE ? "Dein Google- oder Apple-Konto bleibt. Melde dich vorher auf anderen Geräten ab, sonst laden sie ihren Stand wieder hoch." : "Dein Google-Konto bleibt. Melde dich vorher auf anderen Geräten ab, sonst laden sie ihren Stand wieder hoch."),
     h("div", null, knopf("Vorher Sicherung speichern", sicherungSpeichern, "konto-sicherung", "klein zweit")),
     h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Auch die Daten auf diesem Gerät löschen"), h("input", { type: "checkbox", "data-k": "konto-lokal", checked: D.lokal, onchange: (e) => { D.lokal = e.target.checked; } })),
     D.fehler ? h("p", { class: "fehler klein", role: "alert", "data-k": "konto-fehler" }, D.fehler) : null,
@@ -125,8 +125,8 @@ function kontoWegDialog(D, zu) {
 async function kontoLoeschen(D) {
   if (!S.nutzer || !FB.fs || D.laeuft) return;
   const u = S.nutzer; D.fehler = null;
-  try { await FB.au.reauthenticateWithPopup(u, new FB.au.GoogleAuthProvider()); }
-  catch (e) { const c = (e && e.code) || ""; D.fehler = /popup-closed|cancelled/.test(c) ? "Abgebrochen. Es wurde nichts gelöscht." : /mismatch/.test(c) ? "Das war ein anderes Google-Konto. Es wurde nichts gelöscht." : "Die Anmeldung hat nicht geklappt. Es wurde nichts gelöscht."; return render(); }
+  try { if (HUELLE) await huelleBestaetigen(u); else await FB.au.reauthenticateWithPopup(u, new FB.au.GoogleAuthProvider()); }
+  catch (e) { const c = (e && e.code) || ""; D.fehler = /popup-closed|cancelled|SIGN_IN_CANCELED/.test(c) ? "Abgebrochen. Es wurde nichts gelöscht." : /mismatch/.test(c) ? (HUELLE ? "Das war ein anderes Konto. Es wurde nichts gelöscht." : "Das war ein anderes Google-Konto. Es wurde nichts gelöscht.") : "Die Anmeldung hat nicht geklappt. Es wurde nichts gelöscht."; return render(); }
   D.laeuft = true; S.kontoWeg = true; clearTimeout(S.syncUhr); render(); // ab hier lädt nichts mehr hoch
   try {
     for (let i = 0; i < 40 && S.sync === "laeuft"; i++) await new Promise((r) => setTimeout(r, 250));

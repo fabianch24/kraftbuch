@@ -21,6 +21,9 @@ const handy = ({ plattform, rechte, kopie }) => {
     Filesystem: { writeFile: (o) => { H.dateien[o.path] = o.data; merken(); return { uri: 'file:///' + o.path }; }, readFile: (o) => { if (!(o.path in H.dateien)) throw new Error('File does not exist'); return { data: H.dateien[o.path] }; } },
     Share: { share: () => { if (H.teilenAbbruch) throw new Error('Share canceled'); return { activityType: '' }; } }, Clipboard: { write: (o) => { H.ablage = o.string; }, read: () => ({ type: 'text/plain', value: H.ablage || '' }) },
     Haptics: { impact: () => {}, vibrate: () => {} }, KeepAwake: { keepAwake: () => { H.wach = true; }, allowSleep: () => { H.wach = false; } }, SplashScreen: { hide: () => {} }, SystemBars: { setStyle: () => {} },
+    FirebaseAuthentication: { signOut: () => {}, // Form der Antworten wie in @capacitor-firebase/authentication 9 mit skipNativeAuth
+      signInWithGoogle: () => { if (H.abbruch) throw Object.assign(new Error('The user canceled the sign-in flow.'), { code: 'SIGN_IN_CANCELED' }); return { user: null, credential: { providerId: 'google.com', idToken: 'google-ausweis' }, additionalUserInfo: null }; },
+      signInWithApple: () => ({ user: { displayName: 'Lea Muster' }, credential: { providerId: 'apple.com', idToken: 'apple-ausweis', nonce: 'zufall', authorizationCode: 'apple-code' }, additionalUserInfo: null }) },
     App: { minimizeApp: () => {}, getLaunchUrl: () => null }, CapacitorHttp: { request: (o) => { if (!o.url.startsWith('https://fabians-kraftbuch')) throw new Error('falsche Adresse'); return { status: 200, headers: {}, data: { ok: true, antwort: 'Zwei Minuten.' } }; } },
   };
   const kopf = Object.entries(M).map(([name, m]) => ({ name, methods: [...Object.keys(m).map((n) => ({ name: n, rtype: 'promise' })), { name: 'addListener', rtype: 'callback' }, { name: 'removeListener' }] }));
@@ -102,6 +105,32 @@ const teile = {
     await p.fill(k('studien-frage'), 'Wie lange Pause?'); await p.click(k('studien-fragen')); await p.waitForFunction(() => window.__handy.zahl('CapacitorHttp.request') || document.querySelector('[data-k="ki-ok-ja"]')); if (await p.$(k('ki-ok-ja'))) await p.click(k('ki-ok-ja')); await p.waitForFunction(() => window.__handy.zahl('CapacitorHttp.request'));
     const r = await p.evaluate(() => window.__handy.letzter('CapacitorHttp.request')); ok(r.url === WEB + '/.netlify/functions/ki' && r.method === 'POST' && r.headers.authorization === 'Bearer ausweis' && typeof r.data === 'object', 'KI-Frage geht über das Handy an die richtige Adresse'); await p.waitForSelector(k('studien-antwort-0')); ok(true, 'Antwort kommt im Blatt an');
     await p.evaluate(() => { const K = window.__kb; K.S.nutzer = null; K.S.dialog = null; K.zeige('mehr'); K.render(); }); const a = await p.$(k('anmelden')); if (a) { await a.click(); ok(/kommt in dieser App noch/.test(await p.textContent('#app')), 'Anmeldung sagt ehrlich, dass sie noch fehlt'); } else ok(false, 'Knopf zum Anmelden nicht gefunden');
+  },
+  // Echtes Firebase der App, nur der Server von Google ist nachgebaut
+  async anmeldung(b, ok) {
+    for (const plattform of ['android', 'ios']) {
+      const apple = plattform === 'ios', anbieter = apple ? 'apple.com' : 'google.com', anfragen = []; let name = apple ? '' : 'Lea Muster', fehl = '';
+      const { ctx, p } = await seite(b, { plattform });
+      const teil = (o) => Buffer.from(JSON.stringify(o)).toString('base64url'), token = () => { const t = Math.floor(Date.now() / 1000); return teil({ alg: 'none' }) + '.' + teil({ sub: 'u1', user_id: 'u1', iat: t, exp: t + 3600, auth_time: t }) + '.x'; };
+      await ctx.route(/googleapis\.com/, async (route) => {
+        const u = route.request().url(), kopf = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }; if (!/identitytoolkit/.test(u)) return route.abort(); if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 200, headers: kopf });
+        const was = /accounts:(\w+)/.exec(u)[1], d = JSON.parse(route.request().postData() || '{}'); anfragen.push([was, d]); if (was === 'update' && d.displayName) name = d.displayName;
+        if (fehl) return route.fulfill({ status: 200, headers: kopf, json: { needConfirmation: true, email: 'lea@example.org', verifiedProvider: ['google.com'] } });
+        const ich = { localId: 'u1', email: 'lea@example.org', displayName: name, providerUserInfo: [{ providerId: anbieter, rawId: 'r1', email: 'lea@example.org' }], createdAt: '1', lastLoginAt: '1' };
+        return route.fulfill({ status: 200, headers: kopf, json: was === 'lookup' ? { users: [ich] } : { ...ich, idToken: token(), refreshToken: 'r', expiresIn: '3600', providerId: anbieter } });
+      });
+      const letzte = (w) => (anfragen.filter((x) => x[0] === w).pop() || [])[1], tippen = async (x) => { await p.click(k(x)); }, zeigen = (an) => p.evaluate((l) => { window.KB_HUELLE.anmeldung = l; window.__kb.zeige('mehr'); window.__kb.render(); }, an);
+      await zeigen(apple ? ['apple', 'google'] : ['google']); ok(!!(await p.$(k('anmelden-apple'))) === apple && !!(await p.$(k('anmelden'))), plattform + ': ' + (apple ? 'Apple und Google' : 'nur Google') + ' zur Wahl'); await bild(p, 'anmelden-' + plattform);
+      if (!apple) { await p.evaluate(() => { window.__handy.abbruch = true; }); await tippen('anmelden'); await p.waitForFunction(() => window.__kb.FB.auth && !window.__kb.S.meldetAn); ok(!(await p.evaluate(() => window.__kb.S.fehler)) && !anfragen.length, 'Kontoauswahl geschlossen: keine Fehlermeldung, nichts gesendet'); await p.evaluate(() => { window.__handy.abbruch = false; }); }
+      else { fehl = 'mail'; await tippen('anmelden-apple'); await p.waitForFunction(() => /Mailadresse gibt es schon/.test(window.__kb.S.fehler || '')); ok(true, 'Apple mit einer Mail, die es schon mit Google gibt: klare Meldung'); fehl = ''; }
+      await tippen(apple ? 'anmelden-apple' : 'anmelden'); await p.waitForFunction(() => window.__kb.S.nutzer && !window.__kb.S.meldetAn); const post = new URLSearchParams(letzte('signInWithIdp').postBody);
+      ok(post.get('providerId') === anbieter && post.get('id_token') === (apple ? 'apple-ausweis' : 'google-ausweis') && post.get('nonce') === (apple ? 'zufall' : null), plattform + ': angemeldet, Nachweis des Handys geht richtig an Firebase');
+      ok((await p.evaluate(() => window.__kb.S.nutzer.displayName)) === 'Lea Muster' && /Lea Muster/.test(await p.textContent('#app')), plattform + ': Name steht im Konto'); ok(!(await p.evaluate(() => window.__kb.FB.alt)) && !(await p.$(k('ueb-frage'))), plattform + ': keine Frage nach dem alten Konto');
+      await p.reload(); await p.waitForSelector('.tabs'); await zeigen(apple ? ['apple', 'google'] : ['google']); await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForFunction(() => window.__kb.S.nutzer); ok(true, plattform + ': nach dem Neustart noch angemeldet');
+      await p.evaluate(() => { const K = window.__kb, leer = { docs: [] }; K.FB.fs = { doc: () => ({}), collection: () => ({}), where: () => ({}), query: () => ({}), getDocs: async () => leer, getDoc: async () => ({ exists: () => false }), deleteDoc: async () => {}, updateDoc: async () => {}, setDoc: async () => {} }; K.S.dialog = { art: 'konto-weg', lokal: false }; K.render(); });
+      await tippen('konto-los'); await tippen('konto-los'); await p.waitForFunction(() => /Konto ist gelöscht/.test(window.__kb.S.hinweis || '')); const w = letzte('revokeToken');
+      ok(!!letzte('delete') && (apple ? w && w.token === 'apple-code' && w.tokenType === 'CODE' && w.providerId === 'apple.com' && w.idToken : !w), plattform + ': Konto gelöscht' + (apple ? ', Apple-Zugang widerrufen' : '')); await ctx.close();
+    }
   },
   async kopie(b, ok) {
     const { p } = await seite(b, { kopie: JSON.stringify({ uebungen: {}, vorlagen: {}, trainings: { t1: { id: 't1', t: 1, name: 'Gerettet', start: Date.now() - 864e5, ende: Date.now() - 860e5, uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }] }] } }, einst: {} }) });

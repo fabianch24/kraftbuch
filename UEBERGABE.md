@@ -26,7 +26,7 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 ## Offen
 Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4` und `trizeps-kabel.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md.
-- Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Ja zur Änderung der Anmeldung (Google-Modul und „Mit Apple anmelden“); Kennung `de.kraftbuch.app` bestätigen (danach nie mehr änderbar). Genaue Liste: doku/app-stores.md, Abschnitt 7.
+- Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Android- und iPhone-App in Firebase anlegen, damit die fertige Anmeldung in der App angeht (Fabians Ja vom 24.12.); Kennung `de.kraftbuch.app` bestätigen (danach nie mehr änderbar). Genaue Liste: doku/app-stores.md, Abschnitt 7.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## App-Hülle (24.12.)

@@ -35,6 +35,11 @@ Die Versionsnummer kommt immer aus `src/40-start.js`: 3.169.0 wird bei Android v
 
 Für den Store unterschreiben: `KB_KEYSTORE` (Pfad), `KB_KEYSTORE_PASSWORT`, `KB_KEY_ALIAS`, `KB_KEY_PASSWORT` als Umgebungsvariablen setzen, dann `./gradlew bundleRelease`. **Schlüssel und Passwörter nie ins Repo.**
 
+## Anmeldung einrichten
+Ohne Firebase-Datei läuft die App ohne Konto. Mit `android/app/google-services.json` schaltet `bauen.mjs` Google auf Android ein, mit `ios/App/App/GoogleService-Info.plist` Apple und Google auf dem iPhone. Woher die Dateien kommen: [doku/app-stores.md](../doku/app-stores.md), „Anmeldung“. In den zwei Dateien stehen nur öffentliche Kennungen wie in `cloud.json`. Den Apple-Schlüssel (.p8) nur in Firebase eintragen, nie ins Repo.
+
+Das Handy liefert nur den Nachweis, angemeldet wird im Web-Teil (`skipNativeAuth`). Deshalb bleiben Abgleich, Freunde und Konto löschen derselbe Code wie im Browser (`src/47-huelle.js`).
+
 ## Regeln
 - Nie ändern, sobald die App im Store ist: Kennung `de.kraftbuch.app` und die Adressen in der App (`https://localhost`, `capacitor://localhost`). Der Speicher hängt daran, sonst sind die Trainings weg.
 - Die Web-App nie direkt `location.origin` für Server oder geteilte Links benutzen lassen, sondern `SERVER` und `WEB_LINK` (`src/10-kern.js`).

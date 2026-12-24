@@ -1,7 +1,7 @@
 // Brücke zwischen der Web-App und dem Handy. Wird von bauen.mjs gebündelt und in www/index.html vor dem Skript der App geladen.
 // Sie stellt window.KB_HUELLE bereit (benutzt in src/47-huelle.js) und ersetzt Browser-Funktionen, die es in einer App-Hülle nicht oder nur
 // teilweise gibt: Teilen, Zwischenablage, Vibration, Bildschirm anlassen, Dateien speichern, Anfragen an die Netlify-Funktionen.
-import { Capacitor, CapacitorHttp, SystemBars } from "@capacitor/core";
+import { Capacitor, CapacitorHttp, SystemBars, registerPlugin } from "@capacitor/core";
 import { App } from "@capacitor/app";
 import { Clipboard } from "@capacitor/clipboard";
 import { Directory, Encoding, Filesystem } from "@capacitor/filesystem";
@@ -13,6 +13,7 @@ import { KeepAwake } from "@capacitor-community/keep-awake";
 
 const WEB = "https://fabians-kraftbuch.netlify.app", ANDROID = Capacitor.getPlatform() === "android";
 const PAUSE_ID = 1, KANAL = "pause", TON = "pause.wav";
+const Anmeldung = registerPlugin("FirebaseAuthentication"); // ohne den Web-Teil des Zusatzmoduls, der noch ein Firebase mitbrächte
 const still = (e) => console.warn("Hülle:", (e && e.message) || e);
 const ersetze = (ziel, name, wert) => Object.defineProperty(ziel, name, { value: wert, configurable: true, writable: true });
 
@@ -55,7 +56,14 @@ function selbstMelden(ende) {
 
 const huelle = window.KB_HUELLE = {
   web: WEB, ios: Capacitor.getPlatform() === "ios", plattform: Capacitor.getPlatform(),
-  anmeldung: false, // erst mit @capacitor-firebase/authentication und „Mit Apple anmelden“ (doku/app-stores.md)
+  // Nur wenn bauen.mjs die Firebase-Datei der App gefunden hat, sonst gibt es keine Kontoauswahl (LIESMICH.md)
+  anmeldung: __ANMELDUNG__[Capacitor.getPlatform()] ? (ANDROID ? ["google"] : ["apple", "google"]) : [],
+  nachweis: async (art) => {
+    const r = await (art === "apple" ? Anmeldung.signInWithApple() : Anmeldung.signInWithGoogle()), c = r.credential || {};
+    if (!c.idToken) throw new Error("ohne Nachweis");
+    return { idToken: c.idToken, accessToken: c.accessToken, nonce: c.nonce, code: c.authorizationCode, name: (r.user && r.user.displayName) || "" };
+  },
+  abmelden: () => { if (huelle.anmeldung.length) Anmeldung.signOut().catch(still); }, // damit das Handy beim nächsten Mal wieder nach dem Konto fragt
   rechte, pause, pauseWeg, selbstMelden, zurueck: null, neuGeprueft: null,
   erlauben: async () => { try { await LocalNotifications.requestPermissions(); } catch (e) { still(e); } await rechtePruefen().catch(still); },
   puenktlich: async () => { try { await LocalNotifications.changeExactNotificationSetting(); } catch (e) { still(e); } await rechtePruefen().catch(still); },

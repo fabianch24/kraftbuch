@@ -855,10 +855,10 @@ function viewMehr() {
   if (offen) return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("mehr", {}) }, ic("links"), "Einstellungen"), h("h1", null, offen[1])), einstSeite(offen[0])];
   const syncText = { aus: "", laeuft: "Gleicht ab …", ok: "Gesichert", fehler: "Abgleich gerade nicht möglich, alles bleibt im Browser." }[S.sync] || "";
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("profil") }, ic("links"), "Profil"), h("h1", null, "Einstellungen")),
-    h("section", { class: "karte stapel" }, h("h2", null, "Sichern mit Google"),
+    h("section", { class: "karte stapel" }, h("h2", null, HUELLE ? "Konto und Sicherung" : "Sichern mit Google"),
       S.nutzer ? [h("p", null, "Angemeldet als ", h("strong", null, S.nutzer.displayName || S.nutzer.email || "du"), ". ", h("span", { class: "leise", "data-k": "sync" }, syncText)), knopf("Abmelden", abmelden, "abmelden", "klein zweit")]
-        : [h("p", { class: "leise klein" }, "Ohne Anmeldung bleiben deine Trainings nur in diesem Browser."),
-          knopf("Mit Google anmelden", anmelden, "anmelden", "haupt"), anmeldeHinweis(), S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null]),
+        : [h("p", { class: "leise klein" }, HUELLE ? "Ohne Anmeldung bleiben deine Trainings nur auf diesem Gerät." : "Ohne Anmeldung bleiben deine Trainings nur in diesem Browser."),
+          anmeldeKnoepfe("anmelden", "haupt"), anmeldeHinweis(), S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null]),
     uebernahmeKarte(),
     h("nav", { class: "karte einst-liste", "aria-label": "Bereiche der Einstellungen" }, bereiche.map(([k, t, stand]) => h("button", { type: "button", class: "zeile einst-zeile", "data-k": "einst-" + k, onclick: () => zeige("mehr", { teil: k }) },
       h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, t), h("span", { class: "mini leise" }, stand)), ic("rechts")))),
@@ -1121,7 +1121,7 @@ function dialog() {
     const alteFreunde = mit.filter((m) => m.uid && !freunde.some((f) => f.uid === m.uid)).map((m) => ({ uid: m.uid, name: m.n }));
     inhalt = [h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Mit wem hast du trainiert?"), h("button", { type: "button", class: "text-knopf", "data-k": "mit-x", onclick: zu }, "Fertig")),
       h("p", { class: "klein leise" }, "Deine Freunde"),
-      !S.nutzer ? h("p", { class: "klein leise", "data-k": "mit-anmelden" }, "Melde dich im Profil mit Google an, dann wählst du hier deine Freunde aus.")
+      !S.nutzer ? h("p", { class: "klein leise", "data-k": "mit-anmelden" }, HUELLE ? "Melde dich im Profil an, dann wählst du hier deine Freunde aus." : "Melde dich im Profil mit Google an, dann wählst du hier deine Freunde aus.")
         : freunde.length || alteFreunde.length ? h("div", { class: "stapel eng", "data-k": "mit-freunde" }, [...freunde, ...alteFreunde].map(freundZeile))
         : h("div", { class: "stapel eng", "data-k": "mit-freunde-leer" }, h("p", { class: "klein leise" }, S.freundeLaedt ? "Freunde werden geladen …" : "Noch keine Freunde verbunden."), S.freundeLaedt ? null : knopf([ic("plus"), "Freund einladen"], einladen, "mit-einladen", "zweit breit")),
       h("p", { class: "klein leise" }, "Jemand ohne Kraftbuch"),

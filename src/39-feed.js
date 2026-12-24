@@ -349,7 +349,7 @@ function viewFeed() {
   const kopf = freundeKopf("feed");
   if (!ichVorab()) return [kopf, h("section", { class: "karte stapel", "data-k": "feed-anmelden" }, h("h2", null, "Mitmachen"),
     h("p", { class: "leise" }, "Melde dich an, dann siehst du die Trainings deiner Freunde und kannst deine eigenen mit Foto posten."),
-    h("div", null, knopf("Mit Google anmelden", anmelden, "feed-zu-mehr", "klein haupt")))];
+    h("div", null, anmeldeKnoepfe("feed-zu-mehr", "klein haupt")))];
   feedVorbereiten(); // ab 3.20: sofort den letzten Stand zeigen, ab 3.26 mit Kommentaren
   S.aktualisieren = () => { freundeLaden(); return feedLaden(false, true); }; // Freunde laden nebenher, der Kreis wartet nur auf die Posts
   // ab 3.28 (Fabian: „man soll im Feed einstellen können, ob man zum Beispiel das Essen sehen möchte“): Alles, nur Training oder nur Essen
@@ -368,8 +368,8 @@ function viewFeed() {
 // Blatt „Im Feed posten“ (Dialog art „posten“, aufgerufen aus der Zusammenfassung, dem Training im Verlauf und dem Feed)
 function postenDialog(D, zu) {
   const tr = S.db.trainings[D.id], lauf = tr ? null : laufEintrag(D.id); if (!tr && !lauf) return null;
-  if (!S.nutzer) return [h("h2", null, "Im Feed posten"), h("p", { class: "leise", "data-k": "posten-anmelden" }, "Melde dich mit Google an, dann kannst du " + (lauf ? "deinen Lauf" : "dein Training") + " posten."),
-    knopf("Mit Google anmelden", anmelden, "posten-zu-mehr", "haupt breit"), knopf("Abbrechen", zu, "posten-zu", "text-knopf breit")];
+  if (!S.nutzer) return [h("h2", null, "Im Feed posten"), h("p", { class: "leise", "data-k": "posten-anmelden" }, (HUELLE ? "Melde dich an, dann kannst du " : "Melde dich mit Google an, dann kannst du ") + (lauf ? "deinen Lauf" : "dein Training") + " posten."),
+    anmeldeKnoepfe("posten-zu-mehr", "haupt breit"), knopf("Abbrechen", zu, "posten-zu", "text-knopf breit")];
   const datei = h("input", { type: "file", accept: "image/*", class: "unsichtbar", "aria-label": "Foto wählen", tabindex: "-1", "data-k": "posten-datei", onchange: async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     D.bildLaedt = true; D.fehler = null; render();

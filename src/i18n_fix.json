@@ -118,5 +118,15 @@
 "So übernehmen": "Import like this",
 "ändern": "change",
 "schließen": "close",
-"Andere Übung suchen": "Search for another exercise"
+"Andere Übung suchen": "Search for another exercise",
+"Ohne Anmeldung bleiben deine Trainings nur auf diesem Gerät.": "Without signing in, your workouts stay on this device only.",
+"Mit Apple anmelden": "Sign in with Apple",
+"Konto und Sicherung": "Account and backup",
+"Melde dich im Profil an, dann wählst du hier deine Freunde aus.": "Sign in on your profile, then select your friends here.",
+"Melde dich an, dann seid ihr verbunden.": "Sign in to connect.",
+"Melde dich an, dann kannst du ": "Sign in so you can share ",
+"Dein Google- oder Apple-Konto bleibt. Melde dich vorher auf anderen Geräten ab, sonst laden sie ihren Stand wieder hoch.": "Your Google or Apple account stays. Sign out on your other devices first, otherwise they will upload their data again.",
+"Das war ein anderes Konto. Es wurde nichts gelöscht.": "That was a different account. Nothing was deleted.",
+"Mit dieser Mailadresse gibt es schon ein Konto. Melde dich mit Google an.": "There is already an account with this email address. Sign in with Google.",
+"Auf diesem Handy ist kein Google-Konto eingerichtet.": "There is no Google account on this phone."
 }

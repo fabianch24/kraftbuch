@@ -344,12 +344,12 @@ function fbLaden() {
   FB.laden = (async () => {
     const roh = await (await fetch("cloud.json", { cache: "no-store" })).json();
     if (!roh || !roh.apiKey) throw new Error("ohne Firebase");
-    const { alt, ...cfg } = roh; FB.alt = alt || null; // alt = altes gemeinsames Projekt, nur für die einmalige Übernahme (41-uebernahme.js)
+    const { alt, ...cfg } = roh; FB.alt = HUELLE ? null : alt || null; // alt = altes gemeinsames Projekt, nur für die einmalige Übernahme (41-uebernahme.js)
     const v = "./firebase/12.19.0/";
     const [a, au, fs] = await Promise.all([import(v + "firebase-app.js"), import(v + "firebase-auth.js?v=2"), import(v + "firebase-firestore.js?v=2")]);
     Object.assign(FB, { a, au, fs, app: a.initializeApp(cfg) });
-    FB.auth = au.getAuth(FB.app); FB.db = fs.getFirestore(FB.app);
-    au.getRedirectResult(FB.auth).catch((e) => { S.fehler = "Anmeldung hat nicht geklappt (" + (e && e.code || "Fehler") + ")."; render(); });
+    FB.auth = HUELLE ? huelleAuth(au, FB.app) : au.getAuth(FB.app); FB.db = fs.getFirestore(FB.app);
+    if (!HUELLE) au.getRedirectResult(FB.auth).catch((e) => { S.fehler = "Anmeldung hat nicht geklappt (" + (e && e.code || "Fehler") + ")."; render(); });
     au.onAuthStateChanged(FB.auth, (u) => { S.nutzer = u || null; ls.set("kb-angemeldet", u ? { uid: u.uid, displayName: u.displayName || "" } : false); if (u) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; S.sync = "aus"; for (const k of ["kb-feed", "kb-freunde", "kb-mt", "kb-offen", "kb-schutz"]) ls.del(k); S.schutz = null; FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; } render(); });
     return FB;
   })();
@@ -369,8 +369,8 @@ function fbNeuVersuch(neuLaden) {
 }
 window.addEventListener("online", () => fbNeuVersuch(false));
 function anmelden() {
+  if (HUELLE) return huelleAnmelden("google"); // Google sperrt sein Fenster in App-Hüllen, dort fragt das Handy (47-huelle.js)
   S.fehler = null;
-  if (HUELLE && !HUELLE.anmeldung) { S.fehler = "Die Anmeldung kommt in dieser App noch. Bis dahin bleiben deine Daten auf diesem Gerät."; return render(); } // Google sperrt sein Fenster in App-Hüllen (doku/app-stores.md)
   if (!FB.auth) { fbLaden().then(() => { S.fehler = "Bitte noch einmal tippen."; render(); }, () => { S.fehler = "Die Anmeldung lädt gerade nicht. Bist du online?"; render(); if ((FB.fehl || 0) >= 2 && navigator.onLine) fbNeuVersuch(true); }); return; }
   FB.au.signInWithPopup(FB.auth, new FB.au.GoogleAuthProvider()).catch((e) => {
     const code = (e && e.code) || "";
@@ -380,7 +380,7 @@ function anmelden() {
     render();
   });
 }
-function abmelden() { if (FB.auth) FB.au.signOut(FB.auth); }
+function abmelden() { if (FB.auth) FB.au.signOut(FB.auth); if (HUELLE) HUELLE.abmelden(); }
 const dok = (name) => FB.fs.doc(FB.db, "nutzer", S.nutzer.uid, "daten", "gym-" + name);
 const sauber = (x) => JSON.parse(JSON.stringify(x));
 // Ab 3.20 (Fabian: „Manchmal bugged die App beim Eintragen, die Tastatur geht nach einem Moment wieder zu“): render() baut alles neu,

@@ -2,6 +2,8 @@
    Läuft nur, wenn huelle/bruecke.js window.KB_HUELLE gesetzt hat. Im Browser tut dieser Teil nichts.
    HUELLE.pause(...)    Mitteilung mit Ton zum Pausenende einplanen, klappt auch bei gesperrtem Handy
    HUELLE.pauseWeg()    wieder abbestellen
+   HUELLE.anmeldung     womit man sich hier anmelden kann, z. B. ["apple", "google"]; leer, solange die Firebase-Datei der App fehlt
+   HUELLE.nachweis(art) öffnet die Kontoauswahl des Handys, liefert den Nachweis für Firebase
    HUELLE.zurueck       Zurück-Geste oder -Taste von Android; false = die App tritt in den Hintergrund */
 function huellePause() {
   const t = S.timer, an = S.db.einst.pauseMeldung !== false;
@@ -30,6 +32,50 @@ function huelleKarte(karte, schalter, setz) { // Einstellungen › Training
     schalter("pause-meldung", "Pausenende melden", "Mit Ton und Mitteilung auf dem Sperrbildschirm", an, (x) => { setz("pauseMeldung", x); if (x && R.mitteilung !== "granted") huelleErlauben(); else huellePause(); }),
     R.mitteilung === "denied" ? h("p", { class: "mini leise" }, "Mitteilungen sind für das Kraftbuch ausgeschaltet. Einschalten kannst du sie in den Einstellungen deines Handys.") : null,
     an && R.puenktlich === "denied" ? knopf("Pünktlichen Ton erlauben", async () => { await HUELLE.puenktlich(); huelleNeu(); }, "huelle-puenktlich-mehr", "klein zweit") : null);
+}
+
+/* Anmeldung (Fabian, 24.12.2026: Ja). Das Handy zeigt die Kontoauswahl, angemeldet wird wie im Web bei Firebase. Dasselbe Google-Konto bekommt also dieselben Daten.
+   Apple gibt es nur in der iPhone-App: Pflicht neben Google (Apple 4.8). Browser und Android kennen nur Google. */
+const APPLE_LOGO = "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701";
+function anmeldeKnoepfe(k, cls) {
+  if (!HUELLE) return knopf("Mit Google anmelden", anmelden, k, cls);
+  const google = knopf("Mit Google anmelden", () => huelleAnmelden("google"), k, cls);
+  if (!HUELLE.anmeldung.includes("apple")) return google;
+  const NS = "http://www.w3.org/2000/svg", logo = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path");
+  logo.setAttribute("viewBox", "0 0 24 24"); logo.setAttribute("class", "apple-logo"); logo.setAttribute("aria-hidden", "true"); p.setAttribute("d", APPLE_LOGO); logo.append(p);
+  const apple = knopf("Mit Apple anmelden", () => huelleAnmelden("apple"), k + "-apple", cls.replace("haupt", "apple")); apple.prepend(logo);
+  return h("div", { class: "stapel anmelde-knoepfe" }, apple, google);
+}
+// getAuth lädt Googles Anmeldefenster mit und bleibt in der iPhone-Hülle hängen. Hier reicht der Speicher.
+function huelleAuth(au, app) { return au.initializeAuth(app, { persistence: [au.indexedDBLocalPersistence, au.browserLocalPersistence] }); }
+async function huelleNachweis(art) {
+  const n = await HUELLE.nachweis(art);
+  return { ...n, fuerFirebase: art === "apple" ? new FB.au.OAuthProvider("apple.com").credential({ idToken: n.idToken, rawNonce: n.nonce }) : FB.au.GoogleAuthProvider.credential(n.idToken, n.accessToken || null) };
+}
+async function huelleAnmelden(art) {
+  if (S.meldetAn) return; S.fehler = null;
+  if (!HUELLE.anmeldung.length) { S.fehler = "Die Anmeldung kommt in dieser App noch. Bis dahin bleiben deine Daten auf diesem Gerät."; return render(); }
+  S.meldetAn = true;
+  try {
+    try { await fbLaden(); } catch (e) { S.fehler = "Die Anmeldung lädt gerade nicht. Bist du online?"; return; }
+    const n = await huelleNachweis(art), { user } = await FB.au.signInWithCredential(FB.auth, n.fuerFirebase);
+    // Apple nennt den Namen nur beim allerersten Mal, Firebase übernimmt ihn nicht von selbst
+    if (n.name && !user.displayName) { await FB.au.updateProfile(user, { displayName: n.name }).catch(() => {}); ls.set("kb-angemeldet", { uid: user.uid, displayName: user.displayName || "" }); }
+  } catch (e) {
+    const code = String((e && e.code) || "");
+    S.fehler = /SIGN_IN_CANCELED|SIGN_IN_REPLACED/.test(code) ? null : /account-exists-with-different-credential/.test(code) ? "Mit dieser Mailadresse gibt es schon ein Konto. Melde dich mit Google an."
+      : /CREDENTIAL_NOT_AVAILABLE/.test(code) ? "Auf diesem Handy ist kein Google-Konto eingerichtet." : /network/.test(code) ? "Die Anmeldung lädt gerade nicht. Bist du online?" : "Anmeldung hat nicht geklappt (" + (code || "Fehler") + "). Versuch es noch einmal.";
+  } finally { S.meldetAn = false; render(); }
+}
+// Vor dem Löschen noch einmal bestätigen. Bei Apple auch den Zugang der App widerrufen (Pflicht seit 2022); klappt das nicht, wird trotzdem gelöscht.
+async function huelleBestaetigen(u) {
+  const apple = HUELLE.anmeldung.includes("apple") && u.providerData.some((x) => x.providerId === "apple.com"), n = await huelleNachweis(apple ? "apple" : "google");
+  await FB.au.reauthenticateWithCredential(u, n.fuerFirebase);
+  if (apple && n.code) try {
+    // Das Web-SDK kann nur Zugangsschlüssel widerrufen, das iPhone liefert aber einen Einmalcode. Deshalb derselbe Aufruf wie im iOS-SDK von Firebase.
+    await fetch("https://identitytoolkit.googleapis.com/v2/accounts:revokeToken?key=" + FB.app.options.apiKey, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ providerId: "apple.com", tokenType: "CODE", token: n.code, idToken: await u.getIdToken() }) });
+  } catch (e) { /* dann bleibt nur ein Eintrag in den iPhone-Einstellungen */ }
 }
 if (HUELLE) {
   HUELLE.zurueck = () => {

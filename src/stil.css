@@ -139,6 +139,8 @@ a { color: var(--blau); }
 .knopf.klein { min-height: 38px; padding: 7px 14px; font-size: 15px; border-radius: 12px; }
 .knopf.haupt { background: var(--blau); color: var(--auf-blau); box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--blau) 85%, transparent); }
 .knopf.gruen { background: var(--gruen); color: var(--auf-gruen); box-shadow: none; }
+.knopf.apple { background: #000; color: #FFF; box-shadow: none; } :root[data-modus="dunkel"] .knopf.apple { background: #FFF; color: #000; } @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) .knopf.apple { background: #FFF; color: #000; } } /* Vorgabe von Apple: schwarz oder weiß */
+.apple-logo { width: 1.05em; height: 1.05em; fill: currentColor; flex: none; margin-top: -.12em; }
 .knopf.rot { background: var(--rot); color: var(--auf-rot); box-shadow: none; }
 .knopf.weiss { background: rgba(255, 255, 255, .96); color: var(--f, var(--blau)); box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .45); }
 a.knopf { color: var(--tinte); }

@@ -24,7 +24,7 @@ Stand 24.12.2026, App-Version 3.169.0. Reihenfolge: erst Apple, dann Google. Nic
 | Gesundheitsdaten nicht für Werbung (Apple 5.1.3) | erfüllt | keine Werbung, kein Tracking |
 | Quelle für Gesundheitsaussagen (Apple 1.4.1) | erfüllt | Studien mit PubMed-Link |
 | Vermerk der Übungsbilder | erfüllt | Einstellungen unten, Link zu repdb.co |
-| Anmelden mit Apple (Apple 4.8, weil es Google-Anmeldung gibt) | Plan fertig, braucht Fabians Ja und das Apple-Konto | Abschnitt 7 |
+| Anmelden mit Apple (Apple 4.8, weil es Google-Anmeldung gibt) | gebaut, wird mit dem Apple-Konto eingeschaltet | Abschnitt 7 |
 | Mehr als eine verpackte Webseite (Apple 4.2) | Mitteilung am Pausenende, Vibration, Teilen-Menü fertig; Gesundheitsdaten fehlen | `huelle/`, Abschnitt 7 |
 | Kein nachgeladener Programmcode (Apple 2.5.2) | erfüllt, Selbst-Update ist in der Hülle aus | `updatePruefen` |
 
@@ -118,7 +118,7 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
 ## 7. App-Hülle: Stand und restliche Schritte
-**Stand 24.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (18 MB) sind in der Cloud gebaut (zuletzt 3.177.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
+**Stand 24.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (zuletzt 3.181.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
 
 | Was eine Web-App nicht kann | In der Hülle |
 |---|---|
@@ -141,7 +141,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 6. **iPhone ohne Mac bauen:** Ein Testbau ohne Unterschrift ginge über GitHub (Mac-Rechner). Die Minuten zählen dort zehnfach, deshalb erst nach Rückfrage.
 
 ### Braucht Fabian
-1. **Ja zur Änderung an der Anmeldung** (Plan unten). Bis dahin läuft die App ohne Konto und sagt das auch.
+1. **Anmeldung einrichten** (Schritte unten). Für Android geht das sofort und kostenlos in der Firebase-Konsole. Bis dahin läuft die App ohne Konto und sagt das auch.
 2. **Kennung `de.kraftbuch.app` und Name „Kraftbuch“** gut finden. Nach der ersten Veröffentlichung lässt sich die Kennung nie mehr ändern.
 3. **Entwicklerkonten:** Apple Developer Program (99 $ im Jahr) und Google Play Console (25 $ einmalig), beide mit Ausweis. In der EU muss man angeben, ob man Händler ist; als Händler werden Anschrift, Telefon und Mail öffentlich. Kostenlose Hobby-App ohne Einnahmen spricht für „kein Händler“, sobald Geld verdient wird für „Händler“.
 4. **Impressum mit Anschrift** klären (Abschnitt 1) und die Entscheidung zu **Gemini** (Abschnitt 3).
@@ -149,13 +149,24 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 6. **Schlüssel für Google** einmal erzeugen und sicher aufheben (`keytool`, nie ins Repo). Google verwaltet den eigentlichen App-Schlüssel, der eigene dient zum Hochladen.
 7. **12 Tester für Google,** die 14 Tage am Stück dabei sind (Pflicht bei neuen privaten Konten). Zwei bis drei Wochen vorher anfangen.
 
-### Plan für die Anmeldung (nicht gebaut)
-- Google sperrt sein Anmeldefenster in App-Hüllen. Deshalb das Zusatzmodul `@capacitor-firebase/authentication` 9: Das Handy zeigt die Google-Auswahl, die Web-App meldet sich mit dem Ergebnis bei Firebase an (`signInWithCredential`). Bestehende Konten und Daten bleiben gleich.
-- Dazu in Firebase je eine Android- und eine iPhone-App mit der Kennung `de.kraftbuch.app` anlegen (kostenlos), Fingerabdruck des Schlüssels eintragen. Die zwei Konfigurationsdateien kommen in die Projekte.
-- **Mit Apple anmelden** ist Pflicht, weil es Google gibt (4.8): in Firebase und im Apple-Konto einschalten, zweiter Knopf in `anmelden()` (`src/10-kern.js`). Wer seine Mail bei Apple verbirgt, bekommt ein neues Konto und findet alte Google-Daten nicht; das im Text erklären.
-- Beim Konto löschen auch den Apple-Zugang widerrufen (`revokeAccessToken`), dazu `src/31-konto-loeschen.js`.
-- `getAuth` in `fbLaden()` hängt in der iPhone-Hülle oft, dort `initializeAuth` mit `indexedDBLocalPersistence` benutzen. Danach `anmeldung: true` in `huelle/bruecke.js`.
-- Die einmalige Übernahme aus dem alten Konto (`src/41-uebernahme.js`) in der Hülle weglassen.
+### Anmeldung (gebaut am 24.12. nach Fabians Ja, noch ausgeschaltet)
+Android bietet Google an, das iPhone Apple und Google (Pflicht nach Apple 4.8). Dasselbe Google-Konto hat in der App dieselben Daten wie im Browser. Die Webseite ist unverändert. Eingeschaltet wird die Anmeldung von selbst, sobald beim Bauen die Firebase-Datei der jeweiligen App da ist. Geprüft ist sie mit echtem Firebase-Programm und nachgebautem Google-Server (`tests/huelle_test.js`, Teil „anmeldung“), noch nie mit einem echten Konto auf einem Handy.
+
+**Einrichten für Android (kostenlos, geht ohne Entwicklerkonto):**
+1. Firebase-Konsole, Projekt `fabians-kraftbuch`, Projekteinstellungen, App hinzufügen, Android, Paketname `de.kraftbuch.app`.
+2. SHA-1 des Schlüssels eintragen, mit dem die App unterschrieben ist (`./gradlew signingReport`). Später zusätzlich den SHA-1 der **App-Signatur** aus der Play Console, sonst klappt die Anmeldung nur in selbst gebauten Versionen.
+3. `google-services.json` laden und nach `huelle/android/app/` legen. Danach `node bauen.mjs --sync` und neu bauen.
+
+**Einrichten für das iPhone (braucht das Apple-Konto für 99 $ im Jahr):**
+1. Apple Developer: Kennung `de.kraftbuch.app` anlegen, „Sign in with Apple“ einschalten. Dazu eine Services-ID und einen Schlüssel für „Sign in with Apple“ erzeugen.
+2. Firebase, Authentication, Anmeldemethode: Apple einschalten, Services-ID, Team-ID, Schlüssel-ID und Schlüssel eintragen. Ohne diese Angaben kann Firebase den Apple-Zugang beim Konto löschen nicht widerrufen.
+3. Firebase: iPhone-App mit derselben Kennung hinzufügen, `GoogleService-Info.plist` nach `huelle/ios/App/App/` legen, `node bauen.mjs --sync`. Den Eintrag im Xcode-Projekt und Googles Rücksprung-Adresse setzt das Skript.
+4. Damit die Willkommensmail bei verborgener Mailadresse ankommt, die Absenderadresse bei Apple unter „Sign in with Apple for Email Communication“ eintragen.
+
+**Gut zu wissen:**
+- Wer sich nur mit Apple anmeldet, kommt damit im Browser und auf Android nicht an seine Daten. „Mit Apple anmelden“ auf der Webseite wäre ein eigener Schritt und braucht Fabians Ja.
+- Wer seine Mailadresse bei Apple verbirgt, bekommt ein neues Konto ohne die alten Google-Daten.
+- Vor dem Start die Seiten Datenschutz und Konto löschen (deutsch und englisch) um Apple ergänzen: In der iPhone-App kommen Name und Mailadresse, auf Wunsch eine verborgene, von Apple.
 
 ### Links in der App öffnen
 Beide Dateien kommen in `bauen.py` unter `website/.well-known/`, sobald die Konten da sind. Ohne sie öffnet ein Link einfach den Browser.

@@ -15,13 +15,16 @@ const VIDEOS = ["latziehen", "trizeps-kabel"];
 const OHNE = new Set(["sw.js", "_headers", "manifest.webmanifest"]);
 fs.rmSync(ZIEL, { recursive: true, force: true });
 fs.cpSync(WEB, ZIEL, { recursive: true, filter: (q) => { const r = path.relative(WEB, q); return !OHNE.has(r) && !(path.dirname(r) === "media" && !VIDEOS.includes(path.parse(r).name)); } });
+// Anmeldung nur, wenn die Firebase-Datei der App da ist (LIESMICH.md, „Anmeldung einrichten“). Ohne sie läuft die App ohne Konto.
+const IOS_FIREBASE = path.join(HIER, "ios/App/App/GoogleService-Info.plist");
+const ANMELDUNG = { android: fs.existsSync(path.join(HIER, "android/app/google-services.json")), ios: fs.existsSync(IOS_FIREBASE) };
 let html = fs.readFileSync(path.join(WEB, "index.html"), "utf8");
 html = html.replace(/const VIDEOS = (\[[^\]]*\]);/, (_, l) => `const VIDEOS = ${JSON.stringify(JSON.parse(l).filter((v) => VIDEOS.includes(path.parse(v).name)))};`);
 if (!html.includes(`const VIDEOS = ${JSON.stringify(VIDEOS)};`)) throw new Error("Liste der Videos passt nicht");
 html = ersetze(html, '<link rel="manifest" href="manifest.webmanifest">\n', "");
 html = ersetze(html, '<script>\n(function () {\n"use strict";', '<script src="bruecke.js"></script>\n<script>\n(function () {\n"use strict";');
 fs.writeFileSync(path.join(ZIEL, "index.html"), html);
-await build({ entryPoints: [path.join(HIER, "bruecke.js")], outfile: path.join(ZIEL, "bruecke.js"), bundle: true, minify: true, format: "iife", target: ["safari16", "chrome111"], charset: "utf8" });
+await build({ entryPoints: [path.join(HIER, "bruecke.js")], define: { __ANMELDUNG__: JSON.stringify(ANMELDUNG) }, outfile: path.join(ZIEL, "bruecke.js"), bundle: true, minify: true, format: "iife", target: ["safari16", "chrome111"], charset: "utf8" });
 
 // Pausenton: dieselben zwei Töne wie ton("pause") in src/20-training.js, als Datei für die Mitteilung
 const RATE = 44100, N = Math.round(RATE * 0.75), wav = Buffer.alloc(44 + N * 2);
@@ -38,6 +41,20 @@ const raw = path.join(HIER, "android/app/src/main/res/raw"); fs.mkdirSync(raw, {
 // Versionsnummer: Android liest sie selbst aus src/40-start.js, für iOS steht sie im Xcode-Projekt
 const version = /const VERSION = "(\d+)\.(\d+)\.(\d+)"/.exec(fs.readFileSync(path.join(HIER, "../src/40-start.js"), "utf8")), [, a, b, c] = version.map(Number);
 const xcode = path.join(HIER, "ios/App/App.xcodeproj/project.pbxproj");
-fs.writeFileSync(xcode, fs.readFileSync(xcode, "utf8").replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${a}.${b}.${c};`).replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${a * 1000000 + b * 1000 + c};`));
-console.log(`Hülle ${a}.${b}.${c}: www/ fertig`);
+let projekt = fs.readFileSync(xcode, "utf8");
+if (ANMELDUNG.ios) { // einmal ins Xcode-Projekt eintragen: die Datei selbst und die Rücksprung-Adresse von Google
+  const nach = (text, vor, neu) => { if (!text.includes(vor)) throw new Error(`„${vor.trim()}“ fehlt im Xcode-Projekt`); return text.replace(vor, () => vor + neu); };
+  const REF = "4B42505249560000000000B1 /* GoogleService-Info.plist */", BAU = "4B42505249560000000000B2 /* GoogleService-Info.plist in Resources */";
+  if (!projekt.includes(REF)) {
+    projekt = nach(projekt, "/* Begin PBXBuildFile section */\n", `\t\t${BAU} = {isa = PBXBuildFile; fileRef = ${REF}; };\n`);
+    projekt = nach(projekt, "/* Begin PBXFileReference section */\n", `\t\t${REF} = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };\n`);
+    projekt = nach(projekt, "\t\t\t\t4B42505249560000000000A1 /* PrivacyInfo.xcprivacy */,\n", `\t\t\t\t${REF},\n`);
+    projekt = nach(projekt, "\t\t\t\t4B42505249560000000000A2 /* PrivacyInfo.xcprivacy in Resources */,\n", `\t\t\t\t${BAU},\n`);
+  }
+  const adresse = /<key>REVERSED_CLIENT_ID<\/key>\s*<string>([^<]+)<\/string>/.exec(fs.readFileSync(IOS_FIREBASE, "utf8")), info = path.join(HIER, "ios/App/App/Info.plist"), alt = fs.readFileSync(info, "utf8");
+  if (!adresse) throw new Error("REVERSED_CLIENT_ID fehlt in GoogleService-Info.plist. In Firebase zuerst Google als Anmeldung einschalten, dann neu laden.");
+  if (!alt.includes(adresse[1])) fs.writeFileSync(info, nach(alt, '<plist version="1.0">\n<dict>\n', `\t<key>CFBundleURLTypes</key>\n\t<array>\n\t\t<dict>\n\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array>\n\t\t\t\t<string>${adresse[1]}</string>\n\t\t\t</array>\n\t\t</dict>\n\t</array>\n`));
+}
+fs.writeFileSync(xcode, projekt.replace(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${a}.${b}.${c};`).replace(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${a * 1000000 + b * 1000 + c};`));
+console.log(`Hülle ${a}.${b}.${c}: www/ fertig, Anmeldung: Android ${ANMELDUNG.android ? "an" : "aus"}, iPhone ${ANMELDUNG.ios ? "an" : "aus"}`);
 if (process.argv.includes("--sync")) execFileSync("npx", ["cap", "sync"], { cwd: HIER, stdio: "inherit" });
