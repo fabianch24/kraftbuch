@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.170.0: Ältere Trainings zählen beim bewegten Gewicht gleich
+- Auch Trainings vor 3.155 und importierte rechnen beide Hanteln und Seiten mit. Gespeicherte Sätze bleiben unverändert.
+- Abschaltbar in Einstellungen › Training („Ältere Trainings gleich zählen“), falls früher die Summe eingetragen wurde.
+
 ## 3.169.0: englische Ansicht ganz englisch
 - Datum, Wochentage, Monate und Zahlen folgen der Sprache (23 December, 5,203.6 kg). Deutsche Reste in Listen, Dialogen, Rückfragen, Teilen-Bild und Teilen-Text behoben, dazu die Anleitungen von zwei eigenen Übungen.
 - Datenschutz und Regeln gibt es auch auf Englisch (datenschutz-en.html, regeln-en.html), die deutsche Fassung gilt.

@@ -29,9 +29,9 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Kraftbuch-Mailadresse und voller Name für die Datenschutzseite (src/anbieter.json).
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
-- Frage an Fabian: Ältere Trainings beim bewegten Gewicht auch so rechnen (beide Hanteln und Seiten)? Geht nur, wenn er je Hantel und je Seite eingetragen hat.
 
 ## Stand
+- 24.12.: 3.170.0 = ältere und importierte Trainings zählen beim bewegten Gewicht wie neue (Fabian: „Ja“); nur Auswertung, abschaltbar (`einst.altJe = false`).
 - 24.12.: 3.169.0 = Englisch vollständig. Datum/Zahlen nie fest „de-DE“, sondern `gebiet()`, Eingabefelder `kgEingabe` (src/10-kern.js). Texte außerhalb der Seite (confirm, prompt, share, canvas) durch `enText` (src/30-ansichten.js). Datenschutz/Regeln in zwei Fassungen (src/seiten/*.en.html), immer beide ändern. Prüfen: `node tests/englisch_test.js` (~6 Min., läuft nicht in GitHub).
 - 24.12.: 3.168.0 = Übungsseite ruhiger: nach dem ersten Training Bestwerte und Kurve oben, Seltenes als Zeile mit `klappTeil` (src/30-ansichten.js, Auf-Zustand in `S.para.auf`). Nächster Punkt: doku/ideen.md.
 - 24.12.: 3.167.0 = Rückmeldung, Stillstand und Kurve je Wiederholungsbereich (`bereiche(uid, ort, ab)` in src/10-kern.js, null bei nur einem Bereich). Gewichte anzeigen mit `gewText`/`gewZahl`/`gewEinheit`, nie fest „kg“ bei Werten einer Übung.
