@@ -1,7 +1,7 @@
 {
   "hinweis": "Steht auf der Datenschutzseite und in der App. kontakt = die eigene Kraftbuch-Adresse (nicht Fabians private). Leer = Platzhalter; vor dem Einreichen in den Stores ausfüllen. kontoLoeschen = true schaltet „Konto löschen“ in der App und die Seite konto-loeschen.html frei (Fabian hat am 24.12.2026 zugestimmt).",
-  "name": "Fabian (privater Betreiber des Kraftbuchs)",
-  "name_en": "Fabian (private operator of Kraftbuch)",
-  "kontakt": "",
+  "name": "Fabian Chudzik (privater Betreiber des Kraftbuchs)",
+  "name_en": "Fabian Chudzik (private operator of Kraftbuch)",
+  "kontakt": "kraftbuch.app@gmail.com",
   "kontoLoeschen": true
 }

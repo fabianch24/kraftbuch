@@ -26,7 +26,6 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 ## Offen
 Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen.
-- Kraftbuch-Mailadresse und voller Name für die Datenschutzseite (src/anbieter.json).
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 - Frage an Fabian: Ältere Trainings beim bewegten Gewicht auch so rechnen (beide Hanteln und Seiten)? Geht nur, wenn er je Hantel und je Seite eingetragen hat.

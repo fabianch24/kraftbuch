@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.170.0: Name und Kontaktadresse eingetragen
+- Auf der Datenschutzseite steht jetzt der volle Name des Betreibers (von Fabian am 24.12. bestätigt).
+- kraftbuch.app@gmail.com steht auf Datenschutz, Regeln und „Konto löschen“ (deutsch und englisch), in den Einstellungen als Knopf „Kontakt“ und im Hinweis, wenn eine Meldung nicht ankommt.
+
 ## 3.169.0: englische Ansicht ganz englisch
 - Datum, Wochentage, Monate und Zahlen folgen der Sprache (23 December, 5,203.6 kg). Deutsche Reste in Listen, Dialogen, Rückfragen, Teilen-Bild und Teilen-Text behoben, dazu die Anleitungen von zwei eigenen Übungen.
 - Datenschutz und Regeln gibt es auch auf Englisch (datenschutz-en.html, regeln-en.html), die deutsche Fassung gilt.
