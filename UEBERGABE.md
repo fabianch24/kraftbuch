@@ -72,6 +72,7 @@ Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über d
 3. Weitere Dokumente im selben Ordner ablegen; vorhandene aktualisieren, nichts löschen ohne Sicherung.
 4. Nachtschicht-2026-12-22.md dort mit dem Stand 3.142.0 aus dem Doc ergänzen.
 5. Ideenliste.md dort durch doku/ideen.md aus dem Repo ersetzen (Stand 3.168.0).
+6. app-stores.md dort durch doku/app-stores.md ersetzen (Fassung in Drive ist vom 24.12. früh).
 
 ## Regeln für alle Projekte (Kurzfassung)
 - Deutsch, kurz und einfach, Abkürzungen ausschreiben. Volle Entscheidungsfreiheit: umsetzen, hinterher berichten (Änderungen + Ideenliste). Fragen nur bei großen Folgen, Blockern oder Kosten.
