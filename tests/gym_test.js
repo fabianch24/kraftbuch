@@ -38,6 +38,7 @@ async function neueSeite(b, breite, schema) {
   const p = await ctx.newPage(), fehler = [];
   p.on('pageerror', (e) => fehler.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' '))); p.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
   await p.goto('http://localhost:' + PORT + '/'); await p.waitForSelector(k('start-leer'));
+  await p.evaluate(() => { const E = window.__kb.S.db.einst; E.kiOk = E.regelnOk = 1; }); // ab 3.147: Zustimmungen prüft tests/schutz_test.js
   ok(!(await p.$(k('mob-ham'))), 'Mobility ist zugeklappt (ab 3.28)'); await p.click(k('mobility-auf'));
   await p.waitForFunction(() => !/Unbekannte/.test((document.querySelector('[data-k="mob-ham"]') || {}).textContent || 'x'));
   ok(!!(await p.$(k('mobility'))), 'Mobility-Bereich auf der Trainingsseite');
@@ -448,7 +449,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(/Starke Leistung/.test(await p.textContent(k('kommentare-leaUid123456_0'))) && /Kommentieren · 2/.test(await p.textContent(k('komm-auf-leaUid123456_0'))) && !(await p.$(k('komm-weg-leaUid123456_1'))), breite + ' px: Kommentar geschrieben, fremde Kommentare unter fremdem Post nicht löschbar');
     ok((await p.$$('[data-k^="post-leaUid"]')).length === 12, 'Kommentare erscheinen nicht als eigene Posts');
     { const id = await p.evaluate(() => Object.keys(window.__fsDB).find((x) => x.startsWith('feed/leaUid123456_0/kommentare/ichUid12345_')).split('/').pop());
-      ok(!(await p.$(k('komm-leaUid123456_1') + '[data-lang]')) && !!(await p.$(k('komm-' + id) + '[data-lang]')), 'Nur eigene Kommentare lassen sich durch langes Drücken löschen, kein Kreuz (3.26)');
+      await p.evaluate(() => document.querySelector('[data-k="komm-leaUid123456_1"]').dispatchEvent(new Event('lang')));
+      ok(!!(await p.$(k('melden'))) && !!(await p.$(k('blockieren'))) && !(await p.$('[data-k^="komm-loeschen-"]')), 'Fremder Kommentar: Melden und Blockieren statt Löschen (3.147)'); await p.click(k('aktion-abbrechen'));
       await p.evaluate((x) => document.querySelector('[data-k="komm-' + x + '"]').dispatchEvent(new Event('lang')), id); await p.click(k('komm-loeschen-' + id));
       await p.waitForFunction((x) => !window.__fsDB['feed/leaUid123456_0/kommentare/' + x], id);
       ok(!!(await p.$(k('kommentare-leaUid123456_0'))) && !(await p.$(k('komm-' + id))), 'Eigener Kommentar gelöscht, Blatt bleibt offen (3.26)');

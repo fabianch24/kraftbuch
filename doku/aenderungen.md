@@ -1,5 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.147.0: Bereit für App Store und Google Play
+- Datenschutz- und Regelseite in der App (Einstellungen, „Datenschutz und Regeln“) und im Web (`datenschutz.html`, `regeln.html`). Angaben zum Betreiber stehen zentral in `src/anbieter.json`.
+- Vor der ersten KI-Frage und dem ersten Essensfoto fragt die App um Erlaubnis und nennt die Anbieter. Ohne Zustimmung geht nichts raus, Widerruf in den Einstellungen.
+- Feed: Regeln vor dem ersten Beitrag, Wortfilter, Beiträge, Kommentare und Personen melden (kommt als Mail) und blockieren.
+- Einladungslink trägt einen Code. Er wird erst mit den neuen `firestore.rules` geprüft, bis dahin verbindet der Link wie bisher.
+- „Konto löschen“ (App und `konto-loeschen.html`) ist fertig, aber ausgeschaltet (`kontoLoeschen` in `src/anbieter.json`), bis Fabian zustimmt.
+- Prüfliste, Texte und Ablauf für die Stores: `doku/app-stores.md`. Bildschirmfotos: `werkzeug/store_bilder.js`. Neue Tests: `tests/schutz_test.js`, `tests/regeln_test.mjs` (von Hand).
+
 ## 3.146.0: Fühlt sich mehr wie eine App an
 - Zurückwischen in Safari zuckt nicht mehr: die Scrollstelle setzt nur noch die App, und die Seite wird danach nicht ein zweites Mal eingeblendet.
 - Reiter wechseln sofort, ohne kurzes Aufblenden.

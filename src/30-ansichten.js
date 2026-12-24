@@ -7,7 +7,7 @@ const sicherKnopf = (text, tun, k, cls, id, frage) => (S.wegFrage === id ? knopf
 const GRUPPE_KLASSE = { Brust: "g-rot", "Rücken": "g-blau", Beine: "g-gelb", Schultern: "g-gruen", Arme: "g-lila", Bauch: "g-grau" };
 const chip = (gruppe) => h("span", { class: "muskel-chip haupt" }, gruppe || "Eigene"); // ab 3.103 im selben Akzentton wie die Muskel-Chips weiter unten (vorher Rot für Brust, Blau unten)
 // Nach dem Neuladen auf derselben Seite bleiben (ab 2.2, Fabian): Ansicht in der Adresse (#…), Angaben dazu in sessionStorage
-const ANSICHTEN = ["training", "fortschritt", "verlauf", "tr", "uebungen", "uebung", "vorlage", "mehr", "studien", "plan", "feed", "essen", "profil", "freund", "meinplan"];
+const ANSICHTEN = ["training", "fortschritt", "verlauf", "tr", "uebungen", "uebung", "vorlage", "mehr", "studien", "plan", "feed", "essen", "profil", "freund", "meinplan", "recht"];
 function merkeAnsicht() { try { sessionStorage.setItem("kb-ansicht", JSON.stringify({ a: S.ansicht, p: S.para || {} })); history.replaceState(null, "", "#" + S.ansicht); } catch (e) {} }
 function ansichtWiederherstellen() {
   try {
@@ -49,7 +49,7 @@ if (typeof window !== "undefined") {
 // Zurück wie in einer App (ab 3.17, Fabian: „Nach rechts wischen geht zurück“ und „bei den Übungen kommt man wieder ganz nach oben“): Detailseiten merken,
 // woher man kam (Ansicht, Suche, Scrollstelle, wie viele Listeneinträge geladen waren). Zurück (Knopf, Wischen vom linken Rand, Zurück im Browser) stellt das wieder her.
 // Im Browser bekommt jede Detailseite einen Eintrag im Verlauf, damit das Wischen von Safari dasselbe tut.
-const DETAIL = new Set(["rueckblick", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "mehr", "studien", "freund"]);
+const DETAIL = new Set(["rueckblick", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "mehr", "studien", "freund", "recht"]);
 S.stapel = [];
 // ab 3.146 (Fabian: „soll sich wie eine App anfühlen“): Die Scrollstelle setzt nur die App. Vorher hat Safari beim Zurückwischen zusätzlich selbst gescrollt, die Seite zuckte.
 try { history.scrollRestoration = "manual"; } catch (e) {}
@@ -150,11 +150,11 @@ function render() {
   if (S.ansicht === "fortschritt" && S.para.teil === "freunde") { S.ansicht = "feed"; } // ab 3.19 gehören Freunde zum Feed
   if (S.ansicht === "feed" && S.para.teil === "freunde") { S.ansicht = "profil"; S.para = {}; } // ab 3.26: statt „Aktivität“ das Profil
   const a = S.ansicht, inhalt = a === "verlauf" || a === "fortschritt" ? viewFortschritt() : a === "tr" ? viewTraining() : a === "uebungen" ? viewUebungen() : a === "uebung" ? viewUebung()
-    : a === "vorlage" ? viewVorlage() : a === "mehr" ? viewMehr() : a === "studien" ? viewStudien() : a === "plan" ? viewPlan() : a === "meinplan" ? viewMeinPlan() : a === "feed" ? viewFeed() : a === "essen" ? viewEssen() : a === "profil" ? viewProfil() : a === "freund" ? viewFreundProfil() : a === "rueckblick" ? viewRueckblick() : a === "laufen" ? viewLaufen() : S.aktiv ? viewAktiv() : viewStart();
+    : a === "vorlage" ? viewVorlage() : a === "mehr" ? viewMehr() : a === "studien" ? viewStudien() : a === "plan" ? viewPlan() : a === "meinplan" ? viewMeinPlan() : a === "feed" ? viewFeed() : a === "essen" ? viewEssen() : a === "profil" ? viewProfil() : a === "freund" ? viewFreundProfil() : a === "rueckblick" ? viewRueckblick() : a === "laufen" ? viewLaufen() : a === "recht" ? viewRecht() : S.aktiv ? viewAktiv() : viewStart();
   // Ab 3.26 fünf Reiter wie in den großen Apps (Instagram, Strava, Hevy): Studien und Einstellungen stehen im Profil
   const tabs = [["training", "Training", "hantel"], ["fortschritt", "Fortschritt", "kurve"], ["feed", "Freunde", "leute"], ["uebungen", "Übungen", "liste"], ["profil", "Profil", "person"]];
   if (laufenAn() || a === "laufen") tabs.splice(2, 0, ["laufen", "Laufen", "laufen"]); // ab 3.125: Zusatz „Laufen“ als eigener Bereich im Menü
-  const aktivTab = { rueckblick: "fortschritt", tr: "fortschritt", verlauf: "fortschritt", uebung: "uebungen", vorlage: "training", plan: "training", meinplan: "training", essen: "training", mehr: "profil", studien: "profil", freund: "feed" }[a] || a;
+  const aktivTab = { rueckblick: "fortschritt", tr: "fortschritt", verlauf: "fortschritt", uebung: "uebungen", vorlage: "training", plan: "training", meinplan: "training", essen: "training", mehr: "profil", recht: "profil", studien: "profil", freund: "feed" }[a] || a;
   // Bewegung (ab 3.6): Auftritte nur beim Wechsel, nicht bei jedem Neuzeichnen (render baut alles neu)
   const rein = S.neuAnsicht, dialogNeu = !!S.dialog && S.dialog !== S.dialogVorher, timerNeu = !!S.timer && S.timer !== S.timerVorher, hinweisNeu = !!S.hinweis && S.hinweis !== S.hinweisVorher;
   S.neuAnsicht = false; S.dialogVorher = S.dialog; S.timerVorher = S.timer; S.hinweisVorher = S.hinweis;
@@ -691,7 +691,7 @@ function viewMehr() {
     h("section", { class: "karte stapel" }, h("h2", null, "Sichern mit Google"),
       S.nutzer ? [h("p", null, "Angemeldet als ", h("strong", null, S.nutzer.displayName || S.nutzer.email || "du"), ". ", h("span", { class: "leise", "data-k": "sync" }, syncText)), knopf("Abmelden", abmelden, "abmelden", "klein zweit")]
         : [h("p", { class: "leise" }, "Ohne Anmeldung bleiben deine Trainings nur in diesem Browser. Mit Google sind sie auf allen Geräten und sicher gespeichert, in einem eigenen Konto nur für das Kraftbuch."),
-          knopf("Mit Google anmelden", anmelden, "anmelden", "haupt"), S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null]),
+          knopf("Mit Google anmelden", anmelden, "anmelden", "haupt"), anmeldeHinweis(), S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null]),
     uebernahmeKarte(),
     h("section", { class: "karte stapel" }, h("h2", null, "Trainingsplan"), aktiverPlan() ? [h("p", null, h("strong", null, aktiverPlan().name), h("span", { class: "leise" }, ", " + aktiverPlan().tage.length + " Trainingstage im Wechsel")),
       h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), sicherKnopf("Plan beenden", () => { S.db.plan = { id: aktiverPlan().id, weg: true, t: jetzt() }; sichern(); render(); }, "plan-beenden", "klein text-knopf rot", "plan", "Wirklich beenden?"))]
@@ -744,6 +744,7 @@ function viewMehr() {
     kalenderTeil(), // ab 3.55
     kartenWahlTeil(), // ab 3.67
     kiTextTeil(), // ab 3.73
+    schutzTeil(), // ab 3.147
     knopf(S.neueVersion ? "Version " + S.neueVersion + " laden" : "Nach Update suchen", () => (S.neueVersion ? updateLaden() : updatePruefen("knopf")), "update-knopf", (S.neueVersion ? "haupt" : "zweit") + " breit"),
     h("p", { class: "klein leise mitte" }, "Kraftbuch · Version " + VERSION + " · Exercise data by ", h("a", { href: "https://repdb.co", target: "_blank", rel: "noopener", "data-k": "repdb" }, "RepDB (repdb.co)"))];
 }
@@ -804,6 +805,7 @@ function viewStudien() {
 S.kiFragen = [];
 async function studienFragen(frage) {
   frage = String(frage || "").trim(); if (!S.nutzer || frage.length < 3 || S.kiFrageLaeuft) return;
+  if (!S.db.einst.kiOk) { S.kiFrageText = frage; return kiDarf(() => studienFragen(frage)); } // ab 3.147
   S.kiFrageLaeuft = frage; S.kiFrageText = ""; S.kiFrageFehler = null; render();
   try {
     const token = await S.nutzer.getIdToken();
@@ -1002,6 +1004,9 @@ function dialog() {
       vorschlaege.length ? h("div", { class: "chips", "data-k": "mit-vorschlaege" }, vorschlaege.map((n) => h("button", { type: "button", "aria-pressed": "false", "data-k": "mit-vor-" + n, onclick: () => mitDazu(tr, n) }, ic("plus"), " ", n))) : null,
       knopf("Fertig", zu, "mit-zu", "haupt breit")];
   } else if (D.art === "aktion") { inhalt = aktionDialog(D, zu);
+  } else if (D.art === "ki-ok") { inhalt = kiOkDialog(D, zu); // ab 3.147
+  } else if (D.art === "regeln-ok") { inhalt = regelnOkDialog(D, zu);
+  } else if (D.art === "konto-weg") { inhalt = kontoWegDialog(D, zu);
   } else if (D.art === "komm") { inhalt = kommDialog(D, zu);
   } else if (D.art === "profil") { inhalt = profilDialog(D, zu);
   } else if (D.art === "post") { inhalt = postDialog(D, zu); if (!inhalt) { S.dialog = null; return null; }
@@ -1014,7 +1019,7 @@ function dialog() {
       knopf("Anlegen", () => { const name = (D.name || "").trim(); if (!name) { S.hinweis = "Gib der Übung einen Namen."; return render(); } const id = "eigen-" + neueId(); S.db.uebungen[id] = { id, name, gruppe: D.gruppe, geraet: D.geraet, eigen: true, t: jetzt() }; sichern(); S.dialog = null; render(); }, "neu-los", "haupt breit"),
       knopf("Abbrechen", zu, "neu-zu", "zweit breit")];
   }
-  const el = h("div", { class: "dialog-hg" + (D.art === "ki" ? " ki-hg" : ""), onpointerdown: (e) => { el.unten = e.target === el; }, onclick: (e) => { if (e.target === el && el.unten && D.art !== "fertig") zu(); } }, h("div", { class: "dialog" + (D.art === "wahl" ? " hoch" : D.art === "ki" ? " ki-blatt" : D.art === "aktion" ? " aktion-blatt" : D.art === "komm" ? " komm-blatt" : ""), role: "dialog", "aria-modal": "true", "data-k": "dialog-" + D.art }, inhalt));
+  const el = h("div", { class: "dialog-hg" + (D.art === "ki" ? " ki-hg" : ""), onpointerdown: (e) => { el.unten = e.target === el; }, onclick: (e) => { if (e.target === el && el.unten && D.art !== "fertig" && !D.laeuft) zu(); } }, h("div", { class: "dialog" + (D.art === "wahl" ? " hoch" : D.art === "ki" ? " ki-blatt" : D.art === "aktion" ? " aktion-blatt" : D.art === "komm" ? " komm-blatt" : ""), role: "dialog", "aria-modal": "true", "data-k": "dialog-" + D.art }, inhalt));
   if (D.art === "neu-uebung" && D.name) setTimeout(() => { const i = el.querySelector("[data-k=neu-name]"); if (i) i.value = D.name; });
   return el;
 }

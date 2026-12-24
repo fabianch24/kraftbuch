@@ -1,0 +1,154 @@
+/* ---------- Schutz und Store-Regeln (ab 3.147, Fabian 24.12.2026: „alle Kriterien von Apple erfüllen“, damit das Kraftbuch später in die Stores kann) ----------
+   Datenschutzseite und Regeln in der App, KI-Einwilligung, Regeln vor dem ersten Beitrag, Wortfilter, Melden, Blockieren, Konto löschen.
+   Welche Vorgabe wohin gehört, steht in doku/app-stores.md. Private Angaben dazu: nutzer/<uid>/daten/schutz
+   = { blockiert: { <uid>: Name }, versteckt: [Kennungen gemeldeter Beiträge und Kommentare], code: Einladungscode, t }. */
+const KONTAKT = "", KONTO_WEG = false; // setzt bauen.py aus src/anbieter.json
+const kontoWegAn = () => KONTO_WEG || !!window.__kb_test_konto; // „Konto löschen“ wartet auf Fabians Ja (anbieter.json: kontoLoeschen)
+const RECHT = { datenschutz: "Datenschutz", regeln: "Regeln und Hinweise" };
+S.rechtText = {};
+function rechtOeffnen(id) { S.dialog = null; zeige("recht", { id }); }
+function viewRecht() {
+  const id = RECHT[S.para.id] ? S.para.id : "datenschutz", text = S.rechtText[id];
+  if (!text) fetch(id + ".html").then((r) => { if (!r.ok) throw new Error(); return r.text(); }).then((t) => { S.rechtText[id] = new DOMParser().parseFromString(t, "text/html").querySelector("main").innerHTML; if (S.ansicht === "recht") render(); }, () => { S.rechtFehler = id; if (S.ansicht === "recht" && !S.rechtGezeigt) { S.rechtGezeigt = true; render(); } });
+  const teil = h("article", { class: "karte stapel recht", translate: "no", "data-k": "recht-" + id, onclick: (e) => {
+    const a = e.target.closest("a[href]"), z = a && /^(datenschutz|regeln|konto-loeschen)\.html/.exec(a.getAttribute("href")); if (!z) return;
+    e.preventDefault(); if (z[1] === "konto-loeschen") { zeige("mehr"); if (S.nutzer && kontoWegAn()) kontoWegFragen(); } else rechtOeffnen(z[1]); } });
+  if (text) teil.append(...new DOMParser().parseFromString(text, "text/html").body.childNodes); else teil.append(S.rechtFehler === id ? "Die Seite lädt gerade nicht. Bist du online?" : "Lädt …");
+  return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("mehr") }, ic("links"), "Zurück"), h("h1", null, RECHT[id])), teil];
+}
+function anmeldeHinweis() {
+  return h("p", { class: "mini leise" }, "Mit der Anmeldung speicherst du deine Daten online. ", h("button", { type: "button", class: "text-knopf klein inline", "data-k": "anmelde-datenschutz", onclick: () => rechtOeffnen("datenschutz") }, "Datenschutz"));
+}
+
+/* Einwilligungen: einst.kiOk (KI) und einst.regelnOk (Feed) = Zeitpunkt oder 0. „weiter“ holt nach, was die Person gerade tun wollte. */
+function zustimmungFragen(art, weiter) { S.dialog = { art, zurueck: S.dialog || undefined, weiter }; render(); return false; }
+function kiDarf(weiter) { return S.db.einst.kiOk ? true : zustimmungFragen("ki-ok", weiter); }
+function feedDarf(weiter) { return S.db.einst.regelnOk ? true : zustimmungFragen("regeln-ok", weiter); }
+function zustimmen(feld) { const D = S.dialog, E = S.db.einst; E[feld] = E.t = jetzt(); sichern(); S.dialog = D.zurueck || null; render(); if (D.weiter) D.weiter(); }
+function kiAusschalten(an) { const E = S.db.einst; E.kiOk = an ? jetzt() : 0; E.t = jetzt(); sichern(); render(); }
+function kiOkDialog(D, zu) {
+  return [h("h2", null, "Darf die KI deine Angaben verarbeiten?"),
+    h("p", null, "Das Kraftbuch schickt nur das, was du gerade fragst, an eine KI:"),
+    h("ul", { class: "recht-liste" }, h("li", null, "Fragen an die Studien und deinen Trainingsplan an Groq, Cloudflare oder Google (Gemini)"), h("li", null, "Essensfotos mit deiner Notiz an Google (Gemini)")),
+    h("p", { class: "klein leise" }, "Name und E-Mail-Adresse gehen nicht mit. Ohne Zustimmung geht alles andere wie gewohnt. In den Einstellungen kannst du das jederzeit ändern."),
+    h("button", { type: "button", class: "text-knopf klein links", "data-k": "ki-ok-mehr", onclick: () => rechtOeffnen("datenschutz") }, "Mehr zum Datenschutz"),
+    knopf("Einverstanden", () => zustimmen("kiOk"), "ki-ok-ja", "haupt breit"), knopf("Nein, ohne KI", zu, "ki-ok-nein", "zweit breit")];
+}
+function regelnOkDialog(D, zu) {
+  return [h("h2", null, "Kurz zu den Regeln"),
+    h("p", null, "Im Feed gilt: respektvoll bleiben. Beleidigungen, Hass, Drohungen, sexuelle Inhalte und fremde Fotos ohne Erlaubnis sind verboten. Wer sich nicht daran hält, verliert seine Beiträge und den Zugang."),
+    h("button", { type: "button", class: "text-knopf klein links", "data-k": "regeln-ok-mehr", onclick: () => rechtOeffnen("regeln") }, "Alle Regeln lesen"),
+    knopf("Einverstanden", () => zustimmen("regelnOk"), "regeln-ok-ja", "haupt breit"), knopf("Abbrechen", zu, "regeln-ok-nein", "zweit breit")];
+}
+
+/* Wortfilter: nur eindeutige Beleidigungen, Hass, Drohungen und sexuelle Gewalt (deutsch und englisch). Fluchen im Gym bleibt erlaubt.
+   Ganze Wörter, damit „Spastik“ oder „Mongolei“ durchgehen. */
+const SPERRE = new RegExp("(^|[^a-zß])(" + ["hurens(o|oe)hn\\w*", "nutten?", "fotzen?", "missgeburt(en)?", "kanaken?", "neger[ns]?", "nigg(er|a)[sz]?", "schwuchteln?", "spast(i|is|en)?", "judens(a|ae)u\\w*", "untermensch(en)?",
+  "sieg heil", "heil hitler", "vergas(en|t)", "vergewaltig\\w*", "kinderporn\\w*", "porno\\w*", "bring dich um", "(t(o|oe)te|h(a|ae)ng) dich( auf)?", "kill yourself", "kys", "faggots?", "retards?", "cunts?", "whores?", "sluts?", "rap(e|es|ed|ist)", "trann(y|ies)", "kikes?", "child porn"].join("|") + ")(?![a-zß])");
+function unzulaessig(...texte) {
+  const t = texte.filter(Boolean).join(" \n ").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[@4]/g, "a").replace(/3/g, "e").replace(/1|!(?=[a-z])/g, "i").replace(/0/g, "o").replace(/[5$]/g, "s");
+  return SPERRE.test(t);
+}
+const FILTER_TEXT = "Der Text enthält Wörter, die im Feed nicht erlaubt sind. Bitte ändere ihn.";
+
+/* Blockieren und Ausblenden */
+const schutzStand = () => S.schutz || cacheHolen("kb-schutz") || {};
+const istBlockiert = (uid) => !!(schutzStand().blockiert || {})[uid];
+const sichtbar = (x) => !istBlockiert(x.uid) && !(schutzStand().versteckt || []).includes(x.id);
+const schutzDok = () => FB.fs.doc(FB.db, "nutzer", S.nutzer.uid, "daten", "schutz");
+const neuerCode = () => [...crypto.getRandomValues(new Uint8Array(16))].map((n) => "abcdefghijkmnpqrstuvwxyz23456789"[n % 32]).join("");
+async function schutzAendern(tun) { // immer auf dem frischen Stand, damit ein zweites Gerät keine Blockierung verliert
+  if (S.kontoWeg) return;
+  const uid = S.nutzer.uid, s = await FB.fs.getDoc(schutzDok()), d = { blockiert: {}, versteckt: [], ...(s.exists() ? s.data() : {}) };
+  tun(d); d.versteckt = d.versteckt.slice(-300); if (!d.code) d.code = neuerCode(); d.t = jetzt();
+  await FB.fs.setDoc(schutzDok(), sauber(d));
+  if (S.nutzer && S.nutzer.uid === uid) { S.schutz = d; cacheSetzen("kb-schutz", d); }
+}
+async function schutzLaden() {
+  if (!S.nutzer || !FB.fs || S.kontoWeg) return;
+  try { const uid = S.nutzer.uid, s = await FB.fs.getDoc(schutzDok()); if (!s.exists() || !s.data().code) return await schutzAendern(() => {});
+    if (S.nutzer && S.nutzer.uid === uid) { S.schutz = s.data(); cacheSetzen("kb-schutz", S.schutz); } } catch (e) { /* der letzte Stand aus dem Speicher gilt weiter */ }
+}
+function schutzAnwenden() { // Beiträge, Kommentare und Freunde sofort neu filtern, auch im Speicher des Geräts
+  if (S.feed) { S.feed.posts = S.feed.posts.filter(sichtbar); postBilderMerken(S.feed.posts.slice(0, 30)); }
+  for (const K of Object.values(S.komm)) if (K.liste) K.liste = K.liste.filter(sichtbar);
+  if (S.freunde) { S.freunde.liste = S.freunde.liste.filter((x) => !istBlockiert(x.uid)); cacheSetzen("kb-freunde", S.freunde.liste); }
+  kommMerken();
+}
+function blockierenFragen(uid, name) {
+  S.dialog = { art: "aktion", titel: (name || "Diese Person") + " blockieren? Ihr seid dann nicht mehr verbunden und seht nichts mehr voneinander.", aktionen: [["Blockieren", () => blockieren(uid, name), "blockieren-ja", true]] }; render();
+}
+async function blockieren(uid, name) {
+  S.dialog = null; render();
+  try {
+    await schutzAendern((d) => { d.blockiert[uid] = String(name || "Jemand").slice(0, 24); d.code = neuerCode(); });
+    await gymEntfreunden(uid, true); schutzAnwenden(); S.hinweis = "Blockiert. Aufheben kannst du das in den Einstellungen.";
+    if (S.ansicht === "freund") return zurueck("feed");
+  } catch (e) { S.hinweis = "Blockieren hat nicht geklappt. Bist du online?"; }
+  render();
+}
+async function freigeben(uid) {
+  try { await schutzAendern((d) => { delete d.blockiert[uid]; }); S.hinweis = "Nicht mehr blockiert. Schick einen Einladungslink, wenn ihr euch wieder verbinden wollt."; } catch (e) { S.hinweis = "Das hat nicht geklappt. Bist du online?"; }
+  render();
+}
+
+/* Melden: geht über die Funktion „melden“ als Mail an den Betreiber. Der gemeldete Inhalt verschwindet bei der meldenden Person sofort. */
+const MELDE_GRUENDE = [["beleidigung", "Beleidigung oder Mobbing"], ["hass", "Hass oder Diskriminierung"], ["sexuell", "Sexueller Inhalt"], ["gewalt", "Gewalt oder Drohung"], ["rechte", "Mein Foto oder meine Daten"], ["anderes", "Etwas anderes"]];
+function meldenFragen(was) { // was = { art: "beitrag" | "kommentar" | "person", uid, name, id?, post?, text? }
+  S.dialog = { art: "aktion", titel: "Was stimmt damit nicht?", aktionen: MELDE_GRUENDE.map(([g, text]) => [text, () => melden(was, g), "melden-" + g]) }; render();
+}
+async function melden(was, grund) {
+  S.dialog = null; S.hinweis = "Wird gemeldet …"; render(); let ok = false;
+  try {
+    const r = await fetch(location.origin + "/.netlify/functions/melden", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + await S.nutzer.getIdToken() },
+      body: JSON.stringify({ art: was.art, grund, person: was.uid, name: was.name || "", id: was.id || "", post: was.post || "", text: String(was.text || "").slice(0, 600) }) });
+    const j = await r.json().catch(() => null); ok = !!(j && j.ok);
+  } catch (e) { /* unten */ }
+  if (was.id) { S.schutz = { ...schutzStand(), versteckt: [...(schutzStand().versteckt || []), was.id] }; schutzAnwenden(); schutzAendern((d) => { d.versteckt.push(was.id); }).catch(() => {}); }
+  S.hinweis = ok ? "Danke, die Meldung ist angekommen." + (was.id ? " Du siehst den Inhalt nicht mehr." : "") : "Melden hat nicht geklappt. Versuch es später noch einmal" + (KONTAKT ? " oder schreib an " + KONTAKT + "." : ".");
+  if (S.dialog || S.ansicht !== "feed") renderLeise(); else render();
+}
+function fremdAktionen(was) { return [["Melden", () => meldenFragen(was), "melden"], [(was.name || "Person") + " blockieren", () => blockierenFragen(was.uid, was.name), "blockieren", true]]; }
+
+/* Konto löschen: Google fragt die Anmeldung noch einmal ab (Firebase verlangt das), erst danach wird gelöscht. */
+function kontoWegFragen() { S.wegFrage = null; S.dialog = { art: "konto-weg", lokal: true }; render(); }
+function kontoWegDialog(D, zu) {
+  if (D.laeuft) return [h("h2", null, "Konto wird gelöscht …"), h("p", { class: "leise", role: "status" }, "Lass das Kraftbuch kurz offen.")];
+  return [h("h2", null, "Konto löschen"),
+    h("p", null, "Gelöscht werden dein Kraftbuch-Konto, alle Trainings, Pläne, Mahlzeiten, Fotos und Körperwerte, deine Beiträge und Kommentare und alle Freundschaften. Das lässt sich nicht rückgängig machen."),
+    h("p", { class: "klein leise" }, "Dein Google-Konto bleibt. Melde dich vorher auf anderen Geräten ab, sonst laden sie ihren Stand wieder hoch."),
+    h("div", null, knopf("Vorher Sicherung speichern", sicherungSpeichern, "konto-sicherung", "klein zweit")),
+    h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Auch die Daten auf diesem Gerät löschen"), h("input", { type: "checkbox", "data-k": "konto-lokal", checked: D.lokal, onchange: (e) => { D.lokal = e.target.checked; } })),
+    D.fehler ? h("p", { class: "fehler klein", role: "alert", "data-k": "konto-fehler" }, D.fehler) : null,
+    sicherKnopf("Konto löschen", () => kontoLoeschen(D), "konto-los", "rot breit", "konto", "Endgültig löschen?"), knopf("Abbrechen", zu, "konto-zu", "zweit breit")];
+}
+async function kontoLoeschen(D) {
+  if (!S.nutzer || !FB.fs || D.laeuft) return;
+  const u = S.nutzer; D.fehler = null;
+  try { await FB.au.reauthenticateWithPopup(u, new FB.au.GoogleAuthProvider()); }
+  catch (e) { const c = (e && e.code) || ""; D.fehler = /popup-closed|cancelled/.test(c) ? "Abgebrochen. Es wurde nichts gelöscht." : /mismatch/.test(c) ? "Das war ein anderes Google-Konto. Es wurde nichts gelöscht." : "Die Anmeldung hat nicht geklappt. Es wurde nichts gelöscht."; return render(); }
+  D.laeuft = true; S.kontoWeg = true; clearTimeout(S.syncUhr); render(); // ab hier lädt nichts mehr hoch
+  try {
+    for (let i = 0; i < 40 && S.sync === "laeuft"; i++) await new Promise((r) => setTimeout(r, 250));
+    await kontoDatenLoeschen(FB.fs, FB.db, u.uid);
+    await FB.au.deleteUser(u);
+  } catch (e) { S.kontoWeg = false; D.laeuft = false; D.fehler = "Das Löschen ist nicht fertig geworden. Bist du online? Tippe noch einmal auf „Konto löschen“."; return render(); }
+  if (D.lokal) {
+    try { const db = await fotoDb(); await new Promise((ok, nein) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").clear(); tx.oncomplete = ok; tx.onerror = nein; }); } catch (e) { /* keine Fotos */ }
+    for (const sp of [localStorage, sessionStorage]) for (const k of Object.keys(sp)) if (k.startsWith("kb-")) sp.removeItem(k);
+    S.db = leereDb(); S.aktiv = null; FOTOS.clear();
+  } else for (const k of ["kb-schutz", "kb-komm", "kb-feedsicht", "kb-fotos-oben", "kb-gesichert"]) ls.del(k);
+  S.nutzer = S.schutz = S.feed = S.freunde = null; S.komm = {}; S.offen = new Set(); S.mt = {}; S.gymLetzter = null; S.kontoWeg = false; S.dialog = null;
+  S.hinweis = "Dein Konto ist gelöscht." + (D.lokal ? "" : " Deine Trainings auf diesem Gerät sind noch da."); zeige("training");
+}
+
+/* Einstellungen: Datenschutz und Konto */
+function schutzTeil() {
+  const E = S.db.einst, block = Object.entries(schutzStand().blockiert || {});
+  return h("section", { class: "karte stapel", "data-k": "schutz-teil" }, h("h2", null, "Datenschutz und Regeln"),
+    h("label", { class: "schalter" }, h("span", { class: "dehn" }, "KI darf Fragen, Pläne und Essensfotos verarbeiten, wenn ich sie abschicke"), h("input", { type: "checkbox", "data-k": "ki-schalter", checked: !!E.kiOk, onchange: (e) => (e.target.checked ? (e.target.checked = false, kiDarf()) : kiAusschalten(false)) })),
+    h("div", { class: "zeile umbruch" }, knopf("Datenschutz", () => rechtOeffnen("datenschutz"), "zu-datenschutz", "klein zweit"), knopf("Regeln und Hinweise", () => rechtOeffnen("regeln"), "zu-regeln", "klein zweit"),
+      KONTAKT ? h("a", { class: "knopf klein zweit", href: "mailto:" + KONTAKT, "data-k": "kontakt" }, "Kontakt") : null),
+    block.length ? h("div", { class: "stapel eng", "data-k": "blockiert-liste" }, h("p", { class: "klein leise" }, "Blockierte Personen"), block.map(([uid, name]) => h("div", { class: "zeile" }, h("span", { class: "dehn", translate: "no" }, name), knopf("Freigeben", () => freigeben(uid), "freigeben-" + uid, "klein zweit")))) : null,
+    S.nutzer && kontoWegAn() ? h("div", null, knopf("Konto löschen", kontoWegFragen, "konto-loeschen", "text-knopf rot")) : null);
+}

@@ -1,0 +1,6 @@
+{
+  "hinweis": "Steht auf der Datenschutzseite und in der App. kontakt = die eigene Kraftbuch-Adresse (nicht Fabians private). Leer = Platzhalter; vor dem Einreichen in den Stores ausfüllen. kontoLoeschen = true schaltet „Konto löschen“ in der App und die Seite konto-loeschen.html frei (erst nach Fabians Ja).",
+  "name": "Fabian (privater Betreiber des Kraftbuchs)",
+  "kontakt": "",
+  "kontoLoeschen": false
+}

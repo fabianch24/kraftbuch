@@ -3,6 +3,7 @@ import net from "node:net";
 import { sendeMail, baueMail, gueltig } from "../mail/smtp.mjs";
 import { willkommen, neuesSymbol, vorname } from "../mail/texte.mjs";
 import { pruefeAusweis } from "../mail/ausweis.mjs";
+import { meldung, bremse } from "../mail/meldung.mjs";
 let fehler = 0; const ok = (b, t) => { console.log((b ? "OK   " : "FEHLER ") + t); if (!b) fehler++; };
 
 function fakeServer({ auth = "235 ok", rcpt = "250 ok" } = {}) {
@@ -47,5 +48,10 @@ const verb = (port) => () => net.connect(port, "127.0.0.1");
   const n = neuesSymbol("Max"); ok(/löschen/.test(n.text) && /neu hinzufügen/.test(n.text) && n.html.includes("icon-512.png"), "Rundmail: Bild, löschen, neu hinzufügen");
   e = null; await pruefeAusweis("x.y.z", { projekte: ["p"], holen: async () => { throw new Error("kein Netz"); } }).catch((x) => { e = x; });
   ok(!!e, "Ungültiger Ausweis wird abgelehnt");
+  const md = { art: "kommentar", grund: "hass", person: "maxUid123456", id: "maxUid123456_8", post: "leaUid123456_1", name: "Max", text: "<b>x</b>\r\nBcc: z@y.de" }, mm = meldung(md, "ichUid12345");
+  ok(mm && /Hass/.test(mm.betreff) && mm.text.includes("feed/leaUid123456_1/kommentare/maxUid123456_8") && mm.text.includes("ichUid12345") && mm.html.includes("&lt;b&gt;x") && !mm.html.includes("<b>x"), "Meldung: Grund, Fundort und Absender stehen in der Mail, fremder Text nur als Text");
+  ok(!/^Bcc:/m.test(baueMail({ von: "a@gmail.com", vonName: "Kraftbuch", an: "a@gmail.com", betreff: mm.betreff, text: mm.text, html: mm.html }).split("\r\n\r\n")[0]), "Meldung: keine Kopfzeilen-Einschleusung");
+  ok(!meldung(null, "u") && !meldung({ ...md, art: "constructor" }, "u") && !meldung({ ...md, grund: "x" }, "u") && !meldung({ ...md, person: "a/b" }, "u") && !meldung({ ...md, post: "" }, "u") && !meldung(md, "maxUid123456"), "Meldung: ungültige Angaben und Meldungen gegen sich selbst werden abgelehnt");
+  const darf = bremse(2, 1000); ok(darf("a", 0) && darf("a", 1) && !darf("a", 2) && darf("b", 2) && darf("a", 1500), "Meldung: Bremse je Person und Stunde");
   console.log(fehler ? fehler + " Fehler" : "Mail: alles ok"); process.exit(fehler ? 1 : 0);
 })();

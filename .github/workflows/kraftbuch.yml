@@ -108,6 +108,7 @@ jobs:
           node tests/ki_test.mjs
           node tests/mail_test.mjs
           python3 bauen.py
+          node tests/schutz_test.js
           node tests/gym_test.js
       - name: Seite anlegen (nur beim ersten Mal) und veröffentlichen
         if: env.NETLIFY_AUTH_TOKEN != '' && env.ENTWURF != 'true' && (github.event_name != 'schedule' || steps.speichern.outputs.neu == '1' || steps.uebersetzen.outputs.neu == '1' || steps.namen.outputs.neu == '1')

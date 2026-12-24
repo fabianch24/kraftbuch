@@ -1118,6 +1118,7 @@ function kiBildKlein(url) {
 }
 async function essenKiSchaetzen(D) {
   if (!S.nutzer || !D.bild || D.kiLaeuft) return;
+  if (!kiDarf(() => essenKiSchaetzen(D))) return; // ab 3.147
   D.kiLaeuft = true; D.kiFehler = null; render();
   try {
     const bild = await kiBildKlein(D.bild), token = await S.nutzer.getIdToken();

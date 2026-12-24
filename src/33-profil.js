@@ -66,6 +66,7 @@ function zuschnittTeil(D) {
     h("p", { class: "klein leise mitte" }, "Zum Verschieben ziehen, zum Vergrößern mit zwei Fingern spreizen.")];
 }
 function profilSpeichern(name, bild) {
+  if (unzulaessig(name)) { S.dialog.fehler = "Dieser Name ist nicht erlaubt. Bitte nimm einen anderen."; return render(); } // ab 3.147
   const E = S.db.einst; E.profilName = String(name || "").trim().slice(0, 24) || undefined; if (bild !== undefined) E.profilBild = bild || undefined;
   E.t = jetzt(); S.gymLetzter = null; sichern(); gymVeroeffentlichen(); S.dialog = null; S.hinweis = "Profil gespeichert."; render();
 }
@@ -126,7 +127,7 @@ function viewProfil() {
           [freunde.length, freunde.length === 1 ? "Freund" : "Freunde", "profil-freunde", ich ? () => zeige("feed") : null]])),
       h("p", { class: "klein leise", "data-k": "profil-woche" }, st.woche ? "Diese Woche " + st.woche + (st.woche === 1 ? " Training" : " Trainings") + ", " + (st.saetze || 0) + ((st.saetze || 0) === 1 ? " Satz" : " Sätze") : "Diese Woche noch kein Training"),
       ich ? h("div", { class: "zeile" }, knopf("Profil bearbeiten", () => { S.dialog = { art: "profil" }; render(); }, "profil-bearbeiten", "klein zweit dehn"), knopf("Freund einladen", einladen, "profil-einladen", "klein zweit dehn"))
-        : h("div", { class: "stapel eng" }, h("p", { class: "klein leise" }, "Melde dich an, dann sind deine Trainings auf allen Geräten gesichert und du kannst mit Freunden posten."), knopf("Mit Google anmelden", anmelden, "anmelden", "haupt"),
+        : h("div", { class: "stapel eng" }, h("p", { class: "klein leise" }, "Melde dich an, dann sind deine Trainings auf allen Geräten gesichert und du kannst mit Freunden posten."), knopf("Mit Google anmelden", anmelden, "anmelden", "haupt"), anmeldeHinweis(),
           S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null)),
     uebernahmeKarte(),
     ich ? h("section", { class: "stapel eng" }, h("h2", { class: "abschnitt" }, "Beiträge"), postRaster(meine, "Noch keine Posts. Teile dein nächstes Training im Feed.")) : null];
@@ -146,7 +147,7 @@ function viewFreundProfil() {
   const posts = ((S.feed || {}).posts || []).filter((p) => p.uid === uid || postBegleitet(p, uid)), z = zusammenZahl(x); // ab 3.111: auch Beiträge, in denen die Person markiert ist
   return [h("header", { class: "kopf profil-kopf" },
       h("div", { class: "zeile" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("feed") }, ic("links"), "Freunde"), h("span", { class: "dehn" }),
-        h("button", { type: "button", class: "symbol-knopf", "data-k": "freund-menue", "aria-label": "Mehr", onclick: () => { S.dialog = { art: "aktion", aktionen: [[ "Als Freund entfernen", () => { S.dialog = null; gymEntfreunden(uid); zurueck("feed"); }, "entfernen-" + uid, true ]] }; render(); } }, ic("punkte"))),
+        h("button", { type: "button", class: "symbol-knopf", "data-k": "freund-menue", "aria-label": "Mehr", onclick: () => { S.dialog = { art: "aktion", aktionen: [...fremdAktionen({ art: "person", uid, name: x.name }), ["Als Freund entfernen", () => { S.dialog = null; gymEntfreunden(uid); zurueck("feed"); }, "entfernen-" + uid, true]] }; render(); } }, ic("punkte"))),
       h("div", { class: "profil-oben" }, h("span", { class: "freund-blase gross" + freundeRing(x) }, h("span", { class: "blase-bild" }, avatarVon(x.name, "gross", uid))),
         profilZahlen([[x.woche || 0, (x.woche || 0) === 1 ? "Training" : "Trainings", "freund-woche"], [x.saetze || 0, "Sätze", "freund-saetze"], [x.serie || 0, (x.serie || 0) === 1 ? "Woche in Folge" : "Wochen in Folge", "freund-serie"]])),
       h("h1", { class: "titel-klein", translate: "no" }, x.name || "Freund"),

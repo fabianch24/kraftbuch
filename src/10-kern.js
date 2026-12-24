@@ -256,7 +256,7 @@ function fbLaden() {
     Object.assign(FB, { a, au, fs, app: a.initializeApp(cfg) });
     FB.auth = au.getAuth(FB.app); FB.db = fs.getFirestore(FB.app);
     au.getRedirectResult(FB.auth).catch((e) => { S.fehler = "Anmeldung hat nicht geklappt (" + (e && e.code || "Fehler") + ")."; render(); });
-    au.onAuthStateChanged(FB.auth, (u) => { S.nutzer = u || null; ls.set("kb-angemeldet", u ? { uid: u.uid, displayName: u.displayName || "" } : false); if (u) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; S.sync = "aus"; for (const k of ["kb-feed", "kb-freunde", "kb-mt", "kb-offen"]) ls.del(k); FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; } render(); });
+    au.onAuthStateChanged(FB.auth, (u) => { S.nutzer = u || null; ls.set("kb-angemeldet", u ? { uid: u.uid, displayName: u.displayName || "" } : false); if (u) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; S.sync = "aus"; for (const k of ["kb-feed", "kb-freunde", "kb-mt", "kb-offen", "kb-schutz"]) ls.del(k); S.schutz = null; FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; } render(); });
     return FB;
   })();
   FB.laden.catch(() => { FB.laden = null; FB.fehl = (FB.fehl || 0) + 1; });
@@ -324,7 +324,7 @@ function renderLeise() {
 function leiseFertig() { if (!S.renderWartet) return true; if (tipptGerade()) return false; S.renderWartet = false; render(); return true; }
 if (typeof document !== "undefined") document.addEventListener("focusout", () => setTimeout(leiseFertig, 0));
 async function abgleich() {
-  if (!S.nutzer || S.sync === "laeuft") return;
+  if (!S.nutzer || S.kontoWeg || S.sync === "laeuft") return;
   S.sync = "laeuft"; renderLeise();
   try {
     const stamm = await FB.fs.getDoc(dok("stamm")), r = stamm.exists() ? stamm.data() : {};
@@ -354,7 +354,7 @@ async function abgleich() {
   renderLeise();
 }
 async function hochladen(imAbgleich) {
-  if (!S.nutzer || !FB.fs) return;
+  if (!S.nutzer || S.kontoWeg || !FB.fs) return;
   const offen = [...S.offen].sort((a, b) => (a === "stamm") - (b === "stamm")); S.offen.clear(); // Monate vor dem Stamm, damit mt stimmt
   const uid = S.nutzer.uid; if (S.mt.uid !== uid) S.mt = { uid, m: {} };
   try {

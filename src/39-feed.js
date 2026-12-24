@@ -13,7 +13,7 @@ async function sichtListe() {
   return [S.nutzer.uid, ...[...new Set(l)].sort()].slice(0, 300);
 }
 async function feedSichtAbgleich() {
-  if (!S.nutzer || !FB.fs || !S.freunde || S.freunde.fehler) return;
+  if (!S.nutzer || S.kontoWeg || !FB.fs || !S.freunde || S.freunde.fehler) return;
   const soll = [S.nutzer.uid, ...[...new Set(S.freunde.liste.map((x) => x.uid).filter(Boolean))].sort()].slice(0, 300), schluessel = S.nutzer.uid + ":" + soll.join(",");
   if (ls.get("kb-feedsicht", "") === schluessel) return;
   try {
@@ -120,6 +120,8 @@ function postZusatz(p, ich) {
 async function feedPosten(D) {
   const tr = S.db.trainings[D.id], lauf = tr ? null : laufEintrag(D.id);
   if (!(tr || lauf) || !S.nutzer || !FB.fs || D.laeuft) return;
+  if (!feedDarf(() => feedPosten(D))) return; // ab 3.147: Regeln und Wortfilter
+  if (unzulaessig(D.text, tr && tr.name, meinName())) { D.fehler = FILTER_TEXT; return render(); }
   D.laeuft = true; render();
   try {
     const id = S.nutzer.uid + "_" + (tr || lauf).id, post = tr ? postVon(tr, D.text, D.bild) : laufPostVon(lauf, D.text, D.bild); post.sicht = await sichtListe();
@@ -146,7 +148,8 @@ async function feedLaden(mehr, erzwingen) {
   S.feedLaedt = (async () => {
     try {
       const snap = await FB.fs.getDocs(FB.fs.query(FB.fs.collection(FB.db, FEED), FB.fs.where("sicht", "array-contains", S.nutzer.uid), FB.fs.limit(FEED_MAX)));
-      const posts = snap.docs.map((x) => ({ id: x.id, ...x.data() })).sort((a, b) => (b.t || 0) - (a.t || 0));
+      if (!S.schutz) await schutzLaden();
+      const posts = snap.docs.map((x) => ({ id: x.id, ...x.data() })).filter(sichtbar).sort((a, b) => (b.t || 0) - (a.t || 0));
       // Kommentare höchstens 0,8 s abwarten, danach erscheinen die Posts trotzdem und die Kommentare kommen nach (ab 3.27.2, Fabian: „hat teilweise sehr lange geladen“)
       const komm = kommVorladen(posts.slice(0, zeigen), true); let spaet = false;
       await Promise.race([komm, new Promise((r) => setTimeout(() => { spaet = true; r(); }, 800))]);
@@ -184,7 +187,7 @@ async function kommentareLaden(pid) {
   const K = S.komm[pid] = S.komm[pid] || {}; if (!S.nutzer || !FB.fs || K.laedt) return;
   K.laedt = true; if (!K.liste) render();
   try { const snap = await FB.fs.getDocs(FB.fs.query(kommSammlung(pid), FB.fs.orderBy("t", "asc"), FB.fs.limit(100)));
-    K.liste = snap.docs.map((x) => ({ id: x.id, ...x.data() })); K.regeln = true; K.fehler = null; }
+    K.liste = snap.docs.map((x) => ({ id: x.id, ...x.data() })).filter(sichtbar); K.regeln = true; K.fehler = null; }
   catch (e) { K.liste = K.liste || []; if (verweigert(e)) K.regeln = false; else K.fehler = "Kommentare laden gerade nicht. Bist du online?"; }
   K.laedt = false; kommMerken(); renderLeise();
 }
@@ -194,7 +197,7 @@ async function kommVorladen(posts, still) {
   await Promise.all(posts.map(async (p) => {
     const K = S.komm[p.id] = S.komm[p.id] || {}; if (K.laedt || K.sendet || K.regeln === false) return;
     try { const snap = await FB.fs.getDocs(FB.fs.query(kommSammlung(p.id), FB.fs.orderBy("t", "asc"), FB.fs.limit(100)));
-      if (!K.laedt && !K.sendet) { K.liste = snap.docs.map((x) => ({ id: x.id, ...x.data() })); K.regeln = true; } }
+      if (!K.laedt && !K.sendet) { K.liste = snap.docs.map((x) => ({ id: x.id, ...x.data() })).filter(sichtbar); K.regeln = true; } }
     catch (e) { if (verweigert(e)) K.regeln = false; }
   }));
   kommMerken(); if (!still && S.ansicht === "feed") renderLeise();
@@ -202,9 +205,11 @@ async function kommVorladen(posts, still) {
 function kommAuf(pid) { S.komm[pid] = S.komm[pid] || {}; S.dialog = { art: "komm", id: pid, zurueck: S.dialog && S.dialog.art === "post" ? S.dialog : undefined }; render(); kommentareLaden(pid); } // Blatt öffnen, im Hintergrund frisch laden
 async function kommentieren(pid) {
   const K = S.komm[pid], text = String((K && K.text) || "").trim().slice(0, 300); if (!text || !S.nutzer || K.sendet) return;
+  if (!feedDarf(() => kommentieren(pid))) return; if (unzulaessig(text)) { K.fehler = FILTER_TEXT; return render(); } // ab 3.147
   const id = S.nutzer.uid + "_" + jetzt(), k = { uid: S.nutzer.uid, name: meinName(), t: jetzt(), text };
   K.sendet = true; render();
-  try { await FB.fs.setDoc(FB.fs.doc(FB.db, FEED, pid, "kommentare", id), k); K.liste = [...(K.liste || []), { id, ...k }]; K.text = ""; K.fehler = null; }
+  try { await FB.fs.setDoc(FB.fs.doc(FB.db, FEED, pid, "kommentare", id), k); K.liste = [...(K.liste || []), { id, ...k }]; K.text = ""; K.fehler = null;
+    FB.fs.setDoc(FB.fs.doc(FB.db, "nutzer", S.nutzer.uid, "daten", "kommentare"), { ids: FB.fs.arrayUnion(pid + "/" + id) }, { merge: true }).catch(() => {}); } // ab 3.147: damit „Konto löschen“ auch Kommentare findet, die man nicht mehr sieht
   catch (e) { if (verweigert(e)) K.regeln = false; else K.fehler = "Senden hat nicht geklappt. Bist du online?"; }
   K.sendet = false; kommMerken(); render();
   const v = document.querySelector('[data-k="kommentare-' + pid + '"]'); if (v) v.scrollTop = v.scrollHeight;
@@ -215,7 +220,7 @@ async function kommentarLoeschen(pid, kid) {
   catch (e) { S.hinweis = "Löschen hat nicht geklappt."; }
   render();
 }
-// Blatt „Kommentare“ (Dialog art „komm“): Liste, unten das Eingabefeld. Langes Drücken auf einen eigenen Kommentar (oder einen unter dem eigenen Post) bietet „Löschen“ an.
+// Blatt „Kommentare“ (Dialog art „komm“): Liste, unten das Eingabefeld. Langes Drücken bietet „Löschen“ (eigene und unter dem eigenen Post) und ab 3.147 „Melden“ und „Blockieren“ (fremde) an.
 function kommDialog(D, zu) {
   const p = ((S.feed || {}).posts || []).find((x) => x.id === D.id) || { id: D.id }, K = S.komm[p.id] = S.komm[p.id] || {}, postMein = S.nutzer && p.uid === S.nutzer.uid;
   const feld = h("textarea", { class: "post-feld komm-feld", rows: "1", maxlength: "300", "data-k": "komm-text-" + p.id, placeholder: "Kommentar hinzufügen …", enterkeyhint: "send",
@@ -223,12 +228,12 @@ function kommDialog(D, zu) {
     onkeydown: (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); kommentieren(p.id); } } });
   feld.value = K.text || "";
   const darf = (c) => S.nutzer && (c.uid === S.nutzer.uid || postMein);
-  const menue = (c) => { if (!darf(c)) return; S.dialog = { art: "aktion", zurueck: { art: "komm", id: p.id }, titel: "Kommentar", aktionen: [["Löschen", () => kommentarLoeschen(p.id, c.id), "komm-loeschen-" + c.id, true]] }; render(); };
+  const menue = (c) => { if (!S.nutzer) return; const fremd = c.uid !== S.nutzer.uid; S.dialog = { art: "aktion", zurueck: { art: "komm", id: p.id }, titel: "Kommentar", aktionen: [...(fremd ? fremdAktionen({ art: "kommentar", id: c.id, post: p.id, uid: c.uid, name: c.name, text: c.text }) : []), ...(darf(c) ? [["Löschen", () => kommentarLoeschen(p.id, c.id), "komm-loeschen-" + c.id, true]] : [])] }; render(); };
   return [h("div", { class: "blatt-kopf" }, h("h2", null, "Kommentare")),
     h("div", { class: "kommentare", "data-k": "kommentare-" + p.id },
       K.regeln === false ? h("p", { class: "klein leise", "data-k": "komm-regeln" }, "Kommentare werden gerade eingerichtet. Bald kannst du hier schreiben.")
         : [!K.liste ? [1, 2, 3].map(() => h("div", { class: "kommentar platzhalter", "aria-hidden": "true" }, h("span", { class: "avatar klein-avatar" }), h("span", { class: "dehn stapel eng" }, h("i"), h("i")))) : null,
-          (K.liste || []).map((c) => h("div", { class: "kommentar" + (darf(c) ? " lang-druck" : ""), "data-k": "komm-" + c.id, "data-lang": darf(c) ? "" : null, onlang: () => menue(c) },
+          (K.liste || []).map((c) => h("div", { class: "kommentar lang-druck", "data-k": "komm-" + c.id, "data-lang": "", onlang: () => menue(c) },
             avatarVon(c.name, "klein-avatar", c.uid),
             h("div", { class: "dehn" }, h("p", { class: "komm-text", translate: "no" }, h("strong", null, c.name || "Jemand"), " ", h("span", { class: "mini leise" }, feedZeit(c.t || 0))), h("p", { class: "komm-inhalt", translate: "no" }, c.text)))),
           K.liste && !K.liste.length ? h("div", { class: "komm-leer" }, h("strong", null, "Noch keine Kommentare"), h("span", { class: "klein leise" }, "Schreib den ersten.")) : null],
@@ -283,7 +288,9 @@ function postKarte(p) {
     h("div", { class: "post-kopf" }, h("button", { type: "button", class: "post-avatar", "aria-label": "Profil von " + (p.name || "jemandem"), onclick: () => (mein ? zeige("profil") : zeige("freund", { id: p.uid })) }, avatarVon(p.name, null, p.uid)),
       h("div", { class: "dehn post-wer" }, h("strong", { translate: "no" }, p.name || "Jemand"), h("span", { class: "klein leise" }, essen ? h("span", { "data-k": "post-essen-" + p.id }, "Mahlzeit · ") : lauf ? h("span", { "data-k": "post-lauf-" + p.id }, "Lauf · ") : null, feedZeit(p.t || 0))),
       mein ? h("button", { type: "button", class: "symbol-knopf leise", "data-k": "post-menue-" + p.id, "aria-label": "Mehr zum Post",
-        onclick: () => { S.dialog = { art: "aktion", aktionen: [["Löschen", () => { S.dialog = { art: "aktion", titel: "Post löschen? Er verschwindet auch bei deinen Freunden.", aktionen: [["Löschen", () => feedLoeschen(p.id), "post-loeschen-ja", true]] }; render(); }, "post-loeschen-" + p.id, true]] }; render(); } }, ic("punkte")) : null),
+        onclick: () => { S.dialog = { art: "aktion", aktionen: [["Löschen", () => { S.dialog = { art: "aktion", titel: "Post löschen? Er verschwindet auch bei deinen Freunden.", aktionen: [["Löschen", () => feedLoeschen(p.id), "post-loeschen-ja", true]] }; render(); }, "post-loeschen-" + p.id, true]] }; render(); } }, ic("punkte"))
+        : S.nutzer ? h("button", { type: "button", class: "symbol-knopf leise", "data-k": "post-menue-" + p.id, "aria-label": "Mehr zum Post",
+          onclick: () => { S.dialog = { art: "aktion", aktionen: fremdAktionen({ art: "beitrag", id: p.id, uid: p.uid, name: p.name, text: [p.titel, p.text].filter(Boolean).join(": ") }) }; render(); } }, ic("punkte")) : null),
     bild ? postBild(p.id, bild, (essen ? "Foto vom Essen von " : lauf ? "Foto vom Lauf von " : "Foto zum Training von ") + (p.name || "jemandem"))
       : p.bildIdb ? h("div", { class: "post-bild platzhalter", "aria-hidden": "true" })
       : h("div", { class: "post-tafel" }, h("span", { class: "klein leise" }, essen ? "Mahlzeit" : lauf ? "Lauf" : "Training"), h("strong", { class: "post-tafel-titel", translate: "no" }, p.titel || "Training"),

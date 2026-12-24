@@ -6,3 +6,7 @@ Immer auf Deutsch antworten, kurz und einfach. Zuerst [UEBERGABE.md](UEBERGABE.m
 - Nie lesen: website/, .cache/, firebase/ (SDK), studien/studien.json (Daten), media/, Bilder.
 - Tests: `node tests/gym_test.js 2>&1 | tail -30`; bei Fehlern nur die Fehlerzeilen ansehen.
 - GitHub-Minuten sparen (Gratis-Kontingent war am 11.12.2026 leer): jeder Push auf main startet einen Lauf von etwa 5 Minuten. Deshalb auf dem Arbeitszweig sammeln und erst am Ende einmal gebündelt auf main bringen, nicht nach jedem kleinen Schritt pushen. Reine .md-Änderungen starten keinen Lauf.
+- Gedächtnisnetz (Connector KI-Zentrale): vor größeren Aufgaben `gedaechtnis_suchen`, am Ende Entscheidungen, Regeln, Fallen und Offenes mit `gedaechtnis_merken` (p = kraftbuch), ohne dass Fabian es sagt. Offenes in UEBERGABE.md unter „## Offen“ aktuell halten, Erledigtes dort streichen.
+- Jede Aufgabe hat ein Ziel und ein „fertig ist, wenn …“. Fertig heißt geprüft und belegt (Test, Bild oder Live-Seite), nicht nur geschrieben.
+- Neue Daten, neue Anbieter oder neue KI-Funktionen: Datenschutzseite (src/seiten/datenschutz.html), Zustimmung (`kiDarf` in src/32-schutz.js) und `kontoDatenLoeschen` (src/31-konto-loeschen.js) mitziehen.
+- Übungsbilder von RepDB nie als Vorlage für KI-Bilder oder KI-Videos benutzen (Lizenz).

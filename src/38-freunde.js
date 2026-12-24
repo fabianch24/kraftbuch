@@ -22,7 +22,7 @@ function gymStand() {
 }
 // Eigenen Wochenstand ablegen (nach jedem Abgleich), nur wenn sich etwas geändert hat
 async function gymVeroeffentlichen() {
-  if (!S.nutzer || !FB.fs) return;
+  if (!S.nutzer || S.kontoWeg || !FB.fs) return;
   try {
     if (S.db.einst.freundeSicht === false) { if (S.gymLetzter !== "weg") await FB.fs.deleteDoc(gymDok(S.nutzer.uid)); S.gymLetzter = "weg"; return; }
     const st = gymStand(), schluessel = JSON.stringify({ ...st, t: 0 });
@@ -33,12 +33,14 @@ async function gymVeroeffentlichen() {
   } catch (e) { if (verweigert(e)) S.gymRegeln = false; }
 }
 async function freundeLaden() {
-  if (!S.nutzer || !FB.fs || S.freundeLaedt) return;
+  if (!S.nutzer || !FB.fs || S.freundeLaedt || S.kontoWeg) return;
   S.freundeLaedt = true;
   try {
+    await schutzLaden(); // ab 3.147: Blockierte und eigener Einladungscode
     const ich = S.nutzer.uid, c = FB.fs.collection(FB.db, "freundschaften");
     const [a, b] = await Promise.all([FB.fs.getDocs(FB.fs.query(c, FB.fs.where("von", "==", ich))), FB.fs.getDocs(FB.fs.query(c, FB.fs.where("an", "==", ich)))]);
-    const uids = [...new Set([...a.docs.map((x) => x.data().an), ...b.docs.map((x) => x.data().von)])].filter((u) => u && u !== ich);
+    const uids = [...new Set([...a.docs.map((x) => x.data().an), ...b.docs.map((x) => x.data().von)])].filter((u) => u && u !== ich && !istBlockiert(u));
+    for (const x of b.docs) if (istBlockiert(x.data().von)) FB.fs.deleteDoc(FB.fs.doc(FB.db, "freundschaften", x.data().von + "_" + ich)).catch(() => {}); // blockierte Person hat sich neu eingetragen
     const liste = await Promise.all(uids.map(async (uid) => {
       let p = null; try { const pd = await FB.fs.getDoc(FB.fs.doc(FB.db, "profile", uid)); p = pd.exists() ? pd.data() : null; } catch (e) { /* Profil privat */ }
       try { const g = await FB.fs.getDoc(gymDok(uid)); return g.exists() ? { uid, ...g.data() } : { uid, name: p && p.name, leer: true }; }
@@ -52,19 +54,26 @@ async function freundeLaden() {
   finally { S.freundeLaedt = false; }
   gymVeroeffentlichen(); feedSichtAbgleich(); if (["feed", "profil", "freund"].includes(S.ansicht)) renderLeise(); // ab 3.19 im Reiter Freunde, ab 3.26 auch im Profil
 }
-async function gymBefreunden(uid) {
+// ab 3.147 (App Store 1.2): Der Einladungslink trägt einen Code. Die neuen Regeln (firestore.rules) verlangen ihn, damit sich niemand einseitig eintragen kann.
+// Solange die alten Regeln gelten, lehnen sie das Feld „code“ ab, dann geht es wie bisher ohne.
+async function gymBefreunden(uid, code) {
   if (!S.nutzer || !FB.fs || !uid || uid === S.nutzer.uid) return false;
-  await FB.fs.setDoc(FB.fs.doc(FB.db, "freundschaften", S.nutzer.uid + "_" + uid), { von: S.nutzer.uid, an: uid, t: jetzt() });
+  const ziel = FB.fs.doc(FB.db, "freundschaften", S.nutzer.uid + "_" + uid), d = { von: S.nutzer.uid, an: uid, t: jetzt() };
+  if (code) { try { await FB.fs.setDoc(ziel, { ...d, code }); return true; } catch (e) { if (!verweigert(e)) throw e; } }
+  await FB.fs.setDoc(ziel, d);
   return true;
 }
-async function gymEntfreunden(uid) {
+async function gymEntfreunden(uid, still) {
   const ich = S.nutzer.uid;
   for (const id of [ich + "_" + uid, uid + "_" + ich]) await FB.fs.deleteDoc(FB.fs.doc(FB.db, "freundschaften", id)).catch(() => {});
-  S.freunde = { ...(S.freunde || {}), liste: ((S.freunde || {}).liste || []).filter((x) => x.uid !== uid) }; render();
+  // ab 3.147: eigene Beiträge sofort nicht mehr zeigen (dafür muss die Freundesliste frisch sein), alter Einladungslink gilt nicht mehr
+  if (S.freunde && S.freunde.t) { S.freunde = { ...S.freunde, liste: S.freunde.liste.filter((x) => x.uid !== uid) }; feedSichtAbgleich(); } else { S.freunde = null; freundeLaden(); }
+  if (still) return;
+  schutzAendern((d) => { d.code = neuerCode(); }).catch(() => {}); render();
 }
-// Einladungslink …/#freund-<uid>: merken, nach der Anmeldung verbinden
+// Einladungslink …/#freund-<uid>-<code> (alte Links ohne Code): merken, nach der Anmeldung verbinden
 function einladungAusAdresse() {
-  const m = location.hash.match(/^#freund-([A-Za-z0-9]{10,40})$/);
+  const m = location.hash.match(/^#freund-([A-Za-z0-9]{10,40}(?:-[a-z0-9]{12,40})?)$/);
   if (!m) return;
   ls.set("kb-einladung", m[1]); history.replaceState(null, "", location.pathname + location.search);
   if (S.nutzer) einladungAnnehmen(); else { S.hinweis = "Melde dich mit Google an, dann seid ihr verbunden."; zeige("profil"); }
@@ -73,12 +82,14 @@ async function einladungAnnehmen() {
   const f = ls.get("kb-einladung", null);
   if (!f || !S.nutzer || !FB.fs) return;
   ls.set("kb-einladung", null);
-  if (f === S.nutzer.uid) return;
-  try { await gymBefreunden(f); S.hinweis = "Ihr seid jetzt verbunden."; S.freunde = null; zeige("feed"); }
-  catch (e) { S.hinweis = "Verbinden hat nicht geklappt. Öffne den Link noch einmal."; render(); }
+  const [uid, code] = String(f).split("-"); if (uid === S.nutzer.uid) return;
+  if (istBlockiert(uid)) { S.hinweis = "Diese Person hast du blockiert. Hebe das zuerst in den Einstellungen auf."; return render(); }
+  try { await gymBefreunden(uid, code); S.hinweis = "Ihr seid jetzt verbunden."; S.freunde = null; zeige("feed"); }
+  catch (e) { S.hinweis = verweigert(e) ? "Dieser Link gilt nicht mehr. Lass dir einen neuen schicken." : "Verbinden hat nicht geklappt. Öffne den Link noch einmal."; render(); }
 }
 async function einladen() {
-  const link = location.origin + location.pathname + "#freund-" + S.nutzer.uid, text = "Trainier mit mir im Kraftbuch: " + link;
+  if (!schutzStand().code) await schutzLaden();
+  const code = schutzStand().code, link = location.origin + location.pathname + "#freund-" + S.nutzer.uid + (code ? "-" + code : ""), text = "Trainier mit mir im Kraftbuch: " + link;
   try { if (navigator.share) { await navigator.share({ title: "Kraftbuch", text: "Trainier mit mir im Kraftbuch", url: link }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text); S.hinweis = "Link kopiert. Schick ihn deinem Freund."; } catch (e) { S.hinweis = link; }
   render();

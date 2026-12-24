@@ -1,0 +1,38 @@
+<!-- Kraftbuch-Konto löschen -->
+<p>Hier löschst du dein Kraftbuch-Konto und alle Daten dazu, auch wenn du die App nicht mehr hast.</p>
+<h2>Was gelöscht wird</h2>
+<ul>
+<li>dein Konto im Kraftbuch</li>
+<li>alle online gespeicherten Trainings, Pläne, Mahlzeiten, Fotos und Körperwerte</li>
+<li>deine Beiträge und Kommentare, dein Wochenstand und alle Freundschaften</li>
+</ul>
+<p>Das geht sofort und lässt sich nicht rückgängig machen. Dein Google-Konto bleibt. Daten, die nur auf deinem Gerät liegen, verschwinden, wenn du die App entfernst. Sicherungskopien entfernt Google nach seinen eigenen Fristen.</p>
+<h2>In der App</h2>
+<p>Profil, Menü oben rechts, Einstellungen, „Datenschutz und Regeln“, „Konto löschen“.</p>
+<h2>Hier im Browser</h2>
+<p>Melde dich mit dem Google-Konto an, das du im Kraftbuch benutzt.</p>
+<p><button type="button" id="anmelden">Mit Google anmelden</button></p>
+<p id="wer" role="status"></p>
+<p><button type="button" id="loeschen" class="rot" hidden>Konto und alle Daten endgültig löschen</button></p>
+<p>Klappt es nicht? Schreib an: {{KONTAKT}}</p>
+<script type="module">
+/*LOESCHEN*/
+const V = "./firebase/{{FIREBASE}}/", $ = (id) => document.getElementById(id), sag = (t) => { $("wer").textContent = t; };
+let au, fs, auth, db, nutzer = null;
+const bereit = (async () => {
+  const { alt, ...cfg } = await (await fetch("cloud.json", { cache: "no-store" })).json();
+  const a = await import(V + "firebase-app.js"); [au, fs] = await Promise.all([import(V + "firebase-auth.js"), import(V + "firebase-firestore.js")]);
+  const app = a.initializeApp(cfg, "loeschen"); auth = au.initializeAuth(app, { persistence: au.inMemoryPersistence, popupRedirectResolver: au.browserPopupRedirectResolver }); db = fs.getFirestore(app);
+})();
+bereit.catch(() => sag("Die Seite lädt gerade nicht vollständig. Bist du online?"));
+$("anmelden").onclick = async () => {
+  if (!auth) return sag("Einen Moment, die Anmeldung lädt noch. Tippe gleich noch einmal.");
+  try { nutzer = (await au.signInWithPopup(auth, new au.GoogleAuthProvider())).user; } catch (e) { return sag("Die Anmeldung hat nicht geklappt. Es wurde nichts gelöscht."); }
+  sag("Angemeldet als " + (nutzer.email || nutzer.displayName) + "."); $("anmelden").hidden = true; $("loeschen").hidden = false;
+};
+$("loeschen").onclick = async () => {
+  $("loeschen").hidden = true; sag("Wird gelöscht … Lass die Seite offen.");
+  try { await kontoDatenLoeschen(fs, db, nutzer.uid); await au.deleteUser(nutzer); sag("Fertig. Dein Kraftbuch-Konto und alle Daten dazu sind gelöscht."); }
+  catch (e) { sag("Das Löschen ist nicht fertig geworden. Versuch es noch einmal."); $("anmelden").hidden = false; }
+};
+</script>

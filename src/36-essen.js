@@ -62,6 +62,7 @@ function fotoObenMerken(uid, id, weg) { const s = fotoOben(uid); if (weg) s.dele
 /* Speichern, Löschen, Posten */
 async function essenSpeichern(D) {
   if (D.laeuft || D.bildLaedt) return;
+  if (D.posten && S.nutzer) { if (!feedDarf(() => essenSpeichern(D))) return; if (unzulaessig(D.notiz)) { D.fehler = FILTER_TEXT; return render(); } } // ab 3.147
   const id = D.id || neueId(), alt = S.db.essen[id] || {}, zeit = D.zeit || jetzt();
   const e = { id, t: jetzt(), zeit, art: ESSEN_ART_NAME[D.art2] ? D.art2 : essenArtZuZeit(zeit) };
   const notiz = String(D.notiz || "").trim().slice(0, 500); if (notiz) e.notiz = notiz;
@@ -104,6 +105,7 @@ function essenPostVon(e, bild) {
 }
 async function essenPosten(id) {
   const e = S.db.essen[id]; if (!e || !S.nutzer || !FB.fs) return;
+  if (!feedDarf(() => essenPosten(id))) return; if (unzulaessig(e.notiz)) { S.hinweis = FILTER_TEXT; return render(); } // ab 3.147
   S.essenPostet = id; render();
   try {
     let bild = e.foto ? await fotoDaten(id) : null; // ab 3.26 auch ohne Foto

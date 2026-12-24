@@ -12,25 +12,33 @@ service cloud.firestore {
       allow read, write: if ich(uid);
     }
 
-    // Übernahme aus dem alten gemeinsamen Projekt: alte Kennung -> neue Kennung. Anlegen darf nur die neue Kennung selbst, nie ändern oder löschen.
+    // Übernahme aus dem alten gemeinsamen Projekt: alte Kennung -> neue Kennung. Anlegen und (ab 3.147, „Konto löschen“) löschen darf nur die neue Kennung selbst, nie ändern.
     // Freunde schlagen darin nach, welche neue Kennung zu einer alten Freundschaft gehört.
     match /uebernahme/{alt} {
       allow read: if angemeldet();
       allow create: if angemeldet() && request.resource.data.keys().hasOnly(['neu', 't']) && request.resource.data.neu == request.auth.uid && request.resource.data.t is int;
+      allow delete: if angemeldet() && resource.data.neu == request.auth.uid;
     }
 
-    // Freundschaft: Dokument-ID „<von>_<an>“. Wer jemanden hinzufügt, legt sie an. Sie gilt sofort für beide Seiten.
+    // Freundschaft: Dokument-ID „<von>_<an>“. Wer einen Einladungslink öffnet, legt sie an. Sie gilt sofort für beide Seiten.
+    // Ab 3.147 nur mit dem Code aus dem Link (steht privat in nutzer/<an>/daten/schutz) und nicht, wenn die andere Person einen blockiert hat.
+    // So kann sich niemand mehr einseitig bei jemandem eintragen. Bestehende Freundschaften bleiben.
+    function einladungGilt(d) {
+      let s = get(/databases/$(database)/documents/nutzer/$(d.an)/daten/schutz).data;
+      return d.code is string && d.code.size() >= 12 && d.code.size() <= 40 && s.get('code', '') == d.code && !(request.auth.uid in s.get('blockiert', {}));
+    }
     match /freundschaften/{id} {
       allow read: if angemeldet() && resource.data.von == request.auth.uid;
       allow read: if angemeldet() && resource.data.an == request.auth.uid;
       allow delete: if angemeldet() && (resource.data.von == request.auth.uid || resource.data.an == request.auth.uid);
       allow create, update: if angemeldet()
-        && request.resource.data.keys().hasOnly(['von', 'an', 't'])
+        && request.resource.data.keys().hasOnly(['von', 'an', 't', 'code'])
         && request.resource.data.von == request.auth.uid
         && request.resource.data.an is string && request.resource.data.an.size() > 0 && request.resource.data.an.size() <= 128
         && request.resource.data.an != request.auth.uid
         && id == request.auth.uid + '_' + request.resource.data.an
-        && request.resource.data.t is int;
+        && request.resource.data.t is int
+        && einladungGilt(request.resource.data);
     }
 
     // Wochenstand für Freunde: lesen die Person selbst und ihre Freund:innen, schreiben nur sie selbst.

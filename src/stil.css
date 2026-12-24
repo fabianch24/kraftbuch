@@ -1343,3 +1343,8 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .je-wdh-auf[aria-expanded="true"] > .ic { transform: rotate(90deg); }
 .je-wdh-zeile { gap: 10px; border-top: 1px solid var(--linie); padding-top: 8px; }
 .je-wdh-zeile .zahl { min-width: 5.5em; text-align: right; }
+/* ab 3.147: Datenschutz und Regeln in der App (Text aus src/seiten) */
+.recht h2 { font-size: 18px; margin-top: 8px; }
+.recht ul, .recht ol, .recht-liste { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.recht p, .recht li { line-height: 1.5; overflow-wrap: anywhere; }
+.text-knopf.inline { display: inline; min-height: 0; padding: 0; font-size: inherit; }

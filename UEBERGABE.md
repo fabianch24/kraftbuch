@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 11.12.2026)
+# Übergabe Kraftbuch (Stand 24.12.2026)
 
 Diese Datei sichert das Wissen aus dem alten Claude-Projekt „Assistent“. Neue Sitzungen lesen sie zuerst, Details stehen in LIESMICH.md (was die App kann, Technik), der Versionsverlauf in doku/aenderungen.md.
 
@@ -12,7 +12,7 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 - Test-Falle: Chromium hat window.SpeechRecognition selbst; der Neu-Karte-Test prüft einst.neuGesehen-Stand (bei neuem stand in neuKarte mitändern).
 - Veröffentlichen: nach `python3 bauen.py` einen Ordner = Repo-Wurzel ohne .cache/, tests/, .git/, node_modules/ anlegen, Netlify-Werkzeug deploy-site (siteId oben) aufrufen und den gelieferten `npx -y @netlify/mcp@latest …`-Befehl in dem Ordner mit `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt` ausführen (Token 30 Min gültig). Netlify baut nichts.
 - Ohne PC: KI-Zentrale-Werkzeuge mit repo: "kraftbuch".
-- Freunde-Challenges brauchen neue Felder in gymOk (src/firestore.rules); die Regeln darf Claude veröffentlichen.
+- Freunde-Challenges brauchen neue Felder in gymOk (firestore.rules); die Regeln darf Claude veröffentlichen.
 
 ## Fabians Entscheidungen (nicht wieder rückgängig machen)
 - KEIN „Satz per Sprache“ und KEINE Erfolge/Medaillen/„Erfolge feiern“ (ab 3.108 entfernt).
@@ -22,7 +22,16 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 - Notiz je Übung als Haftnotiz (Sticky Note) hinter einem Symbol; kein Sitzposition-Beispiel.
 - Reserve (RIR) soll spürbar wirken. KI-Makros per Foto (nur Gemini, Schritt essen in ki/kern.mjs) hat er gewollt.
 
+## Offen
+Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
+- „Konto löschen“ einschalten und neue Firestore-Regeln einfügen. Erst App live, dann Regeln. Bis dahin NICHT firestore.rules veröffentlichen.
+- 10 KI-Übungsvideos in media/: verstoßen gegen die Lizenz von RepDB. Herausnehmen oder dort fragen.
+- Kraftbuch-Mailadresse und voller Name für die Datenschutzseite (src/anbieter.json).
+- Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen.
+- Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
+
 ## Stand
+- 24.12.: 3.147.0 auf main = Vorbereitung für App Store und Google Play (doku/app-stores.md).
 - Live (22.12. abends): 3.144.0 = Apple Health über Kurzbefehle (PR 5 eingearbeitet, Fabian: „veröffentliche es einfach“; doku/apple-health.md). Offen: Fabian richtet die Kurzbefehle am iPhone ein.
 - Davor 3.143.0, seit 22.12. wieder auf main. Bericht im Doc „Kraftbuch – Stand & Aufgaben“ und in Drive Nachtschicht-2026-12-22.md.
 - FALLE: Der GitHub-Ablauf „Kraftbuch“ läuft jede Nacht und veröffentlicht main. Liegt main hinter dem Live-Stand, wird die Live-Seite zurückgesetzt (so passiert am 22.12.). Nach jedem Netlify-Deploy den Stand auch auf main bringen.

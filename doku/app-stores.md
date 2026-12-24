@@ -1,0 +1,136 @@
+# App Store und Google Play: alles für den Tag der Veröffentlichung
+
+Stand 24.12.2026, App-Version 3.147.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
+
+## 1. Was noch von Fabian kommt
+| Was | Wozu | Wohin |
+|---|---|---|
+| Ja zu „Konto löschen“ und zu den neuen Firestore-Regeln | Pflicht bei Apple (5.1.1 v) und Google | Abschnitt 4 |
+| Entscheidung zu den 10 KI-Videos | Lizenz der Übungsbilder verbietet sie | Abschnitt 3 |
+| Kraftbuch-Mailadresse | Pflicht als Kontakt | `src/anbieter.json`, Feld `kontakt` |
+| Voller Name des Verantwortlichen (und klären, ob ein Impressum mit Anschrift nötig ist) | Datenschutzseite | `src/anbieter.json`, Feld `name` |
+| Gemini bezahlen oder in der Store-App ohne Gemini | Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt | Abschnitt 3 |
+| Entwicklerkonten: Apple 99 $ im Jahr, Google 25 $ einmalig | ohne Konto keine Veröffentlichung | Abschnitt 7 |
+
+## 2. Prüfliste
+| Anforderung | Stand | Wo |
+|---|---|---|
+| Datenschutzseite in der App und im Web (Apple 5.1.1, Google) | fertig, Kontakt fehlt | `src/seiten/datenschutz.html` → `/datenschutz.html` |
+| Regeln und Gesundheitshinweis (Apple 1.2, 1.4.1) | fertig | `src/seiten/regeln.html` → `/regeln.html` |
+| Zustimmung zu den Regeln vor dem ersten Beitrag (Google) | fertig | `src/32-schutz.js`, `feedDarf` |
+| Beleidigungen filtern (Apple 1.2) | fertig, einfache Wortliste | `unzulaessig` |
+| Beiträge, Kommentare, Personen melden (Apple 1.2, Google) | fertig, kommt als Mail an | `netlify/functions/melden.mjs`, `mail/meldung.mjs` |
+| Personen blockieren | in der App fertig; am Server wirksam erst mit den neuen Regeln | `blockieren`, `firestore.rules` |
+| Ausdrückliche Zustimmung vor KI, Anbieter genannt (Apple 5.1.2 i) | fertig, jederzeit widerrufbar | `kiDarf` |
+| Konto löschen in der App und im Web (Apple 5.1.1 v, Google) | gebaut und getestet, **aus** | `src/31-konto-loeschen.js`, `/konto-loeschen.html` |
+| Ohne Anmeldung nutzbar (Apple 5.1.1 v) | erfüllt | Training, Verlauf, Übungen ohne Konto |
+| Gesundheitsdaten nicht für Werbung (Apple 5.1.3) | erfüllt | keine Werbung, kein Tracking |
+| Quelle für Gesundheitsaussagen (Apple 1.4.1) | erfüllt | Studien mit PubMed-Link |
+| Vermerk der Übungsbilder | erfüllt | Einstellungen unten, Link zu repdb.co |
+| Anmelden mit Apple (Apple 4.8, weil es Google-Anmeldung gibt) | offen, braucht das Apple-Konto | Abschnitt 7 |
+| Mehr als eine verpackte Webseite (Apple 4.2) | offen, siehe Abschnitt 7 | |
+| Kein nachgeladener Programmcode (Apple 2.5.2) | offen, Selbst-Update in der Store-App abschalten | Abschnitt 7 |
+
+## 3. Zwei Funde
+**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. Wege: herausnehmen (dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen) oder RepDB um Erlaubnis fragen.
+
+**Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026) verlangen für Apps mit Nutzern in EU, Schweiz und Großbritannien den bezahlten Zugang; außerdem darf sich die App damit nicht an Menschen unter 18 richten. Betroffen: Essensfoto immer, Studienfragen und Plan-Rückmeldung nur als Ersatz hinter Groq und Cloudflare. Wege: bezahlter Schlüssel, oder Essensfoto in der Store-App weglassen und Gemini aus der Reihenfolge in `ki/kern.mjs` nehmen.
+
+## 4. „Konto löschen“ und neue Firestore-Regeln einschalten (nach Fabians Ja)
+1. `src/anbieter.json`: `kontoLoeschen` auf `true`, `python3 bauen.py`, Tests, auf main.
+2. Wenn die neue Version live ist: Inhalt von `firestore.rules` in der Firebase-Konsole (Projekt fabians-kraftbuch, Firestore, Regeln) einfügen und veröffentlichen. Nicht vorher: Ältere App-Versionen können mit den neuen Regeln keine neuen Freunde hinzufügen, bis sie sich aktualisiert haben.
+3. Mit einem Testkonto löschen und in der Konsole nachsehen, dass nichts übrig ist.
+
+Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungslink, Blockierte kommen nicht zurück, und beim Löschen verschwindet auch der Umzugsvermerk. Bisher kann sich jeder, der die Kennung kennt, einseitig als Freund eintragen (am Firebase-Nachbau bestätigt). Bestehende Freundschaften bleiben. Prüfen: `tests/regeln_test.mjs` (Firestore-Emulator, Anleitung oben in der Datei).
+
+## 5. Angaben für die Stores (Entwurf)
+- **Name (bis 30):** Kraftbuch: Trainingstagebuch (28 Zeichen). Vorher prüfen, ob der Name frei ist.
+- **Untertitel, nur Apple (bis 30):** Krafttraining, Plan, Studien (28)
+- **Kurzbeschreibung, nur Google (bis 80):** Sätze eintragen, Plan erstellen, Fortschritt sehen. Ohne Werbung. (65)
+- **Werbetext, nur Apple (bis 170):** Trag deine Sätze ein, und das Kraftbuch schlägt dir das nächste Gewicht vor. Mit Plan nach deinem Ziel, 700 Übungen mit Bildern und Studien, einfach erklärt. (157)
+- **Schlüsselwörter, nur Apple (bis 100, Komma ohne Leerzeichen):** `gym,fitness,muskelaufbau,workout,hantel,sätze,wiederholungen,trainingsplan,tracker,bankdrücken` (94)
+- **Kategorie:** Gesundheit und Fitness. **Preis:** kostenlos. **Sprachen:** Deutsch, Englisch.
+- **Datenschutz:** https://fabians-kraftbuch.netlify.app/datenschutz.html
+- **Konto löschen (Google):** https://fabians-kraftbuch.netlify.app/konto-loeschen.html
+- **Hilfe (Apple, Pflicht):** https://fabians-kraftbuch.netlify.app/regeln.html (nennt den Kontakt)
+- **Copyright:** 2026 und der volle Name.
+
+**Beschreibung (beide, bis 4000):**
+
+> Das Kraftbuch ist dein Trainingstagebuch fürs Krafttraining. Du trägst Gewicht und Wiederholungen ein, den Rest rechnet die App.
+>
+> TRAINIEREN
+> • Sätze mit einem Tipp abhaken, das letzte Mal steht daneben
+> • Vorschlag für das nächste Gewicht, passend dazu, wie viele Wiederholungen noch gegangen wären
+> • Pausenuhr, Aufwärmsätze und Scheibenrechner
+>
+> PLANEN
+> • Trainingsplan nach Ziel, Tagen, Zeit und Ausstattung
+> • Über 700 Übungen mit Bildern, Anleitung und Tipps
+> • Eigene Übungen und Vorlagen
+>
+> FORTSCHRITT
+> • Rekorde, Kurven und Sätze je Muskel und Woche
+> • Körpergewicht, Körpermaße und Fortschrittsfotos, die Fotos bleiben auf deinem Gerät
+>
+> VERSTEHEN
+> • Große Studien zu Kraft und Muskelaufbau, einfach erklärt und mit Quelle
+>
+> MIT FREUNDEN
+> • Trainings teilen und kommentieren, nur mit Leuten, die du einlädst
+>
+> Ohne Werbung, ohne Tracking, auch ohne Konto und ohne Netz nutzbar. Mit Anmeldung sind deine Daten gesichert und auf allen Geräten gleich.
+>
+> Das Kraftbuch ersetzt keinen ärztlichen Rat. Bei Schmerzen oder Erkrankungen sprich vor dem Training mit einem Arzt.
+
+Fällt das Essensfoto nicht weg, unter FORTSCHRITT ergänzen: „Mahlzeiten mit Kalorien und Eiweiß, auf Wunsch per Foto geschätzt“.
+
+### Datenangaben Apple („App-Datenschutz“)
+Kein Tracking. Alles Folgende ist mit der Person verknüpft und dient nur der App-Funktion:
+- Kontaktdaten: Name, E-Mail-Adresse
+- Gesundheit und Fitness: Gesundheit (Gewicht, Maße, Schlaf, Puls, nur wenn eingetragen), Fitness (Trainings)
+- Nutzerinhalte: Fotos (Beiträge, Mahlzeiten), andere Inhalte (Beiträge, Kommentare, Notizen, KI-Fragen)
+- Kennungen: Nutzerkennung
+
+### Datenangaben Google („Datensicherheit“)
+- Erhoben: Name, E-Mail-Adresse, Nutzerkennung, Gesundheitsdaten, Fitnessdaten, Fotos, andere Nutzerinhalte. Zweck: App-Funktionen und Kontoverwaltung. Freiwillig, weil die App ohne Konto läuft.
+- Weitergabe: nein. Firebase, Netlify und die KI-Anbieter arbeiten im Auftrag; vor dem Ausfüllen die Bedingungen von Groq und Cloudflare noch einmal darauf ansehen.
+- Übertragung verschlüsselt: ja. Löschen möglich: ja, mit der Adresse oben.
+- **Erklärung zu Gesundheits-Apps (Pflicht für alle):** „Activity and Fitness“ und „Nutrition and Weight Management“. Kein Medizinprodukt.
+- Werbung: nein. Zielgruppe: ab 18, solange Gemini benutzt wird, sonst ab 16.
+
+### Altersfreigabe
+Im Fragebogen angeben: Nutzer können Inhalte teilen (Feed, Kommentare), keine freie Unterhaltung mit Fremden, keine Werbung, KI-Antworten vorhanden, Gesundheits- und Fitnessthemen ja. Sonst überall nein. Die App selbst nennt 16 Jahre; mit Gemini muss es 18 sein (dann auch auf der Datenschutzseite ändern).
+
+### Hinweise für die Prüfer (englisch, ins Feld „Review Notes“)
+> Kraftbuch is a strength training log. Training, plans, exercises and statistics work without an account. Sign-in is only needed for backup and the friends feed.
+> Demo account: [E-Mail und Passwort eines eigens angelegten Testkontos, das mit einem zweiten Testkonto befreundet ist]
+> User content: friends join only through a personal invite link. Report or block: three dots on a post, long press on a comment, or the person's profile. Reports reach us by e-mail and are handled within 24 hours. A word filter checks posts and comments.
+> AI: the app asks for permission before anything is sent and names the providers. It can be turned off in Settings.
+> Account deletion: Profile > Settings > Datenschutz und Regeln > Konto löschen.
+> Health: training advice links to published meta-analyses. The app gives no medical advice.
+
+Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicherer ist ein Testkonto über E-Mail und Passwort in Firebase (Änderung an der Anmeldung, braucht Fabians Ja).
+
+## 6. Bilder
+`python3 bauen.py && node werkzeug/store_bilder.js` macht in rund 10 Sekunden je 7 Bilder in allen Größen nach `store-bilder/`. Vor dem Hochladen ansehen: Die Gewichte stammen aus dem Strong-Export in den Testdaten.
+- Apple: iPhone 1206×2622 (Pflicht) und 1320×2868, iPad 2064×2752 (nur wenn die App auch fürs iPad angeboten wird), ohne Transparenz, bis 10 je Größe. Ab April 2027 kommt für neue Bauwerkzeuge (iOS 27.1) das iPhone Duo dazu.
+- Google: 1080×2160, mindestens 2, besser 4 bis 8. Dazu Symbol 512×512 und ein Titelbild 1024×500 (**fehlt noch**).
+- Symbol 1024×1024 ohne Transparenz: `symbol.png` ist fertig.
+
+Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
+
+## 7. Am Tag der Veröffentlichung
+1. **Konten:** Apple Developer Program und Google Play Console anlegen (Ausweis nötig). In der EU muss man angeben, ob man Händler ist; als Händler werden Anschrift, Telefon und Mail öffentlich. Kostenlose Hobby-App ohne Einnahmen spricht für „kein Händler“, sobald Geld verdient wird für „Händler“.
+2. **App-Hülle mit Capacitor** (die Web-Dateien liegen in der App). Anpassen:
+   - `location.origin` ist dort nicht die Webseite: feste Adresse für `KI_URL` (`src/37-plan.js`), `MAIL_URL` (`src/42-willkommen.js`), Melden (`src/32-schutz.js`) und Einladungslink (`src/38-freunde.js`); die Netlify-Funktionen müssen die App als Absender zulassen.
+   - Offline-Hilfe und `updatePruefen` (`src/40-start.js`) in der Hülle abschalten, Neues kommt über den Store.
+   - Google-Anmeldung über das native Zusatzmodul `@capacitor-firebase/authentication`, das Fenster im Web-Teil sperrt Google. Dazu „Mit Apple anmelden“; beim Konto löschen muss auch der Apple-Zugang widerrufen werden.
+   - Links aus der Einladung in der App öffnen (Universal Links und App Links).
+3. **Damit Apple sie nicht als Webseite ablehnt (4.2):** mindestens Mitteilung zum Pausenende bei gesperrtem Bildschirm, Vibration, Teilen-Menü und Apple Health direkt statt über Kurzbefehle.
+4. **Bauen:** Apple mit Xcode 26 oder neuer (iOS-26-SDK, braucht einen Mac oder einen Mac-Dienst), dazu die Datei `PrivacyInfo.xcprivacy`. Google mit Ziel Android 16 (API 36).
+5. **Testen:** Apple über TestFlight. Google verlangt bei neuen privaten Konten 12 Tester, die 14 Tage am Stück dabei sind. Deshalb zwei bis drei Wochen vorher anfangen.
+6. **Einreichen** mit den Angaben aus Abschnitt 5.
+
+## 8. Meldungen bearbeiten
+Jede Meldung kommt als Mail mit Grund, Inhalt und Fundort. Innerhalb von 24 Stunden ansehen, in der Firebase-Konsole den Fundort öffnen, bei einem Verstoß das Dokument löschen und in schweren Fällen unter Authentication das Konto deaktivieren.

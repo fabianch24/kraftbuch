@@ -1,7 +1,7 @@
 # Baut das Kraftbuch (eigene Website, Gym-Tagebuch) nach website.
 # Aufruf: python3 bauen.py    (braucht Pillow für die App-Symbole)
-# Öffentlich sind nur: index.html, manifest.webmanifest, sw.js, cloud.json, studien.json, katalog.json, anleitung/, _headers, Symbole, Übungsbilder und die Firebase-Bausteine.
-import glob, hashlib, json, os, pathlib, shutil, sys, urllib.parse, urllib.request
+# Öffentlich sind nur: index.html, datenschutz.html, regeln.html, konto-loeschen.html (wenn freigeschaltet), manifest.webmanifest, sw.js, cloud.json, studien.json, katalog.json, anleitung/, _headers, Symbole, Übungsbilder und die Firebase-Bausteine.
+import glob, hashlib, json, os, pathlib, re, shutil, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageOps
 
@@ -133,6 +133,24 @@ def repdb():
     return da
 
 
+def seiten(anbieter):
+    # Ab 3.147 (Vorbereitung App Store): Datenschutz, Regeln und „Konto löschen“ als eigene Seiten (Adressen für die Store-Angaben); die App zeigt denselben Text.
+    ordner = os.path.join(HIER, "src", "seiten")
+    lies = lambda n: open(os.path.join(ordner, n), encoding="utf-8").read()
+    esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
+    kontakt = f'<a href="mailto:{esc(anbieter["kontakt"])}">{esc(anbieter["kontakt"])}</a>' if anbieter["kontakt"] else "Adresse wird gerade eingerichtet"
+    if not anbieter["kontakt"]: print("ACHTUNG: Kontaktadresse fehlt noch (src/anbieter.json)")
+    loeschen = open(os.path.join(HIER, "src", "31-konto-loeschen.js"), encoding="utf-8").read()
+    an, aus = ("KONTO", "OHNE") if anbieter["kontoLoeschen"] else ("OHNE", "KONTO")  # Textteile je nachdem, ob „Konto löschen“ freigeschaltet ist
+    for name in ("datenschutz", "regeln") + (("konto-loeschen",) if anbieter["kontoLoeschen"] else ()):
+        inhalt = lies(name + ".html"); titel, inhalt = inhalt.split("\n", 1)
+        s = lies("rahmen.html").replace("{{INHALT}}", inhalt).replace("{{TITEL}}", titel.removeprefix("<!-- ").removesuffix(" -->"))
+        s = s.replace("{{NAME}}", esc(anbieter["name"])).replace("{{KONTAKT}}", kontakt).replace("{{FIREBASE}}", FIREBASE_VERSION).replace("/*LOESCHEN*/", loeschen)
+        s = re.sub(rf"<!--{aus}-->.*?<!--/{aus}-->", "", s, flags=re.S).replace(f"<!--{an}-->", "").replace(f"<!--/{an}-->", "")
+        assert "{{" not in s and "KONTO-->" not in s, name + ": Platzhalter offen"
+        open(os.path.join(ZIEL, name + ".html"), "w", encoding="utf-8").write(s)
+
+
 def main():
     if os.path.isdir(ZIEL):
         shutil.rmtree(ZIEL)
@@ -155,7 +173,11 @@ def main():
         if os.path.exists(pfad): woerter.update(json.load(open(pfad, encoding="utf-8")))
     assert html.count("const I18N_EN = {};") == 1
     html = html.replace("const I18N_EN = {};", "const I18N_EN = " + json.dumps(woerter, ensure_ascii=False, separators=(",", ":")) + ";")
+    anbieter = json.load(open(os.path.join(src, "anbieter.json"), encoding="utf-8"))
+    assert html.count('const KONTAKT = "", KONTO_WEG = false;') == 1
+    html = html.replace('const KONTAKT = "", KONTO_WEG = false;', f'const KONTAKT = {json.dumps(anbieter["kontakt"])}, KONTO_WEG = {json.dumps(anbieter["kontoLoeschen"])};')
     open(os.path.join(ZIEL, "index.html"), "w", encoding="utf-8").write(html)
+    seiten(anbieter)
     # Wie im Klausurtrainer (src/website.py): Auth und Firestore importieren firebase-app.js sonst von gstatic.com, dann gibt es
     # zwei App-Instanzen und getAuth scheitert („Component auth has not been registered yet“). Der Import zeigt auf die Kopie daneben.
     cdn = f'from"https://www.gstatic.com/firebasejs/{FIREBASE_VERSION}/firebase-app.js"'
@@ -186,7 +208,7 @@ def main():
     # Die App startet sofort aus dem Speicher und holt sich im Hintergrund den neuen Stand (wie native Apps). Katalog, Studien und die kleinen
     # Übungsbilder werden nach dem Einrichten im Hintergrund vorgeladen; Bilder und Anleitungen liegen in einem eigenen Speicher, der Updates übersteht.
     version = hashlib.sha1((html + open(os.path.join(ZIEL, "cloud.json"), encoding="utf-8").read()).encode("utf-8")).hexdigest()[:10]  # ab 3.30.1 auch cloud.json: sonst blieb die alte Konfiguration im Speicher des Geräts
-    vorab = ["./", "manifest.webmanifest", "cloud.json", "katalog.json", "studien.json", "icon-192.png", "apple-touch-icon.png"] + [f"firebase/{FIREBASE_VERSION}/{f}" for f in ("firebase-app.js", "firebase-auth.js", "firebase-firestore.js")]
+    vorab = ["./", "manifest.webmanifest", "cloud.json", "katalog.json", "studien.json", "datenschutz.html", "regeln.html", "icon-192.png", "apple-touch-icon.png"] + [f"firebase/{FIREBASE_VERSION}/{f}" for f in ("firebase-app.js", "firebase-auth.js", "firebase-firestore.js")]
     import re as _re; stand = (_re.search(r'const BILD_STAND = "([^"]*)"', app) or [None, ""])[1]  # Bilder werden mit ?Stand geladen
     klein = sorted(f"abb/{n}{stand}" for n in os.listdir(os.path.join(ZIEL, "abb")) if n.endswith("-k.webp")) if os.path.isdir(os.path.join(ZIEL, "abb")) else []
     sw = f"""const CACHE = "kraftbuch-{version}", DAUER = "kraftbuch-bilder-1", VORAB = {json.dumps(vorab)}, KLEIN = {json.dumps(klein, separators=(",", ":"))};
@@ -202,11 +224,12 @@ self.addEventListener("fetch", (e) => {{
   if (/\\.(webp|png)$/.test(u.pathname) || u.pathname.includes("/anleitung/")) {{ // Bilder und Anleitungen: aus dem Speicher, sonst laden und merken
     e.respondWith(caches.match(e.request).then((r) => r || caches.open(DAUER).then((c) => holen(e.request, c)))); return; }}
   if (u.pathname.includes("/firebase/")) {{ e.respondWith(caches.match(e.request, {{ ignoreSearch: true }}).then((r) => r || fetch(e.request))); return; }}
-  const seite = e.request.mode === "navigate", schluessel = seite ? "./" : e.request;
+  const start = new URL("./", location).pathname, seite = e.request.mode === "navigate" && (u.pathname === start || u.pathname === start + "index.html"); // ab 3.147: datenschutz.html und andere Seiten sind nicht die App
+  const schluessel = seite ? "./" : e.request;
   e.respondWith(caches.open(CACHE).then(async (c) => {{ // sofort aus dem Speicher, im Hintergrund erneuern
     const alt = await c.match(schluessel, {{ ignoreSearch: seite }}), neu = fetch(e.request).then((r) => {{ if (r.ok) c.put(schluessel, r.clone()); return r; }});
     if (alt) {{ e.waitUntil(neu.catch(() => {{}})); return alt; }}
-    return neu.catch(() => c.match("./"));
+    return seite ? neu.catch(() => c.match("./")) : neu;
   }}));
 }});
 """

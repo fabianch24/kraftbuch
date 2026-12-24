@@ -297,6 +297,7 @@ function planFuerKi(name, tage, optionen) {
 }
 async function kiPlanFragen(daten, key) {
   if (!S.nutzer || (S.kiPlan && S.kiPlan.laeuft)) return;
+  if (!kiDarf(() => kiPlanFragen(daten, key))) return; // ab 3.147
   S.kiPlan = { key, laeuft: true }; render();
   try {
     const token = await S.nutzer.getIdToken();
