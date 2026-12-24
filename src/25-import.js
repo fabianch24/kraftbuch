@@ -1,6 +1,6 @@
 // Import aus Strong, Hevy und dem eigenen CSV-Export (ab 3.74, Vorbild: Hevy importiert Strong-Dateien). Wer von einer anderen App kommt,
 // nimmt seinen Verlauf mit. Erkannt an den Spaltennamen: Strong („Exercise Name“, „Set Order“), Hevy („exercise_title“, „set_index“),
-// Kraftbuch („Übung“, „Satz“). Ab 3.174: nur sichere Treffer werden still zugeordnet (feste Namensliste oder genau gleicher Name), bei allem anderen fragt der
+// Kraftbuch („Übung“, „Satz“). Ab 3.176: nur sichere Treffer werden still zugeordnet (feste Namensliste oder genau gleicher Name), bei allem anderen fragt der
 // Import mit einem Vorschlag nach. Vorher reichte ein gemeinsames Wort, so landete gut die Hälfte typischer Namen bei einer anderen Übung.
 // Trainings bekommen eine feste id aus Start und Name: zweimal importieren legt nichts doppelt an; ein Training mit gleichem Start bleibt.
 function csvLesen(text) {
@@ -41,7 +41,7 @@ function importGenau(name) { // Übung mit genau diesem deutschen Namen, heute o
   const t = alle.find((u) => suchForm(u.name).trim() === n) || alle.find((u) => String(u.alt || "").split("|").some((a) => a && suchForm(a).trim() === n));
   return t ? t.id : null;
 }
-// Fabians früher geprüfte Zuordnungen (ab 3.107/3.110). Seit 3.174 ersetzt durch IMPORT_NAMEN, hier nur noch für die Reparatur alter Importe.
+// Fabians früher geprüfte Zuordnungen (ab 3.107/3.110). Seit 3.176 ersetzt durch IMPORT_NAMEN, hier nur noch für die Reparatur alter Importe.
 function strongName(name) {
   const k = String(name).trim().toLowerCase(), id = { "incline chest press (machine)": "brustpresse", "pullover (machine)": "db-pullover" }[k]; return id && (KATALOG[id] || UEBUNGEN[id]) ? id : null;
 }
@@ -133,7 +133,7 @@ function importBestaetigen() {
   for (const tr of F.trainings) for (const x of tr.uebungen) if (ziel[x.u]) x.u = ziel[x.u];
   importSpeichern(F.art, F.trainings, F.da); window.scrollTo(0, 0);
 }
-// Rückfrage für unsichere Namen (ab 3.174): jede Zeile hat schon einen Vorschlag, ein Knopf übernimmt alle. Antippen zeigt andere und die Suche.
+// Rückfrage für unsichere Namen (ab 3.176): jede Zeile hat schon einen Vorschlag, ein Knopf übernimmt alle. Antippen zeigt andere und die Suche.
 function importWahl(o, i, id) {
   return h("button", { type: "button", class: "import-wahl", "data-k": "import-wahl-" + i + "-" + (id || "eigen"), "aria-pressed": o.wahl === id ? "true" : "false", onclick: () => { o.wahl = id; S.impFrage.auf = null; render(); } },
     id ? daumen(id) : h("span", { class: "daumen ohne", "aria-hidden": "true" }, ic("plus")), h("span", { class: "dehn" }, id ? uebung(id).name : "Als eigene Übung behalten"));

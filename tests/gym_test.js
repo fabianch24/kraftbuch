@@ -1078,7 +1078,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     // ab 3.74: Import aus Strong und Hevy
     const strongCsv = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n2025-03-01 18:00:00,"Push Day",1h 5m,"Bench Press (Barbell)",W,40,10,0,0,,,\n2025-03-01 18:00:00,"Push Day",1h 5m,"Bench Press (Barbell)",1,80,8,0,0,,,8\n2025-03-01 18:00:00,"Push Day",1h 5m,"Weird Thing",1,5,5,0,0,,,\n2025-03-03 18:00:00,"Legs",45m,"Squat (Barbell)",1,100,5,0,0,,,\n';
     await p.setInputFiles(k('import-csv-datei'), { name: 'strong.csv', mimeType: 'text/csv', buffer: Buffer.from(strongCsv) });
-    // ab 3.174: „Weird Thing“ ist unsicher, erst die Rückfrage, dann wird gespeichert
+    // ab 3.176: „Weird Thing“ ist unsicher, erst die Rückfrage, dann wird gespeichert
     await p.waitForSelector(k('import-bestaetigen'));
     ok(await p.evaluate(() => !Object.values(window.__kb.S.db.trainings).some((t) => t.importiert)) && (await layout(p)).length === 0, breite + ' px: Import fragt bei unbekannter Übung nach, noch nichts gespeichert');
     await p.click(k('import-bestaetigen'));
@@ -1088,7 +1088,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.setInputFiles(k('import-csv-datei'), { name: 'strong.csv', mimeType: 'text/csv', buffer: Buffer.from(strongCsv) }); await p.waitForTimeout(300);
     ok(await p.evaluate(() => Object.values(window.__kb.S.db.trainings).filter((t) => t.importiert === 'strong').length) === 2, breite + ' px: zweimal importieren legt nichts doppelt an');
     await p.evaluate(() => { const S = window.__kb.S; for (const t of Object.values(S.db.trainings)) if (t.importiert) delete S.db.trainings[t.id]; delete S.db.uebungen['eigen-imp-weird-thing']; window.__kb.render(); });
-    // ab 3.174: typische Namen aus Strong und Hevy landen nie still bei einer anderen Übung; Rückfrage mit Vorschlag, Suche und Abbrechen
+    // ab 3.176: typische Namen aus Strong und Hevy landen nie still bei einer anderen Übung; Rückfrage mit Vorschlag, Suche und Abbrechen
     { const z = await p.evaluate(() => ['Decline Bench Press (Barbell)', 'Front Raise (Dumbbell)', 'Shoulder Press (Machine)', 'Bankdrücken (Kurzhantel)', 'Pull Up (Assisted)', 'JM Press (Barbell)', 'Atlas Stones', 'Low Row (Machine)'].map((n) => window.__kb.importSicher(n)));
       ok(JSON.stringify(z) === JSON.stringify(['decline-bench-press-barbell', 'dumbbell-front-raise', 'machine-shoulder-press', 'kh-bank', 'assisted-pull-ups', null, null, null]), 'Import: genaue Übung oder Rückfrage ' + JSON.stringify(z));
       await p.click(k('import-text-auf')); await p.fill(k('import-text'), 'Zug\n4. Mai 2024\n\nLow Row (Machine)\nSatz 1: 50 kg × 8\n\nAtlas Stones\nSatz 1: 60 kg × 5\n'); await p.click(k('import-text-los'));
@@ -1106,7 +1106,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(echt.art === 'strong' && echt.trainings.length === 1 && et.name === 'Abend-Workout' && Math.round((et.ende - et.start) / 60000) === 68 && et.uebungen.map((x) => x.u).join() === 'brustpresse,klimmzuege,plank'
       && et.uebungen[0].saetze[0].art === 'w' && et.uebungen[0].saetze[1].kg === 50 && et.uebungen[2].saetze[0].wdh === 60, 'Strong-Export im neuen Format (Workout, Exercise, Set) ' + JSON.stringify(et && et.uebungen));
     const zuord = await p.evaluate(() => { const c = {}; return ['Bicep Curl (Dumbbell)', 'Bench Press (Dumbbell)', 'Triceps Dip', 'Incline Curl (Dumbbell)', 'Pullover (Machine)'].map((n) => window.__kb.importUebung(n, c)); });
-    ok(zuord.slice(0, 4).join() === 'kh-curls,kh-bank,dips,incline-db-curl' && zuord[4] === '?Pullover (Machine)', 'Strong-Namen mit Gerät richtig zugeordnet, nur Ungefähres wird gefragt (ab 3.174) ' + zuord.join());
+    ok(zuord.slice(0, 4).join() === 'kh-curls,kh-bank,dips,incline-db-curl' && zuord[4] === '?Pullover (Machine)', 'Strong-Namen mit Gerät richtig zugeordnet, nur Ungefähres wird gefragt (ab 3.176) ' + zuord.join());
     { const rep = await p.evaluate(() => { const K = window.__kb, S = K.S; S.db.uebungen['eigen-imp-incline-chest-press-machine'] = { id: 'eigen-imp-incline-chest-press-machine', name: 'Incline Chest Press (Machine)', gruppe: 'Ganzkörper', geraet: 'ma', eigen: true, t: 1 };
         S.db.trainings['rep-t'] = { id: 'rep-t', name: 'Alt', start: Date.now() - 864e5, ende: Date.now() - 860e5, t: 1, uebungen: [{ u: 'eigen-imp-incline-chest-press-machine', saetze: [{ kg: 50, wdh: 10, fertig: true }] }] };
         const n = K.importReparatur(), tr = S.db.trainings['rep-t'], r = { n, u: tr.uebungen[0].u, kg: tr.uebungen[0].saetze[0].kg, weg: !!S.db.uebungen['eigen-imp-incline-chest-press-machine'].weg };

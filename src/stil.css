@@ -258,6 +258,9 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 .clip { position: relative; margin: 0; border-radius: 22px; overflow: hidden; background: #DBF1FD; aspect-ratio: 4 / 3; box-shadow: var(--schatten); }
 .clip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .clip.video { background: #D1EAF7; } .clip.video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+/* ab 3.175: Der Hinweis „Tippen zum Anhalten“ verdeckte auf dem Handy die Füße, er blendet nach kurzem aus */
+@media (prefers-reduced-motion: no-preference) { .clip.video figcaption { animation: hinweis-weg .4s 2.5s forwards; } }
+@keyframes hinweis-weg { to { opacity: 0; visibility: hidden; } }
 /* ab 3.20 (Fabian: „Animationen smoother, nicht nur Start und Endposition“): Die Bildquelle hat nur Start und Ende. Statt kurz umzuschalten
    gleitet das Bild jetzt langsam und weich hinüber und zurück (wie eine Wiederholung: hoch, kurz halten, runter). Mit dem Regler geht man die Bewegung selbst durch. */
 /* ab 3.28 (Fabian): keine weichen Übergänge und kein Regler mehr, Start und Ende wechseln hart */
@@ -594,6 +597,7 @@ h2.abschnitt { font-size: 15px; color: var(--leise); margin: 6px 2px -4px; }
 .ki-belege { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--linie); }
 .ki-beleg { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.3; }
 .ki-beleg a { text-decoration: none; }
+.ki-blase p.ki-herkunft { margin-top: 8px; }
 .ki-netz { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 650; background: var(--gold-hell); color: var(--gold); }
 .laedt-punkte { display: flex; gap: 5px; padding: 14px 16px; }
 .laedt-punkte i { width: 7px; height: 7px; border-radius: 50%; background: var(--leise); animation: tippen 1.1s infinite ease-in-out; }
@@ -1422,7 +1426,7 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 @media (prefers-reduced-motion: reduce) { .klapp > .ic { transition: none; } }
 .klapp + [data-k="ziel"] > h2, .klapp ~ [data-k="anleitung"] > h2 { display: none; }
 [data-k="lauf-form"] .masse-raster > :first-child { grid-column: 1 / -1; } /* ab 3.170: Datum war abgeschnitten */
-/* ab 3.174: Rückfrage beim Import */
+/* ab 3.176: Rückfrage beim Import */
 .import-zeile { display: flex; flex-direction: column; gap: 4px; min-width: 0; } .import-zeile > p { margin: 0; overflow-wrap: anywhere; }
 .import-wahl { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 10px; text-align: left; font: inherit; color: inherit; background: var(--blatt); border: 1px solid var(--linie, rgba(127, 127, 127, .25)); border-radius: 14px; cursor: pointer; }
 .import-wahl .daumen { flex: none; } .import-wahl .dehn { min-width: 0; overflow-wrap: anywhere; }

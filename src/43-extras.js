@@ -1212,7 +1212,7 @@ function reserveSichtbar(xi, si) {
 // auf die passende deutsche Übung umziehen. Sätze und Verlauf bleiben, nur die Kennung in Trainings, Vorlagen, Plan, Notizen und im laufenden Training wechselt.
 function importReparatur() {
   if (!Object.keys(KATALOG).length) return 0; const weg = {};
-  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && !e.bleibt && /^eigen-imp-/.test(e.id)) { const neu = strongName(e.name) || importSicher(e.name); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; } /* ab 3.174: nur sichere Treffer */
+  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && !e.bleibt && /^eigen-imp-/.test(e.id)) { const neu = strongName(e.name) || importSicher(e.name); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; } /* ab 3.176: nur sichere Treffer */
   if (!Object.keys(weg).length) return 0;
   const tausch = (o) => { let n = 0; if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { if (typeof o[i] === "string" && weg[o[i]]) { o[i] = weg[o[i]]; n++; } else if (o[i] && typeof o[i] === "object") n += tausch(o[i]); } return n; }
     for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === "string" && weg[v]) { o[k] = weg[v]; n++; } else if (v && typeof v === "object") n += tausch(v);

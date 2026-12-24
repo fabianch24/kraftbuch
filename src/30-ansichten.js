@@ -1,6 +1,6 @@
 /* ---------- Ansichten ---------- */
 const $app = document.getElementById("app");
-// ab 3.174: lange Namen brechen um, statt am schmalen Handy abgeschnitten zu sein. Die Höhe folgt dem Text (field-sizing kennt iOS erst ab 26).
+// ab 3.176: lange Namen brechen um, statt am schmalen Handy abgeschnitten zu sein. Die Höhe folgt dem Text (field-sizing kennt iOS erst ab 26).
 function titelFeld(k, label, wert, fn) {
   const hoch = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
   const t = h("textarea", { class: "titel-eingabe", rows: "1", "data-k": k, "aria-label": label, value: wert, onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } }, oninput: (e) => { hoch(e.target); fn(e.target.value.replace(/\s*\n\s*/g, " ")); } });
@@ -918,7 +918,7 @@ function viewStudien() {
     h("p", { class: "klein leise mitte" }, alle.length + " Übersichtsarbeiten. Zusammengefasst von einer kostenlosen KI, jede Zahl von einer zweiten KI gegen den Abstract geprüft. Im Zweifel gilt die Originalarbeit.")];
 }
 // Frag die Studien (ab 3.17, Fabian: „eine KI bei Studien, die man Sachen für sein Workout fragen kann, zum Beispiel was ist optimaler“).
-// Die eigene KI des Kraftbuchs (ab 3.18, ki/kern.mjs) antwortet nur mit den Studien des Kraftbuchs und nennt sie ab 3.19 beim Namen („Schoenfeld u. a. 2019“). Die letzten Fragen gehen als Verlauf mit.
+// Die eigene KI des Kraftbuchs (ab 3.18, ki/kern.mjs) stützt sich auf die Studien (ab 3.174 sonst auf allgemeines Trainingswissen, unter der Antwort gesagt) und nennt sie ab 3.19 beim Namen („Schoenfeld u. a. 2019“). Die letzten Fragen gehen als Verlauf mit.
 S.kiFragen = [];
 async function studienFragen(frage) {
   frage = String(frage || "").trim(); if (!S.nutzer || frage.length < 3 || S.kiFrageLaeuft) return;
@@ -947,11 +947,13 @@ function studienFrageTeil() {
       : s.doi ? h("a", { class: "text-knopf klein", href: "https://doi.org/" + s.doi, target: "_blank", rel: "noopener" }, "Öffnen") : null);
   const verlauf = h("div", { class: "ki-verlauf", "data-k": "ki-verlauf" },
     !S.kiFragen.length ? h("div", { class: "ki-leer" }, h("div", { class: "ki-leer-symbol" }, ic("funken")), h("p", { class: "fett" }, "Frag die Studien"),
-      h("p", { class: "klein leise" }, "Die KI antwortet mit den Studien im Kraftbuch und nennt sie beim Namen. Gibt es dazu keine, sucht sie in PubMed."),
+      h("p", { class: "klein leise" }, "Die KI antwortet mit den Studien im Kraftbuch und nennt sie beim Namen. Gibt es dazu keine, sucht sie in PubMed oder antwortet aus allgemeinem Trainingswissen und sagt das dazu."),
       h("div", { class: "ki-vorschlaege" }, ["8 oder 15 Wiederholungen?", "Wie lange Pause zwischen Sätzen?", "Bringt Kreatin etwas?"].map((t) => h("button", { type: "button", class: "ki-chip", onclick: () => { S.kiFrageText = t; studienFragen(t); } }, t)))) : null,
     S.kiFragen.map((x, i) => [h("div", { class: "ki-blase ich", translate: "no" }, x.frage),
       h("div", { class: "ki-blase ki", "data-k": "studien-antwort-" + i }, h("p", { translate: "no" }, x.erg.antwort),
-        (x.erg.studien || []).length ? h("div", { class: "ki-belege" }, x.erg.studien.map(beleg)) : null)]),
+        (x.erg.studien || []).length ? h("div", { class: "ki-belege" }, x.erg.studien.map(beleg)) : null,
+        x.erg.wissen || x.erg.nichts ? h("p", { class: "ki-herkunft mini leise", "data-k": "ki-herkunft" }, [x.erg.nichts ? "In PubMed nichts Passendes gefunden." : null,
+          x.erg.wissen ? ((x.erg.studien || []).length ? "Zum Teil allgemeines Trainingswissen, nicht aus einer Studie." : "Allgemeines Trainingswissen, keine Studie.") : null].filter(Boolean).join(" ")) : null)]),
     S.kiFrageLaeuft ? h("div", { class: "ki-blase ich", translate: "no" }, S.kiFrageLaeuft) : null,
     S.kiFrageLaeuft ? h("div", { class: "ki-blase ki laedt-punkte", "aria-label": "Die KI liest die Studien" }, h("i"), h("i"), h("i")) : null,
     S.kiFrageFehler ? h("p", { class: "fehler klein", role: "status", "data-k": "studien-ki-fehler" }, S.kiFrageFehler) : null,
