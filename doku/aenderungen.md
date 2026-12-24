@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.182.0: Schultern der Figur richtig verbunden
+- Fabian: „Die Schultern sehen noch komisch an den Körper verbunden aus“. Hals, Schultern, Brust und Arme sind jetzt eine durchgehende Form ohne Gelenkkreise, und die Schulter hebt sich beim Drücken mit.
+
 ## 3.181.0: schöneres Männchen in der Startanimation
 - Fabian: „das Männchen am Anfang kann ein bisschen besser aussehen“. Jetzt mit natürlichen Proportionen, Umrissen, Haaren, Tanktop, Hose, Schuhen und richtigen Fäusten (Stil der Übungsvideos). Ablauf und Logo unverändert.
 
