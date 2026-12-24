@@ -803,7 +803,7 @@ function einstSeite(teil) {
       schalter("reserve-schalter", "Nach jedem Satz nach der Reserve fragen", "Wie viele Wiederholungen noch gegangen wären", E.reserve !== false, (x) => setz("reserve", x)),
       schalter("wach-schalter", "Bildschirm anlassen", "Sonst kommt der Pausenton am iPhone erst beim Entsperren", E.wach !== false, (x) => setz("wach", x)),
       schalter("plus-minus", "Plus- und Minus-Knöpfe", "Unter dem Gewicht, ein Gewichtssprung je Tippen", !!E.plusMinus, (x) => setz("plusMinus", x))),
-    karte("Bewegtes Gewicht", // ab 3.170
+    karte("Bewegtes Gewicht", // ab 3.171
       schalter("alt-je", "Ältere Trainings gleich zählen", "Beide Hanteln und Seiten. Ausschalten, wenn du früher die Summe eingetragen hast.", E.altJe !== false, (x) => setz("altJe", x)))];
   if (teil === "gewichte") return [
     karte("Stangen", // ab 3.165 frei eintragbar, Multipresse eigens

@@ -1373,7 +1373,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const moved = () => p.evaluate(() => { const K = window.__kb, tr = Object.values(K.S.db.trainings)[0]; K.zeige('tr', { id: tr.id }); return tr.je; });
     ok((await moved()) === 1 && /800 kg bewegt/.test(await p.textContent('main')), breite + ' px: bewegtes Gewicht zählt beide Hanteln und Seiten');
     await p.evaluate(() => { delete Object.values(window.__kb.S.db.trainings)[0].je; }); await moved();
-    ok(/800 kg bewegt/.test(await p.textContent('main')), breite + ' px: ältere Trainings zählen gleich (ab 3.170)');
+    ok(/800 kg bewegt/.test(await p.textContent('main')), breite + ' px: ältere Trainings zählen gleich (ab 3.171)');
     await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'training' })); await p.waitForSelector(k('alt-je')); await bild('einstellung');
     await p.click(k('alt-je')); await moved();
     ok(/400 kg bewegt/.test(await p.textContent('main')), breite + ' px: abgeschaltet zählen ältere wie eingetragen');

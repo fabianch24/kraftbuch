@@ -187,7 +187,7 @@ function leistung(uid, kg, wdh) {
 // Rekord eines Satzes: Vor 3.151 gemerkte Rekorde an Assistenzmaschinen galten für mehr Hilfe und zählen nicht.
 const istRekord = (uid, s) => !!s.rekord && (!istHilfe(uid) || s.rekord.every((r) => r === "weniger Hilfe" || r === "Wiederholungen"));
 /* ab 3.155: Eine Zählregel. Eingetragen wird das Gewicht einer Hantel und die Wiederholungen je Seite. Beim bewegten Gewicht zählt beides mit.
-   ab 3.170 (Fabian: „Ja“): Auch ältere und importierte Trainings (ohne tr.je) rechnen so. Nur die Auswertung, gespeichert bleibt alles.
+   ab 3.171 (Fabian: „Ja“): Auch ältere und importierte Trainings (ohne tr.je) rechnen so. Nur die Auswertung, gespeichert bleibt alles.
    Wer früher anders eingetragen hat, schaltet es in Einstellungen › Training ab (einst.altJe = false).
    Rekorde und Kurven je Übung bleiben bei der eingetragenen Zahl (dort ist der Faktor immer gleich). */
 const EINSEITIG = new Set(["kh-rudern", "ausfall", "bulgarisch", "seitheben-kabel", "kabelcurl-einarmig"]); // eigene Übungen, der Katalog bringt u.einseitig mit
