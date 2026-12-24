@@ -1,9 +1,12 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.169.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.173.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-1. **Store-Seiten auf Englisch fertig machen:** `konto-loeschen.html` (Adresse für Google Play) ist noch nur deutsch. Klein, erst beim Einreichen nötig.
+1. **Import aus Strong/Hevy, unbekannte Übungen:** Ohne Treffer genügt ein gemeinsames Wort, so kann eine ganz andere Übung herauskommen. Besser nur bei gleichem Gerät und Muskel zuordnen, sonst beim Import nachfragen. Nutzen mittel (nur beim Umstieg), Aufwand mittel. Fabians Regel „keine englischen Übungen ohne Bilder“ gilt.
+2. **Langer Vorlagenname** ist im Bearbeiten-Feld am schmalen Handy abgeschnitten. Nutzen klein, Aufwand klein.
+
+Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierfach gedrosselter Prozessor, keine Ansicht über 0,4 s), Dunkelmodus, Kontrast (axe, WCAG AA, 16 Ansichten), Sicherung speichern und laden. Freunde und Feed nur im Code gelesen (brauchen Anmeldung), Vorlesen nur mit axe, KI-Funktionen nur über die vorhandenen Tests.
 
 ## Nur bei Bedarf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.

@@ -49,6 +49,9 @@ if (typeof window !== "undefined") {
 // Zurück wie in einer App (ab 3.17, Fabian: „Nach rechts wischen geht zurück“ und „bei den Übungen kommt man wieder ganz nach oben“): Detailseiten merken,
 // woher man kam (Ansicht, Suche, Scrollstelle, wie viele Listeneinträge geladen waren). Zurück (Knopf, Wischen vom linken Rand, Zurück im Browser) stellt das wieder her.
 // Im Browser bekommt jede Detailseite einen Eintrag im Verlauf, damit das Wischen von Safari dasselbe tut.
+// ab 3.172 (Fabian: aus einem Bereich der Einstellungen landete er beim Zurück auf dem Profil): In der App vom iPhone-Home-Bildschirm wischt nur noch
+// die App selbst, ohne Einträge im Verlauf. Vorher gingen bei einem Wisch iOS und die App je einen Schritt zurück, also zwei Seiten.
+const HOME_APP_IOS = typeof navigator !== "undefined" && navigator.standalone === true;
 const DETAIL = new Set(["rueckblick", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "mehr", "studien", "freund", "recht"]);
 S.stapel = [];
 // ab 3.146 (Fabian: „soll sich wie eine App anfühlen“): Die Scrollstelle setzt nur die App. Vorher hat Safari beim Zurückwischen zusätzlich selbst gescrollt, die Seite zuckte.
@@ -63,7 +66,7 @@ function zeige(ansicht, para, o) {
   const vor = !o.zurueck && DETAIL.has(ansicht) && (ansicht !== S.ansicht || unterseite); // gleiche Ansicht mit anderem Inhalt (z. B. Variante) ersetzt nur
   if (vor) {
     S.stapel = S.stapel.slice(-19); S.stapel.push({ a: S.ansicht, p: S.para, y: seitenY(), n: listenZahl() });
-    try { history.pushState({ kb: S.stapel.length }, "", "#" + ansicht); } catch (e) {}
+    if (!HOME_APP_IOS) try { history.pushState({ kb: S.stapel.length }, "", "#" + ansicht); } catch (e) {}
   } else if (!o.zurueck && !DETAIL.has(ansicht) && S.stapel.length) { verlaufLeeren(); }
   // Ziel-Scrollstelle: zurück = wie vorher, neuer Reiter = wo man dort zuletzt war, neue Detailseite = oben
   let y = o.y; if (y == null && !vor && !o.oben) { const z = S.tabPos[posKey(ansicht, para)]; if (z) { y = z.y; S.mehrMindest = Math.max(S.mehrMindest || 0, z.n || 0); } }
@@ -76,11 +79,11 @@ function reiterTippen(id, aktivTab) {
   if (S.ansicht !== id || (S.para && S.para.teil && id !== "fortschritt")) return zeige(id, {}, { y: S.ansicht === id ? 0 : undefined });
   S.scrollZiel = null; window.scrollTo({ top: 0, behavior: document.documentElement.classList.contains("bewegt") ? "smooth" : "auto" });
 }
-function verlaufLeeren() { const n = S.stapel.length; S.stapel = []; if (n) { S.popIgnorieren = (S.popIgnorieren || 0) + 1; try { history.go(-n); } catch (e) { S.popIgnorieren--; } } }
+function verlaufLeeren() { const n = S.stapel.length; S.stapel = []; if (n && !HOME_APP_IOS) { S.popIgnorieren = (S.popIgnorieren || 0) + 1; try { history.go(-n); } catch (e) { S.popIgnorieren--; } } }
 function zurueck(standard, para) {
   const z = S.stapel.pop();
   if (!z) return zeige(standard, para, { zurueck: true });
-  S.popIgnorieren = (S.popIgnorieren || 0) + 1; try { history.back(); } catch (e) { S.popIgnorieren--; }
+  if (!HOME_APP_IOS) { S.popIgnorieren = (S.popIgnorieren || 0) + 1; try { history.back(); } catch (e) { S.popIgnorieren--; } }
   S.mehrMindest = z.n; zeige(z.a, z.p, { zurueck: true, y: z.y });
 }
 window.addEventListener("popstate", () => { // Zurück im Browser oder Wischen in Safari
@@ -89,7 +92,7 @@ window.addEventListener("popstate", () => { // Zurück im Browser oder Wischen i
   if (S.dialog) { S.dialog = null; render(); }
   const z = S.stapel.pop(); if (z) { S.mehrMindest = z.n; zeige(z.a, z.p, { zurueck: true, y: z.y, still: true }); } // ab 3.146: Safari hat die Seite schon hereingewischt, nicht noch einmal einblenden
 });
-// Als App vom Home-Bildschirm gibt es kein Wischen des Systems: vom linken Rand nach rechts wischen schließt den Dialog oder geht zurück
+// Als App vom Home-Bildschirm wischt die App selbst: vom linken Rand nach rechts wischen schließt den Dialog oder geht zurück
 function zurueckWischen() {
   if (S.dialog) { S.dialog = null; render(); return; }
   const b = document.querySelector("[data-k=zurueck]"); if (b) b.click();
@@ -260,7 +263,7 @@ function viewStart() {
       : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]) /* ab 3.80 Vorschlag für heute direkt unter dem Start-Knopf */ ]),
     neuKarte(), // ab 3.50; ab 3.130 unter der Hauptaktion, damit „Starten“ ohne Scrollen sichtbar ist
     laufenAn() ? knopf([ic("laufen"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "start-lauf", "zweit breit") : null, // ab 3.125
-    einHinweis(leichtKarte(false), monatKarte(), sicherungKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
+    einHinweis(speicherKarte(), leichtKarte(false), monatKarte(), sicherungKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
     erholungKarte(), // ab 3.39: nach der Hauptaktion, vor den Vorlagen
     ...vorlagenTeil(vorlagen, mitPlan), // ab 3.24 vor „Essen heute“ (Training ist die Hauptsache der Seite), ab 3.153 mit Plan eingeklappt
     h("div", { class: "neben" }, essenTeil(), mobilityTeil()),
@@ -858,7 +861,8 @@ function viewMehr() {
 }
 async function sicherungSpeichern() {
   const bilder = await koerperBilderSammeln(); // ab 3.64: Fortschrittsfotos liegen nur im Browser, deshalb mit in die Datei
-  const blob = new Blob([JSON.stringify(bilder ? { ...S.db, koerperbilder: bilder } : S.db, null, 1)], { type: "application/json" }), a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Sicherung " + new Date().toISOString().slice(0, 10) + ".json" });
+  const essen = await essenBilderSammeln(); // ab 3.170: Essensfotos auch
+  const blob = new Blob([JSON.stringify({ ...S.db, ...(bilder ? { koerperbilder: bilder } : {}), ...(essen ? { essenbilder: essen } : {}) }, null, 1)], { type: "application/json" }), a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Sicherung " + new Date().toISOString().slice(0, 10) + ".json" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   ls.set("kb-gesichert", jetzt()); // ab 3.63: für die Erinnerung ohne Anmeldung
 }
@@ -866,7 +870,7 @@ function sicherungLaden(datei) {
   if (!datei) return;
   datei.text().then((t) => { const d = JSON.parse(t); if (!d || !d.trainings) throw new Error();
     S.db.trainings = mische(S.db.trainings, d.trainings); if (d.essen) { S.db.essen = mische(S.db.essen || {}, d.essen); S.offen.add("essen"); } S.db.vorlagen = mische(S.db.vorlagen, d.vorlagen || {}); S.db.uebungen = mische(S.db.uebungen, d.uebungen || {});
-    S.db.koerper = mische(S.db.koerper || {}, d.koerper || {}); S.db.notizen = mische(S.db.notizen || {}, d.notizen || {}); koerperBilderLaden(d.koerperbilder); // ab 3.64: Körperwerte, Notizen, Fotos
+    S.db.koerper = mische(S.db.koerper || {}, d.koerper || {}); S.db.notizen = mische(S.db.notizen || {}, d.notizen || {}); koerperBilderLaden(d.koerperbilder); essenBilderLaden(d.essenbilder); // ab 3.64: Körperwerte, Notizen, Fotos
     if (d.plan && typeof d.plan === "object" && (!S.db.plan || (d.plan.t || 0) > (S.db.plan.t || 0))) S.db.plan = d.plan; if (d.einst && (d.einst.t || 0) > (S.db.einst.t || 0)) S.db.einst = { ...S.db.einst, ...d.einst }; // ab 3.64.1: Plan und Einstellungen, wenn neuer
     for (const tr of Object.values(d.trainings)) if (tr && tr.start) S.offen.add("t-" + monatVon(tr.start));
     sichern(); S.hinweis = "Sicherung geladen."; render(); }).catch(() => { S.hinweis = "Diese Datei ist keine Kraftbuch-Sicherung."; render(); });

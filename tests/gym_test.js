@@ -1551,6 +1551,38 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, 'Rückmeldung und Kurve ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
+  // ab 3.170: eigene Übungen beim Tabellen-Import, voller Speicher, Essensfotos in der Sicherung
+  { const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
+    const r = await p.evaluate(() => { const K = window.__kb;
+      const csv = 'Datum;Uhrzeit;Training;Dauer (min);Übung;Satz;Art;Gewicht (kg);Wiederholungen;Reserve\n2026-01-05;18:00;Zug;60;Nackenzug am Seil XY;1;Normal;22,5;10;';
+      const l = K.importLesen(csv), id = l.trainings[0].uebungen[0].u; return { id, name: K.uebung(id).name }; });
+    ok(/^eigen-imp-/.test(r.id) && r.name === 'Nackenzug am Seil XY', 'Eigene Übung bleibt beim Import der eigenen Tabelle erhalten ' + r.name);
+    await p.evaluate(() => { const K = window.__kb; window.__alt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'kb-db') throw new Error('voll'); return window.__alt.call(this, k, v); };
+      K.S.db.einst.laufen = true; K.zeige('mehr', { teil: 'anzeige' }); });
+    await p.click(k('laufen-schalter')); await p.evaluate(() => window.__kb.zeige('training'));
+    ok(!!(await p.$(k('speicher-voll'))) && (await layout(p)).length === 0, 'Voller Speicher: Warnung auf der Startseite');
+    await p.evaluate(() => { Storage.prototype.setItem = window.__alt; const K = window.__kb; K.S.db.essen.e1 = { id: 'e1', t: Date.now(), zeit: Date.now(), art: 'mittag', foto: true }; K.FOTOS.set('e1', 'data:image/jpeg;base64,AAAA'); K.zeige('mehr', { teil: 'daten' }); });
+    const [d] = await Promise.all([p.waitForEvent('download'), p.click(k('export'))]);
+    const datei = JSON.parse(fs.readFileSync(await d.path(), 'utf8'));
+    ok(datei.essenbilder && datei.essenbilder.e1 === 'data:image/jpeg;base64,AAAA', 'Sicherung enthält die Essensfotos');
+    ok(!fehler.length, 'Neue Funde ohne Fehler ' + fehler.join(' | ')); await ctx.close(); }
+  // ab 3.172: Zurück aus einer Unterseite der Einstellungen führt zur Übersicht (Fabian), auch in der iPhone-Home-App, wo iOS zusätzlich wischt
+  for (const homeApp of [false, true]) {
+    const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
+    if (homeApp) { await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true })); await p.reload(); await p.waitForFunction(() => window.__kb); await p.waitForSelector(k('tab-profil')); }
+    const wo = () => p.evaluate(() => window.__kb.S.ansicht + ':' + (window.__kb.S.para.teil || ''));
+    for (const weg of homeApp ? ['Knopf', 'Wischen'] : ['Knopf', 'Browser']) {
+      await p.evaluate(() => window.__kb.zeige('training')); await p.click(k('tab-profil')); await p.evaluate(() => window.__kb.zeige('mehr')); await p.click(k('einst-daten'));
+      if (weg === 'Knopf') await p.click(k('zurueck'));
+      else if (weg === 'Browser') await p.evaluate(() => history.back());
+      else await p.evaluate(() => { const ev = (n, x, liste) => { const e = new Event(n, { bubbles: true }); Object.defineProperty(e, liste, { value: [{ clientX: x, clientY: 400 }] }); document.body.dispatchEvent(e); };
+        ev('touchstart', 5, 'touches'); ev('touchend', 200, 'changedTouches'); setTimeout(() => history.length > 1 && history.state && history.back(), 300); }); // wie das Wischen von iOS: nur mit Eintrag im Verlauf
+      await p.waitForTimeout(700);
+      ok(await wo() === 'mehr:', (homeApp ? 'Home-App' : 'Browser') + ', ' + weg + ': aus dem Bereich zurück in die Einstellungen ' + await wo());
+    }
+    ok(!fehler.length, 'Zurück aus den Einstellungen ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);

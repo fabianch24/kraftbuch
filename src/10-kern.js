@@ -23,7 +23,7 @@ const jetzt = () => Date.now();
 const neueId = () => jetzt().toString(36) + Math.random().toString(36).slice(2, 7);
 const ls = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* voll oder gesperrt */ } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* voll oder gesperrt */ } },
   del: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
 };
 const zahl = (x) => { if (x == null || String(x).trim() === "") return NaN; const n = Number(String(x).trim().replace(",", ".")); return isFinite(n) ? n : NaN; };
@@ -312,7 +312,10 @@ function empfehlungRoh(x, ohne) {
 
 /* Speichern: im Browser sofort, online (wenn angemeldet) kurz danach */
 function sichern(monat) {
-  ls.set("kb-db", S.db); ls.set("kb-aktiv", S.aktiv);
+  // ab 3.170: voller Speicher blieb vorher unbemerkt. Erst den Feed-Zwischenspeicher opfern, sonst auf der Startseite warnen.
+  let gut = ls.set("kb-db", S.db);
+  if (!gut) { ls.del("kb-feed"); ls.del("kb-komm"); gut = ls.set("kb-db", S.db); }
+  S.speicherVoll = !gut; ls.set("kb-aktiv", S.aktiv);
   if (S.nutzer) { S.offen.add("stamm"); if (monat) S.offen.add(monat); offenMerken(); clearTimeout(S.syncUhr); S.syncUhr = setTimeout(hochladen, 1500); }
 }
 // Weniger neu laden (ab 3.20, Fabian: „nicht immer alles neu laden, vieles lokal im Browser speichern“): Noch nicht hochgeladene Teile überstehen

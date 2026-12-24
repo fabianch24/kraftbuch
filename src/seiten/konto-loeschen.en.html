@@ -1,0 +1,38 @@
+<!-- Delete your Kraftbuch account -->
+<p>Delete your Kraftbuch account and all its data here, even if you no longer have the app.</p>
+<h2>What gets deleted</h2>
+<ul>
+<li>your Kraftbuch account</li>
+<li>all workouts, plans, meals, photos and body measurements stored online</li>
+<li>your posts and comments, your weekly summary and all friend connections</li>
+</ul>
+<p>This happens immediately and cannot be undone. Your Google account stays. Data stored only on your device disappears when you remove the app. Google removes backup copies according to its own retention periods.</p>
+<h2>In the app</h2>
+<p>Profile, menu at the top right, Settings, “Privacy and rules”, “Delete account”.</p>
+<h2>Here in the browser</h2>
+<p>Sign in with the Google account you use in Kraftbuch.</p>
+<p><button type="button" id="anmelden">Sign in with Google</button></p>
+<p id="wer" role="status"></p>
+<p><button type="button" id="loeschen" class="rot" hidden>Permanently delete account and all data</button></p>
+<p>Not working? Write to: {{KONTAKT}}</p>
+<script type="module">
+/*LOESCHEN*/
+const V = "./firebase/{{FIREBASE}}/", $ = (id) => document.getElementById(id), sag = (t) => { $("wer").textContent = t; };
+let au, fs, auth, db, nutzer = null;
+const bereit = (async () => {
+  const { alt, ...cfg } = await (await fetch("cloud.json", { cache: "no-store" })).json();
+  const a = await import(V + "firebase-app.js"); [au, fs] = await Promise.all([import(V + "firebase-auth.js"), import(V + "firebase-firestore.js")]);
+  const app = a.initializeApp(cfg, "loeschen"); auth = au.initializeAuth(app, { persistence: au.inMemoryPersistence, popupRedirectResolver: au.browserPopupRedirectResolver }); db = fs.getFirestore(app);
+})();
+bereit.catch(() => sag("The page did not load completely. Are you online?"));
+$("anmelden").onclick = async () => {
+  if (!auth) return sag("One moment, sign-in is still loading. Tap again shortly.");
+  try { nutzer = (await au.signInWithPopup(auth, new au.GoogleAuthProvider())).user; } catch (e) { return sag("Sign-in failed. Nothing was deleted."); }
+  sag("Signed in as " + (nutzer.email || nutzer.displayName) + "."); $("anmelden").hidden = true; $("loeschen").hidden = false;
+};
+$("loeschen").onclick = async () => {
+  $("loeschen").hidden = true; sag("Deleting … Keep this page open.");
+  try { await kontoDatenLoeschen(fs, db, nutzer.uid); await au.deleteUser(nutzer); sag("Done. Your Kraftbuch account and all its data have been deleted."); }
+  catch (e) { sag("Deletion did not finish. Please try again."); $("anmelden").hidden = false; }
+};
+</script>
