@@ -1407,6 +1407,31 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length && !b2.fehler.length, breite + ' px: Teilen ohne Fehler ' + fehler.concat(b2.fehler).join(' | '));
     await b2.ctx.close(); await ctx.close();
   }
+  // Vergessenes Beenden (ab 3.160): liegt der letzte Haken lange zurück, endet das Training dort
+  {
+    const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
+    for (const bisJetzt of [false, true]) {
+      await p.evaluate(() => window.__kb.zeige('training'));
+      await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
+      await satz(p, 0, 0, '40', '8');
+      // 50 Minuten trainiert, letzter Haken vor 5 Stunden
+      await p.evaluate(() => { const A = window.__kb.S.aktiv, x = A.uebungen[0].saetze[0]; A.start = Date.now() - 5 * 36e5 - 50 * 6e4; if (x.am) x.am = Date.now() - 5 * 36e5; });
+      await p.click(k('beenden'));
+      const hinweis = await p.textContent('.dialog');
+      ok(/letzter Satz/.test(hinweis) && /50 min/.test(hinweis), 'Beenden sagt, wann der letzte Satz war: ' + hinweis);
+      ok(!(await layout(p)).length, 'Beenden-Dialog passt: ' + (await layout(p)).join(', '));
+      await p.click(k(bisJetzt ? 'beenden-jetzt' : 'beenden-ja')); await p.waitForSelector(k('fertig-zu'));
+      const min = await p.evaluate(() => { const t = Object.values(window.__kb.S.db.trainings).sort((a, b) => b.t - a.t)[0]; return { min: Math.round((t.ende - t.start) / 6e4), am: JSON.stringify(t).includes('"am"') }; });
+      ok(min.min === (bisJetzt ? 350 : 50) && !min.am, (bisJetzt ? 'Bis jetzt zählen: ' : 'Dauer endet beim letzten Satz: ') + JSON.stringify(min));
+      await p.click(k('fertig-zu'));
+    }
+    await p.evaluate(() => window.__kb.zeige('training'));
+    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0')); await satz(p, 0, 0, '40', '8');
+    await p.click(k('beenden'));
+    ok(!(await p.$(k('beenden-jetzt'))) && !/letzter Satz/.test(await p.textContent('.dialog')), 'Direkt nach dem Satz kein Hinweis');
+    ok(!fehler.length, 'Vergessenes Beenden ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);

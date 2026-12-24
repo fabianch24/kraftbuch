@@ -941,8 +941,11 @@ function dialog() {
       liste, D.einzeln ? null : los];
   } else if (D.art === "beenden") {
     const offen = S.aktiv.uebungen.reduce((a, x) => a + x.saetze.filter((s) => !s.ok).length, 0);
-    inhalt = [h("h2", null, "Training beenden?"), h("p", { class: "leise" }, offen ? offen + (offen === 1 ? " Satz ist nicht abgehakt und wird" : " Sätze sind nicht abgehakt und werden") + " nicht gespeichert." : "Alle Sätze sind abgehakt."),
-      knopf("Training beenden", trainingBeenden, "beenden-ja", "gruen breit"), knopf("Weiter trainieren", zu, "beenden-nein", "zweit breit")];
+    const spaet = vergessenSeit(S.aktiv), tag = spaet && new Date(spaet).toDateString() !== new Date(jetzt()).toDateString() ? datumText(spaet) + " um " : "um "; // ab 3.160
+    inhalt = [h("h2", null, "Training beenden?"),
+      spaet ? h("p", { "data-k": "vergessen" }, "Dein letzter Satz war " + tag + new Date(spaet).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr. Das Training endet dort und dauerte " + dauerText(spaet - S.aktiv.start) + ".") : null, h("p", { class: "leise" }, offen ? offen + (offen === 1 ? " Satz ist nicht abgehakt und wird" : " Sätze sind nicht abgehakt und werden") + " nicht gespeichert." : "Alle Sätze sind abgehakt."),
+      knopf("Training beenden", trainingBeenden, "beenden-ja", "gruen breit"),
+      spaet ? knopf("Bis jetzt zählen (" + dauerText(jetzt() - S.aktiv.start) + ")", () => trainingBeenden(true), "beenden-jetzt", "zweit breit") : null, knopf("Weiter trainieren", zu, "beenden-nein", "zweit breit")];
   } else if (D.art === "verwerfen") {
     inhalt = [h("h2", null, "Training verwerfen?"), h("p", { class: "leise" }, "Alle Sätze dieses Trainings gehen verloren."), knopf("Verwerfen", trainingVerwerfen, "verwerfen-ja", "rot breit"), knopf("Abbrechen", zu, "verwerfen-nein", "zweit breit")];
   } else if (D.art === "loeschen") {

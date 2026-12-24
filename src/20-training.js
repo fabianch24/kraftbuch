@@ -76,12 +76,12 @@ function vorschlag(x, i) {
 }
 function satzAbhaken(xi, si) {
   const x = S.aktiv.uebungen[xi], s = x.saetze[si];
-  if (s.ok) { s.ok = false; delete s.rekord; S.rirFrage = null; sichern(); return render(); }
+  if (s.ok) { s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; sichern(); return render(); }
   const ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer (ab 3.19): nur Minuten, kein Gewicht
   const v = vorschlag(x, si), kg = ohneKg ? 0 : s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? v.kg : brauchtGewicht(x.u) ? null : 0, wdh = s.wdh != null && s.wdh !== "" ? zahl(s.wdh) : v.wdh;
   if (kg == null) return gewichtFehlt(xi, si); // ab 3.150: vorher landete still ein Satz ohne Gewicht im Verlauf (null >= 0 ist wahr)
   if (!(kg >= 0) || !(wdh > 0)) { S.hinweis = ohneKg ? "Trag erst die Minuten ein." : "Trag erst Gewicht und Wiederholungen ein."; return render(); }
-  s.kg = kg; s.wdh = wdh; s.ok = true;
+  s.kg = kg; s.wdh = wdh; s.ok = true; s.am = jetzt(); // ab 3.160: Zeit des Hakens, nur im laufenden Training (siehe vergessenSeit)
   if (s.art !== "w" && istHilfe(x.u)) { // Hilfe: Rekord ist weniger Hilfe, oder bei der wenigsten Hilfe mehr Wiederholungen
     const ort = ortAktuell(x.u), davor = [];
     for (const tr of trainingsNeu()) if (tr.id !== S.aktiv.id) for (const y of tr.uebungen) if (y.u === x.u && ortVon(y) === ort) davor.push(...y.saetze.filter(zaehlt));
@@ -141,13 +141,20 @@ function supersatzMit(xi, j) {
   const id = x.ss || y.ss || neueId(); x.ss = id; y.ss = id; sichern(); render();
 }
 function trainingVerwerfen() { S.aktiv = null; stoppeTimer(); S.dialog = null; sichern(); render(); }
-function trainingBeenden() {
+// Vergessenes Beenden (ab 3.160): Liegt der letzte Haken über eine halbe Stunde zurück, endet das Training dort und nicht beim Tippen auf „Fertig“.
+const VERGESSEN_NACH = 30 * 60000;
+function vergessenSeit(tr) {
+  const am = Math.max(0, ...tr.uebungen.flatMap((x) => x.saetze.filter((s) => s.ok).map((s) => s.am || 0)));
+  return am && jetzt() - am > VERGESSEN_NACH ? am : 0;
+}
+function trainingBeenden(bisJetzt) {
   const tr = S.aktiv; if (!tr) return;
+  const ende = (bisJetzt !== true && vergessenSeit(tr)) || jetzt(); // vor dem Aufräumen, danach fehlen die Haken-Zeiten
   const aend = tr.leicht || tr.kurz ? null : planAenderungen(tr); // ab 3.54: leichte Woche ändert den Plan nicht. vor dem Aufräumen: auch nicht abgehakte, aber eingestellte Sätze zählen
   delete tr.letzter; /* ab 3.133: Anzeige-Merker (auch „offen“ unten) gehören nicht in den Verlauf */
   tr.uebungen = tr.uebungen.map(({ offen, ...x }) => ({ ...x, ...(ortAktuell(x.u) ? { ort: ortAktuell(x.u) } : {}), saetze: x.saetze.filter((s) => s.ok).map(({ kg, wdh, art, rekord, rir }) => ({ kg, wdh, art: art || "n", ok: true, ...(rekord ? { rekord } : {}), ...(rir != null ? { rir } : {}) })) })).filter((x) => x.saetze.length);
   if (!tr.uebungen.length) { S.dialog = null; S.hinweis = "Noch kein Satz abgehakt. Hake erst Sätze ab oder verwirf das Training."; return render(); }
-  tr.ende = jetzt(); tr.t = jetzt();
+  tr.ende = ende; tr.t = jetzt();
   S.db.trainings[tr.id] = tr; S.aktiv = null; stoppeTimer(); S.rirFrage = null;
   const P = S.db.plan; if (P && !P.weg && tr.vorlage && (P.tage || []).includes(tr.vorlage)) { P.naechster = (P.tage.indexOf(tr.vorlage) + 1) % P.tage.length; P.t = jetzt(); }
   S.planAend = aend && aend.liste.length ? { ...aend, tr: tr.id } : null;

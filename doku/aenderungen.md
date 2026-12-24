@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.160.0: Vergessenes Beenden
+- Liegt der letzte Haken über eine halbe Stunde zurück, endet das Training dort und nicht beim Tippen auf „Fertig“. Der Dialog sagt das vorher; „Bis jetzt zählen“ nimmt die ganze Zeit.
+- Die laufende Uhr zeigt ab einer Stunde Stunden (1:05:00 statt 65:00).
+- Schon gespeicherte Trainings bleiben, wie sie sind.
+
 ## 3.159.0: Ganzes Training durchgespielt
 - Die laufende Pause übersteht das Neuladen (iPhone beendet die App im Hintergrund).
 - Wer neu anfängt, sieht nach dem ersten Training nicht mehr die alte Karte „Neu im Kraftbuch“.

@@ -3,9 +3,8 @@
 Stand 24.12.2026, Version 3.159.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-1. **Vergessenes Beenden:** Die Dauer zählt heute bis zum Tippen auf „Fertig“, auch Stunden später. Liegt der letzte Haken lange zurück, soll das Training dort enden (ersetzt „Trainingsdauer anhalten“ aus der Nachtschicht).
-2. **Übungskarte im Training kompakter:** Variante, Notiz, Zählregel und Tipp stehen untereinander vor den Sätzen; bei sieben Übungen viel Scrollen.
-3. **Deutsche Variantennamen:** noch englische dabei (z. B. „Einarmiges einbeiniges Kettlebell-Romanian Deadlift“).
+1. **Übungskarte im Training kompakter:** Variante, Notiz, Zählregel und Tipp stehen untereinander vor den Sätzen; bei sieben Übungen viel Scrollen.
+2. **Deutsche Variantennamen:** noch englische dabei (z. B. „Einarmiges einbeiniges Kettlebell-Romanian Deadlift“).
 
 ## Nur bei Bedarf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.

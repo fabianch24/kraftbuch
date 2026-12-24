@@ -29,7 +29,7 @@ const kgText = (n) => (Math.round(n * 100) / 100).toLocaleString("de-DE", { maxi
 const LB = 0.45359237, istLb = (u) => !!(S.db.einst.lb && S.db.einst.lb[u]);
 const kgZuLb = (kg) => Math.round(kg / LB * 10) / 10, lbZuKg = (lb) => Math.round(lb * LB * 100) / 100;
 const dauerText = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min"; };
-const uhr = (s) => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const uhr = (s) => { s = Math.max(0, Math.ceil(s)); const zwei = (n) => String(n).padStart(2, "0"), m = Math.floor(s / 60); return (m < 60 ? m : Math.floor(m / 60) + ":" + zwei(m % 60)) + ":" + zwei(s % 60); }; // ab 3.160 mit Stunden: „1610:01“ war unlesbar
 const datumText = (t, lang) => new Date(t).toLocaleDateString("de-DE", lang ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" });
 
 /* Übungen: Gruppe und Gerät. Das Gerät bestimmt den Gewichtssprung der Steigerungsempfehlung. */
