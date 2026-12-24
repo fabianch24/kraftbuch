@@ -1,9 +1,9 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.167.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.168.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-1. **Übungsseite ruhiger:** Am Handy ist sie mit Verlauf sehr lang (gesehen bei 3.167 mit 14 Testtrainings): Kurve und Rekorde liegen weit unter Anleitung, Stillstands-Karte mit vier Tipps, Ziel und 12 Zeilen „Letzte Trainings“. Vorschlag: Kurve direkt unter die Bestwerte; Anleitung (ab dem ersten Training), Tipps und Kraftrechner eingeklappt; nur 4 letzte Trainings zeigen.
+1. **Englische Oberfläche ganz englisch:** Auf der Übungsseite stehen dort deutsche Monatsnamen („20. Dez.“) und „wie bisher“ im Gym-Feld (gesehen bei 3.168). Alle Ansichten auf Englisch durchgehen. Zählt vor allem für die Stores.
 
 ## Nur bei Bedarf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.

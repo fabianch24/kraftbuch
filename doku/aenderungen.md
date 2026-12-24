@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.168.0: Übungsseite ruhiger
+- Wer die Übung schon gemacht hat, sieht zuerst Bestwerte und Kurve. Bewegung, Anleitung, Tipps und Muskeln stecken hinter „So geht's“, Kraftrechner, „Ziel setzen“ und die Tipps bei Stillstand hinter je einer Zeile. Von den letzten Trainings stehen vier da, ältere auf Wunsch.
+- Vor dem ersten Training bleibt die Anleitung offen.
+- Mit 14 Trainings am Handy: 1836 statt 3445 Pixel, Kurve endet bei 702 statt 2147 Pixel.
+
 ## 3.167.0: schwere und leichte Tage auch in Rückmeldung und Kurve getrennt
 - Ein leichter Tag nach einem schweren gilt nicht mehr als Rückschritt oder Stillstand. Stillstand wird je Wiederholungsbereich erkannt (nach dem Training und auf der Übungsseite, mit Angabe des Bereichs). Wer die Bereiche wechselt, hat dafür 16 statt 8 Wochen Fenster.
 - Beim ersten Mal in einem neuen Bereich steht „Neuer Bereich“ statt eines Vergleichs.

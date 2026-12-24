@@ -543,11 +543,17 @@ function anleitungTeil(id) {
   S.anleitung = S.anleitung || {};
   if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if (S.ansicht === "uebung" && S.para.id === id) render(); }).catch(() => {}); }
   const roh = S.anleitung[id], a = roh && S.db.einst.sprache === "en" && roh[2] && roh[2].length ? [roh[2], roh[3] || []] : roh;
-  // ab 3.103 (Vorbild Hevy: Zahlen zuerst, Anleitung auf Wunsch): wer die Übung schon gemacht hat, sieht erst 2 Schritte und „Ganze Anleitung“
-  const kurz = !!letzteMit(id) && !(S.anlAuf && S.anlAuf[id]) && (a && (a[0].length > 2 || a[1].length));
-  return a && (a[0].length || a[1].length) ? h("section", { class: "karte stapel", "data-k": "anleitung" }, h("h2", null, "So geht's"), a[0].length ? h("ol", { class: "anleitung" }, (kurz ? a[0].slice(0, 2) : a[0]).map((t) => h("li", null, t))) : null,
-    !kurz && a[1].length ? h("p", { class: "fett klein" }, "Tipps") : null, !kurz && a[1].length ? h("ul", { class: "anleitung klein" }, a[1].map((t) => h("li", null, t))) : null,
-    kurz ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "anleitung-auf", onclick: () => { S.anlAuf = { ...(S.anlAuf || {}), [id]: true }; render(); } }, "Ganze Anleitung und Tipps") : null) : null;
+  return a && (a[0].length || a[1].length) ? h("section", { class: "karte stapel", "data-k": "anleitung" }, h("h2", null, "So geht's"), a[0].length ? h("ol", { class: "anleitung" }, a[0].map((t) => h("li", null, t))) : null,
+    a[1].length ? h("p", { class: "fett klein" }, "Tipps") : null, a[1].length ? h("ul", { class: "anleitung klein" }, a[1].map((t) => h("li", null, t))) : null) : null;
+}
+// ab 3.168 (Fabians Dauerauftrag, „Übungsseite ruhiger“): Seltenes ist eine Zeile und klappt mit einem Tipp auf. Der Auf-Zustand steht in S.para,
+// gilt also nur, solange die Seite offen ist.
+function klappTeil(key, titel, unter, inhalt, klasse, bild) {
+  const auf = !!(S.para.auf && S.para.auf[key]);
+  return [h("button", { type: "button", class: "karte zeile klapp" + (klasse ? " " + klasse : ""), "data-k": key + "-auf", "aria-expanded": auf ? "true" : "false",
+    onclick: () => { S.para.auf = { ...(S.para.auf || {}), [key]: !auf }; render(); } }, bild || null,
+    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, titel), unter ? h("span", { class: "klein leise" }, unter) : null), ic("rechts")),
+    auf ? inhalt() : null];
 }
 // Variante wählen (ab 3.8): Geräte-Knöpfe, wenn die Übung Varianten hat
 function variantenWahl(u, wahl, k) {
@@ -639,30 +645,38 @@ function seltenKnopf(suche, gruppe, neu) {
 }
 function viewUebung() {
   const u = uebung(S.para.id), ort = ortAktuell(u.id), r = rekorde(u.id, undefined, ort), v = verlaufUebung(u.id, ort), mass = istHilfe(u.id) ? "kg" : S.para.mass || "e1rm";
-  const verlauf = trainingsNeu().filter((tr) => tr.uebungen.some((x) => x.u === u.id)).slice(0, 12);
+  const verlauf = trainingsNeu().filter((tr) => tr.uebungen.some((x) => x.u === u.id)).slice(0, 12), geuebt = verlauf.length > 0;
+  const zaehl = () => (zaehlRegel(u.id).length ? h("div", { class: "stapel eng" }, zaehlHinweis(u.id, "zaehl-uebung"), h("p", { class: "klein leise" }, "Trag es so ein. Beim bewegten Gewicht zählt beides mit.")) : null);
+  const muskeln = () => h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit")));
+  const bild = () => (bildVon(u.id) ? clipTeil(u) : null);
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("uebungen") }, ic("links"), "Übungen"),
       h("h1", null, u.name), h("p", { class: "zeile" }, chip(u.gruppe), favKnopf(u.id), variantenVon(u).length ? null : h("span", { class: "leise klein" }, GERAETE[u.geraet] || "")),
       variantenWahl(u, (id) => zeige("uebung", { id }))),
-    zaehlRegel(u.id).length ? h("div", { class: "stapel eng" }, zaehlHinweis(u.id, "zaehl-uebung"), h("p", { class: "klein leise" }, "Trag es so ein. Beim bewegten Gewicht zählt beides mit.")) : null,
-    bildVon(u.id) ? clipTeil(u) : null,
-    anleitungTeil(u.id),
-    notizVon(u.id).trim() || (S.notizAuf || {})[u.id] ? h("section", { class: "stapel" }, h("h2", null, "Notiz"), notizFeld(u.id, "notiz-uebung"), h("p", { class: "klein leise" }, "Gilt für diese Übung in jedem Training.")) /* ab 3.92: leer nur als Knopf (Fabians Haftnotiz-Wunsch) */
-      : h("button", { type: "button", class: "text-knopf links notiz-knopf-fertig", "data-k": "notiz-uebung-knopf", onclick: () => { S.notizAuf = S.notizAuf || {}; S.notizAuf[u.id] = true; render(); setTimeout(() => { const f = document.querySelector('[data-k="notiz-uebung"]'); if (f) f.focus(); }); } }, ic("notiz"), "Notiz zur Übung hinzufügen"),
-    h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit"))),
+    // Vor dem ersten Training steht die Anleitung offen oben. Danach zählen Bestwerte und Kurve, der Rest ist eine Zeile zum Aufklappen.
+    geuebt ? null : [zaehl(), bild(), anleitungTeil(u.id), muskeln()],
     ortFeld(u.id, "ort-uebung"),
     !verlauf.length ? null : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
       h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : e ? kgText(Math.round(gewZahl(u.id, w) * 2) / 2) : kgText(w), w != null && (w || r.satz) && e ? h("small", null, " " + gewEinheit(u.id)) : null)))),
-    jeWdhTeil(u.id, ort), // ab 3.135
-    stagnationTeil(u.id),
-    verlauf.length || (S.db.einst.ziele || {})[u.id] ? zielTeil(u, r) : null, // ab 3.46
     !verlauf.length ? h("p", { class: "leise", "data-k": "noch-nie" }, "Noch keine Sätze mit dieser Übung. Nach dem ersten Training stehen hier Bestwerte und Kurve.") : h("section", { class: "karte" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
       istHilfe(u.id) ? null : h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
       v.length >= 2 ? verlaufKurve(u.id, ort, v, mass) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
       h("p", { class: "klein leise" }, istHilfe(u.id) ? "Wenigste Hilfe je Training. Weniger ist besser: Die Kurve geht nach unten, wenn du stärker wirst." : "Maximum: geschätztes Höchstgewicht für eine Wiederholung nach der Epley-Formel (Gewicht × (1 + Wiederholungen / 30)).")),
-    verlauf.length ? h("section", { class: "karte" }, h("h2", null, "Letzte Trainings"), h("ul", { class: "verlauf-liste" }, verlauf.map((tr) => h("li", null, h("span", { class: "leise klein" }, datumText(tr.start)), " ",
-      tr.uebungen.filter((x) => x.u === u.id).flatMap((x) => x.saetze.filter((s) => s.art !== "w")).map((s) => satzKurz(u.id, s, true)).join(", "))))) : null,
+    stagnationTeil(u.id),
+    geuebt ? letzteTeil(u.id, verlauf) : null,
+    notizVon(u.id).trim() || (S.notizAuf || {})[u.id] ? h("section", { class: "stapel" }, h("h2", null, "Notiz"), notizFeld(u.id, "notiz-uebung"), h("p", { class: "klein leise" }, "Gilt für diese Übung in jedem Training.")) /* ab 3.92: leer nur als Knopf (Fabians Haftnotiz-Wunsch) */
+      : h("button", { type: "button", class: "text-knopf links notiz-knopf-fertig", "data-k": "notiz-uebung-knopf", onclick: () => { S.notizAuf = S.notizAuf || {}; S.notizAuf[u.id] = true; render(); setTimeout(() => { const f = document.querySelector('[data-k="notiz-uebung"]'); if (f) f.focus(); }); } }, ic("notiz"), "Notiz zur Übung hinzufügen"),
+    geuebt || (S.db.einst.ziele || {})[u.id] ? zielTeil(u, r) : null, // ab 3.46
+    jeWdhTeil(u.id, ort), // ab 3.135
     kraftRechner(u, r),
+    geuebt ? klappTeil("anleitung", "So geht's", "Bewegung, Anleitung, Tipps und Muskeln", () => [bild(), anleitungTeil(u.id), muskeln(), zaehl()], "", daumen(u.id)) : null,
     S.db.uebungen[u.id] ? sicherKnopf("Eigene Übung löschen", () => { S.db.uebungen[u.id] = { id: u.id, weg: true, t: jetzt() }; sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit", "ue-" + u.id) : null];
+}
+// Die letzten vier Trainings, die älteren (bis zwölf) auf Wunsch
+function letzteTeil(uid, verlauf) {
+  const alle = !!(S.para.auf && S.para.auf.letzte), mehr = verlauf.length - 4;
+  return h("section", { class: "karte", "data-k": "letzte" }, h("h2", null, "Letzte Trainings"), h("ul", { class: "verlauf-liste" }, (alle ? verlauf : verlauf.slice(0, 4)).map((tr) => h("li", null, h("span", { class: "leise klein" }, datumText(tr.start)), " ",
+    tr.uebungen.filter((x) => x.u === uid).flatMap((x) => x.saetze.filter((s) => s.art !== "w")).map((s) => satzKurz(uid, s, true)).join(", ")))),
+    mehr > 0 ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "letzte-auf", "aria-expanded": alle ? "true" : "false", onclick: () => { S.para.auf = { ...(S.para.auf || {}), letzte: !alle }; render(); } }, alle ? "Weniger zeigen" : [String(mehr), " ältere zeigen"]) : null);
 }
 // ab 3.167: Kurve in der Einheit der Übung; bei mehreren Wiederholungsbereichen eine Linie je Bereich mit Legende, ohne zusätzliche Knöpfe.
 function verlaufKurve(uid, ort, v, mass) {

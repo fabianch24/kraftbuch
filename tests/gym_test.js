@@ -179,10 +179,12 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(await p.evaluate(() => Object.values(window.__kb.S.db.trainings).filter((t) => (t.mit || []).some((m) => m.n === 'Tim')).length === 2), 'Partner nachträglich im Verlauf eingetragen');
     await p.click(k('tab-uebungen')); await p.click(k('uebung-bankdruecken'));
     ok(!!(await p.$('svg.kurve')) && /62,5/.test(await p.textContent('.rekorde')), 'Übung zeigt Rekorde und Kurve');
+    await p.click(k('anleitung-auf'));
     ok(/Brust/.test(await p.textContent(k('muskeln'))) && /Trizeps hilft mit/.test(await p.textContent(k('muskeln'))), 'Übung zeigt Haupt- und Hilfsmuskeln');
     if (await p.evaluate(() => Object.keys(window.__kb.bilder || {}).length >= 40)) {
       ok(await p.evaluate(() => { const v = document.querySelector('[data-k="clip"] video'); return !!v && /media\/bankdruecken\.mp4$/.test(v.getAttribute('src')) && v.loop && v.muted; }), 'Bankdrücken zeigt das Video in Schleife (ab 3.27)');
       await p.click(k('tab-uebungen')); await p.click(k('uebung-lh-rudern'));
+      if (await p.$(k('anleitung-auf'))) await p.click(k('anleitung-auf'));
       ok(await p.evaluate(async () => { const b = [...document.querySelectorAll('[data-k="clip"] img')]; await Promise.all(b.map((i) => i.decode().catch(() => {}))); return b.length >= 1 && b.every((i) => i.naturalWidth >= 300); }), 'Übung zeigt Fotos (Langhantelrudern)');
       await p.click(k('tab-uebungen')); await p.click(k('uebung-bankdruecken'));
     } else console.log('Hinweis: ohne Übungsfotos gebaut (kein Netz?)');
@@ -851,8 +853,9 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('neu-ok'));
     ok(!(await p.$(k('neu-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.neuGesehen) === '3.133', breite + ' px: „Verstanden“ blendet die Neuigkeiten dauerhaft aus');
     await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' })); await p.waitForSelector(k('anleitung-auf'));
-    ok(await p.locator('[data-k="anleitung"] ol li').count() === 2 && await p.getAttribute('h1 + p .muskel-chip, .kopf .muskel-chip', 'class') !== null, breite + ' px: Übung schon trainiert: Anleitung kurz, Gruppe im Akzent-Chip (ab 3.103)');
-    await p.click(k('anleitung-auf')); ok(await p.locator('[data-k="anleitung"] ol li').count() > 2 && (await layout(p)).length === 0, breite + ' px: Ganze Anleitung aufklappbar');
+    ok(!(await p.$(k('anleitung'))) && !(await p.$(k('clip'))) && await p.getAttribute('h1 + p .muskel-chip, .kopf .muskel-chip', 'class') !== null, breite + ' px: Übung schon trainiert: Anleitung eingeklappt, Gruppe im Akzent-Chip (ab 3.168)');
+    ok(await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return y('.rekorde') < y('[data-k="anleitung-auf"]'); }), breite + ' px: Bestwerte stehen vor der Anleitung');
+    await p.click(k('anleitung-auf')); await p.waitForSelector(k('anleitung')); ok(await p.locator('[data-k="anleitung"] ol li').count() > 2 && !!(await p.$(k('clip'))) && !!(await p.$(k('muskeln'))) && (await layout(p)).length === 0, breite + ' px: Ein Tipp zeigt Bewegung, ganze Anleitung und Muskeln');
     await p.evaluate(() => window.__kb.zeige('training'));
     ok(!(await p.$(k('erholung'))), breite + ' px: ohne Training in den letzten Tagen keine Erholungs-Karte');
     ok(/7 Trainings liegen nur auf diesem Handy/.test(await p.textContent(k('sicherung-karte'))) && (await layout(p)).length === 0, breite + ' px: Erinnerung an eine Sicherung ohne Anmeldung');
@@ -924,11 +927,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(/Bank auf Stufe 3/.test(await p.textContent('.notiz-streifen')), breite + ' px: vorhandene Notiz steht als gelber Streifen auf der Karte (3.161)');
     await p.click('.notiz-streifen'); await p.waitForSelector(k('notiz-0-zettel')); ok(await p.inputValue(k('notiz-0')) === 'Bank auf Stufe 3' && (await layout(p)).length === 0, breite + ' px: Streifen antippen öffnet den Zettel');
     await p.click(k('notiz-0-zu'));
-    await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.zeige('uebung', { id: 'bankdruecken' }); }); await p.waitForSelector(k('kraftrechner'));
+    await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.zeige('uebung', { id: 'bankdruecken' }); }); await p.click(k('kraftrechner-auf')); await p.click(k('ziel-auf')); await p.click(k('stagnation-auf'));
     const rechner = await p.textContent(k('kraftrechner'));
     await p.fill(k('ziel-kg'), '100'); await p.click(k('ziel-setzen')); await p.waitForSelector(k('ziel-aendern'));
     ok(await p.evaluate(() => window.__kb.S.db.einst.ziele.bankdruecken) === 100 && /Ziel: 100 kg/.test(await p.textContent(k('ziel'))) && /stagniert/.test(await p.textContent(k('ziel-prognose'))) && (await layout(p)).length === 0, breite + ' px: Ziel je Übung gesetzt, bei Stagnation keine Prognose ' + (await p.textContent(k('ziel-prognose'))));
-    ok(/Seit 4 Trainings/.test(await p.textContent(k('stagnation'))) && /Bank auf Stufe 3/.test(await p.inputValue(k('notiz-uebung'))), breite + ' px: Stagnation erkannt (4 Trainings ohne neues Maximum), Notiz in der Übung');
+    ok(/Seit 4 Trainings/.test(await p.textContent(k('stagnation-auf'))) && /Leichte Woche/.test(await p.textContent(k('stagnation'))) && /Bank auf Stufe 3/.test(await p.inputValue(k('notiz-uebung'))), breite + ' px: Stagnation erkannt (4 Trainings ohne neues Maximum), Notiz in der Übung');
     ok(/1\s*87,5 kg/.test(rechner.replace(/\s+/g, ' ')) && /8\s*70 kg/.test(rechner.replace(/\s+/g, ' ')) && (await layout(p)).length === 0, breite + ' px: Kraftrechner rechnet aus dem Maximum (70×8 → 87,5 kg) und passt ' + JSON.stringify(await layout(p)));
     await p.evaluate(() => window.__kb.zeige('fortschritt')); await p.waitForSelector(k('rueckblick-auf'));
     await p.evaluate(() => { const S = window.__kb.S, n = Date.now() - 60000; S.db.trainings.wv1 = { id: 'wv1', t: n, start: n, ende: n + 1000, name: 'X', uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 50, wdh: 10, art: 'n', ok: true }] }] }; window.__kb.render(); });
@@ -1371,7 +1374,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok((await moved()) === 1 && /800 kg bewegt/.test(await p.textContent('main')), breite + ' px: bewegtes Gewicht zählt beide Hanteln und Seiten');
     await p.evaluate(() => { delete Object.values(window.__kb.S.db.trainings)[0].je; }); await moved();
     ok(/400 kg bewegt/.test(await p.textContent('main')), breite + ' px: ältere Trainings bleiben, wie sie waren');
-    await p.evaluate(() => window.__kb.zeige('uebung', { id: 'ausfall' })); await p.waitForSelector(k('zaehl-uebung')); await bild('uebung');
+    await p.evaluate(() => window.__kb.zeige('uebung', { id: 'ausfall' })); await p.click(k('anleitung-auf')); await p.waitForSelector(k('zaehl-uebung')); await bild('uebung');
     ok(!fehler.length, breite + ' px: Zählregel ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
@@ -1536,7 +1539,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const vorher = await p.evaluate(() => { const K = window.__kb; K.S.db.einst.lb = { bankdruecken: true }; return JSON.stringify(K.S.db.trainings); });
     await bau([[9, 8, 12, 61.23, 10], [2, 8, 12, 63.5, 10]], 'bankdruecken'); r = await rm();
     const lbDaten = await p.evaluate(() => JSON.stringify(window.__kb.S.db.trainings));
-    await p.evaluate(() => window.__kb.render()); await p.waitForSelector(k('kraftrechner')); // die Übungsseite ist noch offen
+    await p.evaluate(() => window.__kb.render()); await p.click(k('kraftrechner-auf')); // die Übungsseite ist noch offen
     const rechner = await p.textContent(k('kraftrechner')), seite = await p.textContent('main');
     ok(r.einheit === 'lb' && r.diff === 6.5 && / lb/.test(r.naechstes) && !/ kg/.test(r.naechstes), 'Rückmeldung und Tipp in Pfund: ' + JSON.stringify(r));
     ok(/ lb/.test(rechner) && !/ kg/.test(rechner) && !/\d kg/.test(seite), 'Kraftrechner und Übungsseite in Pfund: ' + rechner.slice(0, 200));

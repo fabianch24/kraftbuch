@@ -1414,3 +1414,9 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 /* ab 3.165: Stangengewichte als eine Zeile je Stange */
 .stangen-feld { display: flex; align-items: center; gap: 8px; }
 .stangen-feld .zahl-eingabe { width: 84px; flex: none; }
+/* ab 3.168: Zeilen zum Aufklappen auf der Übungsseite */
+.klapp { width: 100%; flex-direction: row; align-items: center; text-align: left; color: inherit; font: inherit; gap: 12px; min-height: 56px; padding-block: 12px; }
+.klapp > .ic { flex: none; transition: transform .15s; }
+.klapp[aria-expanded="true"] > .ic { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .klapp > .ic { transition: none; } }
+.klapp + [data-k="ziel"] > h2, .klapp ~ [data-k="anleitung"] > h2 { display: none; }
