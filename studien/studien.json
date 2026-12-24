@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-23T02:50:56.994Z",
+ "stand": "2026-12-24T00:56:46.955Z",
  "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
@@ -406,6 +406,48 @@
     "praxis": "If you want to maximize your leg strength as you get older, you should train with heavier weights starting from 70 percent of your maximum weight.",
     "grenzen": "Further studies with precisely defined populations and standardized training protocols are needed to confirm the results."
    }
+  },
+  {
+   "pmid": "42366542",
+   "doi": "10.1080/07853890.2026.2658885",
+   "titel": "Effects of blood flow restriction training combined with resistance training on lower-limb strength and sport-specific performance in athletes: a systematic review and meta-analysis.",
+   "autoren": "Xu Q, Wang Y, Ma D",
+   "jahr": 2026,
+   "journal": "Ann Med",
+   "art": "Metaanalyse",
+   "thema": "last",
+   "kern": false,
+   "kurz": "Blutsperrentraining kombiniert mit Krafttraining steigert die Beinkraft und das Muskelwachstum bei Sportlern deutlich.",
+   "ergebnis": "In diese Metaanalyse wurden 10 Studien mit insgesamt 181 Sportlerinnen und Sportlern eingeschlossen. Die Kombination aus Blutsperrentraining (einer Trainingsmethode mit abgebundenen Gliedmaßen) und Krafttraining führte zu einer deutlichen Zunahme der Muskelkraft in den Beinen und zu mehr Muskelwachstum (Muskelaufbau) im Vergleich zum normalen Training. Die sportartspezifische Leistung verbesserte sich durch diese Methode jedoch nicht.",
+   "praxis": "Wenn du deine Beinkraft und deine Muskelmasse steigern möchtest, kannst du Blutsperrentraining in dein Krafttraining einbauen. Erwarte dadurch aber keine direkte Verbesserung deiner speziellen sportlichen Leistung.",
+   "grenzen": "Die Ergebnisse zur Muskelkraft zeigten eine hohe Unterschiedlichkeit zwischen den einbezogenen Studien.",
+   "studien": 10,
+   "teilnehmer": 181,
+   "aufgenommen": "2026-12-24",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
+   "pmid": "42223143",
+   "doi": "10.1519/JSC.0000000000005467",
+   "titel": "Acute and Chronic Effects of High-Load Resistance Training With Blood Flow Restriction in Healthy Adults: A Systematic Review and Meta-Analysis.",
+   "autoren": "Mckee JR, Selva Raj I, Marston KJ u. a.",
+   "jahr": 2026,
+   "journal": "J Strength Cond Res",
+   "art": "Metaanalyse",
+   "thema": "last",
+   "kern": false,
+   "kurz": "Schweres Krafttraining mit abgeklemmtem Blutfluss bringt weder mehr Muskelwachstum noch mehr Kraft als normales schweres Training.",
+   "ergebnis": "Die Übersichtsarbeit untersuchte die kurzzeitigen und langfristigen Effekte von schwerem Krafttraining (ab 60 Prozent der Maximalkraft) mit zusätzlicher Blutflussrestriktion (Training mit Manschetten zur Drosselung des Blutflusses). Insgesamt wurden 8 Langzeitstudien und 34 Kurzzeitstudien mit gesunden Erwachsenen ausgewertet. Das Abklemmen des Blutflusses führte im Vergleich zu normalem schwerem Krafttraining zu keinen zusätzlichen Vorteilen beim Muskelwachstum oder beim Kraftaufbau.",
+   "praxis": "Wenn du bereits mit schweren Gewichten trainierst, brauchst du keine Druckmanschetten zu verwenden, da sie keinen zusätzlichen Nutzen für Muskelaufbau oder Maximalkraft bringen. Ein kurzzeitiger Einsatz könnte höchstens interessant sein, falls du deine Hantelgeschwindigkeit im Training gezielt steigern möchtest.",
+   "grenzen": "Die Sicherheit der wissenschaftlichen Belege für Muskelkraft und Muskelwachstum wird als sehr niedrig eingestuft.",
+   "studien": 42,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-24",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
   },
   {
    "pmid": "35015560",
@@ -1515,6 +1557,48 @@
    }
   },
   {
+   "pmid": "41934514",
+   "doi": "10.1093/ageing/afag073",
+   "titel": "Efficacy of HMB supplementation as an adjunct to resistance training in older adults: a comprehensive meta-analysis.",
+   "autoren": "Wang G, Jawed I, Tufail M u. a.",
+   "jahr": 2026,
+   "journal": "Age Ageing",
+   "art": "Metaanalyse",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Die Einnahme von Beta-Hydroxy-Beta-Methylbutyrat (HMB) bringt beim Krafttraining im Alter keine Vorteile für Muskelmasse oder Kraft.",
+   "ergebnis": "Die Forscher untersuchten den Einfluss von Beta-Hydroxy-Beta-Methylbutyrat (HMB) in Kombination mit Krafttraining bei Menschen ab 50 Jahren. Dafür wurden 13 Studien mit insgesamt 561 Teilnehmenden ausgewertet. Die Nahrungsergänzung zeigte keinen deutlichen Nutzen für den Fettgehalt, die Muskelmasse oder die Muskelkraft.",
+   "praxis": "Wenn du bereits Krafttraining machst, brauchst du kein Beta-Hydroxy-Beta-Methylbutyrat (HMB) einzunehmen. Es bringt dir keinen zusätzlichen Nutzen für deinen Muskelaufbau oder deine Kraft.",
+   "grenzen": "Bei den Werten zur Muskelkraft gab es hohe Unterschiede zwischen den einzelnen Studien.",
+   "studien": 13,
+   "teilnehmer": 561,
+   "aufgenommen": "2026-12-24",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
+   "pmid": "41475020",
+   "doi": "10.1093/nutrit/nuaf264",
+   "titel": "Effects of Vitamin D Supplementation in Combination With Exercise Training on Body Composition and Muscular Strength in Adults: A Systematic Review and Dose-Response Meta-Analysis of Randomized Controlled Trials.",
+   "autoren": "Kazeminasab F, Moein AR, Baharlooie M u. a.",
+   "jahr": 2026,
+   "journal": "Nutr Rev",
+   "art": "Metaanalyse",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Vitamin D zusätzlich zum Training verbessert die Körperzusammensetzung nicht und steigert die Kraft nur minimal.",
+   "ergebnis": "Eine Metaanalyse von 28 Studien mit 1675 Teilnehmenden untersuchte die Kombination aus Vitamin-D-Einnahme und Training im Vergleich zu reinem Training. Die Einnahme von Vitamin D führte zu keinen Veränderungen beim Körpergewicht, Körperfett oder der fettfreien Masse. Bei der Muskelkraft gab es insgesamt kaum Unterschiede, jedoch zeigte sich eine leichte Verbesserung der Kraft bei der Beinstreckung (im Schnitt um 4,36 Kilogramm) sowie eine verbesserte Handkraft bei älteren Personen und höherer Vitamin-D-Dosis.",
+   "praxis": "Wenn du bereits trainierst, bringt dir die zusätzliche Einnahme von Vitamin D für den Muskelaufbau oder Fettabbau keinen Vorteil. Eine höhere Dosis könnte höchstens deine Muskelkraft leicht unterstützen, besonders im höheren Alter.",
+   "grenzen": "",
+   "studien": 28,
+   "teilnehmer": 1675,
+   "aufgenommen": "2026-12-24",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
    "pmid": "41433021",
    "doi": "10.1080/15502783.2025.2586523",
    "titel": "Creatine supplementation and resistance training: a comparison between novice and experienced lifters - a systematic review and dose-response meta-analysis.",
@@ -1999,6 +2083,27 @@
     "praxis": "Don’t use ice baths regularly after strength training if you want to build muscle or strength. Use them only deliberately when you need to recover quickly for an upcoming competition.",
     "grenzen": "The methodological quality of the included reviews was low to very low and the reliability of the data was poor."
    }
+  },
+  {
+   "pmid": "42570706",
+   "doi": "10.1016/j.arr.2026.103271",
+   "titel": "Effects of exercise and nutritional interventions on muscle-specific strength in older adults: A systematic review and meta-analysis.",
+   "autoren": "Ohta T, Hatanaka S, Li J u. a.",
+   "jahr": 2026,
+   "journal": "Ageing Res Rev",
+   "art": "Metaanalyse",
+   "thema": "personen",
+   "kern": false,
+   "kurz": "Krafttraining verbessert die muskelmassebezogene Muskelkraft bei älteren Menschen am wirksamsten.",
+   "ergebnis": "Untersucht wurden die Wirkungen von Sport und Ernährung auf die muskelmassebezogene Muskelkraft (Muskelkraft im Verhältnis zur Muskelmasse) bei älteren Menschen ab 60 Jahren. In die Analyse flossen 41 Studien mit insgesamt 3141 Teilnehmenden ein. Krafttraining steigerte diese spezifische Kraft im Schnitt, während Ausdauertraining, Ausdauer- und Krafttraining zusammen oder Nahrungsergänzungen allein keine klaren Verbesserungen zeigten.",
+   "praxis": "Wenn du im höheren Alter deine Kraft bezogen auf deine Muskelmasse verbessern möchtest, solltest du vor allem auf Krafttraining setzen.",
+   "grenzen": "Die Ergebnisse wiesen eine hohe Uneinheitlichkeit zwischen den einzelnen Studien auf.",
+   "studien": 41,
+   "teilnehmer": 3141,
+   "aufgenommen": "2026-12-24",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
   },
   {
    "pmid": "37755666",
@@ -2556,12 +2661,16 @@
    "grund": "Prüfung nicht bestanden: Der Praxis-Abschnitt gibt eine Handlungsempfehlung („könnte ... einen mittleren Reiz … bieten“), die im Abstract nicht vorkommt."
   },
   "41951916": {
-   "versuche": 2,
-   "grund": "Prüfung nicht bestanden: Übertreibung: behauptet, Schwungrad-Training (Flywheel) sei die stärkste Methode für Sprungleistung, obwohl Abstract betont, dass Rest-Redistribution bei höherer Trainingsfrequenz sogar bessere Sprungadaptationen zeigte."
+   "versuche": 3,
+   "grund": "Prüfung nicht bestanden: Angabe von \"studien\": 0 und \"teilnehmer\": 0 – es werden im Abstract keine Zahlen zu Studienanzahl oder Teilnehmenden genannt; die Angabe von 0 ist somit falsch bzw. nicht aus dem Abstract übernehmbar."
   },
   "42228847": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Verwendung von Statistikbegriffen (SMD) in der Zusammenfassung; Verwendung von englischen Fachwörtern (Squat-Jump) in der Zusammenfassung"
+  },
+  "42241794": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Im Feld \"teilnehmer\" wird die Zahl 0 angegeben, obwohl im Abstract keine Angabe zur Gesamtzahl der Teilnehmenden gemacht wird – die Angabe ist falsch bzw. erfunden."
   },
   "42282453": {
    "versuche": 1,
@@ -2582,6 +2691,10 @@
   "42729406": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie „Signifikanz“ etc. - hier wurden zwar keine verbotenen Begriffe direkt genannt, aber im Praxistipp wird ein Ratschlag gegeben („Du musst keine speziellen Pflanzenstoff-Präparate nehmen...”), der laut Anweisung ein Fehler ist („ein Tipp, der nicht aus …"
+  },
+  "42738987": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Die Angabe \"teilnehmer\": 161 ist im Abstract nicht korrekt – 161 Teilnehmende beziehen sich nur auf die drei poolbaren Studien, das vierte Pre-Print-Studie wird nicht berücksichtigt, sodass die Gesamtzahl der eingeschlossenen Teilnehmenden im Abstract nicht 161 beträgt."
   },
   "42924672": {
    "versuche": 1,
@@ -2715,6 +2828,7 @@
   "40456518": "Patienten, Kinder oder Tiere",
   "40469857": "Patienten, Kinder oder Tiere",
   "40493599": "kein Abstract",
+  "40506733": "kein Abstract",
   "40745968": "Patienten, Kinder oder Tiere",
   "40845422": "Patienten, Kinder oder Tiere",
   "40917423": "Patienten, Kinder oder Tiere",
@@ -2724,6 +2838,7 @@
   "41126135": "Patienten, Kinder oder Tiere",
   "41163292": "Patienten, Kinder oder Tiere",
   "41194011": "Patienten, Kinder oder Tiere",
+  "41202431": "Patienten, Kinder oder Tiere",
   "41204079": "Patienten, Kinder oder Tiere",
   "41205420": "Patienten, Kinder oder Tiere",
   "41365305": "Patienten, Kinder oder Tiere",
@@ -2734,12 +2849,17 @@
   "41663490": "KI: Die Studie untersucht das Rumpftraining bei Rückschlagsportlern für sportartspezifische Leistungen und nicht die allgemeinen Effekte von Krafttraining für …",
   "41669221": "KI: Die Arbeit untersucht Rehabilitation nach ACL-Operation, also Patient*innen mit Verletzung, nicht gesunde Erwachsene.",
   "41877354": "KI: Die Studie untersucht Behandlungen mit Medikamenten gegen Übergewicht oder Adipositas und ist daher nicht für gesundes Krafttraining relevant.",
+  "41936385": "KI: Die Arbeit untersucht den Einsatz eines anabolen Medikaments (Nandrolondecanoat) im klinischen Kontext von Muskelschwund und Kachexie statt sportlichem …",
+  "41963558": "KI: Die Studie untersucht Erwachsene mit einer Muskelerkrankung (Myotone Dystrophie Typ 1) und keine gesunden Erwachsenen.",
+  "42030701": "Patienten, Kinder oder Tiere",
   "42045298": "KI: Studie untersucht ältere Menschen mit kognitiver Beeinträchtigung, nicht gesunde Erwachsene.",
   "42155970": "Patienten, Kinder oder Tiere",
   "42245548": "kein Abstract",
   "42309659": "Patienten, Kinder oder Tiere",
   "42422842": "Patienten, Kinder oder Tiere",
   "42484554": "kein Abstract",
+  "42560629": "Patienten, Kinder oder Tiere",
+  "42676087": "Patienten, Kinder oder Tiere",
   "42698552": "Patienten, Kinder oder Tiere",
   "42904163": "Patienten, Kinder oder Tiere",
   "42906887": "Patienten, Kinder oder Tiere",
@@ -2755,7 +2875,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-23",
-  "start": 480
+  "tag": "2026-12-24",
+  "start": 560
  }
 }
