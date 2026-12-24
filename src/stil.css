@@ -1416,6 +1416,9 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
   box-shadow: 0 4px 8px -5px rgba(0, 0, 0, .3), 0 1px 2px rgba(0, 0, 0, .12); font: 500 15px/1.45 "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive; }
 .notiz-streifen .ic { flex: none; width: 17px; height: 17px; margin-top: 2px; }
 .notiz-streifen span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+/* ab 3.181: feste Notiz der Vorlage, immer ganz zu lesen */
+.notiz-fest p { margin: 0; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.notiz-fest p span { display: inline; }
 .notiz-alt { padding-right: 40px; }
 .notiz-alt p { margin: 0; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .notiz-alt p span { display: inline; }

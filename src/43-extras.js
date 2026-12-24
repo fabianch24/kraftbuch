@@ -289,10 +289,10 @@ function naechsterSatz() {
 
 // Notiz zum ganzen Training (ab 3.44, wie in Strong und Hevy): gleiche Haftnotiz wie je Übung, im laufenden Training unter „Mit wem trainiert?“,
 // danach in der Trainingsansicht. Gespeichert als tr.notiz (höchstens 500 Zeichen), geht mit dem Training auf andere Geräte.
-function trainingsZettel(k, wert, setzen, zu) {
+function trainingsZettel(k, wert, setzen, zu, wozu = "Notiz zum Training", beispiel = "Notiz zum Training …", max = 500) {
   return h("div", { class: "notiz-zettel", "data-k": k + "-zettel" },
     zu ? h("button", { type: "button", class: "notiz-zu", "data-k": k + "-zu", "aria-label": "Notiz schließen", onclick: zu }, ic("x")) : null,
-    h("textarea", { class: "notiz-feld", rows: "3", maxlength: "500", "data-k": k, "aria-label": "Notiz zum Training", placeholder: "Notiz zum Training …", value: wert || "", oninput: (e) => setzen(e.target.value) }));
+    h("textarea", { class: "notiz-feld", rows: "3", maxlength: String(max), "data-k": k, "aria-label": wozu, placeholder: beispiel, value: wert || "", oninput: (e) => setzen(e.target.value) }));
 }
 function trainingsNotizAktiv(A) {
   const offen = S.trNotizAuf != null ? S.trNotizAuf : !!(A.notiz || "").trim();
@@ -300,12 +300,25 @@ function trainingsNotizAktiv(A) {
     onclick: () => { S.trNotizAuf = !offen; render(); if (!offen) setTimeout(() => { const f = document.querySelector('[data-k="tr-notiz"]'); if (f) f.focus(); }); } }, ic("notiz"), h("span", null, "Notiz"));
   return [knopfEl, offen ? trainingsZettel("tr-notiz", A.notiz, (v) => { A.notiz = v; ls.set("kb-aktiv", A); }, () => { S.trNotizAuf = false; render(); }) : null];
 }
+// ab 3.181 (Wunsch bei Strong und Hevy): feste Notiz je Vorlage (v.notiz, höchstens 300 Zeichen), steht in jedem Training mit ihr oben.
+const vorlageNotiz = (id) => { const v = id && S.db.vorlagen[id]; return v && !v.weg ? (v.notiz || "").trim() : ""; };
+function notizZurVorlage(A) {
+  const text = vorlageNotiz(A.vorlage);
+  if (!text) return null;
+  return h("div", { class: "notiz-streifen notiz-fest", "data-k": "notiz-vorlage" }, ic("notiz"), h("p", null, h("strong", null, "Jedes Mal: "), h("span", { translate: "no" }, text)));
+}
+function vorlageNotizTeil(v, aend) {
+  if (!(v.notiz || "").trim() && S.vNotizAuf !== v.id)
+    return h("button", { type: "button", class: "text-knopf links notiz-knopf-fertig", "data-k": "v-notiz-knopf", onclick: () => { S.vNotizAuf = v.id; render(); setTimeout(() => { const f = document.querySelector('[data-k="v-notiz"]'); if (f) f.focus(); }); } }, ic("notiz"), "Notiz für jedes Training");
+  return h("div", { class: "stapel eng" }, trainingsZettel("v-notiz", v.notiz, (w) => { v.notiz = w.slice(0, 300); aend(); }, null, "Notiz für jedes Training", "z. B. erst Schultern aufwärmen", 300),
+    h("p", { class: "klein leise" }, "Steht in jedem Training mit dieser Vorlage oben."));
+}
 // ab 3.180 (Wunsch bei Strong und Hevy): die Notiz vom letzten Training derselben Vorlage steht beim nächsten Mal oben, bis man sie wegtippt.
 // Nur vom letzten Mal: hatte das keine Notiz, kommt keine ältere zurück.
 function notizVomLetzten(A) {
   if (!A.vorlage || A.altNotizZu) return null;
   const tr = trainingsNeu().find((x) => x.vorlage === A.vorlage && x.id !== A.id), text = tr && (tr.notiz || "").trim();
-  if (!text) return null;
+  if (!text || text === vorlageNotiz(A.vorlage)) return null;
   return h("div", { class: "notiz-streifen notiz-alt", "data-k": "notiz-alt" }, ic("notiz"),
     h("p", null, h("strong", null, "Notiz vom " + datumText(tr.start) + ": "), h("span", { translate: "no" }, text)),
     h("button", { type: "button", class: "notiz-zu", "data-k": "notiz-alt-zu", "aria-label": "Notiz schließen", onclick: () => { A.altNotizZu = true; ls.set("kb-aktiv", A); render(); } }, ic("x")));
@@ -638,7 +651,7 @@ function kalenderTeil() {
     h("p", { class: "mini leise" }, "Dauer der Termine: " + kalenderDauer() + " Minuten (Schnitt deiner letzten Trainings)." + (aktiverPlan() ? " Wählst du so viele Tage wie dein Plan hat (" + aktiverPlan().tage.length + "), heißt jeder Termin wie sein Plantag." : "") + " Ändern sich die Zeiten, die alten Termine im Kalender löschen."));
 }
 
-function kopfKnoepfe(A) { const [notizK, zettel] = trainingsNotizAktiv(A); return [h("div", { class: "kopf-knoepfe" }, mitKnopf(A, "aktiv"), notizK), zettel, notizVomLetzten(A)]; } /* ab 3.108 ohne „Satz sagen“ (Fabian will es nicht) */
+function kopfKnoepfe(A) { const [notizK, zettel] = trainingsNotizAktiv(A); return [h("div", { class: "kopf-knoepfe" }, mitKnopf(A, "aktiv"), notizK), zettel, notizZurVorlage(A), notizVomLetzten(A)]; } /* ab 3.108 ohne „Satz sagen“ (Fabian will es nicht) */
 
 // Gewichtstempo und Zielgewicht (ab 3.59, Vorbild: MacroFactor zeigt das Tempo des geglätteten Gewichts). Tempo = Änderung des Trends über
 // die letzten bis zu 4 Wochen, umgerechnet auf eine Woche (mindestens 14 Tage Abstand). Einordnung nach gängigen Empfehlungen (Helms u. a. 2014:

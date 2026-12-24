@@ -923,6 +923,15 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(/Notiz vom .*Heute nur leicht <b>/.test(await p.textContent(k('notiz-alt'))) && (await layout(p)).length === 0, breite + ' px: Notiz vom letzten Mal steht oben');
     await p.click(k('notiz-alt-zu')); ok(!(await p.$(k('notiz-alt'))), breite + ' px: Notiz vom letzten Mal schließbar');
     await p.evaluate(() => { delete window.__kb.S.db.trainings['alt-notiz']; window.__kb.render(); });
+    // ab 3.181: feste Notiz der Vorlage steht in jedem Training, geht beim Teilen per Link mit
+    await p.evaluate(() => { const K = window.__kb; K.S.db.vorlagen['start-push'].notiz = 'Erst Schultern aufwärmen'; K.S.db.trainings['alt-notiz'] = { id: 'alt-notiz', name: 'Push', vorlage: 'start-push', start: Date.now() - 864e5, ende: Date.now() - 864e5 + 36e5, t: 1, notiz: 'Erst Schultern aufwärmen', uebungen: [] }; K.render(); });
+    ok(/Jedes Mal: Erst Schultern aufwärmen/.test(await p.textContent(k('notiz-vorlage'))) && !(await p.$(k('notiz-alt'))) && (await layout(p)).length === 0, breite + ' px: Notiz der Vorlage steht oben, gleiche vom letzten Mal nicht doppelt');
+    const geteilt = await p.evaluate(async () => { const K = window.__kb, g = await K.teilLesen(await K.teilenLink(K.teilPaket('v', 'Push', [{ ...K.S.db.vorlagen['start-push'], notiz: 'Zeile 1\nZeile 2 <b>' }]))); return g.tage[0].notiz; });
+    ok(geteilt === 'Zeile 1\nZeile 2 <b>', breite + ' px: Notiz der Vorlage geht beim Teilen per Link mit');
+    await p.evaluate(() => { const K = window.__kb; delete K.S.db.trainings['alt-notiz']; delete K.S.db.vorlagen['start-push'].notiz; K.zeige('vorlage', { id: 'start-push' }); });
+    await p.click(k('v-notiz-knopf')); await p.fill(k('v-notiz'), 'Bank Stufe 2');
+    ok(await p.evaluate(() => window.__kb.S.db.vorlagen['start-push'].notiz) === 'Bank Stufe 2' && (await layout(p)).length === 0, breite + ' px: Notiz im Vorlagen-Editor eintragen');
+    await p.evaluate(() => { const K = window.__kb; delete K.S.db.vorlagen['start-push'].notiz; K.S.vNotizAuf = null; K.zeige('training'); });
     await p.click(k('notiz-0-knopf')); await p.waitForSelector(k('notiz-0-zettel'));
     await p.fill(k('notiz-0'), 'Bank auf Stufe 3');
     ok((await layout(p)).length === 0 && !/Sitzposition/.test(await p.getAttribute(k('notiz-0'), 'placeholder')), breite + ' px: Haftnotiz offen, passt, kein Sitzpositions-Beispiel ' + JSON.stringify(await layout(p)));
