@@ -1058,7 +1058,8 @@ function ersatzTeil(D, zeileVon) {
   const uebungen = D.plan ? S.planEntwurf && S.planEntwurf.plan.tage[D.tag].uebungen : S.aktiv && S.aktiv.uebungen, x = uebungen && uebungen[D.xi];
   if (!x || (D.gruppe && D.gruppe !== uebung(x.u).gruppe)) return [];
   const liste = ersatzListe(x.u, uebungen.map((y) => y.u));
-  if (!liste.length) return [];
+  // ab 3.164: ohne andere Übung (z. B. Wadenheben) sagen, wo das andere Gerät steckt
+  if (!liste.length) return variantenVon(uebung(x.u)).length ? [h("p", { class: "klein leise wahl-hinweis", "data-k": "wahl-ersatz-variante" }, "Nur ein anderes Gerät? Wähl es direkt an der Übung bei „Variante“.")] : [];
   return [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-ersatz" }, "Passt als Ersatz"),
     ...liste.map((e) => zeileVon(e.u, "e-", e.beide.map((k) => MUSKEL_NAME[k]).join(", ")))];
 }

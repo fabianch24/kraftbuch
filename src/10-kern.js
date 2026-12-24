@@ -199,10 +199,23 @@ function rekorde(uid, ohne, ort) {
   }
   return r;
 }
-// Das letzte fertige Training mit dieser Übung (für „Vorher“ und die Empfehlung)
-function letzteMit(uid, ohne, ort) {
-  for (const tr of trainingsNeu()) if (tr.id !== ohne) { const x = tr.uebungen.find((y) => y.u === uid && (ort === undefined || ortVon(y) === ort) && y.saetze.some((s) => s.ok)); if (x) return { tr, x }; }
-  return null;
+// ab 3.164 (Wunsch bei Hevy: „Vorher“ aus derselben Vorlage): Dieselbe Übung einmal schwer (5 bis 8) und einmal leicht (10 bis 15) wird getrennt verglichen.
+// Entscheidend ist der Wiederholungsbereich, nicht die Vorlage. Bereiche, die sich nur an einer Zahl berühren, gelten als verschieden.
+function bereichPasst(y, wie) {
+  if (!wie || !y.ziel || !wie.ziel) return true;
+  const a = y.ziel, b = Math.max(a, y.bis || a), c = wie.ziel, d = Math.max(c, wie.bis || c);
+  return a === b || c === d ? a <= d && c <= b : Math.max(a, c) < Math.min(b, d);
+}
+// Das letzte fertige Training mit dieser Übung (für „Vorher“ und die Empfehlung). Mit „wie“ (ziel, bis) zuerst eines im passenden Bereich.
+function letzteMit(uid, ohne, ort, wie) {
+  let sonst = null;
+  for (const tr of trainingsNeu()) if (tr.id !== ohne) {
+    const alle = tr.uebungen.filter((y) => y.u === uid && (ort === undefined || ortVon(y) === ort) && y.saetze.some((s) => s.ok));
+    if (!alle.length) continue;
+    const x = alle.find((y) => bereichPasst(y, wie)); if (x) return { tr, x };
+    sonst = sonst || { tr, x: alle[0] };
+  }
+  return sonst;
 }
 // Verlauf je Training für die Kurve: bester geschätzter Maximalwert, schwerster Satz, Volumen der Übung
 function verlaufUebung(uid, ort) {
@@ -219,10 +232,19 @@ function verlaufUebung(uid, ort) {
 // des Bereichs, dann das nächste machbare Gewicht und zurück zum unteren Ende. Mehr Wiederholungen wirken für Muskelaufbau ähnlich wie mehr Gewicht
 // (Plotkin et al. 2022). Viel Luft (im Schnitt 3 oder mehr Wiederholungen in Reserve) erlaubt einen größeren Schritt, weniger als beim Training davor
 // bei gleichem Gewicht spricht gegen eine Steigerung (Helms et al. 2016).
-function letzteZwei(uid, ohne) { const aus = []; for (const tr of trainingsNeu()) { if (aus.length > 1) break; if (tr.id === ohne || tr.leicht) continue; /* ab 3.54: leichte Woche zählt nicht für die Steigerung */ const x = tr.uebungen.find((y) => y.u === uid && ortVon(y) === ortAktuell(uid) && y.saetze.some((s) => s.ok)); if (x) aus.push({ tr, x }); } return aus; }
-function empfehlung(x, ohne) { const e = empfehlungRoh(x, ohne); if (e && !e.quelle) e.quelle = "Plotkin u. a. 2022"; return e; }
+function letzteZwei(uid, ohne, wie) { const aus = []; for (const tr of trainingsNeu()) { if (aus.length > 1) break; if (tr.id === ohne || tr.leicht) continue; /* ab 3.54: leichte Woche zählt nicht für die Steigerung */ const x = tr.uebungen.find((y) => y.u === uid && ortVon(y) === ortAktuell(uid) && bereichPasst(y, wie) && y.saetze.some((s) => s.ok)); if (x) aus.push({ tr, x }); } return aus; }
+// ab 3.164: Diesen Bereich noch nie trainiert, die Übung aber schon: Gewicht aus dem letzten Mal umrechnen (Epley, 2 Wiederholungen Reserve), lieber etwas zu leicht.
+function bereichWechsel(x, ohne) {
+  const l = letzteZwei(x.u, ohne)[0], std = standardBereich(x.u); if (!l || !x.ziel || std.einheit !== "wdh" || istHilfe(x.u)) return null;
+  const arbeit = l.x.saetze.filter((s) => s.ok && s.art !== "w" && s.kg > 0 && s.wdh > 0); if (!arbeit.length) return null;
+  const best = arbeit.reduce((a, s) => (e1rm(s.kg, s.wdh) > e1rm(a.kg, a.wdh) ? s : a)), kg = naechstesGewicht(e1rm(best.kg, best.wdh) / (1 + (x.ziel + 2) / 30), uebung(x.u).geraet, 0);
+  if (!(kg > 0)) return null;
+  const bereich = x.bis > x.ziel ? x.ziel + " bis " + x.bis : String(x.ziel);
+  return { text: "Mit " + bereich + " Wiederholungen hast du diese Übung noch nicht gemacht. Zuletzt " + kgText(best.kg) + " kg × " + best.wdh + ", heute also etwa " + kgText(kg) + " kg.", kg, wdh: x.ziel, ohneQuelle: true };
+}
+function empfehlung(x, ohne) { const e = empfehlungRoh(x, ohne); if (e && !e.quelle && !e.ohneQuelle) e.quelle = "Plotkin u. a. 2022"; return e; }
 function empfehlungRoh(x, ohne) {
-  const [l, v] = letzteZwei(x.u, ohne); if (!l) return null;
+  const [l, v] = letzteZwei(x.u, ohne, x); if (!l) return bereichWechsel(x, ohne);
   const std = standardBereich(x.u), z0 = x.ziel || l.x.ziel, ziel = z0 || std.ziel, bis = Math.max(ziel || 0, x.bis || l.x.bis || (z0 ? 0 : std.bis)), arbeit = l.x.saetze.filter((s) => s.ok && s.art !== "w");
   if (!ziel || !arbeit.length) return null;
   const hilfe = istHilfe(x.u), top = (hilfe ? Math.min : Math.max)(...arbeit.map((s) => s.kg || 0)), geraet = uebung(x.u).geraet, last = (kg) => kgText(kg) + (hilfe ? " kg Hilfe" : " kg"), e = EINHEIT_NAME[std.einheit], bereich = (bis > ziel ? ziel + " bis " + bis : String(ziel)) + " " + e;

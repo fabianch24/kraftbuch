@@ -43,7 +43,7 @@ function starteTraining(vorlage) {
 const nameNachZeit = (t) => { const h = new Date(t).getHours(); return h < 11 ? "Training am Morgen" : h < 17 ? "Training am Mittag" : "Training am Abend"; };
 // Vorschlag für einen Satz: nach einem fertigen Arbeitssatz dessen Gewicht, sonst die Empfehlung, sonst der gleiche Satz vom letzten Mal
 function vorschlag(x, i) {
-  const ohne = S.aktiv && S.aktiv.id, l = letzteMit(x.u, ohne, ortAktuell(x.u)), warm = !!(x.saetze[i] && x.saetze[i].art === "w");
+  const ohne = S.aktiv && S.aktiv.id, l = letzteMit(x.u, ohne, ortAktuell(x.u), x), warm = !!(x.saetze[i] && x.saetze[i].art === "w");
   const nr = x.saetze.slice(0, i).filter((s) => (s.art === "w") === warm).length; // Aufwärm- und Arbeitssätze getrennt mit dem letzten Mal vergleichen
   const alt = l ? l.x.saetze.filter((s) => s.ok && (s.art === "w") === warm)[nr] || null : null;
   const oben = i > 0 ? x.saetze[i - 1] : null, emp = empfehlung(x, ohne), pk = planKg(x, ohne);
@@ -119,7 +119,7 @@ function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " ent
 function besterWert(saetze, uid) { const z = saetze.filter(zaehlt), mitKg = istHilfe(uid) || z.some((s) => s.kg > 0); return { wert: Math.max(0, ...z.map((s) => mitKg ? leistung(uid, s.kg, s.wdh) : s.wdh)), wdh: !mitKg, ...(istHilfe(uid) && z.length ? { hilfe: Math.min(...z.map((s) => s.kg)) } : {}) }; }
 function trainingRueckmeldung(tr) {
   return tr.uebungen.map((x) => {
-    const ort = ortVon(x), jetzt1 = besterWert(x.saetze, x.u), vor = letzteMit(x.u, tr.id, ort), alt = vor ? besterWert(vor.x.saetze, x.u) : null;
+    const ort = ortVon(x), jetzt1 = besterWert(x.saetze, x.u), vor = letzteMit(x.u, tr.id, ort, x), alt = vor ? besterWert(vor.x.saetze, x.u) : null;
     const reihe = Object.values(S.db.trainings).filter((t) => t.ende && t.start <= tr.start && t.start >= tr.start - 56 * 864e5).sort((a, b) => a.start - b.start) // ab 3.123: nur die letzten 8 Wochen
       .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u && ortVon(y) === ort).flatMap((y) => y.saetze), x.u).wert).filter((v) => v > 0).slice(-6);
     const e = empfehlung({ u: x.u, ziel: x.ziel, bis: x.bis });
@@ -171,7 +171,7 @@ function planKg(x, ohne) { return null; /* ab 3.129 (Fabian: „das Gewicht in m
 function planGewicht(x, ohne) { // Arbeitsgewicht laut Plan für die Anzeige in „Mein Plan“ und den Vergleich beim Beenden
   const pk = planKg(x, ohne); if (pk != null) return pk;
   const e = empfehlung(x, ohne); if (e && e.kg != null) return e.kg;
-  const l = letzteMit(x.u, ohne, ortAktuell(x.u)), werte = l ? l.x.saetze.filter((s) => s.ok && s.art !== "w").map((s) => s.kg || 0) : [], top = werte.length ? (istHilfe(x.u) ? Math.min : Math.max)(...werte) : 0;
+  const l = letzteMit(x.u, ohne, ortAktuell(x.u), x), werte = l ? l.x.saetze.filter((s) => s.ok && s.art !== "w").map((s) => s.kg || 0) : [], top = werte.length ? (istHilfe(x.u) ? Math.min : Math.max)(...werte) : 0;
   return top > 0 ? top : null;
 }
 const warmN = (x) => x.saetze.filter((s) => s.art === "w").length; // Aufwärmsätze einer Übung im Training

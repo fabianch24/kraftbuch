@@ -33,6 +33,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Frage an Fabian: Ältere Trainings beim bewegten Gewicht auch so rechnen (beide Hanteln und Seiten)? Geht nur, wenn er je Hantel und je Seite eingetragen hat.
 
 ## Stand
+- 24.12.: 3.164.0 = „Zuletzt“ und Vorschlag je Wiederholungsbereich (`bereichPasst`, `letzteMit(uid, ohne, ort, x)`, `bereichWechsel` in src/10-kern.js). Wer das letzte Training für einen Vorschlag sucht, gibt `x` mit. Nächste Punkte: doku/ideen.md.
 - 24.12.: 3.163.0 = „Übung tauschen“ schlägt oben passenden Ersatz vor (`ersatzListe` in src/43-extras.js: gleiches Plan-Muster vor gleichem ersten Zielmuskel). Übung ohne Sätze ohne leere Kästen. Durchlauf als neuer Nutzer (Suche, drei Wochen, Fortschritt, Bearbeiten, ohne Netz) ohne schwere Fehler; Kleines in doku/ideen.md.
 - 24.12.: 3.162.0 = Übungsnamen auf Deutsch. Namen ändern: werkzeug/namen_de.json (bzw. VT/GRUPPEN_NAME in werkzeug/katalog.py) und den alten Namen in werkzeug/namen_alt.json ergänzen. Nie Namen als Schlüssel speichern. Aufpassen: „einarm“ im Namen ändert die Rechnung des bewegten Gewichts (zweiHanteln), „halten“ die Einheit (standardBereich).
 - 24.12.: 3.161.0 = Übungskarte kompakter (`.ue-werkzeug`: Variante, Notiz, Tipp in einer Zeile; vorhandene Notiz als `notiz-streifen`). `S.notizAuf[uid]` heißt jetzt nur „Zettel offen“. Nächster Punkt: doku/ideen.md.

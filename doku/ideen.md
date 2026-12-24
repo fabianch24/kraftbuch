@@ -1,12 +1,11 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.163.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.164.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-Stand nach dem Durchlauf als neuer Nutzer (3.163: Suche, drei Wochen mit sieben Trainings, Fortschritt, Nachbearbeiten, ohne Netz): nichts Kaputtes mehr gefunden, nur Kleines.
-1. **Runder KI-Knopf** verdeckt beim ersten Öffnen am Handy einen Teil von „Bearbeiten“ der ersten Vorlage (nach etwas Scrollen frei).
-2. **Tauschen ohne Ersatzliste:** Bei Wadenheben ist der Ersatz eine Variante derselben Übung. Ein Satz im Fenster („andere Geräte: im Variantenfeld“) würde das erklären.
-3. **Name** „Einbeinigen Hip Thrust halten“ klingt falsch (werkzeug/namen_de.json, alten Namen in namen_alt.json).
+1. **Eigenes Stangengewicht für die Multipresse** (und frei wählbar, nicht nur 20/15/10 kg): Wunsch bei Strong, die Multipresse rechnet hier wie die Langhantel. Falsche Scheibenangabe, wenn die Stange leichter ist. Klein.
+2. **Schwer und leicht auch in Rückmeldung und Kurve trennen:** Seit 3.164 gilt die Trennung für „Zuletzt“ und Vorschlag. Die Stillstands-Meldung nach dem Training mischt die Bereiche noch.
+3. **Erstes Aufwärmen erklären:** Wer neu ist, entdeckt die Aufwärmsätze zufällig (Wunsch bei Hevy nach einer kurzen Anleitung). Nur ein Satz an der richtigen Stelle, keine Führung durch die App.
 
 ## Nur bei Bedarf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.
@@ -37,4 +36,9 @@ Fachleute-Zahlen dazu, warum Leute aufhören, waren in den gefundenen Artikeln o
 - Alpha Progression: https://apps.apple.com/DE/app/id1462277793 und https://appsrankings.com/de/app/1462277793/alpha-progression-gym-tracker
 - Kritik an Trainings-Apps nach Themen: https://unstar.app/blog/strava-strong-fitbod-nike-run-club-peloton-apple-fitness-workout-apps-ranked-2026 (Anbieter einer Auswertungs-Software, Zahl der Bewertungen nicht genannt)
 - Vergleich von 12 Apps: https://killbill.ch/de/magazin/apps/beste-gym-apps
+- Hevy, Einstellung „Zuletzt aus derselben Vorlage“ (Anlass für 3.164): https://help.hevyapp.com/hc/en-us/articles/34105442929943-Previous-Workout-Values-Vs-Routine-Values-How-to-Adjust-in-Settings
+- Hevy, Bewertungen (Uhr-Ansicht): https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350?see-all=reviews&platform=watch
+- Strong, Bewertungen (Stangengewicht, Übungen umbenennen): https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577
+- Boostcamp, App Store: https://apps.apple.com/us/app/boostcamp-gym-workout-fitness/id1529354455
+- Auswertung von Reddit-Beiträgen (vom Anbieter einer eigenen App, ohne Zahlen): https://www.corahealth.app/blog/best-workout-tracker-reddit
 - Ältere Auswertung: doku/nachtschicht.md

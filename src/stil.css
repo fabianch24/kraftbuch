@@ -1202,6 +1202,7 @@ button.mv-name.an { color: var(--blau); font-weight: 650; }
 .best-zeile { width: 100%; background: none; border: 0; border-top: 1px solid var(--linie-2); padding: 8px 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .best-zeile strong { font-size: 17px; }
 /* ab 3.77 Zuletzt benutzt in der Übungswahl */
+.wahl-hinweis { padding: 10px 12px 0; margin: 0; }
 .wahl-titel { margin: 10px 4px 2px; text-transform: uppercase; letter-spacing: .04em; font-size: .72rem; }
 .wahl-titel:first-child { margin-top: 2px; }
 

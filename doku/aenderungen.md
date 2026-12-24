@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.164.0: Schwer und leicht getrennt vergleichen
+- Dieselbe Übung einmal mit 5 bis 8 und einmal mit 10 bis 15 Wiederholungen: „Zuletzt“, Vorschlag und Tipp kommen aus dem letzten Training im passenden Bereich. Vorher hieß es am leichten Tag, man solle beim schweren Gewicht bleiben.
+- In einem Bereich, den man noch nie trainiert hat, rechnet das Kraftbuch das Gewicht aus dem letzten Mal um und sagt das im Tipp.
+- Beim ersten Öffnen verdeckt der KI-Knopf „Bearbeiten“ nicht mehr (er erscheint dort ab dem ersten Training oder Plan).
+- Tauschen ohne Ersatzliste (zum Beispiel Wadenheben) sagt, dass andere Geräte bei „Variante“ stehen.
+- Name: „Hip Thrust einbeinig halten“.
+
 ## 3.163.0: Passender Ersatz beim Tauschen
 - „Übung tauschen“ zeigt oben bis zu fünf Übungen, die dieselben Muskeln treffen, mit den Muskeln darunter. Gilt im Training und im Plan. Vorher stand dort die ganze Muskelgruppe nach Alphabet.
 - Eine Übung ohne einen einzigen Satz zeigt keine leeren Bestwert-Kästen, kein Ziel und keine leere Kurve mehr, nur einen Satz dazu.

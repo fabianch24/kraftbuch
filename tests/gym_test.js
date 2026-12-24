@@ -548,6 +548,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const { ctx, p, fehler } = await neueSeite(b, breite, schema);
     // ab 3.150: Beim ersten Öffnen steht statt Wochenziel und leerem Training die Frage, womit man anfangen will. Danach gilt die Reihenfolge von 3.24.
     const e = await p.evaluate(() => { const q = (x) => document.querySelector('[data-k="' + x + '"]'); return { karte: !!q('einstieg'), haupt: q('plan-erstellen').classList.contains('haupt'), woche: !!q('woche'), import: !!q('einstieg-import'), konto: !!q('einstieg-anmelden') }; });
+    ok(!(await p.$(k('ki-punkt'))), 'Erstes Öffnen: KI-Punkt verdeckt nichts (3.164)');
     ok(e.karte && e.haupt && !e.woche && e.import && e.konto && (await layout(p)).length === 0, 'Erstes Öffnen (' + breite + ', ' + schema + '): Einstieg mit Plan als Hauptknopf ' + JSON.stringify(e));
     await p.click(k('einstieg-import')); ok(!!(await p.$(k('import-csv-knopf'))), 'Einstieg: „Von Strong oder Hevy wechseln“ führt zum Import');
     await p.evaluate(() => { const K = window.__kb, t = Date.now() - 864e5; K.S.db.trainings.alt = { id: 'alt', name: 'A', t, start: t, ende: t + 36e5, uebungen: [{ u: 'liegestuetze', saetze: [{ kg: 0, wdh: 8, art: 'n', ok: true }] }] }; K.zeige('training'); });
@@ -1454,6 +1455,21 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const halb = await p.evaluate(() => ['one-arm-single-leg-kettlebell-romanian-deadlift', 'barbell-box-squat', 'smith-machine-bench-press', 'db-preacher-curl'].map((id) => window.__kb.uebung(id).name));
     ok(!halb.some((n) => /Romanian|Deadlift|Box-Kniebeuge Langhantel|^Multipresse|^Kurzhantel Preacher/.test(n)), 'Keine halb englischen Namen: ' + halb.join(' | '));
     ok(!fehler.length, 'Übungsnamen ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
+  // ab 3.164: schwer und leicht getrennt vergleichen; ganz neuer Bereich rechnet das Gewicht um
+  {
+    const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
+    const start = (ziel, bis) => p.evaluate(([ziel, bis]) => { const K = window.__kb; K.S.aktiv = null; K.S.db.einst.aufwaermAuto = false; const id = 'v' + ziel;
+      K.S.db.vorlagen[id] = { id, name: id, t: Date.now(), uebungen: [{ u: 'bankdruecken', saetze: 1, ziel, bis }] }; K.zeige('vorlage', { id }); K.zeige('training'); }, [ziel, bis]);
+    await p.evaluate(() => { const K = window.__kb, tag = (id, vor, ziel, bis, kg, wdh) => { const t = Date.now() - vor * 864e5; K.S.db.trainings[id] = { id, name: id, t, start: t, ende: t + 36e5, uebungen: [{ u: 'bankdruecken', ziel, bis, saetze: [{ kg, wdh, art: 'n', ok: true }] }] }; };
+      tag('leicht12', 5, 10, 15, 60, 12); tag('schwer', 2, 5, 8, 100, 5); });
+    const zeile = async (ziel, bis) => { await start(ziel, bis); await p.click(k('vorlage-start-v' + ziel)); await p.waitForSelector(k('ok-0-0'));
+      return { vorher: (await p.textContent(k('vorher-0-0'))).trim(), kg: await p.getAttribute(k('kg-0-0'), 'placeholder') }; };
+    const l = await zeile(10, 15), s = await zeile(5, 8), n = await zeile(20, 25);
+    ok(l.vorher === '60 × 12' && l.kg === '60' && s.vorher === '100 × 5', '„Zuletzt“ aus dem passenden Wiederholungsbereich (3.164): ' + JSON.stringify([l, s]));
+    ok(n.vorher === '100 × 5' && Number(n.kg.replace(',', '.')) > 40 && Number(n.kg.replace(',', '.')) < 75, 'Neuer Bereich: Gewicht umgerechnet statt 100 kg (3.164): ' + JSON.stringify(n));
+    ok(!fehler.length, 'Bereiche ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
   await b.close(); server.close();
