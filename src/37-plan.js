@@ -224,20 +224,24 @@ function viewPlan() {
   const o = S.planWahl = S.planWahl || { ...PLAN_STANDARD, ...((aktiverPlan() || {}).optionen || {}) };
   const planFrage = (titel, k, werte) => h("div", { class: "stapel eng" }, h("p", { class: "fett" }, titel), h("div", { class: "segment umbruch-segment", role: "group", "aria-label": titel },
     werte.map(([w, t]) => h("button", { type: "button", "data-k": "pw-" + k + "-" + w, "aria-pressed": o[k] === w ? "true" : "false", onclick: () => { o[k] = w; render(); } }, t))));
-  const plan = planAktuell(o), mus = planMuskeln(plan);
-  return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("training") }, ic("links"), "Training"), h("h1", null, "Plan erstellen"),
-      h("p", { class: "leise" }, "Wähle Tage und Dauer. Darunter siehst du sofort deinen Plan.")),
+  // Ab 3.152 (Fabians Dauerauftrag, „zu voll“): erst eine ruhige Liste zum Lesen, „Anpassen“ blendet die Werkzeuge ein, die Rückmeldung ist
+  // zugeklappt, „Plan übernehmen“ steht immer unten.
+  const plan = planAktuell(o), mus = planMuskeln(plan), an = !!S.planAnpassen;
+  const rm = planRueckmeldung(plan, o), hinweise = rm.filter((r) => !r.ok).length, getauscht = Object.keys(S.planTausch || {}).length > 0;
+  return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("training") }, ic("links"), "Training"), h("h1", null, "Plan erstellen")),
     h("div", { class: "karte stapel" },
-      planFrage("Wie viele Tage pro Woche?", "tage", [[2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"]]),
-      planFrage("Wie viele Minuten pro Training?", "dauer", [[45, "45"], [60, "60"], [75, "75"], [90, "90"]]),
-),
-    h("h2", { "data-k": "plan-name" }, plan.name),
+      planFrage("Tage pro Woche", "tage", [[2, "2"], [3, "3"], [4, "4"], [5, "5"], [6, "6"]]),
+      planFrage("Minuten pro Training", "dauer", [[45, "45"], [60, "60"], [75, "75"], [90, "90"]])),
+    h("div", { class: "zeile plan-titel" }, h("h2", { class: "dehn", "data-k": "plan-name" }, plan.name),
+      knopf(an ? "Fertig" : "Anpassen", () => { S.planAnpassen = !an; render(); }, "plan-anpassen", "klein zweit")),
+    an ? h("p", { class: "klein leise" }, "Tippe auf eine Übung, um sie zu tauschen. Die Pfeile verschieben, − und + ändern die Sätze, „Supersatz“ verbindet mit der nächsten Übung.") : null,
     h("div", { class: "raster" }, plan.tage.map((t, i) => h("article", { class: "kachel farbe-" + t.farbe, "data-k": "plan-tag-" + i }, h("h3", null, "Tag " + (i + 1) + ": " + t.name),
       h("ul", { class: "plan-liste" }, t.uebungen.map((x, xi) => { const ss = !!(x.ss && t.uebungen[xi + 1] && t.uebungen[xi + 1].ss === x.ss), name = uebung(x.u).name;
-        return h("li", { class: "plan-ue stapel eng" + (x.ss ? " im-supersatz" : "") },
+        return h("li", { class: "plan-ue stapel eng" + (an ? "" : " lesen") + (x.ss ? " im-supersatz" : "") },
           h("div", { class: "zeile" }, h("span", { class: "zahl" }, x.saetze + " × " + x.ziel + "–" + x.bis),
             h("button", { type: "button", class: "text-knopf dehn links plan-ue-name", "data-k": "plan-tausch-" + i + "-" + xi, title: "Tippen zum Tauschen", onclick: () => { S.dialog = { art: "wahl", fuer: "plan", plan: true, tag: i, xi, gew: [], gruppe: uebung(x.u).gruppe, einzeln: true }; render(); } }, name),
-            h("button", { type: "button", class: "text-knopf", "data-k": "plan-weg-" + i + "-" + xi, "aria-label": name + " entfernen", onclick: () => planWeg(i, xi) }, "×")),
+            an ? h("button", { type: "button", class: "text-knopf", "data-k": "plan-weg-" + i + "-" + xi, "aria-label": name + " entfernen", onclick: () => planWeg(i, xi) }, "×") : null),
+          !an ? null :
           h("div", { class: "zeile plan-werkzeug" }, // ab 3.9: verschieben, Sätze, Supersatz
             h("button", { type: "button", class: "text-knopf klein", "data-k": "plan-hoch-" + i + "-" + xi, "aria-label": name + " nach oben", disabled: xi === 0, onclick: () => planVerschieben(i, xi, -1) }, ic("hoch")),
             h("button", { type: "button", class: "text-knopf klein runter", "data-k": "plan-runter-" + i + "-" + xi, "aria-label": name + " nach unten", disabled: xi === t.uebungen.length - 1, onclick: () => planVerschieben(i, xi, 1) }, ic("hoch")),
@@ -245,19 +249,21 @@ function viewPlan() {
             h("span", { class: "klein" }, x.saetze + (x.saetze === 1 ? " Satz" : " Sätze")),
             h("button", { type: "button", class: "text-knopf klein", "data-k": "plan-satz-mehr-" + i + "-" + xi, "aria-label": "Ein Satz mehr", disabled: x.saetze >= 12, onclick: () => planSaetze(i, xi, 1) }, "+"),
             xi < t.uebungen.length - 1 ? h("button", { type: "button", class: "text-knopf klein", "data-k": "plan-ss-" + i + "-" + xi, "aria-pressed": ss ? "true" : "false", title: "Mit der nächsten Übung als Supersatz", onclick: () => planSupersatz(i, xi) }, ss ? "Supersatz ✓" : "Supersatz") : null)); })),
-      knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: "plan", tag: i, gew: [] }; render(); }, "plan-dazu-" + i, "klein zweit")))),
-    h("p", { class: "klein leise" }, "Tippe auf eine Übung, um sie zu tauschen. Mit den Pfeilen verschiebst du sie, mit − und + änderst du die Sätze, „Supersatz“ verbindet sie mit der nächsten Übung. Über „Übung hinzufügen“ kommen auch deine eigenen Übungen in den Plan."),
-    S.planEntwurf && S.planEntwurf.geaendert ? knopf("Änderungen verwerfen", () => { S.planEntwurf = null; S.planTausch = {}; render(); }, "plan-zuruecksetzen", "klein text-knopf") : null,
-    h("section", { class: "karte stapel", "data-k": "plan-rueckmeldung" }, h("h2", null, "Rückmeldung zum Plan"),
-      planRueckmeldung(plan, o).map((r, ri) => h("div", { class: "zeile plan-rm", "data-k": "plan-rm-" + ri }, h("span", { class: "rm-zeichen " + (r.ok ? "gut" : "achtung"), "aria-label": r.ok ? "passt" : "Hinweis" }, r.ok ? "✓" : "!"),
-        h("span", { class: "dehn klein" }, r.text, r.quelle ? h("span", { class: "leise" }, " (" + r.quelle + ")") : null)))),
-    h("section", { class: "karte stapel" }, h("h2", null, "Sätze pro Muskel und Woche"), muskelBalken(mus, {}),
-      h("button", { type: "button", class: "text-knopf links", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Was Studien zum Trainingsvolumen sagen")),
-    kiPlanTeil(planFuerKi(plan.name, plan.tage, { tage: o.tage, dauer: o.dauer })),
-    h("p", { class: "klein leise" }, "Die Gewichte trägst du beim ersten Training selbst ein. Danach schlägt das Kraftbuch vor, wann du steigerst: erst mehr Wiederholungen, und wenn alle Sätze das obere Ende des Bereichs erreichen, mehr Gewicht."),
-    aktiverPlan() ? h("p", { class: "klein fehler" }, "Dein bisheriger Plan „" + aktiverPlan().name + "“ wird dabei ersetzt.") : null,
-    Object.keys(S.planTausch || {}).length ? h("p", { class: "klein leise", "data-k": "plan-tausch-hinweis" }, "Deine getauschten Übungen bleiben, auch wenn du Tage oder Dauer änderst.") : null,
-    knopf("Plan übernehmen", () => { planUebernehmen(plan); S.planEntwurf = null; S.planTausch = null; }, "plan-uebernehmen", "haupt breit")];
+      an ? knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: "plan", tag: i, gew: [] }; render(); }, "plan-dazu-" + i, "klein zweit") : null))),
+    getauscht ? h("p", { class: "klein leise", "data-k": "plan-tausch-hinweis" }, "Deine getauschten Übungen bleiben, auch wenn du Tage oder Dauer änderst.") : null,
+    an && S.planEntwurf && S.planEntwurf.geaendert ? knopf("Änderungen verwerfen", () => { S.planEntwurf = null; S.planTausch = {}; render(); }, "plan-zuruecksetzen", "klein text-knopf") : null,
+    h("button", { type: "button", class: "karte zeile plan-mehr", "data-k": "plan-mehr", "aria-expanded": S.planMehr ? "true" : "false", onclick: () => { S.planMehr = !S.planMehr; render(); } },
+      h("span", { class: "dehn links" }, h("span", { class: "fett" }, "Rückmeldung zum Plan"), h("span", { class: "klein leise" }, hinweise ? hinweise + (hinweise === 1 ? " Hinweis" : " Hinweise") : "Passt so")), ic("rechts")),
+    !S.planMehr ? null : [
+    h("section", { class: "karte stapel", "data-k": "plan-rueckmeldung" }, rm.map((r, ri) => h("div", { class: "zeile plan-rm", "data-k": "plan-rm-" + ri }, h("span", { class: "rm-zeichen " + (r.ok ? "gut" : "achtung"), "aria-label": r.ok ? "passt" : "Hinweis" }, r.ok ? "✓" : "!"),
+          h("span", { class: "dehn klein" }, r.text, r.quelle ? h("span", { class: "leise" }, " (" + r.quelle + ")") : null)))),
+      h("section", { class: "karte stapel" }, h("h2", null, "Sätze pro Muskel und Woche"), muskelBalken(mus, {}),
+        h("button", { type: "button", class: "text-knopf links", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Was Studien zum Trainingsvolumen sagen")),
+      kiPlanTeil(planFuerKi(plan.name, plan.tage, { tage: o.tage, dauer: o.dauer })),
+      h("p", { class: "klein leise" }, "Die Gewichte trägst du beim ersten Training selbst ein. Danach schlägt das Kraftbuch vor, wann du steigerst: erst mehr Wiederholungen, und wenn alle Sätze das obere Ende des Bereichs erreichen, mehr Gewicht.")],
+    h("div", { class: "plan-los stapel eng" },
+      aktiverPlan() ? h("p", { class: "klein fehler" }, "Ersetzt deinen Plan „" + aktiverPlan().name + "“.") : null,
+      knopf("Plan übernehmen", () => { planUebernehmen(plan); S.planEntwurf = null; S.planTausch = null; }, "plan-uebernehmen", "haupt breit"))];
 }
 
 // Mein Plan (ab 3.9, Fabians Wunsch „den Trainingsplan immer sehen und bearbeiten können“): alle Tage des Plans mit Übungen, Sätzen und

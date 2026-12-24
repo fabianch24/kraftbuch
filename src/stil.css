@@ -180,9 +180,12 @@ input, select, textarea { font-size: max(16px, 1em); }
 .griff .ic { stroke-width: 3.2; } .griff:active { cursor: grabbing; }
 .zieht { position: relative; z-index: 5; box-shadow: 0 14px 34px rgba(0, 0, 0, .28); transition: none; }
 .plan-ue { display: flex; align-items: center; gap: 6px; } .plan-ue-name { text-align: left; padding: 2px 0; font-size: 14px; }
+.plan-los { position: sticky; bottom: calc(var(--unten-h, 80px) + 8px); z-index: 5; } .plan-los .fehler { align-self: center; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--blatt); }
+.plan-los .knopf { box-shadow: 0 10px 28px -8px rgba(8, 12, 40, .4); }
+.plan-mehr { width: 100%; flex-direction: row; align-items: center; text-align: left; color: inherit; font: inherit; } .plan-mehr .dehn { display: flex; flex-direction: column; }
 .plan-rm { align-items: flex-start; } .rm-zeichen { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
 .rm-zeichen.gut { background: var(--gruen); color: var(--auf-gruen); } .rm-zeichen.achtung { background: var(--gold-hell); color: var(--g-gelb); }
-.plan-liste .zahl { display: inline-block; min-width: 4.8em; opacity: .9; }
+.plan-liste .zahl { display: inline-block; min-width: 5.4em; flex: none; opacity: .9; }
 
 .uebungsliste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; font-size: 15px; }
 .uebungsliste li { display: grid; grid-template-columns: 3.4em 1fr; } /* ab 3.131: lange Namen brechen unter dem Namen um, nicht unter der Zahl */
@@ -1368,3 +1371,7 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .erstes-mal { color: var(--tinte); background: var(--blau-hell); border-radius: 12px; padding: 8px 10px; }
 .einstieg { gap: 12px; }
 .einstieg-wege { display: flex; flex-direction: column; border-top: 1px solid var(--linie); margin-bottom: -8px; }
+/* ab 3.152: Lese-Liste in „Plan erstellen“ dicht, Werkzeuge erst bei „Anpassen“ */
+.kachel .plan-ue.lesen { padding-top: 0; padding-bottom: 0; }
+.plan-ue.lesen .plan-ue-name { min-height: 40px; }
+.plan-mehr[aria-expanded="true"] .ic { transform: rotate(90deg); }

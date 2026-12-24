@@ -1,16 +1,15 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.151.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und ein eigener Durchlauf wie ein neuer Nutzer mit leerem Speicher. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.152.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und ein eigener Durchlauf wie ein neuer Nutzer mit leerem Speicher. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-1. **Plan erstellen ist zu voll.** Unter jeder der 21 Übungen stehen Pfeile, Plus, Minus, Supersatz und Kreuz. Besser: erst eine ruhige Liste zum Lesen, „Anpassen“ blendet die Werkzeuge ein, „Plan übernehmen“ ist ohne langes Scrollen erreichbar. Aufwand klein.
-2. **Startseite mit Plan zeigt alles doppelt.** Der nächste Tag steht oben und noch einmal unter „Vorlagen“, dazu Push, Pull und Beine, die man mit Plan nicht braucht. Vorlagen dann einklappen. Aufwand klein.
-3. **Sanfter Anfang im Plan.** Der erste Plan (3 Tage, 60 Minuten) hat 26 Sätze am ersten Tag. Fabian will keine Frage nach der Erfahrung. Ohne Frage möglich: Wer noch kein Training im Verlauf hat, bekommt in den ersten zwei Wochen etwa die Hälfte der Sätze, sichtbar und abschaltbar (die „leichte Woche“ kann das schon). Aufwand mittel.
-4. **Vorlage oder Plan per Link teilen.** Bei Alpha Progression gratis, bei Hevy schauen Nutzer gern fremde Pläne an. Ohne Datenbank möglich: Daten stecken im Link (Vorlage: Sideout). Bringt neue Nutzer. Aufwand mittel.
-5. **Einseitige Übungen klar zählen.** Bei Hevy beklagt: Zählt „einarmig“ einmal oder doppelt? Im Kraftbuch steht nirgends, ob man je Hantel oder beide zusammen einträgt. Eine feste Regel, einmal erklärt, Volumen danach. Aufwand mittel, alte Daten beachten.
-6. **Pause je Satz statt nur je Übung** (Wunsch bei Alpha Progression). Aufwand klein.
-7. **Uhrzeit je Satz** im fertigen Training (Wunsch bei Hevy). Aufwand klein, Nutzen klein.
-8. Weiter offen aus der Nachtschicht: Hinweis bei Lauf-Rekord, Trainingsdauer anhalten, Körpermaße mit Kurve.
+1. **Startseite mit Plan zeigt alles doppelt.** Der nächste Tag steht oben und noch einmal unter „Vorlagen“, dazu Push, Pull und Beine, die man mit Plan nicht braucht. Vorlagen dann einklappen. Aufwand klein.
+2. **Sanfter Anfang im Plan.** Der erste Plan (3 Tage, 60 Minuten) hat 26 Sätze am ersten Tag. Fabian will keine Frage nach der Erfahrung. Ohne Frage möglich: Wer noch kein Training im Verlauf hat, bekommt in den ersten zwei Wochen etwa die Hälfte der Sätze, sichtbar und abschaltbar (die „leichte Woche“ kann das schon). Aufwand mittel.
+3. **Vorlage oder Plan per Link teilen.** Bei Alpha Progression gratis, bei Hevy schauen Nutzer gern fremde Pläne an. Ohne Datenbank möglich: Daten stecken im Link (Vorlage: Sideout). Bringt neue Nutzer. Aufwand mittel.
+4. **Einseitige Übungen klar zählen.** Bei Hevy beklagt: Zählt „einarmig“ einmal oder doppelt? Im Kraftbuch steht nirgends, ob man je Hantel oder beide zusammen einträgt. Eine feste Regel, einmal erklärt, Volumen danach. Aufwand mittel, alte Daten beachten.
+5. **Pause je Satz statt nur je Übung** (Wunsch bei Alpha Progression). Aufwand klein.
+6. **Uhrzeit je Satz** im fertigen Training (Wunsch bei Hevy). Aufwand klein, Nutzen klein.
+7. Weiter offen aus der Nachtschicht: Hinweis bei Lauf-Rekord, Trainingsdauer anhalten, Körpermaße mit Kurve.
 
 ## Erst mit der Store-App
 - **Pause auf dem Sperrbildschirm** und Ton bei gesperrtem Handy: Wunsch bei Alpha Progression und Hevy, in einer Web-App nicht zuverlässig möglich.

@@ -56,6 +56,7 @@ try { history.scrollRestoration = "manual"; } catch (e) {}
 function zeige(ansicht, para, o) {
   o = o || {};
   S.wegFrage = null;
+  if (ansicht === "plan" && !o.zurueck) S.planAnpassen = S.planMehr = false; // ab 3.152: Plan erstellen beginnt ruhig
   if (S.trEdit && (ansicht !== "tr" || (para && para.id !== S.trEdit))) S.trEdit = null; // ab 3.115: Bearbeiten endet beim Verlassen
   posMerken();
   const unterseite = ansicht === "mehr" && !!(para && para.teil) && !(S.para && S.para.teil); // ab 3.148: Bereich der Einstellungen, Zurück führt zur Übersicht
@@ -171,7 +172,7 @@ function render() {
       S.aktiv && S.ansicht !== "training" ? h("button", { type: "button", class: "laeuft", "data-k": "zum-training", onclick: () => zeige("training") }, h("span", { class: "punkt" }), h("span", { class: "dehn" }, S.aktiv.name), h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - S.aktiv.start) / 1000))) : null,
       tl,
       // KI als kleiner runder Punkt unten rechts (ab 3.19, Fabian: „wie bei der KI von Mediamarkt als Icon“), nicht während des Trainings
-      (S.ansicht === "training" && S.aktiv) || (S.ansicht === "laufen" && S.laufAuf) ? null : h("button", { type: "button", class: "ki-punkt", "data-k": "ki-punkt", "aria-label": "Frag die Studien (KI)", onclick: () => { S.dialog = { art: "ki" }; render(); setTimeout(() => { const f = document.querySelector("[data-k=studien-frage]"); if (f && matchMedia("(pointer: fine)").matches) f.focus(); }); } }, ic("funken")),
+      (S.ansicht === "training" && S.aktiv) || (S.ansicht === "laufen" && S.laufAuf) || S.ansicht === "plan" /* ab 3.152: dort steht unten „Plan übernehmen“ */ ? null : h("button", { type: "button", class: "ki-punkt", "data-k": "ki-punkt", "aria-label": "Frag die Studien (KI)", onclick: () => { S.dialog = { art: "ki" }; render(); setTimeout(() => { const f = document.querySelector("[data-k=studien-frage]"); if (f && matchMedia("(pointer: fine)").matches) f.focus(); }); } }, ic("funken")),
       h("nav", { class: "tabs", "aria-label": "Bereiche" }, tabs.map(([id, name, icon]) => h("button", { type: "button", "data-k": "tab-" + id, "aria-current": aktivTab === id ? "page" : null, onclick: () => reiterTippen(id, aktivTab) },
         id === "profil" ? profilBildKlein() : ic(icon), h("span", null, name)))),
       S.aktiv && S.ansicht === "training" ? tastLeiste() : null),

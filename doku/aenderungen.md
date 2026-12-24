@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.152.0: „Plan erstellen“ ruhiger
+- Erst eine Liste zum Lesen (Sätze × Wiederholungen, Übung). „Anpassen“ blendet Pfeile, Plus, Minus, Supersatz, Entfernen und „Übung hinzufügen“ ein, „Fertig“ wieder aus. Tippen auf den Namen tauscht wie bisher.
+- „Plan übernehmen“ steht immer unten über den Reitern; der runde KI-Knopf ist auf dieser Seite weg.
+- Rückmeldung, Sätze pro Muskel, KI-Rückmeldung und Erklärung liegen zugeklappt hinter „Rückmeldung zum Plan“ (mit Zahl der Hinweise).
+
 ## 3.151.0: Assistenzmaschine richtig herum
 - „Dips an der Assistenzmaschine“ und „Unterstützte Klimmzüge“: Das Gewicht ist jetzt überall eine Hilfe, weniger ist besser. Gespeichert wird weiter die Zahl von der Maschine, alte Trainings bleiben unverändert.
 - Empfehlung senkt die Hilfe, wenn alles geschafft ist, und gibt mehr Hilfe, wenn es zu schwer war. Rekord ist „weniger Hilfe“ oder mehr Wiederholungen bei der wenigsten Hilfe.

@@ -231,6 +231,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('tab-training')); await p.click(k('plan-erstellen')); await p.click(k('pw-tage-4'));
     ok(!(await p.$('[data-k^="pw-ziel-"]')) && !(await p.$('[data-k^="pw-erfahrung-"]')) && !(await p.$('[data-k^="pw-geraete-"]')), 'Plan fragt nur noch Tage und Dauer (ab 3.6)');
     ok(/Oberkörper und Unterkörper/.test(await p.textContent(k('plan-name'))) && await p.locator('[data-k^="plan-tag-"]').count() === 4 && /3 × \d+–\d+/.test(await p.textContent(k('plan-tag-0'))), 'Plan: vier Tage Ober- und Unterkörper, drei Sätze je Übung');
+    ok(!(await p.$('[data-k^="plan-weg-"]')) && !(await p.$('[data-k^="plan-ss-"]')) && !(await p.$(k('plan-rueckmeldung'))), 'Plan: erst ruhige Liste, ohne Werkzeuge und Rückmeldung (ab 3.152)');
+    await p.click(k('plan-mehr')); await p.click(k('plan-anpassen'));
     const vorher = await p.locator('[data-k^="plan-weg-0-"]').count(); await p.click(k('plan-weg-0-0'));
     await p.click(k('plan-dazu-0')); await p.click(k('wahl-dips')); await p.click(k('wahl-los'));
     ok(await p.locator('[data-k^="plan-weg-0-"]').count() === vorher && /Dips/.test(await p.textContent(k('plan-tag-0'))) && await p.locator('[data-k^="plan-rm-"]').count() >= 3, 'Plan anpassen (entfernen, hinzufügen) und Rückmeldung zum Plan');
@@ -650,7 +652,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, urteil: 'Solider Plan (Pelland u. a. 2026).', gut: ['Jeder Muskel zweimal pro Woche.'],
         aendern: ['Mehr Sätze für den Rücken an Tag 2 (Pelland u. a. 2026).'], studien: [{ nr: 1, name: 'Pelland u. a. 2026', titel: 'Dose Response', autoren: 'Pelland u. a.', jahr: 2026, art: 'Metaanalyse', thema: 'volumen', doi: '10.1/x' }], von: { name: 'GPT-OSS 120B' } }) });
     });
-    await p.click(k('tab-training')); await p.click(k('plan-erstellen')); await p.click(k('pw-tage-3'));
+    await p.click(k('tab-training')); await p.click(k('plan-erstellen')); await p.click(k('pw-tage-3')); await p.click(k('plan-mehr'));
     ok(await p.locator(k('ki-plan-anmelden')).count() === 1, 'KI-Rückmeldung: ohne Anmeldung ein Hinweis');
     await p.evaluate(() => { const K = window.__kb; K.S.nutzer = { uid: 'ichUid12345', displayName: 'Fabian', getIdToken: async () => 'test-ausweis' }; K.render(); });
     await p.click(k('ki-plan-fragen')); await p.waitForSelector(k('ki-plan-urteil'));
@@ -659,7 +661,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       && Object.keys(a.body.wochensaetze).includes('Brust') && a.body.optionen.tage === 3 && a.body.sprache === 'de' && await p.getAttribute(k('ki-plan-urteil'), 'translate') === 'no', 'KI-Rückmeldung: Plan mit Tagen, Übungen, Sätzen und Sätzen pro Muskel geht mit Ausweis an die KI-Zentrale');
     ok(/Solider Plan/.test(await p.textContent(k('ki-plan-urteil'))) && /zweimal/.test(await p.textContent(k('ki-plan-gut'))) && /Rücken/.test(await p.textContent(k('ki-plan-aendern')))
       && /Pelland u\. a\. 2026: Dose Response/.test(await p.textContent(k('ki-plan-studien'))) && !/\[S\d/.test(await p.textContent(k('ki-plan'))), 'KI-Rückmeldung: Urteil, Gutes, Vorschläge und Studien');
-    await p.click(k('plan-satz-mehr-0-0'));
+    await p.click(k('plan-anpassen')); await p.click(k('plan-satz-mehr-0-0'));
     ok(await p.locator(k('ki-plan-urteil')).count() === 0 && await p.locator(k('ki-plan-fragen')).count() === 1, 'Plan geändert: die alte Rückmeldung verschwindet');
     // ab 3.94: Nährwerte einer Mahlzeit aus dem Foto
     await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const g = c.getContext('2d'); g.fillStyle = '#c84'; g.fillRect(0, 0, 1200, 900);
