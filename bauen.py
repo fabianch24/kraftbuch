@@ -131,6 +131,12 @@ def repdb():
         reihe = [teile[n] for n in sorted(teile)]
         vereinheitlichen(reihe, uid, aus)
         da[uid] = len(reihe)
+    # ab 3.185 (Fabian: „beim Latziehen ist noch das falsche Vorschaubild“): Übungen mit eigenem Video bekommen Standbilder daraus (Start, Ende)
+    eigene = os.path.join(HIER, "werkzeug", "vorschau")
+    for n in sorted(os.listdir(eigene)):
+        if n.endswith("-0.webp"):
+            uid = n[:-7]; reihe = [os.path.join(eigene, f"{uid}-{i}.webp") for i in (0, 1)]
+            vereinheitlichen(reihe, uid, aus); da[uid] = 2
     # Eigene Übungen ohne RepDB-Eintrag: Bild der ähnlichsten RepDB-Übung (gleicher Zeichenstil) und eine kurze Anleitung
     for uid, (rid, schritte, tipps, *en) in EXTRA.items():
         vereinheitlichen([laden(REPDB + "images/flat/" + rid + "-" + teil + ".webp", os.path.join(cache, "bilder", rid + "-" + teil + ".webp")) for teil in ("start", "peak")], uid, aus)

@@ -393,15 +393,6 @@ function notizStreifen(uid, k) {
   return h("button", { type: "button", class: "notiz-streifen notiz-knopf hat", "data-k": k, "aria-label": "Notiz öffnen: " + notizVon(uid).trim(), onclick: () => notizUm(uid, k) },
     ic("notiz"), h("span", { translate: "no" }, notizVon(uid).trim()));
 }
-// ab 3.123 (Fabian: anderes Gym oder andere Maschine, andere Gewichte): kleines Feld „Gym/Gerät“ je Übung. Leer = wie bisher. Rekorde, Vorher und Empfehlung gelten je Ort.
-function orteVon(uid) { const s = new Set(); for (const tr of Object.values(S.db.trainings)) for (const x of tr.uebungen || []) if (x.u === uid && ortVon(x)) s.add(ortVon(x)); return [...s]; }
-function ortFeld(uid, k) {
-  const an = ortAktuell(uid), liste = orteVon(uid), id = k + "-liste";
-  return h("div", { class: "zeile ort-zeile klein" }, h("span", { class: "leise" }, "Gym/Gerät"),
-    h("input", { class: "ort-feld dehn", type: "text", maxlength: "40", "data-k": k, "aria-label": "Gym oder Gerät für diese Übung", placeholder: "wie bisher", list: id, value: an,
-      onchange: (e) => { const E = S.db.einst, o = { ...(E.ort || {}) }, w = e.target.value.trim(); if (w) o[uid] = w; else delete o[uid]; E.ort = o; E.t = jetzt(); sichern(); render(); } }),
-    h("datalist", { id }, liste.map((o) => h("option", { value: o }))));
-}
 // ab 3.132 (Nachtschicht; Wunsch bei Hevy: Übungen einklappen): Ist eine Übung fertig und du hakst schon bei einer anderen ab, schrumpft sie auf eine
 // Zeile. Antippen klappt sie wieder auf. So muss man im Training weniger scrollen.
 function eingeklappt(x, xi) {
@@ -588,16 +579,8 @@ function klappTeil(key, titel, unter, inhalt, klasse, bild) {
     h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, titel), unter ? h("span", { class: "klein leise" }, unter) : null), ic("rechts")),
     auf ? inhalt() : null];
 }
-// Variante wählen (ab 3.8): Geräte-Knöpfe, wenn die Übung Varianten hat
-function variantenWahl(u, wahl, k) {
-  // ab 3.101: bei vielen Varianten (Bankdrücken hat 14) erst 6: die gewählte, dann die schon trainierten, dann der Rest; „+ N weitere“ klappt auf
-  const alle = variantenVon(u), gemacht = new Set(trainingsNeu().flatMap((tr) => tr.uebungen.map((x) => x.u)));
-  const vs = alle.length <= 7 || S.varAlle === u.id ? alle : alle.map((v, i) => ({ v, i, p: v.id === u.id ? 0 : gemacht.has(v.id) ? 1 : 2 })).sort((a, b) => a.p - b.p || a.i - b.i).slice(0, 6).sort((a, b) => a.i - b.i).map((x) => x.v);
-  return vs.length ? h("div", { class: "chips varianten", role: "group", "aria-label": "Variante", "data-k": k || "varianten" },
-    alle.length > vs.length ? h("button", { type: "button", class: "var-mehr", "data-k": "varianten-mehr", onclick: () => { S.varAlle = u.id; render(); } }, "+ " + (alle.length - vs.length) + " weitere") : null,
-    vs.map((v) => h("button", { type: "button", "data-k": "variante-" + v.id, "aria-pressed": v.id === u.id ? "true" : "false", onclick: () => { if (v.id !== u.id) wahl(v.id); } }, v.vt || v.name))) : null;
-}
-// Im Training kompakt (ab 3.17, Fabian: „keine lange Liste während dem Workout, welche Variante man macht“): eine Auswahl statt vieler Knöpfe
+// Variante wählen (ab 3.8), als Auswahl (ab 3.17 im Training, ab 3.185 auch auf der Übungsseite; Fabian)
+// eine Auswahl statt vieler Knöpfe (Fabian: „keine lange Liste während dem Workout, welche Variante man macht“)
 function variantenAuswahl(u, wahl, k) {
   const vs = variantenVon(u);
   return vs.length ? h("label", { class: "varianten-auswahl", "data-k": k + "-feld" }, h("span", { class: "klein leise" }, "Variante"),
@@ -684,10 +667,12 @@ function viewUebung() {
   const bild = () => (bildVon(u.id) ? clipTeil(u) : null);
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("uebungen") }, ic("links"), "Übungen"),
       h("h1", null, u.name), h("p", { class: "zeile" }, chip(u.gruppe), favKnopf(u.id), variantenVon(u).length ? null : h("span", { class: "leise klein" }, GERAETE[u.geraet] || "")),
-      variantenWahl(u, (id) => zeige("uebung", { id }))),
+    ),
+    // ab 3.185 (Fabian): Bewegung immer ganz oben, Variante als Auswahl wie im Training, kein Feld „Gym/Gerät“ mehr
+    bild(),
+    variantenAuswahl(u, (id) => zeige("uebung", { id }), "variante-uebung"),
     // Vor dem ersten Training steht die Anleitung offen oben. Danach zählen Bestwerte und Kurve, der Rest ist eine Zeile zum Aufklappen.
-    geuebt ? null : [zaehl(), bild(), anleitungTeil(u.id), muskeln()],
-    ortFeld(u.id, "ort-uebung"),
+    geuebt ? null : [zaehl(), anleitungTeil(u.id), muskeln()],
     !verlauf.length ? null : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
       h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : e ? kgText(Math.round(gewZahl(u.id, w) * 2) / 2) : kgText(w), w != null && (w || r.satz) && e ? h("small", null, " " + gewEinheit(u.id)) : null)))),
     !verlauf.length ? h("p", { class: "leise", "data-k": "noch-nie" }, "Noch keine Sätze mit dieser Übung. Nach dem ersten Training stehen hier Bestwerte und Kurve.") : h("section", { class: "karte" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
@@ -701,7 +686,7 @@ function viewUebung() {
     geuebt || (S.db.einst.ziele || {})[u.id] ? zielTeil(u, r) : null, // ab 3.46
     jeWdhTeil(u.id, ort), // ab 3.135
     kraftRechner(u, r),
-    geuebt ? klappTeil("anleitung", "So geht's", "Bewegung, Anleitung, Tipps und Muskeln", () => [bild(), anleitungTeil(u.id), muskeln(), zaehl()], "", daumen(u.id)) : null,
+    geuebt ? klappTeil("anleitung", "So geht's", "Anleitung, Tipps und Muskeln", () => [anleitungTeil(u.id), muskeln(), zaehl()], "", daumen(u.id)) : null,
     S.db.uebungen[u.id] ? sicherKnopf("Eigene Übung löschen", () => { S.db.uebungen[u.id] = { id: u.id, weg: true, t: jetzt() }; sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit", "ue-" + u.id) : null];
 }
 // Die letzten vier Trainings, die älteren (bis zwölf) auf Wunsch

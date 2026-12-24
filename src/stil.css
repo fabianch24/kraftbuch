@@ -1257,7 +1257,6 @@ label.knopf { text-align: center; justify-content: center; }
 .leicht-karte { border-left-color: var(--blau); } /* ab 3.99 gleicher Akzentton */
 /* ab 3.100 Drei-Punkte-Menü der Übung gut sichtbar (war im Dunkeln kaum zu sehen) */
 [data-k^="ue-menue-"] svg { stroke-width: 3.4; width: 24px; height: 24px; }
-.chips.varianten .var-mehr { order: 99; color: var(--blau); } /* ab 3.101 */
 /* ab 3.102 KI-Punkt weicht beim Runterscrollen aus */
 .ki-punkt { transition: opacity .2s ease, transform .2s cubic-bezier(.2, .8, .2, 1); }
 .ki-weg .ki-punkt { opacity: 0; transform: scale(.6); pointer-events: none; }
@@ -1270,12 +1269,20 @@ label.knopf { text-align: center; justify-content: center; }
 
 /* ab 3.110.1 (Fabian: ganz nach unten gescrollt, Kraftrechner trotzdem verdeckt; Tab-Leiste schwebte über der Tastatur) */
 .seite { padding-bottom: calc(max(190px, var(--unten-h, 0px) + 24px) + 20px); }
-.tastatur .unten { bottom: var(--tast, 0px); }
+/* ab 3.185 (Fabian: „das Fenster schwebt so komisch über der Tastatur“): an die Unterkante des sichtbaren Bereichs hängen, nicht an die
+   Fensterhöhe (die stimmt am iPhone bei offener Tastatur nicht immer). Deckender Grund, darunter verlängert, damit nichts durchscheint. */
+.tastatur .unten { top: calc(var(--vv-top, 0px) + var(--vv-h, 100%)); bottom: auto; transform: translateY(-100%); animation: none; background: var(--papier); }
+.tastatur .unten::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 45vh; background: var(--papier); }
+.tastatur .unten > .timer { margin-top: 6px; }
 .tastatur .unten .tabs, .tastatur .unten .ki-punkt, .tastatur .unten .laeuft { display: none; }
 /* ab 3.110.1 (Fabian: Datumszeile oben verschwommen): Streifen unter der Statusleiste nie mit Weichzeichner, Inhalt beginnt sicher darunter */
 body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .seite { padding-top: max(14px, calc(env(safe-area-inset-top, 0px) + 12px)); }
-@media (pointer: coarse) { .tast-fokus .unten .tabs, .tast-fokus .unten .ki-punkt, .tast-fokus .unten .laeuft { display: none; } }
+@media (pointer: coarse) { .tast-fokus .unten .tabs, .tast-fokus .unten .ki-punkt, .tast-fokus .unten .laeuft { display: none; }
+  .tast-fokus .unten { top: calc(var(--vv-top, 0px) + var(--vv-h, 100%)); bottom: auto; transform: translateY(-100%); animation: none; background: var(--papier); }
+  .tast-fokus .unten::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 45vh; background: var(--papier); }
+  .tast-fokus .unten > .timer { margin-top: 6px; }
+  .tast-fokus .seite.im-training { padding-bottom: 60vh; } }
 /* ab 3.111: kompakte Liste zum Verschieben der Übungen per Langdruck */
 .ue-kopf { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .sortier { position: fixed; inset: 0; z-index: 80; overflow-y: auto; overscroll-behavior: contain; touch-action: none; background: color-mix(in srgb, var(--papier) 94%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px calc(env(safe-area-inset-bottom, 0px) + 28px); }
@@ -1387,7 +1394,6 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
    KI-Knopf auf breiten Schirmen neben statt über dem Inhalt */
 @media (max-width: 480px) { .vorlage-werte { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 359px) { .satz { grid-template-columns: 28px minmax(0, 1fr) 60px 46px 44px; gap: 4px; } .vorher { font-size: 12px; padding-inline: 0; } .vorlage-werte .pause-wahl { padding: 0 2px; font-size: 14px; } }
-.ort-feld { min-width: 0; min-height: 36px; border-radius: 10px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); font: inherit; font-size: 16px; padding: 0 10px; }
 @media (min-width: 820px) { .ki-punkt { right: calc((100% - 680px) / 2 - 56px); } }
 [data-k="anmelde-datenschutz"] { padding: 6px 0; }
 .vergleich-diff.plus { color: var(--gruen); }

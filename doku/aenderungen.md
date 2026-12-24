@@ -1,5 +1,16 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.185.0: Fehler aus dem Training
+- Aufwärmsätze kommen wieder wie beim letzten Mal (Gewicht und Wiederholungen), solange sie unter dem Arbeitsgewicht liegen. Die Vorlage merkt sich weiter nur die Anzahl.
+- Tastatur offen: „Weiter“, „Satz fertig“ und die Pause sitzen direkt über der Tastatur, das Feld bleibt darüber sichtbar.
+- Übungsseite: Bewegung ganz oben, Variante als Auswahl, Feld „Gym/Gerät“ entfernt (gespeicherte Angaben werden weiter ausgewertet).
+- Eine wieder aufgeklappte fertige Übung klappt ein, sobald du woanders einen Satz abhakst.
+- Neue Vorschaubilder für Latziehen und Trizepsdrücken am Kabel aus den neuen Videos.
+
+## 3.184.0: Startfigur in der Art von Sideout
+- Fabian: das Männchen sehe „zu KI-haft“ aus, am besten „in derselben Art“ wie bei Sideout. Die bunte Comicfigur ist ganz weg. Jetzt hebt eine schlichte blaue Silhouette von der Seite die Hantel in einem Zug vom Boden über den Kopf (Reißen). Dann dreht sich die Kamera nach vorn und fährt auf die Hantel zu, bis sie im Logo liegt.
+- Technik: Skelett im Raum mit festen Knochenlängen, Haltung als weiche Kurven, Knie und Ellbogen berechnet, zwei Farbtöne (vorn hell, hinten gedämpft).
+
 ## 3.183.0: Schultern der Figur richtig verbunden
 - Fabian: „Die Schultern sehen noch komisch an den Körper verbunden aus“. Hals, Schultern, Brust und Arme sind jetzt eine durchgehende Form ohne Gelenkkreise, und die Schulter hebt sich beim Drücken mit.
 

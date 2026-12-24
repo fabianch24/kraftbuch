@@ -655,8 +655,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       'Scott-Curl steht einmal in der Liste, mit 5 Varianten (' + treffer.join(', ') + ')');
     await p.fill(k('suche'), 'Langhantel-Scott');
     ok(await p.locator(k('uebung-preacher-curl')).count() === 1, 'Suche nach einer Variante findet die Übung');
-    await p.click(k('uebung-preacher-curl')); await p.click(k('variante-barbell-preacher-curl'));
-    ok(/Langhantel/.test(await p.textContent('h1')) && await p.getAttribute(k('variante-barbell-preacher-curl'), 'aria-pressed') === 'true', 'In der Übung die Variante wählen');
+    await p.click(k('uebung-preacher-curl')); await p.selectOption(k('variante-uebung'), 'barbell-preacher-curl');
+    ok(/Langhantel/.test(await p.textContent('h1')) && await p.inputValue(k('variante-uebung')) === 'barbell-preacher-curl' && !(await p.$(k('ort-uebung'))), 'In der Übung die Variante als Auswahl wählen, kein Feld Gym/Gerät (ab 3.185)');
     await p.click(k('tab-training')); await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
     const dazu = async () => { await p.click(k('uebung-dazu')); await p.fill(k('wahl-suche'), 'Scott'); await p.click(k('wahl-preacher-curl')); await p.click(k('wahl-los'));
       return p.evaluate(() => window.__kb.S.aktiv.uebungen.length - 1); };
@@ -722,10 +722,9 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     r = await sucht('unterarmstütz'); ok(r.includes('plank'), 'Deutscher Begriff Unterarmstütz findet Plank');
     r = await sucht('curl'); ok(!r.some((x) => /^(kh-curls|kabelcurls|machine-bicep-curl|close-grip-ez-bar-curl|kabelcurl-einarmig)$/.test(x)), 'Bizepscurl-Varianten stehen nicht einzeln in der Liste');
     await p.fill(k('suche'), 'bizepscurl'); await p.click(k('uebung-lh-curls'));
-    if (await p.$(k('varianten-mehr'))) { ok(await p.locator('[data-k^="variante-"]').count() === 6, 'Viele Varianten: erst 6, „weitere“ klappt auf (ab 3.101)'); await p.click(k('varianten-mehr')); }
-    const v = await p.evaluate(() => [...document.querySelectorAll('[data-k^="variante-"]')].map((e) => e.dataset.k.slice(9)));
+    const v = await p.evaluate((sel) => [...document.querySelector(sel).options].map((o) => o.value), k('variante-uebung'));
     ok(['kh-curls', 'kabelcurls', 'machine-bicep-curl', 'close-grip-ez-bar-curl', 'kabelcurl-einarmig', 'ez-bar-curl'].every((x) => v.includes(x)), 'Bizepscurl: alle Varianten zusammen, auch Maschine, SZ eng und Kabel einarmig');
-    await p.click(k('variante-ez-bar-curl'));
+    await p.selectOption(k('variante-uebung'), 'ez-bar-curl');
     ok(await p.evaluate(() => { const K = window.__kb; return K.naechstesGewicht(9, 'sz', 0) >= 10 && K.naechstesGewicht(30, 'sz', 0) === 30 && K.scheibenFuer(20, 'sz').stange === 10; }), 'SZ-Stange: 10 kg statt 20 kg Stange');
     // Zurück: Liste mit Suche und Scrollstelle bleibt
     await p.click(k('zurueck')); await p.fill(k('suche'), ''); await p.click(k('gruppe-Alle'));
@@ -855,7 +854,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('neu-ok'));
     ok(!(await p.$(k('neu-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.neuGesehen) === '3.133', breite + ' px: „Verstanden“ blendet die Neuigkeiten dauerhaft aus');
     await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' })); await p.waitForSelector(k('anleitung-auf'));
-    ok(!(await p.$(k('anleitung'))) && !(await p.$(k('clip'))) && await p.getAttribute('h1 + p .muskel-chip, .kopf .muskel-chip', 'class') !== null, breite + ' px: Übung schon trainiert: Anleitung eingeklappt, Gruppe im Akzent-Chip (ab 3.168)');
+    ok(!(await p.$(k('anleitung'))) && !!(await p.$(k('clip'))) && await p.getAttribute('h1 + p .muskel-chip, .kopf .muskel-chip', 'class') !== null, breite + ' px: Übung schon trainiert: Bewegung oben, Anleitung eingeklappt, Gruppe im Akzent-Chip (ab 3.185)');
     ok(await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return y('.rekorde') < y('[data-k="anleitung-auf"]'); }), breite + ' px: Bestwerte stehen vor der Anleitung');
     await p.click(k('anleitung-auf')); await p.waitForSelector(k('anleitung')); ok(await p.locator('[data-k="anleitung"] ol li').count() > 2 && !!(await p.$(k('clip'))) && !!(await p.$(k('muskeln'))) && (await layout(p)).length === 0, breite + ' px: Ein Tipp zeigt Bewegung, ganze Anleitung und Muskeln');
     await p.evaluate(() => window.__kb.zeige('training'));
@@ -1628,6 +1627,38 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!await da(p) && await p.evaluate(() => window.__kb.S.ansicht === 'training'), 'Antippen überspringt, ohne darunter etwas auszulösen'); await ctx.close();
     for (const [was, o, pfad] of [['Bewegung reduzieren', { ctx: { reducedMotion: 'reduce' } }], ['Link', {}, '#freund-x'], ['laufendem Training', { aktiv: '{"id":"t","start":1,"uebungen":[]}' }]]) {
       ({ ctx, p } = await auf(o, pfad)); ok(!await da(p), 'keine Startanimation bei ' + was); await ctx.close(); } }
+  // ab 3.185 (Fabians Training): Aufwärmsätze wie zuletzt, Vorlage übernimmt die Anzahl, fertige Übungen klappen wieder ein, Leisten über der Tastatur
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await ctx.addInitScript(() => { window.__kb_test = true; const vv = new EventTarget(); vv.height = 844; vv.offsetTop = 0; vv.scale = 1; window.__vv = vv; Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true }); });
+    const p = await ctx.newPage(), fehler = []; p.on('pageerror', (e) => fehler.push(e.message));
+    await p.goto('http://localhost:' + PORT + '/'); await p.waitForSelector(k('start-leer'));
+    await p.evaluate(() => { const K = window.__kb, S = K.S, t = Date.now() - 3 * 864e5, s = (kg, wdh, art) => ({ kg, wdh, art, ok: true });
+      S.db.einst.reserve = false;
+      S.db.trainings.alt = { id: 'alt', t, start: t, ende: t + 3600e3, name: 'B', vorlage: 'vb', uebungen: [{ u: 'rdl', ziel: 6, bis: 10, saetze: [s(60, 12, 'w'), s(100, 10, 'w'), s(130, 8, 'n'), s(130, 7, 'n')] }] };
+      S.db.vorlagen.vb = { id: 'vb', name: 'B', t: 1, uebungen: [{ u: 'rdl', saetze: 2, ziel: 6, bis: 10, aw: 2 }, { u: 'kabelrudern', saetze: 3, ziel: 8, bis: 12, aw: 0 }] };
+      K.zeige('training'); });
+    await p.click(k('vorlage-start-vb'));
+    const warm = () => p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.filter((s) => s.art === 'w').map((s) => s.kg + 'x' + s.wdh).join(' '));
+    ok(await warm() === '60x12 100x10', 'Aufwärmsätze mit Gewicht und Wiederholungen vom letzten Mal (' + await warm() + ')');
+    await p.click(k('ue-menue-0')); await p.click(k('ue-aufwaermen')); // dritter Aufwärmsatz im Training -> Angebot für die Vorlage
+    for (let i = 0; i < 5; i++) await satz(p, 0, i, null, null);
+    await satz(p, 1, 0, '50', '10');
+    ok(await p.locator(k('auf-0')).count() === 1, 'Fertige Übung klappt ein');
+    await p.click(k('auf-0')); ok(await p.locator(k('ok-0-0')).count() === 1, 'Antippen klappt sie auf');
+    await satz(p, 1, 1, '50', '10');
+    ok(await p.locator(k('auf-0')).count() === 1, 'Beim nächsten Satz woanders klappt sie wieder ein');
+    for (const [hoch, oben] of [[500, 0], [460, 130]]) {
+      await p.focus(k('wdh-1-2'));
+      await p.evaluate(([h, o]) => { window.__vv.height = h; window.__vv.offsetTop = o; window.__vv.dispatchEvent(new Event('resize')); }, [hoch, oben]); await p.waitForTimeout(450);
+      const m = await p.evaluate(() => { const u = document.querySelector('.unten').getBoundingClientRect(), f = document.activeElement.getBoundingClientRect(); return { u: u.bottom, ob: u.top, f: f.bottom }; });
+      ok(Math.abs(m.u - hoch - oben) < 2 && m.f <= m.ob, 'Tastatur: Leisten sitzen am unteren Rand des Sichtbaren, das Feld bleibt darüber ' + JSON.stringify(m));
+      await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.offsetTop = 0; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(150);
+    }
+    await beenden(p); await p.click(k('pa-ansehen')); await p.click(k('pa-ja'));
+    ok(await p.evaluate(() => window.__kb.S.db.vorlagen.vb.uebungen[0].aw === 3), 'Übernehmen schreibt die Aufwärmsätze in die Vorlage');
+    await p.click(k('fertig-zu')); await p.evaluate(() => window.__kb.zeige('training')); await p.click(k('vorlage-start-vb'));
+    ok((await warm()).split(' ').length === 3 && (await warm()).startsWith('60x12 100x10'), 'Nächstes Training hat drei Aufwärmsätze wie zuletzt (' + await warm() + ')');
+    ok(!fehler.length, 'Training mit Aufwärmsätzen ohne Fehler ' + fehler.join(' | ')); await ctx.close(); }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);
