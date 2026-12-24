@@ -238,12 +238,21 @@ function viewStart() {
     laufenAn() ? knopf([ic("laufen"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "start-lauf", "zweit breit") : null, // ab 3.125
     einHinweis(leichtKarte(false), monatKarte(), sicherungKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
     erholungKarte(), // ab 3.39: nach der Hauptaktion, vor den Vorlagen
-    // ab 3.24: Vorlagen vor „Essen heute“ (Training ist die Hauptsache der Seite); „Neue Vorlage“ als Textknopf
-    h("div", { class: "zeile abstand" }, h("h2", { class: "dehn" }, "Vorlagen"), h("button", { type: "button", class: "text-knopf", "data-k": "vorlagen-bib", onclick: () => { S.bibAuf = !S.bibAuf; render(); } }, "Fertige"), h("button", { type: "button", class: "text-knopf", "data-k": "vorlage-neu", onclick: () => neueVorlage() }, "Neue Vorlage")),
-    bibliothekTeil(), // ab 3.75
-    vorlagen.length ? vorlagenGruppiert(vorlagen) : leer("Noch keine Vorlagen. Erstell einen Plan, leg eine Vorlage an oder speichere ein Training als Vorlage."),
+    ...vorlagenTeil(vorlagen, mitPlan), // ab 3.24 vor „Essen heute“ (Training ist die Hauptsache der Seite), ab 3.153 mit Plan eingeklappt
     h("div", { class: "neben" }, essenTeil(), mobilityTeil()),
   ];
+}
+// ab 3.153 (Fabian: „was zu viel ist, was verwirrend ist“): Mit Plan steht der nächste Tag schon oben, die Vorlagen (dieselben Plan-Tage noch einmal) sind
+// deshalb eine Zeile zum Aufklappen. Ob offen oder zu, merkt sich das Gerät (kb-vorlagen-auf). Ohne Plan wie bisher.
+function vorlagenTeil(vorlagen, mitPlan) {
+  const auf = !mitPlan || ls.get("kb-vorlagen-auf", false), um = () => { ls.set("kb-vorlagen-auf", !auf); if (auf) S.bibAuf = false; render(); };
+  if (!auf) return [h("div", { class: "neben" }, h("section", { class: "neben-zeile" }, h("button", { type: "button", class: "neben-haupt", "data-k": "vorlagen-auf", "aria-expanded": "false", onclick: um },
+    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Vorlagen"), h("span", { class: "klein leise" }, "Deine Trainingstage, eigene und fertige Vorlagen")), ic("rechts"))))];
+  return [h("div", { class: "zeile abstand" },
+    mitPlan ? h("h2", { class: "dehn" }, h("button", { type: "button", class: "titel-klapp", "data-k": "vorlagen-auf", "aria-expanded": "true", onclick: um }, h("span", null, "Vorlagen"), ic("hoch"))) : h("h2", { class: "dehn" }, "Vorlagen"),
+    h("button", { type: "button", class: "text-knopf", "data-k": "vorlagen-bib", onclick: () => { S.bibAuf = !S.bibAuf; render(); } }, "Fertige"), h("button", { type: "button", class: "text-knopf", "data-k": "vorlage-neu", onclick: () => neueVorlage() }, "Neue Vorlage")),
+    bibliothekTeil(), // ab 3.75
+    vorlagen.length ? vorlagenGruppiert(vorlagen) : leer("Noch keine Vorlagen. Erstell einen Plan, leg eine Vorlage an oder speichere ein Training als Vorlage.")];
 }
 // Mobility (ab 3.3, Fabian: eingeschränkte Schultermobilität, verkürzte Oberschenkelrückseiten). Optional und getrennt vom Krafttraining: Diese Trainings
 // zählen nicht zu den Sätzen pro Muskel. Regelmäßiges Dehnen kann die Beweglichkeit verbessern (Thomas et al. 2018), Krafttraining über den vollen

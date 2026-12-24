@@ -910,6 +910,9 @@ body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 
 /* Essen und Mobility als schlichte Zeilen unten auf der Trainingsseite */
 .neben { display: flex; flex-direction: column; margin-top: 18px; border-top: 1px solid var(--linie); }
 .neben > section { border-bottom: 1px solid var(--linie); }
+.neben + .neben { margin-top: 0; border-top: 0; }
+.titel-klapp { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; }
+.titel-klapp > .ic { width: 18px; height: 18px; color: var(--leise); }
 .neben-zeile { display: flex; align-items: center; gap: 10px; min-height: 60px; }
 .neben-haupt { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
 .neben-haupt > .ic { width: 18px; height: 18px; color: var(--leise); transition: transform .2s; }

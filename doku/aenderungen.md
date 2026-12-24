@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.153.0: Startseite mit Plan zeigt nichts mehr doppelt
+- Mit Trainingsplan sind die Vorlagen eine Zeile zum Aufklappen (der nächste Tag steht schon oben). „Fertige“ und „Neue Vorlage“ stehen darin. Offen oder zu merkt sich das Gerät. Ohne Plan wie bisher.
+
 ## 3.152.0: „Plan erstellen“ ruhiger
 - Erst eine Liste zum Lesen (Sätze × Wiederholungen, Übung). „Anpassen“ blendet Pfeile, Plus, Minus, Supersatz, Entfernen und „Übung hinzufügen“ ein, „Fertig“ wieder aus. Tippen auf den Namen tauscht wie bisher.
 - „Plan übernehmen“ steht immer unten über den Reitern; der runde KI-Knopf ist auf dieser Seite weg.

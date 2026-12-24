@@ -255,6 +255,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('zurueck')); await p.click(k('mp-naechster-2'));
     ok(/Als Nächstes/.test(await p.textContent(k('mp-tag-2'))) && await p.evaluate(() => window.__kb.S.db.plan.naechster) === 2, 'Mein Plan: nächsten Tag festlegen');
     await p.click(k('mp-naechster-0')); await p.click(k('zurueck'));
+    ok(await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 0, 'Mit Plan sind die Vorlagen eingeklappt (ab 3.153)');
+    await p.click(k('vorlagen-auf'));
     ok(/Oberkörper A/.test(await p.textContent(k('naechstes'))) && await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 7, 'Plan übernommen: nächstes Training oben, vier neue Vorlagen');
     await p.click(k('naechstes-start')); await satz(p, 0, 0, '50', '5'); await beenden(p); await p.click(k('fertig-zu'));
     ok(/Unterkörper A/.test(await p.textContent(k('naechstes'))), 'Nach dem Training rückt der Plan zum nächsten Tag');
@@ -854,6 +856,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('vorlagen-bib')); await p.waitForSelector(k('prog-gzclp'));
     ok((await layout(p)).length === 0, breite + ' px: Programme in der Bibliothek passen ' + JSON.stringify(await layout(p)));
     await p.click(k('prog-gzclp'));
+    if (await p.$(k('vorlagen-auf') + '[aria-expanded="false"]')) await p.click(k('vorlagen-auf'));
     { const fs = await p.evaluate(() => [...document.querySelectorAll('.kachel.vorlage, .kachel.held[data-k="naechstes"]')].filter((e) => !e.closest('[data-k="mobility"]')).map((e) => (e.className.match(/farbe-(\d)/) || [])[1]));
       const leisten = await p.evaluate(() => [...document.querySelectorAll('.kachel.vorlage, .kachel.held')].filter((e) => !e.closest('[data-k="mobility"]')).map((e) => getComputedStyle(e, '::after').backgroundColor));
       const akzent = await p.evaluate(() => getComputedStyle(document.querySelector('[data-k^="vorlage-bearbeiten-"]')).color);
