@@ -146,5 +146,19 @@
 "Als Text": "As text",
 "Als Vorlage": "As template",
 "Vorziehen": "Do next",
-"Kürzer?": "Shorter?"
+"Kürzer?": "Shorter?",
+"Einträge ansehen": "Show entries",
+"Einträge ausblenden": "Hide entries",
+"Eintrag gelöscht.": "Entry deleted.",
+"Eiweiß: bitte eine Zahl bis 400 eintragen.": "Protein: please enter a number up to 400.",
+"Kalorien: bitte eine Zahl bis 5000 eintragen.": "Calories: please enter a number up to 5000.",
+"Kohlenhydrate: bitte eine Zahl bis 600 eintragen.": "Carbs: please enter a number up to 600.",
+"Fett: bitte eine Zahl bis 400 eintragen.": "Fat: please enter a number up to 400.",
+"Die Strecke bitte in Kilometern, zum Beispiel 5,2.": "Enter the distance in kilometers, for example 5.2.",
+"Die Zeit bitte als Minuten:Sekunden, zum Beispiel 28:30.": "Enter the time as minutes:seconds, for example 28:30.",
+"Der Puls passt nicht. Trag Schläge pro Minute ein, zum Beispiel 145.": "That heart rate is off. Enter beats per minute, for example 145.",
+"Die Höhenmeter passen nicht.": "That elevation gain is off.",
+"Runden, Zeile ": "Rounds, row ",
+": Distanz in Metern, Zeit wie 1:45.": ": distance in meters, time like 1:45.",
+": bitte 10 bis 250 cm eintragen.": ": please enter 10 to 250 cm."
 }

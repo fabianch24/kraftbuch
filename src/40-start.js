@@ -1,5 +1,5 @@
 /* ---------- Start ---------- */
-const VERSION = "3.189.0";
+const VERSION = "3.190.0";
 S.db = ls.get("kb-db", null) || leereDb();
 for (const k of ["uebungen", "vorlagen", "trainings", "koerper", "essen", "notizen"]) S.db[k] = S.db[k] || {};
 if (S.db.plan === undefined) S.db.plan = null;
@@ -23,7 +23,8 @@ if (!window.__kb_test) {
   if (ls.get("kb-angemeldet", false)) laden(); else if (window.requestIdleCallback) requestIdleCallback(laden, { timeout: 3000 }); else setTimeout(laden, 1500);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
-document.addEventListener("visibilitychange", () => { wachHalten(); if (document.visibilityState === "visible") { tick(); fbNeuVersuch(false); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } else spaeterLaden(); });
+let wegSeit = null; // ab 3.190: nach Mitternacht zeigte „Essen heute“ noch die Mahlzeiten von gestern, bis man woanders hin tippte
+document.addEventListener("visibilitychange", () => { wachHalten(); if (document.visibilityState === "visible") { if (wegSeit && wegSeit !== new Date(jetzt()).toDateString()) renderLeise(); tick(); fbNeuVersuch(false); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } else { wegSeit = new Date(jetzt()).toDateString(); spaeterLaden(); } });
 if (!window.__kb_test) setTimeout(() => updatePruefen(false), 4000);
 window.__kb = { S, zielVon, umziehen, uebungZusammenlegen, uebungTrennen, zusammenVorschlaege, notizTexte, sicherungLaden, importText, uebungenTreffer, verlaufUebung, sichern, unzulaessig, kontoDatenLoeschen, einladen, healthBefehl, planAenderungen, FB, importReparatur, wochenRangliste, importLesen, importUebung, importSicher, importVorschlaege, uebung, essenPostVon, fotoDaten, essenMakrosSetzen, FOTOS, abgleich, renderLeise, aussehenSetzen, feedLaden, postVon, bildVerkleinern, gymStand, freundeLaden, gymBefreunden, einladungAusAdresse, render, zeige, rekorde, empfehlung, vorschlag, trainingRueckmeldung, stagnation, bereiche, satzKurz, naechstesGewicht, standardBereich, mische, planErstellen, planRueckmeldung, PLAN_STANDARD, planMuskeln, planKg, planGewicht, planAenderungen, muskelnVon, scheibenFuer, gewichtTrend, arbeitsGewicht, bilder: BILDER, rueckgaengig: () => rueckgaengig(), trEditUebungenDazu: (i) => trEditUebungenDazu(i), trNachtragen: (i) => trNachtragen(i) }; // für die Tests
 

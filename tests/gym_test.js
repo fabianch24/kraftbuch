@@ -1709,6 +1709,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, 'Training mit Aufwärmsätzen ohne Fehler ' + fehler.join(' | ')); await ctx.close(); }
   await b.close(); server.close();
   ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'zusammenlegen_test.js')], { stdio: 'inherit' }).status === 0, 'Übungen zusammenlegen (tests/zusammenlegen_test.js)'); // ab 3.186, so läuft es auch vor jedem Veröffentlichen
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'koerper_test.js')], { stdio: 'inherit' }).status === 0, 'Essen, Laufen, Körperwerte (tests/koerper_test.js)'); // ab 3.190
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

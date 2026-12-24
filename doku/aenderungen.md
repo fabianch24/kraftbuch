@@ -1,5 +1,14 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.190.0: Essen, Laufen und Körperwerte durchgespielt
+
+- Zwei Geräte: Essen, Gewicht, Maße, Läufe, Vorlagen und eigene Übungen ersetzen in der Wolke nur noch einzelne Einträge. Vorher schrieb ein Gerät mit altem Stand alles neu.
+- Mahlzeit bearbeiten, während das Foto noch nicht geladen ist (zweites Gerät, ohne Netz), verlor das Foto.
+- Unmögliche oder unlesbare Zahlen (Eiweiß 500, 5000 km, Taille 800) werden gemeldet, statt still zu verschwinden. „28 min“ wird als Zeit gelesen.
+- Gewicht und Maße: „Einträge ansehen“ mit Löschen, damit ein Tippfehler die Kurve nicht für immer verfälscht.
+- Intervalle: Runden ohne Pausen nummeriert, Tempo aus den Laufrunden (vorher mit Trabpausen).
+- Nachgetragene Mahlzeit bekommt die Art passend zur Uhrzeit. Nach Mitternacht zeigt „Essen heute“ nicht mehr den Vortag.
+
 ## 3.189.0: Beim Durchspielen wie im Gym gefunden
 - Übung hinzufügen oder tauschen mit offener Tastatur: das Fenster endet jetzt über der Tastatur. Vorher lagen „Hinzufügen“ und die unteren Treffer darunter.
 - Mit „Bewegung reduzieren“ am iPhone rutschte das angetippte Feld nicht über die Pausenleiste und war verdeckt.

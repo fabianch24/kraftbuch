@@ -380,6 +380,8 @@ function anmelden() {
 function abmelden() { if (FB.auth) FB.au.signOut(FB.auth); }
 const dok = (name) => FB.fs.doc(FB.db, "nutzer", S.nutzer.uid, "daten", "gym-" + name);
 const sauber = (x) => JSON.parse(JSON.stringify(x));
+// Ein Eintrag als Feld für mergeFields. Mit FieldPath, weil Kennungen aus Sicherungen auch Punkte oder Schrägstriche haben können.
+const feldPfad = (feld, id) => (FB.fs.FieldPath ? new FB.fs.FieldPath(feld, id) : feld + "." + id);
 // Ab 3.20 (Fabian: „Manchmal bugged die App beim Eintragen, die Tastatur geht nach einem Moment wieder zu“): render() baut alles neu,
 // ein Neuzeichnen im Hintergrund (Abgleich fertig, Pause vorbei) nahm dem Eingabefeld den Fokus. Solange getippt wird, wartet es bis zum Verlassen des Felds.
 function tipptGerade() { const el = document.activeElement; return !!(el && el.closest && el.closest("#app") && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/.test(el.type)))); }
@@ -459,13 +461,16 @@ async function hochladen(imAbgleich) {
   const uid = S.nutzer.uid; if (S.mt.uid !== uid) S.mt = { uid, m: {} };
   try {
     for (const name of offen) {
-      if (name === "essen") { await FB.fs.setDoc(dok("essen"), sauber({ essen: S.db.essen || {}, t: jetzt() })); continue; }
+      // ab 3.190: auch Essen, Gewicht, Maße, Läufe, Vorlagen und eigene Übungen nur Eintrag für Eintrag ersetzen (wie die Monate seit 3.189).
+      if (name === "essen") { const essen = S.db.essen || {}; await FB.fs.setDoc(dok("essen"), sauber({ essen, t: jetzt() }), { mergeFields: ["t", ...Object.keys(essen).map((id) => feldPfad("essen", id))] }); continue; }
       if (name.startsWith("foto-")) { const id = name.slice(5), e = S.db.essen[id], b = await fotoIdb("get", id).catch(() => null); // nur Fotos von diesem Gerät
         if (b && e && !e.weg) await FB.fs.setDoc(dok(name), { bild: b, t: jetzt() }); fotoObenMerken(uid, id); continue; }
-      if (name === "stamm") { await FB.fs.setDoc(dok("stamm"), sauber({ uebungen: S.db.uebungen, vorlagen: S.db.vorlagen, einst: S.db.einst, koerper: S.db.koerper || {}, notizen: S.db.notizen || {}, plan: S.db.plan || null, monate: [...new Set(Object.values(S.db.trainings).map((x) => monatVon(x.start)))], mt: S.mt.m, t: jetzt() })); }
+      if (name === "stamm") { const sammlungen = { uebungen: S.db.uebungen, vorlagen: S.db.vorlagen, koerper: S.db.koerper || {}, notizen: S.db.notizen || {} };
+        await FB.fs.setDoc(dok("stamm"), sauber({ ...sammlungen, einst: S.db.einst, plan: S.db.plan || null, monate: [...new Set(Object.values(S.db.trainings).map((x) => monatVon(x.start)))], mt: S.mt.m || {}, t: jetzt() }),
+          { mergeFields: ["einst", "plan", "monate", "mt", "t", ...Object.entries(sammlungen).flatMap(([feld, x]) => Object.keys(x).map((id) => feldPfad(feld, id)))] }); }
       else { const m = name.slice(2), t = jetzt(), trainings = Object.fromEntries(Object.entries(S.db.trainings).filter(([, x]) => monatVon(x.start) === m));
         // ab 3.189: nur die eigenen Einträge ersetzen. Vorher schrieb ein Gerät mit altem Stand den ganzen Monat neu und nahm die Trainings des anderen Geräts aus der Wolke.
-        await FB.fs.setDoc(dok(name), sauber({ trainings, t }), { mergeFields: ["t", ...Object.keys(trainings).map((id) => "trainings." + id)] });
+        await FB.fs.setDoc(dok(name), sauber({ trainings, t }), { mergeFields: ["t", ...Object.keys(trainings).map((id) => feldPfad("trainings", id))] });
         if (imAbgleich) S.mt.m[m] = t; else delete S.mt.m[m]; } // ohne Abgleich kann in der Wolke mehr stehen: beim nächsten Mal nachladen
     }
     ls.set("kb-mt", S.mt); offenMerken();

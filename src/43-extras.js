@@ -211,15 +211,25 @@ function kraftNiveauTeil() {
 function masseFelder() { return [["brust", "Brust"], ["taille", "Taille"], ["huefte", "Hüfte"], ["arm", "Oberarm"], ["bein", "Oberschenkel"], ["wade", "Wade"]]; }
 function masseListe() { return lebend(S.db.koerper || {}).filter((e) => e.masse).sort((a, b) => a.datum - b.datum); }
 function masseSpeichern(werte) {
+  const falsch = masseFelder().find(([k]) => String(werte[k] || "").trim() && !(zahl(werte[k]) >= 10 && zahl(werte[k]) <= 250)); // ab 3.190: vorher still weggelassen
+  if (falsch) { S.hinweis = falsch[1] + ": bitte 10 bis 250 cm eintragen."; return render(); }
   const masse = {}; for (const [k] of masseFelder()) { const z = zahl(werte[k]); if (z >= 10 && z <= 250) masse[k] = Math.round(z * 10) / 10; }
   if (!Object.keys(masse).length) { S.hinweis = "Trag mindestens ein Maß zwischen 10 und 250 cm ein."; return render(); }
   const d = new Date(); d.setHours(12, 0, 0, 0); const id = "mass-" + tagSchluessel(d), alt = S.db.koerper[id];
   S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), masse: { ...((alt && !alt.weg && alt.masse) || {}), ...masse } };
-  S.masseAuf = false; sichern(); S.hinweis = "Maße für heute gespeichert."; render();
+  S.masseAuf = false; S.masseWerte = null; sichern(); S.hinweis = "Maße für heute gespeichert."; render();
+}
+// Einzelne Messungen ansehen und löschen (ab 3.190: ein Tippfehler von gestern verfälschte Kurve und Vergleich für immer)
+function koerperWeg(id) { const e = S.db.koerper[id]; if (!e) return; S.db.koerper[id] = { id, t: jetzt(), datum: e.datum, weg: true }; sichern(); S.hinweis = "Eintrag gelöscht."; render(); }
+function koerperEintraege(art, liste, text) {
+  if (!liste.length) return null; const auf = S.eintraegeAuf === art;
+  return h("div", { class: "stapel eng" }, h("button", { type: "button", class: "text-knopf klein links", "data-k": art + "-eintraege", "aria-expanded": auf ? "true" : "false", onclick: () => { S.eintraegeAuf = auf ? null : art; render(); } }, auf ? "Einträge ausblenden" : "Einträge ansehen"),
+    auf ? h("ul", { class: "verlauf-liste" }, liste.slice(-20).reverse().map((e) => h("li", { class: "zeile", "data-k": "eintrag-" + e.id }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, text(e)), h("span", { class: "klein leise" }, datumText(e.datum, true))),
+      sicherKnopf("Löschen", () => koerperWeg(e.id), "eintrag-weg-" + e.id, "klein text-knopf rot", e.id)))) : null);
 }
 function masseTeil() {
   if (karteAus("masse")) return null; // ab 3.67 ausblendbar
-  const liste = masseListe(), werte = {}, letzt = {}, erst = {};
+  const liste = masseListe(), werte = (S.masseWerte = S.masseWerte || {}), letzt = {}, erst = {};
   for (const e of liste) for (const [k, v] of Object.entries(e.masse)) { if (!(k in erst)) erst[k] = { v, datum: e.datum }; letzt[k] = { v, datum: e.datum }; }
   const zeilen = masseFelder().filter(([k]) => letzt[k]);
   return h("section", { class: "karte stapel", "data-k": "masse" }, h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Körpermaße"),
@@ -231,9 +241,10 @@ function masseTeil() {
     liste.length > 1 ? h("p", { class: "klein leise" }, "Veränderung seit der ersten Messung am " + datumText(liste[0].datum) + ", zuletzt gemessen am " + datumText(liste[liste.length - 1].datum) + ".") : null,
     S.masseAuf ? h("div", { class: "stapel", "data-k": "masse-form" },
       h("div", { class: "masse-raster" }, masseFelder().map(([k, t]) => h("label", { class: "masse-feld" }, h("span", { class: "klein leise" }, t),
-        h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "masse-" + k, placeholder: letzt[k] ? kgText(letzt[k].v) : "cm", "aria-label": t + " in cm", oninput: (e) => { werte[k] = e.target.value; } })))),
+        h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "masse-" + k, value: werte[k] || "", placeholder: letzt[k] ? kgText(letzt[k].v) : "cm", "aria-label": t + " in cm", oninput: (e) => { werte[k] = e.target.value; } })))),
       h("p", { class: "klein leise" }, "Am besten morgens, entspannt und immer an derselben Stelle messen. Taille auf Höhe des Bauchnabels, Oberarm und Oberschenkel an der dicksten Stelle."),
-      h("div", { class: "zeile" }, knopf("Speichern", () => masseSpeichern(werte), "masse-speichern", "haupt dehn"), knopf("Abbrechen", () => { S.masseAuf = false; render(); }, "masse-zu", "zweit"))) : null);
+      h("div", { class: "zeile" }, knopf("Speichern", () => masseSpeichern(werte), "masse-speichern", "haupt dehn"), knopf("Abbrechen", () => { S.masseAuf = false; S.masseWerte = null; render(); }, "masse-zu", "zweit"))) : null,
+    koerperEintraege("masse", liste, (e) => masseFelder().filter(([k]) => e.masse[k]).map(([k, t]) => t + " " + kgText(e.masse[k])).join(" · ")));
 }
 
 // Erholung je Muskel (ab 3.39, Vorbild: Fitbod zeigt „Muscle Recovery“). Faustregel: Ein Muskel braucht nach harten Sätzen etwa 48 bis 72
