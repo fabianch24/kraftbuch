@@ -164,10 +164,11 @@ function planMuskeln(plan) {
   return n;
 }
 function planUebernehmen(plan) {
-  const alt = aktiverPlan();
+  const alt = aktiverPlan(), notizen = new Map(); // ab 3.182: Vorlagen-Notiz zieht in den gleichnamigen neuen Plantag mit
+  if (alt) for (const id of alt.tage) { const v = S.db.vorlagen[id]; if (v && !v.weg && v.notiz) notizen.set(v.name, v.notiz); }
   if (alt) for (const id of alt.tage) if (S.db.vorlagen[id] && S.db.vorlagen[id].plan === alt.id) S.db.vorlagen[id] = { id, weg: true, t: jetzt() };
   const pid = "plan-" + neueId(), ids = [];
-  plan.tage.forEach((t, i) => { const id = pid + "-" + (i + 1); ids.push(id); S.db.vorlagen[id] = { id, name: t.name, plan: pid, farbe: t.farbe, t: jetzt(), uebungen: t.uebungen.map(({ vorschlag, ...x }) => ({ ...x })) }; });
+  plan.tage.forEach((t, i) => { const id = pid + "-" + (i + 1); ids.push(id); S.db.vorlagen[id] = { id, name: t.name, plan: pid, farbe: t.farbe, t: jetzt(), uebungen: t.uebungen.map(({ vorschlag, ...x }) => ({ ...x })) }; if (notizen.has(t.name)) S.db.vorlagen[id].notiz = notizen.get(t.name); });
   const sanft = sanftMoeglich() && S.planSanft !== false; // ab 3.154: vor dem Überschreiben des alten Plans fragen
   S.db.plan = { id: pid, name: plan.name, t: jetzt(), tage: ids, naechster: 0, optionen: plan.optionen, sanft };
   S.planWahl = null; sichern(); zeige("training"); S.hinweis = "Dein Plan steht."; render();

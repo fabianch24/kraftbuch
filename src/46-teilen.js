@@ -10,10 +10,12 @@ const ausB64url = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g,
 const teilText = (x, max) => (typeof x === "string" ? x.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, " ").replace(/\s+/g, " ").trim().slice(0, max).trim() : "");
 const teilZahl = (x, von, bis) => (Number.isInteger(x) && x >= von && x <= bis ? x : null);
 
+// ab 3.182: feste Notiz der Vorlage, Zeilen bleiben erhalten
+const teilNotiz = (x) => (typeof x === "string" ? x.slice(0, 1000).split("\n").map((z) => teilText(z, 300)).filter(Boolean).join("\n").slice(0, 300).trim() : "");
 function teilPaket(art, name, vorlagen) {
   const e = {}, t = vorlagen.map((v) => {
-    const gruppen = [];
-    return { n: v.name, u: v.uebungen.slice(0, TEILEN_MAX.uebungen).map((x) => {
+    const gruppen = [], no = teilNotiz(v.notiz);
+    return { n: v.name, ...(no ? { no } : {}), u: v.uebungen.slice(0, TEILEN_MAX.uebungen).map((x) => {
       const eigen = S.db.uebungen[x.u]; if (eigen && !eigen.weg && !UEBUNGEN[x.u]) e[x.u] = [eigen.name, eigen.gruppe, eigen.geraet];
       if (x.ss && !gruppen.includes(x.ss)) gruppen.push(x.ss);
       const z = [x.u, x.saetze || 3, x.ziel || null, x.bis || null, x.pause || null, x.ss ? gruppen.indexOf(x.ss) + 1 : 0, x.aw == null ? null : x.aw, x.pausen || null, x.wpausen || null];
@@ -60,7 +62,8 @@ function teilPruefen(p) {
       for (const [feld, l] of [["pausen", z[7]], ["wpausen", z[8]]]) if (Array.isArray(l)) { const p = pausenKurz(l.slice(0, 20).map((s) => teilZahl(s, 10, 900))); if (p) x[feld] = p; } // ab 3.158
       uebungen.push(x);
     }
-    return { name: teilText(t && t.n, 40) || "Tag " + (i + 1), uebungen };
+    const notiz = teilNotiz(t && t.no);
+    return { name: teilText(t && t.n, 40) || "Tag " + (i + 1), uebungen, ...(notiz ? { notiz } : {}) };
   }).filter((t) => t.uebungen.length);
   if (!tage.length) return null;
   const art = p.k === "p" ? "p" : "v";
@@ -116,6 +119,7 @@ function geteiltNehmen(g) {
       return y;
     });
     const v = { id, name: namen.has(t.name) && !pid ? (t.name.slice(0, 30) + " (geteilt)") : t.name, t: jetzt(), uebungen };
+    if (t.notiz) v.notiz = t.notiz;
     if (pid) v.plan = pid; else if (g.art === "p") v.ordner = g.name.slice(0, 30);
     S.db.vorlagen[id] = v; return id;
   });
@@ -151,6 +155,7 @@ function geteiltDialog(D, zu) {
   return [h("p", { class: "klein fett leise" }, plan ? "Geteilter Plan, " + g.tage.length + (g.tage.length === 1 ? " Trainingstag" : " Trainingstage") : "Geteilte Vorlage"),
     h("h2", { translate: "no" }, g.name),
     h("div", { class: "stapel", "data-k": "geteilt-inhalt" }, g.tage.map((t) => h("div", { class: "stapel eng" }, plan ? h("h3", { translate: "no" }, t.name) : null,
+      t.notiz ? h("p", { class: "klein leise", translate: "no", "data-k": "geteilt-notiz" }, t.notiz) : null,
       h("ul", { class: "plan-liste" }, t.uebungen.map((x) => h("li", { class: "plan-ue" + (x.ss ? " im-supersatz" : "") }, h("span", { class: "zahl" }, werte(x)), h("span", { class: "dehn", translate: "no" }, name(x)))))))),
     g.fehlt ? h("p", { class: "klein leise", "data-k": "geteilt-fehlt" }, g.fehlt + (g.fehlt === 1 ? " Übung kennt dein Kraftbuch nicht und fehlt." : " Übungen kennt dein Kraftbuch nicht und fehlen.")) : null,
     h("p", { class: "klein leise" }, alsPlan ? "Wird dein Plan. Deine Vorlagen bleiben, wie sie sind." : plan ? "Die Tage kommen als neue Vorlagen dazu. Dein Plan bleibt." : "Kommt als neue Vorlage dazu. Nichts wird überschrieben."),

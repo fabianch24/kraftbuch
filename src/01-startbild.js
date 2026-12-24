@@ -43,11 +43,11 @@
   const pfad = (d, farbe, rand) => { const P = new Path2D(d); c.fillStyle = farbe; c.fill(P); if (rand) { c.strokeStyle = rand; c.lineWidth = 4; c.lineJoin = c.lineCap = "round"; c.stroke(P); } };
   const linie = (d, farbe, breite) => { c.strokeStyle = farbe; c.lineWidth = breite; c.lineCap = "round"; c.stroke(new Path2D(d)); };
   // Glied mit Muskelform: entlang p→q an jeder Stelle u eine Breite je Seite (innen/außen), weich verbunden
-  const muskel = (p, q, aussen, profil) => {
+  const muskel = (p, q, aussen, profil, ueber = 5) => {
     const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, ex = dx / l, ey = dy / l;
     let nx = -ey, ny = ex; if (nx * aussen < 0) { nx = -nx; ny = -ny; }
     const hin = profil.map(([u, a]) => [p[0] + dx * u + nx * a, p[1] + dy * u + ny * a]), her = profil.map(([u, , i]) => [p[0] + dx * u - nx * i, p[1] + dy * u - ny * i]).reverse();
-    const P = [...hin, [q[0] + ex * 5, q[1] + ey * 5], ...her, [p[0] - ex * 5, p[1] - ey * 5]], n = P.length, B = new Path2D();
+    const P = [...hin, [q[0] + ex * ueber, q[1] + ey * ueber], ...her, [p[0] - ex * ueber, p[1] - ey * ueber]], n = P.length, B = new Path2D();
     B.moveTo((P[n - 1][0] + P[0][0]) / 2, (P[n - 1][1] + P[0][1]) / 2);
     for (let i = 0; i < n; i++) { const b = P[(i + 1) % n]; B.quadraticCurveTo(P[i][0], P[i][1], (P[i][0] + b[0]) / 2, (P[i][1] + b[1]) / 2); }
     B.closePath(); return B;
@@ -56,7 +56,23 @@
   const verbunden = (teile, farbe, rand) => { c.strokeStyle = rand; c.lineWidth = 8; c.lineJoin = "round"; teile.forEach((B) => c.stroke(B)); c.fillStyle = farbe; teile.forEach((B) => c.fill(B)); };
   const HAUT = "#E5A877", SCHATTEN = "#C98A5C", HAUTRAND = "#7A4A2E", HEMD = "#1B93D0", HEMDRAND = "#0D5C87", HOSE = "#24436E", HOSERAND = "#142A49", SCHUH = "#F4F6FA", SCHUHRAND = "#8C97AC", HAAR = "#4A2E1F";
 
-  const figur = (t) => {
+  // Hals, Nacken, Schultern, Brust und Arme als eine durchgehende Form (erst alle Umrisse, dann alle Flächen): keine Naht am Gelenk.
+  // Beim Drücken hebt sich die Schulter mit.
+  const oberkoerper = (t, stange) => {
+    const s = HUEFTE(t) - 165, hoch = weich((s - stange) / 180), teile = [];
+    teile.push(new Path2D(`M${512 - 19} ${s - 62}L${512 + 19} ${s - 62}L${512 + 22} ${s - 34}L${512 + 62} ${s - 6}L${512 + 62} ${s + 46}L${512 - 62} ${s + 46}L${512 - 62} ${s - 6}L${512 - 22} ${s - 34}Z`));
+    for (const v of [-1, 1]) {
+      const sch = [512 + v * (74 - 8 * hoch), s + 4 - 16 * hoch], hand = [512 + v * 148, stange], ell = gelenk(sch, hand, 104, 98, -v);
+      const l = Math.hypot(ell[0] - sch[0], ell[1] - sch[1]) || 1, ex = (ell[0] - sch[0]) / l, ey = (ell[1] - sch[1]) / l, ox = v * ey, oy = -v * ex; // oben liegende Seite des Oberarms
+      const an = (u, o) => `${sch[0] + ex * u + ox * o} ${sch[1] + ey * u + oy * o}`;
+      // Nackenmuskel läuft vom Hals auf die Oberseite des Arms, darunter die Achsel zur Brust
+      teile.push(new Path2D(`M${512 + v * 18} ${s - 46 - 6 * hoch}Q${512 + v * 28} ${s - 26 - 14 * hoch} ${an(0, 22)}Q${an(20, 26)} ${an(46, 17)}L${an(44, -15)}Q${512 + v * 64} ${s + 24} ${512 + v * 58} ${s + 46}L512 ${s + 46}L512 ${s - 46}Z`));
+      teile.push(muskel(sch, ell, v, [[0, 20, 17], [0.22, 23, 17], [0.55, 19, 19], [1, 14, 14]], 9), muskel(ell, hand, v, [[0, 14, 14], [0.28, 18, 17], [0.65, 13, 12], [1, 10, 10]], 3));
+    }
+    verbunden(teile, HAUT, HAUTRAND);
+  };
+
+  const figur = (t, stange) => {
     const h = HUEFTE(t), s = h - 165, beine = [-1, 1].map((v) => { const hf = [512 + v * 33, h], fuss = [512 + v * 86, 866]; return { v, hf, fuss, knie: gelenk(hf, fuss, 128, 127, v) }; });
     for (const { v, hf, fuss, knie } of beine) {
       verbunden([muskel(hf, knie, v, [[0, 30, 27], [0.3, 30, 28], [0.65, 24, 22], [1, 17, 16]]),
@@ -70,8 +86,8 @@
     verbunden(beine.map(({ v, hf, knie }) => muskel(hf, [misch(hf[0], knie[0], 0.6), misch(hf[1], knie[1], 0.6)], v, [[0, 33, 31], [0.5, 34, 31], [1, 29, 26]])), HOSE, HOSERAND);
     pfad(`M${512 - 50} ${h - 42}L${512 + 50} ${h - 42}C${512 + 62} ${h - 18} ${512 + 66} ${h + 4} ${512 + 62} ${h + 20}Q${512 + 30} ${h + 24} 512 ${h + 16}Q${512 - 30} ${h + 24} ${512 - 62} ${h + 20}C${512 - 66} ${h + 4} ${512 - 62} ${h - 18} ${512 - 50} ${h - 42}Z`, HOSE);
     linie(`M512 ${h - 6}L512 ${h + 14}`, HOSERAND, 4);
-    // Hals mit Nackenmuskel, Schultern und Brust (Haut), darüber das Trägerhemd
-    pfad(`M${512 - 19} ${s - 62}C${512 - 19} ${s - 40} ${512 - 26} ${s - 30} ${512 - 82} ${s - 12}C${512 - 96} ${s + 6} ${512 - 80} ${s + 36} ${512 - 62} ${s + 46}L${512 + 62} ${s + 46}C${512 + 80} ${s + 36} ${512 + 96} ${s + 6} ${512 + 82} ${s - 12}C${512 + 26} ${s - 30} ${512 + 19} ${s - 40} ${512 + 19} ${s - 62}Z`, HAUT, HAUTRAND);
+    oberkoerper(t, stange);
+    // Trägerhemd über Brust und Armansatz
     pfad(`M${512 - 46} ${s - 25}Q${512 - 36} ${s - 30} ${512 - 25} ${s - 30}Q512 ${s + 8} ${512 + 25} ${s - 30}Q${512 + 36} ${s - 30} ${512 + 46} ${s - 25}C${512 + 46} ${s + 4} ${512 + 56} ${s + 24} ${512 + 70} ${s + 36}C${512 + 66} ${s + 70} ${512 + 48} ${s + 92} ${512 + 47} ${h - 40}Q512 ${h - 30} ${512 - 47} ${h - 40}C${512 - 48} ${s + 92} ${512 - 66} ${s + 70} ${512 - 70} ${s + 36}C${512 - 56} ${s + 24} ${512 - 46} ${s + 4} ${512 - 46} ${s - 25}Z`, HEMD, HEMDRAND);
     linie(`M${512 - 48} ${s + 50}Q${512 - 26} ${s + 62} ${512 - 4} ${s + 52}M${512 + 4} ${s + 52}Q${512 + 26} ${s + 62} ${512 + 48} ${s + 50}`, HEMDRAND, 3.5);
     linie(`M${512 - 45} ${h - 41}L${512 + 45} ${h - 41}`, HOSERAND, 9);
@@ -82,15 +98,6 @@
     pfad(`M${512 - 32} ${k + 2}C${512 - 40} ${k - 26} ${512 - 24} ${k - 45} ${512 - 4} ${k - 43}C${512 + 8} ${k - 50} ${512 + 40} ${k - 40} ${512 + 32} ${k + 2}L${512 + 27} ${k - 12}C${512 + 16} ${k - 24} ${512 - 2} ${k - 18} ${512 - 18} ${k - 24}Q${512 - 28} ${k - 14} ${512 - 32} ${k + 2}Z`, HAAR);
   };
 
-  // Arme liegen vor Rumpf und Kopf: Oberarm mit Schulter und Bizeps, Unterarm zum Handgelenk
-  const arme = (t, stange) => {
-    const s = HUEFTE(t) - 165;
-    for (const v of [-1, 1]) {
-      const sch = [512 + v * 74, s + 4], hand = [512 + v * 148, stange], ell = gelenk(sch, hand, 104, 98, -v);
-      verbunden([muskel(sch, ell, v, [[0, 23, 17], [0.2, 24, 17], [0.55, 19, 19], [1, 14, 14]]),
-        muskel(ell, hand, v, [[0, 14, 14], [0.28, 18, 17], [0.65, 13, 12], [1, 10, 10]])], HAUT, HAUTRAND);
-    }
-  };
   // Fäuste um die Stange
   const haende = (stange) => {
     for (const v of [-1, 1]) {
@@ -147,8 +154,8 @@
     const blende = (zeichne) => { if (da >= 1) { zeichne(); return; } e.setTransform(1, 0, 0, 1, 0, 0); e.clearRect(0, 0, ebene.width, ebene.height); e.setTransform(c.getTransform()); const haupt = c; c = e; zeichne(); c = haupt;
       c.save(); c.setTransform(1, 0, 0, 1, 0, (1 - da) * 60 * K * dichte); c.globalAlpha = da; c.drawImage(ebene, 0, 0); c.restore(); };
     buch(weich((t - 1.34) / 0.5), weich((t - 1.54) / 0.4), weich((t - 1.64) / 0.4));
-    // Die Arme liegen vor Rumpf und Kopf, die Fäuste vor der Stange
-    if (da > 0) blende(() => { c.fillStyle = "#16233F"; c.beginPath(); c.ellipse(512, 886, 190, 14, 0, 0, 7); c.fill(); figur(t); arme(t, stange); });
+    // Die Fäuste liegen vor der Stange
+    if (da > 0) blende(() => { c.fillStyle = "#16233F"; c.beginPath(); c.ellipse(512, 886, 190, 14, 0, 0, 7); c.fill(); figur(t, stange); });
     hantel(misch(stange, 476, u), misch(0.74, 1, u), 250 * (1 - u));
     if (da > 0) blende(() => haende(stange));
     const n = weich((t - 1.66) / 0.42);
