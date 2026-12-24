@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.157.0: Vorlage oder Plan per Link teilen
+- „Als Link teilen“ im Vorlagen-Editor, „Plan als Link teilen“ in „Mein Plan“. Ohne Datenbank und ohne Anmeldung: alles steht gepackt hinter dem # der Adresse (`#teilen=…`, src/46-teilen.js).
+- Im Link stehen nur Namen, Übungen, Sätze, Wiederholungen, Pausen, Supersätze, Aufwärmsätze. Keine Trainings, Gewichte oder Körperdaten.
+- Öffnen zeigt erst eine Vorschau. Übernehmen legt immer Neues an; wer schon einen Plan hat, bekommt die Tage als Vorlagen in einem Ordner.
+- Für die App vom Home-Bildschirm (eigener Speicher am iPhone): „Link einfügen“ unter Vorlagen › Fertige und beim ersten Öffnen.
+
 ## 3.156.0: Besserer erster Plan
 - Jeder Tag mit Beinen beginnt jetzt mit seiner großen Beinübung (mindestens 3 Sätze). Vorher stand oft Ausfallschritte oder Kreuzheben vorn, in manchen Plänen fehlten Kniebeuge und Beinpresse ganz.
 - Wer noch nie trainiert hat, bekommt leicht zu lernende Übungen: Beinpresse statt Kniebeuge, Rumänisches Kreuzheben statt Kreuzheben, Latziehen statt Klimmzüge, erste Übung mit 8 bis 12 Wiederholungen.

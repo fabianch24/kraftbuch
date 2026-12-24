@@ -307,6 +307,7 @@ function viewMeinPlan() {
         knopf("Starten", () => starteTraining(v), "mp-start-" + i, "klein")))),
     h("section", { class: "karte stapel" }, h("h2", null, "Sätze pro Muskel und Woche"), muskelBalken(planMuskeln({ tage: tage.map((v) => ({ uebungen: v.uebungen })) }), {})),
     kiPlanTeil(planFuerKi(P.name, tage, P.optionen)),
+    knopf([ic("teilen"), "Plan als Link teilen"], () => teilenOeffnen("p", P.name, tage), "mp-teilen", "zweit breit"), // ab 3.157
     knopf("Neuen Plan erstellen", () => zeige("plan"), "mp-neu", "zweit breit")];
 }
 

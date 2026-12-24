@@ -71,6 +71,7 @@ function einstiegKarte() {
     h("div", { class: "einstieg-wege" },
       zeile("start-leer", "Leeres Training starten", "Du suchst die Übungen selbst aus", () => starteTraining(null)),
       zeile("einstieg-import", "Von Strong oder Hevy wechseln", "Deine bisherigen Trainings kommen mit", () => { zeige("mehr", { teil: "daten" }); const z = document.querySelector('[data-k="import-csv"]'); if (z) z.scrollIntoView({ block: "center" }); }),
+      zeile("einstieg-link", "Ich habe einen Link bekommen", "Plan oder Vorlage von jemandem übernehmen", teilenEinfuegen),
       ichVorab() ? null : zeile("einstieg-anmelden", "Ich habe schon ein Konto", "Im Profil anmelden, dann sind deine Trainings wieder da", () => zeige("profil"))));
 }
 Object.assign(window.__kb, { startGewicht, erstesMal }); // für die Tests (40-start.js läuft vor dieser Datei)

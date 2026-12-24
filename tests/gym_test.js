@@ -1347,6 +1347,46 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, breite + ' px: Zählregel ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
+  // ab 3.157: Vorlage und Plan per Link teilen (ohne Datenbank, Daten im Link, Vorschau, nichts überschreiben)
+  for (const breite of [360, 390, 820, 1280]) {
+    const { ctx, p, fehler } = await neueSeite(b, breite, breite === 390 ? 'light' : 'dark');
+    const bild = async (n) => { ok(!(await layout(p)).length, breite + ' px teilen ' + n + ': ' + (await layout(p)).join(', ')); if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + '/teilen-' + breite + '-' + n + '.png' }); };
+    await p.evaluate(() => { const K = window.__kb, S = K.S; S.db.uebungen['eigen-x'] = { id: 'eigen-x', name: 'Mein Zug', gruppe: 'Rücken', geraet: 'ka', eigen: true, t: 1 };
+      S.db.vorlagen.tl = { id: 'tl', name: 'Oberkörper', t: 1, uebungen: [{ u: 'bankdruecken', saetze: 4, ziel: 6, bis: 10, ss: 'a', pause: 120 }, { u: 'eigen-x', saetze: 3, ziel: 10, ss: 'a' }] }; K.zeige('vorlage', { id: 'tl' }); });
+    await p.click(k('v-teilen')); await p.waitForSelector(k('teil-kopieren')); await bild('senden');
+    const link = await p.evaluate(() => window.__kb.S.dialog.link);
+    ok(/#teilen=z\.[A-Za-z0-9_-]+$/.test(link), breite + ' px: Link mit gepackten Daten');
+    // Empfänger mit leerem Speicher
+    const b2 = await neueSeite(b, breite, 'light'), q = b2.p;
+    await q.evaluate((l) => { location.hash = l.slice(l.indexOf('#')); }, link); await q.waitForSelector(k('geteilt-nehmen'));
+    ok(/Oberkörper/.test(await q.textContent('.dialog')) && /4 × 6–10/.test(await q.textContent('.dialog')) && /Mein Zug/.test(await q.textContent('.dialog')), breite + ' px: Vorschau zeigt Übungen und Sätze');
+    ok(await q.evaluate(() => !location.hash.includes('teilen') && !window.__kb.S.db.vorlagen.tl && Object.keys(window.__kb.S.db.vorlagen).length === 3), breite + ' px: vor dem Bestätigen ist nichts übernommen');
+    if (process.env.BILDER) await q.screenshot({ path: process.env.BILDER + '/teilen-' + breite + '-vorschau.png' });
+    ok(!(await layout(q)).length, breite + ' px Vorschau: ' + (await layout(q)).join(', '));
+    await q.click(k('geteilt-nehmen'));
+    const neu = await q.evaluate(() => { const S = window.__kb.S, v = Object.values(S.db.vorlagen).find((x) => x.name === 'Oberkörper'), e = Object.values(S.db.uebungen); return v && { n: Object.keys(S.db.vorlagen).length, id: v.id, ss: v.uebungen[0].ss && v.uebungen[0].ss === v.uebungen[1].ss, pause: v.uebungen[0].pause, eigen: e.length === 1 && v.uebungen[1].u === e[0].id && e[0].id !== 'eigen-x' }; });
+    ok(neu && neu.n === 4 && neu.id !== 'tl' && neu.ss && neu.pause === 120 && neu.eigen, breite + ' px: Vorlage samt eigener Übung neu angelegt ' + JSON.stringify(neu));
+    // Plan: ohne eigenen Plan wird er der Plan, mit Plan kommen die Tage als Ordner dazu
+    const planLink = await p.evaluate(async () => { const K = window.__kb, V = K.S.db.vorlagen; return K.teilenLink(K.teilPaket('p', 'Zwei Tage', [V.tl, V['start-pull']])); });
+    for (const runde of [1, 2]) {
+      await q.evaluate((l) => { window.__kb.zeige('training'); location.hash = l.slice(l.indexOf('#')); }, planLink); await q.waitForSelector(k('geteilt-nehmen'));
+      await q.click(k('geteilt-nehmen'));
+      const s = await q.evaluate(() => { const S = window.__kb.S, l = Object.values(S.db.vorlagen); return { plan: S.db.plan && S.db.plan.name, id: S.db.plan.id, tage: S.db.plan.tage.length, ordner: l.filter((x) => x.ordner === 'Zwei Tage').length, ue: Object.keys(S.db.uebungen).length, n: l.length }; });
+      ok(s.plan === 'Zwei Tage' && s.tage === 2 && s.ue === 1 && (runde === 1 ? s.ordner === 0 && s.n === 6 : s.ordner === 2 && s.n === 8), breite + ' px: Plan übernehmen Runde ' + runde + ' ' + JSON.stringify(s));
+    }
+    await q.evaluate(() => window.__kb.zeige('meinplan')); await q.click(k('mp-teilen')); await q.waitForSelector(k('teil-kopieren'));
+    // Fremde Links: prüfen, begrenzen, nie als HTML
+    const boese = await p.evaluate(async () => { const K = window.__kb, L = (x) => K.teilenLink(x).then(K.teilLesen);
+      const a = await L({ k: 'v', n: '<img src=x onerror=alert(1)>\u202e' + 'x'.repeat(200), t: [{ n: 'T', u: [['__proto__', 3], ['constructor'], ['bankdruecken', 9999, -1, 'a', 1e9, '__proto__', 7], ['q', 3]] }], e: { q: ['<b>fett</b>', '__proto__', 'constructor'] } });
+      const riesig = await L({ k: 'v', n: 'x'.repeat(200000), t: [{ u: [['bankdruecken']] }] });
+      return { a: a && { name: a.name, fehlt: a.fehlt, x: a.tage[0].uebungen[0], e: a.eigene.get('q') }, riesig, kaputt: await K.teilLesen('#teilen=z.abc'), leer: await L({ t: [] }) }; });
+    ok(boese.a && boese.a.name.length === 40 && !/\u202e/.test(boese.a.name) && boese.a.fehlt === 2 && JSON.stringify(boese.a.x) === '{"u":"bankdruecken","saetze":3}' && boese.a.e.gruppe === 'Ganzkörper' && boese.a.e.geraet === 'so' && !boese.riesig && !boese.kaputt && !boese.leer, breite + ' px: fremde Links werden geprüft ' + JSON.stringify(boese));
+    await q.evaluate(async () => { const K = window.__kb; const l = await K.teilenLink({ k: 'v', n: '<img src=x>', t: [{ u: [['bankdruecken']] }] }); location.hash = l.slice(l.indexOf('#')); }); await q.waitForSelector(k('geteilt-nehmen'));
+    ok(!(await q.$('.dialog img[src="x"]')) && /<img src=x>/.test(await q.textContent('.dialog')), breite + ' px: Namen erscheinen nur als Text');
+    await q.click(k('geteilt-zu'));
+    ok(!fehler.length && !b2.fehler.length, breite + ' px: Teilen ohne Fehler ' + fehler.concat(b2.fehler).join(' | '));
+    await b2.ctx.close(); await ctx.close();
+  }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);

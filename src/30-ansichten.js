@@ -84,7 +84,7 @@ function zurueck(standard, para) {
   S.mehrMindest = z.n; zeige(z.a, z.p, { zurueck: true, y: z.y });
 }
 window.addEventListener("popstate", () => { // Zurück im Browser oder Wischen in Safari
-  if (/^#freund-/.test(location.hash)) return; // Einladungslink, kein Zurück
+  if (/^#(freund-|teilen=|health=)/.test(location.hash)) return; // Einladungs- und andere Links, kein Zurück
   if (S.popIgnorieren) { S.popIgnorieren--; merkeAnsicht(); return; } // eigener Schritt im Verlauf: nur die Adresse wieder auf die aktuelle Ansicht setzen
   if (S.dialog) { S.dialog = null; render(); }
   const z = S.stapel.pop(); if (z) { S.mehrMindest = z.n; zeige(z.a, z.p, { zurueck: true, y: z.y, still: true }); } // ab 3.146: Safari hat die Seite schon hereingewischt, nicht noch einmal einblenden
@@ -695,6 +695,7 @@ function viewVorlage() {
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"),
     knopf("Fertig", () => zeige("training"), "v-fertig", "haupt breit"),
     knopf("Vorlage duplizieren", () => vorlageDuplizieren(v), "v-duplizieren", "zweit breit"), // ab 3.117
+    v.uebungen.length ? knopf([ic("teilen"), "Als Link teilen"], () => teilenOeffnen("v", v.name, [v]), "v-teilen", "zweit breit") : null, // ab 3.157
     sicherKnopf("Vorlage löschen", () => { S.db.vorlagen[v.id] = { id: v.id, weg: true, t: jetzt() }; sichern(); zeige("training"); }, "v-loeschen", "text-knopf rot breit", "v-" + v.id)];
 }
 
@@ -970,6 +971,10 @@ function dialog() {
       karteAus("health") ? null : knopf("In Apple Health speichern", () => healthZurueck(tr), "fertig-health", "zweit breit"), // ab 3.115 (Kurzbefehl „Kraftbuch Training“)
       tr.vorlage ? null : knopf("Als Vorlage speichern", () => { alsVorlage(tr); S.dialog = null; render(); }, "fertig-vorlage", "zweit breit"),
       knopf("Fertig", zu, "fertig-zu", "haupt breit")];
+  } else if (D.art === "teilen") {
+    inhalt = teilenDialog(D, zu);
+  } else if (D.art === "geteilt") {
+    inhalt = geteiltDialog(D, zu);
   } else if (D.art === "planaend") {
     const A = S.planAend; if (!A) { S.dialog = D.zurueck || null; return dialog(); }
     const n = A.liste.filter((a) => a.an).length;

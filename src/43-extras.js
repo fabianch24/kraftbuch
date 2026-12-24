@@ -988,6 +988,7 @@ function bibliothekNehmen(b) {
 function bibliothekTeil() {
   if (!S.bibAuf) return null;
   return h("section", { class: "karte stapel bibliothek", "data-k": "bibliothek" }, h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Fertige Vorlagen"), h("button", { type: "button", class: "text-knopf klein", "data-k": "bib-zu", onclick: () => { S.bibAuf = false; render(); } }, "Schließen")),
+    h("button", { type: "button", class: "bib-zeile", "data-k": "bib-link", onclick: teilenEinfuegen }, h("span", { class: "stapel eng dehn" }, h("strong", null, "Link einfügen"), h("span", { class: "klein leise" }, "Vorlage oder Plan, den dir jemand geschickt hat")), ic("plus")), // ab 3.157
     h("h3", { class: "bib-gruppe" }, "Programme"),
     programme().map((pr) => h("button", { type: "button", class: "bib-zeile", "data-k": "prog-" + pr.id, onclick: () => programmNehmen(pr) },
       h("span", { class: "stapel eng dehn" }, h("strong", null, pr.name), h("span", { class: "klein leise" }, pr.text), h("span", { class: "mini leise" }, pr.tage.length + " Vorlagen: " + pr.tage.map((t) => t.name).join(" · "))), ic("plus"))),
