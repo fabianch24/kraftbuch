@@ -1,6 +1,6 @@
 # Baut das Kraftbuch (eigene Website, Gym-Tagebuch) nach website.
 # Aufruf: python3 bauen.py    (braucht Pillow für die App-Symbole)
-# Öffentlich sind nur: index.html, datenschutz.html, regeln.html, konto-loeschen.html (wenn freigeschaltet), manifest.webmanifest, sw.js, cloud.json, studien.json, katalog.json, anleitung/, _headers, Symbole, Übungsbilder und die Firebase-Bausteine.
+# Öffentlich sind nur: index.html, datenschutz.html, regeln.html, konto-loeschen.html (wenn freigeschaltet), manifest.webmanifest, sw.js, cloud.json, studien.json, katalog.json, version.json, anleitung/, _headers, Symbole, Übungsbilder und die Firebase-Bausteine.
 import glob, hashlib, json, os, pathlib, re, shutil, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageOps
@@ -241,6 +241,7 @@ const holen = (req, c) => fetch(req).then((r) => {{ if (r.ok) c.put(req, r.clone
 self.addEventListener("fetch", (e) => {{
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || /\\.mp4$/.test(u.pathname)) return; // Videos (Bereichsanfragen) lädt der Browser selbst
+  if (e.request.cache === "no-store") return; // ab 3.179: Update-Suche geht am Speicher vorbei (jede Abfrage blieb sonst als eigene Kopie liegen)
   if (/\\.(webp|png)$/.test(u.pathname) || u.pathname.includes("/anleitung/")) {{ // Bilder und Anleitungen: aus dem Speicher, sonst laden und merken
     e.respondWith(caches.match(e.request).then((r) => r || caches.open(DAUER).then((c) => holen(e.request, c)))); return; }}
   if (u.pathname.includes("/firebase/")) {{ e.respondWith(caches.match(e.request, {{ ignoreSearch: true }}).then((r) => r || fetch(e.request))); return; }}
@@ -254,6 +255,8 @@ self.addEventListener("fetch", (e) => {{
 }});
 """
     open(os.path.join(ZIEL, "sw.js"), "w", encoding="utf-8").write(sw)
+    nummer = _re.search(r'const VERSION = "([^"]+)"', app).group(1)  # ab 3.179: die App fragt nur diese kleine Datei nach Updates
+    json.dump({"version": nummer}, open(os.path.join(ZIEL, "version.json"), "w", encoding="utf-8"))
     open(os.path.join(ZIEL, "_headers"), "w", encoding="utf-8").write("""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -266,6 +269,8 @@ self.addEventListener("fetch", (e) => {{
 /sw.js
   Cache-Control: no-cache
 /cloud.json
+  Cache-Control: no-cache
+/version.json
   Cache-Control: no-cache
 /studien.json
   Cache-Control: no-cache

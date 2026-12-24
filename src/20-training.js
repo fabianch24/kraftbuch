@@ -156,7 +156,7 @@ function trainingBeenden(bisJetzt) {
   const tr = S.aktiv; if (!tr) return;
   const ende = (bisJetzt !== true && vergessenSeit(tr)) || jetzt(); // vor dem Aufräumen, danach fehlen die Haken-Zeiten
   const aend = tr.leicht || tr.kurz ? null : planAenderungen(tr); // ab 3.54: leichte Woche ändert den Plan nicht. vor dem Aufräumen: auch nicht abgehakte, aber eingestellte Sätze zählen
-  delete tr.letzter; /* ab 3.133: Anzeige-Merker (auch „offen“ unten) gehören nicht in den Verlauf */
+  delete tr.letzter; delete tr.altNotizZu; /* ab 3.133: Anzeige-Merker (auch „offen“ unten) gehören nicht in den Verlauf */
   tr.uebungen = tr.uebungen.map(({ offen, ...x }) => ({ ...x, ...(ortAktuell(x.u) ? { ort: ortAktuell(x.u) } : {}), saetze: x.saetze.filter((s) => s.ok).map(({ kg, wdh, art, rekord, rir }) => ({ kg, wdh, art: art || "n", ok: true, ...(rekord ? { rekord } : {}), ...(rir != null ? { rir } : {}) })) })).filter((x) => x.saetze.length);
   if (!tr.uebungen.length) { S.dialog = null; S.hinweis = "Noch kein Satz abgehakt. Hake erst Sätze ab oder verwirf das Training."; return render(); }
   tr.ende = ende; tr.t = jetzt();

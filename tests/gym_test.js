@@ -380,7 +380,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => {
       const K = window.__kb, heute = new Date(), d = heute.getFullYear() + '-' + String(heute.getMonth() + 1).padStart(2, '0') + '-' + String(heute.getDate()).padStart(2, '0');
       const DB = window.__fsDB = { 'freundschaften/ichUid12345_leaUid123456': { von: 'ichUid12345', an: 'leaUid123456', t: 1 }, 'freundschaften/tomUid1234567_ichUid12345': { von: 'tomUid1234567', an: 'ichUid12345', t: 1 },
-        'gym/leaUid123456': { name: 'Lea', woche: 3, saetze: 54, serie: 4, letztes: { d, n: 'Push' }, rek: [{ u: 'Bankdrücken', w: '60 kg × 8' }], zus: [{ u: 'ichUid12345', d, n: 'Beine' }, { u: 'tomUid1234567', d, n: 'Beine' }], t: 1 }, 'profile/tomUid1234567': { name: 'Tom', level: 1, xp: 0, t: 1 },
+        'gym/leaUid123456': { name: 'Lea', woche: 3, saetze: 54, serie: 4, letztes: { d, n: 'Push' }, rek: [{ u: 'Bankdrücken', w: '60 kg × 8' }], zus: [{ u: 'ichUid12345', d, n: 'Beine' }, { u: 'tomUid1234567', d, n: 'Beine' }], t: Date.now() }, 'profile/tomUid1234567': { name: 'Tom', level: 1, xp: 0, t: 1 },
         'gym/fremdUid1234': { name: 'Fremd', woche: 9, t: 1 } };
       window.__regeln = true;
       const nein = () => { const e = new Error('Missing or insufficient permissions.'); e.code = 'permission-denied'; throw e; };
@@ -400,6 +400,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('freund-leaUid123456')); await p.waitForSelector(k('freund-woche'));
     const lea = await p.textContent('main');
     ok(/Lea/.test(lea) && /3\s*Trainings/.test(await p.textContent(k('freund-woche'))) && /54\s*Sätze/.test(await p.textContent(k('freund-saetze'))) && /4\s*Wochen in Folge/.test(await p.textContent(k('freund-serie'))) && /Push, heute/.test(lea) && /Bankdrücken\s*60 kg × 8/.test(lea), 'Profil von Lea: Trainings, Sätze, Serie, zuletzt, Rekord (3.26)');
+    const alt = await p.evaluate(async () => { const K = window.__kb, g = window.__fsDB['gym/leaUid123456'], t = g.t; g.t = 1; await K.freundeLaden(); const x = K.S.freunde.liste.find((f) => f.uid === 'leaUid123456'); g.t = t; await K.freundeLaden(); return [x.woche, x.saetze, x.serie]; });
+    ok(String(alt) === '0,0,0', 'Wochenstand aus einer früheren Woche zählt nicht als diese Woche (3.178)');
     ok(/Zusammen trainiert: 1 Mal/.test(lea), 'Zusammen trainiert zählt auch, wenn nur Lea mich eingetragen hat (3.17)');
     await p.click(k('zurueck')); await p.click(k('freund-tomUid1234567')); await p.waitForSelector(k('freund-woche'));
     ok(/Tom/.test(await p.textContent('main')) && /Noch nicht im Kraftbuch aktiv/.test(await p.textContent('main')), 'Profil von Tom ohne Kraftbuch mit Namen aus dem Klausurtrainer');
@@ -916,6 +918,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('tr-notiz-knopf')); await p.fill(k('tr-notiz'), 'Schulter etwas müde');
     ok(await p.evaluate(() => window.__kb.S.aktiv.notiz) === 'Schulter etwas müde' && (await layout(p)).length === 0, breite + ' px: Notiz zum Training im laufenden Training');
     await p.click(k('tr-notiz-zu'));
+    // ab 3.180: die Notiz vom letzten Training derselben Vorlage steht oben, bis man sie schließt
+    await p.evaluate(() => { const K = window.__kb; K.S.db.trainings['alt-notiz'] = { id: 'alt-notiz', name: 'Push', vorlage: 'start-push', start: Date.now() - 864e5, ende: Date.now() - 864e5 + 36e5, t: 1, notiz: 'Heute nur leicht <b>', uebungen: [] }; K.render(); });
+    ok(/Notiz vom .*Heute nur leicht <b>/.test(await p.textContent(k('notiz-alt'))) && (await layout(p)).length === 0, breite + ' px: Notiz vom letzten Mal steht oben');
+    await p.click(k('notiz-alt-zu')); ok(!(await p.$(k('notiz-alt'))), breite + ' px: Notiz vom letzten Mal schließbar');
+    await p.evaluate(() => { delete window.__kb.S.db.trainings['alt-notiz']; window.__kb.render(); });
     await p.click(k('notiz-0-knopf')); await p.waitForSelector(k('notiz-0-zettel'));
     await p.fill(k('notiz-0'), 'Bank auf Stufe 3');
     ok((await layout(p)).length === 0 && !/Sitzposition/.test(await p.getAttribute(k('notiz-0'), 'placeholder')), breite + ' px: Haftnotiz offen, passt, kein Sitzpositions-Beispiel ' + JSON.stringify(await layout(p)));

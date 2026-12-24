@@ -1,5 +1,21 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.181.0: schöneres Männchen in der Startanimation
+- Fabian: „das Männchen am Anfang kann ein bisschen besser aussehen“. Jetzt mit natürlichen Proportionen, Umrissen, Haaren, Tanktop, Hose, Schuhen und richtigen Fäusten (Stil der Übungsvideos). Ablauf und Logo unverändert.
+
+## 3.180.0: Die Notiz vom letzten Mal steht beim nächsten Training oben
+- Wer bei einem Training etwas notiert hat („Schulter zwickt“, „nächstes Mal schwerer“), sah das beim nächsten Mal nicht mehr. Startet man dieselbe Vorlage oder denselben Plan-Tag wieder, steht die Notiz jetzt oben mit Datum; ein Tipp auf das X schließt sie. Nur vom letzten Mal, ältere kommen nicht zurück.
+
+## 3.179.0: Beim Öffnen wird nicht mehr die ganze App neu geladen
+- Die Suche nach Updates lud bei jedem Öffnen und bei jedem Zurückkehren die ganze Seite (rund 270 KB) und legte jedes Mal eine Kopie (rund 900 KB) in den Speicher des Geräts, bis zur nächsten Version. Jetzt fragt sie nur die kleine `version.json` (Bytes), und die alten Kopien verschwinden mit diesem Update.
+- Gemessen (Handy, 4-fach gebremster Prozessor, langsames Netz, 800 erfundene Trainings): Start beim zweiten Öffnen und ohne Netz rund 0,2 s, beim allerersten Besuch 1,7 s, Ansichten und Suche höchstens rund 0,13 s. Sonst war nichts zu beschleunigen.
+
+## 3.178.0: Freunde und Feed, angemeldet durchgespielt
+- Wer gerade erst dazugekommen war, sah neue Posts nicht, weil beim Posten die alte Freundesliste galt. Jetzt wird sie vor dem Posten frisch geladen.
+- Neue Freunde sehen ältere Posts auch dann, wenn die andere Person den Reiter Freunde nie öffnet (Liste wird nach dem Abgleich geladen, höchstens alle 10 Minuten).
+- Profil und Ring eines Freundes zeigen alte Zahlen nicht mehr als „diese Woche“; ohne Training steht „Noch kein Training eingetragen“.
+- Neu: `tests/freunde_test.js` spielt Freunde und Feed im lokalen Firebase-Emulator durch (Anleitung oben in der Datei).
+
 ## 3.177.0: Import aus Strong und Hevy ordnet nichts mehr still falsch zu
 - Gemessen mit 287 typischen Übungsnamen (englisch und deutsch): vorher 144 still bei einer anderen Übung (z. B. Schrägbank bei flach, „JM Press“ bei Beinpresse), jetzt keiner. 252 werden sicher zugeordnet, der Rest wird gefragt.
 - Neue Rückfrage „Kurz prüfen“: je unsicherer Übung ein Vorschlag mit Bild, ein Knopf übernimmt alle. Antippen zeigt Alternativen, Suche und „Als eigene Übung behalten“. Ohne passenden Vorschlag ist „eigene Übung“ vorausgewählt.

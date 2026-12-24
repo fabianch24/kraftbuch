@@ -32,8 +32,20 @@ async function gymVeroeffentlichen() {
     S.gymLetzter = schluessel; S.gymRegeln = true;
   } catch (e) { if (verweigert(e)) S.gymRegeln = false; }
 }
-async function freundeLaden() {
-  if (!S.nutzer || !FB.fs || S.freundeLaedt || S.kontoWeg) return;
+// ab 3.178: ein laufendes Laden wird mitbenutzt, damit „Posten“ wirklich auf die Liste wartet
+let freundeLauf = null;
+function freundeLaden() {
+  if (!S.nutzer || !FB.fs || S.kontoWeg) return Promise.resolve();
+  return freundeLauf || (freundeLauf = freundeHolen().finally(() => { freundeLauf = null; }));
+}
+// Der Wochenstand bleibt in gym/<uid> stehen, bis die Person wieder etwas abgleicht. Aus einer früheren Woche zählt „diese Woche“ als 0,
+// die Serie gilt nur noch, wenn er aus der letzten Woche ist (ab 3.178: vorher zeigte das Profil alte Zahlen als diese Woche).
+function wochenFrisch(g) {
+  const ab = montag(jetzt()).setHours(0, 0, 0, 0);
+  if ((g.t || 0) >= ab) return g;
+  return { ...g, woche: 0, saetze: 0, serie: (g.t || 0) >= montag(ab - TAG).setHours(0, 0, 0, 0) ? g.serie || 0 : 0 };
+}
+async function freundeHolen() {
   S.freundeLaedt = true;
   try {
     await schutzLaden(); // ab 3.147: Blockierte und eigener Einladungscode
@@ -43,7 +55,7 @@ async function freundeLaden() {
     for (const x of b.docs) if (istBlockiert(x.data().von)) FB.fs.deleteDoc(FB.fs.doc(FB.db, "freundschaften", x.data().von + "_" + ich)).catch(() => {}); // blockierte Person hat sich neu eingetragen
     const liste = await Promise.all(uids.map(async (uid) => {
       let p = null; try { const pd = await FB.fs.getDoc(FB.fs.doc(FB.db, "profile", uid)); p = pd.exists() ? pd.data() : null; } catch (e) { /* Profil privat */ }
-      try { const g = await FB.fs.getDoc(gymDok(uid)); return g.exists() ? { uid, ...g.data() } : { uid, name: p && p.name, leer: true }; }
+      try { const g = await FB.fs.getDoc(gymDok(uid)); return g.exists() ? { uid, ...wochenFrisch(g.data()) } : { uid, name: p && p.name, leer: true }; }
       catch (e) { return { uid, name: p && p.name, leer: true, gesperrt: verweigert(e) }; }
     }));
     try { const pd = await FB.fs.getDoc(FB.fs.doc(FB.db, "profile", ich)); if (pd.exists() && pd.data().name) S.profilName = pd.data().name; } catch (e) { /* ohne Profil */ }

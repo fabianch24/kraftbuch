@@ -1,11 +1,19 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.177.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.180.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-Derzeit nichts mit klarem Nutzen offen. Offen zu prüfen: Freunde und Feed angemeldet durchspielen (braucht ein Testkonto).
+Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180 erledigt.
 
-Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierfach gedrosselter Prozessor, keine Ansicht über 0,4 s), Dunkelmodus, Kontrast (axe, WCAG AA, 16 Ansichten), Sicherung speichern und laden. Freunde und Feed nur im Code gelesen (brauchen Anmeldung), Vorlesen nur mit axe, KI-Funktionen nur über die vorhandenen Tests.
+1. **Dauerhafte Notiz je Vorlage** („Reihenfolge: erst Schultern wärmen“): Wunsch bei Hevy und Strong. Neues Feld, auch beim Teilen per Link mitnehmen.
+2. **Eigene Übung in eine Katalog-Übung überführen** (Verlauf zieht mit): Wunsch bei Strong, hilft nach einem Import. Erst sinnvoll mit Rückfrage und Rückweg.
+3. **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
+
+Nicht übernommen: Video je Satz und Erholungs-Schätzung je Muskel (viel Aufwand, wenig belegt), Apple-Watch (erst mit der Store-App).
+
+Klein, braucht Fabians Ja (Firestore-Regeln): Wer sein Konto löscht, nachdem eine Freundschaft schon beendet war, hinterlässt bei alten Beiträgen sein „Stark“ (nur eine zufällige Kennung, kein Name).
+
+Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierfach gedrosselter Prozessor, keine Ansicht über 0,4 s), Dunkelmodus, Kontrast (axe, WCAG AA, 16 Ansichten), Sicherung speichern und laden. Freunde und Feed am 24.12. im Emulator durchgespielt (3.178), Vorlesen nur mit axe, KI-Funktionen nur über die vorhandenen Tests.
 
 ## Nur bei Bedarf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.
@@ -41,4 +49,7 @@ Fachleute-Zahlen dazu, warum Leute aufhören, waren in den gefundenen Artikeln o
 - Strong, Bewertungen (Stangengewicht, Übungen umbenennen): https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577
 - Boostcamp, App Store: https://apps.apple.com/us/app/boostcamp-gym-workout-fitness/id1529354455
 - Auswertung von Reddit-Beiträgen (vom Anbieter einer eigenen App, ohne Zahlen): https://www.corahealth.app/blog/best-workout-tracker-reddit
+- Hevy, was Nutzer wünschten und Hevy im Herbst 2026 lieferte (Notizen auf drei Ebenen): https://www.hevyapp.com/community-updates/october-26/
+- Strong, Bewertungen (Notizen vom letzten Mal, Übungen zusammenführen und umbenennen): https://justuseapp.com/en/app/464254577/strong-workout-tracker-gym-log/reviews
+- Hevy aus Sicht eines Mitbewerbers: https://mesostrength.com/blog/hevy-app-review
 - Ältere Auswertung: doku/nachtschicht.md
