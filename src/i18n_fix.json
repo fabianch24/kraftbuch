@@ -87,9 +87,6 @@
 "Su": "Su",
 " lb": " lb",
 " kg": " kg",
-"Pause ": "Rest ",
-" lb": " lb",
-" kg": " kg",
 "Die Anmeldung kommt in dieser App noch. Bis dahin bleiben deine Daten auf diesem Gerät.": "Sign-in is coming to this app soon. Until then your data stays on this device.",
 "Solange ein Training läuft": "While a workout is running",
 "Pause vorbei": "Rest is over",
@@ -101,5 +98,11 @@
 "Pausenende melden": "Tell me when rest is over",
 "Mit Ton und Mitteilung auf dem Sperrbildschirm": "With a sound and a notification on the lock screen",
 "Mitteilungen sind für das Kraftbuch ausgeschaltet. Einschalten kannst du sie in den Einstellungen deines Handys.": "Notifications are turned off for Kraftbuch. You can turn them on in your phone's settings.",
-"Pünktlichen Ton erlauben": "Allow on-time sound"
+"Pünktlichen Ton erlauben": "Allow on-time sound",
+"Pause ": "Rest ",
+" lb": " lb",
+" kg": " kg",
+"Bewegtes Gewicht": "Weight moved",
+"Ältere Trainings gleich zählen": "Count older workouts the same way",
+"Beide Hanteln und Seiten. Ausschalten, wenn du früher die Summe eingetragen hast.": "Both dumbbells and sides. Turn off if you used to log the combined number."
 }

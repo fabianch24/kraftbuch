@@ -1358,7 +1358,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, breite + ' px: sanfter Anfang ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
-  // ab 3.155: Zählregel. Gewicht einer Hantel, Wiederholungen je Seite, beides zählt beim bewegten Gewicht; ältere Trainings bleiben
+  // ab 3.155: Zählregel. Gewicht einer Hantel, Wiederholungen je Seite, beides zählt beim bewegten Gewicht; ältere abschaltbar ebenso
   for (const breite of [360, 390, 820, 1280]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, breite === 390 ? 'light' : 'dark');
     const bild = async (n) => { ok(!(await layout(p)).length, breite + ' px zählen ' + n + ': ' + (await layout(p)).join(', ')); if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + '/zaehl-' + n + '-' + breite + '.png' }); };
@@ -1373,7 +1373,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const moved = () => p.evaluate(() => { const K = window.__kb, tr = Object.values(K.S.db.trainings)[0]; K.zeige('tr', { id: tr.id }); return tr.je; });
     ok((await moved()) === 1 && /800 kg bewegt/.test(await p.textContent('main')), breite + ' px: bewegtes Gewicht zählt beide Hanteln und Seiten');
     await p.evaluate(() => { delete Object.values(window.__kb.S.db.trainings)[0].je; }); await moved();
-    ok(/400 kg bewegt/.test(await p.textContent('main')), breite + ' px: ältere Trainings bleiben, wie sie waren');
+    ok(/800 kg bewegt/.test(await p.textContent('main')), breite + ' px: ältere Trainings zählen gleich (ab 3.171)');
+    await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'training' })); await p.waitForSelector(k('alt-je')); await bild('einstellung');
+    await p.click(k('alt-je')); await moved();
+    ok(/400 kg bewegt/.test(await p.textContent('main')), breite + ' px: abgeschaltet zählen ältere wie eingetragen');
+    ok(await p.evaluate(() => Object.values(window.__kb.S.db.trainings)[0].uebungen.every((x) => x.saetze.every((s) => s.kg === 10 && s.wdh === 8))), breite + ' px: gespeicherte Sätze unverändert');
     await p.evaluate(() => window.__kb.zeige('uebung', { id: 'ausfall' })); await p.click(k('anleitung-auf')); await p.waitForSelector(k('zaehl-uebung')); await bild('uebung');
     ok(!fehler.length, breite + ' px: Zählregel ohne Fehler ' + fehler.join(' | '));
     await ctx.close();

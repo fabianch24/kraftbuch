@@ -5,15 +5,14 @@ Stand 24.12.2026, App-Version 3.169.0. Reihenfolge: erst Apple, dann Google. Nic
 ## 1. Was noch von Fabian kommt
 | Was | Wozu | Wohin |
 |---|---|---|
-| Kraftbuch-Mailadresse | Pflicht als Kontakt | `src/anbieter.json`, Feld `kontakt` |
-| Voller Name des Verantwortlichen (und klären, ob ein Impressum mit Anschrift nötig ist) | Datenschutzseite | `src/anbieter.json`, Feld `name` |
+| Klären, ob ein Impressum mit Anschrift nötig ist | Name und Mailadresse stehen seit 3.170 auf der Datenschutzseite | `src/anbieter.json` |
 | Gemini bezahlen oder in der Store-App ohne Gemini | Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt | Abschnitt 3 |
 | Entwicklerkonten: Apple 99 $ im Jahr, Google 25 $ einmalig | ohne Konto keine Veröffentlichung | Abschnitt 7 |
 
 ## 2. Prüfliste
 | Anforderung | Stand | Wo |
 |---|---|---|
-| Datenschutzseite in der App und im Web (Apple 5.1.1, Google) | fertig, Kontakt fehlt | `src/seiten/datenschutz.html` → `/datenschutz.html` |
+| Datenschutzseite in der App und im Web (Apple 5.1.1, Google) | fertig | `src/seiten/datenschutz.html` → `/datenschutz.html` |
 | Regeln und Gesundheitshinweis (Apple 1.2, 1.4.1) | fertig | `src/seiten/regeln.html` → `/regeln.html` |
 | Zustimmung zu den Regeln vor dem ersten Beitrag (Google) | fertig | `src/32-schutz.js`, `feedDarf` |
 | Beleidigungen filtern (Apple 1.2) | fertig, einfache Wortliste | `unzulaessig` |
@@ -146,7 +145,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 1. **Ja zur Änderung an der Anmeldung** (Plan unten). Bis dahin läuft die App ohne Konto und sagt das auch.
 2. **Kennung `de.kraftbuch.app` und Name „Kraftbuch“** gut finden. Nach der ersten Veröffentlichung lässt sich die Kennung nie mehr ändern.
 3. **Entwicklerkonten:** Apple Developer Program (99 $ im Jahr) und Google Play Console (25 $ einmalig), beide mit Ausweis. In der EU muss man angeben, ob man Händler ist; als Händler werden Anschrift, Telefon und Mail öffentlich. Kostenlose Hobby-App ohne Einnahmen spricht für „kein Händler“, sobald Geld verdient wird für „Händler“.
-4. **Mailadresse und Name** (Abschnitt 1) und die Entscheidung zu **Gemini** (Abschnitt 3).
+4. **Impressum mit Anschrift** klären (Abschnitt 1) und die Entscheidung zu **Gemini** (Abschnitt 3).
 5. **Mac mit Xcode 27** oder ein Mac-Dienst für den iPhone-Bau.
 6. **Schlüssel für Google** einmal erzeugen und sicher aufheben (`keytool`, nie ins Repo). Google verwaltet den eigentlichen App-Schlüssel, der eigene dient zum Hochladen.
 7. **12 Tester für Google,** die 14 Tage am Stück dabei sind (Pflicht bei neuen privaten Konten). Zwei bis drei Wochen vorher anfangen.
