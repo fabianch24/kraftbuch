@@ -762,7 +762,7 @@ function viewVorlage() {
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck(S.para.zurueck || "training") }, ic("links"), S.para.zurueck === "meinplan" ? "Mein Plan" : "Training"),
       titelFeld("vorlage-name", "Name der Vorlage", v.name, (w) => { v.name = w || "Vorlage"; aend(); }),
       ordnerFeld(v, aend)), // ab 3.120
-    vorlageNotizTeil(v, aend), // ab 3.181
+    vorlageNotizTeil(v, aend), // ab 3.182
     v.uebungen.length ? v.uebungen.map((x, i) => h("article", { class: "karte stapel eng vorlage-karte", "data-sort": "vorlage" },
       h("div", { class: "zeile" }, griff("vorlage", i, (von, zu) => { if (umstellen(v.uebungen, von, zu)) { aend(); render(); } }, uebung(x.u).name), h("h3", { class: "dehn" }, uebung(x.u).vn && variantenVon(uebung(x.u)).length ? uebung(x.u).vn : uebung(x.u).name),
         h("button", { type: "button", class: "text-knopf klein", "data-k": "v-hoch-" + i, "aria-label": "Nach oben", disabled: i === 0, onclick: () => { [v.uebungen[i - 1], v.uebungen[i]] = [v.uebungen[i], v.uebungen[i - 1]]; aend(); render(); } }, ic("hoch")),

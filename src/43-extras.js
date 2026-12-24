@@ -300,7 +300,7 @@ function trainingsNotizAktiv(A) {
     onclick: () => { S.trNotizAuf = !offen; render(); if (!offen) setTimeout(() => { const f = document.querySelector('[data-k="tr-notiz"]'); if (f) f.focus(); }); } }, ic("notiz"), h("span", null, "Notiz"));
   return [knopfEl, offen ? trainingsZettel("tr-notiz", A.notiz, (v) => { A.notiz = v; ls.set("kb-aktiv", A); }, () => { S.trNotizAuf = false; render(); }) : null];
 }
-// ab 3.181 (Wunsch bei Strong und Hevy): feste Notiz je Vorlage (v.notiz, höchstens 300 Zeichen), steht in jedem Training mit ihr oben.
+// ab 3.182 (Wunsch bei Strong und Hevy): feste Notiz je Vorlage (v.notiz, höchstens 300 Zeichen), steht in jedem Training mit ihr oben.
 const vorlageNotiz = (id) => { const v = id && S.db.vorlagen[id]; return v && !v.weg ? (v.notiz || "").trim() : ""; };
 function notizZurVorlage(A) {
   const text = vorlageNotiz(A.vorlage);

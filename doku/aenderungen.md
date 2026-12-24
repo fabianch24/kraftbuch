@@ -1,9 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.181.0: Feste Notiz je Vorlage
+## 3.182.0: Feste Notiz je Vorlage
 - In der Vorlage gibt es jetzt „Notiz für jedes Training“ (z. B. „erst Schultern aufwärmen“, höchstens 300 Zeichen). Sie steht in jedem Training mit dieser Vorlage oben als gelber Zettel, mit „Jedes Mal:“ davor. Ohne Notiz ändert sich nichts.
 - Die Notiz vom letzten Training steht darunter wie bisher; ist der Text derselbe, nur einmal.
 - Sie geht beim Teilen per Link, beim Duplizieren, in Sicherung und Sync mit. Wird der Plan neu erstellt, zieht sie in den gleichnamigen Tag mit.
+
+## 3.181.0: schöneres Männchen in der Startanimation
+- Fabian: „das Männchen am Anfang kann ein bisschen besser aussehen“. Jetzt mit natürlichen Proportionen, Umrissen, Haaren, Tanktop, Hose, Schuhen und richtigen Fäusten (Stil der Übungsvideos). Ablauf und Logo unverändert.
 
 ## 3.180.0: Die Notiz vom letzten Mal steht beim nächsten Training oben
 - Wer bei einem Training etwas notiert hat („Schulter zwickt“, „nächstes Mal schwerer“), sah das beim nächsten Mal nicht mehr. Startet man dieselbe Vorlage oder denselben Plan-Tag wieder, steht die Notiz jetzt oben mit Datum; ein Tipp auf das X schließt sie. Nur vom letzten Mal, ältere kommen nicht zurück.

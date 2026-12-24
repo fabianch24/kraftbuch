@@ -164,7 +164,7 @@ function planMuskeln(plan) {
   return n;
 }
 function planUebernehmen(plan) {
-  const alt = aktiverPlan(), notizen = new Map(); // ab 3.181: Vorlagen-Notiz zieht in den gleichnamigen neuen Plantag mit
+  const alt = aktiverPlan(), notizen = new Map(); // ab 3.182: Vorlagen-Notiz zieht in den gleichnamigen neuen Plantag mit
   if (alt) for (const id of alt.tage) { const v = S.db.vorlagen[id]; if (v && !v.weg && v.notiz) notizen.set(v.name, v.notiz); }
   if (alt) for (const id of alt.tage) if (S.db.vorlagen[id] && S.db.vorlagen[id].plan === alt.id) S.db.vorlagen[id] = { id, weg: true, t: jetzt() };
   const pid = "plan-" + neueId(), ids = [];

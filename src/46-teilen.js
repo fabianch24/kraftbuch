@@ -10,7 +10,7 @@ const ausB64url = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g,
 const teilText = (x, max) => (typeof x === "string" ? x.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/g, " ").replace(/\s+/g, " ").trim().slice(0, max).trim() : "");
 const teilZahl = (x, von, bis) => (Number.isInteger(x) && x >= von && x <= bis ? x : null);
 
-// ab 3.181: feste Notiz der Vorlage, Zeilen bleiben erhalten
+// ab 3.182: feste Notiz der Vorlage, Zeilen bleiben erhalten
 const teilNotiz = (x) => (typeof x === "string" ? x.slice(0, 1000).split("\n").map((z) => teilText(z, 300)).filter(Boolean).join("\n").slice(0, 300).trim() : "");
 function teilPaket(art, name, vorlagen) {
   const e = {}, t = vorlagen.map((v) => {
