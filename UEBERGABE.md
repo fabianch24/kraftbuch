@@ -30,6 +30,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.178.0 = Freunde/Feed angemeldet durchgespielt, zwei Fehler behoben. Nachprüfen mit `tests/freunde_test.js` (lokaler Firebase-Emulator, Java 21 mit firebase-tools@14; Google-Fenster wird ersetzt, weil apis.google.com gesperrt ist).
 - 24.12.: 3.177.0 = Strong/Hevy-Import (src/25-import.js, Namensliste src/24-import-namen.js): still nur sichere Treffer, sonst Rückfrage (`S.impFrage`, gespeichert wird erst nach „So übernehmen“). Neue Namen: in IMPORT_NAMEN eintragen (nur gleiche Bewegung und Gerät), Ungefähres in IMPORT_AEHNLICH.
 - 24.12.: 3.176.0 = Startanimation (src/01-startbild.js, Fabian: „sowas will ich jetzt für kraftbuch noch haben“, wie in Sideout). Kurz, flüssig, Logo und Schriftzug genau mittig; Einzelbilder prüfen mit `window.__kb_intro = "halt"`.
 - 24.12.: 3.175.0 = neue Videos Latziehen und Trizepsdrücken am Kabel (nur aus Text, storetauglich). Nächstes Video: doku/uebungsvideos.md.

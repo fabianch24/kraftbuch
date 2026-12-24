@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.178.0: Freunde und Feed, angemeldet durchgespielt
+- Wer gerade erst dazugekommen war, sah neue Posts nicht, weil beim Posten die alte Freundesliste galt. Jetzt wird sie vor dem Posten frisch geladen.
+- Neue Freunde sehen ältere Posts auch dann, wenn die andere Person den Reiter Freunde nie öffnet (Liste wird nach dem Abgleich geladen, höchstens alle 10 Minuten).
+- Profil und Ring eines Freundes zeigen alte Zahlen nicht mehr als „diese Woche“; ohne Training steht „Noch kein Training eingetragen“.
+- Neu: `tests/freunde_test.js` spielt Freunde und Feed im lokalen Firebase-Emulator durch (Anleitung oben in der Datei).
+
 ## 3.177.0: Import aus Strong und Hevy ordnet nichts mehr still falsch zu
 - Gemessen mit 287 typischen Übungsnamen (englisch und deutsch): vorher 144 still bei einer anderen Übung (z. B. Schrägbank bei flach, „JM Press“ bei Beinpresse), jetzt keiner. 252 werden sicher zugeordnet, der Rest wird gefragt.
 - Neue Rückfrage „Kurz prüfen“: je unsicherer Übung ein Vorschlag mit Bild, ein Knopf übernimmt alle. Antippen zeigt Alternativen, Suche und „Als eigene Übung behalten“. Ohne passenden Vorschlag ist „eigene Übung“ vorausgewählt.

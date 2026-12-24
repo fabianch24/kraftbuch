@@ -441,6 +441,7 @@ async function abgleich() {
     if (typeof importReparatur === "function") importReparatur(); /* ab 3.110: englische Import-Übungen auch nach dem Abgleich umziehen */
     S.offen.add("stamm"); ls.set("kb-db", S.db);
     await hochladen(true); S.sync = "ok"; gymVeroeffentlichen(); // Wochenstand für Freunde (ab 3.7)
+    if (!S.freunde || jetzt() - S.freunde.t > 600000) freundeLaden(); // ab 3.178: neue Freunde sehen ältere Posts, auch wenn man den Reiter nie öffnet (feedSichtAbgleich)
   } catch (e) { S.sync = "fehler"; }
   renderLeise();
 }

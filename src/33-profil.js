@@ -151,7 +151,7 @@ function viewFreundProfil() {
       h("div", { class: "profil-oben" }, h("span", { class: "freund-blase gross" + freundeRing(x) }, h("span", { class: "blase-bild" }, avatarVon(x.name, "gross", uid))),
         profilZahlen([[x.woche || 0, (x.woche || 0) === 1 ? "Training" : "Trainings", "freund-woche"], [x.saetze || 0, "Sätze", "freund-saetze"], [x.serie || 0, (x.serie || 0) === 1 ? "Woche in Folge" : "Wochen in Folge", "freund-serie"]])),
       h("h1", { class: "titel-klein", translate: "no" }, x.name || "Freund"),
-      h("p", { class: "klein leise" }, x.leer ? "Noch nicht im Kraftbuch aktiv." : "Diese Woche" + (x.letztes && x.letztes.d ? " · zuletzt " + x.letztes.n + ", " + wannText(x.letztes.d) : ""))),
+      h("p", { class: "klein leise" }, x.leer ? "Noch nicht im Kraftbuch aktiv." : x.letztes && x.letztes.d ? "Diese Woche · zuletzt " + x.letztes.n + ", " + wannText(x.letztes.d) : "Noch kein Training eingetragen")),
     (x.rek || []).length ? h("section", { class: "stapel eng" }, h("h2", { class: "abschnitt" }, "Neue Rekorde"), h("ul", { class: "schlicht-liste" }, x.rek.map((r) => h("li", { translate: "no" }, ic("pokal"), " " + r.u + " ", h("span", { class: "leise" }, r.w))))) : null,
     z ? h("p", { class: "klein", "data-k": "zusammen-" + uid }, ic("leute"), " Zusammen trainiert: " + (z.zahl === 1 ? "1 Mal" : z.zahl + " Mal")) : null,
     h("section", { class: "stapel eng" }, h("h2", { class: "abschnitt" }, "Beiträge"), postRaster(posts, "Noch keine Posts."))];
