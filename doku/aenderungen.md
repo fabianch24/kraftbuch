@@ -1,5 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.150.0: Der erste Tag (Vergleich mit Hevy, Strong, Alpha Progression, Fitbod)
+Anlass: Neue Nutzer standen vor leeren Gewichtsfeldern. Ideenliste und Quellen: doku/ideen.md.
+- Fehler behoben: Ein Haken ohne Gewicht speicherte bei Hantel, Maschine und Kabel still einen Satz mit 0 kg und verdarb die Empfehlung (`null >= 0` ist in JavaScript wahr). Jetzt bleibt der Satz offen und das Gewichtsfeld ist bereit. Eine eingetragene 0 gilt weiter, Körpergewicht und Bänder dürfen leer bleiben.
+- Startgewicht beim ersten Mal mit einer Übung (`startGewicht` in src/45-einstieg.js): aus einer schon trainierten Variante gerechnet, sonst leere Stange oder leichte Hanteln. Bei Maschinen und Kabel keine Zahl, weil jede anders übersetzt ist. Eine blaue Zeile erklärt es, bis der erste Satz abgehakt ist. Die Startwerte sind vorsichtige Schätzungen, keine Studienwerte.
+- Beim ersten Mal größere Schritte: 4+ in Reserve macht den nächsten Satz etwa 20 Prozent schwerer (statt eine Stufe), viel zu schwer senkt nach den geschafften Wiederholungen.
+- Erstes Öffnen: Karte „Womit willst du anfangen?“ mit Plan als Hauptknopf, dazu leeres Training, Wechsel von Strong oder Hevy, vorhandenes Konto. Wochenziel und „Vorschlag für heute“ kommen erst mit Plan oder erstem Training.
+- Text berichtigt: Der Plan fragt zwei Dinge, nicht fünf.
+
 ## 3.149.0: Fehlersuche (Handy, Tablet, PC, quer, hell und dunkel)
 - Schwerer Fehler behoben: Neu laden auf der Seite einer Übung mit Verlauf ergab eine leere Seite. Das erste Zeichnen steht jetzt in src/90-los.js.
 - Vorlage bearbeiten: zwei Spalten auf dem Handy (Beschriftungen liefen ineinander, bei schmalen Handys waren die Wiederholungs-Felder unsichtbar).

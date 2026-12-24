@@ -19,5 +19,21 @@
 "Alte Daten übernommen.": "Old data imported.",
 "Deine alten Daten sind übernommen. Freunde werden verbunden, sobald sie sich hier angemeldet und ihre Daten übernommen haben.": "Your old data has been imported. Friends are linked as soon as they have signed in here and imported their data.",
 "Das war ein anderes Google-Konto als hier. Wähl dasselbe Konto.": "That was a different Google account than here. Pick the same account.",
-"Übernahme hat nicht geklappt. Versuch es noch einmal.": "Import did not work. Please try again."
+"Übernahme hat nicht geklappt. Versuch es noch einmal.": "Import did not work. Please try again.",
+"Womit willst du anfangen?": "Where do you want to start?",
+"Sag, wie oft und wie lange du trainierst. Das Kraftbuch stellt dir Übungen, Sätze und Wiederholungen zusammen.": "Tell us how often and how long you train. Kraftbuch puts together your exercises, sets and reps.",
+"Du suchst die Übungen selbst aus": "You pick the exercises yourself",
+"Von Strong oder Hevy wechseln": "Switch from Strong or Hevy",
+"Deine bisherigen Trainings kommen mit": "Your past workouts come with you",
+"Ich habe schon ein Konto": "I already have an account",
+"Im Profil anmelden, dann sind deine Trainings wieder da": "Sign in on the profile page to get your workouts back",
+"Erstes Mal hier: ": "First time here: ",
+" als Start, gerechnet aus „": " to start, based on “",
+"Erstes Mal: Fang mit der leeren Stange an (": "First time: start with the empty bar (",
+"Erstes Mal: Fang leicht an, etwa ": "First time: start light, about ",
+" je Hantel.": " per dumbbell.",
+"Erstes Mal: Nimm ein Gewicht, das du ": "First time: pick a weight you can lift ",
+"-mal sauber schaffst.": " times with good form.",
+" Nach jedem Satz fragt das Kraftbuch, wie viel noch ging, und passt das Gewicht an.": " After each set Kraftbuch asks how many reps you had left and adjusts the weight.",
+"Trag erst das Gewicht ein (ohne Gewicht: 0), dann zählt der Satz.": "Enter the weight first (no weight: 0), then the set counts."
 }

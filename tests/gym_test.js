@@ -521,6 +521,12 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
   // ganze Breite, ohne Plan ist „Leeres Training starten“ die Hauptaktion vor der Plan-Karte, KI-Punkt überdeckt die Reiter nicht
   for (const [breite, schema] of [[390, 'light'], [360, 'dark']]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, schema);
+    // ab 3.150: Beim ersten Öffnen steht statt Wochenziel und leerem Training die Frage, womit man anfangen will. Danach gilt die Reihenfolge von 3.24.
+    const e = await p.evaluate(() => { const q = (x) => document.querySelector('[data-k="' + x + '"]'); return { karte: !!q('einstieg'), haupt: q('plan-erstellen').classList.contains('haupt'), woche: !!q('woche'), import: !!q('einstieg-import'), konto: !!q('einstieg-anmelden') }; });
+    ok(e.karte && e.haupt && !e.woche && e.import && e.konto && (await layout(p)).length === 0, 'Erstes Öffnen (' + breite + ', ' + schema + '): Einstieg mit Plan als Hauptknopf ' + JSON.stringify(e));
+    await p.click(k('einstieg-import')); ok(!!(await p.$(k('import-csv-knopf'))), 'Einstieg: „Von Strong oder Hevy wechseln“ führt zum Import');
+    await p.evaluate(() => { const K = window.__kb, t = Date.now() - 864e5; K.S.db.trainings.alt = { id: 'alt', name: 'A', t, start: t, ende: t + 36e5, uebungen: [{ u: 'liegestuetze', saetze: [{ kg: 0, wdh: 8, art: 'n', ok: true }] }] }; K.zeige('training'); });
+    ok(!(await p.$(k('einstieg'))) && !!(await p.$(k('woche'))), 'Nach dem ersten Training ist der Einstieg weg');
     const d = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), t = r('.tabs'), ki = r('.ki-punkt'), leer = document.querySelector('[data-k="start-leer"]'), plan = document.querySelector('[data-k="plan-cta"]');
       return { himmel: getComputedStyle(document.getElementById('himmel')).display, links: t.left, rechts: innerWidth - t.right, unten: innerHeight - t.bottom, kiUeber: ki.bottom <= t.top,
         haupt: leer.classList.contains('haupt'), vorPlan: !!plan && !!(leer.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
@@ -1211,6 +1217,26 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       await p.evaluate(() => { const K = window.__kb; delete K.S.db.vorlagen['start-pull'].ordner; K.S.ordnerZu = {}; K.zeige('training'); });
     }
     ok(!fehler.length, breite + ' px Nachtschicht: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
+    await ctx.close();
+  }
+  // ab 3.150: das erste Mal mit einer Übung (Startgewicht, größere Schritte, kein Satz ohne Gewicht)
+  for (const [breite, schema] of [[390, 'light'], [320, 'dark'], [1280, 'light']]) {
+    const { ctx, p, fehler } = await neueSeite(b, breite, schema), platz = (x) => p.getAttribute(k(x), 'placeholder');
+    await p.click(k('vorlage-start-start-push'));
+    ok(await platz('kg-0-0') === '20' && /leeren Stange/.test(await p.textContent(k('erstes-mal-0'))) && /je Hantel/.test(await p.textContent(k('erstes-mal-2'))) && !(await platz('kg-4-0')) && !(await layout(p)).length, breite + ' px: Erstes Mal: leere Stange, leichte Hanteln, am Kabel keine Zahl');
+    await p.click(k('ok-4-0'));
+    ok(await p.evaluate(() => !window.__kb.S.aktiv.uebungen[4].saetze[0].ok && document.activeElement.dataset.k === 'kg-4-0') && /Gewicht/.test(await p.textContent(k('hinweis'))), breite + ' px: Haken ohne Gewicht: Satz bleibt offen, das Feld ist bereit');
+    await p.click(k('ok-0-0')); await p.click(k('rir-0-0-4'));
+    ok(await platz('kg-0-1') === '25' && !(await p.$(k('erstes-mal-0'))), breite + ' px: Erstes Mal mit viel Luft: 20 → 25 kg');
+    await p.fill(k('kg-1-0'), '40'); await p.fill(k('wdh-1-0'), '3'); await p.click(k('ok-1-0')); await p.click(k('rir-1-0-0'));
+    ok(await platz('kg-1-1') === '32,5', breite + ' px: Erstes Mal viel zu schwer (40 kg × 3): ' + await platz('kg-1-1') + ' kg');
+    const w = await p.evaluate(() => { const K = window.__kb, t = Date.now() - 864e5, tr = (u, kg, ort) => ({ id: 'v' + u + (ort || ''), name: 'A', t, start: t, ende: t + 36e5, uebungen: [{ u, ort, saetze: [{ kg, wdh: 8, art: 'n', ok: true }] }] }), r = (u) => K.startGewicht({ u, ziel: 8 }, null);
+      K.S.aktiv = null; K.S.db.trainings = { a: tr('bankdruecken', 80) }; const kh = r('kh-bank'), selbst = r('bankdruecken');
+      K.S.db.trainings = { a: tr('kh-bank', 60) }; const lh = r('bankdruecken');
+      K.S.db.trainings = { a: tr('beinpresse', 100, 'Altes Gym') }; const presse = r('beinpresse'), frei = r('liegestuetze');
+      K.S.db.trainings = { a: tr('bankdruecken', null) }; const leer = r('bankdruecken'); K.S.db.trainings = { a: tr('beinpresse', 0) }; const nullKg = r('beinpresse'); return { kh, selbst, lh, presse, frei, leer, nullKg }; });
+    ok(w.kh.kg === 22.5 && w.selbst === null && w.lh.kg <= 60 && w.lh.kg >= 40 && w.presse.kg === null && w.frei === null && w.leer.kg === 20 && w.nullKg === null, breite + ' px: Startgewicht aus der Variante, nie bei Maschinen und Körpergewicht ' + JSON.stringify(w));
+    ok(!fehler.length, breite + ' px: Erstes Mal ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
   // ab 3.149: Neu laden auf jeder Ansicht zeigt wieder etwas (bis 3.148 blieb die Übungsseite danach leer)

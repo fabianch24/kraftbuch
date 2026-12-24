@@ -35,9 +35,11 @@ function vorschlag(x, i) {
   // → nächster Satz etwa 10 Prozent leichter, damit die Wiederholungen wieder in den Bereich kommen (Plotkin u. a. 2022, Refalo u. a. 2023)
   const ziel0 = x.ziel || standardBereich(x.u).ziel;
   if (oben && oben.ok && oben.art !== "w" && !warm && zahl(oben.kg) > 0 && ziel0 && zahl(oben.wdh) < ziel0 && (oben.rir === 0 || oben.art === "f") && standardBereich(x.u).einheit === "wdh") {
-    kg = naechstesGewicht(zahl(oben.kg) * 0.9, uebung(x.u).geraet, 0); if (!(kg < zahl(oben.kg))) kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, -1); wdh = ziel0; runter = kg < zahl(oben.kg); }
+    // ab 3.150: beim ersten Mal mit der Übung darf der Schritt größer sein, bis das Gewicht passt
+    const f = erstesMal(x.u, ohne) ? Math.min(0.9, (1 + zahl(oben.wdh) / 30) / (1 + (ziel0 + 2) / 30)) : 0.9;
+    kg = naechstesGewicht(zahl(oben.kg) * f, uebung(x.u).geraet, 0); if (!(kg < zahl(oben.kg))) kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, -1); wdh = ziel0; runter = kg < zahl(oben.kg); }
   else if (oben && oben.ok && oben.art !== "w" && !warm && zahl(oben.kg) > 0 && ziel0 && oben.rir >= 4 && zahl(oben.wdh) >= ziel0 && standardBereich(x.u).einheit === "wdh") {
-    kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, 1); wdh = ziel0; hoch = kg > zahl(oben.kg); } /* ab 3.91 (Fabian: Reserve soll etwas bringen): 4+ in Reserve im Bereich → nächster Satz schwerer (Helms u. a. 2016) */
+    kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, 1); if (erstesMal(x.u, ohne)) kg = Math.max(kg, naechstesGewicht(zahl(oben.kg) * 1.2, uebung(x.u).geraet, 0)); /* ab 3.150 */ wdh = ziel0; hoch = kg > zahl(oben.kg); } /* ab 3.91 (Fabian: Reserve soll etwas bringen): 4+ in Reserve im Bereich → nächster Satz schwerer (Helms u. a. 2016) */
   else if (oben && oben.ok && oben.art !== "w" && !warm) { kg = oben.kg; wdh = alt ? alt.wdh : oben.wdh;
     // ab 3.20 (Fabian: „letztes Mal 10, dann 11 vorschlagen“): auch die weiteren Sätze je eine Wiederholung mehr, solange das Gewicht gleich bleibt
     if (alt && emp && emp.mehr && zahl(oben.kg) === zahl(alt.kg)) wdh = Math.min(alt.wdh + 1, x.bis || alt.wdh + 1); }
@@ -46,6 +48,7 @@ function vorschlag(x, i) {
   else if (alt) { kg = alt.kg; wdh = alt.wdh; }
   else if (oben) { const vo = vorschlag(x, i - 1); kg = zahl(oben.kg); wdh = zahl(oben.wdh); if (!(kg >= 0)) kg = vo.kg; if (!(wdh > 0)) wdh = vo.wdh; }
   if (wdh == null && x.ziel) wdh = x.ziel;
+  if (kg == null && !warm) { const sg = startGewicht(x, ohne); if (sg && sg.kg) kg = sg.kg; } // ab 3.150: vorsichtiges Startgewicht (45-einstieg.js)
   if (S.aktiv && S.aktiv.leicht && !warm && kg > 0 && !(oben && oben.ok && oben.art !== "w")) kg = naechstesGewicht(kg * 0.9, uebung(x.u).geraet, 0); // ab 3.54: leichte Woche 10 Prozent leichter
   return { kg, wdh, alt, runter, hoch };
 }
@@ -53,7 +56,8 @@ function satzAbhaken(xi, si) {
   const x = S.aktiv.uebungen[xi], s = x.saetze[si];
   if (s.ok) { s.ok = false; delete s.rekord; S.rirFrage = null; sichern(); return render(); }
   const ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer (ab 3.19): nur Minuten, kein Gewicht
-  const v = vorschlag(x, si), kg = ohneKg ? 0 : s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg, wdh = s.wdh != null && s.wdh !== "" ? zahl(s.wdh) : v.wdh;
+  const v = vorschlag(x, si), kg = ohneKg ? 0 : s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? v.kg : brauchtGewicht(x.u) ? null : 0, wdh = s.wdh != null && s.wdh !== "" ? zahl(s.wdh) : v.wdh;
+  if (kg == null) return gewichtFehlt(xi, si); // ab 3.150: vorher landete still ein Satz ohne Gewicht im Verlauf (null >= 0 ist wahr)
   if (!(kg >= 0) || !(wdh > 0)) { S.hinweis = ohneKg ? "Trag erst die Minuten ein." : "Trag erst Gewicht und Wiederholungen ein."; return render(); }
   s.kg = kg; s.wdh = wdh; s.ok = true;
   if (s.art !== "w") { // Rekord gegen alle früheren Trainings und die Sätze davor in diesem Training

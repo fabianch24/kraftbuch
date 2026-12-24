@@ -9,6 +9,7 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 - Klonen, `npm i playwright@1.63.0` + Chromium, `python3 bauen.py`, `node tests/gym_test.js` (~1,5 Min, inkl. Layout-Prüfung: H3 darf nicht abgeschnitten sein). Vor dem Push rebasen.
 - Version in src/40-start.js (VERSION) bei jeder Änderung erhöhen; Code-Kommentare im Stil „ab X.Y (Fabian: …)“. Neue Versionen oben in doku/aenderungen.md eintragen.
 - Das erste Zeichnen steht in src/90-los.js und muss der letzte Teil bleiben (vorher leere Seite beim Neuladen, bis 3.148). Nie einen //-Kommentar mitten in eine Codezeile.
+- Neue Datei nach 40-start.js: `const` daraus gibt es dort noch nicht, für Tests am Dateiende `Object.assign(window.__kb, …)`.
 - Test-Falle: Chromium hat window.SpeechRecognition selbst; der Neu-Karte-Test prüft einst.neuGesehen-Stand (bei neuem stand in neuKarte mitändern).
 - Veröffentlichen: nach `python3 bauen.py` einen Ordner = Repo-Wurzel ohne .cache/, tests/, .git/, node_modules/ anlegen, Netlify-Werkzeug deploy-site (siteId oben) aufrufen und den gelieferten `npx -y @netlify/mcp@latest …`-Befehl in dem Ordner mit `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt` ausführen (Token 30 Min gültig). Netlify baut nichts.
 - Ohne PC: KI-Zentrale-Werkzeuge mit repo: "kraftbuch".
@@ -31,6 +32,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.150.0 = der erste Tag (Einstieg, Startgewicht, kein Satz ohne Gewicht; src/45-einstieg.js). **Nächste Verbesserungen geordnet in doku/ideen.md**, oben anfangen.
 - 24.12.: 3.149.0 = Fehlersuche in fünf Größen, alle Ansichten und die meisten Knöpfe (leere Seite beim Neuladen behoben; doku/aenderungen.md). Nicht am echten iPhone geprüft.
 - 24.12.: 3.148.0 = Einstellungen als Übersicht mit Unterseiten (`zeige("mehr", { teil })`), Fortschritt in fünf Reitern (`{ teil: "muskeln" | "kraft" | "koerper" }`). Neue Einstellung oder Karte in den passenden Bereich, nicht unten anhängen.
 - 24.12.: 3.147.0 auf main = Vorbereitung für App Store und Google Play (doku/app-stores.md).

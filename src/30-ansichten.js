@@ -223,15 +223,16 @@ function viewStart() {
     h("p", { class: "klein leise" }, naechste.uebungen.map((x) => uebung(x.u).name).join(" · ")),
     h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, dauerSchaetzung(naechste)), kurzKnopf(naechste), knopf("Starten", () => starteTraining(naechste), "naechstes-start", "weiss")), kurzWahl(naechste))
     : h("article", { class: "kachel held farbe-2", "data-k": "plan-cta" }, h("h2", { class: "gross-titel" }, "Dein Trainingsplan"),
-      h("p", { class: "leise" }, "Fünf kurze Fragen, dann stellt das Kraftbuch dir Trainingstage mit Übungen, Sätzen und Wiederholungsbereichen zusammen."),
+      h("p", { class: "leise" }, "Zwei kurze Fragen, dann stellt das Kraftbuch dir Trainingstage mit Übungen, Sätzen und Wiederholungsbereichen zusammen."),
       h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "weiss")));
   return [
     h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training")),
+    ...(ganzNeu() ? [einstiegKarte()] : [ // ab 3.150: beim ersten Öffnen nur die Frage, womit man anfangen will
     leichtKarte(true), // ab 3.54: laufende leichte Woche oben
     wochenKarte(), // ab 3.34 statt der Zeile „Diese Woche …“
     // ab 3.24: Mit Plan ist „Als Nächstes“ die Hauptaktion, ohne Plan das leere Training (vor der Plan-Karte)
     ...(mitPlan ? [planTeil, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()]
-      : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]), /* ab 3.80 Vorschlag für heute direkt unter dem Start-Knopf */
+      : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]) /* ab 3.80 Vorschlag für heute direkt unter dem Start-Knopf */ ]),
     neuKarte(), // ab 3.50; ab 3.130 unter der Hauptaktion, damit „Starten“ ohne Scrollen sichtbar ist
     laufenAn() ? knopf([ic("laufen"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "start-lauf", "zweit breit") : null, // ab 3.125
     einHinweis(leichtKarte(false), monatKarte(), sicherungKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
@@ -374,6 +375,7 @@ function uebungKarte(x, xi) {
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : null,
     emp && !(S.empAuf && S.empAuf[x.u]) ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-expanded": "false", onclick: () => { S.empAuf = { ...(S.empAuf || {}), [x.u]: true }; render(); } }, ic("pfeil"), "Tipp zeigen") : // ab 3.127: Tipp standardmäßig eingeklappt
     emp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi, onclick: () => { S.empAuf = { ...(S.empAuf || {}), [x.u]: false }; render(); } }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
+    erstesMalZeile(x, xi), // ab 3.150
     h("div", { class: "saetze", role: "group", "aria-label": "Sätze " + u.name },
       h("div", { class: "satz kopfzeile" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", null, t))),
       x.saetze.map((s, si) => satzZeile(x, xi, s, si))),

@@ -1364,3 +1364,7 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .vergleich-diff.plus { color: var(--gruen); }
 @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) .niveau-stufe.s3 { color: color-mix(in srgb, var(--blau) 65%, #fff); } }
 :root[data-modus="dunkel"] .niveau-stufe.s3 { color: color-mix(in srgb, var(--blau) 65%, #fff); }
+/* ab 3.150: Einstieg und „Erstes Mal“ */
+.erstes-mal { color: var(--tinte); background: var(--blau-hell); border-radius: 12px; padding: 8px 10px; }
+.einstieg { gap: 12px; }
+.einstieg-wege { display: flex; flex-direction: column; border-top: 1px solid var(--linie); margin-bottom: -8px; }
