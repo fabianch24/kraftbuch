@@ -1038,6 +1038,31 @@ function zuletztUebungen(gruppe, n) {
   }
   return raus;
 }
+// ab 3.163 (als neuer Nutzer durchgespielt: Gerät besetzt, „Übung tauschen“ zeigte nur die ganze Gruppe nach Alphabet): zuerst, was dieselben
+// Muskeln trifft. Gleiches Bewegungsmuster aus dem Plan vor gleichen Muskeln, bekannte Übungen vor seltenen; nichts, was schon im Training steht.
+function ersatzListe(uid, belegt, anzahl = 5) {
+  const von = uebung(uid), m = muskelnVon(uid);
+  if (!m.haupt.length || von.gruppe === "Ausdauer" || von.gruppe === "Dehnen") return [];
+  const familie = (id) => { const u = uebung(id); return variantenVon(u).length ? u.v : id; }, weg = new Set([uid, ...belegt].map(familie));
+  const imMuster = (liste) => liste.some((id) => familie(id) === familie(uid));
+  const gleich = new Set(Object.values(MUSTER).map((x) => x.flat()).filter(imMuster).flat().map(familie));
+  return alleUebungen().filter((u) => !u.selten && u.gruppe !== "Ausdauer" && u.gruppe !== "Dehnen" && !weg.has(familie(u.id))).map((u) => {
+    const c = muskelnVon(u.id), beide = c.haupt.filter((k) => m.haupt.includes(k));
+    if (!beide.length || (!gleich.has(familie(u.id)) && !beide.includes(m.haupt[0]))) return null; // ohne gleiches Muster muss der erste Zielmuskel passen (sonst Schulterdrücken für Schrägbankdrücken)
+    const punkte = (gleich.has(familie(u.id)) ? 10 : 0) + 6 * beide.length / new Set([...c.haupt, ...m.haupt]).size + c.hilf.filter((k) => m.hilf.includes(k)).length + (UEBUNGEN[u.id] ? 3 : 0);
+    return { u, punkte, beide };
+  }).filter(Boolean).sort((a, b) => b.punkte - a.punkte).slice(0, anzahl);
+}
+function ersatzTeil(D, zeileVon) {
+  if (!D.einzeln || suchForm(D.suche || "")) return [];
+  const uebungen = D.plan ? S.planEntwurf && S.planEntwurf.plan.tage[D.tag].uebungen : S.aktiv && S.aktiv.uebungen, x = uebungen && uebungen[D.xi];
+  if (!x || (D.gruppe && D.gruppe !== uebung(x.u).gruppe)) return [];
+  const liste = ersatzListe(x.u, uebungen.map((y) => y.u));
+  if (!liste.length) return [];
+  return [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-ersatz" }, "Passt als Ersatz"),
+    ...liste.map((e) => zeileVon(e.u, "e-", e.beide.map((k) => MUSKEL_NAME[k]).join(", ")))];
+}
+
 function zuletztTeil(D, zeileVon) {
   if (suchForm(D.suche || "")) return [];
   const da = D.einzeln && D.fuer === "tausch" && S.aktiv ? new Set(S.aktiv.uebungen.map((x) => x.u)) : null;

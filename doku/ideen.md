@@ -1,9 +1,12 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.162.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.163.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-1. **Neu durchspielen:** die App mit leerem Speicher wie ein neuer Nutzer durchgehen (Suche, erstes Training, Fortschritt) und den schwersten Fund beheben.
+Stand nach dem Durchlauf als neuer Nutzer (3.163: Suche, drei Wochen mit sieben Trainings, Fortschritt, Nachbearbeiten, ohne Netz): nichts Kaputtes mehr gefunden, nur Kleines.
+1. **Runder KI-Knopf** verdeckt beim ersten Öffnen am Handy einen Teil von „Bearbeiten“ der ersten Vorlage (nach etwas Scrollen frei).
+2. **Tauschen ohne Ersatzliste:** Bei Wadenheben ist der Ersatz eine Variante derselben Übung. Ein Satz im Fenster („andere Geräte: im Variantenfeld“) würde das erklären.
+3. **Name** „Einbeinigen Hip Thrust halten“ klingt falsch (werkzeug/namen_de.json, alten Namen in namen_alt.json).
 
 ## Nur bei Bedarf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.

@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.163.0: Passender Ersatz beim Tauschen
+- „Übung tauschen“ zeigt oben bis zu fünf Übungen, die dieselben Muskeln treffen, mit den Muskeln darunter. Gilt im Training und im Plan. Vorher stand dort die ganze Muskelgruppe nach Alphabet.
+- Eine Übung ohne einen einzigen Satz zeigt keine leeren Bestwert-Kästen, kein Ziel und keine leere Kurve mehr, nur einen Satz dazu.
+- Die Suche versteht „Po“.
+
 ## 3.162.0: Übungsnamen auf Deutsch
 - Rund 280 halb englische oder holprige Übungs- und Variantennamen neu, zum Beispiel „Einbeiniges rumänisches Kreuzheben, einarmig mit Kettlebell“, „Stirndrücken“, „Kniebeuge an der Multipresse“. Im Studio übliche Begriffe wie Kettlebell, Hip Thrust oder Face Pull bleiben.
 - Die Suche findet die früheren und die englischen Namen weiter (werkzeug/namen_alt.json).

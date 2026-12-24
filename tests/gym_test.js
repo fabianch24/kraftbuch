@@ -228,7 +228,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     { const r2 = await p.evaluate(() => { const K = window.__kb, x = { u: 'bankdruecken', ziel: 8, bis: 12, saetze: [{ kg: 100, wdh: 9, ok: true, rir: 4 }, { }] }, v = K.vorschlag(x, 1);
         const y = { u: 'bankdruecken', ziel: 8, bis: 12, saetze: [{ kg: 100, wdh: 6, ok: true, rir: 4 }, { }] }, w = K.vorschlag(y, 1); return [v.kg, v.wdh, v.hoch, w.kg, !!w.hoch]; });
       ok(r2[0] > 100 && r2[1] === 8 && r2[2] === true && r2[3] === 100 && !r2[4], 'Reserve 4+ im Bereich: nächster Satz schwerer, unter dem Bereich nicht (3.91) ' + r2); }
-    await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.click(k('wahl-hipthrust'));
+    await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen'));
+    { const e = await p.$$eval('[data-k^="wahl-e-"]', (l) => l.map((x) => x.dataset.k.slice(7)));
+      ok(e.includes('hipthrust') && !e.includes('rdl') && e.length <= 5, '„Passt als Ersatz“ steht oben, ohne die getauschte Übung (3.163): ' + e.join(', '));
+      await p.fill(k('wahl-suche'), 'bank'); ok(await p.locator(k('wahl-ersatz')).count() === 0, 'Beim Suchen verschwindet „Passt als Ersatz“'); await p.fill(k('wahl-suche'), ''); }
+    await p.click(k('wahl-hipthrust'));
     ok(/Hip Thrust/.test(await p.textContent(k('ue-1'))), 'Übung getauscht (Rumänisches Kreuzheben gegen Hip Thrust)');
     await p.reload(); await p.waitForSelector(k('ok-0-0'));
     ok(await p.locator('.satz.ok').count() === 1 && await p.evaluate(() => Object.keys(window.__kb.S.db.trainings).length === 2), 'Nach dem Neuladen: laufendes Training und Verlauf sind noch da');

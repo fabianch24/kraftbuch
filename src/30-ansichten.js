@@ -586,7 +586,7 @@ const suchForm = (t) => String(t).toLowerCase().replace(/ß/g, "ss").normalize("
 const SYNONYME = [["plank", "unterarmstutz", "planke", "brett"], ["scott", "preacher"], ["sz", "ez"], ["kurzhantel", "dumbbell", "kh", "db"], ["langhantel", "barbell", "lh"],
   ["kabel", "cable", "seilzug", "kabelzug"], ["bizeps", "bicep", "biceps", "bizepscurl"], ["trizeps", "tricep", "triceps"], ["klimmzug", "pull up", "pullup", "chin up", "klimmzuge"],
   ["kniebeuge", "squat", "kniebeugen"], ["kreuzheben", "deadlift"], ["bankdrucken", "bench press", "bankdruck"], ["schulterdrucken", "shoulder press", "overhead press", "military press"],
-  ["rudern", "row"], ["ausfallschritt", "lunge", "ausfallschritte"], ["wadenheben", "calf raise", "waden", "calf"], ["beinpresse", "leg press"], ["seitheben", "lateral raise"],
+  ["rudern", "row"], ["po", "gesass", "glutes"], ["ausfallschritt", "lunge", "ausfallschritte"], ["wadenheben", "calf raise", "waden", "calf"], ["beinpresse", "leg press"], ["seitheben", "lateral raise"],
   ["schulterheben", "shrug", "shrugs", "schulterzucken"], ["einarmig", "single arm", "one arm", "einhandig"], ["maschine", "machine", "gerat"], ["liegestutz", "push up", "pushup", "liegestutze"], ["crunch", "sit up", "situp"],
   ["butterfly", "pec deck", "fly", "flys", "flyes"], ["latziehen", "lat pulldown", "pulldown"], ["beinstrecker", "leg extension"], ["beinbeuger", "leg curl"], ["hip thrust", "huftstossen"],
   ["stirndrucken", "skull crusher", "skullcrusher"], ["frontheben", "front raise"], ["dips", "dip"], ["hammer", "hammercurl"], ["schrag", "incline", "schragbank"], ["negativ", "decline"],
@@ -649,12 +649,12 @@ function viewUebung() {
       : h("button", { type: "button", class: "text-knopf links notiz-knopf-fertig", "data-k": "notiz-uebung-knopf", onclick: () => { S.notizAuf = S.notizAuf || {}; S.notizAuf[u.id] = true; render(); setTimeout(() => { const f = document.querySelector('[data-k="notiz-uebung"]'); if (f) f.focus(); }); } }, ic("notiz"), "Notiz zur Übung hinzufügen"),
     h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit"))),
     ortFeld(u.id, "ort-uebung"),
-    h("div", { class: "rekorde" }, (istHilfe(u.id) ? [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
+    !verlauf.length ? null : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
       h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : kgText(Math.round(w * 2) / 2), w != null && (w || r.satz) && e ? h("small", null, " " + e) : null)))),
     jeWdhTeil(u.id, ort), // ab 3.135
     stagnationTeil(u.id),
-    zielTeil(u, r), // ab 3.46
-    h("section", { class: "karte" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
+    verlauf.length || (S.db.einst.ziele || {})[u.id] ? zielTeil(u, r) : null, // ab 3.46
+    !verlauf.length ? h("p", { class: "leise", "data-k": "noch-nie" }, "Noch keine Sätze mit dieser Übung. Nach dem ersten Training stehen hier Bestwerte und Kurve.") : h("section", { class: "karte" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
       istHilfe(u.id) ? null : h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
       v.length >= 2 ? kurve(v, mass, istHilfe(u.id)) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
       h("p", { class: "klein leise" }, istHilfe(u.id) ? "Wenigste Hilfe je Training. Weniger ist besser: Die Kurve geht nach unten, wenn du stärker wirst." : "Maximum: geschätztes Höchstgewicht für eine Wiederholung nach der Epley-Formel (Gewicht × (1 + Wiederholungen / 30)).")),
@@ -944,10 +944,11 @@ function dialog() {
   let inhalt;
   if (D.art === "wahl") {
     const liste = h("div", { class: "wahl-liste", "data-k": "wahl-liste" });
-    const zeileVon = (u, vor) => { const an = D.gew.includes(u.id);
+    const zeileVon = (u, vor, unter) => { const an = D.gew.includes(u.id);
       return h("button", { type: "button", class: "zeile ue-zeile" + (an ? " an" : ""), "data-k": "wahl-" + (vor || "") + u.id, "aria-pressed": an ? "true" : "false", onclick: () => { if (D.einzeln) { if (D.plan) planTauschen(D.tag, D.xi, bevorzugteVariante(u.id)); else tauschen(D.xi, bevorzugteVariante(u.id)); S.dialog = null; return render(); } D.gew = an ? D.gew.filter((x) => x !== u.id) : [...D.gew, u.id]; fuellen(); los.textContent = D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen"; } }, daumen(u.id),
-        h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, listenUnter(u))), h("span", { class: "auswahl" }, an ? ic("haken") : null)); };
-    const fuellen = () => liste.replaceChildren(...zuletztTeil(D, zeileVon) /* ab 3.77 */, ...mitMehr(uebungenTreffer(D.suche || "", D.gruppe), (u) => zeileVon(u)), ...uebersetzt([seltenKnopf(D.suche || "", D.gruppe, () => fuellen())].filter(Boolean)));
+        h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, unter || listenUnter(u))), h("span", { class: "auswahl" }, an ? ic("haken") : null)); };
+    const vorab = () => { const e = ersatzTeil(D, zeileVon) /* ab 3.163 */, z = zuletztTeil(D, zeileVon); /* ab 3.77 */ return e.length && !z.length ? [...e, h("p", { class: "wahl-titel klein leise fett" }, "Alle Übungen")] : [...e, ...z]; };
+    const fuellen = () => liste.replaceChildren(...vorab(), ...mitMehr(uebungenTreffer(D.suche || "", D.gruppe), (u) => zeileVon(u)), ...uebersetzt([seltenKnopf(D.suche || "", D.gruppe, () => fuellen())].filter(Boolean)));
     const los = knopf("Hinzufügen", () => { const ids = D.gew.map(bevorzugteVariante); if (!ids.length) return zu(); if (D.fuer === "training") uebungenDazu(ids); else if (D.fuer === "tr-edit") trEditUebungenDazu(ids); else if (D.fuer === "tr-neu") { S.dialog = null; trNachtragen(ids); return; } else if (D.fuer === "plan") planDazu(D.tag, ids); else { const v = S.db.vorlagen[D.fuer]; for (const u of ids) v.uebungen.push({ u, saetze: 3, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null }); v.t = jetzt(); sichern(); } S.dialog = null; render(); }, "wahl-los", "haupt breit");
     fuellen();
     inhalt = [h("div", { class: "zeile" }, h("h2", { class: "dehn" }, D.einzeln ? "Übung tauschen" : "Übungen wählen"), h("button", { type: "button", class: "text-knopf", "data-k": "dialog-zu", onclick: zu }, "Abbrechen")),
