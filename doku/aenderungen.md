@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.186.0: Eigene Übung mit einer vorhandenen zusammenlegen
+- Auf der Seite einer eigenen Übung gibt es „Mit anderer Übung zusammenlegen“, mit Vorschlägen zum Namen und Suche. Vor dem Zusammenlegen steht da, wie viele Trainings, Sätze und Vorlagen umziehen, und ein Hinweis, wenn etwas nicht zusammenpasst (Sekunden statt Wiederholungen, Hilfsgewicht, beide in einer Vorlage).
+- Verlauf, Bestwerte, Kurve, Vorlagen, Plan-Tage, Notiz, Favorit und Ziel ziehen mit. Sofort „Rückgängig“, später jederzeit „Wieder trennen“ auf der Seite der anderen Übung. Was seitdem dort eingetragen wurde, bleibt dort.
+- Es wird nichts gelöscht: Die eigene Übung bekommt nur einen Verweis, daraus rechnet jedes Gerät selbst um. Sätze von einem zweiten Gerät mit altem Stand, aus einer alten Sicherung oder einem neuen Import ziehen so von selbst mit um.
+- Nebenbei behoben: Ein geänderter Favorit oder die Umstellung auf Pfund kam auf einem zweiten Gerät nicht an.
+
 ## 3.185.0: Fehler aus dem Training
 - Aufwärmsätze kommen wieder wie beim letzten Mal (Gewicht und Wiederholungen), solange sie unter dem Arbeitsgewicht liegen. Die Vorlage merkt sich weiter nur die Anzahl.
 - Tastatur offen: „Weiter“, „Satz fertig“ und die Pause sitzen direkt über der Tastatur, das Feld bleibt darüber sichtbar.

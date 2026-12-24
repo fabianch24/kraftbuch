@@ -369,7 +369,7 @@ const umstellen = (a, von, zu) => { if (zu < 0 || zu >= a.length || zu === von) 
 // gehört zur Übung und nicht zum Training, erscheint in jedem Training und in der Übungsansicht, leer lassen ist erlaubt
 // ab 3.32 (Fabian: „ein Icon drücken, dann taucht es als Sticky Note auf“): im Training ein Notiz-Symbol neben dem Menü, das eine gelbe Haftnotiz auf- und zuklappt.
 // Hat die Übung schon eine Notiz, ist der Zettel von selbst offen (sie soll ja in jedem Training mitkommen) und das Symbol gelb. Kein Beispiel mehr im Platzhalter.
-const notizVon = (uid) => { const n = (S.db.notizen || {})[uid]; return n && n.text ? n.text : ""; };
+const notizVon = (uid) => notizTexte(uid); // ab 3.186 mit den Notizen zusammengelegter Übungen
 // ab 3.161 (kompakte Übungskarte): im Training steht eine vorhandene Notiz als schmaler gelber Streifen da (1 bis 2 Zeilen, fällt weiter auf),
 // antippen öffnet den Zettel zum Ändern. S.notizAuf[uid] = Zettel ist offen.
 const notizOffen = (uid) => !!(S.notizAuf || {})[uid];
@@ -379,7 +379,7 @@ function notizUm(uid, k) {
 }
 function notizFeld(uid, k, immer) {
   const feld = h("textarea", { class: "notiz-feld", rows: "3", maxlength: "300", "data-k": k, "aria-label": "Notiz zur Übung", placeholder: "Notiz zur Übung …", value: notizVon(uid),
-    oninput: (e) => { S.db.notizen = S.db.notizen || {}; S.db.notizen[uid] = { id: uid, t: jetzt(), text: e.target.value }; sichern(); } });
+    oninput: (e) => notizSetzen(uid, e.target.value) });
   return h("div", { class: "notiz-zettel", "data-k": k + "-zettel" },
     immer ? null : h("button", { type: "button", class: "notiz-zu", "data-k": k + "-zu", "aria-label": "Notiz schließen", onclick: () => { S.notizAuf = { ...(S.notizAuf || {}), [uid]: false }; render(); } }, ic("x")),
     feld);
@@ -435,7 +435,7 @@ function uebungKarte(x, xi) {
 }
 // ab 3.111: Spaltenkopf „kg“ ist zugleich der Umschalter kg/lb dieser Übung (dezent, nur wer es braucht tippt darauf)
 function lbKnopf(u, plus) {
-  return h("button", { type: "button", class: "einheit-wahl", "data-k": "lb-" + u, title: "Einheit dieser Übung: tippen für " + (istLb(u) ? "kg" : "Pfund (lb)"), onclick: () => { const l = { ...(S.db.einst.lb || {}) }; if (l[u]) delete l[u]; else l[u] = true; S.db.einst.lb = l; sichern(); render(); } }, plus + (istLb(u) ? "lb" : "kg"));
+  return h("button", { type: "button", class: "einheit-wahl", "data-k": "lb-" + u, title: "Einheit dieser Übung: tippen für " + (istLb(u) ? "kg" : "Pfund (lb)"), onclick: () => { const l = { ...(S.db.einst.lb || {}) }; if (l[u]) delete l[u]; else l[u] = true; S.db.einst.lb = l; S.db.einst.t = jetzt(); sichern(); render(); } }, plus + (istLb(u) ? "lb" : "kg"));
 }
 function satzMarken(x, xi, s, si) {
   const art = s.art && s.art !== "n", pause = s.pause && !s.ok && s.pause !== pauseVon(x); // ab 3.158: Pause nur, wenn sie von der Übung abweicht
@@ -660,6 +660,7 @@ function seltenKnopf(suche, gruppe, neu) {
   return h("button", { type: "button", class: "text-knopf breit", "data-k": "selten-zeigen", onclick: () => { S.seltenZeigen = !S.seltenZeigen; neu(); } }, S.seltenZeigen ? "Weitere Übungen ausblenden" : "Weitere Übungen zeigen (" + n + ")");
 }
 function viewUebung() {
+  S.para.id = zielVon(S.para.id); // ab 3.186: zusammengelegt
   const u = uebung(S.para.id), ort = ortAktuell(u.id), r = rekorde(u.id, undefined, ort), v = verlaufUebung(u.id, ort), mass = istHilfe(u.id) ? "kg" : S.para.mass || "e1rm";
   const verlauf = trainingsNeu().filter((tr) => tr.uebungen.some((x) => x.u === u.id)).slice(0, 12), geuebt = verlauf.length > 0;
   const zaehl = () => (zaehlRegel(u.id).length ? h("div", { class: "stapel eng" }, zaehlHinweis(u.id, "zaehl-uebung"), h("p", { class: "klein leise" }, "Trag es so ein. Beim bewegten Gewicht zählt beides mit.")) : null);
@@ -687,6 +688,8 @@ function viewUebung() {
     jeWdhTeil(u.id, ort), // ab 3.135
     kraftRechner(u, r),
     geuebt ? klappTeil("anleitung", "So geht's", "Anleitung, Tipps und Muskeln", () => [anleitungTeil(u.id), muskeln(), zaehl()], "", daumen(u.id)) : null,
+    zusammengelegtTeil(u.id), // ab 3.186
+    S.db.uebungen[u.id] ? zusammenKnopf(u) : null,
     S.db.uebungen[u.id] ? sicherKnopf("Eigene Übung löschen", () => { S.db.uebungen[u.id] = { id: u.id, weg: true, t: jetzt() }; sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit", "ue-" + u.id) : null];
 }
 // Die letzten vier Trainings, die älteren (bis zwölf) auf Wunsch
@@ -1114,6 +1117,7 @@ function dialog() {
       h("div", { class: "zeile" }, feld, knopf("Dazu", () => mitDazu(tr, feld.value), "mit-dazu", "zweit")),
       vorschlaege.length ? h("div", { class: "chips", "data-k": "mit-vorschlaege" }, vorschlaege.map((n) => h("button", { type: "button", "aria-pressed": "false", "data-k": "mit-vor-" + n, onclick: () => mitDazu(tr, n) }, ic("plus"), " ", n))) : null,
       knopf("Fertig", zu, "mit-zu", "haupt breit")];
+  } else if (D.art === "zusammen") { inhalt = zusammenDialog(D, zu); // ab 3.186
   } else if (D.art === "aktion") { inhalt = aktionDialog(D, zu);
   } else if (D.art === "ki-ok") { inhalt = kiOkDialog(D, zu); // ab 3.147
   } else if (D.art === "regeln-ok") { inhalt = regelnOkDialog(D, zu);
@@ -1130,7 +1134,7 @@ function dialog() {
       knopf("Anlegen", () => { const name = (D.name || "").trim(); if (!name) { S.hinweis = "Gib der Übung einen Namen."; return render(); } const id = "eigen-" + neueId(); S.db.uebungen[id] = { id, name, gruppe: D.gruppe, geraet: D.geraet, eigen: true, t: jetzt() }; sichern(); S.dialog = null; render(); }, "neu-los", "haupt breit"),
       knopf("Abbrechen", zu, "neu-zu", "zweit breit")];
   }
-  const el = h("div", { class: "dialog-hg" + (D.art === "ki" ? " ki-hg" : ""), onpointerdown: (e) => { el.unten = e.target === el; }, onclick: (e) => { if (e.target === el && el.unten && D.art !== "fertig" && !D.laeuft) zu(); } }, h("div", { class: "dialog" + (D.art === "wahl" ? " hoch" : D.art === "ki" ? " ki-blatt" : D.art === "aktion" ? " aktion-blatt" : D.art === "komm" ? " komm-blatt" : ""), role: "dialog", "aria-modal": "true", "data-k": "dialog-" + D.art }, inhalt));
+  const el = h("div", { class: "dialog-hg" + (D.art === "ki" ? " ki-hg" : ""), onpointerdown: (e) => { el.unten = e.target === el; }, onclick: (e) => { if (e.target === el && el.unten && D.art !== "fertig" && !D.laeuft) zu(); } }, h("div", { class: "dialog" + (D.art === "wahl" || (D.art === "zusammen" && !D.ziel) ? " hoch" : D.art === "ki" ? " ki-blatt" : D.art === "aktion" ? " aktion-blatt" : D.art === "komm" ? " komm-blatt" : ""), role: "dialog", "aria-modal": "true", "data-k": "dialog-" + D.art }, inhalt));
   const blatt = el.firstChild, titel = blatt.querySelector("h2, h3"); blatt.setAttribute("aria-label", titel ? titel.textContent : D.art === "aktion" ? "Menü" : D.art === "ki" ? "Frag die Studien (KI)" : "Fenster"); // ab 3.149: Vorlesefunktion nennt das Fenster
   if (D.art === "neu-uebung" && D.name) setTimeout(() => { const i = el.querySelector("[data-k=neu-name]"); if (i) i.value = D.name; });
   return el;

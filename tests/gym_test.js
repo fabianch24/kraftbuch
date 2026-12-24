@@ -1660,6 +1660,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok((await warm()).split(' ').length === 3 && (await warm()).startsWith('60x12 100x10'), 'Nächstes Training hat drei Aufwärmsätze wie zuletzt (' + await warm() + ')');
     ok(!fehler.length, 'Training mit Aufwärmsätzen ohne Fehler ' + fehler.join(' | ')); await ctx.close(); }
   await b.close(); server.close();
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'zusammenlegen_test.js')], { stdio: 'inherit' }).status === 0, 'Übungen zusammenlegen (tests/zusammenlegen_test.js)'); // ab 3.186, so läuft es auch vor jedem Veröffentlichen
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -1,12 +1,11 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.182.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.186.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182 erledigt.
+Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182, das Zusammenlegen eigener Übungen mit 3.186 erledigt.
 
-1. **Eigene Übung in eine Katalog-Übung überführen** (Verlauf zieht mit): Wunsch bei Strong, hilft nach einem Import. Erst sinnvoll mit Rückfrage und Rückweg.
-2. **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
+1. **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
 
 Nicht übernommen: Video je Satz und Erholungs-Schätzung je Muskel (viel Aufwand, wenig belegt), Apple-Watch (erst mit der Store-App).
 
@@ -51,4 +50,5 @@ Fachleute-Zahlen dazu, warum Leute aufhören, waren in den gefundenen Artikeln o
 - Hevy, was Nutzer wünschten und Hevy im Herbst 2026 lieferte (Notizen auf drei Ebenen): https://www.hevyapp.com/community-updates/october-26/
 - Strong, Bewertungen (Notizen vom letzten Mal, Übungen zusammenführen und umbenennen): https://justuseapp.com/en/app/464254577/strong-workout-tracker-gym-log/reviews
 - Hevy aus Sicht eines Mitbewerbers: https://mesostrength.com/blog/hevy-app-review
+- Doppelte Übungen zusammenlegen, Wunsch bei ABC Trainerize (Verlauf, Bestwerte und Pläne sollen mitziehen): https://ideas.abcfitness.com/forums/167887-coach-trainer-abc-trainerize/suggestions/50784086-merge-exercises-in-exercise-library
 - Ältere Auswertung: doku/nachtschicht.md

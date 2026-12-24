@@ -1450,3 +1450,12 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 #intro canvas { display: block; width: 100%; height: 100%; }
 html:has(#intro:not(.aus)), html:has(#intro:not(.aus)) body { background: #070D1C; }
 @media print { #intro { display: none; } }
+
+/* ab 3.186: Übungen zusammenlegen */
+.wahl-liste .wahl-titel { margin: 12px 14px 4px; }
+.zusammen-paar { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.zusammen-paar .karte { flex-direction: row; box-shadow: none; border: 1px solid var(--linie); background: var(--blatt-2); padding: 10px 12px; }
+.zusammen-paar .fett { overflow-wrap: anywhere; }
+.zusammen-pfeil { align-self: center; color: var(--leise); display: flex; }
+.zusammen-pfeil .ic { width: 20px; height: 20px; transform: rotate(90deg); }
+.zusammen-achtung { background: var(--gold-hell); color: var(--g-gelb); border-radius: 12px; padding: 10px 12px; }

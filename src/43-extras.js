@@ -369,7 +369,7 @@ function zielTeil(u, r) {
     h("p", { class: "klein", "data-k": "ziel-prognose" }, da ? "Geschafft! Zeit für ein neues Ziel." : p.text));
 }
 function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öffnet die Übung
-  const ziele = Object.entries(S.db.einst.ziele || {}).filter(([u, z]) => z > 0 && !istHilfe(u)); if (!ziele.length) return null;
+  const ziele = Object.entries(S.db.einst.ziele || {}).filter(([u, z]) => z > 0 && !istHilfe(u) && !istUmgezogen(u)); if (!ziele.length) return null;
   return h("section", { class: "karte stapel", "data-k": "ziele" }, h("h2", null, "Deine Ziele"),
     ziele.map(([u, z]) => { const r = rekorde(u), v = verlaufUebung(u), start = v.length ? v[0].e1rm : 0, a = Math.max(0, Math.min(1, z > start ? (r.e1rm - start) / (z - start) : r.e1rm >= z ? 1 : 0));
       return h("button", { type: "button", class: "ziel-zeile", "data-k": "ziel-" + u, onclick: () => zeige("uebung", { id: u }) },
@@ -771,7 +771,7 @@ function essenBilderLaden(b) {
 // bei denen der Muskel Hauptmuskel ist; zuerst die, die du schon machst (nach Häufigkeit), dann die übrigen nach Namen. Höchstens 6.
 function muskelUebungen(k) {
   const oft = {}; for (const tr of trainingsNeu().slice(0, 60)) for (const x of tr.uebungen) oft[x.u] = (oft[x.u] || 0) + 1;
-  const ids = [...new Set([...Object.keys(UEBUNGEN), ...Object.keys(S.db.uebungen || {}).filter((id) => !S.db.uebungen[id].weg), ...Object.keys(oft)])]
+  const ids = [...new Set([...Object.keys(UEBUNGEN), ...Object.keys(S.db.uebungen || {}).filter((id) => !S.db.uebungen[id].weg && !istUmgezogen(id)), ...Object.keys(oft)])]
     .filter((id) => muskelnVon(id).haupt.includes(k)).sort((a, b) => (oft[b] || 0) - (oft[a] || 0) || uebung(a).name.localeCompare(uebung(b).name, "de")).slice(0, 6);
   return h("div", { class: "stapel eng mv-uebungen", "data-k": "mv-uebungen" }, h("strong", { class: "klein" }, "Übungen für " + MUSKEL_NAME[k]),
     ids.length ? ids.map((id) => h("button", { type: "button", class: "zeile mv-ue", "data-k": "mv-ue-" + id, onclick: () => zeige("uebung", { id }) },
@@ -1235,7 +1235,7 @@ function reserveSichtbar(xi, si) {
 // auf die passende deutsche Übung umziehen. Sätze und Verlauf bleiben, nur die Kennung in Trainings, Vorlagen, Plan, Notizen und im laufenden Training wechselt.
 function importReparatur() {
   if (!Object.keys(KATALOG).length) return 0; const weg = {};
-  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && !e.bleibt && /^eigen-imp-/.test(e.id)) { const neu = strongName(e.name) || importSicher(e.name); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; } /* ab 3.177: nur sichere Treffer */
+  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && !e.bleibt && !e.zu && /^eigen-imp-/.test(e.id)) { const neu = strongName(e.name) || importSicher(e.name); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; } /* ab 3.177: nur sichere Treffer */
   if (!Object.keys(weg).length) return 0;
   const tausch = (o) => { let n = 0; if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { if (typeof o[i] === "string" && weg[o[i]]) { o[i] = weg[o[i]]; n++; } else if (o[i] && typeof o[i] === "object") n += tausch(o[i]); } return n; }
     for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === "string" && weg[v]) { o[k] = weg[v]; n++; } else if (v && typeof v === "object") n += tausch(v);
@@ -1243,6 +1243,7 @@ function importReparatur() {
   for (const tr of Object.values(S.db.trainings)) if (tr && tausch(tr)) { tr.t = jetzt(); S.offen.add("t-" + monatVon(tr.start)); }
   for (const k of ["vorlagen", "notizen"]) for (const x of Object.values(S.db[k] || {})) if (x && tausch(x)) x.t = jetzt();
   if (S.db.plan && tausch(S.db.plan)) S.db.plan.t = jetzt(); if (S.aktiv) tausch(S.aktiv); if (S.db.notizen) tausch(S.db.notizen);
+  for (const e of Object.values(S.db.uebungen)) if (e && weg[e.zu]) { e.zu = weg[e.zu]; e.t = jetzt(); } // ab 3.186
   for (const id in weg) S.db.uebungen[id] = { id, weg: true, t: jetzt() };
   S.offen.add("stamm"); sichern(); return Object.keys(weg).length;
 }
@@ -1347,7 +1348,7 @@ function trNachtragen(ids) {
 
 // ab 3.115 (Nachtschicht): Favoriten. Stern neben der Muskelgruppe in der Übungsansicht (`einst.fav = { übungId: true }`, geht per Konto mit),
 // in der Übungsliste der Filter „Favoriten“ (nur sichtbar, wenn es welche gibt) und in der Übungswahl stehen Favoriten oben bei „Zuletzt benutzt“.
-function favoritenListe() { const f = (S.db && S.db.einst && S.db.einst.fav) || {}; return Object.keys(f).filter((id) => f[id] && uebung(id).name !== "Unbekannte Übung"); }
+function favoritenListe() { const f = (S.db && S.db.einst && S.db.einst.fav) || {}; return Object.keys(f).filter((id) => f[id] && !istUmgezogen(id) && uebung(id).name !== "Unbekannte Übung"); }
 function favoritenZahlen() {
   const z = {}, g = gemachtZahlen(); for (const id of favoritenListe()) { const k = (uebung(id).v && VARIANTEN[uebung(id).v] && VARIANTEN[uebung(id).v].length > 1 ? VARIANTEN[uebung(id).v][0] : id); z[id] = { fav: true, n: (g[k] || g[id] || {}).n || 0, zuletzt: (g[k] || g[id] || {}).zuletzt || 0 }; }
   return z;
@@ -1355,7 +1356,7 @@ function favoritenZahlen() {
 function favKnopf(id) {
   const an = !!((S.db.einst.fav || {})[id]);
   return h("button", { type: "button", class: "fav-knopf" + (an ? " an" : ""), "data-k": "fav-" + id, "aria-pressed": an ? "true" : "false", title: an ? "Aus Favoriten entfernen" : "Zu Favoriten",
-    onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; sichern(); render(); } }, ic("stern"), an ? "Favorit" : "Favorit?");
+    onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; S.db.einst.t = jetzt(); sichern(); render(); } }, ic("stern"), an ? "Favorit" : "Favorit?");
 }
 
 // ab 3.117: Vorlage duplizieren (zum Abwandeln, z. B. Push A → Push B). Kopie ohne Planzugehörigkeit, Name + „(Kopie)“.

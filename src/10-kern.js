@@ -160,7 +160,7 @@ function bevorzugteVariante(id) { // zuletzt trainierte Variante der Gruppe, son
   for (const tr of trainingsNeu()) { const x = tr.uebungen.find((y) => ids.includes(y.u)); if (x) return x.u; }
   return id;
 }
-const alleUebungen = () => [...Object.values(UEBUNGEN).filter((u) => !verborgeneVariante(u)), ...Object.values(S.db.uebungen).filter((u) => !u.weg), ...Object.values(KATALOG).filter((u) => !u.aus && !verborgeneVariante(u))].map(lokal).sort((a, b) => listenName(a).localeCompare(listenName(b), "de")); // ab 3.28 eine alphabetische Liste
+const alleUebungen = () => [...Object.values(UEBUNGEN).filter((u) => !verborgeneVariante(u)), ...Object.values(S.db.uebungen).filter((u) => !u.weg && !istUmgezogen(u.id)), ...Object.values(KATALOG).filter((u) => !u.aus && !verborgeneVariante(u))].map(lokal).sort((a, b) => listenName(a).localeCompare(listenName(b), "de")); // ab 3.28 eine alphabetische Liste
 const lebend = (obj) => Object.values(obj).filter((x) => x && !x.weg);
 // ab 3.62: zwischengespeichert, solange sich die Trainings nicht ändern (Schlüssel: Objekt, Anzahl, Summe aus t und start). Nicht verändern, nur lesen.
 let trCache = { db: null, key: "", liste: [] };
@@ -204,7 +204,7 @@ function volumen(tr) { let v = 0; for (const x of tr.uebungen) if (!istHilfe(x.u
 // ab 3.123 (Fabian: anderes Gym oder andere Maschine → andere Gewichte): optionales Gym/Gerät je Übung (einst.ort[uid] aktuell, x.ort im Training).
 // Rekorde, Verlauf, Empfehlung und Stillstand rechnen nur mit Trainings desselben Ortes; ohne Angabe gilt "" (alle bisherigen Trainings).
 const ortAktuell = (uid) => ((S.db.einst.ort || {})[uid] || "").trim();
-const ortVon = (x) => (x.ort || "").trim();
+const ortVon = (x) => (x.von ? ortAktuell(x.u) : (x.ort || "").trim()); // ab 3.186: Zusammengelegtes zählt immer mit, sonst fehlte es in Kurve und Bestwerten
 function rekorde(uid, ohne, ort) {
   const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null }, hilfe = istHilfe(uid); let best = 0;
   if (hilfe) r.kg = null; // mit Hilfe: die wenigste; kein Maximum, kein Volumen
@@ -309,6 +309,7 @@ function empfehlungRoh(x, ohne) {
 
 /* Speichern: im Browser sofort, online (wenn angemeldet) kurz danach */
 function sichern(monat) {
+  umziehen(); // ab 3.186: zusammengelegte Übungen, egal woher der Eintrag kommt
   // ab 3.170: voller Speicher blieb vorher unbemerkt. Erst den Feed-Zwischenspeicher opfern, sonst auf der Startseite warnen.
   let gut = ls.set("kb-db", S.db);
   if (!gut) { ls.del("kb-feed"); ls.del("kb-komm"); gut = ls.set("kb-db", S.db); }
@@ -443,6 +444,7 @@ async function abgleich() {
     const es = await FB.fs.getDoc(dok("essen")), re = es.exists() ? es.data().essen || {} : {};
     S.db.essen = mische(S.db.essen || {}, re); if (JSON.stringify(re) !== JSON.stringify(S.db.essen)) S.offen.add("essen");
     for (const e of lebend(S.db.essen)) if (e.foto && !fotoOben(uid).has(e.id)) S.offen.add("foto-" + e.id); // z. B. ohne Anmeldung fotografiert
+    umziehen(); // ab 3.186: auch Sätze von einem Gerät mit altem Stand
     if (typeof importReparatur === "function") importReparatur(); /* ab 3.110: englische Import-Übungen auch nach dem Abgleich umziehen */
     S.offen.add("stamm"); ls.set("kb-db", S.db);
     await hochladen(true); S.sync = "ok"; gymVeroeffentlichen(); // Wochenstand für Freunde (ab 3.7)
