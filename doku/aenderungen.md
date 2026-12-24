@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.181.0: schöneres Männchen in der Startanimation
+- Fabian: „das Männchen am Anfang kann ein bisschen besser aussehen“. Jetzt mit natürlichen Proportionen, Umrissen, Haaren, Tanktop, Hose, Schuhen und richtigen Fäusten (Stil der Übungsvideos). Ablauf und Logo unverändert.
+
 ## 3.180.0: Die Notiz vom letzten Mal steht beim nächsten Training oben
 - Wer bei einem Training etwas notiert hat („Schulter zwickt“, „nächstes Mal schwerer“), sah das beim nächsten Mal nicht mehr. Startet man dieselbe Vorlage oder denselben Plan-Tag wieder, steht die Notiz jetzt oben mit Datum; ein Tipp auf das X schließt sie. Nur vom letzten Mal, ältere kommen nicht zurück.
 
