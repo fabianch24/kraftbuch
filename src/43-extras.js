@@ -248,8 +248,7 @@ function erholungKarte() {
   return h("section", { class: "karte stapel eng erholung-karte", "data-k": "erholung" },
     h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Erholt sich noch"), h("span", { class: "klein leise" }, "alles andere ist bereit")),
     h("div", { class: "erholung-liste" }, liste.map((e) => h("span", { class: "erholung-chip", "data-k": "erholt-" + e.k, title: e.prozent + " % erholt" },
-      h("span", { class: "erholung-ring", style: "--p:" + e.prozent }), h("span", { class: "fett" }, MUSKEL_NAME[e.k]), h("span", { class: "leise" }, rest(e.rest))))),
-    h("p", { class: "klein leise" }, "Faustregel: 48 bis 72 Stunden zwischen harten Einheiten für denselben Muskel."));
+      h("span", { class: "erholung-ring", style: "--p:" + e.prozent }), h("span", { class: "fett" }, MUSKEL_NAME[e.k]), h("span", { class: "leise" }, rest(e.rest))))));
 }
 
 // Export als Tabelle (ab 3.40, wie in Strong und Hevy): alle Sätze als CSV für Excel, Numbers oder Google Tabellen. Semikolon und
@@ -278,7 +277,7 @@ function naechsterSatz() {
   if (xi < 0) xi = A.uebungen.findIndex((x) => offen(x) >= 0); if (xi < 0) return null;
   const x = A.uebungen[xi], si = danach >= 0 ? danach : offen(x), v = vorschlag(x, si) || {}, e = standardBereich(x.u).einheit;
   const wert = e === "wdh" ? (v.kg ? (istHilfe(x.u) ? "Hilfe " : "") + kgText(v.kg) + " kg × " : "") + (v.wdh || "") : (v.wdh || "") + (e === "s" ? " s" : " min");
-  return uebung(x.u).name + (String(wert).trim() ? " · " + wert : "");
+  return { name: uebung(x.u).name, wert: String(wert).trim() };
 }
 
 // Notiz zum ganzen Training (ab 3.44, wie in Strong und Hevy): gleiche Haftnotiz wie je Übung, im laufenden Training unter „Mit wem trainiert?“,
@@ -385,7 +384,9 @@ function wochenRangliste() {
 // „Neu im Kraftbuch“ (ab 3.50): einmalige Karte oben auf der Startseite mit den Neuerungen der Nachtschicht. Weg mit „Verstanden“
 // (einst.neuGesehen, geht auf andere Geräte mit). Wer das Kraftbuch neu anfängt (noch kein Training), sieht sie nicht.
 function neuKarte() {
-  const E = S.db.einst, stand = "3.133"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand || !trainingsNeu().length) return null; /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */ /* ab 3.101 neuer Stand: das Neue vom 11.12. zuerst */
+  const E = S.db.einst, stand = "3.133"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand) return null;
+  if (!trainingsNeu().length) { ls.set("kb-neu-gesehen", stand); return null; } /* ab 3.159: wer gerade anfängt, sieht auch nach dem ersten Training keine alten Neuigkeiten */
+  /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */ /* ab 3.101 neuer Stand: das Neue vom 11.12. zuerst */
   const punkte = [["haken", "„Satz fertig“ über der Tastatur", "und „Weiter“: eintragen, ohne die Tastatur zu schließen"], ["pfeil", "Fertige Übungen klappen ein", "weniger scrollen; antippen öffnet sie wieder"], ["uhr", "Zeit-Übungen mit Signal", "die Stoppuhr piepst beim Erreichen der Zielzeit"], ["notiz", "Training bearbeiten und nachtragen", "im Verlauf: Zahlen korrigieren, Satz oder Übung dazu, vergessene Trainings"], ["stern", "Favoriten und Vorlage duplizieren", "Stern bei der Übung, Kopie in der Vorlage"], ["plus", "Plus-/Minus-Knöpfe am Gewicht", "optional in den Einstellungen"], ["kamera", "Nährwerte mit KI schätzen", "Foto der Mahlzeit, die KI trägt Kalorien und Eiweiß ein"], ["liste", "Programme GZCLP und Push/Pull/Beine", "Vorlagen › Fertige, mit Tag für Tag im Plan"],
     ["plus", "Import aus Strong und Hevy", "auch der neue Strong-Export und kopierter Text, in den Einstellungen"], ["funken", "Reserve zählt", "4+ in Reserve macht den nächsten Satz schwerer"],
     ["notiz", "Notizen als Haftnotiz", "je Übung und fürs ganze Training"], ["funken", "Vorschlag für heute", "passend zu erholten Muskeln, hier auf der Startseite"]];
@@ -570,7 +571,7 @@ function sanftAus() {
   sichern(); S.hinweis = "Ab jetzt alle Sätze."; render();
 }
 function sanftBand(k) {
-  return h("div", { class: "zeile leicht-band sanft-band", "data-k": k }, h("span", { class: "klein dehn" }, "Sanfter Anfang: 2 Wochen lang nur 2 Sätze je Übung. So bleibt der Muskelkater klein."),
+  return h("div", { class: "zeile leicht-band sanft-band", "data-k": k }, h("span", { class: "klein dehn" }, "Sanfter Anfang: 2 Wochen lang 2 Sätze je Übung."),
     h("button", { type: "button", class: "text-knopf klein", "data-k": k + "-aus", onclick: sanftAus }, "Alle Sätze"));
 }
 
@@ -1123,9 +1124,10 @@ function trainingMerken(id) {
 function reserveHinweis(xi, si, r) {
   const x = S.aktiv && S.aktiv.uebungen[xi], s = x && x.saetze[si]; if (!s) return null;
   const ziel = x.ziel || standardBereich(x.u).ziel, weiter = x.saetze.slice(si + 1).some((y) => !y.ok);
-  if (r === 0) return zahl(s.wdh) < ziel && weiter ? "Am Limit und unter dem Bereich: der nächste Satz ist " + (istHilfe(x.u) ? "mit mehr Hilfe" : "etwas leichter") + " vorgeschlagen." : "Am Limit. Gut für den letzten Satz, sonst lieber 1 bis 2 in Reserve lassen.";
+  // ab 3.159: nur noch melden, wenn die Reserve wirklich etwas ändert (vorher auch Lob und Ratschläge, die nur im Weg standen)
+  if (r === 0 && zahl(s.wdh) < ziel && weiter) return "Am Limit und unter dem Bereich: der nächste Satz ist " + (istHilfe(x.u) ? "mit mehr Hilfe" : "etwas leichter") + " vorgeschlagen.";
   if (r >= 4) return zahl(s.wdh) >= ziel && weiter && zahl(s.kg) > 0 ? "Viel Luft: der nächste Satz ist " + (istHilfe(x.u) ? "mit weniger Hilfe" : "schwerer") + " vorgeschlagen." : "Viel Luft: beim nächsten Mal geht es einen größeren Schritt hoch.";
-  return r <= 2 ? "Genau richtig: 1 bis 2 in Reserve bringt am meisten." : "Noch etwas Luft. Bei 3 im Schnitt geht es beim nächsten Mal schneller hoch.";
+  return null;
 }
 
 /* ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit aus dem Foto schätzen.

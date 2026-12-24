@@ -1,16 +1,21 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.158.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und ein eigener Durchlauf wie ein neuer Nutzer mit leerem Speicher. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.159.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-1. **Uhrzeit je Satz** im fertigen Training (Wunsch bei Hevy). Aufwand klein, Nutzen klein.
-2. Weiter offen aus der Nachtschicht: Hinweis bei Lauf-Rekord, Trainingsdauer anhalten, Körpermaße mit Kurve.
+1. **Vergessenes Beenden:** Die Dauer zählt heute bis zum Tippen auf „Fertig“, auch Stunden später. Liegt der letzte Haken lange zurück, soll das Training dort enden (ersetzt „Trainingsdauer anhalten“ aus der Nachtschicht).
+2. **Übungskarte im Training kompakter:** Variante, Notiz, Zählregel und Tipp stehen untereinander vor den Sätzen; bei sieben Übungen viel Scrollen.
+3. **Deutsche Variantennamen:** noch englische dabei (z. B. „Einarmiges einbeiniges Kettlebell-Romanian Deadlift“).
+
+## Nur bei Bedarf
+- Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.
 
 ## Erst mit der Store-App
 - **Pause auf dem Sperrbildschirm** und Ton bei gesperrtem Handy: Wunsch bei Alpha Progression und Hevy, in einer Web-App nicht zuverlässig möglich.
 - **Apple-Watch-App:** der häufigste Wunsch bei Alpha Progression. Bei Strong zugleich ein häufiger Ärger, wenn sie nicht zuverlässig ist. Also später und dann richtig.
 
 ## Nicht tun
+- Uhrzeit je Satz im fertigen Training: niemand braucht sie beim Training oder zum Steigern, sie macht den Verlauf nur voller (geprüft 24.12.).
 - Erfolge, Medaillen, Satz per Sprache (Fabian).
 - Grundfunktionen hinter ein Abo stellen: Bezahlschranken gehören bei allen Vergleichs-Apps zum häufigsten Ärger (Strong: nur 3 Vorlagen gratis, Fitbod: nichts gratis). Gutes Verkaufsargument für den Store: Eintragen, Vorlagen, Kurven, Export ohne Grenze und ohne Werbung.
 

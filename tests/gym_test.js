@@ -90,7 +90,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       ok(lage[0] <= lage[1], 'Reserve-Frage steht über der Pausenleiste (ab 3.104) ' + JSON.stringify(lage)); }
     await p.click(k('rir-0-0-2'));
     ok(!(await p.$(k('reserve-0-0'))) && await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze[0].rir === 2), 'Reserve 2 gespeichert, Frage verschwindet');
-    ok(/1 bis 2 in Reserve/.test(await p.textContent(k('hinweis'))), 'Nach der Reserve sagt ein Hinweis, was sie bewirkt (3.91)');
+    ok(!(await p.$(k('hinweis'))), 'Reserve 2 ändert nichts, also auch kein Hinweis (3.159)');
     ok(!!(await p.$(k('timer'))) && /2:(2\d|30)/.test(await p.textContent(k('timer-zeit'))), 'Nach dem Haken läuft die Pause der Vorlage (2:30)');
     ok(await p.getAttribute(k('kg-0-1'), 'placeholder') === '60' && await p.getAttribute(k('wdh-0-1'), 'placeholder') === '8', 'Nächster Satz schlägt 60 × 8 vor');
     { await p.click(k('ue-menue-0'));
@@ -839,7 +839,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const { ctx, p, fehler } = await neueSeite(b, breite, schema);
     await p.evaluate(() => { const S = window.__kb.S, T = 864e5, n = Date.now();
       for (let i = 0; i < 7; i++) { const st = n - (40 - i * 5) * T; S.db.trainings['ex' + i] = { id: 'ex' + i, t: st, start: st, ende: st + 3600e3, name: 'Push', uebungen: [{ u: 'bankdruecken', saetze: [{ kg: i < 2 ? 60 + i * 5 : 70, wdh: 8, art: 'n', ok: true }] }] }; } });
-    await p.evaluate(() => window.__kb.render());
+    await p.evaluate(() => { localStorage.removeItem('kb-neu-gesehen'); window.__kb.render(); }); // wie jemand, der schon länger dabei ist (3.159)
     ok(/Ziel 3×/.test(await p.textContent(k('wochenziel'))) && /0\/3/.test(await p.textContent(k('woche'))) && await p.locator('.tag-punkt').count() === 7, breite + ' px: Wochenziel-Karte mit Ring und sieben Tagen');
     ok(!!(await p.$(k('neu-karte'))) && (await layout(p)).length === 0, breite + ' px: Karte „Neu im Kraftbuch“ bei vorhandenen Trainings');
     ok(await p.locator('.neu-liste li').count() === 3, breite + ' px: Neu-Karte zeigt erst 3 Punkte'); await p.click(k('neu-alle')); ok(await p.locator('.neu-liste li').count() === 12, breite + ' px: alle 12 Neuerungen aufklappbar');
@@ -1302,6 +1302,19 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       await p.waitForSelector('.tabs', { timeout: 3000 }).catch(() => leer.push(a));
     }
     ok(!leer.length && !fehler.length, 'Neu laden auf jeder Ansicht: ' + leer.join(', ') + ' ' + fehler.join(' | '));
+    await ctx.close();
+  }
+  // ab 3.159: laufende Pause übersteht Neuladen; wer neu anfängt, bekommt nach dem ersten Training keine „Neu“-Karte
+  {
+    const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
+    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
+    await satz(p, 0, 0, '60', '8');
+    ok(!!(await p.$(k('timer'))) && await p.locator('.tn-wert').count() === 1, 'Pausenleiste läuft, Gewicht und Wiederholungen ungekürzt');
+    await p.reload(); await p.waitForSelector(k('timer'));
+    ok(!!(await p.$(k('timer-naechst'))), 'Pause läuft nach dem Neuladen weiter (3.159)');
+    await beenden(p); await p.click(k('fertig-zu'));
+    ok(!(await p.$(k('neu-karte'))), 'Nach dem allerersten Training keine Karte „Neu im Kraftbuch“ (3.159)');
+    ok(!fehler.length, 'keine Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
   // ab 3.154: Sanfter Anfang. Neue ohne Verlauf machen 2 Wochen höchstens 2 Sätze, der Plan selbst bleibt voll

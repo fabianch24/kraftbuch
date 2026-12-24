@@ -302,9 +302,11 @@ function reserveSetzen(xi, si, r) { const s = S.aktiv.uebungen[xi].saetze[si]; i
 function trainingLoeschen(id) { trainingMerken(id); /* ab 3.88 */ S.db.trainings[id] = { id, weg: true, t: jetzt(), start: S.db.trainings[id].start }; sichern("t-" + monatVon(S.db.trainings[id].start)); zeige("verlauf"); }
 
 /* Pausentimer: rechnet mit der Endzeit, stimmt also auch nach dem Sperren des Handys */
-function starteTimer(sek) { S.timer = { ende: jetzt() + sek * 1000, dauer: sek * 1000, fertig: false }; tick(); }
-function stoppeTimer() { S.timer = null; }
-function timerPlus(sek) { if (!S.timer) return; S.timer.ende += sek * 1000; S.timer.dauer = Math.max(1000, S.timer.dauer + sek * 1000); if (S.timer.ende <= jetzt()) stoppeTimer(); render(); }
+/* ab 3.159: die laufende Pause übersteht das Neuladen (iPhone beendet die App im Hintergrund), 90-los.js holt sie zurück */
+function timerMerken() { ls.set("kb-timer", S.timer); }
+function starteTimer(sek) { S.timer = { ende: jetzt() + sek * 1000, dauer: sek * 1000, fertig: false }; timerMerken(); tick(); }
+function stoppeTimer() { S.timer = null; timerMerken(); }
+function timerPlus(sek) { if (!S.timer) return; S.timer.ende += sek * 1000; S.timer.dauer = Math.max(1000, S.timer.dauer + sek * 1000); if (S.timer.ende <= jetzt()) stoppeTimer(); else timerMerken(); render(); }
 let tickUhr = null;
 function tick() {
   clearTimeout(tickUhr);

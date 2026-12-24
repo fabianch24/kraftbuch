@@ -170,7 +170,7 @@ function planUebernehmen(plan) {
   plan.tage.forEach((t, i) => { const id = pid + "-" + (i + 1); ids.push(id); S.db.vorlagen[id] = { id, name: t.name, plan: pid, farbe: t.farbe, t: jetzt(), uebungen: t.uebungen.map(({ vorschlag, ...x }) => ({ ...x })) }; });
   const sanft = sanftMoeglich() && S.planSanft !== false; // ab 3.154: vor dem Überschreiben des alten Plans fragen
   S.db.plan = { id: pid, name: plan.name, t: jetzt(), tage: ids, naechster: 0, optionen: plan.optionen, sanft };
-  S.planWahl = null; sichern(); zeige("training"); S.hinweis = "Dein Plan steht. Das erste Training ist oben."; render();
+  S.planWahl = null; sichern(); zeige("training"); S.hinweis = "Dein Plan steht."; render();
 }
 // Plan vor dem Übernehmen anpassen (ab 2.5, Fabian: „eigene Übungen ergänzen statt nur vorgegebene“): tauschen, entfernen, hinzufügen
 // Getauschte Übungen bleiben (ab 3.17, Fabian: „beim Ändern der Wochenfrequenz sollen nicht die ganzen Übungstauschungen weggehen“): S.planTausch merkt

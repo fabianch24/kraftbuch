@@ -33,6 +33,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Frage an Fabian: Ältere Trainings beim bewegten Gewicht auch so rechnen (beide Hanteln und Seiten)? Geht nur, wenn er je Hantel und je Seite eingetragen hat.
 
 ## Stand
+- 24.12.: 3.159.0 = ganzes Training durchgespielt (Pause übersteht Neuladen in `kb-timer`, weniger Hinweise und Text). Hinweis-Uhr startet nur bei neuem `S.hinweis`. Nächster Punkt: doku/ideen.md.
 - 24.12.: 3.158.0 = Pause je Satz (auf die Satznummer tippen). Im Training `s.pause`, in der Vorlage `pausen`/`wpausen` je Arbeits-/Aufwärmsatz (src/20-training.js). Wer Vorlagen-Übungen kopiert oder die Übungspause ändert, muss diese Felder mitnehmen bzw. löschen.
 - 24.12.: 3.157.0 = Vorlage oder Plan per Link teilen (src/46-teilen.js, `#teilen=…`, ohne Datenbank). Links sind fremde Eingabe: nur über `teilPruefen` lesen, Übernehmen legt immer Neues an. Neue Felder an Vorlagen, die mitgeteilt werden sollen, in `teilPaket` und `teilPruefen` ergänzen. Noch nicht am echten iPhone geprüft (Teilen-Menü, Einfügen in der Home-Bildschirm-App).
 - 24.12.: 3.156.0 = Plan-Vorschlag: Tage mit Beinen beginnen mit der großen Beinübung (`PFLICHT`), Neue (`o.neu` = `sanftMoeglich()`) bekommen leicht lernbare Übungen (`MUSTER_NEU`). `optionen.regel` 2; Pläne ohne `regel` vergleicht `tauscheAusPlan` mit der alten Rechnung. Wer die Rechnung wieder ändert, erhöht `regel` und hält die alte vergleichbar.

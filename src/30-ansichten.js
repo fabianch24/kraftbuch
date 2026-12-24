@@ -158,8 +158,8 @@ function render() {
   if (laufenAn() || a === "laufen") tabs.splice(2, 0, ["laufen", "Laufen", "laufen"]); // ab 3.125: Zusatz „Laufen“ als eigener Bereich im Menü
   const aktivTab = { rueckblick: "fortschritt", tr: "fortschritt", verlauf: "fortschritt", uebung: "uebungen", vorlage: "training", plan: "training", meinplan: "training", essen: "training", mehr: "profil", recht: "profil", studien: "profil", freund: "feed" }[a] || a;
   // Bewegung (ab 3.6): Auftritte nur beim Wechsel, nicht bei jedem Neuzeichnen (render baut alles neu)
-  const rein = S.neuAnsicht, dialogNeu = !!S.dialog && S.dialog !== S.dialogVorher, timerNeu = !!S.timer && S.timer !== S.timerVorher, hinweisNeu = !!S.hinweis && S.hinweis !== S.hinweisVorher;
-  S.neuAnsicht = false; S.dialogVorher = S.dialog; S.timerVorher = S.timer; S.hinweisVorher = S.hinweis;
+  const rein = S.neuAnsicht, rueckNeu = !!S.rueck && S.rueck !== S.rueckVorher, dialogNeu = !!S.dialog && S.dialog !== S.dialogVorher, timerNeu = !!S.timer && S.timer !== S.timerVorher, hinweisNeu = !!S.hinweis && S.hinweis !== S.hinweisVorher;
+  S.neuAnsicht = false; S.dialogVorher = S.dialog; S.timerVorher = S.timer; S.hinweisVorher = S.hinweis; S.rueckVorher = S.rueck;
   const dlg = S.dialog ? dialog() : null, tl = S.timer ? timerLeiste() : null;
   if (dlg && dialogNeu) dlg.classList.add("neu"); if (tl && timerNeu) tl.classList.add("neu");
   // Ab 3.26: Scrollstellen in Dialogen und Listen und schon geladene Bilder bleiben beim Neuzeichnen erhalten (kein Springen, kein Flackern)
@@ -183,7 +183,7 @@ function render() {
   $app.replaceChildren(...neu);
   for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
   sperreSetzen(!!S.dialog);
-  if (S.hinweis) { clearTimeout(S.hinweisUhr); S.hinweisUhr = setTimeout(() => { S.hinweis = null; S.rueck = null; const el = document.querySelector("[data-k=hinweis]"); if (el) el.remove(); }, Array.isArray(S.hinweis) ? 6000 : 3500); } /* ab 3.88: mit Rückgängig länger */
+  if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(() => { S.hinweis = null; S.rueck = null; const el = document.querySelector("[data-k=hinweis]"); if (el) el.remove(); }, Array.isArray(S.hinweis) ? 6000 : 3500); } /* ab 3.88: mit Rückgängig länger */
   zeichneUhren(); wachHalten(); uebersetzen($app);
   if (S.startY != null) { const y = S.startY; S.startY = null; scrollZu(y); } // nach dem Neuladen an dieselbe Stelle
   S.posKeyAktuell = posKey();
@@ -210,7 +210,7 @@ function timerLeiste() {
     h("div", { class: "dehn mitte" }, h("span", { class: "klein leise" }, "Pause"), h("strong", { class: "zahl gross", "data-k": "timer-zeit" }, "")),
     h("button", { type: "button", class: "rund", "data-k": "timer-plus", onclick: () => timerPlus(15), "aria-label": "15 Sekunden mehr" }, "+15"),
     h("button", { type: "button", class: "rund text", "data-k": "timer-weg", onclick: () => { stoppeTimer(); render(); } }, "Weiter"),
-    (() => { const n = naechsterSatz(); return n ? h("span", { class: "timer-naechst", "data-k": "timer-naechst" }, "Als Nächstes: ", h("b", null, n)) : null; })()); // ab 3.43
+    (() => { const n = naechsterSatz(); return n ? h("span", { class: "timer-naechst", "data-k": "timer-naechst" }, h("span", { class: "tn-name" }, "Als Nächstes: ", h("b", null, n.name)), n.wert ? h("b", { class: "tn-wert" }, " · " + n.wert) : null) : null; })()); // ab 3.43; ab 3.159 wird nur der Name gekürzt, nie Gewicht und Wiederholungen
 }
 
 /* Start: Vorlagen und leeres Training */
@@ -425,7 +425,7 @@ function satzZeile(x, xi, s, si) {
     v.hoch && !s.ok ? h("span", { class: "hoch-marke", "data-k": "hoch-" + xi + "-" + si }, "Satz davor mit viel Luft: jetzt etwas schwerer") : null, /* ab 3.91 */
     !s.ok && standardBereich(x.u).einheit !== "wdh" ? stoppuhrKnopf(xi, si) : null,
     S.db.einst.plusMinus && !s.ok && !ohneKg && standardBereich(x.u).einheit === "wdh" ? gewichtSchritte(x, xi, s, si, v) : null, /* ab 3.119 */
-    S.rirFrage && S.rirFrage.xi === xi && S.rirFrage.si === si && s.ok ? h("div", { class: "reserve", "data-k": "reserve-" + xi + "-" + si }, h("span", { class: "dehn stapel eng" }, h("span", null, "Wie viele Wiederholungen wären noch gegangen?"), h("span", { class: "mini leise" }, "Steuert das Gewicht für den nächsten Satz und das nächste Training.")), /* ab 3.91 */
+    S.rirFrage && S.rirFrage.xi === xi && S.rirFrage.si === si && s.ok ? h("div", { class: "reserve", "data-k": "reserve-" + xi + "-" + si }, h("span", { class: "dehn stapel eng" }, h("span", null, "Wie viele Wiederholungen wären noch gegangen?"), trainingsNeu().length < 3 ? h("span", { class: "mini leise" }, "Steuert das Gewicht für den nächsten Satz und das nächste Training.") : null), /* ab 3.91; ab 3.159 Erklärung nur am Anfang */
       h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : String(r), onclick: () => reserveSetzen(xi, si, r) }, r === 0 ? [h("span", null, "0"), h("small", null, "Versagen")] : r === 4 ? "4+" : String(r))))) : null);
 }
 

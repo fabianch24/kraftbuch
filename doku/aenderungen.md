@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.159.0: Ganzes Training durchgespielt
+- Die laufende Pause übersteht das Neuladen (iPhone beendet die App im Hintergrund).
+- Wer neu anfängt, sieht nach dem ersten Training nicht mehr die alte Karte „Neu im Kraftbuch“.
+- Hinweise oben verschwinden nach 3,5 Sekunden, auch wenn man weitertippt. Nach der Reserve-Antwort kommt nur noch einer, wenn sich etwas ändert.
+- Pausenleiste: Bei langen Namen wird nur der Name gekürzt, Gewicht und Wiederholungen bleiben.
+- Weniger Text: „Faustregel“ unter der Erholung weg, Erklärung zur Reserve nur in den ersten Trainings, Band „Sanfter Anfang“ und Plan-Hinweis kürzer.
+
 ## 3.158.0: Pause je Satz
 - Im Training auf die Satznummer tippen: „Pause nach diesem Satz“. Ohne Wahl gilt wie bisher die Pause der Übung.
 - Die Trainingsansicht bleibt gleich; nur ein Satz mit eigener Pause zeigt klein „Pause 3:00“.
