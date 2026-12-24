@@ -1,6 +1,6 @@
 # App Store und Google Play: alles für den Tag der Veröffentlichung
 
-Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
+Stand 24.12.2026, App-Version 3.169.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
 
 ## 1. Was noch von Fabian kommt
 | Was | Wozu | Wohin |
@@ -25,9 +25,9 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 | Gesundheitsdaten nicht für Werbung (Apple 5.1.3) | erfüllt | keine Werbung, kein Tracking |
 | Quelle für Gesundheitsaussagen (Apple 1.4.1) | erfüllt | Studien mit PubMed-Link |
 | Vermerk der Übungsbilder | erfüllt | Einstellungen unten, Link zu repdb.co |
-| Anmelden mit Apple (Apple 4.8, weil es Google-Anmeldung gibt) | offen, braucht das Apple-Konto | Abschnitt 7 |
-| Mehr als eine verpackte Webseite (Apple 4.2) | offen, siehe Abschnitt 7 | |
-| Kein nachgeladener Programmcode (Apple 2.5.2) | offen, Selbst-Update in der Store-App abschalten | Abschnitt 7 |
+| Anmelden mit Apple (Apple 4.8, weil es Google-Anmeldung gibt) | Plan fertig, braucht Fabians Ja und das Apple-Konto | Abschnitt 7 |
+| Mehr als eine verpackte Webseite (Apple 4.2) | Mitteilung am Pausenende, Vibration, Teilen-Menü fertig; Gesundheitsdaten fehlen | `huelle/`, Abschnitt 7 |
+| Kein nachgeladener Programmcode (Apple 2.5.2) | erfüllt, Selbst-Update ist in der Hülle aus | `updatePruefen` |
 
 ## 3. Zwei Funde
 **KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen).
@@ -118,18 +118,58 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
-## 7. Am Tag der Veröffentlichung
-0. **Zuerst die 10 KI-Videos aus `media/` nehmen** (Abschnitt 3) und Gemini klären.
-1. **Konten:** Apple Developer Program und Google Play Console anlegen (Ausweis nötig). In der EU muss man angeben, ob man Händler ist; als Händler werden Anschrift, Telefon und Mail öffentlich. Kostenlose Hobby-App ohne Einnahmen spricht für „kein Händler“, sobald Geld verdient wird für „Händler“.
-2. **App-Hülle mit Capacitor** (die Web-Dateien liegen in der App). Anpassen:
-   - `location.origin` ist dort nicht die Webseite: feste Adresse für `KI_URL` (`src/37-plan.js`), `MAIL_URL` (`src/42-willkommen.js`), Melden (`src/32-schutz.js`) und Einladungslink (`src/38-freunde.js`); die Netlify-Funktionen müssen die App als Absender zulassen.
-   - Offline-Hilfe und `updatePruefen` (`src/40-start.js`) in der Hülle abschalten, Neues kommt über den Store.
-   - Google-Anmeldung über das native Zusatzmodul `@capacitor-firebase/authentication`, das Fenster im Web-Teil sperrt Google. Dazu „Mit Apple anmelden“; beim Konto löschen muss auch der Apple-Zugang widerrufen werden.
-   - Links aus der Einladung in der App öffnen (Universal Links und App Links).
-3. **Damit Apple sie nicht als Webseite ablehnt (4.2):** mindestens Mitteilung zum Pausenende bei gesperrtem Bildschirm, Vibration, Teilen-Menü und Apple Health direkt statt über Kurzbefehle.
-4. **Bauen:** Apple mit Xcode 26 oder neuer (iOS-26-SDK, braucht einen Mac oder einen Mac-Dienst), dazu die Datei `PrivacyInfo.xcprivacy`. Google mit Ziel Android 16 (API 36).
-5. **Testen:** Apple über TestFlight. Google verlangt bei neuen privaten Konten 12 Tester, die 14 Tage am Stück dabei sind. Deshalb zwei bis drei Wochen vorher anfangen.
-6. **Einreichen** mit den Angaben aus Abschnitt 5.
+## 7. App-Hülle: Stand und restliche Schritte
+**Stand 24.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (17 MB) sind in der Cloud gebaut. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
+
+| Was eine Web-App nicht kann | In der Hülle |
+|---|---|
+| Pausenende bei gesperrtem Handy | Mitteilung mit Ton, vom Betriebssystem geplant, nennt den nächsten Satz. Schalter unter Einstellungen › Training |
+| Start ohne Netz | alles liegt in der App, keine Offline-Hilfe nötig |
+| Zurück | Android-Geste und -Taste: Dialog zu, Seite zurück, Startseite, Hintergrund. iPhone: Wischen vom Rand |
+| Ränder, Statusleiste | bis an den Rand, Schrift der Statusleiste passend zu Hell und Dunkel |
+| Teilen und Dateien | Teilen-Menü des Handys für Links, Bilder, Sicherung, Tabelle, Kalender |
+| Links aus Einladungen | öffnen die App, sobald die zwei Dateien unten auf der Webseite liegen |
+| Trainings sicher auf dem Gerät | zweite Kopie als Datei, falls iOS den Browser-Speicher leert |
+| Selbst-Update (Apple 2.5.2) | abgeschaltet |
+| KI-Videos (RepDB) | nicht enthalten, die Webseite zeigt sie weiter |
+
+### Kann Claude (ohne Kosten, der Reihe nach)
+1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
+2. **Titelbild 1024×500** für Google und englische Fassung von `konto-loeschen.html`.
+3. **Pause auf dem Sperrbildschirm mitlaufen lassen:** Android als laufende Mitteilung mit Uhr, iPhone als Live-Aktivität (Swift, braucht den Mac zum Prüfen).
+4. **Gesundheitsdaten direkt** statt über Kurzbefehle: Apple Health und Health Connect, zuerst Gewicht lesen und Trainings schreiben. Hilft gegen „nur eine verpackte Webseite“ (Apple 4.2). Google verlangt dafür eine eigene Erklärung. Datenschutzseite mitziehen.
+5. **Willkommensmail:** erklärt bisher, wie man die Webseite auf den Home-Bildschirm legt. Für neue Leute aus dem Store anpassen, sobald die Anmeldung da ist.
+6. **Datenschutzseite ergänzen,** bevor die App erscheint: Mitteilungen bleiben auf dem Gerät; Android sichert die Kopie der Trainings verschlüsselt im Google-Konto der Person, iOS in iCloud, wenn die Person das eingeschaltet hat.
+7. **iPhone ohne Mac bauen:** Ein Testbau ohne Unterschrift ginge über GitHub (Mac-Rechner). Die Minuten zählen dort zehnfach, deshalb erst nach Rückfrage.
+
+### Braucht Fabian
+1. **Ja zur Änderung an der Anmeldung** (Plan unten). Bis dahin läuft die App ohne Konto und sagt das auch.
+2. **Kennung `de.kraftbuch.app` und Name „Kraftbuch“** gut finden. Nach der ersten Veröffentlichung lässt sich die Kennung nie mehr ändern.
+3. **Entwicklerkonten:** Apple Developer Program (99 $ im Jahr) und Google Play Console (25 $ einmalig), beide mit Ausweis. In der EU muss man angeben, ob man Händler ist; als Händler werden Anschrift, Telefon und Mail öffentlich. Kostenlose Hobby-App ohne Einnahmen spricht für „kein Händler“, sobald Geld verdient wird für „Händler“.
+4. **Mailadresse und Name** (Abschnitt 1) und die Entscheidung zu **Gemini** (Abschnitt 3).
+5. **Mac mit Xcode 27** oder ein Mac-Dienst für den iPhone-Bau.
+6. **Schlüssel für Google** einmal erzeugen und sicher aufheben (`keytool`, nie ins Repo). Google verwaltet den eigentlichen App-Schlüssel, der eigene dient zum Hochladen.
+7. **12 Tester für Google,** die 14 Tage am Stück dabei sind (Pflicht bei neuen privaten Konten). Zwei bis drei Wochen vorher anfangen.
+
+### Plan für die Anmeldung (nicht gebaut)
+- Google sperrt sein Anmeldefenster in App-Hüllen. Deshalb das Zusatzmodul `@capacitor-firebase/authentication` 9: Das Handy zeigt die Google-Auswahl, die Web-App meldet sich mit dem Ergebnis bei Firebase an (`signInWithCredential`). Bestehende Konten und Daten bleiben gleich.
+- Dazu in Firebase je eine Android- und eine iPhone-App mit der Kennung `de.kraftbuch.app` anlegen (kostenlos), Fingerabdruck des Schlüssels eintragen. Die zwei Konfigurationsdateien kommen in die Projekte.
+- **Mit Apple anmelden** ist Pflicht, weil es Google gibt (4.8): in Firebase und im Apple-Konto einschalten, zweiter Knopf in `anmelden()` (`src/10-kern.js`). Wer seine Mail bei Apple verbirgt, bekommt ein neues Konto und findet alte Google-Daten nicht; das im Text erklären.
+- Beim Konto löschen auch den Apple-Zugang widerrufen (`revokeAccessToken`), dazu `src/31-konto-loeschen.js`.
+- `getAuth` in `fbLaden()` hängt in der iPhone-Hülle oft, dort `initializeAuth` mit `indexedDBLocalPersistence` benutzen. Danach `anmeldung: true` in `huelle/bruecke.js`.
+- Die einmalige Übernahme aus dem alten Konto (`src/41-uebernahme.js`) in der Hülle weglassen.
+
+### Links in der App öffnen
+Beide Dateien kommen in `bauen.py` unter `website/.well-known/`, sobald die Konten da sind. Ohne sie öffnet ein Link einfach den Browser.
+- `assetlinks.json`: `[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"de.kraftbuch.app","sha256_cert_fingerprints":["<Fingerabdruck aus der Play Console, App-Signatur>"]}}]`
+- `apple-app-site-association` (ohne Endung, als JSON ausliefern): `{"applinks":{"details":[{"appIDs":["<Team-ID>.de.kraftbuch.app"],"components":[{"/":"/","#":"freund-*"},{"/":"/","#":"teilen=*"},{"/":"/","#":"health=*"}]}]}}`
+
+### Am Tag der Veröffentlichung
+1. Gemini klären. Die 10 KI-Videos sind in der App nicht enthalten; für die Webseite gilt Fabians Entscheidung aus Abschnitt 3.
+2. Beide Store-Dateien bauen (`huelle/LIESMICH.md`). Vorgaben: Apple Xcode 26 oder neuer, Capacitor 9 braucht Xcode 27. Google Ziel Android 16 (API 36), unsere App zielt auf 37.
+3. Apple über TestFlight testen, Google über den geschlossenen Test.
+4. In der Play Console erklären: Wecker-Erlaubnis `SCHEDULE_EXACT_ALARM` („Ton am Ende der Satzpause, vom Nutzer gestartet“) und Gesundheits-Apps (Abschnitt 5).
+5. Einreichen mit den Angaben aus Abschnitt 5. Den Prüfern den Satz mitgeben: „Rest timer rings on the lock screen via local notifications, workouts work offline, files and links use the system share sheet.“
 
 ## 8. Meldungen bearbeiten
 Jede Meldung kommt als Mail mit Grund, Inhalt und Fundort. Innerhalb von 24 Stunden ansehen, in der Firebase-Konsole den Fundort öffnen, bei einem Verstoß das Dokument löschen und in schweren Fällen unter Authentication das Konto deaktivieren.
