@@ -16,7 +16,7 @@ function teilPaket(art, name, vorlagen) {
     return { n: v.name, u: v.uebungen.slice(0, TEILEN_MAX.uebungen).map((x) => {
       const eigen = S.db.uebungen[x.u]; if (eigen && !eigen.weg && !UEBUNGEN[x.u]) e[x.u] = [eigen.name, eigen.gruppe, eigen.geraet];
       if (x.ss && !gruppen.includes(x.ss)) gruppen.push(x.ss);
-      const z = [x.u, x.saetze || 3, x.ziel || null, x.bis || null, x.pause || null, x.ss ? gruppen.indexOf(x.ss) + 1 : 0, x.aw == null ? null : x.aw];
+      const z = [x.u, x.saetze || 3, x.ziel || null, x.bis || null, x.pause || null, x.ss ? gruppen.indexOf(x.ss) + 1 : 0, x.aw == null ? null : x.aw, x.pausen || null, x.wpausen || null];
       while (z.length > 2 && !z[z.length - 1] && z[z.length - 1] !== 0) z.pop();
       return z; }) };
   });
@@ -57,6 +57,7 @@ function teilPruefen(p) {
       if (!Array.isArray(z) || !bekannt(z[0])) { fehlt++; continue; }
       const x = { u: z[0], saetze: teilZahl(z[1], 1, 12) || 3 }, ziel = teilZahl(z[2], 1, 300), bis = teilZahl(z[3], 1, 300), pause = teilZahl(z[4], 10, 900), ss = teilZahl(z[5], 1, 30), aw = teilZahl(z[6], 0, 3);
       if (ziel) x.ziel = ziel; if (bis && (!ziel || bis >= ziel)) x.bis = bis; if (pause) x.pause = pause; if (ss) x.ss = ss; if (aw != null) x.aw = aw;
+      for (const [feld, l] of [["pausen", z[7]], ["wpausen", z[8]]]) if (Array.isArray(l)) { const p = pausenKurz(l.slice(0, 20).map((s) => teilZahl(s, 10, 900))); if (p) x[feld] = p; } // ab 3.158
       uebungen.push(x);
     }
     return { name: teilText(t && t.n, 40) || "Tag " + (i + 1), uebungen };

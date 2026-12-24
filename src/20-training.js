@@ -11,6 +11,22 @@ async function wachHalten() {
     else if (!soll && wachSperre) { const w = wachSperre; wachSperre = null; await w.release(); }
   } catch (e) { wachSperre = null; }
 }
+/* ab 3.158: Pause je Satz. Im Training steht sie am Satz (`s.pause`, Sekunden), in der Vorlage als Liste je Arbeitssatz (`pausen`) und je
+   Aufwärmsatz (`wpausen`); leer oder null heißt: Pause der Übung. */
+const PAUSEN = [30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
+const pausenListe = (saetze, warm) => saetze.filter((s) => (s.art === "w") === warm).map((s) => s.pause || null);
+const pausenKurz = (l) => { l = [...(l || [])]; while (l.length && !l[l.length - 1]) l.pop(); return l.length ? l : null; };
+function pausenFelder(saetze) { const a = pausenKurz(pausenListe(saetze, false)), w = pausenKurz(pausenListe(saetze, true)); return { ...(a ? { pausen: a } : {}), ...(w ? { wpausen: w } : {}) }; }
+function pausenSetzen(saetze, v) {
+  let a = 0, w = 0;
+  for (const s of saetze) { const p = s.art === "w" ? (v.wpausen || [])[w++] : (v.pausen || [])[a++]; if (p) s.pause = p; }
+}
+const pausenText = (v) => [...(v.pausen || []).map((p, i) => p && "Satz " + (i + 1) + ": " + uhr(p)), ...(v.wpausen || []).map((p, i) => p && "Aufwärmsatz " + (i + 1) + ": " + uhr(p))].filter(Boolean).join(", ");
+// Pause nach einem Satz; im Supersatz zählt die längste eigene Pause dieser Runde, sonst die längste Übungspause der Gruppe
+function satzPause(gruppe, si) {
+  const eigene = gruppe.map((y) => y.saetze[si] && y.saetze[si].pause).filter(Boolean);
+  return Math.max(...(eigene.length ? eigene : gruppe.map(pauseVon)));
+}
 function starteTraining(vorlage) {
   if (S.aktiv) return zeige("training");
   const t = jetzt();
@@ -21,6 +37,7 @@ function starteTraining(vorlage) {
   leichtAnwenden(S.aktiv); // ab 3.54: leichte Woche halbiert die Sätze
   sanftAnwenden(S.aktiv); // ab 3.154: die ersten 2 Wochen höchstens 2 Sätze
   aufwaermAutomatik(S.aktiv); // ab 3.112
+  for (const x of S.aktiv.uebungen) if (x.vi != null) pausenSetzen(x.saetze, vorlage.uebungen[x.vi]); // ab 3.158, nach den Aufwärmsätzen
   sichern(); zeige("training");
 }
 const nameNachZeit = (t) => { const h = new Date(t).getHours(); return h < 11 ? "Training am Morgen" : h < 17 ? "Training am Mittag" : "Training am Abend"; };
@@ -83,7 +100,7 @@ function satzAbhaken(xi, si) {
   const alle = S.aktiv.uebungen, gruppe = x.ss ? alle.filter((y) => y.ss === x.ss) : [x], naechste = x.ss ? alle.slice(xi + 1).find((y) => y.ss === x.ss) : null;
   const einheit = standardBereich(x.u).einheit;
   if (/\(Supersatz\)$/.test(S.hinweis || "")) S.hinweis = null; /* ab 3.137: alter Supersatz-Hinweis blieb nach der Runde stehen */
-  if (naechste) { stoppeTimer(); S.hinweis = "Weiter mit " + uebung(naechste.u).name + " (Supersatz)"; } else if (einheit !== "min") starteTimer(Math.max(...gruppe.map(pauseVon)));
+  if (naechste) { stoppeTimer(); S.hinweis = "Weiter mit " + uebung(naechste.u).name + " (Supersatz)"; } else if (einheit !== "min") starteTimer(satzPause(gruppe, si));
   // Reserve nur bei Wiederholungen (ab 3.17, Fabian: „bei Ausdauerübungen macht es keinen Sinn, nach Reps in Reserve zu fragen“)
   S.rirFrage = s.art !== "w" && S.db.einst.reserve !== false && einheit === "wdh" && uebung(x.u).gruppe !== "Ausdauer" ? { xi, si } : null;
   S.frisch = xi + "-" + si; S.aktiv.letzter = [xi, si]; /* bleibt über das Neuzeichnen: für „Als Nächstes“ und das Einklappen */ if (navigator.vibrate) navigator.vibrate(12);
@@ -162,7 +179,7 @@ function planAenderungen(tr) {
       if (!x.saetze.some((s) => s.ok)) return;
       const vor = tr.uebungen.slice(0, xi).reverse().find((y) => y.vi != null && alt[y.vi]);
       liste.push({ typ: "dazu", text: name(x.u) + " dazu", detail: arbeit + " × " + bereich(x.ziel || standardBereich(x.u).ziel, x.bis || standardBereich(x.u).bis),
-        neu: { u: x.u, saetze: arbeit || 3, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.bis || standardBereich(x.u).bis, pause: x.pause || null, ...(warmN(x) ? { aw: warmN(x) } : {}) }, nach: vor ? vor.vi : -1, xi, an: true });
+        neu: { u: x.u, saetze: arbeit || 3, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.bis || standardBereich(x.u).bis, pause: x.pause || null, ...pausenFelder(x.saetze), ...(warmN(x) ? { aw: warmN(x) } : {}) }, nach: vor ? vor.vi : -1, xi, an: true });
       return;
     }
     da.add(x.vi); const vi = x.vi, getauscht = x.u !== p.u;
@@ -171,6 +188,15 @@ function planAenderungen(tr) {
     const pz = p.ziel || standardBereich(p.u).ziel, pb = p.ziel ? p.bis || p.ziel : standardBereich(p.u).bis, xz = x.ziel || pz, xb = x.bis || xz;
     if (!getauscht && (xz !== pz || xb !== pb)) liste.push({ typ: "bereich", vi, text: name(x.u) + ": Wiederholungen", alt: bereich(pz, pb), neu: [xz, xb], zeigen: bereich(xz, xb), an: true });
     if ((x.pause || null) !== (p.pause || null) && x.pause) liste.push({ typ: "pause", vi, text: name(x.u) + ": Pause", alt: uhr(pauseVon(p)), neu: x.pause, zeigen: uhr(x.pause), an: true });
+    if (!getauscht) { // ab 3.158: Pause je Satz; Sätze, die heute fehlen (leichte Woche, sanfter Anfang), behalten ihren Wert aus der Vorlage
+      const neu = {}; let anders = false;
+      for (const [feld, warm] of [["pausen", false], ["wpausen", true]]) {
+        const da2 = pausenListe(x.saetze, warm), vor = p[feld] || [];
+        if (da2.some((s, i) => s !== (vor[i] || null))) anders = true;
+        const l = pausenKurz([...da2, ...vor.slice(da2.length)]); if (l) neu[feld] = l;
+      }
+      if (anders) liste.push({ typ: "satzpause", vi, text: name(x.u) + ": Pause je Satz", detail: pausenText(neu) || "Wieder gleich für alle Sätze", neu, an: true });
+    }
     if (!getauscht && warmN(x) !== (x.aw0 || 0)) { const jetztW = Math.min(3, warmN(x)), vorher = p.aw != null ? p.aw : (x.aw0 || 0); // ab 3.112: Aufwärmsatz im Training dazu oder weg -> in die Vorlage
       if (jetztW !== vorher || p.aw == null) liste.push({ typ: "aufwaerm", vi, text: name(x.u) + ": Aufwärmsätze", alt: String(vorher), neu: jetztW, zeigen: String(jetztW), an: true }); }
   });
@@ -189,6 +215,7 @@ function aenderungenUebernehmen() {
     else if (a.typ === "saetze") e.p.saetze = a.neu;
     else if (a.typ === "bereich") { e.p.ziel = a.neu[0]; e.p.bis = a.neu[1]; }
     else if (a.typ === "pause") e.p.pause = a.neu;
+    else if (a.typ === "satzpause") { delete e.p.pausen; delete e.p.wpausen; Object.assign(e.p, a.neu); }
     else if (a.typ === "aufwaerm") e.p.aw = a.neu;
     else if (a.typ === "weg") e.weg = true;
   }
@@ -205,7 +232,7 @@ function aenderungenUebernehmen() {
 }
 function alsVorlage(tr) {
   const id = neueId();
-  S.db.vorlagen[id] = { id, name: tr.name, t: jetzt(), uebungen: tr.uebungen.map((x) => ({ u: x.u, ss: x.ss || null, saetze: x.saetze.filter((s) => s.art !== "w").length || x.saetze.length, ziel: x.ziel || Math.max(...x.saetze.map((s) => s.wdh || 0)) || 8, pause: x.pause || null, ...(warmN(x) ? { aw: Math.min(3, warmN(x)) } : {}) })) };
+  S.db.vorlagen[id] = { id, name: tr.name, t: jetzt(), uebungen: tr.uebungen.map((x) => ({ u: x.u, ss: x.ss || null, saetze: x.saetze.filter((s) => s.art !== "w").length || x.saetze.length, ziel: x.ziel || Math.max(...x.saetze.map((s) => s.wdh || 0)) || 8, pause: x.pause || null, ...pausenFelder(x.saetze), ...(warmN(x) ? { aw: Math.min(3, warmN(x)) } : {}) })) };
   sichern(); S.hinweis = "Als Vorlage „" + tr.name + "“ gespeichert."; render();
 }
 // Arbeitsgewicht einer Übung: erster offener Arbeitssatz (eingetragen oder Vorschlag), sonst der letzte fertige

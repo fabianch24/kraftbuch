@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.158.0: Pause je Satz
+- Im Training auf die Satznummer tippen: „Pause nach diesem Satz“. Ohne Wahl gilt wie bisher die Pause der Übung.
+- Die Trainingsansicht bleibt gleich; nur ein Satz mit eigener Pause zeigt klein „Pause 3:00“.
+- Nach dem Training fragt das Kraftbuch wie gewohnt, ob die Pausen in die Vorlage sollen (`pausen` je Arbeitssatz, `wpausen` je Aufwärmsatz). „Nochmal so trainieren“, „Als Vorlage speichern“ und geteilte Links nehmen sie mit.
+- Eine neue Pause für die ganze Übung (Übungsmenü oder Vorlage) gilt wieder für alle Sätze.
+
 ## 3.157.0: Vorlage oder Plan per Link teilen
 - „Als Link teilen“ im Vorlagen-Editor, „Plan als Link teilen“ in „Mein Plan“. Ohne Datenbank und ohne Anmeldung: alles steht gepackt hinter dem # der Adresse (`#teilen=…`, src/46-teilen.js).
 - Im Link stehen nur Namen, Übungen, Sätze, Wiederholungen, Pausen, Supersätze, Aufwärmsätze. Keine Trainings, Gewichte oder Körperdaten.

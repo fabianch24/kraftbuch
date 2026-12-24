@@ -397,6 +397,13 @@ function uebungKarte(x, xi) {
 function lbKnopf(u, plus) {
   return h("button", { type: "button", class: "einheit-wahl", "data-k": "lb-" + u, title: "Einheit dieser Übung: tippen für " + (istLb(u) ? "kg" : "Pfund (lb)"), onclick: () => { const l = { ...(S.db.einst.lb || {}) }; if (l[u]) delete l[u]; else l[u] = true; S.db.einst.lb = l; sichern(); render(); } }, plus + (istLb(u) ? "lb" : "kg"));
 }
+function satzMarken(x, xi, s, si) {
+  const art = s.art && s.art !== "n", pause = s.pause && !s.ok && s.pause !== pauseVon(x); // ab 3.158: Pause nur, wenn sie von der Übung abweicht
+  if (!art && !pause) return null;
+  return h("span", { class: "satz-marken" },
+    art ? h("span", { class: "art-marke art-" + s.art, "data-k": "artmarke-" + xi + "-" + si }, ART_NAME[s.art]) : null,
+    pause ? h("span", { class: "art-marke leise", "data-k": "pausemarke-" + xi + "-" + si }, "Pause " + uhr(s.pause)) : null);
+}
 function satzZeile(x, xi, s, si) {
   const lb = istLb(x.u), kgAnz = (k) => lb ? kgText(kgZuLb(k)) : kgText(k);
   const v = vorschlag(x, si), nr = x.saetze.slice(0, si + 1).filter((y) => y.art !== "w").length, ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer: kein kg-Feld (ab 3.19)
@@ -408,11 +415,11 @@ function satzZeile(x, xi, s, si) {
   const frisch = s.ok && S.frischJetzt === xi + "-" + si; // gerade abgehakt: einmal kurz aufleuchten (ab 3.6)
   // ab 3.26 (Fabian: „beliebigen Satz durch Wischen löschen, auch einen in der Mitte“)
   return h("div", { class: "satz" + (s.ok ? " ok" : "") + (istRekord(x.u, s) ? " rekord" : "") + (frisch ? " frisch" : "") + (v.runter && !s.ok ? " runter" : "") + (v.hoch && !s.ok ? " hoch" : ""), "data-k": "satz-" + xi + "-" + si, "data-wisch": "", onwisch: () => satzWeg(xi, si) },
-    h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art ändern", onclick: () => { S.dialog = { art: "satzart", xi, si }; render(); } }, String(si + 1)),
+    h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art und Pause ändern", onclick: () => { S.dialog = { art: "satzart", xi, si }; render(); } }, String(si + 1)),
     h("button", { type: "button", class: "vorher", "data-k": "vorher-" + xi + "-" + si, disabled: !v.alt || s.ok, onclick: () => { s.kg = v.alt.kg; s.wdh = v.alt.wdh; sichern(); render(); } }, v.alt ? (ohneKg ? kgText(v.alt.wdh) + " min" : kgAnz(v.alt.kg) + " × " + v.alt.wdh) : "–"),
     ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", s.kg, v.kg != null ? v.kg : uebung(x.u).geraet === "kg" ? 0 : null, (uebung(x.u).geraet === "kg" ? "Zusatzgewicht Satz " : istHilfe(x.u) ? "Hilfe in kg Satz " : "Gewicht Satz ") + (si + 1)), feld("wdh", s.wdh, v.wdh, (ohneKg ? "Minuten Satz " : "Wiederholungen Satz ") + (si + 1)),
     h("button", { type: "button", class: "haken", "data-k": "ok-" + xi + "-" + si, "aria-pressed": s.ok ? "true" : "false", "aria-label": "Satz " + (si + 1) + (s.ok ? " wieder öffnen" : " abhaken"), onclick: () => satzAbhaken(xi, si) }, ic("haken")),
-    s.art && s.art !== "n" ? h("span", { class: "art-marke art-" + s.art, "data-k": "artmarke-" + xi + "-" + si }, ART_NAME[s.art]) : null,
+    satzMarken(x, xi, s, si), /* Satzart und eigene Pause in einer Zeile */
     istRekord(x.u, s) ? h("span", { class: "rekord-marke", "data-k": "rekord-" + xi + "-" + si }, ic("pokal"), " Rekord: " + s.rekord.join(", ")) : null,
     v.runter && !s.ok ? h("span", { class: "runter-marke", "data-k": "runter-" + xi + "-" + si }, "Satz davor am Limit: heute etwas leichter") : null,
     v.hoch && !s.ok ? h("span", { class: "hoch-marke", "data-k": "hoch-" + xi + "-" + si }, "Satz davor mit viel Luft: jetzt etwas schwerer") : null, /* ab 3.91 */
@@ -490,7 +497,7 @@ function viewTraining() {
     trainingsNotizFertig(tr), // ab 3.44
     S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name),
       h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, istRekord(x.u, s) ? h("span", { class: "gold" }, " · Rekord") : null))))),
-    h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: tr.uebungen.map((x) => ({ u: x.u, saetze: x.saetze.length, ziel: x.ziel, pause: x.pause })) }), "nochmal", "haupt breit"),
+    h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: tr.uebungen.map((x) => ({ u: x.u, saetze: x.saetze.length, ziel: x.ziel, pause: x.pause, pausen: x.saetze.map((s) => s.pause || null) })) }), "nochmal", "haupt breit"),
       knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "tr-posten", "zweit breit"),
       knopf([ic("teilen"), "Als Bild teilen"], () => trainingTeilen(tr), "tr-teilen", "zweit breit"), // ab 3.36
       knopf([ic("notiz"), "Als Text kopieren"], () => textKopieren(trainingText([tr]), "Training als Text kopiert."), "tr-text", "zweit breit"), // ab 3.73
@@ -666,9 +673,8 @@ function viewVorlage() {
   // eine Zeile mit Sätzen (− und +), Bereich „8–12“ und Pause als Auswahl; Variante als Auswahl; kein Gewichtsfeld (die App schlägt das Gewicht im Training vor).
   const zahlFeld = (x, feld, label, min, max) => h("input", { class: "zahl-eingabe klein-zahl", inputmode: "numeric", "data-k": "v-" + feld + "-" + v.uebungen.indexOf(x), "aria-label": label, value: x[feld] == null ? "" : x[feld], placeholder: feld === "bis" ? "bis" : "von",
     oninput: (e) => { const n = Math.round(zahl(e.target.value)); x[feld] = n >= min && n <= max ? n : null; aend(); } });
-  const PAUSEN = [30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
   const pauseWahl = (x, i) => { const jetztP = pauseVon(x), liste = PAUSEN.includes(jetztP) ? PAUSEN : [...PAUSEN, jetztP].sort((a, b) => a - b);
-    return h("select", { class: "pause-wahl", "data-k": "v-pause-" + i, "aria-label": "Pause", onchange: (e) => { x.pause = +e.target.value; aend(); } },
+    return h("select", { class: "pause-wahl", "data-k": "v-pause-" + i, "aria-label": "Pause", onchange: (e) => { x.pause = +e.target.value; delete x.pausen; delete x.wpausen; aend(); render(); } },
       liste.map((sek) => { const o = h("option", { value: sek }, uhr(sek)); if (sek === jetztP) o.selected = true; return o; })); };
   const saetzeWahl = (x, i) => h("div", { class: "stepper" },
     h("button", { type: "button", "data-k": "v-saetze-minus-" + i, "aria-label": "Ein Satz weniger", disabled: (x.saetze || 3) <= 1, onclick: () => { x.saetze = Math.max(1, (x.saetze || 3) - 1); aend(); render(); } }, "−"),
@@ -690,6 +696,7 @@ function viewVorlage() {
         h("div", { class: "feld" }, h("span", { class: "klein leise" }, einheitKurz(x)), h("div", { class: "bereich" }, zahlFeld(x, "ziel", einheitKurz(x) + " von", 1, 300), h("span", { class: "leise" }, "–"), zahlFeld(x, "bis", "bis", 1, 300))),
         h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Pause"), pauseWahl(x, i)),
         h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Aufwärmen"), aufwaermWahl(x, i))), // ab 3.112
+      pausenText(x) ? h("p", { class: "klein leise", "data-k": "v-satzpausen-" + i }, "Eigene Pause: " + pausenText(x)) : null, // ab 3.158
       i < v.uebungen.length - 1 ? h("button", { type: "button", class: "text-knopf klein ss-knopf", "data-k": "v-ss-" + i, "aria-pressed": x.ss && v.uebungen[i + 1].ss === x.ss ? "true" : "false",
         onclick: () => { supersatzUmschalten(v.uebungen, i); aend(); render(); } }, x.ss && v.uebungen[i + 1].ss === x.ss ? "Supersatz mit der nächsten Übung ✓" : "Supersatz mit der nächsten Übung") : null)) : leer("Noch keine Übungen in dieser Vorlage."),
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"),
@@ -941,15 +948,18 @@ function dialog() {
   } else if (D.art === "loeschen") {
     inhalt = [h("h2", null, "Training löschen?"), h("p", { class: "leise" }, "Es verschwindet aus Verlauf, Kurven und Rekorden."), knopf("Löschen", () => trainingLoeschen(D.id), "loeschen-ja", "rot breit"), knopf("Abbrechen", zu, "loeschen-nein", "zweit breit")];
   } else if (D.art === "satzart") {
-    const s = S.aktiv.uebungen[D.xi].saetze[D.si], jetztArt = s.art || "n";
-    inhalt = [h("h2", null, "Art von Satz " + (D.si + 1)),
+    const x = S.aktiv.uebungen[D.xi], s = x.saetze[D.si], jetztArt = s.art || "n";
+    inhalt = [h("h2", null, "Satz " + (D.si + 1)),
       h("div", { class: "stapel eng" }, [["n", "Zählt für Fortschritt, Rekorde und die Sätze pro Muskel."], ["w", "Leichter Satz vorab. Zählt nicht für Fortschritt und Rekorde."],
         ["d", "Direkt nach dem Satz davor mit weniger Gewicht weitermachen, ohne Pause. Zählt als Arbeitssatz."]].map(([a, t]) =>
         h("button", { type: "button", class: "wahl-art" + (jetztArt === a ? " an" : ""), "data-k": "satzart-" + a, "aria-pressed": jetztArt === a ? "true" : "false", onclick: () => satzArtSetzen(D.xi, D.si, a) },
           h("span", { class: "fett art-" + a }, ART_NAME[a]), h("span", { class: "klein leise" }, t)))),
+      standardBereich(x.u).einheit === "min" ? null : h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Pause nach diesem Satz"), // ab 3.158
+        h("select", { class: "pause-wahl", "data-k": "satz-pause", onchange: (e) => { if (e.target.value) s.pause = +e.target.value; else delete s.pause; sichern(); render(); } },
+          [null, ...(s.pause && !PAUSEN.includes(s.pause) ? [...PAUSEN, s.pause].sort((a, b) => a - b) : PAUSEN)].map((sek) => { const o = h("option", { value: sek || "" }, sek ? uhr(sek) : "Wie die Übung (" + uhr(pauseVon(x)) + ")"); if (sek === (s.pause || null)) o.selected = true; return o; }))),
       h("p", { class: "klein leise" }, "Bis zum Versagen gibst du nach dem Satz als 0 Wiederholungen in Reserve an. Löschen geht auch durch Wischen nach links."),
       knopf("Satz löschen", () => { S.dialog = null; satzWeg(D.xi, D.si); }, "satzart-loeschen", "text-knopf rot breit"),
-      knopf("Abbrechen", zu, "satzart-zu", "zweit breit")];
+      knopf("Schließen", zu, "satzart-zu", "zweit breit")];
   } else if (D.art === "fertig") {
     const tr = S.db.trainings[D.id], rek = tr.uebungen.flatMap((x) => x.saetze.filter((s) => istRekord(x.u, s)).map(() => uebung(x.u).name));
     inhalt = [h("div", { class: "fertig-kopf" }, ic("pokal"), h("h2", null, rek.length ? "Stark, neue Rekorde!" : "Stark gemacht!")),
@@ -1005,7 +1015,8 @@ function dialog() {
           ...S.aktiv.uebungen.map((y, j) => [y, j]).filter(([, j]) => j !== D.xi).sort((p, q) => (p[1] === D.xi + 1 ? -1 : q[1] === D.xi + 1 ? 1 : p[1] - q[1]))
             .map(([y, j]) => knopf(uebung(y.u).name, () => { S.dialog = null; supersatzMit(D.xi, j); }, j === D.xi + 1 ? "ue-supersatz" : "ue-supersatz-" + j, "zweit breit links"))) : null,
       h("p", { class: "klein leise" }, "Pause nach jedem Satz"),
-      h("div", { class: "segment", role: "group", "aria-label": "Pause" }, [60, 90, 120, 180, 240].map((s) => h("button", { type: "button", "aria-pressed": pauseVon(x) === s ? "true" : "false", onclick: () => { x.pause = s; sichern(); render(); } }, uhr(s)))),
+      h("div", { class: "segment", role: "group", "aria-label": "Pause" }, [60, 90, 120, 180, 240].map((s) => h("button", { type: "button", "aria-pressed": pauseVon(x) === s ? "true" : "false", onclick: () => { x.pause = s; for (const y of x.saetze) delete y.pause; sichern(); render(); } }, uhr(s)))),
+      h("p", { class: "klein leise", "data-k": "ue-pause-tipp" }, x.saetze.some((s) => s.pause) ? "Einzelne Sätze haben eine eigene Pause. Eine Wahl hier gilt wieder für alle." : "Nur für einen Satz: auf die Satznummer tippen."), // ab 3.158
       S.aktiv.uebungen.length > 1 ? h("p", { class: "klein leise", "data-k": "ue-tipp" }, "Tipp: Zum Verschieben die Übung lange gedrückt halten.") : null,
       knopf("Übung entfernen", () => { uebungWeg(D.xi); S.dialog = null; render(); }, "ue-weg", "rot breit"), knopf("Schließen", zu, "ue-zu", "text-knopf breit")];
   } else if (D.art === "mit") {

@@ -147,6 +147,13 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(await p.inputValue(k('kg-0-1')) === '60', '„Vorher“ übernimmt die Werte vom letzten Mal');
     await p.click(k('art-0-2')); await p.click(k('satzart-w'));
     ok((await p.textContent(k('artmarke-0-2'))).trim() === 'Aufwärmsatz' && (await p.textContent(k('art-0-2'))).trim() === '3', 'Satzart in Worten wählen (Aufwärmsatz), Nummer bleibt');
+    // Pause je Satz (ab 3.158)
+    await p.click(k('art-0-1')); await p.selectOption(k('satz-pause'), '180'); await p.click(k('satzart-zu'));
+    ok((await p.textContent(k('pausemarke-0-1'))).trim() === 'Pause 3:00' && !(await p.$(k('pausemarke-0-0'))), 'Eigene Pause nur an diesem Satz sichtbar');
+    await satz(p, 0, 1, null, null);
+    ok(await p.evaluate(() => window.__kb.S.timer.dauer) === 180000, 'Pausentimer nimmt die Pause des Satzes');
+    ok(await p.evaluate(() => { const S = window.__kb.S, a = window.__kb.planAenderungen(S.aktiv).liste.find((z) => z.typ === 'satzpause'); return !!a && a.neu.pausen[1] === 180 && !a.neu.pausen[0]; }), 'Pause je Satz wird für die Vorlage vorgeschlagen');
+    await p.click(k('ok-0-1')); // wieder öffnen, damit die Zahlen unten gleich bleiben
     // Übung hinzufügen, eigene Übung
     await p.click(k('uebung-dazu')); await p.fill(k('wahl-suche'), 'hammer'); await p.click(k('wahl-hammercurls')); await p.click(k('wahl-los'));
     ok(await p.locator('.uebung').count() === 6, 'Übung über die Suche hinzugefügt');

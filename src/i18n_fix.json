@@ -40,5 +40,14 @@
 "Gewicht je Kettlebell": "Weight per kettlebell",
 "Wiederholungen je Seite": "Reps per side",
 "Sekunden je Seite": "Seconds per side",
-"Trag es so ein. Beim bewegten Gewicht zählt beides mit.": "Log it this way. Total weight moved counts both."
+"Trag es so ein. Beim bewegten Gewicht zählt beides mit.": "Log it this way. Total weight moved counts both.",
+"Pause nach diesem Satz": "Rest after this set",
+"Wie die Übung (": "Same as exercise (",
+", Art und Pause ändern": ", change type and rest",
+"Eigene Pause: ": "Own rest: ",
+"Aufwärmsatz ": "Warm-up set ",
+": Pause je Satz": ": rest per set",
+"Wieder gleich für alle Sätze": "Same for all sets again",
+"Einzelne Sätze haben eine eigene Pause. Eine Wahl hier gilt wieder für alle.": "Some sets have their own rest. A choice here applies to all sets again.",
+"Nur für einen Satz: auf die Satznummer tippen.": "For a single set: tap the set number."
 }
