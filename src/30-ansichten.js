@@ -49,7 +49,7 @@ if (typeof window !== "undefined") {
 // Zurück wie in einer App (ab 3.17, Fabian: „Nach rechts wischen geht zurück“ und „bei den Übungen kommt man wieder ganz nach oben“): Detailseiten merken,
 // woher man kam (Ansicht, Suche, Scrollstelle, wie viele Listeneinträge geladen waren). Zurück (Knopf, Wischen vom linken Rand, Zurück im Browser) stellt das wieder her.
 // Im Browser bekommt jede Detailseite einen Eintrag im Verlauf, damit das Wischen von Safari dasselbe tut.
-// ab 3.170 (Fabian: aus einem Bereich der Einstellungen landete er beim Zurück auf dem Profil): In der App vom iPhone-Home-Bildschirm wischt nur noch
+// ab 3.172 (Fabian: aus einem Bereich der Einstellungen landete er beim Zurück auf dem Profil): In der App vom iPhone-Home-Bildschirm wischt nur noch
 // die App selbst, ohne Einträge im Verlauf. Vorher gingen bei einem Wisch iOS und die App je einen Schritt zurück, also zwei Seiten.
 const HOME_APP_IOS = typeof navigator !== "undefined" && navigator.standalone === true;
 const DETAIL = new Set(["rueckblick", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "mehr", "studien", "freund", "recht"]);
@@ -805,7 +805,9 @@ function einstSeite(teil) {
       schalter("aufwaerm-auto", "Aufwärmsätze automatisch", "Vor großen Grundübungen wie Bankdrücken", E.aufwaermAuto !== false, (x) => setz("aufwaermAuto", x)),
       schalter("reserve-schalter", "Nach jedem Satz nach der Reserve fragen", "Wie viele Wiederholungen noch gegangen wären", E.reserve !== false, (x) => setz("reserve", x)),
       schalter("wach-schalter", "Bildschirm anlassen", "Sonst kommt der Pausenton am iPhone erst beim Entsperren", E.wach !== false, (x) => setz("wach", x)),
-      schalter("plus-minus", "Plus- und Minus-Knöpfe", "Unter dem Gewicht, ein Gewichtssprung je Tippen", !!E.plusMinus, (x) => setz("plusMinus", x)))];
+      schalter("plus-minus", "Plus- und Minus-Knöpfe", "Unter dem Gewicht, ein Gewichtssprung je Tippen", !!E.plusMinus, (x) => setz("plusMinus", x))),
+    karte("Bewegtes Gewicht", // ab 3.171
+      schalter("alt-je", "Ältere Trainings gleich zählen", "Beide Hanteln und Seiten. Ausschalten, wenn du früher die Summe eingetragen hast.", E.altJe !== false, (x) => setz("altJe", x)))];
   if (teil === "gewichte") return [
     karte("Stangen", // ab 3.165 frei eintragbar, Multipresse eigens
       stangenFeld("Langhantel", "stange", E.stange ?? 20, 20, "kg", (n) => (E.stange = n ?? 20)),
