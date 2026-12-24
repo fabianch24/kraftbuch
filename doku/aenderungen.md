@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.189.0: Beim Durchspielen wie im Gym gefunden
+- Übung hinzufügen oder tauschen mit offener Tastatur: das Fenster endet jetzt über der Tastatur. Vorher lagen „Hinzufügen“ und die unteren Treffer darunter.
+- Mit „Bewegung reduzieren“ am iPhone rutschte das angetippte Feld nicht über die Pausenleiste und war verdeckt.
+- Getauschte Übung: ihre Aufwärmsätze und die Pause je Satz gehen beim Übernehmen in Plan oder Vorlage mit, statt verloren zu gehen.
+- Zwei Geräte mit demselben Konto: Ein Gerät mit altem Stand nahm beim Speichern die Trainings des anderen aus der Wolke, bis dieses wieder geöffnet wurde. Jetzt ersetzt jedes Gerät nur seine eigenen Einträge.
+
 ## 3.188.0: Vorlagen schneller bearbeiten
 - Im Vorlagen-Editor sind die Übungen eingeklappt. Jede Zeile zeigt Name, Sätze × Wiederholungen, Pause und abweichendes Aufwärmen; sieben Übungen passen in etwa eineinhalb statt vier Bildschirme.
 - Antippen zeigt Variante, Sätze, Wiederholungen, Pause, Aufwärmen und Supersatz. Immer nur eine ist offen, die angetippte Zeile bleibt an ihrer Stelle. Eine neu hinzugefügte Übung ist gleich offen.

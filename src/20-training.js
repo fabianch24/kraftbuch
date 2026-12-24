@@ -196,7 +196,7 @@ function planAenderungen(tr) {
       return;
     }
     da.add(x.vi); const vi = x.vi, getauscht = x.u !== p.u;
-    if (getauscht) liste.push({ typ: "tausch", vi, text: name(x.u) + " statt " + name(p.u), neu: x.u, an: true });
+    if (getauscht) liste.push({ typ: "tausch", vi, text: name(x.u) + " statt " + name(p.u), neu: x.u, warm: Math.min(3, warmN(x)), pausen: pausenFelder(x.saetze), an: true }); // ab 3.189: Aufwärmsätze und Pause je Satz der neuen Übung kommen mit
     if (arbeit && arbeit !== (p.saetze || 3) && !(tr.sanft && arbeit < (p.saetze || 3))) liste.push({ typ: "saetze", vi, text: name(x.u) + ": Sätze", alt: String(p.saetze || 3), neu: arbeit, zeigen: String(arbeit), an: true });
     const pz = p.ziel || standardBereich(p.u).ziel, pb = p.ziel ? p.bis || p.ziel : standardBereich(p.u).bis, xz = x.ziel || pz, xb = x.bis || xz;
     if (!getauscht && (xz !== pz || xb !== pb)) liste.push({ typ: "bereich", vi, text: name(x.u) + ": Wiederholungen", alt: bereich(pz, pb), neu: [xz, xb], zeigen: bereich(xz, xb), an: true });
@@ -224,7 +224,7 @@ function aenderungenUebernehmen() {
   let l = v.uebungen.map((p, vi) => ({ p: { ...p }, vi }));
   for (const a of an) {
     const e = a.vi != null ? l.find((q) => q.vi === a.vi) : null; if (!e) continue;
-    if (a.typ === "tausch") { e.p.u = a.neu; delete e.p.kg; delete e.p.kgT; }
+    if (a.typ === "tausch") { e.p.u = a.neu; delete e.p.kg; delete e.p.kgT; delete e.p.aw; delete e.p.pausen; delete e.p.wpausen; if (a.warm) e.p.aw = a.warm; Object.assign(e.p, a.pausen); } // Angaben der alten Übung gelten nicht für die neue
     else if (a.typ === "saetze") e.p.saetze = a.neu;
     else if (a.typ === "bereich") { e.p.ziel = a.neu[0]; e.p.bis = a.neu[1]; }
     else if (a.typ === "pause") e.p.pause = a.neu;

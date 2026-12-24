@@ -30,6 +30,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.189.0 = ganzes Training und zwei Geräte durchgespielt, vier Fehler behoben (doku/aenderungen.md). Monats-Dokumente werden nur mit `mergeFields` geschrieben (`hochladen` in src/10-kern.js), nie wieder als Ganzes ersetzen. Fenster mit Eingabe: bei offener Tastatur gilt `--vv-h` (stil.css).
 - 24.12.: 3.188.0 = Vorlagen-Editor eingeklappt (`S.para.offen` = offene Übung, `viewVorlage`). Tests, die dort Felder anfassen, erst `v-auf-N` antippen. Test-Falle: Haken erst nach `blur()` antippen (`satz()`), sonst trifft Playwright ihn durch den Spalt zwischen Pausen- und Tastaturleiste.
 - 24.12.: 3.187.0 = aufgeräumt: Nebenaktionen nach dem Training und im Verlauf in Reihen (`.knopf-reihe`), „Kürzer?“ statt Uhr-Symbol, „Vorziehen“ in Mein Plan, „Erholt sich noch“ kürzer. Offene Punkte dazu in doku/ideen.md.
 - 24.12.: 3.186.0 = eigene Übung mit einer anderen zusammenlegen (src/26-zusammenlegen.js). Die eigene bekommt `zu`, `umziehen()` rechnet bei jedem Speichern, Start und Abgleich um und merkt sich die Herkunft in `x.von`. Dabei `t` der Trainings nie ändern, sonst verliert ein zweites Gerät ungesicherte Sätze. Eigene Übungen auflisten: `!istUmgezogen(id)` mitprüfen. Wer `x.u` aus einem Eintrag ausliest, bekommt immer schon die richtige. Test: `node tests/zusammenlegen_test.js` (läuft in gym_test mit).

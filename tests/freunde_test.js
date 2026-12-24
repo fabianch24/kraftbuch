@@ -61,5 +61,12 @@ ok(/Noch kein Training eingetragen/.test(await txt(a)),'Profil ohne Training sag
 await a.evaluate(()=>{__kb.S.db.einst.freundeSicht=false;return __kb.freundeLaden()});await a.waitForTimeout(2000);ok(!((await L.admin('gym')).documents||[]).some(d=>d.fields.name.stringValue==='Anna'),'Wochenstand abschalten entfernt ihn');
 await a.evaluate(()=>__kb.zeige('feed'));await a.waitForTimeout(1500);const n=(await a.locator('article.post').count());await a.locator('[data-k^="post-menue-"]').first().click();await a.locator('[data-k^="post-loeschen-"]').first().click();await a.click(k('post-loeschen-ja'));await a.waitForTimeout(2500);
 ok((await a.locator('article.post').count())===n-1&&(await L.admin('feed')).documents.length===n-1,'eigenen Post löschen');
+// ab 3.189: zweites Gerät mit demselben Konto und altem Stand nimmt dem ersten kein Training aus der Wolke
+const c=await L.nutzer(br,'Anna2');await an(c,'Anna');
+const tr=(p,id)=>p.evaluate(async i=>{const K=__kb,t=Date.now();K.S.db.trainings[i]={id:i,name:i,start:t-3600000,ende:t,t,uebungen:[{u:'bankdruecken',saetze:[{kg:60,wdh:8,ok:true}]}]};K.sichern('t-'+new Date(t-3600000).toISOString().slice(0,7));},id);
+await tr(a,'handy1');await a.waitForTimeout(3000);await tr(c,'tablet1');await c.waitForTimeout(3000);
+const nutzer=await a.evaluate(()=>__kb.S.nutzer.uid),monate=await L.admin('nutzer/'+nutzer+'/daten');
+const inWolke=(monate.documents||[]).filter(d=>/gym-t-/.test(d.name)).flatMap(d=>Object.keys(d.fields.trainings.mapValue.fields||{}));
+ok(inWolke.includes('handy1')&&inWolke.includes('tablet1'),'zweites Gerät überschreibt kein Training ('+inWolke.join(',')+')');
 console.log([...a.fehler,...b.fehler].filter(x=>!/Service Worker|404/.test(x)));
 await br.close();s.close();fs.rmSync(W,{recursive:true,force:true});console.log(fehler?fehler+' Fehler':'Freunde: alles ok');process.exit(fehler?1:0);})();

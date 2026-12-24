@@ -1691,8 +1691,19 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       ok(Math.abs(m.u - hoch - oben) < 2 && m.f <= m.ob, 'Tastatur: Leisten sitzen am unteren Rand des Sichtbaren, das Feld bleibt darüber ' + JSON.stringify(m));
       await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.offsetTop = 0; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(150);
     }
+    // ab 3.189: beim Übungen-Wählen mit offener Tastatur bleibt „Hinzufügen“ über der Tastatur
+    await p.click(k('uebung-dazu')); await p.focus(k('wahl-suche'));
+    await p.evaluate(() => { window.__vv.height = 500; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(300);
+    const unten = await p.evaluate(() => [...document.querySelectorAll('.dialog button')].find((x) => /Hinzufügen/.test(x.textContent)).getBoundingClientRect().bottom);
+    ok(unten <= 500, 'Tastatur: „Hinzufügen“ liegt über der Tastatur (' + Math.round(unten) + ')');
+    await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.click(k('dialog-zu'));
+    // ab 3.189: getauschte Übung nimmt ihre Aufwärmsätze mit in die Vorlage
+    await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.fill(k('wahl-suche'), 'Langhantelrudern'); await p.click(k('wahl-lh-rudern'));
+    await p.click(k('ue-menue-1')); await p.click(k('ue-aufwaermen')); await satz(p, 1, 0, '20', '8'); // der neue Aufwärmsatz steht vorn
     await beenden(p); await p.click(k('pa-ansehen')); await p.click(k('pa-ja'));
     ok(await p.evaluate(() => window.__kb.S.db.vorlagen.vb.uebungen[0].aw === 3), 'Übernehmen schreibt die Aufwärmsätze in die Vorlage');
+    const getauscht = await p.evaluate(() => window.__kb.S.db.vorlagen.vb.uebungen[1]);
+    ok(getauscht.u === 'lh-rudern' && getauscht.aw === 1, 'Getauschte Übung behält ihren Aufwärmsatz (' + JSON.stringify(getauscht) + ')');
     await p.click(k('fertig-zu')); await p.evaluate(() => window.__kb.zeige('training')); await p.click(k('vorlage-start-vb'));
     ok((await warm()).split(' ').length === 3 && (await warm()).startsWith('60x12 100x10'), 'Nächstes Training hat drei Aufwärmsätze wie zuletzt (' + await warm() + ')');
     ok(!fehler.length, 'Training mit Aufwärmsätzen ohne Fehler ' + fehler.join(' | ')); await ctx.close(); }

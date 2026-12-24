@@ -392,7 +392,8 @@ if (typeof window !== "undefined" && window.visualViewport) {
   let voll = 0, breit = 0; // Höhe ohne Tastatur, neu nach Drehen
   const feldZeigen = () => { anpassen(); if (vv.width !== breit) { breit = vv.width; voll = 0; } voll = Math.max(voll, vv.height); if (vv.height > voll - 120) return; /* keine Tastatur: nichts verschieben */ const el = document.activeElement, u = document.querySelector("#app .unten");
     if (!u || !el || !el.matches || !el.matches(".satz input.zahl-eingabe") || !document.documentElement.classList.contains("tast-fokus") || !matchMedia("(pointer: coarse)").matches) return;
-    const zuviel = el.getBoundingClientRect().bottom + 8 - u.getBoundingClientRect().top; if (zuviel > 0) window.scrollBy(0, zuviel); };
+    const leiste = vv.offsetTop + vv.height - u.offsetHeight; /* ab 3.189: gerechnet statt gemessen, mit „Bewegung reduzieren“ stand die Leiste beim Messen noch an der alten Stelle */
+    const zuviel = el.getBoundingClientRect().bottom + 8 - leiste; if (zuviel > 0) window.scrollBy(0, zuviel); };
   document.addEventListener("focusin", () => { setTimeout(feldZeigen, 50); }); document.addEventListener("focusout", () => setTimeout(anpassen, 50)); vv.addEventListener("resize", feldZeigen); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ feldZeigen();
 }
 // Ab 3.25 (Fabian: „manchmal verschwinden die Kommentare und Posts, bis man wieder auf den Reiter geht“): Safari meldet kein focusout,
@@ -462,7 +463,10 @@ async function hochladen(imAbgleich) {
       if (name.startsWith("foto-")) { const id = name.slice(5), e = S.db.essen[id], b = await fotoIdb("get", id).catch(() => null); // nur Fotos von diesem Gerät
         if (b && e && !e.weg) await FB.fs.setDoc(dok(name), { bild: b, t: jetzt() }); fotoObenMerken(uid, id); continue; }
       if (name === "stamm") { await FB.fs.setDoc(dok("stamm"), sauber({ uebungen: S.db.uebungen, vorlagen: S.db.vorlagen, einst: S.db.einst, koerper: S.db.koerper || {}, notizen: S.db.notizen || {}, plan: S.db.plan || null, monate: [...new Set(Object.values(S.db.trainings).map((x) => monatVon(x.start)))], mt: S.mt.m, t: jetzt() })); }
-      else { const m = name.slice(2), t = jetzt(); await FB.fs.setDoc(dok(name), sauber({ trainings: Object.fromEntries(Object.entries(S.db.trainings).filter(([, x]) => monatVon(x.start) === m)), t })); S.mt.m[m] = t; }
+      else { const m = name.slice(2), t = jetzt(), trainings = Object.fromEntries(Object.entries(S.db.trainings).filter(([, x]) => monatVon(x.start) === m));
+        // ab 3.189: nur die eigenen Einträge ersetzen. Vorher schrieb ein Gerät mit altem Stand den ganzen Monat neu und nahm die Trainings des anderen Geräts aus der Wolke.
+        await FB.fs.setDoc(dok(name), sauber({ trainings, t }), { mergeFields: ["t", ...Object.keys(trainings).map((id) => "trainings." + id)] });
+        if (imAbgleich) S.mt.m[m] = t; else delete S.mt.m[m]; } // ohne Abgleich kann in der Wolke mehr stehen: beim nächsten Mal nachladen
     }
     ls.set("kb-mt", S.mt); offenMerken();
     if (!imAbgleich) { S.sync = "ok"; renderLeise(); gymVeroeffentlichen(); }
