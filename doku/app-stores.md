@@ -5,7 +5,6 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 ## 1. Was noch von Fabian kommt
 | Was | Wozu | Wohin |
 |---|---|---|
-| Neue Firestore-Regeln in Firebase einfügen (Ja am 24.12.) | Freunde nur mit Einladung, Blockieren wirkt am Server | Abschnitt 4 |
 | Kraftbuch-Mailadresse | Pflicht als Kontakt | `src/anbieter.json`, Feld `kontakt` |
 | Voller Name des Verantwortlichen (und klären, ob ein Impressum mit Anschrift nötig ist) | Datenschutzseite | `src/anbieter.json`, Feld `name` |
 | Gemini bezahlen oder in der Store-App ohne Gemini | Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt | Abschnitt 3 |
@@ -19,7 +18,7 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 | Zustimmung zu den Regeln vor dem ersten Beitrag (Google) | fertig | `src/32-schutz.js`, `feedDarf` |
 | Beleidigungen filtern (Apple 1.2) | fertig, einfache Wortliste | `unzulaessig` |
 | Beiträge, Kommentare, Personen melden (Apple 1.2, Google) | fertig, kommt als Mail an | `netlify/functions/melden.mjs`, `mail/meldung.mjs` |
-| Personen blockieren | in der App fertig; am Server wirksam erst mit den neuen Regeln | `blockieren`, `firestore.rules` |
+| Personen blockieren | fertig, seit 24.12.2026 auch am Server | `blockieren`, `firestore.rules` |
 | Ausdrückliche Zustimmung vor KI, Anbieter genannt (Apple 5.1.2 i) | fertig, jederzeit widerrufbar | `kiDarf` |
 | Konto löschen in der App und im Web (Apple 5.1.1 v, Google) | fertig, seit 3.166 an | `src/31-konto-loeschen.js`, `/konto-loeschen.html` |
 | Ohne Anmeldung nutzbar (Apple 5.1.1 v) | erfüllt | Training, Verlauf, Übungen ohne Konto |
@@ -35,15 +34,12 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 
 **Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026) verlangen für Apps mit Nutzern in EU, Schweiz und Großbritannien den bezahlten Zugang; außerdem darf sich die App damit nicht an Menschen unter 18 richten. Betroffen: Essensfoto immer, Studienfragen und Plan-Rückmeldung nur als Ersatz hinter Groq und Cloudflare. Wege: bezahlter Schlüssel, oder Essensfoto in der Store-App weglassen und Gemini aus der Reihenfolge in `ki/kern.mjs` nehmen.
 
-## 4. Neue Firestore-Regeln einfügen
-„Konto löschen“ ist seit 3.166.0 an (`kontoLoeschen` in `src/anbieter.json`). Es fehlen noch die Regeln:
-1. In der Firebase-Konsole das Projekt fabians-kraftbuch öffnen, Firestore Database, Regeln.
-2. Alles durch den Inhalt von `firestore.rules` ersetzen und auf „Veröffentlichen“ tippen.
-3. Danach mit einem Testkonto löschen und in der Konsole nachsehen, dass nichts übrig ist.
+## 4. Firestore-Regeln (veröffentlicht am 24.12.2026)
+`firestore.rules` ist seit dem 24.12.2026, 12:19 Uhr, in fabians-kraftbuch veröffentlicht, Text gleich wie im Repo (Prüfsumme verglichen). „Konto löschen“ ist seit 3.166.0 an (`kontoLoeschen` in `src/anbieter.json`). Offen: einmal mit einem Testkonto löschen und in der Konsole nachsehen, dass nichts übrig ist.
 
 Wer noch eine App-Version vor 3.147 offen hat, kann danach erst nach dem Update neue Freunde hinzufügen.
 
-Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungslink, Blockierte kommen nicht zurück, und beim Löschen verschwindet auch der Umzugsvermerk. Bisher kann sich jeder, der die Kennung kennt, einseitig als Freund eintragen (am Firebase-Nachbau bestätigt). Bestehende Freundschaften bleiben. Prüfen: `tests/regeln_test.mjs` (Firestore-Emulator, Anleitung oben in der Datei).
+Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungslink, Blockierte kommen nicht zurück, und beim Löschen verschwindet auch der Umzugsvermerk. Vorher konnte sich jeder, der die Kennung kannte, einseitig als Freund eintragen (am Firebase-Nachbau bestätigt). Bestehende Freundschaften bleiben. Prüfen: `tests/regeln_test.mjs` (Firestore-Emulator, Anleitung oben in der Datei).
 
 ## 5. Angaben für die Stores (Entwurf)
 - **Name (bis 30):** Kraftbuch: Trainingstagebuch (28 Zeichen). Vorher prüfen, ob der Name frei ist.
