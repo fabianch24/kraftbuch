@@ -1,5 +1,5 @@
 /* ---------- Start ---------- */
-const VERSION = "3.148.0";
+const VERSION = "3.149.0";
 S.db = ls.get("kb-db", null) || leereDb();
 for (const k of ["uebungen", "vorlagen", "trainings", "koerper", "essen", "notizen"]) S.db[k] = S.db[k] || {};
 if (S.db.plan === undefined) S.db.plan = null;
@@ -10,8 +10,7 @@ document.documentElement.lang = S.db.einst.sprache || "de"; UEBUNGEN["sz-schraeg
 Object.assign(UEBUNGEN["kabelcurl-einarmig"], { name_en: "Single-Arm Cable Curl", v: "curl", vt: "Kabel einarmig", vte: "Cable, single-arm", vh: 0 });
 // iPhone (ab 3.6): Safari zeigt :active beim Antippen nur, wenn die Seite auf Berührungen hört
 document.addEventListener("touchstart", () => {}, { passive: true });
-ansichtWiederherstellen(); render(); tick();
-einladungAusAdresse(); window.addEventListener("hashchange", einladungAusAdresse); healthAusAdresse(); window.addEventListener("hashchange", healthAusAdresse); /* ab 3.115 */ // Freunde-Einladung …/#freund-<uid> (ab 3.7)
+// Das erste Zeichnen steht seit 3.149 in 90-los.js, also nach allen Teilen.
 // Übungskatalog (ab 3.0): über 700 Übungen, Exercise data by RepDB (repdb.co). Die 50 eigenen Kennungen bleiben, ihre Namen und Muskeln auch.
 fetch("katalog.json").then((r) => r.json()).then((j) => { for (const z of j.uebungen) { const e = Object.fromEntries(j.felder.map((n, i) => [n, z[i]])); if (!UEBUNGEN[e.id]) KATALOG[e.id] = { ...e, katalog: true }; else Object.assign(UEBUNGEN[e.id], { name_en: e.name_en, v: e.v, vt: e.vt, vte: e.vte, vh: e.vh, vn: e.vn, vne: e.vne, selten: e.selten }); }
   const roh = (id) => UEBUNGEN[id] || KATALOG[id]; // Varianten (ab 3.8): Hauptvariante zuerst, dann nach Gerät

@@ -1,6 +1,6 @@
 /* ---------- Extras (ab 3.33, Nachtschicht 10./11.12.2026: Fabian „die App weiter verbessern, Ideen von anderen Apps, besser machen“) ----------
 Kraftrechner und Stagnation in der Übungsansicht. Alles rechnet nur aus vorhandenen Trainings, nichts wird zusätzlich gespeichert.
-Wichtig: Diese Datei läuft nach 40-start.js, das schon zeichnet. Deshalb oben keine Werte (const, let oder var), nur Funktionen, sonst gibt es beim ersten Zeichnen einen Fehler. */
+Gezeichnet wird zum ersten Mal erst in 90-los.js, nach dieser Datei. */
 
 // Kraftrechner (wie die Prozenttabelle in Strong, aber mit machbaren Gewichten): aus dem geschätzten Maximum (Epley) rückwärts das Gewicht,
 // das für eine Wiederholungszahl ungefähr bis zum Versagen geht. Gerundet auf das nächste machbare Gewicht (Scheiben, Kurzhantelschritt).
@@ -72,7 +72,7 @@ function wochenKarte() {
     h("div", { class: "ring-box", role: "img", "aria-label": n + " von " + ziel + " Trainings diese Woche" }, zielRing(n, ziel), h("span", { class: "ring-zahl zahl" }, h("b", null, String(n)), "/" + ziel)),
     h("div", { class: "stapel eng dehn" },
       h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Diese Woche"),
-        h("button", { type: "button", class: "text-knopf klein ziel-knopf", "data-k": "wochenziel", "aria-label": "Wochenziel ändern, jetzt " + ziel, onclick: () => { const E = S.db.einst; E.wochenziel = (wochenziel() % 7) + 1; E.t = jetzt(); sichern(); render(); } }, "Ziel " + ziel + "×")),
+        h("button", { type: "button", class: "text-knopf klein ziel-knopf", "data-k": "wochenziel", "aria-label": "Ziel " + ziel + "×, Wochenziel ändern", onclick: () => { const E = S.db.einst; E.wochenziel = (wochenziel() % 7) + 1; E.t = jetzt(); sichern(); render(); } }, "Ziel " + ziel + "×")),
       h("span", { class: "klein leise", "data-k": "woche-text" }, text),
       h("div", { class: "tage-reihe" }, tage.map((t, i) => h("span", { class: "tag-punkt" + (t.an ? " an" : "") + (t.heute ? " heute" : ""), title: tagKurz()[i] }, h("i", null, t.an ? ic("haken") : null), tagKurz()[i]))),
       serie > 1 ? h("span", { class: "klein serie-text" }, serie + " Wochen in Folge trainiert") : null));
@@ -1320,7 +1320,7 @@ function trEditSatz(tr, x, xi, s, si) {
       onfocus: (ev) => { const f = ev.target; setTimeout(() => { try { f.setSelectionRange(0, f.value.length); } catch (x2) { /* ältere Browser */ } }, 0); } });
     return h("label", { class: "edit-feld" }, el, h("span", { class: "leise klein" }, einheit));
   };
-  return h("div", { class: "satz-edit", role: "row", "data-k": "edit-satz-" + xi + "-" + si },
+  return h("div", { class: "satz-edit", "data-k": "edit-satz-" + xi + "-" + si },
     h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "edit-art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art ändern",
       onclick: () => { const f = ["n", "w", "d", "f"]; s.art = f[(f.indexOf(s.art || "n") + 1) % f.length]; trEditSpeichern(tr); render(); } }, String(si + 1)),
     ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", "Gewicht", "kg"), feld("wdh", ohneKg ? "Minuten" : e === "s" ? "Sekunden" : "Wiederholungen", ohneKg ? "min" : e === "s" ? "s" : "Wdh"),
@@ -1370,7 +1370,7 @@ function favoritenZahlen() {
 }
 function favKnopf(id) {
   const an = !!((S.db.einst.fav || {})[id]);
-  return h("button", { type: "button", class: "fav-knopf" + (an ? " an" : ""), "data-k": "fav-" + id, "aria-pressed": an ? "true" : "false", "aria-label": an ? "Aus Favoriten entfernen" : "Zu Favoriten",
+  return h("button", { type: "button", class: "fav-knopf" + (an ? " an" : ""), "data-k": "fav-" + id, "aria-pressed": an ? "true" : "false", title: an ? "Aus Favoriten entfernen" : "Zu Favoriten",
     onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; sichern(); render(); } }, ic("stern"), an ? "Favorit" : "Favorit?");
 }
 

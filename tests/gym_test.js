@@ -1213,6 +1213,19 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, breite + ' px Nachtschicht: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     await ctx.close();
   }
+  // ab 3.149: Neu laden auf jeder Ansicht zeigt wieder etwas (bis 3.148 blieb die Übungsseite danach leer)
+  {
+    const { ctx, p, fehler } = await neueSeite(b, 390, 'light'), leer = [];
+    // mit Verlauf zur Übung, sonst trat der Fehler nicht auf
+    await p.evaluate(() => { const K = window.__kb, t = Date.now() - 864e5; K.S.db.trainings.neuladen = { id: 'neuladen', name: 'A', t, start: t, ende: t + 36e5, uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }] }] }; localStorage.setItem('kb-db', JSON.stringify(K.S.db)); });
+    for (const [a, para] of [['uebung', { id: 'bankdruecken' }], ['fortschritt', { teil: 'koerper' }], ['fortschritt', { teil: 'muskeln' }], ['verlauf'], ['essen'], ['profil'], ['mehr'], ['laufen'], ['recht'], ['training']]) {
+      await p.evaluate(([x, y]) => window.__kb.zeige(x, y || {}), [a, para]); await p.waitForTimeout(350);
+      await p.reload();
+      await p.waitForSelector('.tabs', { timeout: 3000 }).catch(() => leer.push(a));
+    }
+    ok(!leer.length && !fehler.length, 'Neu laden auf jeder Ansicht: ' + leer.join(', ') + ' ' + fehler.join(' | '));
+    await ctx.close();
+  }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);

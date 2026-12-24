@@ -1353,3 +1353,14 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .einst-zeile svg { flex: none; width: 18px; height: 18px; color: var(--leise); }
 .segment.fs-reiter button { font-size: 13px; padding-left: 1px; padding-right: 1px; flex: 1 1 auto; }
 .chips.umbruch { flex-wrap: wrap; overflow: visible; }
+/* ab 3.149 Fehlersuche in fünf Größen: Vorlage bearbeiten auf dem Handy in zwei Spalten (Beschriftungen liefen ineinander, bei 320 px
+   waren die Wiederholungs-Felder unsichtbar), „Zuletzt“ im Training auch bei 320 px lesbar, Feld Gym/Gerät im Stil der App,
+   KI-Knopf auf breiten Schirmen neben statt über dem Inhalt */
+@media (max-width: 480px) { .vorlage-werte { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 359px) { .satz { grid-template-columns: 28px minmax(0, 1fr) 60px 46px 44px; gap: 4px; } .vorher { font-size: 12px; padding-inline: 0; } .vorlage-werte .pause-wahl { padding: 0 2px; font-size: 14px; } }
+.ort-feld { min-width: 0; min-height: 36px; border-radius: 10px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); font: inherit; font-size: 16px; padding: 0 10px; }
+@media (min-width: 820px) { .ki-punkt { right: calc((100% - 680px) / 2 - 56px); } }
+[data-k="anmelde-datenschutz"] { padding: 6px 0; }
+.vergleich-diff.plus { color: var(--gruen); }
+@media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) .niveau-stufe.s3 { color: color-mix(in srgb, var(--blau) 65%, #fff); } }
+:root[data-modus="dunkel"] .niveau-stufe.s3 { color: color-mix(in srgb, var(--blau) 65%, #fff); }

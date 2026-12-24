@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.149.0: Fehlersuche (Handy, Tablet, PC, quer, hell und dunkel)
+- Schwerer Fehler behoben: Neu laden auf der Seite einer Übung mit Verlauf ergab eine leere Seite. Das erste Zeichnen steht jetzt in src/90-los.js.
+- Vorlage bearbeiten: zwei Spalten auf dem Handy (Beschriftungen liefen ineinander, bei schmalen Handys waren die Wiederholungs-Felder unsichtbar).
+- Sehr schmale Handys: „Zuletzt“ im Training wieder lesbar.
+- Feld „Gym/Gerät“ im Stil der App, KI-Knopf auf breiten Schirmen neben dem Inhalt.
+- Kontrast (Wochenvergleich, Kraftniveau dunkel), Vorlesefunktion (Fenster, Satzliste, Favorit, Einheit, Wochenziel), Link „Datenschutz“ größer.
+
 ## 3.148.0: Einstellungen und Fortschritt aufgeräumt (Fabian: „zu voll, man findet nichts“)
 - Einstellungen: kurze Übersicht mit Bereichen (Training, Gewichte und Hanteln, Sprache und Aussehen, Plan und Kalender, Karten und Zusatzfunktionen, Daten, Apple Health, Datenschutz und Regeln), jeder auf eigener Seite mit „Zurück“. Zeilen zeigen den aktuellen Stand.
 - Fortschritt: fünf Reiter (Überblick, Muskeln, Kraft, Körper, Verlauf) statt einer sehr langen Seite mit Sprungmarken.
