@@ -1,5 +1,11 @@
 /* ---------- Ansichten ---------- */
 const $app = document.getElementById("app");
+// ab 3.174: lange Namen brechen um, statt am schmalen Handy abgeschnitten zu sein. Die Höhe folgt dem Text (field-sizing kennt iOS erst ab 26).
+function titelFeld(k, label, wert, fn) {
+  const hoch = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
+  const t = h("textarea", { class: "titel-eingabe", rows: "1", "data-k": k, "aria-label": label, value: wert, onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } }, oninput: (e) => { hoch(e.target); fn(e.target.value.replace(/\s*\n\s*/g, " ")); } });
+  requestAnimationFrame(() => hoch(t)); return t;
+}
 const knopf = (text, onclick, k, cls) => h("button", { type: "button", class: "knopf " + (cls || ""), "data-k": k, onclick }, text);
 const leer = (text) => h("p", { class: "leer" }, text);
 // ab 3.142 (Nachtschicht): Löschen erst beim zweiten Tippen, wie bei Mahlzeiten und Fotos. id sagt, was gefragt wird.
@@ -754,7 +760,7 @@ function viewVorlage() {
     [["", "Automatisch"], ["0", "Keine"], ["1", "1 Satz"], ["2", "2 Sätze"], ["3", "3 Sätze"]].map(([w, t]) => { const o = h("option", { value: w }, t); if (w === (x.aw == null ? "" : String(x.aw))) o.selected = true; return o; }));
   const einheitKurz = (x) => ({ wdh: "Wiederholungen", s: "Sekunden", min: "Minuten" })[standardBereich(x.u).einheit];
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck(S.para.zurueck || "training") }, ic("links"), S.para.zurueck === "meinplan" ? "Mein Plan" : "Training"),
-      h("input", { class: "titel-eingabe", "data-k": "vorlage-name", value: v.name, "aria-label": "Name der Vorlage", oninput: (e) => { v.name = e.target.value || "Vorlage"; aend(); } }),
+      titelFeld("vorlage-name", "Name der Vorlage", v.name, (w) => { v.name = w || "Vorlage"; aend(); }),
       ordnerFeld(v, aend)), // ab 3.120
     v.uebungen.length ? v.uebungen.map((x, i) => h("article", { class: "karte stapel eng vorlage-karte", "data-sort": "vorlage" },
       h("div", { class: "zeile" }, griff("vorlage", i, (von, zu) => { if (umstellen(v.uebungen, von, zu)) { aend(); render(); } }, uebung(x.u).name), h("h3", { class: "dehn" }, uebung(x.u).vn && variantenVon(uebung(x.u)).length ? uebung(x.u).vn : uebung(x.u).name),

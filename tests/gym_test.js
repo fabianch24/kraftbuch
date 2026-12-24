@@ -1078,12 +1078,27 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     // ab 3.74: Import aus Strong und Hevy
     const strongCsv = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n2025-03-01 18:00:00,"Push Day",1h 5m,"Bench Press (Barbell)",W,40,10,0,0,,,\n2025-03-01 18:00:00,"Push Day",1h 5m,"Bench Press (Barbell)",1,80,8,0,0,,,8\n2025-03-01 18:00:00,"Push Day",1h 5m,"Weird Thing",1,5,5,0,0,,,\n2025-03-03 18:00:00,"Legs",45m,"Squat (Barbell)",1,100,5,0,0,,,\n';
     await p.setInputFiles(k('import-csv-datei'), { name: 'strong.csv', mimeType: 'text/csv', buffer: Buffer.from(strongCsv) });
+    // ab 3.174: „Weird Thing“ ist unsicher, erst die Rückfrage, dann wird gespeichert
+    await p.waitForSelector(k('import-bestaetigen'));
+    ok(await p.evaluate(() => !Object.values(window.__kb.S.db.trainings).some((t) => t.importiert)) && (await layout(p)).length === 0, breite + ' px: Import fragt bei unbekannter Übung nach, noch nichts gespeichert');
+    await p.click(k('import-bestaetigen'));
     await p.waitForFunction(() => Object.values(window.__kb.S.db.trainings).filter((t) => t.importiert === 'strong').length === 2);
     const imp = await p.evaluate(() => { const S = window.__kb.S, t = Object.values(S.db.trainings).find((x) => x.name === 'Push Day'); return { u: t.uebungen.map((x) => x.u), s: t.uebungen[0].saetze, dauer: (t.ende - t.start) / 60000, eigen: !!S.db.uebungen['eigen-imp-weird-thing'] }; });
     ok(JSON.stringify(imp.u) === '["bankdruecken","eigen-imp-weird-thing"]' && imp.s[0].art === 'w' && imp.s[1].kg === 80 && imp.s[1].rir === 2 && imp.dauer === 65 && imp.eigen && (await layout(p)).length === 0, breite + ' px: Import aus Strong ' + JSON.stringify(imp));
     await p.setInputFiles(k('import-csv-datei'), { name: 'strong.csv', mimeType: 'text/csv', buffer: Buffer.from(strongCsv) }); await p.waitForTimeout(300);
     ok(await p.evaluate(() => Object.values(window.__kb.S.db.trainings).filter((t) => t.importiert === 'strong').length) === 2, breite + ' px: zweimal importieren legt nichts doppelt an');
     await p.evaluate(() => { const S = window.__kb.S; for (const t of Object.values(S.db.trainings)) if (t.importiert) delete S.db.trainings[t.id]; delete S.db.uebungen['eigen-imp-weird-thing']; window.__kb.render(); });
+    // ab 3.174: typische Namen aus Strong und Hevy landen nie still bei einer anderen Übung; Rückfrage mit Vorschlag, Suche und Abbrechen
+    { const z = await p.evaluate(() => ['Decline Bench Press (Barbell)', 'Front Raise (Dumbbell)', 'Shoulder Press (Machine)', 'Bankdrücken (Kurzhantel)', 'Pull Up (Assisted)', 'JM Press (Barbell)', 'Atlas Stones', 'Low Row (Machine)'].map((n) => window.__kb.importSicher(n)));
+      ok(JSON.stringify(z) === JSON.stringify(['decline-bench-press-barbell', 'dumbbell-front-raise', 'machine-shoulder-press', 'kh-bank', 'assisted-pull-ups', null, null, null]), 'Import: genaue Übung oder Rückfrage ' + JSON.stringify(z));
+      await p.click(k('import-text-auf')); await p.fill(k('import-text'), 'Zug\n4. Mai 2024\n\nLow Row (Machine)\nSatz 1: 50 kg × 8\n\nAtlas Stones\nSatz 1: 60 kg × 5\n'); await p.click(k('import-text-los'));
+      await p.waitForSelector(k('import-frage'));
+      ok(await p.locator('.import-zeile').count() === 2 && /Maschinenrudern/.test(await p.textContent(k('import-zeile-0'))) && /eigene Übung/.test(await p.textContent(k('import-zeile-1'))) && (await layout(p)).length === 0, breite + ' px: Rückfrage mit Vorschlag je Übung');
+      await p.click(k('import-aendern-1')); await p.fill(k('import-suche'), 'Kreuzheben'); await p.click(k('import-wahl-1-kreuzheben'));
+      await p.click(k('import-bestaetigen'));
+      const e = await p.evaluate(() => Object.values(window.__kb.S.db.trainings).find((t) => t.name === 'Zug' && t.importiert === 'text').uebungen.map((x) => x.u));
+      ok(e.join() === 'chest-supported-machine-row,kreuzheben', 'Rückfrage: Vorschlag und eigene Wahl werden übernommen ' + e.join());
+      await p.evaluate(() => { const S = window.__kb.S; for (const [id, t] of Object.entries(S.db.trainings)) if (t.name === 'Zug' && t.importiert === 'text') delete S.db.trainings[id]; S.importTextWert = ''; window.__kb.render(); }); }
     // ab 3.90: neue Strong-Fassung (Spalten mit Einheit, als .txt), Pfund, und Strong-Teilen-Text
     // ab 3.98: Fabians echter Strong-Export (Spalten Workout, Exercise, Set, Workout Duration (s), Duration (s) je Satz)
     const echt = await p.evaluate(() => window.__kb.importLesen('Date,Timezone,Workout,Workout Duration (s),Group,Exercise,Set,Weight (kg),Reps,RPE,Distance (m),Duration (s)\n2025-04-26 20:35:16,Europe/Berlin (+02:00) [device],Abend-Workout,4098,,Chest Press (Machine),W,40,12,,,\n2025-04-26 20:35:16,Europe/Berlin (+02:00) [device],Abend-Workout,4098,,Chest Press (Machine),1,50,9,,,\n2025-04-26 20:35:16,Europe/Berlin (+02:00) [device],Abend-Workout,4098,,Pull Up,1,0,4,,,\n2025-04-26 20:35:16,Europe/Berlin (+02:00) [device],Abend-Workout,4098,,Plank,1,,,,,60\n'));
@@ -1091,7 +1106,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(echt.art === 'strong' && echt.trainings.length === 1 && et.name === 'Abend-Workout' && Math.round((et.ende - et.start) / 60000) === 68 && et.uebungen.map((x) => x.u).join() === 'brustpresse,klimmzuege,plank'
       && et.uebungen[0].saetze[0].art === 'w' && et.uebungen[0].saetze[1].kg === 50 && et.uebungen[2].saetze[0].wdh === 60, 'Strong-Export im neuen Format (Workout, Exercise, Set) ' + JSON.stringify(et && et.uebungen));
     const zuord = await p.evaluate(() => { const c = {}; return ['Bicep Curl (Dumbbell)', 'Bench Press (Dumbbell)', 'Triceps Dip', 'Incline Curl (Dumbbell)', 'Pullover (Machine)'].map((n) => window.__kb.importUebung(n, c)); });
-    ok(zuord.slice(0, 4).join() === 'kh-curls,kh-bank,dips,incline-db-curl' && zuord[4] === 'db-pullover', 'Strong-Namen mit Gerät richtig zugeordnet, nie mehr englisch angelegt (ab 3.107/3.110) ' + zuord.join());
+    ok(zuord.slice(0, 4).join() === 'kh-curls,kh-bank,dips,incline-db-curl' && zuord[4] === '?Pullover (Machine)', 'Strong-Namen mit Gerät richtig zugeordnet, nur Ungefähres wird gefragt (ab 3.174) ' + zuord.join());
     { const rep = await p.evaluate(() => { const K = window.__kb, S = K.S; S.db.uebungen['eigen-imp-incline-chest-press-machine'] = { id: 'eigen-imp-incline-chest-press-machine', name: 'Incline Chest Press (Machine)', gruppe: 'Ganzkörper', geraet: 'ma', eigen: true, t: 1 };
         S.db.trainings['rep-t'] = { id: 'rep-t', name: 'Alt', start: Date.now() - 864e5, ende: Date.now() - 860e5, t: 1, uebungen: [{ u: 'eigen-imp-incline-chest-press-machine', saetze: [{ kg: 50, wdh: 10, fertig: true }] }] };
         const n = K.importReparatur(), tr = S.db.trainings['rep-t'], r = { n, u: tr.uebungen[0].u, kg: tr.uebungen[0].saetze[0].kg, weg: !!S.db.uebungen['eigen-imp-incline-chest-press-machine'].weg };

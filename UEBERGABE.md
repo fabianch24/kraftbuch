@@ -17,7 +17,7 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 
 ## Fabians Entscheidungen (nicht wieder rückgängig machen)
 - KEIN „Satz per Sprache“ und KEINE Erfolge/Medaillen/„Erfolge feiern“ (ab 3.108 entfernt).
-- Strong-Import legt NIE eigene englische Übungen ohne Bilder an, sondern ordnet die nächstliegende deutsche zu (ab 3.110, importReparatur() zieht alte eigen-imp-… um). Strong exportiert bei ihm als Textdatei: Import nimmt .txt und eingefügten Text.
+- Strong-Import legt nie still eigene englische Übungen ohne Bilder an (ab 3.110). Seit 3.174 wird bei Unsicherheit mit deutschem Vorschlag gefragt; importReparatur() zieht alte eigen-imp-… nur bei sicherem Treffer um. Strong exportiert bei ihm als Textdatei: Import nimmt .txt und eingefügten Text.
 - Alle Vorlagen/Akzente in EINEM Blau (Akzentton --blau), keine bunten Vorlagenfarben. Kontrast WCAG AA (Blau hell #2A62D8).
 - Abstände: einheitlich, bei neuen Karten 8 px halten (ihm war es zu eng).
 - Notiz je Übung als Haftnotiz (Sticky Note) hinter einem Symbol; kein Sitzposition-Beispiel.
@@ -30,6 +30,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.174.0 = Strong/Hevy-Import (src/25-import.js, Namensliste src/24-import-namen.js): still nur sichere Treffer, sonst Rückfrage (`S.impFrage`, gespeichert wird erst nach „So übernehmen“). Neue Namen: in IMPORT_NAMEN eintragen (nur gleiche Bewegung und Gerät), Ungefähres in IMPORT_AEHNLICH.
 - 24.12.: 3.173.0 = `ls.set` meldet Misserfolg (`S.speicherVoll`), Sicherung mit `essenbilder`, eigene CSV legt unbekannte Übungen als eigene an. Stand immer aus src/40-start.js (VERSION) und doku/aenderungen.md lesen.
 - 24.12.: 3.171.0 = ältere und importierte Trainings zählen beim bewegten Gewicht wie neue (Fabian: „Ja“); nur Auswertung, abschaltbar (`einst.altJe = false`).
 - 24.12.: 3.169.0 = Englisch vollständig. Datum/Zahlen nie fest „de-DE“, sondern `gebiet()`, Eingabefelder `kgEingabe` (src/10-kern.js). Texte außerhalb der Seite (confirm, prompt, share, canvas) durch `enText` (src/30-ansichten.js). Datenschutz/Regeln in zwei Fassungen (src/seiten/*.en.html), immer beide ändern. Prüfen: `node tests/englisch_test.js` (~6 Min., läuft nicht in GitHub).
