@@ -1359,7 +1359,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const { ctx, p, fehler } = await neueSeite(b, breite, breite === 390 ? 'light' : 'dark');
     const bild = async (n) => { ok(!(await layout(p)).length, breite + ' px teilen ' + n + ': ' + (await layout(p)).join(', ')); if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + '/teilen-' + breite + '-' + n + '.png' }); };
     await p.evaluate(() => { const K = window.__kb, S = K.S; S.db.uebungen['eigen-x'] = { id: 'eigen-x', name: 'Mein Zug', gruppe: 'Rücken', geraet: 'ka', eigen: true, t: 1 };
-      S.db.vorlagen.tl = { id: 'tl', name: 'Oberkörper', t: 1, uebungen: [{ u: 'bankdruecken', saetze: 4, ziel: 6, bis: 10, ss: 'a', pause: 120 }, { u: 'eigen-x', saetze: 3, ziel: 10, ss: 'a' }] }; K.zeige('vorlage', { id: 'tl' }); });
+      S.db.vorlagen.tl = { id: 'tl', name: 'Oberkörper', t: 1, uebungen: [{ u: 'bankdruecken', saetze: 4, ziel: 6, bis: 10, ss: 'a', pause: 120, pausen: [null, 180], wpausen: [60] }, { u: 'eigen-x', saetze: 3, ziel: 10, ss: 'a' }] }; K.zeige('vorlage', { id: 'tl' }); });
     await p.click(k('v-teilen')); await p.waitForSelector(k('teil-kopieren')); await bild('senden');
     const link = await p.evaluate(() => window.__kb.S.dialog.link);
     ok(/#teilen=z\.[A-Za-z0-9_-]+$/.test(link), breite + ' px: Link mit gepackten Daten');
@@ -1371,8 +1371,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     if (process.env.BILDER) await q.screenshot({ path: process.env.BILDER + '/teilen-' + breite + '-vorschau.png' });
     ok(!(await layout(q)).length, breite + ' px Vorschau: ' + (await layout(q)).join(', '));
     await q.click(k('geteilt-nehmen'));
-    const neu = await q.evaluate(() => { const S = window.__kb.S, v = Object.values(S.db.vorlagen).find((x) => x.name === 'Oberkörper'), e = Object.values(S.db.uebungen); return v && { n: Object.keys(S.db.vorlagen).length, id: v.id, ss: v.uebungen[0].ss && v.uebungen[0].ss === v.uebungen[1].ss, pause: v.uebungen[0].pause, eigen: e.length === 1 && v.uebungen[1].u === e[0].id && e[0].id !== 'eigen-x' }; });
-    ok(neu && neu.n === 4 && neu.id !== 'tl' && neu.ss && neu.pause === 120 && neu.eigen, breite + ' px: Vorlage samt eigener Übung neu angelegt ' + JSON.stringify(neu));
+    const neu = await q.evaluate(() => { const S = window.__kb.S, v = Object.values(S.db.vorlagen).find((x) => x.name === 'Oberkörper'), e = Object.values(S.db.uebungen); return v && { n: Object.keys(S.db.vorlagen).length, id: v.id, ss: v.uebungen[0].ss && v.uebungen[0].ss === v.uebungen[1].ss, pause: v.uebungen[0].pause, satzpausen: JSON.stringify([v.uebungen[0].pausen, v.uebungen[0].wpausen]), eigen: e.length === 1 && v.uebungen[1].u === e[0].id && e[0].id !== 'eigen-x' }; });
+    ok(neu && neu.n === 4 && neu.id !== 'tl' && neu.ss && neu.pause === 120 && neu.satzpausen === '[[null,180],[60]]' && neu.eigen, breite + ' px: Vorlage samt eigener Übung neu angelegt ' + JSON.stringify(neu));
     // Plan: ohne eigenen Plan wird er der Plan, mit Plan kommen die Tage als Ordner dazu
     const planLink = await p.evaluate(async () => { const K = window.__kb, V = K.S.db.vorlagen; return K.teilenLink(K.teilPaket('p', 'Zwei Tage', [V.tl, V['start-pull']])); });
     for (const runde of [1, 2]) {
