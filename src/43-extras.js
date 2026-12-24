@@ -57,7 +57,7 @@ function stagnationTeil(uid) {
 // Wochenziel (ab 3.34): Karte oben auf der Trainingsseite statt der Textzeile „Diese Woche …“. Ring mit Trainings dieser Woche gegen das Ziel,
 // darunter die sieben Tage (Punkt = trainiert) und die Wochen in Folge. Vorbild: Apple Fitness (Ringe) und Strava (Wochenziel), hier mit der Zahl
 // der Trainingstage. Ziel: eigene Wahl (einst.wochenziel), sonst die Tage des Plans, sonst 3. Antippen von „Ziel“ schaltet 1 bis 7 durch.
-function tagKurz() { return ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; }
+function tagKurz() { return englisch() ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; }
 function wochenziel() { const E = S.db.einst, P = aktiverPlan(); return E.wochenziel || (P && P.tage && P.tage.length) || 3; }
 function wocheStand() {
   const m = montag(jetzt()), ab = new Date(m); ab.setHours(0, 0, 0, 0);
@@ -124,13 +124,13 @@ function viewRueckblick() {
   const j = S.para.jahr || rueckblickJahr(), r = rueckblickDaten(j);
   const kopf = h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("fortschritt") }, ic("links"), "Fortschritt"), h("h1", null, "Dein Jahr " + j));
   if (!r) return [kopf, leer("In " + j + " gibt es noch keine Trainings.")];
-  const MON = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"], TAG = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
+  const MON = Array.from({ length: 12 }, (_, i) => new Date(2001, i, 1).toLocaleDateString(gebiet(), { month: "long" })), TAG = Array.from({ length: 7 }, (_, i) => new Date(2001, 0, 1 + i).toLocaleDateString(gebiet(), { weekday: "long" })); // 1.1.2001 war ein Montag
   const kachel = (k, zahl, titel, text, farbe) => h("div", { class: "rb-kachel rb-f" + farbe, "data-k": "rb-" + k }, h("span", { class: "rb-titel" }, titel), h("strong", { class: "zahl" + (String(zahl).length > 9 ? " lang" : "") }, zahl), text ? h("span", { class: "rb-text" }, text) : null);
   const tonnen = Math.round(r.tonnen * 10) / 10, maxM = Math.max(...r.monate, 1);
   return [kopf,
     h("section", { class: "rb-held", "data-k": "rb-held" }, h("span", { class: "rb-klein" }, "Seit " + datumText(r.erstes) + " im Kraftbuch"),
       h("strong", { class: "rb-riesig zahl" }, String(r.n)), h("span", { class: "rb-unter" }, r.n === 1 ? "Training" : "Trainings"),
-      h("p", null, "Das sind etwa " + r.stunden + " Stunden Training, " + r.saetze + " Arbeitssätze und " + r.wdh.toLocaleString("de-DE") + " Wiederholungen.")),
+      h("p", null, "Das sind etwa " + r.stunden + " Stunden Training, " + r.saetze + " Arbeitssätze und " + r.wdh.toLocaleString(gebiet()) + " Wiederholungen.")),
     h("div", { class: "rb-raster" },
       kachel("tonnen", kgText(tonnen) + " t", "Bewegtes Gewicht", tonnenVergleich(r.tonnen), 1),
       kachel("rekorde", String(r.rek), "Rekorde", r.rek ? "neue Bestwerte in deinen Sätzen" : "kommen mit der Zeit", 2),
@@ -153,7 +153,7 @@ function trainingBild(tr) {
   const hg = g.createLinearGradient(0, 0, B, H); hg.addColorStop(0, "#0f1430"); hg.addColorStop(1, "#1d1240"); g.fillStyle = hg; g.fillRect(0, 0, B, H);
   const licht = (x, y, r, f) => { const l = g.createRadialGradient(x, y, 0, x, y, r); l.addColorStop(0, f); l.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = l; g.fillRect(0, 0, B, H); };
   licht(120, 80, 700, blau + "88"); licht(B, H, 650, "rgba(234,88,12,.45)");
-  const text = (t, x, y, gr, st, f, a) => { g.font = schrift(gr, st); g.fillStyle = f || "#fff"; g.textAlign = a || "left"; g.fillText(t, x, y); };
+  const text = (t, x, y, gr, st, f, a) => { g.font = schrift(gr, st); g.fillStyle = f || "#fff"; g.textAlign = a || "left"; g.fillText(enText(t), x, y); };
   const kuerzen = (t, gr, st, max) => { g.font = schrift(gr, st); if (g.measureText(t).width <= max) return t; while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; };
   text("KRAFTBUCH", 80, 120, 30, "700", "rgba(255,255,255,.7)"); text(datumText(tr.start, true), B - 80, 120, 30, "500", "rgba(255,255,255,.7)", "right");
   text(kuerzen(tr.name || "Training", 84, "700", B - 160), 80, 240, 84, "700");
@@ -481,7 +481,7 @@ function muskelVerlaufTeil() {
   const anteil = (k) => schnitt(k) / (RICHTWERT[k] || [10, 20])[0];
   const zuWenig = MUSKELN.filter(([k]) => anteil(k) < 0.5).sort((x, y) => anteil(x[0]) - anteil(y[0])).slice(0, 4).map(([, t]) => t);
   const raster = h("div", { class: "mv-raster", "data-k": "mv-raster", style: "--n:" + wochen.length, role: "group", "aria-label": "Sätze pro Muskel und Woche, letzte 12 Wochen" },
-    h("span", { class: "mv-kopf" }), wochen.map((w, i) => h("span", { class: "mv-kopf mini leise" }, i % 4 === (wochen.length - 1) % 4 /* ab 3.82: jede 4. Woche, sonst überlappen die Daten */ ? new Date(w.start).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" }) : "")), h("span", { class: "mv-kopf mini leise" }, "Ø"),
+    h("span", { class: "mv-kopf" }), wochen.map((w, i) => h("span", { class: "mv-kopf mini leise" }, i % 4 === (wochen.length - 1) % 4 /* ab 3.82: jede 4. Woche, sonst überlappen die Daten */ ? new Date(w.start).toLocaleDateString(gebiet(), { day: "numeric", month: "numeric" }) : "")), h("span", { class: "mv-kopf mini leise" }, "Ø"),
     MUSKELN.map(([k, t]) => [h("button", { type: "button", class: "mv-name klein" + (S.mvWahl === k ? " an" : ""), "data-k": "mv-name-" + k, "aria-expanded": S.mvWahl === k ? "true" : "false", onclick: () => { S.mvWahl = S.mvWahl === k ? null : k; render(); } }, t),
       wochen.map((w, i) => { const z = Math.round((w.n[k] || 0) * 2) / 2; return h("span", { class: "mv-zelle stufe-" + stufeVon(k, z) + (i === wochen.length - 1 ? " jetzt" : ""), title: t + ", Woche ab " + datumText(w.start) + ": " + kgText(z) + " Sätze" }); }),
       h("span", { class: "mv-schnitt klein zahl", "data-k": "mv-" + k }, kgText(Math.round(schnitt(k) * 2) / 2))]));
@@ -510,7 +510,7 @@ function eiweissFeld(D) {
     h("div", { class: "zeile umbruch eiweiss-zeile" }, feld, h("span", { class: "klein leise" }, "g"), plus(10), plus(20), plus(30)),
     h("p", { class: "mini leise" }, "Grob reicht: 100 g Hähnchen oder Quark etwa 25 g, 3 Eier etwa 20 g, ein Shake etwa 25 g."));
 }
-function eiweissKurz(liste) { const n = eiweissHeute(liste), k = tagSumme(liste).kcal; return (n ? " · " + n + " / " + eiweissZiel().g + " g Eiweiß" : "") + (k ? " · " + k.toLocaleString("de-DE") + " kcal" : ""); } /* ab 3.105 mit Kalorien */
+function eiweissKurz(liste) { const n = eiweissHeute(liste), k = tagSumme(liste).kcal; return (n ? " · " + n + " / " + eiweissZiel().g + " g Eiweiß" : "") + (k ? " · " + k.toLocaleString(gebiet()) + " kcal" : ""); } /* ab 3.105 mit Kalorien */
 function eiweissKarte(alle) {
   const heute = new Date(jetzt()); heute.setHours(0, 0, 0, 0);
   const n = eiweissHeute(alle.filter((e) => e.zeit >= heute.getTime())), ziel = eiweissZiel();
@@ -521,7 +521,7 @@ function eiweissKarte(alle) {
     h("div", { class: "stapel eng dehn" }, h("strong", null, "Eiweiß heute: " + n + " von " + ziel.g + " g"),
       h("span", { class: "klein leise", "data-k": "eiweiss-info" }, n >= ziel.g ? "Ziel erreicht. Mehr bringt für die Muskeln kaum noch etwas." : "Noch " + (ziel.g - n) + " g. " + (ziel.geschaetzt ? "Ziel für 75 kg, trag im Fortschritt dein Gewicht ein." : "Ziel: 1,6 g pro kg Körpergewicht.")),
       schnitt ? h("span", { class: "mini leise" }, "Schnitt der letzten Tage mit Einträgen: " + schnitt + " g") : null,
-      (() => { const k = tagSumme(alle.filter((e) => e.zeit >= heute.getTime())); return k.kcal ? h("span", { class: "mini leise", "data-k": "kcal-heute" }, "Kalorien heute: " + k.kcal.toLocaleString("de-DE") + " kcal") : null; })())); /* ab 3.105 */
+      (() => { const k = tagSumme(alle.filter((e) => e.zeit >= heute.getTime())); return k.kcal ? h("span", { class: "mini leise", "data-k": "kcal-heute" }, "Kalorien heute: " + k.kcal.toLocaleString(gebiet()) + " kcal") : null; })())); /* ab 3.105 */
 }
 
 // Leichte Woche (Deload, ab 3.54, Ideenliste). Vorbild: RP Hypertrophy und Juggernaut planen Deloads ein, Strong und Hevy kennen sie nicht.
@@ -673,12 +673,12 @@ function monatKarte() {
   const d = new Date(jetzt()); if (d.getDate() > 7) return null;
   const v = new Date(d.getFullYear(), d.getMonth() - 1, 1), schl = v.getFullYear() + "-" + String(v.getMonth() + 1).padStart(2, "0"), E = S.db.einst;
   if (E.monatGesehen === schl) return null; const m = monatZahlen(v.getFullYear(), v.getMonth()); if (m.n < 2) return null;
-  const vv = monatZahlen(v.getFullYear(), v.getMonth() - 1), name = v.toLocaleDateString("de-DE", { month: "long" }), diff = m.n - vv.n;
+  const vv = monatZahlen(v.getFullYear(), v.getMonth() - 1), name = v.toLocaleDateString(gebiet(), { month: "long" }), diff = m.n - vv.n;
   const kachel = (k, z, t) => h("div", { class: "monat-kachel", "data-k": "monat-" + k }, h("strong", { class: "zahl" }, z), h("span", { class: "mini leise" }, t));
   return h("section", { class: "karte stapel monat-karte", "data-k": "monat-karte" },
     h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Dein " + name), h("button", { type: "button", class: "text-knopf klein", "data-k": "monat-zu", onclick: () => { E.monatGesehen = schl; E.t = jetzt(); sichern(); render(); } }, "Schließen")),
     h("div", { class: "monat-raster" }, kachel("n", String(m.n), m.n === 1 ? "Training" : "Trainings"), kachel("t", kgText(Math.round(m.tonnen * 10) / 10), "Tonnen"), kachel("rek", String(m.rek), m.rek === 1 ? "Rekord" : "Rekorde")),
-    h("p", { class: "klein" }, (vv.n ? (diff > 0 ? diff + " Trainings mehr als im " : diff < 0 ? -diff + " Trainings weniger als im " : "Genauso viele Trainings wie im ") + new Date(v.getFullYear(), v.getMonth() - 1, 1).toLocaleDateString("de-DE", { month: "long" }) + ". " : "")
+    h("p", { class: "klein" }, (vv.n ? (diff > 0 ? diff + " Trainings mehr als im " : diff < 0 ? -diff + " Trainings weniger als im " : "Genauso viele Trainings wie im ") + new Date(v.getFullYear(), v.getMonth() - 1, 1).toLocaleDateString(gebiet(), { month: "long" }) + ". " : "")
       + (m.top ? "Am häufigsten: " + uebung(m.top).name + "." : "")));
 }
 
@@ -798,7 +798,7 @@ function balanceTeil() {
 // Einstellungen „Für eine KI kopieren“: die letzten 4 Wochen als lesbarer Text mit einer Bitte um Rückmeldung, zum Einfügen in einen Chat.
 function trainingText(trs) {
   return trs.map((tr) => { const d = new Date(tr.start), min = tr.ende > tr.start ? Math.round((tr.ende - tr.start) / 60000) : null;
-    const kopf = (tr.name || "Training") + " · " + d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" }) + (min ? " · " + min + " min" : "") + (tr.leicht ? " · leichte Woche" : "");
+    const kopf = (tr.name || "Training") + " · " + d.toLocaleDateString(gebiet(), { weekday: "short", day: "numeric", month: "numeric", year: "numeric" }) + (min ? " · " + min + " min" : "") + (tr.leicht ? " · leichte Woche" : "");
     const z = tr.uebungen.map((x) => { const e = standardBereich(x.u).einheit, s = x.saetze.filter((y) => y.ok).map((y) => (y.art === "w" ? "Aufwärmen " : y.art === "d" ? "Drop " : "") + (e === "wdh" ? (y.kg ? (istHilfe(x.u) ? "Hilfe " : "") + kgText(y.kg) + " kg × " : "") + y.wdh : y.wdh + (e === "s" ? " s" : " min")) + (y.rir != null ? " (" + y.rir + " in Reserve)" : y.art === "f" ? " (bis zum Versagen)" : "") + (istRekord(x.u, y) ? " Rekord" : ""));
       return s.length ? "- " + uebung(x.u).name + ": " + s.join(", ") : null; }).filter(Boolean);
     return [kopf, ...z, tr.notiz ? "Notiz: " + tr.notiz : null].filter(Boolean).join("\n"); }).join("\n\n");
@@ -1237,7 +1237,7 @@ function tagSumme(liste) {
 }
 function tagSummeTeil(liste, tag) {
   const z = tagSumme(liste); if (!z.mit) return null;
-  return h("p", { class: "klein leise", "data-k": "essen-summe-" + tag }, (z.mit < liste.length ? "etwa " : "") + z.kcal.toLocaleString("de-DE") + " kcal · " + z.eiweiss + " g Eiweiß · " + z.kohlenhydrate + " g Kohlenhydrate · " + z.fett + " g Fett");
+  return h("p", { class: "klein leise", "data-k": "essen-summe-" + tag }, (z.mit < liste.length ? "etwa " : "") + z.kcal.toLocaleString(gebiet()) + " kcal · " + z.eiweiss + " g Eiweiß · " + z.kohlenhydrate + " g Kohlenhydrate · " + z.fett + " g Fett");
 }
 
 // Eindeutige Farben der Vorlagen (ab 3.98, Fabian: „die Farben sind unterschiedlich bei Training“, Ganzkörper C und Ganzkörper hatten beide Gelb):
@@ -1492,4 +1492,4 @@ function vorlagenGruppiert(vorlagen) {
         zu ? null : h("div", { class: "raster" }, ordner[n].map(vorlageKachel))); }));
 }
 // ab 3.121 (Kopf des laufenden Trainings): erledigte Sätze und bewegtes Gewicht zum Mitverfolgen, erst ab dem ersten erledigten Satz
-function liveSumme(A) { let n = 0; for (const x of A.uebungen) for (const s of x.saetze) if (zaehlt(s)) n++; if (!n) return ""; const kg = volumen(A); return " · " + n + (n === 1 ? " Satz" : " Sätze") + (kg > 0 ? " · " + (kg >= 10000 ? (kg / 1000).toFixed(1).replace(".", ",") + " t" : Math.round(kg).toLocaleString("de-DE") + " kg") : ""); }
+function liveSumme(A) { let n = 0; for (const x of A.uebungen) for (const s of x.saetze) if (zaehlt(s)) n++; if (!n) return ""; const kg = volumen(A); return " · " + n + (n === 1 ? " Satz" : " Sätze") + (kg > 0 ? " · " + (kg >= 10000 ? (kg / 1000).toFixed(1).replace(".", ",") + " t" : Math.round(kg).toLocaleString(gebiet()) + " kg") : ""); }

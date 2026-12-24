@@ -24,7 +24,10 @@ const ls = {
   del: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
 };
 const zahl = (x) => { if (x == null || String(x).trim() === "") return NaN; const n = Number(String(x).trim().replace(",", ".")); return isFinite(n) ? n : NaN; };
-const kgText = (n) => (Math.round(n * 100) / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 });
+// ab 3.169: Datum und Zahlen in der Sprache der Oberfläche (render() setzt <html lang> nach einst.sprache)
+const englisch = () => document.documentElement.lang === "en", gebiet = () => (englisch() ? "en-GB" : "de-DE");
+const kgEingabe = (n) => (Math.round(n * 100) / 100).toLocaleString(gebiet(), { maximumFractionDigits: 2, useGrouping: false }); // für Eingabefelder, ohne Tausenderzeichen
+const kgText = (n) => (Math.round(n * 100) / 100).toLocaleString(gebiet(), { maximumFractionDigits: 2 });
 // ab 3.111 (Fabian: Kollege in Serbien hat Geräte mit Pfund): Pfund nur als Eingabe/Anzeige im Training, je Übung umschaltbar (einst.lb = { übungId: true }); gespeichert wird immer kg
 const LB = 0.45359237, istLb = (u) => !!(S.db.einst.lb && S.db.einst.lb[u]);
 const kgZuLb = (kg) => Math.round(kg / LB * 10) / 10, lbZuKg = (lb) => Math.round(lb * LB * 100) / 100;
@@ -34,7 +37,7 @@ const gewEinheit = (uid) => (istLb(uid) ? "lb" : "kg");
 const gewText = (uid, kg, rund) => { const w = gewZahl(uid, kg); return kgText(rund ? Math.round(w * 2) / 2 : w) + " " + gewEinheit(uid); };
 const dauerText = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min"; };
 const uhr = (s) => { s = Math.max(0, Math.ceil(s)); const zwei = (n) => String(n).padStart(2, "0"), m = Math.floor(s / 60); return (m < 60 ? m : Math.floor(m / 60) + ":" + zwei(m % 60)) + ":" + zwei(s % 60); }; // ab 3.160 mit Stunden: „1610:01“ war unlesbar
-const datumText = (t, lang) => new Date(t).toLocaleDateString("de-DE", lang ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" });
+const datumText = (t, lang) => new Date(t).toLocaleDateString(gebiet(), lang ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" });
 
 /* Übungen: Gruppe und Gerät. Das Gerät bestimmt den Gewichtssprung der Steigerungsempfehlung. */
 const GRUPPEN = ["Brust", "Rücken", "Beine", "Schultern", "Arme", "Bauch", "Ganzkörper", "Dehnen", "Ausdauer"];

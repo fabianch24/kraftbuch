@@ -7,7 +7,7 @@ import { frage } from "./ki_modelle.mjs";
 
 const HIER = path.dirname(new URL(import.meta.url).pathname), SRC = path.join(HIER, "..", "src"), ZIEL = path.join(SRC, "i18n_en.json");
 const MODELLE = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash"]; // schnell genug für kurze Texte
-const SYSTEM = "Du übersetzt die Oberfläche einer deutschen Gym-App (Trainingstagebuch) ins Englische. Du bekommst eine JSON-Liste deutscher Texte. " +
+const SYSTEM = "Du übersetzt die Oberfläche einer deutschen Gym-App (Trainingstagebuch) ins Englische. Kraftbuch ist der Name der App, nie übersetzen. Du bekommst eine JSON-Liste deutscher Texte. " +
   "Antworte nur mit einem JSON-Objekt: Schlüssel genau der deutsche Text wie gegeben, Wert die englische Übersetzung. Leerzeichen am Anfang und Ende, " +
   "Satzzeichen und Zahlen bleiben erhalten. Viele Texte sind Bausteine zusammengesetzter Sätze, übersetze sie so, dass sie zusammengesetzt sinnvoll bleiben. " +
   "Fachbegriffe wie im Fitnessstudio: Satz = set, Wiederholungen = reps, Aufwärmsatz = warm-up set, Dropsatz = drop set, Supersatz = superset, " +
@@ -17,10 +17,10 @@ const SYSTEM = "Du übersetzt die Oberfläche einer deutschen Gym-App (Trainings
 export function texte(quellen) {
   const aus = new Set();
   for (const s of quellen) for (const m of s.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) {
-    const t = m[1];
+    const t = m[1].replace(/\\u([0-9a-fA-F]{4})/g, (_, x) => String.fromCharCode(parseInt(x, 16))); // ab 3.169: „\u00a0“ im Quelltext nicht mehr überspringen
     if (t.length < 2 || !/[A-Za-zÄÖÜäöüß]{2}/.test(t) || /^[a-z0-9\-_.:/#%?=&]+$/.test(t) || /^(https?:|M\d|data-|aria-|\.|#)|[{}<>|\\]|=>/.test(t)) continue;
     if (/^[a-z]+( [a-z\-]+)+$/.test(t) && !/[äöüß]/.test(t)) continue; // Klassenlisten
-    if (/^(de-DE|knopf |chip |Push|Pull|Dips)$/.test(t)) continue;
+    if (/^(de-DE|en-GB|childList|knopf |chip |Push|Pull|Dips)$|^\[/.test(t)) continue;
     aus.add(t);
   }
   return [...aus];

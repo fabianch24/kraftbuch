@@ -142,7 +142,7 @@ function makroTeil(e) {
   const teile = [m.kcal != null ? m.kcal + " kcal" : null, m.eiweiss != null ? m.eiweiss + " g Eiweiß" : null, m.kohlenhydrate != null ? m.kohlenhydrate + " g Kohlenhydrate" : null, m.fett != null ? m.fett + " g Fett" : null].filter(Boolean);
   return teile.length ? h("p", { class: "klein leise", "data-k": "essen-makros-" + e.id }, (m.quelle === "ki" ? "Geschätzt: " : "") + teile.join(" · ")) : null;
 }
-const uhrzeitText = (t) => new Date(t).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+const uhrzeitText = (t) => new Date(t).toLocaleTimeString(gebiet(), { hour: "2-digit", minute: "2-digit" });
 function essenKarte(e) {
   const bild = e.foto ? fotoFuer(e.id) : null, frage = S.essenLoeschFrage === e.id;
   return h("article", { class: "karte stapel essen-karte", "data-k": "essen-" + e.id },

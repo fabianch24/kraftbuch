@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.169.0: englische Ansicht ganz englisch
+- Datum, Wochentage, Monate und Zahlen folgen der Sprache (23 December, 5,203.6 kg). Deutsche Reste in Listen, Dialogen, Rückfragen, Teilen-Bild und Teilen-Text behoben, dazu die Anleitungen von zwei eigenen Übungen.
+- Datenschutz und Regeln gibt es auch auf Englisch (datenschutz-en.html, regeln-en.html), die deutsche Fassung gilt.
+- Neuer Test tests/englisch_test.js findet deutsche Reste in allen Ansichten.
+- Ursachen: feste „de-DE“-Formate, Texte, die ohne Neuzeichnen in die Seite kamen, Texte mit „\u00a0“ wurden nie übersetzt, sehr kurze Bausteine (Wdh) wurden übergangen.
+
 ## 3.168.0: Übungsseite ruhiger
 - Wer die Übung schon gemacht hat, sieht zuerst Bestwerte und Kurve. Bewegung, Anleitung, Tipps und Muskeln stecken hinter „So geht's“, Kraftrechner, „Ziel setzen“ und die Tipps bei Stillstand hinter je einer Zeile. Von den letzten Trainings stehen vier da, ältere auf Wunsch.
 - Vor dem ersten Training bleibt die Anleitung offen.

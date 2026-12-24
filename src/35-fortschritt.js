@@ -44,7 +44,7 @@ function saeulen(daten) {
     const hoch = (d.saetze / max) * (H - o - u), x = l + i * b + b * 0.18, w = b * 0.64;
     svg.append(svgEl("rect", { x: x.toFixed(1), y: (H - u - Math.max(hoch, 2)).toFixed(1), width: w.toFixed(1), height: Math.max(hoch, 2).toFixed(1), rx: 5, class: "saeule" + (i === n - 1 ? " jetzt" : "") }));
     if (d.saetze) svg.append(svgEl("text", { x: (x + w / 2).toFixed(1), y: (H - u - hoch - 5).toFixed(1), "text-anchor": "middle", class: "wert-klein" }, d.saetze));
-    svg.append(svgEl("text", { x: (x + w / 2).toFixed(1), y: H - 6, "text-anchor": "middle", class: "achse" }, new Date(d.start).toLocaleDateString("de-DE", { day: "numeric", month: "numeric" })));
+    svg.append(svgEl("text", { x: (x + w / 2).toFixed(1), y: H - 6, "text-anchor": "middle", class: "achse" }, new Date(d.start).toLocaleDateString(gebiet(), { day: "numeric", month: "numeric" })));
   });
   return svg;
 }
@@ -95,16 +95,16 @@ function kalender() {
   for (let i = 0; i < leerVorne; i++) zellen.push(h("span", { class: "kal-tag leer" }));
   for (let t = 1; t <= tageImMonat; t++) {
     const d = new Date(erster.getFullYear(), erster.getMonth(), t, 12), k = tagSchluessel(d), trs = proTag[k] || [], istHeute = k === tagSchluessel(heute);
-    const name = d.toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" }) + (trs.length ? ": " + trs.map((x) => x.name).join(", ") : "");
+    const name = d.toLocaleDateString(gebiet(), { weekday: "long", day: "numeric", month: "long" }) + (trs.length ? ": " + trs.map((x) => x.name).join(", ") : "");
     zellen.push(trs.length ? h("button", { type: "button", class: "kal-tag an" + (istHeute ? " heute" : "") + (trs.some((x) => x.mobility) && trs.every((x) => x.mobility) ? " mob" : ""), "data-k": "kal-" + k, "aria-label": name, title: name,
       onclick: () => zeige("tr", { id: trs[0].id }) }, String(t)) : h("span", { class: "kal-tag" + (istHeute ? " heute" : ""), "aria-label": name }, String(t)));
   }
-  const monatName = erster.toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+  const monatName = erster.toLocaleDateString(gebiet(), { month: "long", year: "numeric" });
   return h("section", { class: "karte stapel", "data-k": "kalender" },
     h("div", { class: "zeile" }, h("button", { type: "button", class: "rund klein-rund", "data-k": "kal-zurueck", "aria-label": "Monat davor", onclick: () => { S.kalMonat = versatz - 1; render(); } }, ic("links")),
       h("h2", { class: "dehn mitte", "data-k": "kal-monat" }, monatName),
       h("button", { type: "button", class: "rund klein-rund", "data-k": "kal-vor", "aria-label": "Nächster Monat", disabled: versatz >= 0, onclick: () => { S.kalMonat = Math.min(0, versatz + 1); render(); } }, ic("rechts"))),
-    h("div", { class: "kal-raster", role: "group", "aria-label": "Trainingstage im " + monatName }, ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map((w) => h("span", { class: "kal-kopf" }, w)), zellen),
+    h("div", { class: "kal-raster", role: "group", "aria-label": "Trainingstage im " + monatName }, tagKurz().map((w) => h("span", { class: "kal-kopf" }, w)), zellen),
     h("p", { class: "klein leise mitte", "data-k": "kal-zahl" }, imMonat === 1 ? "1 Trainingstag in diesem Monat" : imMonat + " Trainingstage in diesem Monat"));
 }
 // Muskelkarte (ab 3.17, Fabian: „Trainingsvolumen als Muskel-Heatmap“): Vorder- und Rückseite, Farbe nach Sätzen der letzten 7 Tage im Vergleich zum Richtwert.

@@ -27,7 +27,7 @@ function healthSpeichern(r) {
   sichern(); return true;
 }
 async function healthEinfuegen() { // ab 3.144: die App vom Home-Bildschirm hat in iOS eigenen Speicher, ein Link landet in Safari. Darum über die Zwischenablage.
-  let t = ""; try { t = await navigator.clipboard.readText(); } catch (e) { t = prompt("Hier den Text aus dem Kurzbefehl einfügen:") || ""; }
+  let t = ""; try { t = await navigator.clipboard.readText(); } catch (e) { t = prompt(enText("Hier den Text aus dem Kurzbefehl einfügen:")) || ""; }
   const r = healthLesen(String(t).replace(/^[\s\S]*#health=/, ""));
   S.hinweis = r && healthSpeichern(r) ? "Aus Apple Health übernommen: " + healthText(r.werte) + "." : "Keine Health-Werte gefunden. Führe zuerst den Kurzbefehl „Kraftbuch Health“ aus.";
   render();
@@ -42,7 +42,7 @@ function healthAusAdresse() {
   render();
 }
 function healthText(w) {
-  const t = []; if (w.kg) t.push(kgText(w.kg) + " kg"); if (w.schritte != null) t.push(Math.round(w.schritte).toLocaleString("de-DE") + " Schritte");
+  const t = []; if (w.kg) t.push(kgText(w.kg) + " kg"); if (w.schritte != null) t.push(Math.round(w.schritte).toLocaleString(gebiet()) + " Schritte");
   if (w.puls) t.push("Ruhepuls " + Math.round(w.puls)); if (w.schlaf != null) t.push(kgText(w.schlaf) + " Std. Schlaf"); if (w.kcal != null) t.push(Math.round(w.kcal) + " kcal aktiv");
   return t.join(", ");
 }
@@ -51,7 +51,7 @@ const HL_FELDER = { schritte: ["Schritte", ""], puls: ["Ruhepuls", " /min"], sch
 function healthKurve(daten, feld) { // einfache Linie je Messwert (ab 3.115), Punkte = Tageswerte
   const B = 340, H = 140, l = 44, r = 12, o = 12, u = 24, w = daten.map((d) => d.hl[feld]), mn = Math.min(...w), mx = Math.max(...w), sp = (mx - mn) || Math.max(1, mx * 0.1), min = Math.max(0, mn - sp * 0.15), max = mx + sp * 0.15;
   const t0 = daten[0].datum, t1 = daten[daten.length - 1].datum, x = (t) => l + (t1 === t0 ? (B - l - r) / 2 : ((t - t0) / (t1 - t0)) * (B - l - r)), y = (v) => o + (1 - (v - min) / (max - min)) * (H - o - u);
-  const fmt = (v) => feld === "schlaf" ? kgText(Math.round(v * 10) / 10) : Math.round(v).toLocaleString("de-DE"), letzt = daten[daten.length - 1];
+  const fmt = (v) => feld === "schlaf" ? kgText(Math.round(v * 10) / 10) : Math.round(v).toLocaleString(gebiet()), letzt = daten[daten.length - 1];
   const svg = svgEl("svg", { viewBox: "0 0 " + B + " " + H, class: "kurve", role: "img", "aria-label": HL_FELDER[feld][0] + ", zuletzt " + fmt(letzt.hl[feld]) + HL_FELDER[feld][1] });
   for (const v of [min, (min + max) / 2, max]) svg.append(svgEl("line", { x1: l, x2: B - r, y1: y(v).toFixed(1), y2: y(v).toFixed(1), class: "gitter" }), svgEl("text", { x: l - 6, y: (y(v) + 4).toFixed(1), "text-anchor": "end", class: "achse" }, fmt(v)));
   svg.append(svgEl("path", { d: daten.map((d, i) => (i ? "L" : "M") + x(d.datum).toFixed(1) + " " + y(d.hl[feld]).toFixed(1)).join(" "), class: "linie" }));
@@ -95,7 +95,7 @@ function healthTeil() { // Karte unter Fortschritt: letzte Werte, Kurven, Schlaf
   return h("section", { class: "karte stapel", "data-k": "health" }, h("h2", null, "Apple Health"),
     letzt ? h("p", { "data-k": "health-letzt" }, healthText(letzt.hl) + " (" + datumText(letzt.datum) + ")") : h("p", { class: "klein leise" }, "Noch nichts übernommen. Der Kurzbefehl „Kraftbuch Health“ holt Gewicht, Schritte, Ruhepuls und Schlaf aus Apple Health. Anleitung: Einstellungen › Apple Health."),
     knopf("Aus Zwischenablage einfügen", healthEinfuegen, "health-einfuegen", "klein haupt"),
-    schnitt != null ? h("p", { class: "klein leise", "data-k": "health-schnitt" }, "Schritte, Schnitt der letzten 7 Tage: " + schnitt.toLocaleString("de-DE")) : null,
+    schnitt != null ? h("p", { class: "klein leise", "data-k": "health-schnitt" }, "Schritte, Schnitt der letzten 7 Tage: " + schnitt.toLocaleString(gebiet())) : null,
     liste.length ? h("div", { class: "segment", role: "group", "aria-label": "Messwert" }, Object.entries(HL_FELDER).map(([f, [n]]) => h("button", { type: "button", "data-k": "health-f-" + f, "aria-pressed": f === feld ? "true" : "false", onclick: () => { S.hlFeld = f; render(); } }, n))) : null,
     daten.length >= 2 ? healthKurve(daten, feld) : (liste.length ? h("p", { class: "klein leise", "data-k": "health-kurve-leer" }, "Die Kurve erscheint ab 2 Tageswerten.") : null),
     liste.length ? schlafKarte() : null);

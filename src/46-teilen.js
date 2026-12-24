@@ -86,13 +86,13 @@ function teilenAusAdresse() {
 // Am iPhone öffnet ein Link Safari, die App vom Home-Bildschirm hat einen eigenen Speicher: dort den kopierten Link einfügen
 async function teilenEinfuegen() {
   let t = ""; try { t = await navigator.clipboard.readText(); } catch (e) { /* gleich nachfragen */ }
-  if (!/#teilen=/.test(t)) t = prompt("Hier den Link einfügen:") || "";
+  if (!/#teilen=/.test(t)) t = prompt(enText("Hier den Link einfügen:")) || "";
   if (!t) return;
   if (!/#teilen=/.test(t)) { S.hinweis = "Das ist kein Link zu einer Vorlage oder einem Plan."; return render(); }
   teilenEmpfangen(t);
 }
 async function teilKopieren(link) {
-  try { await navigator.clipboard.writeText(link); S.hinweis = "Link kopiert."; } catch (e) { prompt("Link zum Kopieren:", link); }
+  try { await navigator.clipboard.writeText(link); S.hinweis = "Link kopiert."; } catch (e) { prompt(enText("Link zum Kopieren:"), link); }
   render();
 }
 
@@ -134,7 +134,7 @@ async function teilenOeffnen(art, name, vorlagen) {
 }
 function teilenDialog(D, zu) {
   const senden = async () => {
-    try { await navigator.share({ title: "Kraftbuch", text: (D.plan ? "Mein Trainingsplan „" : "Meine Vorlage „") + D.name + "“ im Kraftbuch", url: D.link }); }
+    try { await navigator.share({ title: "Kraftbuch", text: enText(D.plan ? "Mein Trainingsplan" : "Meine Vorlage") + " „" + enText(D.name) + "“ " + enText("im Kraftbuch"), url: D.link }); }
     catch (e) { if (!e || e.name !== "AbortError") teilKopieren(D.link); }
   };
   return [h("h2", null, "„", h("span", { translate: "no" }, D.name), "“ teilen"),

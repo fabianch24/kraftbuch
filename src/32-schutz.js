@@ -8,13 +8,13 @@ const RECHT = { datenschutz: "Datenschutz", regeln: "Regeln und Hinweise" };
 S.rechtText = {};
 function rechtOeffnen(id) { S.dialog = null; zeige("recht", { id }); }
 function viewRecht() {
-  const id = RECHT[S.para.id] ? S.para.id : "datenschutz", text = S.rechtText[id];
+  const art = RECHT[S.para.id] ? S.para.id : "datenschutz", id = art + (englisch() ? "-en" : ""), text = S.rechtText[id]; // ab 3.169: eigene englische Fassung
   if (!text) fetch(id + ".html").then((r) => { if (!r.ok) throw new Error(); return r.text(); }).then((t) => { S.rechtText[id] = new DOMParser().parseFromString(t, "text/html").querySelector("main").innerHTML; if (S.ansicht === "recht") render(); }, () => { S.rechtFehler = id; if (S.ansicht === "recht" && !S.rechtGezeigt) { S.rechtGezeigt = true; render(); } });
   const teil = h("article", { class: "karte stapel recht", translate: "no", "data-k": "recht-" + id, onclick: (e) => {
-    const a = e.target.closest("a[href]"), z = a && /^(datenschutz|regeln|konto-loeschen)\.html/.exec(a.getAttribute("href")); if (!z) return;
+    const a = e.target.closest("a[href]"), z = a && /^(datenschutz|regeln|konto-loeschen)(?:-en)?\.html/.exec(a.getAttribute("href")); if (!z) return;
     e.preventDefault(); if (z[1] === "konto-loeschen") { zeige("mehr", { teil: "recht" }); if (S.nutzer && kontoWegAn()) kontoWegFragen(); } else rechtOeffnen(z[1]); } });
   if (text) teil.append(...new DOMParser().parseFromString(text, "text/html").body.childNodes); else teil.append(S.rechtFehler === id ? "Die Seite lädt gerade nicht. Bist du online?" : "Lädt …");
-  return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("mehr") }, ic("links"), "Zurück"), h("h1", null, RECHT[id])), teil];
+  return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("mehr") }, ic("links"), "Zurück"), h("h1", null, RECHT[art])), teil];
 }
 function anmeldeHinweis() {
   return h("p", { class: "mini leise" }, "Mit der Anmeldung speicherst du deine Daten online. ", h("button", { type: "button", class: "text-knopf klein inline", "data-k": "anmelde-datenschutz", onclick: () => rechtOeffnen("datenschutz") }, "Datenschutz"));

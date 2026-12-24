@@ -5,6 +5,7 @@ Immer auf Deutsch antworten, kurz und einfach. Zuerst [UEBERGABE.md](UEBERGABE.m
 - Große Quelldateien (src/43-extras.js, src/30-ansichten.js, src/stil.css, je über 100 KB; tests/gym_test.js 130 KB) nie ganz lesen: `grep -n`, dann Ausschnitte mit `sed -n`.
 - Nie lesen: website/, .cache/, firebase/ (SDK), studien/studien.json (Daten), media/, Bilder.
 - Tests: `node tests/gym_test.js 2>&1 | tail -30`; bei Fehlern nur die Fehlerzeilen ansehen.
+- Neue oder geänderte Texte: am Ende `node tests/englisch_test.js` (im Hintergrund, ~6 Min.). Funde in src/i18n_fix.json ergänzen.
 - GitHub-Minuten sparen (Gratis-Kontingent war am 11.12.2026 leer): jeder Push auf main startet einen Lauf von etwa 5 Minuten. Deshalb auf dem Arbeitszweig sammeln und erst am Ende einmal gebündelt auf main bringen, nicht nach jedem kleinen Schritt pushen. Reine .md-Änderungen starten keinen Lauf.
 - Gedächtnisnetz (Connector KI-Zentrale): vor größeren Aufgaben `gedaechtnis_suchen`, am Ende Entscheidungen, Regeln, Fallen und Offenes mit `gedaechtnis_merken` (p = kraftbuch), ohne dass Fabian es sagt. Offenes in UEBERGABE.md unter „## Offen“ aktuell halten, Erledigtes dort streichen.
 - Jede Aufgabe hat ein Ziel und ein „fertig ist, wenn …“. Fertig heißt geprüft und belegt (Test, Bild oder Live-Seite), nicht nur geschrieben.

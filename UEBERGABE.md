@@ -33,6 +33,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Frage an Fabian: Ältere Trainings beim bewegten Gewicht auch so rechnen (beide Hanteln und Seiten)? Geht nur, wenn er je Hantel und je Seite eingetragen hat.
 
 ## Stand
+- 24.12.: 3.169.0 = Englisch vollständig. Datum/Zahlen nie fest „de-DE“, sondern `gebiet()`, Eingabefelder `kgEingabe` (src/10-kern.js). Texte außerhalb der Seite (confirm, prompt, share, canvas) durch `enText` (src/30-ansichten.js). Datenschutz/Regeln in zwei Fassungen (src/seiten/*.en.html), immer beide ändern. Prüfen: `node tests/englisch_test.js` (~6 Min., läuft nicht in GitHub).
 - 24.12.: 3.168.0 = Übungsseite ruhiger: nach dem ersten Training Bestwerte und Kurve oben, Seltenes als Zeile mit `klappTeil` (src/30-ansichten.js, Auf-Zustand in `S.para.auf`). Nächster Punkt: doku/ideen.md.
 - 24.12.: 3.167.0 = Rückmeldung, Stillstand und Kurve je Wiederholungsbereich (`bereiche(uid, ort, ab)` in src/10-kern.js, null bei nur einem Bereich). Gewichte anzeigen mit `gewText`/`gewZahl`/`gewEinheit`, nie fest „kg“ bei Werten einer Übung.
 - 24.12.: 3.165.0 = Stangengewicht frei (`stangeVon(g, uid)`, `einst.smStange`, je Gym `einst.smOrte[ort]`). Gewichte zur Stange immer mit Übung rechnen: `naechstesGewicht(kg, g, stufen, uid)`, `scheibenFuer(kg, g, uid)` (auch Pfund). Nächste Punkte: doku/ideen.md.
@@ -71,7 +72,7 @@ Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über d
 2. Prüfen, dass Drive die Änderung gespiegelt hat.
 3. Weitere Dokumente im selben Ordner ablegen; vorhandene aktualisieren, nichts löschen ohne Sicherung.
 4. Nachtschicht-2026-12-22.md dort mit dem Stand 3.142.0 aus dem Doc ergänzen.
-5. Ideenliste.md dort durch doku/ideen.md aus dem Repo ersetzen (Stand 3.168.0).
+5. Ideenliste.md dort durch doku/ideen.md aus dem Repo ersetzen (Stand 3.169.0).
 6. app-stores.md dort durch doku/app-stores.md ersetzen (Fassung in Drive ist vom 24.12. früh).
 
 ## Regeln für alle Projekte (Kurzfassung)

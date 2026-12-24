@@ -96,8 +96,8 @@ async function makrosAufBild(bild, mak) {
       const spalte = (c.width - 2 * rand) / teile.length, zahlGr = Math.round(c.width * 0.058), wortGr = Math.round(c.width * 0.032);
       teile.forEach(([name, wert, einheit], i) => {
         const x = rand + i * spalte;
-        g.fillStyle = "#fff"; g.font = "700 " + zahlGr + "px system-ui, -apple-system, sans-serif"; g.fillText(String(wert) + einheit, x, c.height - rand - wortGr * 1.5);
-        g.fillStyle = "rgba(255,255,255,.85)"; g.font = "500 " + wortGr + "px system-ui, -apple-system, sans-serif"; g.fillText(name === "kcal" ? "kcal" : name, x, c.height - rand);
+        g.fillStyle = "#fff"; g.font = "700 " + zahlGr + "px system-ui, -apple-system, sans-serif"; g.fillText(String(wert) + enText(einheit), x, c.height - rand - wortGr * 1.5);
+        g.fillStyle = "rgba(255,255,255,.85)"; g.font = "500 " + wortGr + "px system-ui, -apple-system, sans-serif"; g.fillText(enText(name), x, c.height - rand);
       });
       const daten = c.toDataURL("image/jpeg", q);
       if (daten.length <= BILD_MAX) return daten;
@@ -249,7 +249,7 @@ function kommVorschau(p) {
     K.liste.slice(-2).map((c) => h("p", { class: "komm-kurz", translate: "no", onclick: () => kommAuf(p.id) }, h("strong", null, c.name || "Jemand"), " ", c.text)));
 }
 function feedZeit(t) {
-  const m = Math.round((jetzt() - t) / 60000), d = new Date(t), uhrzeit = d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  const m = Math.round((jetzt() - t) / 60000), d = new Date(t), uhrzeit = d.toLocaleTimeString(gebiet(), { hour: "2-digit", minute: "2-digit" });
   const heute = new Date(jetzt()); heute.setHours(0, 0, 0, 0);
   if (m < 1) return "gerade eben"; if (m < 60) return "vor " + m + (m === 1 ? " Minute" : " Minuten");
   if (t >= heute.getTime()) return "heute, " + uhrzeit; if (t >= heute.getTime() - TAG) return "gestern, " + uhrzeit;

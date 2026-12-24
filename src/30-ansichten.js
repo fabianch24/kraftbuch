@@ -120,26 +120,50 @@ function englischeNamen() {
   const m = new Set(); for (const e of alle) for (const n of [e && e.name_en, e && e.vne]) if (n && n.length > 2) m.add(n);
   EN_NAMEN_ZAHL = alle.length; return (EN_NAMEN = [...m].sort((a, b) => b.length - a.length));
 }
+// ab 3.169: enText übersetzt auch, was nicht in der Seite steht (Rückfragen, Teilen, Bilder). Ein Beobachter übersetzt, was ohne
+// render() neu in die Seite kommt (Suchlisten, Dialoge), dort standen deutsche Reste. EN_FERTIG: schon Übersetztes nicht noch einmal.
+const EN_KURZ = /^(Wdh|Uhr| von)$/, EN_FERTIG = new WeakMap();
+let EN_BEOBACHTER = null;
+function enText(t) {
+  if (!t || !S.db || S.db.einst.sprache !== "en" || !BUCHSTABE.test(t)) return t;
+  if (!I18N_TEILE) I18N_TEILE = Object.keys(I18N_EN).filter((k) => k.trim().length > 3 || /^\s\S+\s$/.test(k) || EN_KURZ.test(k)).sort((a, b) => b.length - a.length);
+  const s = t.trim(); if (I18N_EN[s] != null) return t.replace(s, I18N_EN[s]);
+  const namen = englischeNamen(), geschuetzt = []; let r = t;
+  for (const n of namen) if (r.indexOf(n) >= 0) r = ganzeWoerter(r, n, "\u0001" + (geschuetzt.push(n) - 1) + "\u0002");
+  for (const k of I18N_TEILE) if (r.indexOf(k) >= 0) r = ganzeWoerter(r, k, I18N_EN[k]);
+  r = r.replace(/\u0001(\d+)\u0002/g, (_, i) => geschuetzt[+i]);
+  return r.replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2"); // Dezimalkomma, nicht das Tausenderzeichen
+}
+function textUebersetzen(n) {
+  if ((n.parentElement && n.parentElement.closest("[translate=no]")) || EN_FERTIG.get(n) === n.nodeValue) return;
+  const v = enText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; EN_FERTIG.set(n, v);
+}
+const EN_ATTRIBUTE = ["placeholder", "aria-label", "title", "alt"];
+function attributeUebersetzen(el) {
+  if (!el.getAttribute || el.closest("[translate=no]")) return;
+  for (const a of EN_ATTRIBUTE) { const v = el.getAttribute(a); if (v) { const w = enText(v); if (w !== v) el.setAttribute(a, w); } }
+}
+function teilUebersetzen(wurzel) {
+  if (wurzel.nodeType === 3) return textUebersetzen(wurzel);
+  if (wurzel.nodeType !== 1) return;
+  const gang = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT);
+  for (let n = gang.nextNode(); n; n = gang.nextNode()) textUebersetzen(n);
+  for (const el of [wurzel, ...wurzel.querySelectorAll("[placeholder],[aria-label],[title],[alt]")]) attributeUebersetzen(el);
+}
 function uebersetzen(wurzel) {
   if (!wurzel || !S.db || S.db.einst.sprache !== "en") return;
-  if (!I18N_TEILE) I18N_TEILE = Object.keys(I18N_EN).filter((k) => k.trim().length > 3 || /^\s\S+\s$/.test(k)).sort((a, b) => b.length - a.length);
-  const namen = englischeNamen();
-  const tr = (t) => {
-    if (!t || !BUCHSTABE.test(t)) return t;
-    const s = t.trim(); if (I18N_EN[s]) return t.replace(s, I18N_EN[s]);
-    const geschuetzt = []; let r = t;
-    for (const n of namen) if (r.indexOf(n) >= 0) r = ganzeWoerter(r, n, "\u0001" + (geschuetzt.push(n) - 1) + "\u0002");
-    for (const k of I18N_TEILE) if (r.indexOf(k) >= 0) r = ganzeWoerter(r, k, I18N_EN[k]);
-    r = r.replace(/\u0001(\d+)\u0002/g, (_, i) => geschuetzt[+i]);
-    return r.replace(/(\d),(\d)/g, "$1.$2");
-  };
-  const gang = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT);
-  for (let n = gang.nextNode(); n; n = gang.nextNode()) { if (n.parentElement && n.parentElement.closest("[translate=no]")) continue; const v = tr(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
-  for (const el of [wurzel, ...wurzel.querySelectorAll("[placeholder],[aria-label],[title]")]) for (const a of ["placeholder", "aria-label", "title"]) {
-    const v = el.getAttribute && el.getAttribute(a); if (v) { const w = tr(v); if (w !== v) el.setAttribute(a, w); } }
+  if (!EN_BEOBACHTER) {
+    EN_BEOBACHTER = new MutationObserver((liste) => {
+      if (S.db.einst.sprache !== "en") return;
+      for (const m of liste) if (m.type === "childList") m.addedNodes.forEach(teilUebersetzen); else textUebersetzen(m.target);
+    });
+    EN_BEOBACHTER.observe(wurzel, { childList: true, characterData: true, subtree: true });
+  }
+  teilUebersetzen(wurzel);
 }
 function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
   const E = (S.db && S.db.einst) || {}, r = document.documentElement;
+  r.lang = E.sprache || "de";
   if (E.farbe && E.farbe !== "blau") r.dataset.farbe = E.farbe; else delete r.dataset.farbe;
   if (E.modus === "hell" || E.modus === "dunkel") r.dataset.modus = E.modus; else delete r.dataset.modus;
   const metas = document.querySelectorAll('meta[name="theme-color"]'); // Statusleiste passend zum festen Erscheinungsbild
@@ -426,7 +450,7 @@ function satzZeile(x, xi, s, si) {
   // ab 3.20: Vorschlag gegenüber dem letzten Mal farbig (grün = mehr, orange = weniger Gewicht), damit man ihn auf einen Blick sieht
   const richtung = (art) => { if (!v.alt || s.ok) return ""; const a = zahl(v.alt[art]), n = zahl(v[art]); if (!(a >= 0) || !(n >= 0) || a === n) return ""; return art === "wdh" && zahl(v.kg) !== zahl(v.alt.kg) ? "" : (n > a) !== (art === "kg" && istHilfe(x.u)) ? " steigt" : " sinkt"; };
   const feld = (art, wert, platz, label) => h("input", { class: "zahl-eingabe" + richtung(art), inputmode: art === "kg" ? "decimal" : "numeric", "data-k": art + "-" + xi + "-" + si, "aria-label": label + (art === "kg" && lb ? " in Pfund" : ""),
-    value: wert == null ? "" : art === "kg" && lb && zahl(wert) >= 0 ? kgText(kgZuLb(zahl(wert))).replace(/\./g, "") : String(wert).replace(".", ","), placeholder: platz == null ? "" : art === "kg" ? kgAnz(platz) : kgText(platz), disabled: s.ok,
+    value: wert == null ? "" : art === "kg" && lb && zahl(wert) >= 0 ? kgEingabe(kgZuLb(zahl(wert))) : String(wert).replace(".", englisch() ? "." : ","), placeholder: platz == null ? "" : art === "kg" ? kgAnz(platz) : kgText(platz), disabled: s.ok,
     oninput: (e) => { const w = e.target.value; s[art] = art === "kg" && lb && zahl(w) >= 0 ? String(lbZuKg(zahl(w))) : w; ls.set("kb-aktiv", S.aktiv); }, onfocus: (e) => { const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (x) { /* ältere Browser */ } }, 0); } });
   const frisch = s.ok && S.frischJetzt === xi + "-" + si; // gerade abgehakt: einmal kurz aufleuchten (ab 3.6)
   // ab 3.26 (Fabian: „beliebigen Satz durch Wischen löschen, auch einen in der Mitte“)
@@ -492,7 +516,7 @@ function viewVerlauf() {
         h("div", { class: "werte klein leise" }, h("span", null, ic("uhr"), " ", dauerText(tr.ende - tr.start)), h("span", null, ic("hantel"), " ", kgText(volumen(tr)) + " kg"), mitListe(tr).length ? h("span", { "data-k": "mit-" + tr.id }, ic("leute"), " mit " + mitText(mitListe(tr))) : null, rek ? h("span", { class: "gold" }, ic("pokal"), " " + rek) : null),
         h("ul", { class: "uebungsliste" }, tr.uebungen.map((x) => { const b = besterSatz(x); return h("li", null, h("span", { class: "zahl leise" }, x.saetze.length + " ×"), " ", h("span", null, uebung(x.u).name, b ? h("span", { class: "leise nowrap" }, " · " + satzKurz(x.u, b)) /* ab 3.84 */ : null)); }))); };
   const mitKopf = []; let monat = "";
-  for (const tr of alle) { const m = new Date(tr.start).toLocaleDateString("de-DE", { month: "long", year: "numeric" }); mitKopf.push(m !== monat ? { m, tr } : { tr }); monat = m; }
+  for (const tr of alle) { const m = new Date(tr.start).toLocaleDateString(gebiet(), { month: "long", year: "numeric" }); mitKopf.push(m !== monat ? { m, tr } : { tr }); monat = m; }
   liste.replaceChildren(h("p", { class: "leise", "data-k": "verlauf-zahl" }, alle.length + (alle.length === 1 ? " Training" : " Trainings") + " insgesamt"),
     ...(alle.length ? mitMehr(mitKopf, (x) => x.m ? h("div", { class: "stapel" }, h("h2", { class: "monat" }, x.m), karte(x.tr)) : karte(x.tr), 30) : [leer("Hier stehen deine Trainings, sobald du eins beendet hast.")]));
   return [liste, knopf([ic("plus"), "Training nachtragen"], () => { S.dialog = { art: "wahl", fuer: "tr-neu", gew: [] }; render(); }, "tr-nachtragen", "zweit breit")];
@@ -751,7 +775,7 @@ function viewVorlage() {
 
 /* Einstellungen. Ab 3.148 (Fabian: „zu voll, man findet nichts“): eine kurze Übersicht, jeder Bereich ist eine eigene Seite (S.para.teil). */
 function einstBereiche() {
-  const E = S.db.einst, an = (b) => (b ? "an" : "aus"), plan = aktiverPlan();
+  const E = S.db.einst, an = (b) => (englisch() ? (b ? "on" : "off") : b ? "an" : "aus"), plan = aktiverPlan();
   return [
     ["training", "Training", "Pause " + (E.pauseAuto !== false ? "automatisch" : uhr(E.pause)) + ", Aufwärmsätze " + an(E.aufwaermAuto !== false)],
     ["gewichte", "Gewichte und Hanteln", "Stange " + kgText(E.stange ?? 20) + " kg, Kurzhanteln in " + kgText(E.khSchritt || 2.5) + "-kg-Schritten"],
@@ -954,7 +978,7 @@ function studieKarte(e, namen) {
       e.doi ? h("a", { class: "knopf klein zweit", href: "https://doi.org/" + e.doi, target: "_blank", rel: "noopener" }, "Beim Verlag lesen") : null));
   const auf = h("button", { type: "button", class: "text-knopf links", "data-k": "studie-mehr-" + e.pmid, "aria-expanded": "false", onclick: () => { const zu = mehr.hidden; mehr.hidden = !zu; auf.setAttribute("aria-expanded", zu ? "true" : "false"); auf.textContent = zu ? "Weniger anzeigen" : "Ergebnis und Tipp lesen"; } }, "Ergebnis und Tipp lesen");
   return h("article", { class: "karte studie", "data-k": "studie-" + e.pmid },
-    h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, [e.art, e.jahr, e.studien ? e.studien + " Studien" : null, e.teilnehmer ? e.teilnehmer.toLocaleString("de-DE") + " Teilnehmende" : null].filter(Boolean).join(" · ")), istNeu(e) ? h("span", { class: "marke-neu" }, "Neu") : null),
+    h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, [e.art, e.jahr, e.studien ? e.studien + " Studien" : null, e.teilnehmer ? e.teilnehmer.toLocaleString(gebiet()) + " Teilnehmende" : null].filter(Boolean).join(" · ")), istNeu(e) ? h("span", { class: "marke-neu" }, "Neu") : null),
     h("h3", { translate: e.en ? "no" : null }, e.kurz),
     h("p", { class: "klein leise" }, e.autoren + " · " + e.journal),
     mehr, auf);
@@ -990,7 +1014,7 @@ function dialog() {
     const offen = S.aktiv.uebungen.reduce((a, x) => a + x.saetze.filter((s) => !s.ok).length, 0);
     const spaet = vergessenSeit(S.aktiv), tag = spaet && new Date(spaet).toDateString() !== new Date(jetzt()).toDateString() ? datumText(spaet) + " um " : "um "; // ab 3.160
     inhalt = [h("h2", null, "Training beenden?"),
-      spaet ? h("p", { "data-k": "vergessen" }, "Dein letzter Satz war " + tag + new Date(spaet).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr. Das Training endet dort und dauerte " + dauerText(spaet - S.aktiv.start) + ".") : null, h("p", { class: "leise" }, offen ? offen + (offen === 1 ? " Satz ist nicht abgehakt und wird" : " Sätze sind nicht abgehakt und werden") + " nicht gespeichert." : "Alle Sätze sind abgehakt."),
+      spaet ? h("p", { "data-k": "vergessen" }, "Dein letzter Satz war " + tag + new Date(spaet).toLocaleTimeString(gebiet(), { hour: "2-digit", minute: "2-digit" }) + " Uhr. Das Training endet dort und dauerte " + dauerText(spaet - S.aktiv.start) + ".") : null, h("p", { class: "leise" }, offen ? offen + (offen === 1 ? " Satz ist nicht abgehakt und wird" : " Sätze sind nicht abgehakt und werden") + " nicht gespeichert." : "Alle Sätze sind abgehakt."),
       knopf("Training beenden", trainingBeenden, "beenden-ja", "gruen breit"),
       spaet ? knopf("Bis jetzt zählen (" + dauerText(jetzt() - S.aktiv.start) + ")", () => trainingBeenden(true), "beenden-jetzt", "zweit breit") : null, knopf("Weiter trainieren", zu, "beenden-nein", "zweit breit")];
   } else if (D.art === "verwerfen") {
@@ -1115,7 +1139,7 @@ function dialog() {
 // ab 3.165: Stangengewichte frei eintragen. Leeres Feld = Vorgabe; gespeichert wird immer kg.
 function stangenFeld(titel, k, wert, platz, einheit, setzen) {
   return h("label", { class: "stangen-feld" }, h("span", { class: "dehn" }, titel),
-    h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": k, "aria-label": titel + " in " + einheit, value: wert == null ? "" : kgText(wert), placeholder: kgText(platz), maxlength: 6,
+    h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": k, "aria-label": titel + " in " + einheit, value: wert == null ? "" : kgEingabe(wert), placeholder: kgText(platz), maxlength: 6,
       onchange: (e) => { const t = e.target.value.trim(), n = zahl(t); if (t && !(n >= 0 && n <= (einheit === "lb" ? 220 : 100))) { S.hinweis = "Trag ein Gewicht zwischen 0 und " + (einheit === "lb" ? 220 : 100) + " " + einheit + " ein."; return render(); }
         setzen(t ? n : null); S.db.einst.t = jetzt(); sichern(); render(); } }),
     h("span", { class: "leise" }, einheit));

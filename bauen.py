@@ -73,14 +73,21 @@ def vereinheitlichen(pfade, uid, aus):
             vorschau.resize((112, 112), Image.LANCZOS).save(os.path.join(aus, uid + "-k.webp"), "WEBP", quality=72, method=5)
 
 
-EXTRA = {  # Fabians Wunsch 27.11.: Skullcrusher mit SZ-Stange auf der Schrägbank (Bild: liegendes Trizepsdrücken mit SZ-Stange)
+EXTRA = {  # je Eintrag: RepDB-Bild, Schritte, Tipps, englische Schritte, englische Tipps
+    # Fabians Wunsch 27.11.: Skullcrusher mit SZ-Stange auf der Schrägbank (Bild: liegendes Trizepsdrücken mit SZ-Stange)
     "sz-schraeg-skull": ("ez-bar-lying-tricep-extension", ["Stelle die Schrägbank auf etwa 30 Grad und leg dich mit den Füßen fest am Boden darauf.",
         "Halte die SZ-Stange mit schulterbreitem Griff über der Brust, die Oberarme zeigen leicht nach hinten.", "Beuge nur die Ellbogen und senke die Stange kontrolliert Richtung Stirn oder knapp dahinter.",
-        "Strecke die Arme wieder, ohne die Ellbogen nach außen fallen zu lassen."], ["Die Oberarme bleiben während der Bewegung möglichst ruhig.", "Wähle ein Gewicht, das du ohne Schwung bewegen kannst."]),
+        "Strecke die Arme wieder, ohne die Ellbogen nach außen fallen zu lassen."], ["Die Oberarme bleiben während der Bewegung möglichst ruhig.", "Wähle ein Gewicht, das du ohne Schwung bewegen kannst."],
+        ["Set the bench to about 30 degrees and lie down with your feet firmly on the floor.", "Hold the EZ bar with a shoulder-width grip above your chest, upper arms angled slightly back.",
+        "Bend only your elbows and lower the bar under control towards your forehead or just behind it.", "Straighten your arms again without letting your elbows flare out."],
+        ["Keep your upper arms as still as possible during the movement.", "Pick a weight you can move without swinging."]),
     # Fabians Wunsch 04.12.: einarmige Bizepscurls am Kabelturm (Bild: Curl am Kabel)
     "kabelcurl-einarmig": ("cable-curl", ["Stell den Kabelzug ganz nach unten und häng einen Einzelgriff ein.", "Stell dich seitlich oder frontal zum Turm und greif mit einer Hand im Untergriff, der Arm ist gestreckt.",
         "Beuge den Ellbogen und zieh den Griff Richtung Schulter, der Oberarm bleibt dabei am Körper.", "Senke den Griff langsam, bis der Arm wieder gestreckt ist, dann die andere Seite."],
-        ["Mach mit beiden Armen gleich viele Wiederholungen und beginne mit der schwächeren Seite.", "Lehn dich nicht zurück, damit der Bizeps die Arbeit macht."]),
+        ["Mach mit beiden Armen gleich viele Wiederholungen und beginne mit der schwächeren Seite.", "Lehn dich nicht zurück, damit der Bizeps die Arbeit macht."],
+        ["Set the cable to the lowest position and attach a single handle.", "Stand side-on or facing the cable and grip with one hand, palm up, arm straight.",
+        "Bend your elbow and pull the handle towards your shoulder, keeping your upper arm against your body.", "Lower the handle slowly until your arm is straight, then do the other side."],
+        ["Do the same number of reps with both arms and start with your weaker side.", "Don't lean back, so your biceps do the work."]),
 }
 
 
@@ -125,10 +132,10 @@ def repdb():
         vereinheitlichen(reihe, uid, aus)
         da[uid] = len(reihe)
     # Eigene Übungen ohne RepDB-Eintrag: Bild der ähnlichsten RepDB-Übung (gleicher Zeichenstil) und eine kurze Anleitung
-    for uid, (rid, schritte, tipps) in EXTRA.items():
+    for uid, (rid, schritte, tipps, *en) in EXTRA.items():
         vereinheitlichen([laden(REPDB + "images/flat/" + rid + "-" + teil + ".webp", os.path.join(cache, "bilder", rid + "-" + teil + ".webp")) for teil in ("start", "peak")], uid, aus)
         da[uid] = 2
-        json.dump([schritte, tipps], open(os.path.join(ZIEL, "anleitung", uid + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+        json.dump([schritte, tipps, *en], open(os.path.join(ZIEL, "anleitung", uid + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
     print("RepDB:", len(zeilen), "Übungen,", len(da), "mit Bild")
     return da
 
@@ -142,10 +149,23 @@ def seiten(anbieter):
     if not anbieter["kontakt"]: print("ACHTUNG: Kontaktadresse fehlt noch (src/anbieter.json)")
     loeschen = open(os.path.join(HIER, "src", "31-konto-loeschen.js"), encoding="utf-8").read()
     an, aus = ("KONTO", "OHNE") if anbieter["kontoLoeschen"] else ("OHNE", "KONTO")  # Textteile je nachdem, ob „Konto löschen“ freigeschaltet ist
-    for name in ("datenschutz", "regeln") + (("konto-loeschen",) if anbieter["kontoLoeschen"] else ()):
-        inhalt = lies(name + ".html"); titel, inhalt = inhalt.split("\n", 1)
-        s = lies("rahmen.html").replace("{{INHALT}}", inhalt).replace("{{TITEL}}", titel.removeprefix("<!-- ").removesuffix(" -->"))
-        s = s.replace("{{NAME}}", esc(anbieter["name"])).replace("{{KONTAKT}}", kontakt).replace("{{FIREBASE}}", FIREBASE_VERSION).replace("/*LOESCHEN*/", loeschen)
+    # Ab 3.169 Datenschutz und Regeln auch auf Englisch (<name>.en.html -> <name>-en.html). Änderungen immer in beiden Fassungen.
+    for name in ("datenschutz", "regeln", "datenschutz-en", "regeln-en") + (("konto-loeschen",) if anbieter["kontoLoeschen"] else ()):
+        en = name.endswith("-en")
+        inhalt = lies(name.replace("-en", ".en") + ".html"); titel, inhalt = inhalt.split("\n", 1)
+        rahmen = lies("rahmen.html")
+        if en:
+            for a, b in (('lang="de"', 'lang="en"'), ("Zum Kraftbuch", "To Kraftbuch"), ('href="datenschutz.html">Datenschutz', 'href="datenschutz-en.html">Privacy'),
+                         ('href="regeln.html">Regeln und Hinweise', 'href="regeln-en.html">Rules and notes'), (">Konto löschen<", ">Delete account<")):
+                assert a in rahmen, a; rahmen = rahmen.replace(a, b)
+        if name != "konto-loeschen":
+            andere, wort = (name[:-3], "Deutsch") if en else (name + "-en", "English")
+            rahmen = rahmen.replace("</footer>", f' · <a href="{andere}.html">{wort}</a></footer>')
+        if en and not anbieter["kontakt"]: kontakt = "address coming soon"
+        elif anbieter["kontakt"]: kontakt = f'<a href="mailto:{esc(anbieter["kontakt"])}">{esc(anbieter["kontakt"])}</a>'
+        else: kontakt = "Adresse wird gerade eingerichtet"
+        s = rahmen.replace("{{INHALT}}", inhalt).replace("{{TITEL}}", titel.removeprefix("<!-- ").removesuffix(" -->"))
+        s = s.replace("{{NAME}}", esc(anbieter.get("name_en", anbieter["name"]) if en else anbieter["name"])).replace("{{KONTAKT}}", kontakt).replace("{{FIREBASE}}", FIREBASE_VERSION).replace("/*LOESCHEN*/", loeschen)
         s = re.sub(rf"<!--{aus}-->.*?<!--/{aus}-->", "", s, flags=re.S).replace(f"<!--{an}-->", "").replace(f"<!--/{an}-->", "")
         assert "{{" not in s and "KONTO-->" not in s, name + ": Platzhalter offen"
         open(os.path.join(ZIEL, name + ".html"), "w", encoding="utf-8").write(s)
@@ -208,7 +228,7 @@ def main():
     # Die App startet sofort aus dem Speicher und holt sich im Hintergrund den neuen Stand (wie native Apps). Katalog, Studien und die kleinen
     # Übungsbilder werden nach dem Einrichten im Hintergrund vorgeladen; Bilder und Anleitungen liegen in einem eigenen Speicher, der Updates übersteht.
     version = hashlib.sha1((html + open(os.path.join(ZIEL, "cloud.json"), encoding="utf-8").read()).encode("utf-8")).hexdigest()[:10]  # ab 3.30.1 auch cloud.json: sonst blieb die alte Konfiguration im Speicher des Geräts
-    vorab = ["./", "manifest.webmanifest", "cloud.json", "katalog.json", "studien.json", "datenschutz.html", "regeln.html", "icon-192.png", "apple-touch-icon.png"] + [f"firebase/{FIREBASE_VERSION}/{f}" for f in ("firebase-app.js", "firebase-auth.js", "firebase-firestore.js")]
+    vorab = ["./", "manifest.webmanifest", "cloud.json", "katalog.json", "studien.json", "datenschutz.html", "regeln.html", "datenschutz-en.html", "regeln-en.html", "icon-192.png", "apple-touch-icon.png"] + [f"firebase/{FIREBASE_VERSION}/{f}" for f in ("firebase-app.js", "firebase-auth.js", "firebase-firestore.js")]
     import re as _re; stand = (_re.search(r'const BILD_STAND = "([^"]*)"', app) or [None, ""])[1]  # Bilder werden mit ?Stand geladen
     klein = sorted(f"abb/{n}{stand}" for n in os.listdir(os.path.join(ZIEL, "abb")) if n.endswith("-k.webp")) if os.path.isdir(os.path.join(ZIEL, "abb")) else []
     sw = f"""const CACHE = "kraftbuch-{version}", DAUER = "kraftbuch-bilder-1", VORAB = {json.dumps(vorab)}, KLEIN = {json.dumps(klein, separators=(",", ":"))};

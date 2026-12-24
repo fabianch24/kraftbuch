@@ -90,7 +90,7 @@ async function einladungAnnehmen() {
 async function einladen() {
   if (!schutzStand().code) await schutzLaden();
   const code = schutzStand().code, link = location.origin + location.pathname + "#freund-" + S.nutzer.uid + (code ? "-" + code : ""), text = "Trainier mit mir im Kraftbuch: " + link;
-  try { if (navigator.share) { await navigator.share({ title: "Kraftbuch", text: "Trainier mit mir im Kraftbuch", url: link }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { if (navigator.share) { await navigator.share({ title: "Kraftbuch", text: enText("Trainier mit mir im Kraftbuch"), url: link }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text); S.hinweis = "Link kopiert. Schick ihn deinem Freund."; } catch (e) { S.hinweis = link; }
   render();
 }
@@ -109,6 +109,6 @@ function zusammenZahl(x) {
 // gemeinsame Trainings, Serien), unten kompakte Karten je Person.
 function wannText(dStr) {
   if (!dStr) return ""; const d = new Date(dStr + "T12:00:00"), heute = new Date(jetzt()); heute.setHours(12, 0, 0, 0);
-  const n = Math.round((heute - d) / TAG); return n <= 0 ? "heute" : n === 1 ? "gestern" : n < 7 ? "vor " + n + " Tagen" : d.toLocaleDateString("de-DE", { day: "numeric", month: "numeric" });
+  const n = Math.round((heute - d) / TAG); return n <= 0 ? "heute" : n === 1 ? "gestern" : n < 7 ? "vor " + n + " Tagen" : d.toLocaleDateString(gebiet(), { day: "numeric", month: "numeric" });
 }
 // Ab 3.26 ersetzt das Profil (33-profil.js) die Ansicht „Aktivität“ mit Neuigkeiten und Freundeskarten (Fabian: „weniger ist mehr, vom Text überrumpelt“).
