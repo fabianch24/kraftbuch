@@ -1435,6 +1435,23 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, 'Vergessenes Beenden ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
+  // Deutsche Übungsnamen (ab 3.162): neue, frühere und englische Namen finden dieselbe Übung, nichts Gespeichertes hängt am Namen
+  {
+    const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
+    await p.click(k('tab-uebungen')); await p.waitForSelector(k('ue-liste'));
+    for (const [q, id] of [['Einbeiniges rumänisches Kreuzheben mit Kettlebell', 'rdl'], ['Einarmiges einbeiniges Kettlebell-Romanian Deadlift', 'rdl'],
+      ['one arm single leg kettlebell romanian deadlift', 'rdl'], ['Stirndrücken', 'stirndruecken'], ['Skull Crusher', 'stirndruecken'], ['Multipresse Bankdrücken', 'bankdruecken'], ['Shrug', 'shrug']]) {
+      await p.fill(k('suche'), q);
+      const treffer = await p.evaluate(() => [...document.querySelectorAll('[data-k^="uebung-"]')].slice(0, 6).map((e) => e.dataset.k.slice(7)));
+      ok(treffer.some((t) => t === id || t.endsWith(id)), 'Suche „' + q + '“ findet ' + id + ': ' + treffer.join(', '));
+    }
+    const namen = await p.evaluate(() => { const c = {}; return ['Einarmiges einbeiniges Kettlebell-Romanian Deadlift', 'Einbeiniges rumänisches Kreuzheben, einarmig mit Kettlebell', 'Kurzhantel Preacher Curl', 'Kurzhantel-Preacher-Curl', 'Skullcrusher mit SZ-Stange auf der Schrägbank', 'Langhantel Box-Kniebeuge', 'Kniebeugen'].map((n) => window.__kb.importUebung(n, c)); });
+    ok(namen.join() === 'one-arm-single-leg-kettlebell-romanian-deadlift,one-arm-single-leg-kettlebell-romanian-deadlift,db-preacher-curl,db-preacher-curl,sz-schraeg-skull,barbell-box-squat,kniebeugen', 'Import mit früherem und neuem Namen trifft genau die Übung: ' + namen.join());
+    const halb = await p.evaluate(() => ['one-arm-single-leg-kettlebell-romanian-deadlift', 'barbell-box-squat', 'smith-machine-bench-press', 'db-preacher-curl'].map((id) => window.__kb.uebung(id).name));
+    ok(!halb.some((n) => /Romanian|Deadlift|Box-Kniebeuge Langhantel|^Multipresse|^Kurzhantel Preacher/.test(n)), 'Keine halb englischen Namen: ' + halb.join(' | '));
+    ok(!fehler.length, 'Übungsnamen ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);

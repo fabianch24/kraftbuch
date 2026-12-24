@@ -33,6 +33,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Frage an Fabian: Ältere Trainings beim bewegten Gewicht auch so rechnen (beide Hanteln und Seiten)? Geht nur, wenn er je Hantel und je Seite eingetragen hat.
 
 ## Stand
+- 24.12.: 3.162.0 = Übungsnamen auf Deutsch. Namen ändern: werkzeug/namen_de.json (bzw. VT/GRUPPEN_NAME in werkzeug/katalog.py) und den alten Namen in werkzeug/namen_alt.json ergänzen. Nie Namen als Schlüssel speichern. Aufpassen: „einarm“ im Namen ändert die Rechnung des bewegten Gewichts (zweiHanteln), „halten“ die Einheit (standardBereich).
 - 24.12.: 3.161.0 = Übungskarte kompakter (`.ue-werkzeug`: Variante, Notiz, Tipp in einer Zeile; vorhandene Notiz als `notiz-streifen`). `S.notizAuf[uid]` heißt jetzt nur „Zettel offen“. Nächster Punkt: doku/ideen.md.
 - 24.12.: 3.160.0 = vergessenes Beenden: Haken merkt sich `s.am` (nur im laufenden Training), `vergessenSeit` in src/20-training.js beendet nach 30 Minuten Stille beim letzten Satz. Alte Dauern unverändert. Nächster Punkt: doku/ideen.md.
 - 24.12.: 3.159.0 = ganzes Training durchgespielt (Pause übersteht Neuladen in `kb-timer`, weniger Hinweise und Text). Hinweis-Uhr startet nur bei neuem `S.hinweis`. Nächster Punkt: doku/ideen.md.

@@ -646,6 +646,7 @@ h2.abschnitt { font-size: 15px; color: var(--leise); margin: 6px 2px -4px; }
 :root[data-farbe="blau"] { --blau: #2A62D8; }
 #himmel { display: none; }
 h1 { font-size: 32px; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; }
+h1 { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; } /* ab 3.162: lange Übungsnamen nie abschneiden */
 h2 { font-weight: 650; letter-spacing: -.01em; }
 h3 { font-weight: 650; }
 .gross-titel { font-size: 20px; letter-spacing: -.01em; line-height: 1.25; }

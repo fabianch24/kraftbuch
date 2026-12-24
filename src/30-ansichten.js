@@ -587,7 +587,7 @@ const SYNONYME = [["plank", "unterarmstutz", "planke", "brett"], ["scott", "prea
   ["kabel", "cable", "seilzug", "kabelzug"], ["bizeps", "bicep", "biceps", "bizepscurl"], ["trizeps", "tricep", "triceps"], ["klimmzug", "pull up", "pullup", "chin up", "klimmzuge"],
   ["kniebeuge", "squat", "kniebeugen"], ["kreuzheben", "deadlift"], ["bankdrucken", "bench press", "bankdruck"], ["schulterdrucken", "shoulder press", "overhead press", "military press"],
   ["rudern", "row"], ["ausfallschritt", "lunge", "ausfallschritte"], ["wadenheben", "calf raise", "waden", "calf"], ["beinpresse", "leg press"], ["seitheben", "lateral raise"],
-  ["einarmig", "single arm", "one arm", "einhandig"], ["maschine", "machine", "gerat"], ["liegestutz", "push up", "pushup", "liegestutze"], ["crunch", "sit up", "situp"],
+  ["schulterheben", "shrug", "shrugs", "schulterzucken"], ["einarmig", "single arm", "one arm", "einhandig"], ["maschine", "machine", "gerat"], ["liegestutz", "push up", "pushup", "liegestutze"], ["crunch", "sit up", "situp"],
   ["butterfly", "pec deck", "fly", "flys", "flyes"], ["latziehen", "lat pulldown", "pulldown"], ["beinstrecker", "leg extension"], ["beinbeuger", "leg curl"], ["hip thrust", "huftstossen"],
   ["stirndrucken", "skull crusher", "skullcrusher"], ["frontheben", "front raise"], ["dips", "dip"], ["hammer", "hammercurl"], ["schrag", "incline", "schragbank"], ["negativ", "decline"],
   ["laufband", "treadmill", "laufen", "joggen"], ["fahrrad", "bike", "cycling", "ergometer"], ["rudergerat", "rower", "rowing"], ["dehnen", "stretch"], ["bauch", "core"]];
@@ -604,7 +604,7 @@ function fastGleich(a, b) { // höchstens ein Tippfehler (Buchstabe falsch, zu v
 const SUCH_CACHE = new Map();
 function suchDaten(u) { // je Übung einmal: Name (eigener Teil) und Varianten, als Text, ohne Leerzeichen und als Wörter
   const schluessel = u.id + "|" + u.name + "|" + (VARIANTEN[u.v] || []).length; let d = SUCH_CACHE.get(schluessel); if (d) return d;
-  const name = suchForm([u.name, u.name_en, u.name_de, u.vn, u.vne].filter(Boolean).join(" ")), rest = suchForm(variantenVon(u).map((x) => [x.name, x.name_en, x.name_de, x.vt, x.vte].filter(Boolean).join(" ")).join(" ") + " " + (u.gruppe || ""));
+  const name = suchForm([u.name, u.name_en, u.name_de, u.vn, u.vne, u.alt].filter(Boolean).join(" ")), rest = suchForm(variantenVon(u).map((x) => [x.name, x.name_en, x.name_de, x.vt, x.vte, x.alt].filter(Boolean).join(" ")).join(" ") + " " + (u.gruppe || ""));
   const alles = name + " " + rest + " " + suchForm(muskelnVon(u.id).haupt.map((k) => MUSKEL_NAME[k]).join(" ")) /* ab 3.136: auch nach Muskel suchen, z. B. „hintere Schulter“ */; d = { name, kompakt: alles.replace(/ /g, ""), namekompakt: name.replace(/ /g, ""), woerter: [...new Set(alles.split(" ").filter((w) => w.length > 2))], namewoerter: name.split(" "), alleWoerter: alles.split(" ") };
   SUCH_CACHE.set(schluessel, d); return d;
 }

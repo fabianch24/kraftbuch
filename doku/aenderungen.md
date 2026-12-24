@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.162.0: Übungsnamen auf Deutsch
+- Rund 280 halb englische oder holprige Übungs- und Variantennamen neu, zum Beispiel „Einbeiniges rumänisches Kreuzheben, einarmig mit Kettlebell“, „Stirndrücken“, „Kniebeuge an der Multipresse“. Im Studio übliche Begriffe wie Kettlebell, Hip Thrust oder Face Pull bleiben.
+- Die Suche findet die früheren und die englischen Namen weiter (werkzeug/namen_alt.json).
+- Gespeicherte Trainings, Rekorde und Vorlagen hängen an der Kennung, nicht am Namen; daran ändert sich nichts.
+- Behoben: Ein eigener Export mit einer Variante (z. B. Kurzhantel-Preacher-Curl) landete beim Import auf der Hauptübung.
+
 ## 3.161.0: Kompaktere Übungskarte im Training
 - Variante, Notiz und Tipp stehen in einer Zeile statt untereinander, das Ziel heißt kurz „Wdh“, die Zählregel steht darunter in voller Breite.
 - Eine vorhandene Notiz ist ein schmaler gelber Streifen (höchstens 2 Zeilen), antippen öffnet den Zettel zum Ändern.

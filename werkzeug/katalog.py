@@ -10,6 +10,8 @@ import json, re, sys, pathlib
 ZIEL = pathlib.Path(__file__).resolve().parent.parent / "katalog"
 # Deutsche Namen für Übungen, die bei RepDB nur englisch heißen (ab 3.5, erzeugt von werkzeug/namen.mjs, Korrekturen von Hand direkt dort)
 NAMEN = pathlib.Path(__file__).resolve().parent / "namen_de.json"
+# ab 3.162: frühere deutsche Namen je Kraftbuch-Kennung. Die Suche und der Import eigener Exporte finden sie weiter; bei neuen Umbenennungen ergänzen.
+ALT = pathlib.Path(__file__).resolve().parent / "namen_alt.json"
 # Die 50 Übungen von Kraftbuch 1 und 2 behalten ihre Kennung (gespeicherte Trainings), Bild, Muskeln und Anleitung kommen von RepDB.
 ALIAS = {
     "bankdruecken": "bench-press", "schraegbank": "incline-bench-press", "kh-bank": "db-bench-press", "kh-schraeg": "incline-db-press", "butterfly": "pec-deck",
@@ -158,14 +160,18 @@ KERN = [
 ]
 KERN_SET = set(KERN)
 OHNE_GRUPPE = set()
-GRUPPEN_NAME.update({"push-up": ("Liegestütz", "Push-Up"), "fly": ("Fliegende", "Fly"), "deadlift": ("Kreuzheben", "Deadlift"), "shrug": ("Shrug", "Shrug"),
+GRUPPEN_NAME.update({"push-up": ("Liegestütz", "Push-Up"), "fly": ("Fliegende", "Fly"), "deadlift": ("Kreuzheben", "Deadlift"), "shrug": ("Schulterheben", "Shrug"),
     "crunches": ("Crunches", "Crunches"), "crunch": ("Crunch am Kabel", "Cable Crunch"), "hanging-leg-raise": ("Beinheben", "Leg Raise"), "plank": ("Plank", "Plank"),
     "lunge": ("Ausfallschritt", "Lunge"), "kickback": ("Gluteus-Kickback", "Glute Kickback"), "hip-abduction": ("Abduktion", "Hip Abduction"),
     "calf-raise": ("Wadenheben", "Calf Raise"), "chest-supported-row": ("Brustgestütztes Rudern", "Chest-Supported Row"), "row": ("Einarmiges Rudern", "Single-Arm Row"),
     "back-extension": ("Rückenstrecker", "Back Extension"), "farmers-walk": ("Farmer's Walk", "Farmer's Walk"), "skull-crusher": ("Skull Crusher", "Skull Crusher"),
     "hammer-curl": ("Hammer-Curl", "Hammer Curl"), "ab-wheel-rollout": ("Bauchroller", "Ab Wheel"), "chest-press": ("Brustpresse", "Chest Press"),
     "shoulder-press": ("Schulterdrücken", "Shoulder Press"), "face-pull": ("Face Pull", "Face Pull"), "upright-row": ("Aufrechtes Rudern", "Upright Row"),
-    "close-grip-bench-press": ("Enges Bankdrücken", "Close-Grip Bench Press"), "front-squat": ("Frontkniebeuge", "Front Squat"), "russian-twist": ("Russian Twist", "Russian Twist")})
+    "close-grip-bench-press": ("Enges Bankdrücken", "Close-Grip Bench Press"), "front-squat": ("Frontkniebeuge", "Front Squat"), "russian-twist": ("Russian Twist", "Russian Twist"),
+    # ab 3.162: Gruppennamen ohne Geräte-Reste
+    "pull-through": ("Pull-Through", "Pull-Through"), "double-overhead-carry": ("Beidarmig über Kopf tragen", "Double Overhead Carry"),
+    "kickstand-deadlift": ("Kreuzheben im versetzten Stand", "Kickstand Deadlift"), "reverse-wrist-curl": ("Handgelenk-Curl im Obergriff", "Reverse Wrist Curl"),
+    "reverse-fly": ("Vorgebeugtes Seitheben", "Reverse Fly"), "landmine-press": ("Landmine-Drücken", "Landmine Press")})
 # Doppelt (Fabian: „Butterfly und Butterfly an der Maschine“): ausgeblendet wie AUS, alte Trainings bleiben lesbar
 AUS = AUS | {"machine-chest-fly"}
 
@@ -205,7 +211,7 @@ GERAET_WOERTER = ["smith-machine", "smith", "ez-bar", "barbell", "dumbbell", "db
 VARIANTE = {"barbell": ("Langhantel", "Barbell"), "ez_bar": ("SZ-Stange", "EZ bar"), "trap_bar": ("Trap-Bar", "Trap bar"), "dumbbell": ("Kurzhantel", "Dumbbell"),
             "kettlebell": ("Kettlebell", "Kettlebell"), "cable": ("Kabel", "Cable"), "smith_machine": ("Multipresse", "Smith machine"), "resistance_band": ("Band", "Band"),
             "loop_band": ("Band", "Band"), "plates": ("Hantelscheibe", "Plate"), None: ("Körpergewicht", "Bodyweight")}
-OHNE_GERAET_DE = r"(?i)\b(langhantel|kurzhantel|sz-stangen?|kabelzug|kabel|multipresse|smith-maschine|maschinen?|kettlebell|widerstandsband|einarmige[rsn]?|einarmig)(-|\s+)|\s+(an der maschine|am kabelzug|mit (der )?sz-stange|mit (dem )?widerstandsband|mit kurzhanteln?|mit langhantel)\b"
+OHNE_GERAET_DE = r"(?i)\b(langhantel|kurzhantel|sz-stangen?|kabelzug|kabel|multipresse|smith-maschine|maschinen?|kettlebell|widerstandsband|einarmige[rsn]?|einarmig)(-|\s+)|\s+(an der maschine|am kabelzug|mit (der )?sz-stange|mit (dem )?widerstandsband|mit kurzhanteln?|mit langhantel|an der multipresse|mit kettlebell)\b"
 OHNE_GERAET_EN = r"(?i)\b(barbell|dumbbell|db|ez[- ]bar|cable|smith machine|machine|kettlebell|band|single[- ]arm|one[- ]arm)(-|\s+)|\s+(machine)\b"
 
 
@@ -291,6 +297,29 @@ VT.update({  # ab 3.28: kurze Knöpfe in den zusammengelegten Gruppen
     "smith-machine-bent-over-row": ("Multipresse", "Smith machine"), "smith-machine-reverse-grip-bent-over-row": ("Multipresse Untergriff", "Smith machine, underhand"),
     "machine-reverse-fly": ("Maschine", "Machine"),
 })
+VT.update({  # ab 3.162: auch hier nur kurze Knöpfe statt des vollen Namens
+    "single-leg-romanian-deadlift": ("Einbeinig Kurzhantel", "Single-leg, dumbbell"), "one-arm-single-leg-dumbbell-romanian-deadlift": ("Einbeinig einarmig, Kurzhantel", "Single-leg, single-arm, dumbbell"),
+    "one-arm-single-leg-kettlebell-romanian-deadlift": ("Einbeinig einarmig, Kettlebell", "Single-leg, single-arm, kettlebell"),
+    "kettlebell-single-leg-deadlift": ("Einbeinig Kettlebell", "Single-leg, kettlebell"),
+    "kettlebell-concentration-curl": ("Konzentration Kettlebell", "Concentration, kettlebell"),
+    "kettlebell-deadlift": ("Kettlebell", "Kettlebell"),
+    "kettlebell-sumo-deadlift": ("Sumo Kettlebell", "Sumo, kettlebell"),
+    "kettlebell-goblet-lunge": ("Goblet Kettlebell", "Goblet, kettlebell"),
+    "kettlebell-reverse-lunge": ("Rückwärts Kettlebell", "Reverse, kettlebell"),
+    "lying-tricep-extension": ("Liegend", "Lying"),
+    "single-leg-hip-thrust": ("Einbeinig", "Single-leg"),
+    "single-leg-extension": ("Einbeinig", "Single-leg"),
+    "standing-hip-abduction": ("Stehend", "Standing"),
+    "side-lying-hip-abduction": ("Liegend", "Lying"),
+    "straight-bar-dips": ("Gerade Stange", "Straight bar"),
+    "db-skull-crusher": ("Kurzhantel", "Dumbbell"),
+    "banded-hip-thrust": ("Band", "Band"),
+    "banded-kneeling-hip-thrust": ("Band kniend", "Band, kneeling"),
+    "bicycle-crunch": ("Fahrrad", "Bicycle"),
+    "cross-body-crunch": ("Über Kreuz", "Cross-body"),
+    "decline-crunch": ("Negativbank", "Decline bench"),
+    "nordic-hamstring-curl": ("Nordic Curl", "Nordic curl"),
+})
 ZUSAMMEN.update({"chest-supported-row": ["chest-supported-machine-row", "chest-supported-db-row"], "plank": ["plank", "side-plank"], "push-up": ["push-up"]})
 
 
@@ -351,6 +380,7 @@ def main(quelle):
     rueck = {r: k for k, r in ALIAS.items()}
     deutsch = json.load(open(NAMEN, encoding="utf-8")) if NAMEN.exists() else {}
     zeilen, anleitung, var = [], {}, varianten(alle, rueck, deutsch)
+    frueher = json.load(open(ALT, encoding="utf-8")) if ALT.exists() else {}
     for e in sorted(alle.values(), key=lambda x: x["id"]):
         uid = rueck.get(e["id"], e["id"])
         gruppe = "Dehnen" if e["category"] == "stretching" else "Ausdauer" if e["category"] == "cardio" else GRUPPE.get(e.get("body_part"), "Ganzkörper")
@@ -359,11 +389,12 @@ def main(quelle):
         zeilen.append([uid, e["id"], (deutsch.get(e["id"]) or e.get("name_de") or e["name_en"]).strip(), gruppe, geraet(e), haupt, hilf, "v" if e.get("mechanic") == "compound" else "i",
                        1 if e.get("is_unilateral") else 0, "sp" if "start" in bilder and "peak" in bilder else "m", e.get("met") or 0, (e.get("name_en") or "").strip(), 1 if e["id"] in AUS else 0,
                        *[var.get(e["id"], {}).get(f, "" if f != "vh" else 0) for f in ("v", "vt", "vte", "vh", "vn", "vne")],
-                       0 if (var.get(e["id"], {}).get("v") or gruppenschluessel(e["id"])) in KERN_SET and e["category"] != "stretching" and e["id"] not in OHNE_GRUPPE else 1])
+                       0 if (var.get(e["id"], {}).get("v") or gruppenschluessel(e["id"])) in KERN_SET and e["category"] != "stretching" and e["id"] not in OHNE_GRUPPE else 1,
+                       "|".join(frueher.get(uid, []))])
         anleitung[uid] = [e.get("instructions_de") or [], e.get("tips_de") or [], e.get("instructions_en") or [], e.get("tips_en") or []]
     ZIEL.mkdir(exist_ok=True)
     kopf = {"hinweis": "Erzeugt von werkzeug/katalog.py aus RepDB (free tier, " + str(daten.get("count")) + " Übungen). Exercise data by RepDB (repdb.co).",
-            "felder": ["id", "repdb", "name", "gruppe", "geraet", "haupt", "hilf", "art", "einseitig", "bilder", "met", "name_en", "aus", "v", "vt", "vte", "vh", "vn", "vne", "selten"]}
+            "felder": ["id", "repdb", "name", "gruppe", "geraet", "haupt", "hilf", "art", "einseitig", "bilder", "met", "name_en", "aus", "v", "vt", "vte", "vh", "vn", "vne", "selten", "alt"]}
     (ZIEL / "katalog.json").write_text(json.dumps({**kopf, "uebungen": zeilen}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     (ZIEL / "anleitung.json").write_text(json.dumps(anleitung, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(len(zeilen), "Übungen,", round((ZIEL / "katalog.json").stat().st_size / 1024), "KB Katalog,", round((ZIEL / "anleitung.json").stat().st_size / 1024), "KB Anleitungen")

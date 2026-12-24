@@ -847,10 +847,17 @@ function strongName(name) {
     "standing calf raise (machine)": "machine-calf-raise", "pullover (machine)": "db-pullover", "chest fly (band)": "cable-fly", "incline chest press (machine)": "brustpresse" }; /* ab 3.110 (Fabian: keine englischen Übungen ohne Bilder): auch diese drei auf die nächstliegende deutsche Übung */
   const k = String(name).trim().toLowerCase(); if (!(k in T)) return undefined; const id = T[k]; return id && (KATALOG[id] || UEBUNGEN[id]) ? id : id === null ? null : undefined;
 }
+function importGenau(name) { // Übung mit genau diesem deutschen Namen, heute oder früher
+  const n = suchForm(name).trim(), alle = [...Object.values(UEBUNGEN), ...Object.values(S.db.uebungen).filter((u) => !u.weg), ...Object.values(KATALOG).filter((u) => !u.aus)];
+  const t = alle.find((u) => suchForm(u.name).trim() === n) || alle.find((u) => String(u.alt || "").split("|").some((a) => a && suchForm(a).trim() === n));
+  return t ? t.id : null;
+}
 function importUebung(name, cache) {
   if (cache[name]) return cache[name];
   const fest = strongName(name); if (fest) return (cache[name] = fest);
-  if (fest === null) return (cache[name] = importEigen(name)); const ohne = name.replace(/\s*\(.*?\)\s*/g, " ").trim(), klammer = (name.match(/\((.*?)\)/) || [])[1] || "";
+  if (fest === null) return (cache[name] = importEigen(name));
+  const genau = importGenau(name); if (genau) return (cache[name] = genau); // ab 3.162: eigene Exporte, auch mit früheren Namen und Varianten
+  const ohne = name.replace(/\s*\(.*?\)\s*/g, " ").trim(), klammer = (name.match(/\((.*?)\)/) || [])[1] || "";
   for (const q of [name, (klammer + " " + ohne).trim(), ohne]) { const t = uebungenTreffer(q, null, true)[0]; if (t && suchPunkte(t, suchForm(q).split(" ").filter(Boolean)) != null) return (cache[name] = t.id); }
   // ab 3.110 (Fabian: „auf Englisch, keine Bilder, einfach scheiße“): nie mehr eigene Übungen anlegen, sondern die nächstliegende vorhandene nehmen
   const woerter = suchForm(ohne).split(" ").filter((w) => w.length > 2);
