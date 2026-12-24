@@ -11,7 +11,7 @@ function bestwerteJeWdh(uid) { // schwerstes Gewicht, das schon mit mindestens w
 function kraftRechner(u, r) {
   if (!(r.e1rm > 0) || standardBereich(u.id).einheit !== "wdh" || u.geraet === "kg") return null;
   const best = bestwerteJeWdh(u.id);
-  const zeilen = [1, 3, 5, 8, 10, 12, 15].map((w) => { const roh = w <= 1 ? r.e1rm : r.e1rm / (1 + w / 30), kg = Math.max(stangeVon(u.geraet), naechstesGewicht(roh, u.geraet, 0)); return { w, kg, p: Math.round((roh / r.e1rm) * 100), bisher: best(w) }; });
+  const zeilen = [1, 3, 5, 8, 10, 12, 15].map((w) => { const roh = w <= 1 ? r.e1rm : r.e1rm / (1 + w / 30), kg = Math.max(stangeVon(u.geraet, istLb(u.id) ? null : u.id), naechstesGewicht(roh, u.geraet, 0, istLb(u.id) ? null : u.id)); return { w, kg, p: Math.round((roh / r.e1rm) * 100), bisher: best(w) }; });
   return h("section", { class: "karte", "data-k": "kraftrechner" }, h("h2", null, "Kraftrechner"),
     h("p", { class: "klein leise" }, "Geschätzt aus deinem Maximum (" + kgText(Math.round(r.e1rm * 2) / 2) + " kg): so viel schaffst du etwa bis zum Versagen. Für Arbeitssätze mit 1 bis 3 Wiederholungen Reserve etwas weniger. Rechts dein bestes Gewicht mit mindestens so vielen Wiederholungen."),
     h("div", { class: "rechner", role: "table", "aria-label": "Gewicht je Wiederholungszahl" },
@@ -1255,10 +1255,11 @@ function tastLeiste() {
 function plattenZeile(el) {
   const m = el && /^kg-(\d+)-\d+$/.exec(el.getAttribute("data-k") || ""), x = m && S.aktiv && S.aktiv.uebungen[+m[1]], g = x && uebung(x.u).geraet;
   const kg = x && zahl(el.value || el.placeholder);
-  const sch = (g === "lh" || g === "sz") && kg > 0 ? scheibenFuer(kg, g) : null;
+  const sch = hatStange(g) && kg > 0 ? scheibenFuer(istLb(x.u) ? lbZuKg(kg) : kg, g, x.u) : null; // Feld und Platzhalter stehen in der Einheit der Übung
   if (!sch) return "";
-  if (!sch.seite.length && !sch.rest) return "Nur die Stange (" + kgText(sch.stange) + " kg)";
-  return "Pro Seite: " + (sch.seite.map(kgText).join(" + ") || "nichts") + " kg" + (sch.rest ? " · " + kgText(sch.rest) + " kg gehen nicht auf" : "");
+  const e = " " + sch.einheit;
+  if (!sch.seite.length && !sch.rest) return "Nur die Stange (" + kgText(sch.stange) + e + ")";
+  return "Pro Seite: " + (sch.seite.map(kgText).join(" + ") || "nichts") + e + (sch.rest ? " · " + kgText(sch.rest) + e + " gehen nicht auf" : "");
 }
 for (const art of ["focusin", "input"]) document.addEventListener(art, (e) => {
   const p = document.querySelector(".tast-platten"); if (p && e.target.matches && e.target.matches(".satz input.zahl-eingabe")) p.textContent = plattenZeile(e.target);

@@ -116,10 +116,19 @@ function standardBereich(u) {
 const gewichtsSchritt = (g) => { const E = S.db.einst, kleinste = Math.min(...((E.scheiben && E.scheiben.length) ? E.scheiben : [1.25]));
   return g === "kh" || g === "kb" ? E.khSchritt || 2.5 : g === "lh" || g === "sm" || g === "sz" ? Math.max(E.schritt || 2.5, 2 * kleinste) : E.schritt || 2.5; };
 // Gewicht der leeren Stange (ab 3.17: SZ-Stange eigenes Gewicht, Standard 10 kg, Fabian: „SZ-Stange hat keine 20 kg“)
-const stangeVon = (g) => (g === "lh" || g === "sm" ? S.db.einst.stange || 20 : g === "sz" ? S.db.einst.szStange || 10 : 0);
-function naechstesGewicht(kg, g, stufen) { // auf das nächste machbare Gewicht runden und um stufen Schritte verschieben
-  const s = gewichtsSchritt(g), basis = stangeVon(g);
-  return Math.max(basis, Math.round((Math.round((kg - basis) / s) + stufen) * s * 100) / 100 + basis);
+// ab 3.165: die Multipresse hat ein eigenes Gewicht (einst.smStange), je Gym/Gerät auch ein anderes (einst.smOrte[ort]); 0 ist erlaubt (Gegengewicht).
+// Ohne Angabe gilt wie bisher die Langhantel. In Pfund-Übungen wird die unveränderte 20- oder 15-kg-Stange zur 45- oder 35-lb-Stange.
+const hatStange = (g) => g === "lh" || g === "sm" || g === "sz";
+function stangeVon(g, uid) {
+  if (!hatStange(g)) return 0;
+  const E = S.db.einst, kg = g === "sz" ? E.szStange ?? 10 : g === "sm" ? (E.smOrte || {})[uid ? ortAktuell(uid) : ""] ?? E.smStange ?? E.stange ?? 20 : E.stange ?? 20;
+  return uid && istLb(uid) ? (kg === 20 ? lbZuKg(45) : kg === 15 ? lbZuKg(35) : kg) : kg;
+}
+function naechstesGewicht(kg, g, stufen, uid) { // auf das nächste machbare Gewicht runden und um stufen Schritte verschieben
+  const basis = stangeVon(g, uid);
+  if (uid && istLb(uid) && hatStange(g)) { const b = kgZuLb(basis); return lbZuKg(Math.max(b, Math.round((Math.round((kgZuLb(kg) - b) / 5) + stufen) * 500) / 100 + b)); } // Pfund-Scheiben: 5-lb-Schritte ab der Stange
+  const s = gewichtsSchritt(g);
+  return Math.max(basis, Math.round(((Math.round((kg - basis) / s) + stufen) * s + basis) * 100) / 100);
 }
 // Richtwerte Arbeitssätze pro Muskel und Woche (ab 2.3): Studien sehen meist 10 bis 20 Sätze als guten Bereich (Schoenfeld, Ogborn & Krieger 2017;
 // Baz-Valle et al. 2022). Muskeln, die bei Grundübungen stark mitarbeiten (vordere Schulter, unterer Rücken), brauchen weniger eigene Sätze. Hilfsmuskeln zählen halb.
@@ -237,7 +246,7 @@ function letzteZwei(uid, ohne, wie) { const aus = []; for (const tr of trainings
 function bereichWechsel(x, ohne) {
   const l = letzteZwei(x.u, ohne)[0], std = standardBereich(x.u); if (!l || !x.ziel || std.einheit !== "wdh" || istHilfe(x.u)) return null;
   const arbeit = l.x.saetze.filter((s) => s.ok && s.art !== "w" && s.kg > 0 && s.wdh > 0); if (!arbeit.length) return null;
-  const best = arbeit.reduce((a, s) => (e1rm(s.kg, s.wdh) > e1rm(a.kg, a.wdh) ? s : a)), kg = naechstesGewicht(e1rm(best.kg, best.wdh) / (1 + (x.ziel + 2) / 30), uebung(x.u).geraet, 0);
+  const best = arbeit.reduce((a, s) => (e1rm(s.kg, s.wdh) > e1rm(a.kg, a.wdh) ? s : a)), kg = naechstesGewicht(e1rm(best.kg, best.wdh) / (1 + (x.ziel + 2) / 30), uebung(x.u).geraet, 0, x.u);
   if (!(kg > 0)) return null;
   const bereich = x.bis > x.ziel ? x.ziel + " bis " + x.bis : String(x.ziel);
   return { text: "Mit " + bereich + " Wiederholungen hast du diese Übung noch nicht gemacht. Zuletzt " + kgText(best.kg) + " kg × " + best.wdh + ", heute also etwa " + kgText(kg) + " kg.", kg, wdh: x.ziel, ohneQuelle: true };
@@ -252,13 +261,13 @@ function empfehlungRoh(x, ohne) {
   if (std.einheit !== "wdh") return arbeit.every((s) => s.wdh >= bis) ? { text: "Letztes Mal alle Sätze mit " + bis + " " + e + ". Heute eine schwerere Variante oder etwas länger.", kg: top || null, wdh: bis }
     : { text: "Heute je Satz etwas länger als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: top || null, mehr: true };
   if (arbeit.every((s) => s.wdh >= bis)) {
-    if (hilfe && top > 0) { const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? -2 : -1);
+    if (hilfe && top > 0) { const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? -2 : -1, x.u);
       return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + (neu > 0 ? "nur noch " + last(neu) : "ohne Hilfe") + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null }; }
     if (top === 0) return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft. Heute 1 bis 2 Wiederholungen mehr oder eine schwerere Variante.", kg: null, wdh: bis + 1 };
-    const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? 2 : 1);
+    const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? 2 : 1, x.u);
     return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + kgText(neu) + " kg mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null };
   }
-  const leichterKg = (stufen, anteil) => !hilfe ? naechstesGewicht(top * anteil, geraet, stufen) : anteil < 1 ? Math.max(naechstesGewicht(top * 1.1, geraet, 0), naechstesGewicht(top, geraet, 1)) : naechstesGewicht(top, geraet, -stufen);
+  const leichterKg = (stufen, anteil) => !hilfe ? naechstesGewicht(top * anteil, geraet, stufen, x.u) : anteil < 1 ? Math.max(naechstesGewicht(top * 1.1, geraet, 0, x.u), naechstesGewicht(top, geraet, 1, x.u)) : naechstesGewicht(top, geraet, -stufen, x.u);
   if (top === 0) return { text: "Schaff je Satz eine Wiederholung mehr als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: null, mehr: true };
   const summe = (y) => y.saetze.filter((s) => s.ok && s.art !== "w" && s.kg === top).reduce((a, s) => a + s.wdh, 0), alt = v ? summe(v.x) : 0, zuletzt = summe(l.x);
   const zurueck = alt > 0 && zuletzt < alt && (arbeit.some((s) => s.rir === 0 || s.art === "f") || zuletzt < alt * 0.85);

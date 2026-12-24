@@ -57,11 +57,11 @@ function vorschlag(x, i) {
     // ab 3.150: beim ersten Mal mit der Übung darf der Schritt größer sein, bis das Gewicht passt
     const f = erstesMal(x.u, ohne) ? Math.min(0.9, (1 + zahl(oben.wdh) / 30) / (1 + (ziel0 + 2) / 30)) : 0.9;
     wdh = ziel0;
-    if (hilfe) { kg = Math.max(naechstesGewicht(zahl(oben.kg) / f, g, 0), naechstesGewicht(zahl(oben.kg), g, 1)); runter = true; }
-    else { kg = naechstesGewicht(zahl(oben.kg) * f, g, 0); if (!(kg < zahl(oben.kg))) kg = naechstesGewicht(zahl(oben.kg), g, -1); runter = kg < zahl(oben.kg); } }
+    if (hilfe) { kg = Math.max(naechstesGewicht(zahl(oben.kg) / f, g, 0, x.u), naechstesGewicht(zahl(oben.kg), g, 1, x.u)); runter = true; }
+    else { kg = naechstesGewicht(zahl(oben.kg) * f, g, 0, x.u); if (!(kg < zahl(oben.kg))) kg = naechstesGewicht(zahl(oben.kg), g, -1, x.u); runter = kg < zahl(oben.kg); } }
   else if (oben && oben.ok && oben.art !== "w" && !warm && zahl(oben.kg) > 0 && ziel0 && oben.rir >= 4 && zahl(oben.wdh) >= ziel0 && standardBereich(x.u).einheit === "wdh") {
-    if (hilfe) { kg = naechstesGewicht(zahl(oben.kg), g, -1); wdh = ziel0; hoch = kg < zahl(oben.kg); }
-    else { kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, 1); if (erstesMal(x.u, ohne)) kg = Math.max(kg, naechstesGewicht(zahl(oben.kg) * 1.2, uebung(x.u).geraet, 0)); /* ab 3.150 */ wdh = ziel0; hoch = kg > zahl(oben.kg); } } /* ab 3.91 (Fabian: Reserve soll etwas bringen): 4+ in Reserve im Bereich → nächster Satz schwerer (Helms u. a. 2016) */
+    if (hilfe) { kg = naechstesGewicht(zahl(oben.kg), g, -1, x.u); wdh = ziel0; hoch = kg < zahl(oben.kg); }
+    else { kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, 1, x.u); if (erstesMal(x.u, ohne)) kg = Math.max(kg, naechstesGewicht(zahl(oben.kg) * 1.2, uebung(x.u).geraet, 0, x.u)); /* ab 3.150 */ wdh = ziel0; hoch = kg > zahl(oben.kg); } } /* ab 3.91 (Fabian: Reserve soll etwas bringen): 4+ in Reserve im Bereich → nächster Satz schwerer (Helms u. a. 2016) */
   else if (oben && oben.ok && oben.art !== "w" && !warm) { kg = oben.kg; wdh = alt ? alt.wdh : oben.wdh;
     // ab 3.20 (Fabian: „letztes Mal 10, dann 11 vorschlagen“): auch die weiteren Sätze je eine Wiederholung mehr, solange das Gewicht gleich bleibt
     if (alt && emp && emp.mehr && zahl(oben.kg) === zahl(alt.kg)) wdh = Math.min(alt.wdh + 1, x.bis || alt.wdh + 1); }
@@ -71,7 +71,7 @@ function vorschlag(x, i) {
   else if (oben) { const vo = vorschlag(x, i - 1); kg = zahl(oben.kg); wdh = zahl(oben.wdh); if (!(kg >= 0)) kg = vo.kg; if (!(wdh > 0)) wdh = vo.wdh; }
   if (wdh == null && x.ziel) wdh = x.ziel;
   if (kg == null && !warm) { const sg = startGewicht(x, ohne); if (sg && sg.kg) kg = sg.kg; } // ab 3.150: vorsichtiges Startgewicht (45-einstieg.js)
-  if (S.aktiv && S.aktiv.leicht && !warm && kg > 0 && !(oben && oben.ok && oben.art !== "w")) kg = naechstesGewicht(kg * (hilfe ? 1.1 : 0.9), g, 0); // ab 3.54: leichte Woche 10 Prozent leichter
+  if (S.aktiv && S.aktiv.leicht && !warm && kg > 0 && !(oben && oben.ok && oben.art !== "w")) kg = naechstesGewicht(kg * (hilfe ? 1.1 : 0.9), g, 0, x.u); // ab 3.54: leichte Woche 10 Prozent leichter
   return { kg, wdh, alt, runter, hoch };
 }
 function satzAbhaken(xi, si) {
@@ -249,15 +249,15 @@ function arbeitsGewicht(x) {
   const fertig = x.saetze.filter((s) => s.ok && s.art !== "w"); return fertig.length ? fertig[fertig.length - 1].kg : null;
 }
 // Aufwärmsätze vor den Arbeitssätzen. Leiter nach Anzahl: 1 Satz 60 Prozent; 2 Sätze 50 und 75 Prozent; 3 Sätze 40, 60 und 80 Prozent (bei leichten Gewichten unter 60 kg höchstens 2 Stufen), gerundet
-function aufwaermLeiter(w, g, n) {
-  const schritt = gewichtsSchritt(g), min = g === "lh" || g === "sz" ? stangeVon(g) : 0, rund = (k) => Math.max(min, Math.round(k / schritt) * schritt);
+function aufwaermLeiter(w, g, n, uid) {
+  const rund = (k) => naechstesGewicht(k, g, 0, uid); // ab 3.165: passt zur Stange (Scheiben lassen sich stecken)
   const roh = n <= 1 ? [[0.6, 5]] : n === 2 || w < 60 ? [[0.5, 6], [0.75, 3]] : [[0.4, 8], [0.6, 5], [0.8, 3]];
   return roh.map(([p, wdh]) => ({ kg: rund(w * p), wdh, art: "w", ok: false })).filter((s, i, a) => s.kg < w && (!i || s.kg > a[i - 1].kg));
 }
 function aufwaermen(xi) {
   const x = S.aktiv.uebungen[xi], w = arbeitsGewicht(x), g = uebung(x.u).geraet;
   if (!(w > 0)) { S.hinweis = "Trag zuerst das Arbeitsgewicht ein, dann rechnet das Kraftbuch die Aufwärmsätze aus."; return; }
-  const stufen = istHilfe(x.u) ? [{ kg: naechstesGewicht(w, g, 2), wdh: 6, art: "w", ok: false }] : aufwaermLeiter(w, g, 3); // Aufwärmen mit mehr Hilfe
+  const stufen = istHilfe(x.u) ? [{ kg: naechstesGewicht(w, g, 2, x.u), wdh: 6, art: "w", ok: false }] : aufwaermLeiter(w, g, 3, x.u); // Aufwärmen mit mehr Hilfe
   // ab 3.26 (Fabian: „wieso kommen gleich drei Aufwärmsätze, wenn man einen hinzufügen möchte“): je Tippen genau ein Satz, die nächste Stufe der Leiter
   const da = x.saetze.filter((s) => s.art === "w"), neu = stufen.length ? stufen[da.length] || { ...stufen[stufen.length - 1] } : null;
   if (!neu) { S.hinweis = "Bei diesem Gewicht brauchst du keinen Aufwärmsatz."; return; }
@@ -279,17 +279,18 @@ function aufwaermAutomatik(A) {
     const hat = x.aw != null, n0 = hat ? x.aw : auto && grosseGrundUebung(x.u) ? (warm.has(uebung(x.u).gruppe) ? 1 : 2) : 0, g = uebung(x.u).geraet;
     if (!(n0 > 0) || x.saetze.some((s) => s.art === "w")) return;
     const w = arbeitsGewicht(x); if (!(w > 0) || (!hat && w < 30)) return;
-    const leiter = aufwaermLeiter(w, g, n0); if (!leiter.length) return;
+    const leiter = aufwaermLeiter(w, g, n0, x.u); if (!leiter.length) return;
     x.saetze.unshift(...leiter); x.aw0 = leiter.length; warm.add(uebung(x.u).gruppe);
   });
 }
-// Scheibenrechner: welche Scheiben auf jede Seite der Stange
-const SCHEIBEN = [25, 20, 15, 10, 5, 2.5, 1.25];
-function scheibenFuer(kg, g) {
-  const stange = g === "sz" ? stangeVon("sz") : S.db.einst.stange || 20; let rest = Math.round(((kg - stange) / 2) * 100) / 100;
+// Scheibenrechner: welche Scheiben auf jede Seite der Stange. Ab 3.165 auch Multipresse (eigenes Stangengewicht je Gym) und Pfund-Übungen (Pfund-Scheiben).
+const SCHEIBEN = [25, 20, 15, 10, 5, 2.5, 1.25], SCHEIBEN_LB = [45, 35, 25, 10, 5, 2.5];
+function scheibenFuer(kg, g = "lh", uid) {
+  const lb = !!uid && istLb(uid), in_ = (k) => (lb ? kgZuLb(k) : k), stange = in_(stangeVon(g, uid)); let rest = Math.round(((in_(kg) - stange) / 2) * 100) / 100;
   if (!(rest >= 0)) return null;
-  const seite = []; for (const p of [...((S.db.einst.scheiben && S.db.einst.scheiben.length) ? S.db.einst.scheiben : SCHEIBEN)].sort((a, b) => b - a)) while (rest >= p - 0.001) { seite.push(p); rest = Math.round((rest - p) * 100) / 100; }
-  return { stange, seite, rest: Math.round(rest * 200) / 100 };
+  const da = lb ? SCHEIBEN_LB : (S.db.einst.scheiben && S.db.einst.scheiben.length) ? S.db.einst.scheiben : SCHEIBEN;
+  const seite = []; for (const p of [...da].sort((a, b) => b - a)) while (rest >= p - 0.001) { seite.push(p); rest = Math.round((rest - p) * 100) / 100; }
+  return { stange, seite, rest: Math.round(rest * 200) / 100, einheit: lb ? "lb" : "kg" };
 }
 function tauschen(xi, u) { const x = S.aktiv.uebungen[xi]; x.u = u; delete x.kg; for (const s of x.saetze) if (!s.ok) { s.kg = null; s.wdh = null; } S.hinweis = "Getauscht gegen " + uebung(u).name + "."; sichern(); }
 // Stoppuhr für Zeitübungen (ab 3.17, Fabian: „Ausdauerübungen mit einem Timer, den man stoppen kann, wenn man fertig ist, bzw. Stoppuhr bei Plank“).

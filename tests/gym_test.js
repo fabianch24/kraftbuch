@@ -1472,6 +1472,42 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, 'Bereiche ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
+  // ab 3.165: Stange der Multipresse eigens und frei (auch je Gym), krumme Gewichte, Pfund, gespeicherte Trainings unverändert, Aufwärm-Tipp
+  {
+    const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
+    await p.evaluate(() => { const K = window.__kb, t = Date.now() - 864e5; K.S.db.einst.aufwaermAuto = false;
+      K.S.db.vorlagen.sm = { id: 'sm', name: 'sm', t, uebungen: [{ u: 'smith-machine-squat', saetze: 1, ziel: 8, bis: 12 }] };
+      K.S.db.trainings.alt = { id: 'alt', name: 'alt', t, start: t, ende: t + 36e5, uebungen: [{ u: 'smith-machine-squat', ziel: 8, bis: 12, saetze: [{ kg: 40, wdh: 8, art: 'n', ok: true }] }] }; });
+    const alt = await p.evaluate(() => JSON.stringify(window.__kb.S.db.trainings.alt));
+    ok(await p.evaluate(() => { const K = window.__kb; return K.scheibenFuer(60, 'sm', 'smith-machine-squat').stange === 20; }), 'Multipresse ohne Angabe rechnet wie die Langhantel');
+    await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'gewichte' })); await p.fill(k('sm-stange'), '11,5'); await p.press(k('sm-stange'), 'Tab');
+    const krumm = await p.evaluate(() => { const K = window.__kb, u = 'smith-machine-squat', s = K.scheibenFuer(41.5, 'sm', u);
+      return { sm: K.S.db.einst.smStange, lh: K.scheibenFuer(60, 'lh').stange, seite: s.seite.join(), rest: s.rest, naechst: K.naechstesGewicht(40, 'sm', 1, u), rund: K.scheibenFuer(40, 'sm', u).rest }; });
+    ok(krumm.sm === 11.5 && krumm.lh === 20 && krumm.seite === '15' && krumm.rest === 0 && krumm.naechst === 41.5 && krumm.rund > 0, 'Krumme Stange 11,5 kg: Scheiben und nächstes Gewicht (3.165): ' + JSON.stringify(krumm));
+    await p.fill(k('sm-stange'), '500'); await p.press(k('sm-stange'), 'Tab');
+    ok(await p.evaluate(() => window.__kb.S.db.einst.smStange) === 11.5, 'Unsinniges Stangengewicht wird nicht gespeichert');
+    // Gym je Übung: eigene Stange nur dort, 0 kg erlaubt
+    await p.evaluate(() => { const K = window.__kb; K.S.db.einst.ort = { 'smith-machine-squat': 'Studio B' }; K.zeige('training'); });
+    await p.click(k('vorlage-start-sm')); await p.waitForSelector(k('ok-0-0'));
+    ok(/Aufwärmen/.test(await p.textContent(k('aufwaerm-tipp'))), 'Aufwärmsätze werden an der ersten großen Übung erklärt (3.165)');
+    await p.click(k('ue-menue-0')); await p.fill(k('sm-stange'), '7'); await p.press(k('sm-stange'), 'Tab');
+    const orte = await p.evaluate(() => ({ e: window.__kb.S.db.einst.smOrte, standard: window.__kb.S.db.einst.smStange }));
+    ok(orte.e['Studio B'] === 7 && orte.standard === 11.5, 'Stange je Gym gespeichert (3.165): ' + JSON.stringify(orte));
+    ok(/Stange 7 kg\): 10, 2,5/.test(await p.textContent(k('scheiben'))), 'Menü zeigt Scheiben für die Multipresse: ' + await p.textContent(k('scheiben')));
+    await p.click(k('ue-aufwaermen'));
+    ok(!(await p.$(k('aufwaerm-tipp'))), 'Aufwärm-Tipp verschwindet, sobald es einen Aufwärmsatz gibt');
+    // Pfund: 45-lb-Stange, Pfund-Scheiben, 5-lb-Schritte; eigene Stange in lb
+    const lb = await p.evaluate(() => { const K = window.__kb, u = 'smith-machine-squat', lbKg = (x) => Math.round(x * 45.359237) / 100; K.S.db.einst.lb = { bankdruecken: true, [u]: true };
+      const a = K.scheibenFuer(lbKg(225), 'lh', 'bankdruecken'); K.S.db.einst.smOrte['Studio B'] = lbKg(15); const b = K.scheibenFuer(lbKg(135), 'sm', u);
+      return { a: [a.stange, a.seite.join(), a.rest, a.einheit], b: [b.stange, b.seite.join(), b.rest], n: Math.round(K.naechstesGewicht(lbKg(135), 'sm', 1, u) / 0.45359237) }; });
+    ok(JSON.stringify(lb) === '{"a":[45,"45,45",0,"lb"],"b":[15,"45,10,5",0],"n":140}', 'Pfund: Scheibenrechnung stimmt (3.165): ' + JSON.stringify(lb));
+    await p.click(k('ue-menue-0'));
+    ok(await p.inputValue(k('sm-stange')) === '15' && /lb/.test(await p.textContent(k('scheiben'))), 'Menü in Pfund: Stange und Scheiben in lb');
+    await p.click(k('ue-zu'));
+    ok(await p.evaluate(() => JSON.stringify(window.__kb.S.db.trainings.alt)) === alt, 'Gespeicherte Trainings bleiben unverändert');
+    ok(!fehler.length, 'Stangen ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);

@@ -34,10 +34,10 @@ function startGewicht(x, ohne) {
   const u = uebung(x.u), g = u.geraet, m = gewichteJe(ohne), wdh = x.ziel || standardBereich(x.u).ziel; let quelle = null;
   for (const y of [u, ...variantenVon(u).filter((z) => z.id !== u.id && !istHilfe(z.id))]) { const f = startUmrechnung(y.geraet, g), orte = f && m.get(y.id); if (!orte) continue;
     for (const e of orte.values()) if (e.best > 0 && (!quelle || e.nr < quelle.nr)) quelle = { nr: e.nr, kg: (e.best * f * (y.id === u.id ? 0.9 : 0.8)) / (1 + (wdh + 3) / 30), name: y.name }; }
-  if (quelle) { let kg = naechstesGewicht(quelle.kg, g, 0); if (kg > quelle.kg) kg = naechstesGewicht(quelle.kg, g, -1);
+  if (quelle) { let kg = naechstesGewicht(quelle.kg, g, 0, x.u); if (kg > quelle.kg) kg = naechstesGewicht(quelle.kg, g, -1, x.u);
     return { kg: Math.max(kg, gewichtsSchritt(g)), art: "variante", name: quelle.name }; }
   const k = KATALOG[x.u], verbund = k ? k.art === "v" : GRUND.has(x.u), haupt = muskelnVon(x.u).haupt;
-  if (g === "sz" || ((g === "lh" || g === "sm") && verbund)) return { kg: stangeVon(g), art: "stange" };
+  if ((g === "sz" || ((g === "lh" || g === "sm") && verbund)) && stangeVon(g, x.u) > 0) return { kg: stangeVon(g, x.u), art: "stange" };
   if (g === "kh") return { kg: Math.max(gewichtsSchritt(g), naechstesGewicht(verbund ? (haupt[0] === "sv" ? 5 : 7.5) : haupt.some((h) => h === "ss" || h === "sh") ? 2.5 : 5, g, 0)), art: "hantel" };
   return { kg: null, art: "gefuehl" };
 }
@@ -53,6 +53,13 @@ function erstesMalZeile(x, xi) {
     : "Erstes Mal: Nimm ein Gewicht, das du " + ziel + "-mal sauber schaffst.";
   const mehr = xi === 0 && !trainingsNeu().length && S.db.einst.reserve !== false ? " Nach jedem Satz fragt das Kraftbuch, wie viel noch ging, und passt das Gewicht an." : "";
   return h("p", { class: "erstes-mal klein", "data-k": "erstes-mal-" + xi }, text + mehr);
+}
+// ab 3.165: Neue entdecken die Aufwärmsätze sonst zufällig. Ein Satz bei der ersten großen Übung, in den ersten drei Trainings, solange es keinen gibt.
+function aufwaermZeile(x, xi) {
+  const A = S.aktiv;
+  if (A.mobility || A.leicht || trainingsNeu().length >= 3 || x.saetze.some((s) => s.ok)) return null;
+  if (A.uebungen.findIndex((y) => grosseGrundUebung(y.u)) !== xi || A.uebungen.some((y) => y.saetze.some((s) => s.art === "w"))) return null;
+  return h("p", { class: "klein leise", "data-k": "aufwaerm-tipp" }, "Aufwärmen: über die drei Punkte oben kommt ein leichter Satz davor" + (S.db.einst.aufwaermAuto !== false ? ", ab 30 kg macht das Kraftbuch das künftig selbst." : "."));
 }
 // Haken ohne Gewicht: Satz bleibt offen und das Feld ist gleich bereit zum Tippen
 function gewichtFehlt(xi, si) {

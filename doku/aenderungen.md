@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.165.0: Stangengewicht der Multipresse
+- Die Multipresse hat ein eigenes, frei eintragbares Stangengewicht (Einstellungen › Gewichte und Hanteln, auch 0 kg), je Gym auch ein anderes (im Training auf die drei Punkte der Übung). Langhantel und SZ-Stange sind ebenfalls frei eintragbar.
+- Scheiben pro Seite gibt es jetzt auch an der Multipresse, Vorschläge und Aufwärmsätze passen zur Stange.
+- Übungen in Pfund rechnen mit Pfund-Scheiben, 45-lb-Stange und Schritten von 5 lb.
+- Neue bekommen bei der ersten großen Übung einen Satz zu den Aufwärmsätzen.
+- Gespeicherte Trainings bleiben unverändert.
+
 ## 3.164.0: Schwer und leicht getrennt vergleichen
 - Dieselbe Übung einmal mit 5 bis 8 und einmal mit 10 bis 15 Wiederholungen: „Zuletzt“, Vorschlag und Tipp kommen aus dem letzten Training im passenden Bereich. Vorher hieß es am leichten Tag, man solle beim schweren Gewicht bleiben.
 - In einem Bereich, den man noch nie trainiert hat, rechnet das Kraftbuch das Gewicht aus dem letzten Mal um und sagt das im Tipp.

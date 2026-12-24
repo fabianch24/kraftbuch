@@ -403,6 +403,7 @@ function uebungKarte(x, xi) {
     zaehlHinweis(x.u, "zaehl-" + xi),
     tipp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi, onclick: () => tippUm(false) }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
     erstesMalZeile(x, xi), // ab 3.150
+    aufwaermZeile(x, xi), // ab 3.165
     h("div", { class: "saetze", role: "group", "aria-label": "Sätze " + u.name },
       h("div", { class: "satz kopfzeile" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : istHilfe(x.u) ? "Hilfe " : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", null, t))),
       x.saetze.map((s, si) => satzZeile(x, xi, s, si))),
@@ -726,7 +727,7 @@ function einstBereiche() {
   const E = S.db.einst, an = (b) => (b ? "an" : "aus"), plan = aktiverPlan();
   return [
     ["training", "Training", "Pause " + (E.pauseAuto !== false ? "automatisch" : uhr(E.pause)) + ", Aufwärmsätze " + an(E.aufwaermAuto !== false)],
-    ["gewichte", "Gewichte und Hanteln", "Stange " + (E.stange || 20) + " kg, Kurzhanteln in " + kgText(E.khSchritt || 2.5) + "-kg-Schritten"],
+    ["gewichte", "Gewichte und Hanteln", "Stange " + kgText(E.stange ?? 20) + " kg, Kurzhanteln in " + kgText(E.khSchritt || 2.5) + "-kg-Schritten"],
     ["aussehen", "Sprache und Aussehen", (E.sprache === "en" ? "English" : "Deutsch") + ", " + ({ hell: "hell", dunkel: "dunkel" }[E.modus] || "Farbschema wie das Handy")],
     ["plan", "Plan und Kalender", plan ? plan.name : "Noch kein Plan"],
     ["anzeige", "Karten und Zusatzfunktionen", "Ausblenden, Laufen dazuschalten"],
@@ -752,8 +753,11 @@ function einstSeite(teil) {
       schalter("wach-schalter", "Bildschirm anlassen", "Sonst kommt der Pausenton am iPhone erst beim Entsperren", E.wach !== false, (x) => setz("wach", x)),
       schalter("plus-minus", "Plus- und Minus-Knöpfe", "Unter dem Gewicht, ein Gewichtssprung je Tippen", !!E.plusMinus, (x) => setz("plusMinus", x)))];
   if (teil === "gewichte") return [
-    karte("Stangen", wahl("Langhantel", "stange", [20, 15, 10], E.stange || 20, (w) => setz("stange", w), (w) => w + " kg"),
-      wahl("SZ-Stange", "sz-stange", [7, 8, 10, 12], E.szStange || 10, (w) => setz("szStange", w), (w) => w + " kg")),
+    karte("Stangen", // ab 3.165 frei eintragbar, Multipresse eigens
+      stangenFeld("Langhantel", "stange", E.stange ?? 20, 20, "kg", (n) => (E.stange = n ?? 20)),
+      stangenFeld("SZ-Stange", "sz-stange", E.szStange ?? 10, 10, "kg", (n) => (E.szStange = n ?? 10)),
+      stangenFeld("Multipresse", "sm-stange", E.smStange, E.stange ?? 20, "kg", (n) => { if (n == null) delete E.smStange; else E.smStange = n; }),
+      h("p", { class: "mini leise" }, "Ohne Angabe rechnet die Multipresse wie die Langhantel. Wiegt sie in einem Gym anders: im Training auf die drei Punkte der Übung tippen.")),
     karte("Dein Gym", h("p", { class: "klein leise" }, "Hantelscheiben"),
       h("div", { class: "chips umbruch", role: "group", "aria-label": "Hantelscheiben" }, [25, 20, 15, 10, 5, 2.5, 1.25].map((p) => { const an = (E.scheiben || []).includes(p);
         return h("button", { type: "button", "data-k": "scheibe-" + p, "aria-pressed": an ? "true" : "false", onclick: () => setz("scheiben", an ? E.scheiben.filter((y) => y !== p) : [...(E.scheiben || []), p].sort((a, b) => b - a)) }, kgText(p) + " kg"); })),
@@ -1021,12 +1025,13 @@ function dialog() {
   } else if (D.art === "posten") {
     inhalt = postenDialog(D, zu); if (!inhalt) { S.dialog = null; return null; }
   } else if (D.art === "uemenue") {
-    const x = S.aktiv.uebungen[D.xi], u = uebung(x.u), w = arbeitsGewicht(x), sch = (u.geraet === "lh" || u.geraet === "sz") && w > 0 ? scheibenFuer(w, u.geraet) : null;
+    const x = S.aktiv.uebungen[D.xi], u = uebung(x.u), w = arbeitsGewicht(x), sch = hatStange(u.geraet) && w > 0 ? scheibenFuer(w, u.geraet, x.u) : null;
     // ab 3.111 (Fabian): Verschieben nur noch per Langdruck auf die Übung (sortierWarten in 43-extras.js), keine Menüpunkte mehr
     inhalt = [h("h2", null, u.name),
       h("p", { class: "klein leise" }, "Wiederholungsbereich"),
       h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Wiederholungsbereich" }, [[3, 5], [5, 8], [6, 10], [8, 12], [10, 15], [15, 20]].map(([a, b]) => h("button", { type: "button", "data-k": "bereich-" + a + "-" + b, "aria-pressed": x.ziel === a && (x.bis || a) === b ? "true" : "false", onclick: () => { x.ziel = a; x.bis = b; sichern(); render(); } }, a + "–" + b))),
-      sch ? h("div", { class: "stapel eng", "data-k": "scheiben" }, h("p", { class: "klein leise" }, "Scheiben pro Seite für " + kgText(w) + " kg (" + (u.geraet === "sz" ? "SZ-Stange " : "Stange ") + kgText(sch.stange) + " kg): " + (sch.seite.length ? sch.seite.map(kgText).join(", ") : "keine") + (sch.rest ? ". " + kgText(sch.rest) + " kg lassen sich nicht genau stecken." : "")), scheibenBild(sch)) : null,
+      sch ? h("div", { class: "stapel eng", "data-k": "scheiben" }, h("p", { class: "klein leise" }, "Scheiben pro Seite für " + kgText(sch.einheit === "lb" ? kgZuLb(w) : w) + " " + sch.einheit + " (" + (u.geraet === "sz" ? "SZ-Stange " : "Stange ") + kgText(sch.stange) + " " + sch.einheit + "): " + (sch.seite.length ? sch.seite.map(kgText).join(", ") : "keine") + (sch.rest ? ". " + kgText(sch.rest) + " " + sch.einheit + " lassen sich nicht genau stecken." : "")), scheibenBild(sch)) : null,
+      u.geraet === "sm" ? multipresseFeld(x.u) : null, // ab 3.165
       knopf("Aufwärmsatz hinzufügen", () => { aufwaermen(D.xi); S.dialog = null; render(); }, "ue-aufwaermen", "zweit breit"),
       knopf("Übung tauschen", () => { S.dialog = { art: "wahl", fuer: "tausch", xi: D.xi, gew: [], gruppe: u.gruppe, einzeln: true }; render(); }, "ue-tauschen", "zweit breit"),
       x.ss ? knopf("Supersatz lösen", () => { S.dialog = null; supersatz(D.xi, false); }, "ue-supersatz-weg", "zweit breit")
@@ -1080,8 +1085,28 @@ function dialog() {
   return el;
 }
 
+// ab 3.165: Stangengewichte frei eintragen. Leeres Feld = Vorgabe; gespeichert wird immer kg.
+function stangenFeld(titel, k, wert, platz, einheit, setzen) {
+  return h("label", { class: "stangen-feld" }, h("span", { class: "dehn" }, titel),
+    h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": k, "aria-label": titel + " in " + einheit, value: wert == null ? "" : kgText(wert), placeholder: kgText(platz), maxlength: 6,
+      onchange: (e) => { const t = e.target.value.trim(), n = zahl(t); if (t && !(n >= 0 && n <= (einheit === "lb" ? 220 : 100))) { S.hinweis = "Trag ein Gewicht zwischen 0 und " + (einheit === "lb" ? 220 : 100) + " " + einheit + " ein."; return render(); }
+        setzen(t ? n : null); S.db.einst.t = jetzt(); sichern(); render(); } }),
+    h("span", { class: "leise" }, einheit));
+}
+// Multipresse der Übung: gehört zum Gym/Gerät der Übung, wenn eines eingetragen ist, sonst gilt sie überall.
+function multipresseFeld(uid) {
+  const E = S.db.einst, ort = ortAktuell(uid), lb = istLb(uid), anz = (kg) => (kg == null ? null : lb ? kgZuLb(kg) : kg);
+  const eigen = ort ? (E.smOrte || {})[ort] : E.smStange;
+  const setzen = (n) => { const kg = n == null ? null : lb ? lbZuKg(n) : n;
+    if (!ort) { if (kg == null) delete E.smStange; else E.smStange = kg; return; }
+    const o = { ...(E.smOrte || {}) }; if (kg == null) delete o[ort]; else o[ort] = kg; E.smOrte = o; };
+  return h("div", { class: "stapel eng" }, stangenFeld(ort ? "Stange der Multipresse in „" + ort + "“" : "Stange der Multipresse", "sm-stange", anz(eigen), anz(stangeVon("sm", uid)), lb ? "lb" : "kg", setzen),
+    h("p", { class: "mini leise" }, "Ohne Scheiben. Steht oft am Gerät, manche wiegen viel weniger als eine Langhantel."));
+}
+
 function scheibenBild(sch) {
-  const platte = (p) => h("span", { class: "scheibe s" + String(p).replace(".", "-") }, h("b", null, kgText(p)));
+  const LB_FARBE = { 45: "20", 35: "15", 25: "10", 10: "5", 5: "2-5", 2.5: "1-25" };
+  const platte = (p) => h("span", { class: "scheibe s" + (sch.einheit === "lb" ? LB_FARBE[p] : String(p).replace(".", "-")) }, h("b", null, kgText(p)));
   return h("div", { class: "stange-bild", role: "img", "aria-label": "Pro Seite " + (sch.seite.map(kgText).join(", ") || "keine Scheiben") },
     h("span", { class: "hantel-griff" }), [...sch.seite].reverse().map(platte), h("span", { class: "hantel-stange" }), sch.seite.map(platte), h("span", { class: "hantel-griff" }));
 }

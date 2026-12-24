@@ -1,11 +1,10 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.164.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.165.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-1. **Eigenes Stangengewicht für die Multipresse** (und frei wählbar, nicht nur 20/15/10 kg): Wunsch bei Strong, die Multipresse rechnet hier wie die Langhantel. Falsche Scheibenangabe, wenn die Stange leichter ist. Klein.
-2. **Schwer und leicht auch in Rückmeldung und Kurve trennen:** Seit 3.164 gilt die Trennung für „Zuletzt“ und Vorschlag. Die Stillstands-Meldung nach dem Training mischt die Bereiche noch.
-3. **Erstes Aufwärmen erklären:** Wer neu ist, entdeckt die Aufwärmsätze zufällig (Wunsch bei Hevy nach einer kurzen Anleitung). Nur ein Satz an der richtigen Stelle, keine Führung durch die App.
+1. **Schwer und leicht auch in Rückmeldung und Kurve trennen:** Seit 3.164 gilt die Trennung für „Zuletzt“ und Vorschlag. Die Stillstands-Meldung nach dem Training mischt die Bereiche noch.
+2. **Kraftrechner und Rückmeldungstexte in Pfund:** Wer eine Übung auf lb gestellt hat, liest im Kraftrechner, im Tipp und nach dem Training weiter kg. Klein.
 
 ## Nur bei Bedarf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.
