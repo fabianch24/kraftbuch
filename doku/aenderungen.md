@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.180.0: Die Notiz vom letzten Mal steht beim nächsten Training oben
+- Wer bei einem Training etwas notiert hat („Schulter zwickt“, „nächstes Mal schwerer“), sah das beim nächsten Mal nicht mehr. Startet man dieselbe Vorlage oder denselben Plan-Tag wieder, steht die Notiz jetzt oben mit Datum; ein Tipp auf das X schließt sie. Nur vom letzten Mal, ältere kommen nicht zurück.
+
 ## 3.179.0: Beim Öffnen wird nicht mehr die ganze App neu geladen
 - Die Suche nach Updates lud bei jedem Öffnen und bei jedem Zurückkehren die ganze Seite (rund 270 KB) und legte jedes Mal eine Kopie (rund 900 KB) in den Speicher des Geräts, bis zur nächsten Version. Jetzt fragt sie nur die kleine `version.json` (Bytes), und die alten Kopien verschwinden mit diesem Update.
 - Gemessen (Handy, 4-fach gebremster Prozessor, langsames Netz, 800 erfundene Trainings): Start beim zweiten Öffnen und ohne Netz rund 0,2 s, beim allerersten Besuch 1,7 s, Ansichten und Suche höchstens rund 0,13 s. Sonst war nichts zu beschleunigen.

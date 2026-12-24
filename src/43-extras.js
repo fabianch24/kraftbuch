@@ -300,6 +300,16 @@ function trainingsNotizAktiv(A) {
     onclick: () => { S.trNotizAuf = !offen; render(); if (!offen) setTimeout(() => { const f = document.querySelector('[data-k="tr-notiz"]'); if (f) f.focus(); }); } }, ic("notiz"), h("span", null, "Notiz"));
   return [knopfEl, offen ? trainingsZettel("tr-notiz", A.notiz, (v) => { A.notiz = v; ls.set("kb-aktiv", A); }, () => { S.trNotizAuf = false; render(); }) : null];
 }
+// ab 3.180 (Wunsch bei Strong und Hevy): die Notiz vom letzten Training derselben Vorlage steht beim nächsten Mal oben, bis man sie wegtippt.
+// Nur vom letzten Mal: hatte das keine Notiz, kommt keine ältere zurück.
+function notizVomLetzten(A) {
+  if (!A.vorlage || A.altNotizZu) return null;
+  const tr = trainingsNeu().find((x) => x.vorlage === A.vorlage && x.id !== A.id), text = tr && (tr.notiz || "").trim();
+  if (!text) return null;
+  return h("div", { class: "notiz-streifen notiz-alt", "data-k": "notiz-alt" }, ic("notiz"),
+    h("p", null, h("strong", null, "Notiz vom " + datumText(tr.start) + ": "), h("span", { translate: "no" }, text)),
+    h("button", { type: "button", class: "notiz-zu", "data-k": "notiz-alt-zu", "aria-label": "Notiz schließen", onclick: () => { A.altNotizZu = true; ls.set("kb-aktiv", A); render(); } }, ic("x")));
+}
 function trainingsNotizFertig(tr) {
   if (!(tr.notiz || "").trim() && S.trFertigAuf !== tr.id) /* ab 3.85 (Fabian: Notiz hinter einem Knopf): leer nur als Knopf */
     return h("button", { type: "button", class: "text-knopf links notiz-knopf-fertig", "data-k": "tr-notiz-fertig-knopf", onclick: () => { S.trFertigAuf = tr.id; render(); setTimeout(() => { const f = document.querySelector('[data-k="tr-notiz-fertig"]'); if (f) f.focus(); }); } }, ic("notiz"), "Notiz hinzufügen");
@@ -628,7 +638,7 @@ function kalenderTeil() {
     h("p", { class: "mini leise" }, "Dauer der Termine: " + kalenderDauer() + " Minuten (Schnitt deiner letzten Trainings)." + (aktiverPlan() ? " Wählst du so viele Tage wie dein Plan hat (" + aktiverPlan().tage.length + "), heißt jeder Termin wie sein Plantag." : "") + " Ändern sich die Zeiten, die alten Termine im Kalender löschen."));
 }
 
-function kopfKnoepfe(A) { const [notizK, zettel] = trainingsNotizAktiv(A); return [h("div", { class: "kopf-knoepfe" }, mitKnopf(A, "aktiv"), notizK), zettel]; } /* ab 3.108 ohne „Satz sagen“ (Fabian will es nicht) */
+function kopfKnoepfe(A) { const [notizK, zettel] = trainingsNotizAktiv(A); return [h("div", { class: "kopf-knoepfe" }, mitKnopf(A, "aktiv"), notizK), zettel, notizVomLetzten(A)]; } /* ab 3.108 ohne „Satz sagen“ (Fabian will es nicht) */
 
 // Gewichtstempo und Zielgewicht (ab 3.59, Vorbild: MacroFactor zeigt das Tempo des geglätteten Gewichts). Tempo = Änderung des Trends über
 // die letzten bis zu 4 Wochen, umgerechnet auf eine Woche (mindestens 14 Tage Abstand). Einordnung nach gängigen Empfehlungen (Helms u. a. 2014:

@@ -918,6 +918,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('tr-notiz-knopf')); await p.fill(k('tr-notiz'), 'Schulter etwas müde');
     ok(await p.evaluate(() => window.__kb.S.aktiv.notiz) === 'Schulter etwas müde' && (await layout(p)).length === 0, breite + ' px: Notiz zum Training im laufenden Training');
     await p.click(k('tr-notiz-zu'));
+    // ab 3.180: die Notiz vom letzten Training derselben Vorlage steht oben, bis man sie schließt
+    await p.evaluate(() => { const K = window.__kb; K.S.db.trainings['alt-notiz'] = { id: 'alt-notiz', name: 'Push', vorlage: 'start-push', start: Date.now() - 864e5, ende: Date.now() - 864e5 + 36e5, t: 1, notiz: 'Heute nur leicht <b>', uebungen: [] }; K.render(); });
+    ok(/Notiz vom .*Heute nur leicht <b>/.test(await p.textContent(k('notiz-alt'))) && (await layout(p)).length === 0, breite + ' px: Notiz vom letzten Mal steht oben');
+    await p.click(k('notiz-alt-zu')); ok(!(await p.$(k('notiz-alt'))), breite + ' px: Notiz vom letzten Mal schließbar');
+    await p.evaluate(() => { delete window.__kb.S.db.trainings['alt-notiz']; window.__kb.render(); });
     await p.click(k('notiz-0-knopf')); await p.waitForSelector(k('notiz-0-zettel'));
     await p.fill(k('notiz-0'), 'Bank auf Stufe 3');
     ok((await layout(p)).length === 0 && !/Sitzposition/.test(await p.getAttribute(k('notiz-0'), 'placeholder')), breite + ' px: Haftnotiz offen, passt, kein Sitzpositions-Beispiel ' + JSON.stringify(await layout(p)));
