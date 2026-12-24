@@ -30,6 +30,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.182.0 = feste Notiz je Vorlage (`v.notiz`, `notizZurVorlage`/`vorlageNotizTeil` in src/43-extras.js, beim Teilen Feld `no`). Nächste Punkte: doku/ideen.md.
 - 24.12.: 3.180.0 = Notiz vom letzten Training derselben Vorlage steht beim nächsten Mal oben (`notizVomLetzten` in src/43-extras.js). Nächste Punkte: doku/ideen.md.
 - 24.12.: 3.179.0 = Update-Suche fragt nur `version.json` (bauen.py schreibt sie). Abfragen mit `cache: "no-store"` lässt der Service Worker durch. Start und Bedienung mit großem Verlauf gemessen: schnell genug, nicht umbauen.
 - 24.12.: 3.178.0 = Freunde/Feed angemeldet durchgespielt, zwei Fehler behoben. Nachprüfen mit `tests/freunde_test.js` (lokaler Firebase-Emulator, Java 21 mit firebase-tools@14; Google-Fenster wird ersetzt, weil apis.google.com gesperrt ist).

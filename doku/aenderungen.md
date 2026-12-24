@@ -1,7 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.182.0: Schultern der Figur richtig verbunden
+## 3.183.0: Schultern der Figur richtig verbunden
 - Fabian: „Die Schultern sehen noch komisch an den Körper verbunden aus“. Hals, Schultern, Brust und Arme sind jetzt eine durchgehende Form ohne Gelenkkreise, und die Schulter hebt sich beim Drücken mit.
+
+## 3.182.0: Feste Notiz je Vorlage
+- In der Vorlage gibt es jetzt „Notiz für jedes Training“ (z. B. „erst Schultern aufwärmen“, höchstens 300 Zeichen). Sie steht in jedem Training mit dieser Vorlage oben als gelber Zettel, mit „Jedes Mal:“ davor. Ohne Notiz ändert sich nichts.
+- Die Notiz vom letzten Training steht darunter wie bisher; ist der Text derselbe, nur einmal.
+- Sie geht beim Teilen per Link, beim Duplizieren, in Sicherung und Sync mit. Wird der Plan neu erstellt, zieht sie in den gleichnamigen Tag mit.
 
 ## 3.181.0: schöneres Männchen in der Startanimation
 - Fabian: „das Männchen am Anfang kann ein bisschen besser aussehen“. Jetzt mit natürlichen Proportionen, Umrissen, Haaren, Tanktop, Hose, Schuhen und richtigen Fäusten (Stil der Übungsvideos). Ablauf und Logo unverändert.
