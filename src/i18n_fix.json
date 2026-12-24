@@ -93,5 +93,8 @@
 "neu": "new",
 "Der Speicher ist voll": "Storage is full",
 "Neue Einträge sind weg, sobald du die App schließt. Speichere jetzt eine Sicherung als Datei.": "New entries will be lost when you close the app. Save a backup file now.",
-" Lauf": " run"
+" Lauf": " run",
+"Bewegtes Gewicht": "Weight moved",
+"Ältere Trainings gleich zählen": "Count older workouts the same way",
+"Beide Hanteln und Seiten. Ausschalten, wenn du früher die Summe eingetragen hast.": "Both dumbbells and sides. Turn off if you used to log the combined number."
 }

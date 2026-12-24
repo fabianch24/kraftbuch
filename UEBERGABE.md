@@ -26,12 +26,12 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 ## Offen
 Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen.
-- Kraftbuch-Mailadresse und voller Name für die Datenschutzseite (src/anbieter.json).
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
-- Frage an Fabian: Ältere Trainings beim bewegten Gewicht auch so rechnen (beide Hanteln und Seiten)? Geht nur, wenn er je Hantel und je Seite eingetragen hat.
 
 ## Stand
+- 24.12.: 3.172.0 = `ls.set` meldet Misserfolg (`S.speicherVoll`), Sicherung mit `essenbilder`, eigene CSV legt unbekannte Übungen als eigene an. Stand immer aus src/40-start.js (VERSION) und doku/aenderungen.md lesen.
+- 24.12.: 3.171.0 = ältere und importierte Trainings zählen beim bewegten Gewicht wie neue (Fabian: „Ja“); nur Auswertung, abschaltbar (`einst.altJe = false`).
 - 24.12.: 3.169.0 = Englisch vollständig. Datum/Zahlen nie fest „de-DE“, sondern `gebiet()`, Eingabefelder `kgEingabe` (src/10-kern.js). Texte außerhalb der Seite (confirm, prompt, share, canvas) durch `enText` (src/30-ansichten.js). Datenschutz/Regeln in zwei Fassungen (src/seiten/*.en.html), immer beide ändern. Prüfen: `node tests/englisch_test.js` (~6 Min., läuft nicht in GitHub).
 - 24.12.: 3.168.0 = Übungsseite ruhiger: nach dem ersten Training Bestwerte und Kurve oben, Seltenes als Zeile mit `klappTeil` (src/30-ansichten.js, Auf-Zustand in `S.para.auf`). Nächster Punkt: doku/ideen.md.
 - 24.12.: 3.167.0 = Rückmeldung, Stillstand und Kurve je Wiederholungsbereich (`bereiche(uid, ort, ab)` in src/10-kern.js, null bei nur einem Bereich). Gewichte anzeigen mit `gewText`/`gewZahl`/`gewEinheit`, nie fest „kg“ bei Werten einer Übung.
@@ -67,12 +67,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 
 ## Wenn Fabian „PC an“ sagt (ohne Rückfrage erledigen, 18.12.)
 Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über die Gerätewerkzeuge:
-1. Nachtschicht-Bericht.md dort durch die aktuelle Fassung des Docs (https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo) ersetzen. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon. Keine zweite Datei anlegen.
-2. Prüfen, dass Drive die Änderung gespiegelt hat.
-3. Weitere Dokumente im selben Ordner ablegen; vorhandene aktualisieren, nichts löschen ohne Sicherung.
-4. Nachtschicht-2026-12-22.md dort mit dem Stand 3.142.0 aus dem Doc ergänzen.
-5. Ideenliste.md dort durch doku/ideen.md aus dem Repo ersetzen (Stand 3.169.0).
-6. app-stores.md dort durch doku/app-stores.md ersetzen (Fassung in Drive ist vom 24.12. früh).
+Stand 24.12.: alle vorbereiteten Schritte sind erledigt. Dauerregel: Dokumente im selben Ordner ablegen, vorhandene aktualisieren, nichts löschen ohne Sicherung. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon.
 
 ## Regeln für alle Projekte (Kurzfassung)
 - Deutsch, kurz und einfach, Abkürzungen ausschreiben. Volle Entscheidungsfreiheit: umsetzen, hinterher berichten (Änderungen + Ideenliste). Fragen nur bei großen Folgen, Blockern oder Kosten.

@@ -1,5 +1,20 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.172.0: vier Funde aus Daten, Laufen und Store-Seiten
+- Import der eigenen Tabelle (CSV): selbst angelegte Übungen bleiben erhalten. Vorher landeten sie bei irgendeiner ähnlich klingenden (eine Seil-Übung bei „Plank“).
+- Voller Browser-Speicher blieb unbemerkt, neue Einträge waren beim nächsten Öffnen weg. Jetzt weicht zuerst der Feed-Zwischenspeicher, sonst warnt die Startseite.
+- Die Sicherungsdatei enthält jetzt auch die Essensfotos.
+- „Konto löschen“ gibt es auch auf Englisch (konto-loeschen-en.html).
+- Kleines: „1 Lauf“, Datumsfeld beim Lauf nicht mehr abgeschnitten, Balken „Sätze pro Muskel“ auf sehr schmalen Handys sichtbar.
+
+## 3.171.0: Ältere Trainings zählen beim bewegten Gewicht gleich
+- Auch Trainings vor 3.155 und importierte rechnen beide Hanteln und Seiten mit. Gespeicherte Sätze bleiben unverändert.
+- Abschaltbar in Einstellungen › Training („Ältere Trainings gleich zählen“), falls früher die Summe eingetragen wurde.
+
+## 3.170.0: Name und Kontaktadresse eingetragen
+- Auf der Datenschutzseite steht jetzt der volle Name des Betreibers (von Fabian am 24.12. bestätigt).
+- kraftbuch.app@gmail.com steht auf Datenschutz, Regeln und „Konto löschen“ (deutsch und englisch), in den Einstellungen als Knopf „Kontakt“ und im Hinweis, wenn eine Meldung nicht ankommt.
+
 ## 3.169.0: englische Ansicht ganz englisch
 - Datum, Wochentage, Monate und Zahlen folgen der Sprache (23 December, 5,203.6 kg). Deutsche Reste in Listen, Dialogen, Rückfragen, Teilen-Bild und Teilen-Text behoben, dazu die Anleitungen von zwei eigenen Übungen.
 - Datenschutz und Regeln gibt es auch auf Englisch (datenschutz-en.html, regeln-en.html), die deutsche Fassung gilt.

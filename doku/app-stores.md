@@ -5,15 +5,14 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 ## 1. Was noch von Fabian kommt
 | Was | Wozu | Wohin |
 |---|---|---|
-| Kraftbuch-Mailadresse | Pflicht als Kontakt | `src/anbieter.json`, Feld `kontakt` |
-| Voller Name des Verantwortlichen (und klären, ob ein Impressum mit Anschrift nötig ist) | Datenschutzseite | `src/anbieter.json`, Feld `name` |
+| Klären, ob ein Impressum mit Anschrift nötig ist | Name und Mailadresse stehen seit 3.170 auf der Datenschutzseite | `src/anbieter.json` |
 | Gemini bezahlen oder in der Store-App ohne Gemini | Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt | Abschnitt 3 |
 | Entwicklerkonten: Apple 99 $ im Jahr, Google 25 $ einmalig | ohne Konto keine Veröffentlichung | Abschnitt 7 |
 
 ## 2. Prüfliste
 | Anforderung | Stand | Wo |
 |---|---|---|
-| Datenschutzseite in der App und im Web (Apple 5.1.1, Google) | fertig, Kontakt fehlt | `src/seiten/datenschutz.html` → `/datenschutz.html` |
+| Datenschutzseite in der App und im Web (Apple 5.1.1, Google) | fertig | `src/seiten/datenschutz.html` → `/datenschutz.html` |
 | Regeln und Gesundheitshinweis (Apple 1.2, 1.4.1) | fertig | `src/seiten/regeln.html` → `/regeln.html` |
 | Zustimmung zu den Regeln vor dem ersten Beitrag (Google) | fertig | `src/32-schutz.js`, `feedDarf` |
 | Beleidigungen filtern (Apple 1.2) | fertig, einfache Wortliste | `unzulaessig` |
