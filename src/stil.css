@@ -1388,3 +1388,16 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 /* ab 3.159: Übungsname mindestens 24 px hoch antippbar; „Alle Sätze“ im getönten Band auch dunkel gut lesbar */
 .ue-kopf h3 .link { padding: 2px 0; margin: -2px 0; }
 .leicht-band .text-knopf { color: var(--tinte); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ab 3.161: kompakte Übungskarte */
+.ue-werkzeug { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ue-werkzeug .varianten-auswahl { flex: 1 1 130px; min-width: 0; max-width: 240px; }
+.ue-werkzeug .varianten-auswahl > span { display: none; }
+.ue-werkzeug .varianten-auswahl select { width: 100%; text-overflow: ellipsis; padding-left: 12px; padding-right: 26px; background-position: right 10px center; }
+.ue-werkzeug > .text-knopf, .ue-werkzeug > .text-knopf.notiz-knopf { flex: none; margin: 0; min-height: 38px; padding: 6px 10px; gap: 4px; font-size: 14px; font-weight: 600; border: 1px solid var(--linie-2); border-radius: 999px; }
+.ue-werkzeug > .text-knopf .ic { width: 17px; height: 17px; }
+.ue-werkzeug > .emp-zu[aria-expanded="true"] { border-color: var(--blau); background: var(--gold-hell); }
+.notiz-streifen { position: relative; display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 36px; padding: 7px 12px; text-align: left; color: #4a3b00; background: linear-gradient(170deg, #fff8b0 0%, #ffec7a 100%); border: 0; border-radius: 2px 2px 3px 12px;
+  box-shadow: 0 4px 8px -5px rgba(0, 0, 0, .3), 0 1px 2px rgba(0, 0, 0, .12); font: 500 15px/1.45 "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive; }
+.notiz-streifen .ic { flex: none; width: 17px; height: 17px; margin-top: 2px; }
+.notiz-streifen span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }

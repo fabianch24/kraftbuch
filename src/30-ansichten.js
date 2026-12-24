@@ -337,18 +337,28 @@ const umstellen = (a, von, zu) => { if (zu < 0 || zu >= a.length || zu === von) 
 // ab 3.32 (Fabian: „ein Icon drücken, dann taucht es als Sticky Note auf“): im Training ein Notiz-Symbol neben dem Menü, das eine gelbe Haftnotiz auf- und zuklappt.
 // Hat die Übung schon eine Notiz, ist der Zettel von selbst offen (sie soll ja in jedem Training mitkommen) und das Symbol gelb. Kein Beispiel mehr im Platzhalter.
 const notizVon = (uid) => { const n = (S.db.notizen || {})[uid]; return n && n.text ? n.text : ""; };
-const notizOffen = (uid) => { const a = (S.notizAuf || {})[uid]; return a == null ? !!notizVon(uid).trim() : a; };
+// ab 3.161 (kompakte Übungskarte): im Training steht eine vorhandene Notiz als schmaler gelber Streifen da (1 bis 2 Zeilen, fällt weiter auf),
+// antippen öffnet den Zettel zum Ändern. S.notizAuf[uid] = Zettel ist offen.
+const notizOffen = (uid) => !!(S.notizAuf || {})[uid];
+function notizUm(uid, k) {
+  const offen = !notizOffen(uid); S.notizAuf = { ...(S.notizAuf || {}), [uid]: offen }; render();
+  if (offen) setTimeout(() => { const f = document.querySelector('[data-k="' + k.replace("-knopf", "") + '"]'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } });
+}
 function notizFeld(uid, k, immer) {
   const feld = h("textarea", { class: "notiz-feld", rows: "3", maxlength: "300", "data-k": k, "aria-label": "Notiz zur Übung", placeholder: "Notiz zur Übung …", value: notizVon(uid),
     oninput: (e) => { S.db.notizen = S.db.notizen || {}; S.db.notizen[uid] = { id: uid, t: jetzt(), text: e.target.value }; sichern(); } });
   return h("div", { class: "notiz-zettel", "data-k": k + "-zettel" },
-    immer ? null : h("button", { type: "button", class: "notiz-zu", "data-k": k + "-zu", "aria-label": "Notiz schließen", onclick: () => { S.notizAuf = S.notizAuf || {}; S.notizAuf[uid] = false; render(); } }, ic("x")),
+    immer ? null : h("button", { type: "button", class: "notiz-zu", "data-k": k + "-zu", "aria-label": "Notiz schließen", onclick: () => { S.notizAuf = { ...(S.notizAuf || {}), [uid]: false }; render(); } }, ic("x")),
     feld);
 }
 function notizKnopf(uid, k) {
   const offen = notizOffen(uid);
   return h("button", { type: "button", class: "text-knopf klein notiz-knopf" + (notizVon(uid).trim() ? " hat" : "") + (offen ? " an" : ""), "data-k": k, "aria-label": offen ? "Notiz schließen" : "Notiz öffnen", "aria-pressed": offen ? "true" : "false",
-    onclick: () => { S.notizAuf = S.notizAuf || {}; S.notizAuf[uid] = !offen; render(); if (!offen) setTimeout(() => { const f = document.querySelector('[data-k="' + k.replace("-knopf", "") + '"]'); if (f) f.focus(); }); } }, ic("notiz"), h("span", null, "Notiz"));
+    onclick: () => notizUm(uid, k) }, ic("notiz"), h("span", null, "Notiz"));
+}
+function notizStreifen(uid, k) {
+  return h("button", { type: "button", class: "notiz-streifen notiz-knopf hat", "data-k": k, "aria-label": "Notiz öffnen: " + notizVon(uid).trim(), onclick: () => notizUm(uid, k) },
+    ic("notiz"), h("span", { translate: "no" }, notizVon(uid).trim()));
 }
 // ab 3.123 (Fabian: anderes Gym oder andere Maschine, andere Gewichte): kleines Feld „Gym/Gerät“ je Übung. Leer = wie bisher. Rekorde, Vorher und Empfehlung gelten je Ort.
 function orteVon(uid) { const s = new Set(); for (const tr of Object.values(S.db.trainings)) for (const x of tr.uebungen || []) if (x.u === uid && ortVon(x)) s.add(ortVon(x)); return [...s]; }
@@ -376,17 +386,22 @@ function fertigZeile(x, xi) {
 const zaehlHinweis = (uid, k) => { const r = zaehlRegel(uid); return r.length ? h("p", { class: "klein zaehl-regel", "data-k": k }, r.map((t, i) => [i ? " · " : null, h("span", null, t)])) : null; };
 function uebungKarte(x, xi) {
   const u = uebung(x.u), pk = planKg(x, S.aktiv.id), emp = empfehlung(x, S.aktiv.id); /* ab 3.128 (Fabian: „Was meinst du mit laut Plan. Mach das weg“): kein Hinweis „Laut Plan heute …“ mehr */
+  const tipp = !!(emp && S.empAuf && S.empAuf[x.u]), tippUm = (auf) => { S.empAuf = { ...(S.empAuf || {}), [x.u]: auf }; render(); };
   return h("article", { class: "karte uebung" + (x.ss ? " im-supersatz" : ""), "data-k": "ue-" + xi, "data-sort": "training" },
     x.ss ? h("button", { type: "button", class: "mini ss-marke", "data-k": "ss-" + xi, title: "Zur anderen Übung springen", onclick: () => { // ab 3.6: antippen springt zum Partner
       const a = S.aktiv.uebungen, j = a.findIndex((y, k) => k > xi && y.ss === x.ss), p = j >= 0 ? j : a.findIndex((y, k) => k !== xi && y.ss === x.ss), el = document.querySelector('[data-k="ue-' + p + '"]');
       if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("zeigen"); void el.offsetWidth; el.classList.add("zeigen"); } } },
       ic("rechts"), "Supersatz mit " + S.aktiv.uebungen.filter((y) => y !== x && y.ss === x.ss).map((y) => uebung(y.u).name).join(", ")) : null,
-    h("div", { class: "zeile ue-kopf", onpointerdown: (e) => sortierWarten(e, xi) }, daumen(x.u), /* ab 3.111: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("div", { class: "notiz-zeile" }, h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x)), notizKnopf(x.u, "notiz-" + xi + "-knopf")), zaehlHinweis(x.u, "zaehl-" + xi)),
+    h("div", { class: "zeile ue-kopf", onpointerdown: (e) => sortierWarten(e, xi) }, daumen(x.u), /* ab 3.111: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x).replace("Wiederholungen", "Wdh"))),
       h("button", { type: "button", class: "text-knopf klein", "data-k": "ue-menue-" + xi, "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uemenue", xi }; render(); } }, ic("punkte"))),
-    variantenAuswahl(u, (id) => { tauschen(xi, id); sichern(); render(); }, "varianten-" + xi),
-    notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : null,
-    emp && !(S.empAuf && S.empAuf[x.u]) ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-expanded": "false", onclick: () => { S.empAuf = { ...(S.empAuf || {}), [x.u]: true }; render(); } }, ic("pfeil"), "Tipp zeigen") : // ab 3.127: Tipp standardmäßig eingeklappt
-    emp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi, onclick: () => { S.empAuf = { ...(S.empAuf || {}), [x.u]: false }; render(); } }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
+    // ab 3.161 (Fabians Dauerauftrag: weniger Scrollen): Variante, Notiz und Tipp in einer Zeile statt untereinander
+    h("div", { class: "ue-werkzeug", "data-k": "werkzeug-" + xi },
+      variantenAuswahl(u, (id) => { tauschen(xi, id); sichern(); render(); }, "varianten-" + xi),
+      notizVon(x.u).trim() ? null : notizKnopf(x.u, "notiz-" + xi + "-knopf"),
+      emp ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-label": tipp ? "Tipp schließen" : "Tipp zeigen", "aria-expanded": tipp ? "true" : "false", onclick: () => tippUm(!tipp) }, ic("pfeil"), h("span", null, "Tipp")) : null), // ab 3.127: Tipp standardmäßig eingeklappt
+    notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : notizVon(x.u).trim() ? notizStreifen(x.u, "notiz-" + xi + "-knopf") : null,
+    zaehlHinweis(x.u, "zaehl-" + xi),
+    tipp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi, onclick: () => tippUm(false) }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
     erstesMalZeile(x, xi), // ab 3.150
     h("div", { class: "saetze", role: "group", "aria-label": "Sätze " + u.name },
       h("div", { class: "satz kopfzeile" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : istHilfe(x.u) ? "Hilfe " : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", null, t))),

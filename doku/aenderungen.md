@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.161.0: Kompaktere Übungskarte im Training
+- Variante, Notiz und Tipp stehen in einer Zeile statt untereinander, das Ziel heißt kurz „Wdh“, die Zählregel steht darunter in voller Breite.
+- Eine vorhandene Notiz ist ein schmaler gelber Streifen (höchstens 2 Zeilen), antippen öffnet den Zettel zum Ändern.
+- Im Probetraining mit sieben Übungen am Handy rund 600 Punkte weniger Scrollen.
+
 ## 3.160.0: Vergessenes Beenden
 - Liegt der letzte Haken über eine halbe Stunde zurück, endet das Training dort und nicht beim Tippen auf „Fertig“. Der Dialog sagt das vorher; „Bis jetzt zählen“ nimmt die ganze Zeit.
 - Die laufende Uhr zeigt ab einer Stunde Stunden (1:05:00 statt 65:00).
