@@ -16,7 +16,7 @@ function starteTraining(vorlage) {
   const t = jetzt();
   if (S.tabPos) delete S.tabPos["training:aktiv"]; // neues Training beginnt oben
   S.trNotizAuf = null; // ab 3.44: Notiz zum Training beginnt zu
-  S.aktiv = { id: neueId(), name: vorlage ? vorlage.name : nameNachZeit(t), start: t, vorlage: vorlage ? vorlage.id : null, mobility: (vorlage && vorlage.mobility) || undefined,
+  S.aktiv = { id: neueId(), name: vorlage ? vorlage.name : nameNachZeit(t), start: t, vorlage: vorlage ? vorlage.id : null, mobility: (vorlage && vorlage.mobility) || undefined, je: 1,
     uebungen: vorlage ? vorlage.uebungen.map((x, vi) => ({ u: x.u, vi, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.ziel ? x.bis || null : standardBereich(x.u).bis, pause: x.pause || null, ss: x.ss || null, ...(x.kg != null ? { kg: x.kg, kgT: x.kgT || 0 } : {}), ...(x.aw != null ? { aw: x.aw } : {}), saetze: Array.from({ length: x.saetze || 3 }, () => neuerSatz()) })) : [] };
   leichtAnwenden(S.aktiv); // ab 3.54: leichte Woche halbiert die Sätze
   sanftAnwenden(S.aktiv); // ab 3.154: die ersten 2 Wochen höchstens 2 Sätze

@@ -35,5 +35,10 @@
 "Erstes Mal: Nimm ein Gewicht, das du ": "First time: pick a weight you can lift ",
 "-mal sauber schaffst.": " times with good form.",
 " Nach jedem Satz fragt das Kraftbuch, wie viel noch ging, und passt das Gewicht an.": " After each set Kraftbuch asks how many reps you had left and adjusts the weight.",
-"Trag erst das Gewicht ein (ohne Gewicht: 0), dann zählt der Satz.": "Enter the weight first (no weight: 0), then the set counts."
+"Trag erst das Gewicht ein (ohne Gewicht: 0), dann zählt der Satz.": "Enter the weight first (no weight: 0), then the set counts.",
+"Gewicht je Hantel": "Weight per dumbbell",
+"Gewicht je Kettlebell": "Weight per kettlebell",
+"Wiederholungen je Seite": "Reps per side",
+"Sekunden je Seite": "Seconds per side",
+"Trag es so ein. Beim bewegten Gewicht zählt beides mit.": "Log it this way. Total weight moved counts both."
 }

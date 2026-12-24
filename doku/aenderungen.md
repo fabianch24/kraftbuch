@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.155.0: Einseitige Übungen klar zählen
+- Eine Regel: Gewicht einer Hantel oder Kettlebell, Wiederholungen je Seite. Sie steht an jeder Übung, bei der das unklar sein kann (Trainingskarte und Übungsseite).
+- Beim bewegten Gewicht zählen beide Hanteln und beide Seiten mit (Ausfallschritte mit 2 × 10 kg, 8 je Bein = 320 kg).
+- Nur Trainings ab 3.155 rechnen so. Ältere und importierte bleiben, wie sie waren. Rekorde und Kurven je Übung zeigen weiter die eingetragene Zahl.
+
 ## 3.154.0: Sanfter Anfang im Plan
 - Wer beim Übernehmen eines Plans noch nie trainiert hat, macht 2 Wochen lang (ab dem ersten Training) höchstens 2 Sätze je Übung: beim 3-Tage-Plan am ersten Tag etwa 15 statt 26. Ohne Frage nach der Erfahrung.
 - Sichtbar beim Erstellen (Schalter „Sanft anfangen“), auf der Startseite, im Training und in „Mein Plan“; überall mit „Alle Sätze“ abschaltbar.

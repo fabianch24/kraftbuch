@@ -1316,6 +1316,26 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, breite + ' px: sanfter Anfang ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
+  // ab 3.155: Zählregel. Gewicht einer Hantel, Wiederholungen je Seite, beides zählt beim bewegten Gewicht; ältere Trainings bleiben
+  for (const breite of [360, 390, 820, 1280]) {
+    const { ctx, p, fehler } = await neueSeite(b, breite, breite === 390 ? 'light' : 'dark');
+    const bild = async (n) => { ok(!(await layout(p)).length, breite + ' px zählen ' + n + ': ' + (await layout(p)).join(', ')); if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + '/zaehl-' + n + '-' + breite + '.png' }); };
+    await p.evaluate(() => { const K = window.__kb; K.S.db.vorlagen.zaehl = { id: 'zaehl', name: 'Zählen', t: 1, uebungen: ['ausfall', 'kh-bank', 'kh-rudern', 'goblet', 'bankdruecken'].map((u) => ({ u, saetze: 1, ziel: 8 })) }; K.zeige('training'); });
+    await p.click(k('vorlage-start-zaehl')); await p.waitForSelector(k('ok-0-0'));
+    const regel = async (i) => ((await p.$(k('zaehl-' + i))) ? p.textContent(k('zaehl-' + i)) : '');
+    ok((await regel(0)) === 'Gewicht je Hantel · Wiederholungen je Seite' && (await regel(1)) === 'Gewicht je Hantel' && (await regel(2)) === 'Wiederholungen je Seite' && !(await regel(3)) && !(await regel(4)), breite + ' px: Regel steht an den richtigen Übungen');
+    await bild('training');
+    for (let i = 0; i < 5; i++) await satz(p, i, 0, '10', '8');
+    await beenden(p);
+    // Ausfallschritte 2 Hanteln × 2 Beine = 320, Bankdrücken 2 Hanteln = 160, Rudern 2 Seiten = 160, Goblet und Stange = 80
+    const moved = () => p.evaluate(() => { const K = window.__kb, tr = Object.values(K.S.db.trainings)[0]; K.zeige('tr', { id: tr.id }); return tr.je; });
+    ok((await moved()) === 1 && /800 kg bewegt/.test(await p.textContent('main')), breite + ' px: bewegtes Gewicht zählt beide Hanteln und Seiten');
+    await p.evaluate(() => { delete Object.values(window.__kb.S.db.trainings)[0].je; }); await moved();
+    ok(/400 kg bewegt/.test(await p.textContent('main')), breite + ' px: ältere Trainings bleiben, wie sie waren');
+    await p.evaluate(() => window.__kb.zeige('uebung', { id: 'ausfall' })); await p.waitForSelector(k('zaehl-uebung')); await bild('uebung');
+    ok(!fehler.length, breite + ' px: Zählregel ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);

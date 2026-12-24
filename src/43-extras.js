@@ -91,7 +91,7 @@ function rueckblickDaten(jahr) {
     if (tr.ende > tr.start) min += Math.min(240, (tr.ende - tr.start) / 60000);
     const d = new Date(tr.start); monate[d.getMonth()]++; tage[(d.getDay() + 6) % 7]++; zeit[d.getHours() < 11 ? 0 : d.getHours() < 17 ? 1 : 2]++;
     if (tr.mit && tr.mit.length) zusammen++;
-    for (const x of tr.uebungen) { let best = 0; for (const s of x.saetze) if (zaehlt(s)) { saetze++; wdh += s.wdh; if (!istHilfe(x.u)) { tonnen += s.kg * s.wdh; best = Math.max(best, e1rm(s.kg, s.wdh)); } proUe[x.u] = (proUe[x.u] || 0) + 1; if (istRekord(x.u, s)) rek++; }
+    for (const x of tr.uebungen) { let best = 0; for (const s of x.saetze) if (zaehlt(s)) { saetze++; wdh += s.wdh; if (!istHilfe(x.u)) { tonnen += satzVolumen(tr, x.u, s); best = Math.max(best, e1rm(s.kg, s.wdh)); } proUe[x.u] = (proUe[x.u] || 0) + 1; if (istRekord(x.u, s)) rek++; }
       if (best > 0) (ueVerlauf[x.u] = ueVerlauf[x.u] || []).push(best); }
   }
   const liebling = Object.entries(proUe).sort((a, b) => b[1] - a[1])[0];
@@ -351,7 +351,7 @@ function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öf
 function wochenZahlen(von, bis) {
   const z = { n: 0, saetze: 0, vol: 0, rek: 0 };
   for (const tr of trainingsNeu()) { if (tr.start < von || tr.start >= bis || tr.mobility) continue; z.n++;
-    for (const x of tr.uebungen) for (const s of x.saetze) if (zaehlt(s)) { z.saetze++; if (!istHilfe(x.u)) z.vol += s.kg * s.wdh; if (istRekord(x.u, s)) z.rek++; } }
+    for (const x of tr.uebungen) for (const s of x.saetze) if (zaehlt(s)) { z.saetze++; if (!istHilfe(x.u)) z.vol += satzVolumen(tr, x.u, s); if (istRekord(x.u, s)) z.rek++; } }
   return z;
 }
 function wochenVergleich() {

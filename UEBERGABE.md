@@ -30,8 +30,10 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Kraftbuch-Mailadresse und voller Name für die Datenschutzseite (src/anbieter.json).
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
+- Frage an Fabian: Ältere Trainings beim bewegten Gewicht auch so rechnen (beide Hanteln und Seiten)? Geht nur, wenn er je Hantel und je Seite eingetragen hat.
 
 ## Stand
+- 24.12.: 3.155.0 = Zählregel: Gewicht einer Hantel, Wiederholungen je Seite (`zaehlRegel`, `satzVolumen` in src/10-kern.js). Nur Trainings mit `tr.je` rechnen beide Hanteln/Seiten beim bewegten Gewicht mit; Gesamtzahlen immer über `satzVolumen`/`volumen`, nie `kg * wdh`.
 - 24.12.: 3.154.0 = sanfter Anfang: neuer Plan ohne Trainingsverlauf macht 2 Wochen höchstens 2 Sätze je Übung (`plan.sanft`, `sanftAktiv` in src/43-extras.js). Vorlagen bleiben voll; wer Sätze aus Vorlagen zählt oder anzeigt, ggf. `sanftVorlage` nutzen.
 - 24.12.: 3.153.0 = mit Plan sind die Vorlagen auf der Startseite eingeklappt (`vorlagenTeil`, merkt sich `kb-vorlagen-auf`).
 - 24.12.: 3.152.0 = „Plan erstellen“ ruhig: Werkzeuge erst bei „Anpassen“ (`S.planAnpassen`), Rückmeldung hinter `S.planMehr`, „Plan übernehmen“ klebt unten (`.plan-los`).

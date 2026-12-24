@@ -168,7 +168,19 @@ function leistung(uid, kg, wdh) {
 }
 // Rekord eines Satzes: Vor 3.151 gemerkte Rekorde an Assistenzmaschinen galten für mehr Hilfe und zählen nicht.
 const istRekord = (uid, s) => !!s.rekord && (!istHilfe(uid) || s.rekord.every((r) => r === "weniger Hilfe" || r === "Wiederholungen"));
-function volumen(tr) { let v = 0; for (const x of tr.uebungen) if (!istHilfe(x.u)) for (const s of x.saetze) if (zaehlt(s)) v += s.kg * s.wdh; return v; }
+/* ab 3.155: Eine Zählregel. Eingetragen wird das Gewicht einer Hantel und die Wiederholungen je Seite. Beim bewegten Gewicht zählt beides mit.
+   Nur Trainings mit tr.je (ab 3.155 gestartet) rechnen so: Wie ältere oder importierte Einträge gezählt wurden, weiß niemand.
+   Rekorde und Kurven je Übung bleiben bei der eingetragenen Zahl (dort ist der Faktor immer gleich). */
+const EINSEITIG = new Set(["kh-rudern", "ausfall", "bulgarisch", "seitheben-kabel", "kabelcurl-einarmig"]); // eigene Übungen, der Katalog bringt u.einseitig mit
+const EINE_HANTEL = /goblet|pullover|overhead-tricep|trizeps-ueberkopf|dumbbell-tricep-extension|russian-twist|halo|svend|somersault|sumo|hip-thrust|swing(?!-snatch)|side-bend|windmill|turkish|suitcase|concentration|one-arm|single-arm|kickstand|pistol|kettlebell-deadlift|kettlebell-squat|bottoms-up|kettlebell-tibialis|overhead-carry|overhead-hold|rack-hold|offset|dumbbell-wrist-curl|side-lying-lateral/;
+const jeSeite = (uid) => { const u = uebung(uid); return EINSEITIG.has(uid) || !!u.einseitig || /einarm|einbein|one[- ]arm|single[- ](arm|leg)/i.test(u.name); };
+const zweiHanteln = (uid) => { const g = uebung(uid).geraet; return (g === "kh" || g === "kb") && (uid.startsWith("double-") || (!EINE_HANTEL.test(uid) && uid !== "kh-rudern" && !/einarm|one[- ]arm|single[- ]arm/i.test(uebung(uid).name))); };
+const satzVolumen = (tr, uid, s) => s.kg * s.wdh * (tr.je ? (jeSeite(uid) ? 2 : 1) * (zweiHanteln(uid) ? 2 : 1) : 1);
+function zaehlRegel(uid) { // kurz für die Übungskarte, leer wenn nichts unklar ist
+  const u = uebung(uid), e = standardBereich(uid).einheit, hantel = (u.geraet === "kh" || u.geraet === "kb") && zweiHanteln(uid);
+  return [hantel ? (u.geraet === "kb" ? "Gewicht je Kettlebell" : "Gewicht je Hantel") : null, jeSeite(uid) && e !== "min" ? (e === "s" ? "Sekunden je Seite" : "Wiederholungen je Seite") : null].filter(Boolean);
+}
+function volumen(tr) { let v = 0; for (const x of tr.uebungen) if (!istHilfe(x.u)) for (const s of x.saetze) if (zaehlt(s)) v += satzVolumen(tr, x.u, s); return v; }
 // Rekorde einer Übung aus allen fertigen Trainings, optional ohne ein bestimmtes Training
 // ab 3.123 (Fabian: anderes Gym oder andere Maschine → andere Gewichte): optionales Gym/Gerät je Übung (einst.ort[uid] aktuell, x.ort im Training).
 // Rekorde, Verlauf, Empfehlung und Stillstand rechnen nur mit Trainings desselben Ortes; ohne Angabe gilt "" (alle bisherigen Trainings).
