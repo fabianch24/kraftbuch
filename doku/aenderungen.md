@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.184.0: Startfigur in der Art von Sideout
+- Fabian: das Männchen sehe „zu KI-haft“ aus, am besten „in derselben Art“ wie bei Sideout. Die bunte Comicfigur ist ganz weg. Jetzt hebt eine schlichte blaue Silhouette von der Seite die Hantel in einem Zug vom Boden über den Kopf (Reißen). Dann dreht sich die Kamera nach vorn und fährt auf die Hantel zu, bis sie im Logo liegt.
+- Technik: Skelett im Raum mit festen Knochenlängen, Haltung als weiche Kurven, Knie und Ellbogen berechnet, zwei Farbtöne (vorn hell, hinten gedämpft).
+
 ## 3.183.0: Schultern der Figur richtig verbunden
 - Fabian: „Die Schultern sehen noch komisch an den Körper verbunden aus“. Hals, Schultern, Brust und Arme sind jetzt eine durchgehende Form ohne Gelenkkreise, und die Schulter hebt sich beim Drücken mit.
 
