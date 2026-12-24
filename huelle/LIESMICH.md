@@ -25,7 +25,13 @@ node bauen.mjs --sync                 # www/ bauen und in beide Projekte übertr
 cd android && ./gradlew assembleDebug # Testversion: app/build/outputs/apk/debug/app-debug.apk
 npx cap open ios                      # auf dem Mac: Xcode
 ```
-Prüfen ohne Handy: `node tests/huelle_test.js` (Browser mit nachgebautem Handy). Die Versionsnummer kommt immer aus `src/40-start.js`: 3.169.0 wird bei Android versionCode 3169000.
+Prüfen ohne Handy:
+- `node tests/huelle_test.js`: Browser mit nachgebautem Handy, prüft alles aus `bruecke.js`.
+- `PauseMitteilungTest` (Android, Handy oder Emulator nötig): schaltet den Bildschirm aus und wartet auf die Mitteilung mit Ton. `./gradlew assembleDebug assembleDebugAndroidTest`, beide APKs mit `adb install -r -g` laden, dann `adb shell am instrument -w de.kraftbuch.app.test/androidx.test.runner.AndroidJUnitRunner`.
+
+In der Claude-Cloud: Der Host `dl.google.com` muss erlaubt sein. Maven Central drosselt dort, deshalb in `~/.gradle/init.d/` Googles Spiegel `https://maven-central.storage-download.googleapis.com/maven2` eintragen (nur dort, nicht im Repo). Der Emulator läuft nur ohne KVM (`ANDROID_I_WANT_MY_TCG=yes`, `-accel off`), braucht 10 Minuten zum Starten und zeigt keine WebView an, auch keine leere Testseite. Für Bilder der App also ein echtes Handy nehmen.
+
+Die Versionsnummer kommt immer aus `src/40-start.js`: 3.169.0 wird bei Android versionCode 3169000.
 
 Für den Store unterschreiben: `KB_KEYSTORE` (Pfad), `KB_KEYSTORE_PASSWORT`, `KB_KEY_ALIAS`, `KB_KEY_PASSWORT` als Umgebungsvariablen setzen, dann `./gradlew bundleRelease`. **Schlüssel und Passwörter nie ins Repo.**
 

@@ -134,12 +134,11 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 
 ### Kann Claude (ohne Kosten, der Reihe nach)
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
-2. **Englische Fassung** von `konto-loeschen.html`.
-3. **Pause auf dem Sperrbildschirm mitlaufen lassen:** Android als laufende Mitteilung mit Uhr, iPhone als Live-Aktivität (Swift, braucht den Mac zum Prüfen).
-4. **Gesundheitsdaten direkt** statt über Kurzbefehle: Apple Health und Health Connect, zuerst Gewicht lesen und Trainings schreiben. Hilft gegen „nur eine verpackte Webseite“ (Apple 4.2). Google verlangt dafür eine eigene Erklärung. Datenschutzseite mitziehen.
-5. **Willkommensmail:** erklärt bisher, wie man die Webseite auf den Home-Bildschirm legt. Für neue Leute aus dem Store anpassen, sobald die Anmeldung da ist.
-6. **Datenschutzseite ergänzen,** bevor die App erscheint: Mitteilungen bleiben auf dem Gerät; Android sichert die Kopie der Trainings verschlüsselt im Google-Konto der Person, iOS in iCloud, wenn die Person das eingeschaltet hat.
-7. **iPhone ohne Mac bauen:** Ein Testbau ohne Unterschrift ginge über GitHub (Mac-Rechner). Die Minuten zählen dort zehnfach, deshalb erst nach Rückfrage.
+2. **Pause auf dem Sperrbildschirm mitlaufen lassen:** Android als laufende Mitteilung mit Uhr, iPhone als Live-Aktivität (Swift, braucht den Mac zum Prüfen).
+3. **Gesundheitsdaten direkt** statt über Kurzbefehle: Apple Health und Health Connect, zuerst Gewicht lesen und Trainings schreiben. Hilft gegen „nur eine verpackte Webseite“ (Apple 4.2). Google verlangt dafür eine eigene Erklärung. Datenschutzseite mitziehen.
+4. **Willkommensmail:** erklärt bisher, wie man die Webseite auf den Home-Bildschirm legt. Für neue Leute aus dem Store anpassen, sobald die Anmeldung da ist.
+5. **Datenschutzseite ergänzen,** bevor die App erscheint: Mitteilungen bleiben auf dem Gerät; Android sichert die Kopie der Trainings verschlüsselt im Google-Konto der Person, iOS in iCloud, wenn die Person das eingeschaltet hat.
+6. **iPhone ohne Mac bauen:** Ein Testbau ohne Unterschrift ginge über GitHub (Mac-Rechner). Die Minuten zählen dort zehnfach, deshalb erst nach Rückfrage.
 
 ### Braucht Fabian
 1. **Ja zur Änderung an der Anmeldung** (Plan unten). Bis dahin läuft die App ohne Konto und sagt das auch.

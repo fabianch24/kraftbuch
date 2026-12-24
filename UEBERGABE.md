@@ -26,8 +26,13 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 ## Offen
 Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen.
-- Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen.
+- Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Ja zur Änderung der Anmeldung (Google-Modul und „Mit Apple anmelden“); Kennung `de.kraftbuch.app` bestätigen (danach nie mehr änderbar). Genaue Liste: doku/app-stores.md, Abschnitt 7.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
+
+## App-Hülle (24.12.)
+Android- und iPhone-App liegen in `huelle/` (Capacitor 9). Vor Arbeit daran [huelle/LIESMICH.md](huelle/LIESMICH.md) lesen. Für jede Änderung in src/ gilt:
+- Nie `location.origin` für Server oder geteilte Links, sondern `SERVER` und `WEB_LINK` (src/10-kern.js). Was nur in der App läuft, hängt an `HUELLE` (src/47-huelle.js).
+- Nach Änderungen an Pause, Zurück, Teilen oder Speichern auch `node tests/huelle_test.js` laufen lassen.
 
 ## Stand
 - 24.12.: 3.173.0 = `ls.set` meldet Misserfolg (`S.speicherVoll`), Sicherung mit `essenbilder`, eigene CSV legt unbekannte Übungen als eigene an. Stand immer aus src/40-start.js (VERSION) und doku/aenderungen.md lesen.
@@ -67,7 +72,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 
 ## Wenn Fabian „PC an“ sagt (ohne Rückfrage erledigen, 18.12.)
 Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über die Gerätewerkzeuge:
-Stand 24.12.: alle vorbereiteten Schritte sind erledigt. Dauerregel: Dokumente im selben Ordner ablegen, vorhandene aktualisieren, nichts löschen ohne Sicherung. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon.
+Offen: `app-stores.md` im Ordner Kraftbuch durch die Fassung aus dem Repo (doku/app-stores.md) ersetzen. Dauerregel: Dokumente im selben Ordner ablegen, vorhandene aktualisieren, nichts löschen ohne Sicherung. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon.
 
 ## Regeln für alle Projekte (Kurzfassung)
 - Deutsch, kurz und einfach, Abkürzungen ausschreiben. Volle Entscheidungsfreiheit: umsetzen, hinterher berichten (Änderungen + Ideenliste). Fragen nur bei großen Folgen, Blockern oder Kosten.
