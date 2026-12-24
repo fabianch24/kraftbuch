@@ -32,6 +32,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.154.0 = sanfter Anfang: neuer Plan ohne Trainingsverlauf macht 2 Wochen höchstens 2 Sätze je Übung (`plan.sanft`, `sanftAktiv` in src/43-extras.js). Vorlagen bleiben voll; wer Sätze aus Vorlagen zählt oder anzeigt, ggf. `sanftVorlage` nutzen.
 - 24.12.: 3.153.0 = mit Plan sind die Vorlagen auf der Startseite eingeklappt (`vorlagenTeil`, merkt sich `kb-vorlagen-auf`).
 - 24.12.: 3.152.0 = „Plan erstellen“ ruhig: Werkzeuge erst bei „Anpassen“ (`S.planAnpassen`), Rückmeldung hinter `S.planMehr`, „Plan übernehmen“ klebt unten (`.plan-los`).
 - 24.12.: 3.151.0 = Assistenzmaschinen: Gewicht ist Hilfe, weniger ist besser (`istHilfe`, `leistung`, `istRekord` in src/10-kern.js). Wo Sätze verglichen oder Volumen gezählt werden, diese benutzen, nie `e1rm` oder `s.rekord` direkt.

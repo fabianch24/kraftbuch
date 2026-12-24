@@ -1,11 +1,11 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.153.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und ein eigener Durchlauf wie ein neuer Nutzer mit leerem Speicher. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.154.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und ein eigener Durchlauf wie ein neuer Nutzer mit leerem Speicher. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-1. **Sanfter Anfang im Plan.** Der erste Plan (3 Tage, 60 Minuten) hat 26 Sätze am ersten Tag. Fabian will keine Frage nach der Erfahrung. Ohne Frage möglich: Wer noch kein Training im Verlauf hat, bekommt in den ersten zwei Wochen etwa die Hälfte der Sätze, sichtbar und abschaltbar (die „leichte Woche“ kann das schon). Aufwand mittel.
-2. **Vorlage oder Plan per Link teilen.** Bei Alpha Progression gratis, bei Hevy schauen Nutzer gern fremde Pläne an. Ohne Datenbank möglich: Daten stecken im Link (Vorlage: Sideout). Bringt neue Nutzer. Aufwand mittel.
-3. **Einseitige Übungen klar zählen.** Bei Hevy beklagt: Zählt „einarmig“ einmal oder doppelt? Im Kraftbuch steht nirgends, ob man je Hantel oder beide zusammen einträgt. Eine feste Regel, einmal erklärt, Volumen danach. Aufwand mittel, alte Daten beachten.
+1. **Einseitige Übungen klar zählen.** Bei Hevy beklagt: Zählt „einarmig“ einmal oder doppelt? Im Kraftbuch steht nirgends, ob man je Hantel oder beide zusammen einträgt und ob Wiederholungen je Seite gelten. Trifft schon den ersten Planstag (Ausfallschritte). Eine feste Regel, an der Übung sichtbar, Volumen danach; alte Einträge nicht umrechnen. Aufwand mittel.
+2. **Ersten Plan für Neue prüfen.** Beobachtet beim Prüfen von 3.154: Der 3-Tage-Plan beginnt mit Ausfallschritten (4 Sätze, 6 bis 10) als Hauptübung, Kreuzheben hat nur 2. Ob Kniebeuge oder Beinpresse zuerst für Neue verständlicher ist, mit Vergleichs-Plänen prüfen. Aufwand klein bis mittel.
+3. **Vorlage oder Plan per Link teilen.** Bei Alpha Progression gratis, bei Hevy schauen Nutzer gern fremde Pläne an. Ohne Datenbank möglich: Daten stecken im Link (Vorlage: Sideout). Bringt neue Nutzer, wirkt aber erst richtig, wenn die App draußen ist. Aufwand mittel.
 4. **Pause je Satz statt nur je Übung** (Wunsch bei Alpha Progression). Aufwand klein.
 5. **Uhrzeit je Satz** im fertigen Training (Wunsch bei Hevy). Aufwand klein, Nutzen klein.
 6. Weiter offen aus der Nachtschicht: Hinweis bei Lauf-Rekord, Trainingsdauer anhalten, Körpermaße mit Kurve.

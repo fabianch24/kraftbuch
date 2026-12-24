@@ -151,7 +151,8 @@ function planUebernehmen(plan) {
   if (alt) for (const id of alt.tage) if (S.db.vorlagen[id] && S.db.vorlagen[id].plan === alt.id) S.db.vorlagen[id] = { id, weg: true, t: jetzt() };
   const pid = "plan-" + neueId(), ids = [];
   plan.tage.forEach((t, i) => { const id = pid + "-" + (i + 1); ids.push(id); S.db.vorlagen[id] = { id, name: t.name, plan: pid, farbe: t.farbe, t: jetzt(), uebungen: t.uebungen.map(({ vorschlag, ...x }) => ({ ...x })) }; });
-  S.db.plan = { id: pid, name: plan.name, t: jetzt(), tage: ids, naechster: 0, optionen: plan.optionen };
+  const sanft = sanftMoeglich() && S.planSanft !== false; // ab 3.154: vor dem Überschreiben des alten Plans fragen
+  S.db.plan = { id: pid, name: plan.name, t: jetzt(), tage: ids, naechster: 0, optionen: plan.optionen, sanft };
   S.planWahl = null; sichern(); zeige("training"); S.hinweis = "Dein Plan steht. Das erste Training ist oben."; render();
 }
 // Plan vor dem Übernehmen anpassen (ab 2.5, Fabian: „eigene Übungen ergänzen statt nur vorgegebene“): tauschen, entfernen, hinzufügen
@@ -263,6 +264,8 @@ function viewPlan() {
       h("p", { class: "klein leise" }, "Die Gewichte trägst du beim ersten Training selbst ein. Danach schlägt das Kraftbuch vor, wann du steigerst: erst mehr Wiederholungen, und wenn alle Sätze das obere Ende des Bereichs erreichen, mehr Gewicht.")],
     h("div", { class: "plan-los stapel eng" },
       aktiverPlan() ? h("p", { class: "klein fehler" }, "Ersetzt deinen Plan „" + aktiverPlan().name + "“.") : null,
+      sanftMoeglich() ? h("label", { class: "karte schalter plan-sanft" }, h("span", { class: "dehn stapel eng" }, h("span", null, "Sanft anfangen"), h("span", { class: "mini leise" }, "2 Wochen lang nur 2 Sätze je Übung")),
+        h("input", { type: "checkbox", "data-k": "plan-sanft", checked: S.planSanft !== false, onchange: (e) => { S.planSanft = e.target.checked; } })) : null,
       knopf("Plan übernehmen", () => { planUebernehmen(plan); S.planEntwurf = null; S.planTausch = null; }, "plan-uebernehmen", "haupt breit"))];
 }
 
@@ -274,7 +277,7 @@ function viewMeinPlan() {
     P ? h("p", { class: "leise", "data-k": "mp-name" }, P.name) : null);
   if (!P) return [kopf, leer("Du hast noch keinen Plan."), knopf("Plan erstellen", () => zeige("plan"), "mp-erstellen", "haupt breit")];
   const tage = P.tage.map((id) => S.db.vorlagen[id]).filter((v) => v && !v.weg), naechsteId = P.tage[(P.naechster || 0) % P.tage.length];
-  return [kopf,
+  return [kopf, sanftAktiv() ? sanftBand("mp-sanft") : null,
     ...tage.map((v, i) => h("article", { class: "karte stapel", "data-k": "mp-tag-" + i },
       h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Tag " + (i + 1) + ": " + v.name), v.id === naechsteId ? h("span", { class: "klein fett", "data-k": "mp-als-naechstes" }, "Als Nächstes") : null),
       v.uebungen.length ? h("ul", { class: "plan-liste" }, v.uebungen.map((x, xi) => h("li", { class: "plan-ue" + (x.ss ? " im-supersatz" : "") },

@@ -56,7 +56,7 @@ try { history.scrollRestoration = "manual"; } catch (e) {}
 function zeige(ansicht, para, o) {
   o = o || {};
   S.wegFrage = null;
-  if (ansicht === "plan" && !o.zurueck) S.planAnpassen = S.planMehr = false; // ab 3.152: Plan erstellen beginnt ruhig
+  if (ansicht === "plan" && !o.zurueck) { S.planAnpassen = S.planMehr = false; delete S.planSanft; } // ab 3.152: Plan erstellen beginnt ruhig
   if (S.trEdit && (ansicht !== "tr" || (para && para.id !== S.trEdit))) S.trEdit = null; // ab 3.115: Bearbeiten endet beim Verlassen
   posMerken();
   const unterseite = ansicht === "mehr" && !!(para && para.teil) && !(S.para && S.para.teil); // ab 3.148: Bereich der Einstellungen, Zurück führt zur Übersicht
@@ -222,7 +222,7 @@ function viewStart() {
     h("div", { class: "zeile" }, h("span", { class: "klein fett leise dehn" }, "Als Nächstes in deinem Plan"),
       h("button", { type: "button", class: "text-knopf hell", "data-k": "plan-ansehen", onclick: () => zeige("meinplan") }, "Ganzer Plan")), h("h2", { class: "gross-titel" }, naechste.name),
     h("p", { class: "klein leise" }, naechste.uebungen.map((x) => uebung(x.u).name).join(" · ")),
-    h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, dauerSchaetzung(naechste)), kurzKnopf(naechste), knopf("Starten", () => starteTraining(naechste), "naechstes-start", "weiss")), kurzWahl(naechste))
+    h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, dauerSchaetzung(sanftVorlage(naechste)) + (sanftFuer(naechste) ? " · sanfter Anfang" : "")), kurzKnopf(sanftVorlage(naechste)), knopf("Starten", () => starteTraining(naechste), "naechstes-start", "weiss")), kurzWahl(sanftVorlage(naechste)))
     : h("article", { class: "kachel held farbe-2", "data-k": "plan-cta" }, h("h2", { class: "gross-titel" }, "Dein Trainingsplan"),
       h("p", { class: "leise" }, "Zwei kurze Fragen, dann stellt das Kraftbuch dir Trainingstage mit Übungen, Sätzen und Wiederholungsbereichen zusammen."),
       h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "weiss")));
@@ -308,7 +308,7 @@ function viewAktiv() {
         knopf("Fertig", () => { S.dialog = { art: "beenden" }; render(); }, "beenden", "klein gruen"))),
     h("div", { class: "stapel eng training-info" },
       h("p", { class: "leise klein" }, ic("uhr"), " ", h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - A.start) / 1000)), " · " + datumText(A.start, true) + liveSumme(A)),
-      kopfKnoepfe(A), leichtHinweis(A)), /* ab 3.68: Mit wem, Notiz und Sprache als eine Reihe */ /* ab 3.58 Notiz und Spracheingabe in einer Zeile */ // ab 3.44 Notiz zum Training, ab 3.54 leichte Woche
+      kopfKnoepfe(A), leichtHinweis(A), A.sanft ? sanftBand("sanft-band") : null), /* ab 3.68: Mit wem, Notiz und Sprache als eine Reihe */ /* ab 3.58 Notiz und Spracheingabe in einer Zeile */ // ab 3.44 Notiz zum Training, ab 3.54 leichte Woche
     A.uebungen.length ? A.uebungen.map((x, xi) => eingeklappt(x, xi) ? fertigZeile(x, xi) : uebungKarte(x, xi)) : leer("Füge deine erste Übung hinzu."),
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: "training", gew: [] }; render(); }, "uebung-dazu", "zweit breit"),
     knopf("Training verwerfen", () => { S.dialog = { art: "verwerfen" }; render(); }, "verwerfen", "text-knopf rot breit"),

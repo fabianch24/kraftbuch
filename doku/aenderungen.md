@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.154.0: Sanfter Anfang im Plan
+- Wer beim Übernehmen eines Plans noch nie trainiert hat, macht 2 Wochen lang (ab dem ersten Training) höchstens 2 Sätze je Übung: beim 3-Tage-Plan am ersten Tag etwa 15 statt 26. Ohne Frage nach der Erfahrung.
+- Sichtbar beim Erstellen (Schalter „Sanft anfangen“), auf der Startseite, im Training und in „Mein Plan“; überall mit „Alle Sätze“ abschaltbar.
+- Plan und Steigerung bleiben unverändert, nach dem Training wird keine Kürzung zur Übernahme angeboten. Schon bestehende Pläne ändern sich nicht.
+
 ## 3.153.0: Startseite mit Plan zeigt nichts mehr doppelt
 - Mit Trainingsplan sind die Vorlagen eine Zeile zum Aufklappen (der nächste Tag steht schon oben). „Fertige“ und „Neue Vorlage“ stehen darin. Offen oder zu merkt sich das Gerät. Ohne Plan wie bisher.
 

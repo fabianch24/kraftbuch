@@ -547,6 +547,33 @@ function leichtKarte(oben) {
 }
 function leichtHinweis(A) { return A && A.leicht ? h("p", { class: "klein leicht-band", "data-k": "leicht-band" }, "Leichte Woche: halbe Sätze, Gewicht etwa 10 Prozent runter. Zählt nicht für die Steigerung.") : null; }
 
+// Sanfter Anfang (ab 3.154, Fabians Dauerauftrag; er will keine Frage nach der Erfahrung): Wer beim Übernehmen eines Plans noch kein Training
+// im Verlauf hat, macht in den ersten 2 Wochen ab dem ersten Training höchstens 2 Arbeitssätze je Übung (beim 3-Tage-Plan etwa 15 statt 26).
+// Gewicht und Steigerung bleiben normal, die Vorlage bleibt unverändert. Merker: S.db.plan.sanft, abschaltbar. Nur Tage dieses Plans.
+const SANFT_SAETZE = 2, SANFT_DAUER = 14 * TAG;
+const ersterTrainingstag = () => { const l = trainingsNeu(); return l.length ? l[l.length - 1].start : 0; };
+const sanftFrisch = () => { const erst = ersterTrainingstag(); return !erst || jetzt() - erst < SANFT_DAUER; };
+function sanftAktiv() { const P = aktiverPlan(); return !!(P && P.sanft && sanftFrisch()); }
+function sanftMoeglich() { const P = aktiverPlan(); return !trainingsNeu().length || !!(P && P.sanft && sanftFrisch()); } // beim Plan erstellen anbieten
+const sanftFuer = (v) => !!(v && v.plan && sanftAktiv() && v.plan === S.db.plan.id);
+function sanftVorlage(v) { return sanftFuer(v) ? { ...v, uebungen: v.uebungen.map((x) => ({ ...x, saetze: Math.min(x.saetze || 3, SANFT_SAETZE) })) } : v; }
+function sanftAnwenden(A) {
+  const v = A && A.vorlage && S.db.vorlagen[A.vorlage]; if (!v || A.leicht || !sanftFuer(v)) return;
+  for (const x of A.uebungen) while (x.saetze.filter((s) => s.art !== "w").length > SANFT_SAETZE) { x.saetze.splice(x.saetze.map((s) => s.art !== "w").lastIndexOf(true), 1); A.sanft = true; }
+}
+function sanftAus() {
+  const P = aktiverPlan(), A = S.aktiv; if (!P) return; P.sanft = false; P.t = jetzt();
+  const v = A && A.sanft && A.vorlage && S.db.vorlagen[A.vorlage];
+  if (v) for (const x of A.uebungen) { const p = x.vi != null && v.uebungen[x.vi]; if (!p) continue;
+    for (let n = x.saetze.filter((s) => s.art !== "w").length; n < (p.saetze || 3); n++) { x.saetze.push(neuerSatz()); delete x.offen; } }
+  if (A) delete A.sanft;
+  sichern(); S.hinweis = "Ab jetzt alle Sätze."; render();
+}
+function sanftBand(k) {
+  return h("div", { class: "zeile leicht-band sanft-band", "data-k": k }, h("span", { class: "klein dehn" }, "Sanfter Anfang: 2 Wochen lang nur 2 Sätze je Übung. So bleibt der Muskelkater klein."),
+    h("button", { type: "button", class: "text-knopf klein", "data-k": k + "-aus", onclick: sanftAus }, "Alle Sätze"));
+}
+
 // Trainingszeiten im Kalender (ab 3.55, Ideenliste „Erinnerung“). Eine Web-App kann ohne Server keine verlässlichen Erinnerungen schicken,
 // der Kalender des Handys schon: Tage und Uhrzeit wählen, „In den Kalender“ lädt eine .ics-Datei mit je einem wöchentlichen Termin pro Tag und
 // einer Erinnerung 30 Minuten vorher (iPhone: „Alle hinzufügen“). Ortszeit ohne Zeitzone, Dauer aus dem Schnitt der letzten Trainings (sonst 60 min).

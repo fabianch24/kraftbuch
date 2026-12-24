@@ -182,6 +182,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .plan-ue { display: flex; align-items: center; gap: 6px; } .plan-ue-name { text-align: left; padding: 2px 0; font-size: 14px; }
 .plan-los { position: sticky; bottom: calc(var(--unten-h, 80px) + 8px); z-index: 5; } .plan-los .fehler { align-self: center; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--blatt); }
 .plan-los .knopf { box-shadow: 0 10px 28px -8px rgba(8, 12, 40, .4); }
+.plan-los .plan-sanft { flex-direction: row; align-items: center; padding: 10px 14px; text-align: left; box-shadow: 0 10px 28px -8px rgba(8, 12, 40, .4); } /* ab 3.154: klebt mit „Plan übernehmen“ unten */
 .plan-mehr { width: 100%; flex-direction: row; align-items: center; text-align: left; color: inherit; font: inherit; } .plan-mehr .dehn { display: flex; flex-direction: column; }
 .plan-rm { align-items: flex-start; } .rm-zeichen { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
 .rm-zeichen.gut { background: var(--gruen); color: var(--auf-gruen); } .rm-zeichen.achtung { background: var(--gold-hell); color: var(--g-gelb); }
@@ -1131,6 +1132,8 @@ h2.abschnitt:has(+ .post-raster), h2.abschnitt:has(+ [data-k=raster-leer]) { mar
 .leicht-karte { gap: 12px; align-items: center; border-left: 4px solid #0ea5a4; }
 .leicht-karte.stapel { align-items: stretch; } /* ab 3.82: Vorschlagskarte sonst mittig eingerückt */
 .leicht-band { margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: color-mix(in srgb, #0ea5a4 14%, var(--blatt)); color: inherit; }
+.sanft-band { gap: 8px; } /* ab 3.154 */
+.sanft-band button { flex: none; min-height: 44px; }
 
 /* Trainingszeiten im Kalender (ab 3.55) */
 .kal-tage { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }

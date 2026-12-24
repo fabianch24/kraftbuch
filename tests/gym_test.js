@@ -1286,6 +1286,36 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!leer.length && !fehler.length, 'Neu laden auf jeder Ansicht: ' + leer.join(', ') + ' ' + fehler.join(' | '));
     await ctx.close();
   }
+  // ab 3.154: Sanfter Anfang. Neue ohne Verlauf machen 2 Wochen höchstens 2 Sätze, der Plan selbst bleibt voll
+  for (const breite of [390, 820, 1280]) {
+    const { ctx, p, fehler } = await neueSeite(b, breite, breite === 390 ? 'light' : 'dark');
+    const bild = async (n) => { ok(!(await layout(p)).length, breite + ' px sanft ' + n + ': ' + (await layout(p)).join(', ')); if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + '/sanft-' + n + '-' + breite + '.png' }); };
+    await p.evaluate(() => window.__kb.zeige('plan')); await p.waitForSelector(k('plan-sanft'));
+    ok(await p.isChecked(k('plan-sanft')), breite + ' px: Plan erstellen bietet ohne Verlauf „Sanft anfangen“ an'); await bild('plan');
+    await p.click(k('plan-uebernehmen'));
+    const voll = await p.evaluate(() => { const K = window.__kb, P = K.S.db.plan; return { sanft: P.sanft, s: K.S.db.vorlagen[P.tage[0]].uebungen.map((x) => x.saetze) }; });
+    ok(voll.sanft && voll.s.some((n) => n > 2) && /sanfter Anfang/.test(await p.textContent(k('naechstes'))), breite + ' px: Plan bleibt voll, Startseite sagt „sanfter Anfang“'); await bild('start');
+    await p.click(k('naechstes-start')); await p.waitForSelector(k('sanft-band'));
+    const saetze = () => p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.saetze.filter((s) => s.art !== 'w').length));
+    ok((await saetze()).every((n) => n <= 2), breite + ' px: im Training höchstens 2 Arbeitssätze'); await bild('training');
+    await p.click(k('sanft-band-aus'));
+    ok(String(await saetze()) === String(voll.s) && !(await p.$(k('sanft-band'))) && !(await p.evaluate(() => window.__kb.S.db.plan.sanft)), breite + ' px: „Alle Sätze“ holt die vollen Sätze zurück');
+    // wieder an: ein sanftes Training beenden bietet keine Kürzung des Plans an
+    await p.evaluate(() => { const K = window.__kb; K.S.aktiv = null; K.S.db.plan.sanft = true; K.zeige('training'); });
+    await p.click(k('naechstes-start')); await satz(p, 0, 0, '40', '8'); await satz(p, 0, 1, '40', '8'); await beenden(p);
+    ok(await p.evaluate(() => !(window.__kb.S.planAend && window.__kb.S.planAend.liste.some((a) => a.typ === 'saetze'))), breite + ' px: sanftes Training will den Plan nicht kürzen');
+    await p.click(k('fertig-zu')); await p.click(k('plan-ansehen')); await p.waitForSelector(k('mp-sanft')); await bild('meinplan');
+    // nach 2 Wochen ist es vorbei
+    await p.evaluate(() => { const K = window.__kb, tr = Object.values(K.S.db.trainings)[0]; tr.start -= 15 * 864e5; tr.ende -= 15 * 864e5; K.zeige('training'); });
+    ok(!/sanfter Anfang/.test(await p.textContent(k('naechstes'))), breite + ' px: nach 2 Wochen wieder normal');
+    await p.click(k('naechstes-start'));
+    ok(!(await p.$(k('sanft-band'))) && (await saetze()).some((n) => n > 2), breite + ' px: nach 2 Wochen volle Sätze');
+    // wer schon trainiert hat, wird nicht gefragt
+    await p.evaluate(() => { const K = window.__kb; K.S.aktiv = null; K.zeige('plan'); });
+    ok(!(await p.$(k('plan-sanft'))), breite + ' px: mit Verlauf kein „Sanft anfangen“');
+    ok(!fehler.length, breite + ' px: sanfter Anfang ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);
