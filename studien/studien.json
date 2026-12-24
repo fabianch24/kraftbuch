@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-24T01:58:25.719Z",
+ "stand": "2026-12-24T02:43:47.905Z",
  "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
@@ -2127,7 +2127,13 @@
    "aufgenommen": "2026-12-24",
    "ki": "gemini-3.6-flash",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Resistance training is most effective at improving muscle-mass-specific muscle strength in older adults.",
+    "ergebnis": "The effects of exercise and nutrition on muscle-mass-specific muscle strength (muscle strength in relation to muscle mass) were investigated in older adults aged 60 and over. A total of 41 studies with 3141 participants were included in the analysis. Resistance training increased this specific strength on average, while endurance training, combined endurance and resistance training, or nutritional supplements alone showed no clear improvements.",
+    "praxis": "If you want to improve your strength relative to your muscle mass in older age, you should primarily focus on resistance training.",
+    "grenzen": "The results showed a high degree of inconsistency between the individual studies."
+   }
   },
   {
    "pmid": "37755666",
