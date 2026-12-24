@@ -30,6 +30,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.176.0 = Startanimation (src/01-startbild.js, Fabian: „sowas will ich jetzt für kraftbuch noch haben“, wie in Sideout). Kurz, flüssig, Logo und Schriftzug genau mittig; Einzelbilder prüfen mit `window.__kb_intro = "halt"`.
 - 24.12.: 3.175.0 = neue Videos Latziehen und Trizepsdrücken am Kabel (nur aus Text, storetauglich). Nächstes Video: doku/uebungsvideos.md.
 - 24.12.: 3.174.0 = KI-Fragen (`ki/kern.mjs`, STUDIENFRAGE): antwortet immer, ohne Studie aus allgemeinem Trainingswissen (`wissen`, Zeile unter der Antwort), nie erfundene Quellen (`ohneErfundenes`). Das ersetzt das frühere „nur mit Studien“ (Fabian).
 - 24.12.: 3.173.0 = `ls.set` meldet Misserfolg (`S.speicherVoll`), Sicherung mit `essenbilder`, eigene CSV legt unbekannte Übungen als eigene an. Stand immer aus src/40-start.js (VERSION) und doku/aenderungen.md lesen.

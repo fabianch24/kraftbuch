@@ -1583,6 +1583,20 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, 'Zurück aus den Einstellungen ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
+  // ab 3.176: Startanimation beim Öffnen (in Tests nur mit __kb_intro)
+  { const da = (p) => p.evaluate(() => !!document.querySelector('#intro')), auf = async (o = {}, pfad = '') => {
+      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block', ...o.ctx });
+      await ctx.addInitScript((a) => { window.__kb_test = window.__kb_intro = true; if (a) localStorage.setItem('kb-aktiv', a); }, o.aktiv || '');
+      const p = await ctx.newPage(), fehler = []; p.on('pageerror', (e) => fehler.push(e.message)); await p.goto('http://localhost:' + PORT + '/' + pfad); await p.waitForTimeout(200); return { ctx, p, fehler }; };
+    let { ctx, p, fehler } = await auf();
+    ok(await da(p), 'Startanimation kommt beim Öffnen');
+    await p.waitForTimeout(3600); ok(!await da(p), 'Startanimation geht von selbst');
+    ok(await p.evaluate(() => document.querySelector('meta[name=theme-color]').content === '#F5F4F0'), 'Statusleiste wieder wie vorher');
+    await p.reload(); await p.waitForTimeout(200); ok(!await da(p), 'nicht beim Neuladen'); ok(!fehler.length, 'Startanimation ohne Fehler ' + fehler.join(' | ')); await ctx.close();
+    ({ ctx, p } = await auf()); await p.touchscreen.tap(300, 815); await p.waitForTimeout(450);
+    ok(!await da(p) && await p.evaluate(() => window.__kb.S.ansicht === 'training'), 'Antippen überspringt, ohne darunter etwas auszulösen'); await ctx.close();
+    for (const [was, o, pfad] of [['Bewegung reduzieren', { ctx: { reducedMotion: 'reduce' } }], ['Link', {}, '#freund-x'], ['laufendem Training', { aktiv: '{"id":"t","start":1,"uebungen":[]}' }]]) {
+      ({ ctx, p } = await auf(o, pfad)); ok(!await da(p), 'keine Startanimation bei ' + was); await ctx.close(); } }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);

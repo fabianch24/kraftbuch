@@ -1,4 +1,4 @@
-/* ---------- Startanimation (ab 3.175, Fabian: „sowas will ich jetzt für kraftbuch noch haben“) ----------
+/* ---------- Startanimation (ab 3.176, Fabian: „sowas will ich jetzt für kraftbuch noch haben“) ----------
    Überkopfdrücken von vorn, die Langhantel wird zur Hantel im Logo, dahinter schlägt das Buch auf. Rund 2,5 Sekunden.
    Nur beim echten Öffnen: nicht beim Neuladen, über einen Link, mitten im Training, bei „Bewegung reduzieren“ oder in Tests
    (dort mit window.__kb_intro). Antippen überspringt. Die App wird dahinter normal aufgebaut. */
