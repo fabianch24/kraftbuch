@@ -31,15 +31,19 @@ function vorschlag(x, i) {
   const oben = i > 0 ? x.saetze[i - 1] : null, emp = empfehlung(x, ohne), pk = planKg(x, ohne);
   let kg = null, wdh = null;
   let runter = false, hoch = false;
+  const hilfe = istHilfe(x.u), g = uebung(x.u).geraet; // ab 3.151: mit Hilfe heißt leichter = mehr Hilfe
   // ab 3.26 (Fabian: „den Vorschlag, das Gewicht zu reduzieren, soll es auch geben“): Satz davor am Limit (0 in Reserve oder bis zum Versagen) und unter dem Bereich
   // → nächster Satz etwa 10 Prozent leichter, damit die Wiederholungen wieder in den Bereich kommen (Plotkin u. a. 2022, Refalo u. a. 2023)
   const ziel0 = x.ziel || standardBereich(x.u).ziel;
   if (oben && oben.ok && oben.art !== "w" && !warm && zahl(oben.kg) > 0 && ziel0 && zahl(oben.wdh) < ziel0 && (oben.rir === 0 || oben.art === "f") && standardBereich(x.u).einheit === "wdh") {
     // ab 3.150: beim ersten Mal mit der Übung darf der Schritt größer sein, bis das Gewicht passt
     const f = erstesMal(x.u, ohne) ? Math.min(0.9, (1 + zahl(oben.wdh) / 30) / (1 + (ziel0 + 2) / 30)) : 0.9;
-    kg = naechstesGewicht(zahl(oben.kg) * f, uebung(x.u).geraet, 0); if (!(kg < zahl(oben.kg))) kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, -1); wdh = ziel0; runter = kg < zahl(oben.kg); }
+    wdh = ziel0;
+    if (hilfe) { kg = Math.max(naechstesGewicht(zahl(oben.kg) / f, g, 0), naechstesGewicht(zahl(oben.kg), g, 1)); runter = true; }
+    else { kg = naechstesGewicht(zahl(oben.kg) * f, g, 0); if (!(kg < zahl(oben.kg))) kg = naechstesGewicht(zahl(oben.kg), g, -1); runter = kg < zahl(oben.kg); } }
   else if (oben && oben.ok && oben.art !== "w" && !warm && zahl(oben.kg) > 0 && ziel0 && oben.rir >= 4 && zahl(oben.wdh) >= ziel0 && standardBereich(x.u).einheit === "wdh") {
-    kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, 1); if (erstesMal(x.u, ohne)) kg = Math.max(kg, naechstesGewicht(zahl(oben.kg) * 1.2, uebung(x.u).geraet, 0)); /* ab 3.150 */ wdh = ziel0; hoch = kg > zahl(oben.kg); } /* ab 3.91 (Fabian: Reserve soll etwas bringen): 4+ in Reserve im Bereich → nächster Satz schwerer (Helms u. a. 2016) */
+    if (hilfe) { kg = naechstesGewicht(zahl(oben.kg), g, -1); wdh = ziel0; hoch = kg < zahl(oben.kg); }
+    else { kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, 1); if (erstesMal(x.u, ohne)) kg = Math.max(kg, naechstesGewicht(zahl(oben.kg) * 1.2, uebung(x.u).geraet, 0)); /* ab 3.150 */ wdh = ziel0; hoch = kg > zahl(oben.kg); } } /* ab 3.91 (Fabian: Reserve soll etwas bringen): 4+ in Reserve im Bereich → nächster Satz schwerer (Helms u. a. 2016) */
   else if (oben && oben.ok && oben.art !== "w" && !warm) { kg = oben.kg; wdh = alt ? alt.wdh : oben.wdh;
     // ab 3.20 (Fabian: „letztes Mal 10, dann 11 vorschlagen“): auch die weiteren Sätze je eine Wiederholung mehr, solange das Gewicht gleich bleibt
     if (alt && emp && emp.mehr && zahl(oben.kg) === zahl(alt.kg)) wdh = Math.min(alt.wdh + 1, x.bis || alt.wdh + 1); }
@@ -49,7 +53,7 @@ function vorschlag(x, i) {
   else if (oben) { const vo = vorschlag(x, i - 1); kg = zahl(oben.kg); wdh = zahl(oben.wdh); if (!(kg >= 0)) kg = vo.kg; if (!(wdh > 0)) wdh = vo.wdh; }
   if (wdh == null && x.ziel) wdh = x.ziel;
   if (kg == null && !warm) { const sg = startGewicht(x, ohne); if (sg && sg.kg) kg = sg.kg; } // ab 3.150: vorsichtiges Startgewicht (45-einstieg.js)
-  if (S.aktiv && S.aktiv.leicht && !warm && kg > 0 && !(oben && oben.ok && oben.art !== "w")) kg = naechstesGewicht(kg * 0.9, uebung(x.u).geraet, 0); // ab 3.54: leichte Woche 10 Prozent leichter
+  if (S.aktiv && S.aktiv.leicht && !warm && kg > 0 && !(oben && oben.ok && oben.art !== "w")) kg = naechstesGewicht(kg * (hilfe ? 1.1 : 0.9), g, 0); // ab 3.54: leichte Woche 10 Prozent leichter
   return { kg, wdh, alt, runter, hoch };
 }
 function satzAbhaken(xi, si) {
@@ -60,7 +64,14 @@ function satzAbhaken(xi, si) {
   if (kg == null) return gewichtFehlt(xi, si); // ab 3.150: vorher landete still ein Satz ohne Gewicht im Verlauf (null >= 0 ist wahr)
   if (!(kg >= 0) || !(wdh > 0)) { S.hinweis = ohneKg ? "Trag erst die Minuten ein." : "Trag erst Gewicht und Wiederholungen ein."; return render(); }
   s.kg = kg; s.wdh = wdh; s.ok = true;
-  if (s.art !== "w") { // Rekord gegen alle früheren Trainings und die Sätze davor in diesem Training
+  if (s.art !== "w" && istHilfe(x.u)) { // Hilfe: Rekord ist weniger Hilfe, oder bei der wenigsten Hilfe mehr Wiederholungen
+    const ort = ortAktuell(x.u), davor = [];
+    for (const tr of trainingsNeu()) if (tr.id !== S.aktiv.id) for (const y of tr.uebungen) if (y.u === x.u && ortVon(y) === ort) davor.push(...y.saetze.filter(zaehlt));
+    for (const y of S.aktiv.uebungen) if (y.u === x.u) davor.push(...y.saetze.filter((z) => z !== s && zaehlt(z)));
+    const min = Math.min(...davor.map((z) => z.kg)), wdhMin = Math.max(0, ...davor.filter((z) => z.kg === min).map((z) => z.wdh));
+    const neu = s.kg < min ? ["weniger Hilfe"] : s.kg === min && s.wdh > wdhMin ? ["Wiederholungen"] : [];
+    if (neu.length && davor.length && letzteMit(x.u, S.aktiv.id, ort)) { s.rekord = neu; ton("rekord"); konfetti(); } else delete s.rekord;
+  } else if (s.art !== "w") { // Rekord gegen alle früheren Trainings und die Sätze davor in diesem Training
     const r = rekorde(x.u, S.aktiv.id, ortAktuell(x.u));
     for (const y of S.aktiv.uebungen) if (y.u === x.u) for (const z of y.saetze) if (z !== s && zaehlt(z)) { r.kg = Math.max(r.kg, z.kg); r.e1rm = Math.max(r.e1rm, e1rm(z.kg, z.wdh)); r.satzVol = Math.max(r.satzVol, z.kg * z.wdh); }
     const hatteDaten = letzteMit(x.u, S.aktiv.id, ortAktuell(x.u));
@@ -87,14 +98,14 @@ function uebungenDazu(ids) { for (const u of ids) S.aktiv.uebungen.push({ u, zie
 function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " entfernt."); /* ab 3.88 */ S.aktiv.uebungen.splice(xi, 1); sichern(); render(); }
 // Rückmeldung nach dem Training (ab 2.4, Fabian: „Feedback nach jedem Training und Tipps, zum Beispiel wenn ich stagniere“).
 // Vergleich: bester Satz als geschätztes Maximum (Epley), ohne Zusatzgewicht die meisten Wiederholungen. Stillstand: die letzten 3 Trainings nicht besser als die 3 davor.
-function besterWert(saetze) { const z = saetze.filter(zaehlt), mitKg = z.some((s) => s.kg > 0); return { wert: Math.max(0, ...z.map((s) => mitKg ? e1rm(s.kg, s.wdh) : s.wdh)), wdh: !mitKg }; }
+function besterWert(saetze, uid) { const z = saetze.filter(zaehlt), mitKg = istHilfe(uid) || z.some((s) => s.kg > 0); return { wert: Math.max(0, ...z.map((s) => mitKg ? leistung(uid, s.kg, s.wdh) : s.wdh)), wdh: !mitKg, ...(istHilfe(uid) && z.length ? { hilfe: Math.min(...z.map((s) => s.kg)) } : {}) }; }
 function trainingRueckmeldung(tr) {
   return tr.uebungen.map((x) => {
-    const ort = ortVon(x), jetzt1 = besterWert(x.saetze), vor = letzteMit(x.u, tr.id, ort), alt = vor ? besterWert(vor.x.saetze) : null;
+    const ort = ortVon(x), jetzt1 = besterWert(x.saetze, x.u), vor = letzteMit(x.u, tr.id, ort), alt = vor ? besterWert(vor.x.saetze, x.u) : null;
     const reihe = Object.values(S.db.trainings).filter((t) => t.ende && t.start <= tr.start && t.start >= tr.start - 56 * 864e5).sort((a, b) => a.start - b.start) // ab 3.123: nur die letzten 8 Wochen
-      .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u && ortVon(y) === ort).flatMap((y) => y.saetze)).wert).filter((v) => v > 0).slice(-6);
+      .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u && ortVon(y) === ort).flatMap((y) => y.saetze), x.u).wert).filter((v) => v > 0).slice(-6);
     const e = empfehlung({ u: x.u, ziel: x.ziel, bis: x.bis });
-    return { name: uebung(x.u).name, wdh: jetzt1.wdh, diff: alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? Math.round((jetzt1.wert - alt.wert) * 2) / 2 : null,
+    return { name: uebung(x.u).name, wdh: jetzt1.wdh, hilfe: istHilfe(x.u), diff: istHilfe(x.u) ? (alt && jetzt1.hilfe != null && alt.hilfe != null ? Math.round((jetzt1.hilfe - alt.hilfe) * 2) / 2 : null) : alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? Math.round((jetzt1.wert - alt.wert) * 2) / 2 : null,
       stillstand: reihe.length >= 6 && Math.max(...reihe.slice(3)) <= Math.max(...reihe.slice(0, 3)) * 1.005,
       naechstes: e ? e.text.replace(/^Letztes Mal/, "Heute").replace(/\. Heute /, ". Nächstes Mal ") : null };
   });
@@ -135,7 +146,7 @@ function planKg(x, ohne) { return null; /* ab 3.129 (Fabian: „das Gewicht in m
 function planGewicht(x, ohne) { // Arbeitsgewicht laut Plan für die Anzeige in „Mein Plan“ und den Vergleich beim Beenden
   const pk = planKg(x, ohne); if (pk != null) return pk;
   const e = empfehlung(x, ohne); if (e && e.kg != null) return e.kg;
-  const l = letzteMit(x.u, ohne, ortAktuell(x.u)), top = l ? Math.max(0, ...l.x.saetze.filter((s) => s.ok && s.art !== "w").map((s) => s.kg || 0)) : 0;
+  const l = letzteMit(x.u, ohne, ortAktuell(x.u)), werte = l ? l.x.saetze.filter((s) => s.ok && s.art !== "w").map((s) => s.kg || 0) : [], top = werte.length ? (istHilfe(x.u) ? Math.min : Math.max)(...werte) : 0;
   return top > 0 ? top : null;
 }
 const warmN = (x) => x.saetze.filter((s) => s.art === "w").length; // Aufwärmsätze einer Übung im Training
@@ -211,12 +222,12 @@ function aufwaermLeiter(w, g, n) {
 function aufwaermen(xi) {
   const x = S.aktiv.uebungen[xi], w = arbeitsGewicht(x), g = uebung(x.u).geraet;
   if (!(w > 0)) { S.hinweis = "Trag zuerst das Arbeitsgewicht ein, dann rechnet das Kraftbuch die Aufwärmsätze aus."; return; }
-  const stufen = aufwaermLeiter(w, g, 3);
+  const stufen = istHilfe(x.u) ? [{ kg: naechstesGewicht(w, g, 2), wdh: 6, art: "w", ok: false }] : aufwaermLeiter(w, g, 3); // Aufwärmen mit mehr Hilfe
   // ab 3.26 (Fabian: „wieso kommen gleich drei Aufwärmsätze, wenn man einen hinzufügen möchte“): je Tippen genau ein Satz, die nächste Stufe der Leiter
   const da = x.saetze.filter((s) => s.art === "w"), neu = stufen.length ? stufen[da.length] || { ...stufen[stufen.length - 1] } : null;
   if (!neu) { S.hinweis = "Bei diesem Gewicht brauchst du keinen Aufwärmsatz."; return; }
   const pos = x.saetze.findIndex((s) => s.art !== "w"); x.saetze.splice(pos < 0 ? x.saetze.length : pos, 0, neu);
-  S.hinweis = "Aufwärmsatz mit " + kgText(neu.kg) + " kg eingefügt."; sichern();
+  S.hinweis = "Aufwärmsatz mit " + kgText(neu.kg) + (istHilfe(x.u) ? " kg Hilfe" : " kg") + " eingefügt."; sichern();
 }
 // ab 3.112 (Fabian: „automatische Aufwärmsätze, vor allem vor großen Mehrgelenksübungen“): große Grundübungen mit Gewicht bekommen beim Start
 // automatisch Aufwärmsätze (2, bei einer zweiten großen Übung für dieselbe Muskelgruppe 1). Grundlage: Aufwärmsätze mit der Übung selbst

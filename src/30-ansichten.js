@@ -377,7 +377,7 @@ function uebungKarte(x, xi) {
     emp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi, onclick: () => { S.empAuf = { ...(S.empAuf || {}), [x.u]: false }; render(); } }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
     erstesMalZeile(x, xi), // ab 3.150
     h("div", { class: "saetze", role: "group", "aria-label": "Sätze " + u.name },
-      h("div", { class: "satz kopfzeile" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", null, t))),
+      h("div", { class: "satz kopfzeile" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : istHilfe(x.u) ? "Hilfe " : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", null, t))),
       x.saetze.map((s, si) => satzZeile(x, xi, s, si))),
     h("div", { class: "zeile" }, knopf([ic("plus"), "Satz"], () => satzDazu(xi), "satz-dazu-" + xi, "klein zweit dehn")));
 }
@@ -389,19 +389,19 @@ function satzZeile(x, xi, s, si) {
   const lb = istLb(x.u), kgAnz = (k) => lb ? kgText(kgZuLb(k)) : kgText(k);
   const v = vorschlag(x, si), nr = x.saetze.slice(0, si + 1).filter((y) => y.art !== "w").length, ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer: kein kg-Feld (ab 3.19)
   // ab 3.20: Vorschlag gegenüber dem letzten Mal farbig (grün = mehr, orange = weniger Gewicht), damit man ihn auf einen Blick sieht
-  const richtung = (art) => { if (!v.alt || s.ok) return ""; const a = zahl(v.alt[art]), n = zahl(v[art]); if (!(a >= 0) || !(n >= 0) || a === n) return ""; return art === "wdh" && zahl(v.kg) !== zahl(v.alt.kg) ? "" : n > a ? " steigt" : " sinkt"; };
+  const richtung = (art) => { if (!v.alt || s.ok) return ""; const a = zahl(v.alt[art]), n = zahl(v[art]); if (!(a >= 0) || !(n >= 0) || a === n) return ""; return art === "wdh" && zahl(v.kg) !== zahl(v.alt.kg) ? "" : (n > a) !== (art === "kg" && istHilfe(x.u)) ? " steigt" : " sinkt"; };
   const feld = (art, wert, platz, label) => h("input", { class: "zahl-eingabe" + richtung(art), inputmode: art === "kg" ? "decimal" : "numeric", "data-k": art + "-" + xi + "-" + si, "aria-label": label + (art === "kg" && lb ? " in Pfund" : ""),
     value: wert == null ? "" : art === "kg" && lb && zahl(wert) >= 0 ? kgText(kgZuLb(zahl(wert))).replace(/\./g, "") : String(wert).replace(".", ","), placeholder: platz == null ? "" : art === "kg" ? kgAnz(platz) : kgText(platz), disabled: s.ok,
     oninput: (e) => { const w = e.target.value; s[art] = art === "kg" && lb && zahl(w) >= 0 ? String(lbZuKg(zahl(w))) : w; ls.set("kb-aktiv", S.aktiv); }, onfocus: (e) => { const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (x) { /* ältere Browser */ } }, 0); } });
   const frisch = s.ok && S.frischJetzt === xi + "-" + si; // gerade abgehakt: einmal kurz aufleuchten (ab 3.6)
   // ab 3.26 (Fabian: „beliebigen Satz durch Wischen löschen, auch einen in der Mitte“)
-  return h("div", { class: "satz" + (s.ok ? " ok" : "") + (s.rekord ? " rekord" : "") + (frisch ? " frisch" : "") + (v.runter && !s.ok ? " runter" : "") + (v.hoch && !s.ok ? " hoch" : ""), "data-k": "satz-" + xi + "-" + si, "data-wisch": "", onwisch: () => satzWeg(xi, si) },
+  return h("div", { class: "satz" + (s.ok ? " ok" : "") + (istRekord(x.u, s) ? " rekord" : "") + (frisch ? " frisch" : "") + (v.runter && !s.ok ? " runter" : "") + (v.hoch && !s.ok ? " hoch" : ""), "data-k": "satz-" + xi + "-" + si, "data-wisch": "", onwisch: () => satzWeg(xi, si) },
     h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art ändern", onclick: () => { S.dialog = { art: "satzart", xi, si }; render(); } }, String(si + 1)),
     h("button", { type: "button", class: "vorher", "data-k": "vorher-" + xi + "-" + si, disabled: !v.alt || s.ok, onclick: () => { s.kg = v.alt.kg; s.wdh = v.alt.wdh; sichern(); render(); } }, v.alt ? (ohneKg ? kgText(v.alt.wdh) + " min" : kgAnz(v.alt.kg) + " × " + v.alt.wdh) : "–"),
-    ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", s.kg, v.kg != null ? v.kg : uebung(x.u).geraet === "kg" ? 0 : null, (uebung(x.u).geraet === "kg" ? "Zusatzgewicht Satz " : "Gewicht Satz ") + (si + 1)), feld("wdh", s.wdh, v.wdh, (ohneKg ? "Minuten Satz " : "Wiederholungen Satz ") + (si + 1)),
+    ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", s.kg, v.kg != null ? v.kg : uebung(x.u).geraet === "kg" ? 0 : null, (uebung(x.u).geraet === "kg" ? "Zusatzgewicht Satz " : istHilfe(x.u) ? "Hilfe in kg Satz " : "Gewicht Satz ") + (si + 1)), feld("wdh", s.wdh, v.wdh, (ohneKg ? "Minuten Satz " : "Wiederholungen Satz ") + (si + 1)),
     h("button", { type: "button", class: "haken", "data-k": "ok-" + xi + "-" + si, "aria-pressed": s.ok ? "true" : "false", "aria-label": "Satz " + (si + 1) + (s.ok ? " wieder öffnen" : " abhaken"), onclick: () => satzAbhaken(xi, si) }, ic("haken")),
     s.art && s.art !== "n" ? h("span", { class: "art-marke art-" + s.art, "data-k": "artmarke-" + xi + "-" + si }, ART_NAME[s.art]) : null,
-    s.rekord ? h("span", { class: "rekord-marke", "data-k": "rekord-" + xi + "-" + si }, ic("pokal"), " Rekord: " + s.rekord.join(", ")) : null,
+    istRekord(x.u, s) ? h("span", { class: "rekord-marke", "data-k": "rekord-" + xi + "-" + si }, ic("pokal"), " Rekord: " + s.rekord.join(", ")) : null,
     v.runter && !s.ok ? h("span", { class: "runter-marke", "data-k": "runter-" + xi + "-" + si }, "Satz davor am Limit: heute etwas leichter") : null,
     v.hoch && !s.ok ? h("span", { class: "hoch-marke", "data-k": "hoch-" + xi + "-" + si }, "Satz davor mit viel Luft: jetzt etwas schwerer") : null, /* ab 3.91 */
     !s.ok && standardBereich(x.u).einheit !== "wdh" ? stoppuhrKnopf(xi, si) : null,
@@ -451,7 +451,7 @@ function mitWeg(tr, m) { mitSpeichern(tr, mitListe(tr).filter((x) => x !== m && 
 function viewVerlauf() {
   // ab 3.106 lädt die Liste beim Scrollen nach (mitMehr); die Suche ist seit 3.138 wieder weg (Fabian)
   const alle = trainingsNeu(), liste = h("div", { class: "stapel verlauf-liste", "data-k": "verlauf-liste" });
-  const karte = (tr) => { const rek = tr.uebungen.reduce((a, x) => a + x.saetze.filter((s) => s.rekord).length, 0);
+  const karte = (tr) => { const rek = tr.uebungen.reduce((a, x) => a + x.saetze.filter((s) => istRekord(x.u, s)).length, 0);
     return h("button", { type: "button", class: "karte verlauf-karte", "data-k": "tr-" + tr.id, onclick: () => zeige("tr", { id: tr.id }) },
         h("div", { class: "zeile verlauf-kopf" }, h("h3", { class: "dehn" }, tr.name), h("span", { class: "verlauf-meta" }, h("span", { class: "klein leise" }, datumText(tr.start, true)), sterneText(tr))), /* ab 3.138 (Fabian: „gerade Zeile oder untereinander“): Name oben, darunter links Datum und Sterne */ /* ab 3.122 (Fabian: Name „Ganzkörper B“ überlappte die Sterne): Sterne und Datum als eine Gruppe, die bei Platzmangel unter den Namen rutscht */
         h("div", { class: "werte klein leise" }, h("span", null, ic("uhr"), " ", dauerText(tr.ende - tr.start)), h("span", null, ic("hantel"), " ", kgText(volumen(tr)) + " kg"), mitListe(tr).length ? h("span", { "data-k": "mit-" + tr.id }, ic("leute"), " mit " + mitText(mitListe(tr))) : null, rek ? h("span", { class: "gold" }, ic("pokal"), " " + rek) : null),
@@ -470,14 +470,14 @@ function sterneWahl(tr) {
     h("button", { type: "button", class: "stern" + (k <= n ? " an" : ""), "data-k": "stern-" + k, "aria-label": k + (k === 1 ? " Stern" : " Sterne"), "aria-pressed": k <= n ? "true" : "false", onclick: () => setzen(k) }, ic("stern"))));
 }
 const sterneText = (tr) => (tr.sterne ? h("span", { class: "sterne-klein", "aria-label": tr.sterne + " von 5 Sternen", "data-k": "sterne-text-" + tr.id }, "★".repeat(tr.sterne) + "☆".repeat(5 - tr.sterne)) : null);
-const besterSatz = (x) => x.saetze.filter(zaehlt).sort((a, b) => e1rm(b.kg, b.wdh) - e1rm(a.kg, a.wdh))[0] || null;
+const besterSatz = (x) => x.saetze.filter(zaehlt).sort((a, b) => leistung(x.u, b.kg, b.wdh) - leistung(x.u, a.kg, a.wdh))[0] || null;
 function viewTraining() {
   const tr = S.db.trainings[S.para.id]; if (!tr || tr.weg) return viewVerlauf();
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("verlauf") }, ic("links"), "Verlauf"),
       h("h1", null, tr.name), h("p", { class: "leise" }, datumText(tr.start, true) + " · " + dauerText(tr.ende - tr.start) + " · " + kgText(volumen(tr)) + " kg bewegt"), sterneWahl(tr), mitKnopf(tr, tr.id)),
     trainingsNotizFertig(tr), // ab 3.44
     S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name),
-      h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, s.rekord ? h("span", { class: "gold" }, " · Rekord") : null))))),
+      h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, istRekord(x.u, s) ? h("span", { class: "gold" }, " · Rekord") : null))))),
     h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: tr.uebungen.map((x) => ({ u: x.u, saetze: x.saetze.length, ziel: x.ziel, pause: x.pause })) }), "nochmal", "haupt breit"),
       knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "tr-posten", "zweit breit"),
       knopf([ic("teilen"), "Als Bild teilen"], () => trainingTeilen(tr), "tr-teilen", "zweit breit"), // ab 3.36
@@ -537,7 +537,7 @@ function viewUebungen() {
   const fuellen = () => liste.replaceChildren(...mitMehr(gemacht ? gemachtTreffer(S.para.suche || "", gemacht) : uebungenTreffer(S.para.suche || "", S.para.gruppe), (u) => { const r = rekorde(bevorzugteVariante(u.id));
     return h("button", { type: "button", class: "zeile ue-zeile", "data-k": "uebung-" + u.id, onclick: () => zeige("uebung", { id: gemacht ? bevorzugteVariante(u.id) : u.id }) }, daumen(u.id),
       h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, gemacht ? gemachtUnter(gemacht[u.id]) : listenUnter(u))),
-      r.kg ? h("span", { class: "klein zahl" }, kgText(r.kg) + " kg") : null, ic("rechts")); }), ...(gemacht ? (Object.keys(gemacht).length ? [] : [leer("Noch keine Übung trainiert.")]) : uebersetzt([seltenKnopf(S.para.suche || "", S.para.gruppe, () => fuellen())].filter(Boolean))));
+      r.kg ? h("span", { class: "klein zahl" }, kgText(r.kg) + (istHilfe(u.id) ? " kg Hilfe" : " kg")) : null, ic("rechts")); }), ...(gemacht ? (Object.keys(gemacht).length ? [] : [leer("Noch keine Übung trainiert.")]) : uebersetzt([seltenKnopf(S.para.suche || "", S.para.gruppe, () => fuellen())].filter(Boolean))));
   fuellen();
   return [h("header", { class: "kopf" }, h("h1", null, "Übungen")),
     h("input", { class: "suche", type: "search", "data-k": "suche", placeholder: "Übung suchen", value: S.para.suche || "", oninput: (e) => { S.para.suche = e.target.value; fuellen(); } }),
@@ -603,7 +603,7 @@ function seltenKnopf(suche, gruppe, neu) {
   return h("button", { type: "button", class: "text-knopf breit", "data-k": "selten-zeigen", onclick: () => { S.seltenZeigen = !S.seltenZeigen; neu(); } }, S.seltenZeigen ? "Weitere Übungen ausblenden" : "Weitere Übungen zeigen (" + n + ")");
 }
 function viewUebung() {
-  const u = uebung(S.para.id), ort = ortAktuell(u.id), r = rekorde(u.id, undefined, ort), v = verlaufUebung(u.id, ort), mass = S.para.mass || "e1rm";
+  const u = uebung(S.para.id), ort = ortAktuell(u.id), r = rekorde(u.id, undefined, ort), v = verlaufUebung(u.id, ort), mass = istHilfe(u.id) ? "kg" : S.para.mass || "e1rm";
   const verlauf = trainingsNeu().filter((tr) => tr.uebungen.some((x) => x.u === u.id)).slice(0, 12);
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("uebungen") }, ic("links"), "Übungen"),
       h("h1", null, u.name), h("p", { class: "zeile" }, chip(u.gruppe), favKnopf(u.id), variantenVon(u).length ? null : h("span", { class: "leise klein" }, GERAETE[u.geraet] || "")),
@@ -614,33 +614,33 @@ function viewUebung() {
       : h("button", { type: "button", class: "text-knopf links notiz-knopf-fertig", "data-k": "notiz-uebung-knopf", onclick: () => { S.notizAuf = S.notizAuf || {}; S.notizAuf[u.id] = true; render(); setTimeout(() => { const f = document.querySelector('[data-k="notiz-uebung"]'); if (f) f.focus(); }); } }, ic("notiz"), "Notiz zur Übung hinzufügen"),
     h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit"))),
     ortFeld(u.id, "ort-uebung"),
-    h("div", { class: "rekorde" }, [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]].map(([t, w, e]) =>
-      h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, !w ? "–" : typeof w === "object" ? satzKurz(u.id, w, true) : kgText(Math.round(w * 2) / 2), w && e ? h("small", null, " " + e) : null)))),
+    h("div", { class: "rekorde" }, (istHilfe(u.id) ? [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
+      h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : kgText(Math.round(w * 2) / 2), w != null && (w || r.satz) && e ? h("small", null, " " + e) : null)))),
     jeWdhTeil(u.id, ort), // ab 3.135
     stagnationTeil(u.id),
     zielTeil(u, r), // ab 3.46
     h("section", { class: "karte" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
-      h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
-      v.length >= 2 ? kurve(v, mass) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
-      h("p", { class: "klein leise" }, "Maximum: geschätztes Höchstgewicht für eine Wiederholung nach der Epley-Formel (Gewicht × (1 + Wiederholungen / 30)).")),
+      istHilfe(u.id) ? null : h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
+      v.length >= 2 ? kurve(v, mass, istHilfe(u.id)) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
+      h("p", { class: "klein leise" }, istHilfe(u.id) ? "Wenigste Hilfe je Training. Weniger ist besser: Die Kurve geht nach unten, wenn du stärker wirst." : "Maximum: geschätztes Höchstgewicht für eine Wiederholung nach der Epley-Formel (Gewicht × (1 + Wiederholungen / 30)).")),
     verlauf.length ? h("section", { class: "karte" }, h("h2", null, "Letzte Trainings"), h("ul", { class: "verlauf-liste" }, verlauf.map((tr) => h("li", null, h("span", { class: "leise klein" }, datumText(tr.start)), " ",
       tr.uebungen.filter((x) => x.u === u.id).flatMap((x) => x.saetze.filter((s) => s.art !== "w")).map((s) => satzKurz(u.id, s, true)).join(", "))))) : null,
     kraftRechner(u, r),
     S.db.uebungen[u.id] ? sicherKnopf("Eigene Übung löschen", () => { S.db.uebungen[u.id] = { id: u.id, weg: true, t: jetzt() }; sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit", "ue-" + u.id) : null];
 }
 // Kurve als SVG: Zeitachse waagerecht, Wert senkrecht, letzter Punkt beschriftet
-function kurve(daten, mass) {
+function kurve(daten, mass, hilfe) {
   const B = 340, H = 160, l = 40, r = 14, o = 14, u = 26, werte = daten.map((d) => d[mass]), min = Math.min(...werte), max = Math.max(...werte);
-  const unten = Math.floor((min - (max - min) * 0.15) / 5) * 5, oben = Math.ceil((max + (max - min) * 0.15 + 1) / 5) * 5, t0 = daten[0].t, t1 = daten[daten.length - 1].t;
+  const unten = Math.max(0, Math.floor((min - (max - min) * 0.15) / 5) * 5), oben = Math.ceil((max + (max - min) * 0.15 + 1) / 5) * 5, t0 = daten[0].t, t1 = daten[daten.length - 1].t;
   const x = (t) => l + (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * (B - l - r)), y = (w) => o + (1 - (w - unten) / (oben - unten || 1)) * (H - o - u);
   const pfad = daten.map((d, i) => (i ? "L" : "M") + x(d.t).toFixed(1) + " " + y(d[mass]).toFixed(1)).join(" "), letzt = daten[daten.length - 1];
   const NS = "http://www.w3.org/2000/svg", el = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; };
-  const svg = el("svg", { viewBox: "0 0 " + B + " " + H, class: "kurve", role: "img", "aria-label": "Verlauf " + { e1rm: "geschätztes Maximum", kg: "Höchstgewicht", vol: "Volumen" }[mass] + " von " + kgText(werte[0]) + " auf " + kgText(letzt[mass]) + " kg" });
+  const svg = el("svg", { viewBox: "0 0 " + B + " " + H, class: "kurve", role: "img", "aria-label": "Verlauf " + { e1rm: "geschätztes Maximum", kg: "Höchstgewicht", vol: "Volumen" }[mass].replace("Höchstgewicht", hilfe ? "Hilfe" : "Höchstgewicht") + " von " + kgText(werte[0]) + " auf " + kgText(letzt[mass]) + " kg" });
   for (const w of [unten, (unten + oben) / 2, oben]) { svg.append(el("line", { x1: l, x2: B - r, y1: y(w), y2: y(w), class: "gitter" }), el("text", { x: l - 6, y: y(w) + 4, "text-anchor": "end", class: "achse" }, kgText(Math.round(w)))); }
   svg.append(el("text", { x: l, y: H - 6, class: "achse" }, datumText(t0)), el("text", { x: B - r, y: H - 6, "text-anchor": "end", class: "achse" }, datumText(t1)));
   svg.append(el("path", { d: pfad, class: "linie" }));
   for (const d of daten) svg.append(el("circle", { cx: x(d.t), cy: y(d[mass]), r: 3.5, class: "punkt-k" }));
-  svg.append(el("text", { x: Math.min(x(letzt.t), B - r), y: y(letzt[mass]) - 9, "text-anchor": "end", class: "wert" }, kgText(Math.round(letzt[mass] * 2) / 2) + " kg"));
+  svg.append(el("text", { x: Math.min(x(letzt.t), B - r), y: y(letzt[mass]) + (hilfe && y(letzt[mass]) < H - u - 20 ? 17 : -9), "text-anchor": "end", class: "wert" }, kgText(Math.round(letzt[mass] * 2) / 2) + (hilfe ? " kg Hilfe" : " kg")));
   return svg;
 }
 
@@ -937,7 +937,7 @@ function dialog() {
       knopf("Satz löschen", () => { S.dialog = null; satzWeg(D.xi, D.si); }, "satzart-loeschen", "text-knopf rot breit"),
       knopf("Abbrechen", zu, "satzart-zu", "zweit breit")];
   } else if (D.art === "fertig") {
-    const tr = S.db.trainings[D.id], rek = tr.uebungen.flatMap((x) => x.saetze.filter((s) => s.rekord).map(() => uebung(x.u).name));
+    const tr = S.db.trainings[D.id], rek = tr.uebungen.flatMap((x) => x.saetze.filter((s) => istRekord(x.u, s)).map(() => uebung(x.u).name));
     inhalt = [h("div", { class: "fertig-kopf" }, ic("pokal"), h("h2", null, rek.length ? "Stark, neue Rekorde!" : "Stark gemacht!")),
       h("div", { class: "werte gross-werte" }, h("span", null, h("strong", { class: "zahl" }, dauerText(tr.ende - tr.start)), "Dauer"), h("span", null, h("strong", { class: "zahl" }, kgText(volumen(tr))), "kg bewegt"),
         h("span", null, h("strong", { class: "zahl" }, tr.uebungen.reduce((a, x) => a + x.saetze.length, 0)), "Sätze")),
@@ -947,9 +947,9 @@ function dialog() {
       h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, h("p", { class: "klein leise" }, "Im Vergleich zum letzten Mal (bester Satz, geschätztes Maximum)"),
         trainingRueckmeldung(tr).map((r, i) => h("div", { class: "rueck-zeile stapel eng", "data-k": "rueck-" + i },
           h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, r.name), r.diff == null ? h("span", { class: "klein leise" }, "Erstes Mal")
-            : h("span", { class: "klein fett " + (r.diff > 0 ? "plus" : r.diff < 0 ? "minus" : "leise") }, (r.diff > 0 ? "+" : r.diff < 0 ? "−" : "±") + kgText(Math.abs(r.diff)) + (r.wdh ? " Wiederholungen" : " kg"))),
+            : h("span", { class: "klein fett " + (r.diff && (r.diff > 0) !== !!r.hilfe ? "plus" : r.diff ? "minus" : "leise") }, (r.diff > 0 ? "+" : r.diff < 0 ? "−" : "±") + kgText(Math.abs(r.diff)) + (r.wdh ? " Wiederholungen" : r.hilfe ? " kg Hilfe" : " kg"))),
           r.naechstes ? h("span", { class: "klein" }, r.naechstes) : null,
-          r.stillstand ? h("span", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt. Tipp: eine leichtere Woche mit etwa 10 % weniger Gewicht, danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null)),
+          r.stillstand ? h("span", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt. Tipp: eine leichtere Woche mit " + (r.hilfe ? "etwas mehr Hilfe" : "etwa 10 % weniger Gewicht") + ", danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null)),
         trainingRueckmeldung(tr).some((r) => r.stillstand) && !leichteWoche() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54 */
       S.planAend && S.planAend.tr === tr.id ? planAendKarte(D) : null,
       knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "fertig-posten", "zweit breit"),

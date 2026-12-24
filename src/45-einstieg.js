@@ -30,8 +30,9 @@ function startUmrechnung(von, nach) {
 }
 function startGewicht(x, ohne) {
   if (!erstesMal(x.u, ohne)) return null;
+  if (istHilfe(x.u)) return { kg: null, art: "hilfe" };
   const u = uebung(x.u), g = u.geraet, m = gewichteJe(ohne), wdh = x.ziel || standardBereich(x.u).ziel; let quelle = null;
-  for (const y of [u, ...variantenVon(u).filter((z) => z.id !== u.id)]) { const f = startUmrechnung(y.geraet, g), orte = f && m.get(y.id); if (!orte) continue;
+  for (const y of [u, ...variantenVon(u).filter((z) => z.id !== u.id && !istHilfe(z.id))]) { const f = startUmrechnung(y.geraet, g), orte = f && m.get(y.id); if (!orte) continue;
     for (const e of orte.values()) if (e.best > 0 && (!quelle || e.nr < quelle.nr)) quelle = { nr: e.nr, kg: (e.best * f * (y.id === u.id ? 0.9 : 0.8)) / (1 + (wdh + 3) / 30), name: y.name }; }
   if (quelle) { let kg = naechstesGewicht(quelle.kg, g, 0); if (kg > quelle.kg) kg = naechstesGewicht(quelle.kg, g, -1);
     return { kg: Math.max(kg, gewichtsSchritt(g)), art: "variante", name: quelle.name }; }
@@ -48,6 +49,7 @@ function erstesMalZeile(x, xi) {
   const text = sg.art === "variante" ? "Erstes Mal hier: " + kg + " als Start, gerechnet aus „" + sg.name + "“."
     : sg.art === "stange" ? "Erstes Mal: Fang mit der leeren Stange an (" + kg + ")."
     : sg.art === "hantel" ? "Erstes Mal: Fang leicht an, etwa " + kg + " je Hantel."
+    : sg.art === "hilfe" ? "Erstes Mal: Nimm so viel Hilfe, dass du " + ziel + " saubere Wiederholungen schaffst. Weniger Hilfe heißt stärker."
     : "Erstes Mal: Nimm ein Gewicht, das du " + ziel + "-mal sauber schaffst.";
   const mehr = xi === 0 && !trainingsNeu().length && S.db.einst.reserve !== false ? " Nach jedem Satz fragt das Kraftbuch, wie viel noch ging, und passt das Gewicht an." : "";
   return h("p", { class: "erstes-mal klein", "data-k": "erstes-mal-" + xi }, text + mehr);

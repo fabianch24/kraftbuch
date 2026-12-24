@@ -32,6 +32,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.151.0 = Assistenzmaschinen: Gewicht ist Hilfe, weniger ist besser (`istHilfe`, `leistung`, `istRekord` in src/10-kern.js). Wo Sätze verglichen oder Volumen gezählt werden, diese benutzen, nie `e1rm` oder `s.rekord` direkt.
 - 24.12.: 3.150.0 = der erste Tag (Einstieg, Startgewicht, kein Satz ohne Gewicht; src/45-einstieg.js). **Nächste Verbesserungen geordnet in doku/ideen.md**, oben anfangen.
 - 24.12.: 3.149.0 = Fehlersuche in fünf Größen, alle Ansichten und die meisten Knöpfe (leere Seite beim Neuladen behoben; doku/aenderungen.md). Nicht am echten iPhone geprüft.
 - 24.12.: 3.148.0 = Einstellungen als Übersicht mit Unterseiten (`zeige("mehr", { teil })`), Fortschritt in fünf Reitern (`{ teil: "muskeln" | "kraft" | "koerper" }`). Neue Einstellung oder Karte in den passenden Bereich, nicht unten anhängen.

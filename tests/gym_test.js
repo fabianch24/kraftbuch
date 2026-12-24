@@ -1239,6 +1239,35 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, breite + ' px: Erstes Mal ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
+  // ab 3.151: Assistenzmaschine, das Gewicht ist eine Hilfe (weniger ist besser)
+  for (const [breite, schema] of [[390, 'light'], [320, 'dark'], [834, 'light'], [1280, 'dark']]) {
+    const { ctx, p, fehler } = await neueSeite(b, breite, schema);
+    const w = await p.evaluate(() => {
+      const K = window.__kb, u = 'assisted-pull-ups', tag = 864e5;
+      const tr = (id, alter, kg, wdh) => ({ id, name: 'A', t: 1, start: Date.now() - alter * tag, ende: Date.now() - alter * tag + 36e5, uebungen: [{ u, ziel: 8, bis: 12, saetze: [0, 1, 2].map(() => ({ kg, wdh, ok: true, art: 'n' })) }] });
+      K.S.db.trainings = { a: tr('a', 9, 45, 12), b: tr('b', 2, 40, 12) };
+      K.S.db.vorlagen.hilfe = { id: 'hilfe', name: 'Hilfe', t: 1, uebungen: [{ u, saetze: 3, ziel: 8, bis: 12 }] };
+      K.zeige('training'); return true;
+    });
+    await p.click(k('vorlage-start-hilfe'));
+    const platz = (x) => p.getAttribute(k(x), 'placeholder');
+    ok(w && await platz('kg-0-0') === '37,5' && /Hilfe/.test(await p.textContent('.satz.kopfzeile')), breite + ' px: Hilfe: alle Sätze geschafft → weniger Hilfe (' + await platz('kg-0-0') + ')');
+    await satz(p, 0, 0, '45', '12');
+    ok(!(await p.$(k('rekord-0-0'))), breite + ' px: Hilfe: mehr Hilfe ist kein Rekord');
+    await satz(p, 0, 1, '35', '8');
+    ok(/weniger Hilfe/.test((await p.textContent(k('satz-0-1')))) && !(await layout(p)).length, breite + ' px: Hilfe: weniger Hilfe ist ein Rekord ' + JSON.stringify(await layout(p)));
+    await satz(p, 0, 2, '50', '3'); await p.evaluate(() => { const K = window.__kb; K.S.aktiv.uebungen[0].saetze.push({ kg: null, wdh: null, ok: false, art: 'n' }); K.S.aktiv.uebungen[0].saetze[2].rir = 0; K.render(); });
+    ok(+(await platz('kg-0-3')).replace(',', '.') > 50, breite + ' px: Hilfe: viel zu schwer → mehr Hilfe (' + await platz('kg-0-3') + ')');
+    await beenden(p);
+    await p.evaluate(() => { const K = window.__kb; K.S.dialog = null; K.zeige('uebung', { id: 'assisted-pull-ups' }); });
+    const seite = await p.textContent('#app');
+    ok(/Wenigste Hilfe35 kg/.test(seite) && /Weniger ist besser/.test(seite) && !/Geschätztes Maximum|Kraftrechner|Höchstgewicht/.test(seite) && await p.locator('svg.kurve').count() >= 1 && !(await layout(p)).length, breite + ' px: Hilfe: Übungsseite zeigt wenigste Hilfe und Kurve ' + JSON.stringify(await layout(p)));
+    if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + '/hilfe-' + breite + '.png', fullPage: true });
+    await p.evaluate(() => window.__kb.zeige('fortschritt', { teil: 'kraft' }));
+    ok(/35 kg Hilfe, [-−]10 kg/.test(await p.textContent(k('kraft-assisted-pull-ups'))), breite + ' px: Hilfe: Fortschritt zählt weniger Hilfe als besser');
+    ok(!fehler.length, breite + ' px: Hilfe ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
   // ab 3.149: Neu laden auf jeder Ansicht zeigt wieder etwas (bis 3.148 blieb die Übungsseite danach leer)
   {
     const { ctx, p, fehler } = await neueSeite(b, 390, 'light'), leer = [];

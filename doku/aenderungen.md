@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.151.0: Assistenzmaschine richtig herum
+- „Dips an der Assistenzmaschine“ und „Unterstützte Klimmzüge“: Das Gewicht ist jetzt überall eine Hilfe, weniger ist besser. Gespeichert wird weiter die Zahl von der Maschine, alte Trainings bleiben unverändert.
+- Empfehlung senkt die Hilfe, wenn alles geschafft ist, und gibt mehr Hilfe, wenn es zu schwer war. Rekord ist „weniger Hilfe“ oder mehr Wiederholungen bei der wenigsten Hilfe.
+- Übungsseite, Kurve, Fortschritt, Bestwerte und Rückblick rechnen umgekehrt oder lassen die Übung dort weg, wo ein Maximum sinnlos wäre. Die Hilfe zählt nicht mehr als bewegtes Gewicht. Früher gemerkte Rekorde für mehr Hilfe werden nicht mehr gezeigt.
+- Aufwärmsatz hier mit mehr Hilfe.
+
 ## 3.150.0: Der erste Tag (Vergleich mit Hevy, Strong, Alpha Progression, Fitbod)
 Anlass: Neue Nutzer standen vor leeren Gewichtsfeldern. Ideenliste und Quellen: doku/ideen.md.
 - Fehler behoben: Ein Haken ohne Gewicht speicherte bei Hantel, Maschine und Kabel still einen Satz mit 0 kg und verdarb die Empfehlung (`null >= 0` ist in JavaScript wahr). Jetzt bleibt der Satz offen und das Gewichtsfeld ist bereit. Eine eingetragene 0 gilt weiter, Körpergewicht und Bänder dürfen leer bleiben.

@@ -6,7 +6,7 @@ Gezeichnet wird zum ersten Mal erst in 90-los.js, nach dieser Datei. */
 // das für eine Wiederholungszahl ungefähr bis zum Versagen geht. Gerundet auf das nächste machbare Gewicht (Scheiben, Kurzhantelschritt).
 function bestwerteJeWdh(uid) { // schwerstes Gewicht, das schon mit mindestens w Wiederholungen geschafft wurde
   const saetze = []; for (const tr of trainingsNeu()) for (const x of tr.uebungen) if (x.u === uid) for (const s of x.saetze) if (zaehlt(s)) saetze.push(s);
-  return (w) => saetze.filter((s) => s.wdh >= w).reduce((m, s) => Math.max(m, s.kg), 0);
+  return (w) => saetze.filter((s) => s.wdh >= w).reduce((m, s) => Math.max(m, s.kg), 0); // nicht für Übungen mit Hilfe (dort kein Maximum)
 }
 function kraftRechner(u, r) {
   if (!(r.e1rm > 0) || standardBereich(u.id).einheit !== "wdh" || u.geraet === "kg") return null;
@@ -36,11 +36,11 @@ function stagnation(uid) {
 }
 function stagnationTeil(uid) {
   const s = stagnation(uid); if (!s) return null;
-  return h("section", { class: "karte hinweis-karte", "data-k": "stagnation" }, h("h2", null, "Seit " + s.seit + " Trainings kein neues Maximum"),
-    h("p", { class: "klein" }, "Bestes geschätztes Maximum der letzten 8 Wochen: " + kgText(Math.round(s.best * 2) / 2) + " kg (" + datumText(s.wann) + ")."
+  return h("section", { class: "karte hinweis-karte", "data-k": "stagnation" }, h("h2", null, "Seit " + s.seit + " Trainings " + (istHilfe(uid) ? "kein Fortschritt" : "kein neues Maximum")),
+    h("p", { class: "klein" }, istHilfe(uid) ? "Dein bestes Training der letzten 8 Wochen war am " + datumText(s.wann) + "." + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:" : "Bestes geschätztes Maximum der letzten 8 Wochen: " + kgText(Math.round(s.best * 2) / 2) + " kg (" + datumText(s.wann) + ")."
       + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + kgText(Math.round(s.allzeit * 2) / 2) + " kg (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
     h("ul", { class: "tipp-liste klein" },
-      h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, Gewicht 10 Prozent runter. Danach geht es meist weiter."),
+      h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, " + (istHilfe(uid) ? "10 Prozent mehr Hilfe" : "Gewicht 10 Prozent runter") + ". Danach geht es meist weiter."),
       h("li", null, h("strong", null, "Anderer Wiederholungsbereich: "), "zum Beispiel 4 Wochen 5 bis 8 statt 8 bis 12. Für Muskelaufbau wirkt das ähnlich."),
       h("li", null, h("strong", null, "Eine Variante: "), "etwa Kurzhantel statt Langhantel, oben bei den Varianten."),
       h("li", null, h("strong", null, "Schlaf und Essen: "), "genug Eiweiß (etwa 1,6 g pro kg Körpergewicht) und 7 bis 9 Stunden Schlaf.")),
@@ -91,7 +91,7 @@ function rueckblickDaten(jahr) {
     if (tr.ende > tr.start) min += Math.min(240, (tr.ende - tr.start) / 60000);
     const d = new Date(tr.start); monate[d.getMonth()]++; tage[(d.getDay() + 6) % 7]++; zeit[d.getHours() < 11 ? 0 : d.getHours() < 17 ? 1 : 2]++;
     if (tr.mit && tr.mit.length) zusammen++;
-    for (const x of tr.uebungen) { let best = 0; for (const s of x.saetze) if (zaehlt(s)) { saetze++; wdh += s.wdh; tonnen += s.kg * s.wdh; proUe[x.u] = (proUe[x.u] || 0) + 1; best = Math.max(best, e1rm(s.kg, s.wdh)); if (s.rekord) rek++; }
+    for (const x of tr.uebungen) { let best = 0; for (const s of x.saetze) if (zaehlt(s)) { saetze++; wdh += s.wdh; if (!istHilfe(x.u)) { tonnen += s.kg * s.wdh; best = Math.max(best, e1rm(s.kg, s.wdh)); } proUe[x.u] = (proUe[x.u] || 0) + 1; if (istRekord(x.u, s)) rek++; }
       if (best > 0) (ueVerlauf[x.u] = ueVerlauf[x.u] || []).push(best); }
   }
   const liebling = Object.entries(proUe).sort((a, b) => b[1] - a[1])[0];
@@ -150,14 +150,14 @@ function trainingBild(tr) {
   const kuerzen = (t, gr, st, max) => { g.font = schrift(gr, st); if (g.measureText(t).width <= max) return t; while (t.length > 1 && g.measureText(t + "…").width > max) t = t.slice(0, -1); return t + "…"; };
   text("KRAFTBUCH", 80, 120, 30, "700", "rgba(255,255,255,.7)"); text(datumText(tr.start, true), B - 80, 120, 30, "500", "rgba(255,255,255,.7)", "right");
   text(kuerzen(tr.name || "Training", 84, "700", B - 160), 80, 240, 84, "700");
-  const saetze = tr.uebungen.reduce((a, x) => a + x.saetze.filter(zaehlt).length, 0), rek = tr.uebungen.reduce((a, x) => a + x.saetze.filter((s) => s.rekord).length, 0);
+  const saetze = tr.uebungen.reduce((a, x) => a + x.saetze.filter(zaehlt).length, 0), rek = tr.uebungen.reduce((a, x) => a + x.saetze.filter((s) => istRekord(x.u, s)).length, 0);
   const werte = [[dauerText(tr.ende - tr.start), "Dauer"], [kgText(Math.round(volumen(tr))) + " kg", "bewegt"], [String(saetze), "Sätze"]];
   werte.forEach(([w, t], i) => { const x = 80 + i * 320; text(kuerzen(w, 56, "700", 300), x, 370, 56, "700"); text(t, x, 420, 30, "500", "rgba(255,255,255,.65)"); });
   g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(80, 470, B - 160, 2);
   let y = 545; const liste = tr.uebungen.filter((x) => x.saetze.some(zaehlt)), zeigen = liste.slice(0, rek ? 5 : 6);
-  for (const x of zeigen) { const b = besterSatz(x), n = x.saetze.filter(zaehlt).length, istRek = x.saetze.some((s) => s.rekord);
+  for (const x of zeigen) { const b = besterSatz(x), n = x.saetze.filter(zaehlt).length, istRek = x.saetze.some((s) => istRekord(x.u, s));
     text(kuerzen(uebung(x.u).name, 40, "600", 640), 80, y, 40, "600"); text(n === 1 ? "1 Satz" : n + " Sätze", 80, y + 40, 28, "500", "rgba(255,255,255,.55)");
-    if (b) text((b.kg ? kgText(b.kg) + " kg × " : "") + b.wdh, B - 80, y + 18, 40, "600", istRek ? "#fbbf24" : "rgba(255,255,255,.85)", "right"); y += 102; }
+    if (b) text((b.kg ? (istHilfe(x.u) ? "Hilfe " : "") + kgText(b.kg) + " kg × " : "") + b.wdh, B - 80, y + 18, 40, "600", istRek ? "#fbbf24" : "rgba(255,255,255,.85)", "right"); y += 102; }
   if (liste.length > zeigen.length) text("und " + (liste.length - zeigen.length) + " weitere Übungen", 80, y, 32, "500", "rgba(255,255,255,.6)");
   if (rek) { g.fillStyle = "rgba(251,191,36,.16)"; const bx = 80, by = H - 220; g.beginPath(); g.roundRect ? g.roundRect(bx, by, B - 160, 90, 45) : g.rect(bx, by, B - 160, 90); g.fill();
     text("★ " + rek + (rek === 1 ? " neuer Rekord" : " neue Rekorde"), B / 2, by + 60, 40, "700", "#fbbf24", "center"); }
@@ -260,7 +260,7 @@ function tabelleSpeichern() {
   for (const tr of trainingsNeu().slice().reverse()) { const d = new Date(tr.start), dauer = tr.ende > tr.start ? Math.round((tr.ende - tr.start) / 60000) : "";
     for (const x of tr.uebungen) x.saetze.forEach((s, i) => { if (!s.ok) return;
       zeilen.push([tagSchluessel(d), String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"), tr.name || "", dauer, uebung(x.u).name, i + 1, ART_NAME[s.art || "n"],
-        zahlD(s.kg), s.wdh, s.rir != null ? s.rir : "", s.rekord ? "ja" : "", zaehlt(s) ? zahlD(Math.round(e1rm(s.kg, s.wdh) * 10) / 10) : ""]); }); }
+        zahlD(s.kg), s.wdh, s.rir != null ? s.rir : "", istRekord(x.u, s) ? "ja" : "", zaehlt(s) && !istHilfe(x.u) ? zahlD(Math.round(e1rm(s.kg, s.wdh) * 10) / 10) : ""]); }); }
   const text = "﻿" + zeilen.map((z) => z.map(feld).join(";")).join("\r\n"), blob = new Blob([text], { type: "text/csv;charset=utf-8" });
   const a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Trainings " + new Date().toISOString().slice(0, 10) + ".csv" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -277,7 +277,7 @@ function naechsterSatz() {
   let xi = danach >= 0 ? fx : A.uebungen.findIndex((x) => x.saetze.some((s) => s.ok) && offen(x) >= 0);
   if (xi < 0) xi = A.uebungen.findIndex((x) => offen(x) >= 0); if (xi < 0) return null;
   const x = A.uebungen[xi], si = danach >= 0 ? danach : offen(x), v = vorschlag(x, si) || {}, e = standardBereich(x.u).einheit;
-  const wert = e === "wdh" ? (v.kg ? kgText(v.kg) + " kg × " : "") + (v.wdh || "") : (v.wdh || "") + (e === "s" ? " s" : " min");
+  const wert = e === "wdh" ? (v.kg ? (istHilfe(x.u) ? "Hilfe " : "") + kgText(v.kg) + " kg × " : "") + (v.wdh || "") : (v.wdh || "") + (e === "s" ? " s" : " min");
   return uebung(x.u).name + (String(wert).trim() ? " · " + wert : "");
 }
 
@@ -326,7 +326,7 @@ function zielPrognose(uid, ziel) {
   return { text: monate > 24 ? "Nach deinem Trend dauert das noch über zwei Jahre. Kleinere Zwischenziele motivieren oft mehr." : "Nach deinem Trend (+" + kgText(Math.round(proMonat * 10) / 10) + " kg im Monat) etwa im " + ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][d.getMonth()] + " " + d.getFullYear() + ".", proMonat, wann };
 }
 function zielTeil(u, r) {
-  if (standardBereich(u.id).einheit !== "wdh" || u.geraet === "kg") return null;
+  if (standardBereich(u.id).einheit !== "wdh" || u.geraet === "kg" || istHilfe(u.id)) return null;
   const E = S.db.einst, ziele = E.ziele || {}, ziel = ziele[u.id], aktuell = r.e1rm || 0;
   const setzen = (wert) => { const z = zahl(wert); E.ziele = { ...(E.ziele || {}) }; if (z > 0 && z < 1000) E.ziele[u.id] = z; else delete E.ziele[u.id]; E.t = jetzt(); sichern(); S.zielBearbeiten = false; render(); };
   if (!ziel || S.zielBearbeiten) { const feld = h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "ziel-kg", placeholder: aktuell ? kgText(Math.ceil((aktuell * 1.1) / 2.5) * 2.5) : "kg", "aria-label": "Ziel für das Maximum in kg", value: ziel ? kgText(ziel) : null });
@@ -339,7 +339,7 @@ function zielTeil(u, r) {
     h("p", { class: "klein", "data-k": "ziel-prognose" }, da ? "Geschafft! Zeit für ein neues Ziel." : p.text));
 }
 function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öffnet die Übung
-  const ziele = Object.entries(S.db.einst.ziele || {}).filter(([, z]) => z > 0); if (!ziele.length) return null;
+  const ziele = Object.entries(S.db.einst.ziele || {}).filter(([u, z]) => z > 0 && !istHilfe(u)); if (!ziele.length) return null;
   return h("section", { class: "karte stapel", "data-k": "ziele" }, h("h2", null, "Deine Ziele"),
     ziele.map(([u, z]) => { const r = rekorde(u), v = verlaufUebung(u), start = v.length ? v[0].e1rm : 0, a = Math.max(0, Math.min(1, z > start ? (r.e1rm - start) / (z - start) : r.e1rm >= z ? 1 : 0));
       return h("button", { type: "button", class: "ziel-zeile", "data-k": "ziel-" + u, onclick: () => zeige("uebung", { id: u }) },
@@ -351,7 +351,7 @@ function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öf
 function wochenZahlen(von, bis) {
   const z = { n: 0, saetze: 0, vol: 0, rek: 0 };
   for (const tr of trainingsNeu()) { if (tr.start < von || tr.start >= bis || tr.mobility) continue; z.n++;
-    for (const x of tr.uebungen) for (const s of x.saetze) if (zaehlt(s)) { z.saetze++; z.vol += s.kg * s.wdh; if (s.rekord) z.rek++; } }
+    for (const x of tr.uebungen) for (const s of x.saetze) if (zaehlt(s)) { z.saetze++; if (!istHilfe(x.u)) z.vol += s.kg * s.wdh; if (istRekord(x.u, s)) z.rek++; } }
   return z;
 }
 function wochenVergleich() {
@@ -628,7 +628,7 @@ function gewichtZielEingabe(ziel) {
 function monatZahlen(jahr, monat) {
   const von = new Date(jahr, monat, 1).getTime(), bis = new Date(jahr, monat + 1, 1).getTime();
   const trs = trainingsNeu().filter((tr) => tr.start >= von && tr.start < bis && !tr.mobility), proUe = {}; let rek = 0, tonnen = 0, saetze = 0;
-  for (const tr of trs) { tonnen += volumen(tr) / 1000; for (const x of tr.uebungen) { const z = x.saetze.filter(zaehlt); saetze += z.length; proUe[x.u] = (proUe[x.u] || 0) + z.length; rek += x.saetze.filter((s) => s.rekord).length; } }
+  for (const tr of trs) { tonnen += volumen(tr) / 1000; for (const x of tr.uebungen) { const z = x.saetze.filter(zaehlt); saetze += z.length; proUe[x.u] = (proUe[x.u] || 0) + z.length; rek += x.saetze.filter((s) => istRekord(x.u, s)).length; } }
   const top = Object.entries(proUe).sort((a, b) => b[1] - a[1])[0];
   return { n: trs.length, tonnen, rek, saetze, top: top ? top[0] : null };
 }
@@ -763,7 +763,7 @@ function balanceTeil() {
 function trainingText(trs) {
   return trs.map((tr) => { const d = new Date(tr.start), min = tr.ende > tr.start ? Math.round((tr.ende - tr.start) / 60000) : null;
     const kopf = (tr.name || "Training") + " · " + d.toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "numeric", year: "numeric" }) + (min ? " · " + min + " min" : "") + (tr.leicht ? " · leichte Woche" : "");
-    const z = tr.uebungen.map((x) => { const e = standardBereich(x.u).einheit, s = x.saetze.filter((y) => y.ok).map((y) => (y.art === "w" ? "Aufwärmen " : y.art === "d" ? "Drop " : "") + (e === "wdh" ? (y.kg ? kgText(y.kg) + " kg × " : "") + y.wdh : y.wdh + (e === "s" ? " s" : " min")) + (y.rir != null ? " (" + y.rir + " in Reserve)" : y.art === "f" ? " (bis zum Versagen)" : "") + (y.rekord ? " Rekord" : ""));
+    const z = tr.uebungen.map((x) => { const e = standardBereich(x.u).einheit, s = x.saetze.filter((y) => y.ok).map((y) => (y.art === "w" ? "Aufwärmen " : y.art === "d" ? "Drop " : "") + (e === "wdh" ? (y.kg ? (istHilfe(x.u) ? "Hilfe " : "") + kgText(y.kg) + " kg × " : "") + y.wdh : y.wdh + (e === "s" ? " s" : " min")) + (y.rir != null ? " (" + y.rir + " in Reserve)" : y.art === "f" ? " (bis zum Versagen)" : "") + (istRekord(x.u, y) ? " Rekord" : ""));
       return s.length ? "- " + uebung(x.u).name + ": " + s.join(", ") : null; }).filter(Boolean);
     return [kopf, ...z, tr.notiz ? "Notiz: " + tr.notiz : null].filter(Boolean).join("\n"); }).join("\n\n");
 }
@@ -973,7 +973,7 @@ function bibliothekTeil() {
 // sortiert: Maximum, schwerstes Gewicht, bester Satz und wann das Maximum erreicht wurde. Erst 5, „Alle zeigen“ klappt auf.
 function bestwerteListe() {
   const b = {};
-  for (const tr of trainingsNeu()) { if (tr.mobility) continue; for (const x of tr.uebungen) { if (standardBereich(x.u).einheit !== "wdh") continue;
+  for (const tr of trainingsNeu()) { if (tr.mobility) continue; for (const x of tr.uebungen) { if (standardBereich(x.u).einheit !== "wdh" || istHilfe(x.u)) continue;
     for (const s of x.saetze) if (zaehlt(s) && s.kg > 0) { const e = e1rm(s.kg, s.wdh), r = b[x.u] || (b[x.u] = { u: x.u, e1rm: 0, kg: 0, satz: null, wann: 0, n: 0 });
       if (e > r.e1rm) { r.e1rm = e; r.wann = tr.start; } if (s.kg > r.kg) r.kg = s.kg; if (!r.satz || s.kg * s.wdh > r.satz.kg * r.satz.wdh) r.satz = { kg: s.kg, wdh: s.wdh }; } } }
   return Object.values(b).sort((a, c) => c.e1rm - a.e1rm);
@@ -1072,6 +1072,7 @@ function gemachtUnter(e) { return e ? e.fav && !e.n ? "noch nicht trainiert" : e
 // ab 3.84: Satz kurz als Text ohne „0 × 8“ bei Körpergewicht; Sekunden und Minuten mit Einheit
 function satzKurz(uid, s, eng) {
   const e = standardBereich(uid).einheit, x = eng ? "×" : " × ";
+  if (istHilfe(uid) && s.kg && e === "wdh") return "Hilfe " + kgText(s.kg) + " kg" + x + s.wdh;
   if (e === "s") return (s.kg ? kgText(s.kg) + " kg" + x : "") + s.wdh + " s";
   if (e === "min") return s.wdh + " min";
   if (!s.kg) return s.wdh + " Wdh.";
@@ -1094,8 +1095,8 @@ function trainingMerken(id) {
 function reserveHinweis(xi, si, r) {
   const x = S.aktiv && S.aktiv.uebungen[xi], s = x && x.saetze[si]; if (!s) return null;
   const ziel = x.ziel || standardBereich(x.u).ziel, weiter = x.saetze.slice(si + 1).some((y) => !y.ok);
-  if (r === 0) return zahl(s.wdh) < ziel && weiter ? "Am Limit und unter dem Bereich: der nächste Satz ist etwas leichter vorgeschlagen." : "Am Limit. Gut für den letzten Satz, sonst lieber 1 bis 2 in Reserve lassen.";
-  if (r >= 4) return zahl(s.wdh) >= ziel && weiter && zahl(s.kg) > 0 ? "Viel Luft: der nächste Satz ist schwerer vorgeschlagen." : "Viel Luft: beim nächsten Mal geht es einen größeren Schritt hoch.";
+  if (r === 0) return zahl(s.wdh) < ziel && weiter ? "Am Limit und unter dem Bereich: der nächste Satz ist " + (istHilfe(x.u) ? "mit mehr Hilfe" : "etwas leichter") + " vorgeschlagen." : "Am Limit. Gut für den letzten Satz, sonst lieber 1 bis 2 in Reserve lassen.";
+  if (r >= 4) return zahl(s.wdh) >= ziel && weiter && zahl(s.kg) > 0 ? "Viel Luft: der nächste Satz ist " + (istHilfe(x.u) ? "mit weniger Hilfe" : "schwerer") + " vorgeschlagen." : "Viel Luft: beim nächsten Mal geht es einen größeren Schritt hoch.";
   return r <= 2 ? "Genau richtig: 1 bis 2 in Reserve bringt am meisten." : "Noch etwas Luft. Bei 3 im Schnitt geht es beim nächsten Mal schneller hoch.";
 }
 
@@ -1214,11 +1215,11 @@ function tastFertig() {
 function jeWdhTeil(uid, ort) {
   const best = {};
   for (const tr of trainingsNeu()) for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort)) for (const s of x.saetze) {
-    const n = Math.round(s.wdh); if (zaehlt(s) && s.kg > 0 && n >= 1 && n <= 20 && (!best[n] || s.kg > best[n].kg)) best[n] = { kg: s.kg, wdh: n, wann: tr.start };
+    const n = Math.round(s.wdh); if (zaehlt(s) && (s.kg > 0 || istHilfe(uid)) && n >= 1 && n <= 20 && (!best[n] || (istHilfe(uid) ? s.kg < best[n].kg : s.kg > best[n].kg))) best[n] = { kg: s.kg, wdh: n, wann: tr.start };
   }
   const l = Object.values(best).sort((a, b) => a.wdh - b.wdh); if (l.length < 2 || standardBereich(uid).einheit !== "wdh") return null;
   return h("section", { class: "karte stapel", "data-k": "je-wdh" }, h("button", { type: "button", class: "zeile je-wdh-auf", "data-k": "je-wdh-auf", "aria-expanded": S.jeWdhAuf ? "true" : "false", onclick: () => { S.jeWdhAuf = !S.jeWdhAuf; render(); } },
-    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Bestes Gewicht je Wiederholungszahl"), h("span", { class: "klein leise" }, "Was du für wie viele Wiederholungen schon geschafft hast")), ic("rechts")),
+    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, istHilfe(uid) ? "Wenigste Hilfe je Wiederholungszahl" : "Bestes Gewicht je Wiederholungszahl"), h("span", { class: "klein leise" }, "Was du für wie viele Wiederholungen schon geschafft hast")), ic("rechts")),
     S.jeWdhAuf ? l.map((r) => h("div", { class: "zeile je-wdh-zeile", "data-k": "je-wdh-" + r.wdh }, h("span", { class: "fett dehn" }, r.wdh + (r.wdh === 1 ? " Wiederholung" : " Wiederholungen")), h("span", { class: "klein leise" }, datumText(r.wann)), h("strong", { class: "zahl" }, satzKurz(uid, r)))) : null);
 }
 

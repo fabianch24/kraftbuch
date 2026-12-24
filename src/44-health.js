@@ -62,8 +62,8 @@ function healthKurve(daten, feld) { // einfache Linie je Messwert (ab 3.115), Pu
 function leistungsIndex(tr) { // wie stark war das Training im Vergleich zu den eigenen Bestwerten (Ø über die Übungen, 100 = Bestwert)
   const alle = Object.values(S.db.trainings).filter((t) => t.ende), r = [];
   for (const x of tr.uebungen) {
-    const wert = besterWert(x.saetze).wert; if (!(wert > 0)) continue;
-    const best = Math.max(...alle.map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u).flatMap((y) => y.saetze)).wert));
+    const wert = besterWert(x.saetze, x.u).wert; if (!(wert > 0)) continue;
+    const best = Math.max(...alle.map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u).flatMap((y) => y.saetze), x.u).wert));
     if (best > 0) r.push(wert / best);
   }
   return r.length ? Math.round(100 * r.reduce((a, b) => a + b, 0) / r.length) : null;

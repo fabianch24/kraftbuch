@@ -180,7 +180,7 @@ function viewFortschritt() {
 }
 function fsUeberblick() {
   const alle = trainingsNeu(), wochenBeginn = montag(jetzt()).setHours(0, 0, 0, 0), dieseWoche = alle.filter((tr) => tr.start >= wochenBeginn).length;
-  const tonnen = alle.reduce((a, tr) => a + volumen(tr), 0) / 1000, rekorde = alle.reduce((a, tr) => a + tr.uebungen.reduce((b, x) => b + x.saetze.filter((s) => s.rekord).length, 0), 0);
+  const tonnen = alle.reduce((a, tr) => a + volumen(tr), 0) / 1000, rekorde = alle.reduce((a, tr) => a + tr.uebungen.reduce((b, x) => b + x.saetze.filter((s) => istRekord(x.u, s)).length, 0), 0);
   return [
     h("div", { class: "kennzahlen" }, [[dieseWoche, dieseWoche === 1 ? "Training diese Woche" : "Trainings diese Woche"], [serieWochen(), "Wochen in Folge"], [fsRekorde30().length, "Rekorde in 30 Tagen"]].map(([z, t]) => h("div", { class: "kennzahl" }, h("strong", null, z), h("span", null, t)))),
     rueckblickKarte(), // ab 3.35
@@ -191,7 +191,7 @@ function fsUeberblick() {
     laufenKarte(), // ab 3.124 (nur mit Zusatz „Laufen“)
     alle.length ? h("p", { class: "klein leise mitte", "data-k": "fs-gesamt" }, "Insgesamt " + alle.length + (alle.length === 1 ? " Training, " : " Trainings, ") + kgText(Math.round(tonnen * 10) / 10) + " Tonnen, " + rekorde + (rekorde === 1 ? " Rekord" : " Rekorde")) : null];
 }
-function fsRekorde30() { return trainingsNeu().filter((tr) => tr.start >= jetzt() - 30 * TAG).flatMap((tr) => tr.uebungen.flatMap((x) => x.saetze.filter((s) => s.rekord).map((s) => ({ tr, x, s })))); }
+function fsRekorde30() { return trainingsNeu().filter((tr) => tr.start >= jetzt() - 30 * TAG).flatMap((tr) => tr.uebungen.flatMap((x) => x.saetze.filter((s) => istRekord(x.u, s)).map((s) => ({ tr, x, s })))); }
 function fsMuskeln() {
   const { n, quellen } = saetzeProMuskel(jetzt() - 7 * TAG);
   return [
@@ -204,9 +204,9 @@ function fsKraft() {
   const kurven = kraftKurven(), rekorde30 = fsRekorde30();
   return [
     kurven.length ? h("section", { class: "karte stapel", "data-k": "fs-kraft" }, h("h2", null, "Kraft"), h("p", { class: "klein leise" }, "Geschätztes Maximum für 1 Wiederholung, 90 Tage."),
-      kurven.map(([u, v]) => { const a = v[0].e1rm, b = v[v.length - 1].e1rm, d = Math.round((b - a) * 2) / 2;
+      kurven.map(([u, v]) => { const hilfe = istHilfe(u), wert = (p) => (hilfe ? p.kg : p.e1rm), a = wert(v[0]), b = wert(v[v.length - 1]), d = Math.round((b - a) * 2) / 2;
         return h("button", { type: "button", class: "zeile kraft-zeile", "data-k": "kraft-" + u, onclick: () => zeige("uebung", { id: u }) }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, uebung(u).name),
-          h("span", { class: "klein leise" }, kgText(Math.round(b * 2) / 2) + " kg" + (d ? ", " + (d > 0 ? "+" : "") + kgText(d) + " kg" : ""))), funkel(v.map((p) => p.e1rm), d >= 0 ? "hoch" : "runter")); }))
+          h("span", { class: "klein leise" }, kgText(Math.round(b * 2) / 2) + (hilfe ? " kg Hilfe" : " kg") + (d ? ", " + (d > 0 ? "+" : "") + kgText(d) + " kg" : ""))), funkel(v.map(wert), (hilfe ? d <= 0 : d >= 0) ? "hoch" : "runter")); }))
       : leer("Sobald du eine Übung öfter trainiert hast, siehst du hier deine Kraftkurven."),
     zieleUebersicht(), // ab 3.47
     rekorde30.length ? h("section", { class: "karte stapel", "data-k": "fs-rekorde" }, h("h2", null, "Neue Rekorde"), h("ul", { class: "verlauf-liste" }, rekorde30.slice(0, 5).map(({ tr, x, s }) => h("li", null, h("span", { class: "gold" }, ic("pokal")), " " + uebung(x.u).name + ", " + satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ") + ", " + datumText(tr.start))))) : null,

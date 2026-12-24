@@ -155,17 +155,32 @@ function trainingsNeu() { // neueste zuerst
 /* Rechnen. Aufwärmsätze (art "w") zählen nicht für Volumen, Rekorde und Empfehlung. */
 const zaehlt = (s) => s.ok && s.art !== "w" && s.kg >= 0 && s.wdh > 0;
 const e1rm = (kg, wdh) => (wdh <= 1 ? kg : kg * (1 + wdh / 30)); // Epley-Formel
-function volumen(tr) { let v = 0; for (const x of tr.uebungen) for (const s of x.saetze) if (zaehlt(s)) v += s.kg * s.wdh; return v; }
+// ab 3.151: An der Assistenzmaschine ist das Gewicht eine Hilfe, weniger ist besser. Gespeichert wird weiter, was an der Maschine steht.
+const HILFE = new Set(["assisted-dips", "assisted-pull-ups"]);
+const istHilfe = (uid) => HILFE.has(uid);
+// Vergleichswert für „welcher Satz war stärker“, größer ist besser. Mit Hilfe: Epley auf Körpergewicht minus Hilfe (letzter Eintrag, sonst 75 kg).
+// Nur zum Vergleichen, nie als Zahl anzeigen.
+function leistung(uid, kg, wdh) {
+  if (!istHilfe(uid)) return e1rm(kg, wdh);
+  let koerper = 75, wann = -Infinity;
+  for (const e of Object.values((S.db && S.db.koerper) || {})) if (e && !e.weg && e.kg > 0 && e.datum > wann) { wann = e.datum; koerper = e.kg; }
+  return Math.max(1, koerper - kg) * (1 + wdh / 30);
+}
+// Rekord eines Satzes: Vor 3.151 gemerkte Rekorde an Assistenzmaschinen galten für mehr Hilfe und zählen nicht.
+const istRekord = (uid, s) => !!s.rekord && (!istHilfe(uid) || s.rekord.every((r) => r === "weniger Hilfe" || r === "Wiederholungen"));
+function volumen(tr) { let v = 0; for (const x of tr.uebungen) if (!istHilfe(x.u)) for (const s of x.saetze) if (zaehlt(s)) v += s.kg * s.wdh; return v; }
 // Rekorde einer Übung aus allen fertigen Trainings, optional ohne ein bestimmtes Training
 // ab 3.123 (Fabian: anderes Gym oder andere Maschine → andere Gewichte): optionales Gym/Gerät je Übung (einst.ort[uid] aktuell, x.ort im Training).
 // Rekorde, Verlauf, Empfehlung und Stillstand rechnen nur mit Trainings desselben Ortes; ohne Angabe gilt "" (alle bisherigen Trainings).
 const ortAktuell = (uid) => ((S.db.einst.ort || {})[uid] || "").trim();
 const ortVon = (x) => (x.ort || "").trim();
 function rekorde(uid, ohne, ort) {
-  const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null };
+  const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null }, hilfe = istHilfe(uid); let best = 0;
+  if (hilfe) r.kg = null; // mit Hilfe: die wenigste; kein Maximum, kein Volumen
   for (const tr of trainingsNeu()) {
     if (tr.id === ohne) continue;
     for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort)) for (const s of x.saetze) if (zaehlt(s)) {
+      if (hilfe) { r.kg = r.kg == null ? s.kg : Math.min(r.kg, s.kg); r.wdh = Math.max(r.wdh, s.wdh); const l = leistung(uid, s.kg, s.wdh); if (l > best) { best = l; r.satz = { kg: s.kg, wdh: s.wdh }; } continue; }
       r.kg = Math.max(r.kg, s.kg); r.e1rm = Math.max(r.e1rm, e1rm(s.kg, s.wdh)); if (s.kg * s.wdh > r.satzVol) { r.satzVol = s.kg * s.wdh; r.satz = { kg: s.kg, wdh: s.wdh }; } r.wdh = Math.max(r.wdh, s.wdh);
     }
   }
@@ -180,8 +195,8 @@ function letzteMit(uid, ohne, ort) {
 function verlaufUebung(uid, ort) {
   const aus = [];
   for (const tr of trainingsNeu().slice().reverse()) {
-    let best = 0, kg = 0, vol = 0, n = 0;
-    for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort)) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, e1rm(s.kg, s.wdh)); kg = Math.max(kg, s.kg); vol += s.kg * s.wdh; n++; }
+    let best = 0, kg = 0, vol = 0, n = 0; const hilfe = istHilfe(uid); // mit Hilfe: e1rm ist nur der Vergleichswert, kg die wenigste Hilfe
+    for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort)) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, leistung(uid, s.kg, s.wdh)); kg = hilfe ? (n ? Math.min(kg, s.kg) : s.kg) : Math.max(kg, s.kg); if (!hilfe) vol += s.kg * s.wdh; n++; }
     if (n) aus.push({ t: tr.start, e1rm: best, kg, vol });
   }
   return aus;
@@ -197,26 +212,29 @@ function empfehlungRoh(x, ohne) {
   const [l, v] = letzteZwei(x.u, ohne); if (!l) return null;
   const std = standardBereich(x.u), z0 = x.ziel || l.x.ziel, ziel = z0 || std.ziel, bis = Math.max(ziel || 0, x.bis || l.x.bis || (z0 ? 0 : std.bis)), arbeit = l.x.saetze.filter((s) => s.ok && s.art !== "w");
   if (!ziel || !arbeit.length) return null;
-  const top = Math.max(...arbeit.map((s) => s.kg || 0)), geraet = uebung(x.u).geraet, e = EINHEIT_NAME[std.einheit], bereich = (bis > ziel ? ziel + " bis " + bis : String(ziel)) + " " + e;
+  const hilfe = istHilfe(x.u), top = (hilfe ? Math.min : Math.max)(...arbeit.map((s) => s.kg || 0)), geraet = uebung(x.u).geraet, last = (kg) => kgText(kg) + (hilfe ? " kg Hilfe" : " kg"), e = EINHEIT_NAME[std.einheit], bereich = (bis > ziel ? ziel + " bis " + bis : String(ziel)) + " " + e;
   const rir = arbeit.map((s) => s.rir).filter((r) => r != null), schnitt = rir.length ? rir.reduce((a, b) => a + b, 0) / rir.length : null;
   if (std.einheit !== "wdh") return arbeit.every((s) => s.wdh >= bis) ? { text: "Letztes Mal alle Sätze mit " + bis + " " + e + ". Heute eine schwerere Variante oder etwas länger.", kg: top || null, wdh: bis }
     : { text: "Heute je Satz etwas länger als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: top || null, mehr: true };
   if (arbeit.every((s) => s.wdh >= bis)) {
+    if (hilfe && top > 0) { const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? -2 : -1);
+      return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + (neu > 0 ? "nur noch " + last(neu) : "ohne Hilfe") + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null }; }
     if (top === 0) return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft. Heute 1 bis 2 Wiederholungen mehr oder eine schwerere Variante.", kg: null, wdh: bis + 1 };
     const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? 2 : 1);
     return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + kgText(neu) + " kg mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null };
   }
+  const leichterKg = (stufen, anteil) => !hilfe ? naechstesGewicht(top * anteil, geraet, stufen) : anteil < 1 ? Math.max(naechstesGewicht(top * 1.1, geraet, 0), naechstesGewicht(top, geraet, 1)) : naechstesGewicht(top, geraet, -stufen);
   if (top === 0) return { text: "Schaff je Satz eine Wiederholung mehr als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: null, mehr: true };
   const summe = (y) => y.saetze.filter((s) => s.ok && s.art !== "w" && s.kg === top).reduce((a, s) => a + s.wdh, 0), alt = v ? summe(v.x) : 0, zuletzt = summe(l.x);
   const zurueck = alt > 0 && zuletzt < alt && (arbeit.some((s) => s.rir === 0 || s.art === "f") || zuletzt < alt * 0.85);
-  if (zurueck && arbeit.every((s) => s.wdh < ziel)) { const leichter = naechstesGewicht(top * 0.9, geraet, 0);
-    return { text: "Weniger geschafft als beim Training davor und unter dem Bereich. Heute " + kgText(leichter) + " kg (etwa 10 Prozent weniger), danach wieder steigern.", kg: leichter, wdh: ziel }; }
-  if (zurueck) return { text: "Letztes Mal weniger als beim Training davor. Bleib bei " + kgText(top) + " kg und versuch die Wiederholungen von davor zu schaffen.", kg: top };
-  if (arbeit.every((s) => s.wdh < ziel) && schnitt === 0) { const leichter = naechstesGewicht(top, geraet, -1);
-    return { text: "Alle Sätze unter " + ziel + " und am Limit. Heute " + kgText(leichter) + " kg, damit du in den Bereich " + bereich + " kommst.", kg: leichter, wdh: ziel, quelle2: "Refalo u. a. 2023" }; }
-  if (schnitt != null && schnitt >= 3 && arbeit.some((s) => s.wdh < bis)) return { text: "Letztes Mal im Schnitt " + kgText(Math.round(schnitt * 10) / 10) + " Wiederholungen in Reserve, also noch viel Luft. Bleib bei " + kgText(top) + " kg und geh je Satz näher ans Limit (1 bis 2 in Reserve), dann klappt die Steigerung schneller.", kg: top, mehr: true, quelle2: "Refalo u. a. 2023" }; /* ab 3.91 */
-  if (bis > ziel && arbeit.every((s) => s.wdh >= ziel)) return { text: "Bleib bei " + kgText(top) + " kg und schaff je Satz eine Wiederholung mehr. Wenn alle Sätze " + bis + " haben, geht es hoch.", kg: top, mehr: true };
-  return { text: "Ziel noch nicht ganz erreicht. Bleib bei " + kgText(top) + " kg und schaff je Satz eine Wiederholung mehr, bis alle Sätze " + bereich + " haben.", kg: top, mehr: true };
+  if (zurueck && arbeit.every((s) => s.wdh < ziel)) { const leichter = leichterKg(0, 0.9);
+    return { text: "Weniger geschafft als beim Training davor und unter dem Bereich. Heute " + last(leichter) + (hilfe ? " (etwas mehr Hilfe)" : " (etwa 10 Prozent weniger)") + ", danach wieder steigern.", kg: leichter, wdh: ziel }; }
+  if (zurueck) return { text: "Letztes Mal weniger als beim Training davor. Bleib bei " + last(top) + " und versuch die Wiederholungen von davor zu schaffen.", kg: top };
+  if (arbeit.every((s) => s.wdh < ziel) && schnitt === 0) { const leichter = leichterKg(-1, 1);
+    return { text: "Alle Sätze unter " + ziel + " und am Limit. Heute " + last(leichter) + ", damit du in den Bereich " + bereich + " kommst.", kg: leichter, wdh: ziel, quelle2: "Refalo u. a. 2023" }; }
+  if (schnitt != null && schnitt >= 3 && arbeit.some((s) => s.wdh < bis)) return { text: "Letztes Mal im Schnitt " + kgText(Math.round(schnitt * 10) / 10) + " Wiederholungen in Reserve, also noch viel Luft. Bleib bei " + last(top) + " und geh je Satz näher ans Limit (1 bis 2 in Reserve), dann klappt die Steigerung schneller.", kg: top, mehr: true, quelle2: "Refalo u. a. 2023" }; /* ab 3.91 */
+  if (bis > ziel && arbeit.every((s) => s.wdh >= ziel)) return { text: "Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr. Wenn alle Sätze " + bis + " haben, " + (hilfe ? "gibt es weniger Hilfe." : "geht es hoch."), kg: top, mehr: true };
+  return { text: "Ziel noch nicht ganz erreicht. Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr, bis alle Sätze " + bereich + " haben.", kg: top, mehr: true };
 }
 
 /* Speichern: im Browser sofort, online (wenn angemeldet) kurz danach */
