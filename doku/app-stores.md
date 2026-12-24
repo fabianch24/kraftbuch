@@ -112,7 +112,7 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 ## 6. Bilder
 `python3 bauen.py && node werkzeug/store_bilder.js` macht in rund 10 Sekunden je 7 Bilder in allen Größen nach `store-bilder/`. Vor dem Hochladen ansehen: Die Gewichte stammen aus dem Strong-Export in den Testdaten.
 - Apple: iPhone 1206×2622 (Pflicht) und 1320×2868, iPad 2064×2752 (nur wenn die App auch fürs iPad angeboten wird), ohne Transparenz, bis 10 je Größe. Ab April 2027 kommt für neue Bauwerkzeuge (iOS 27.1) das iPhone Duo dazu.
-- Google: 1080×2160, mindestens 2, besser 4 bis 8. Dazu Symbol 512×512 und ein Titelbild 1024×500 (**fehlt noch**).
+- Google: 1080×2160, mindestens 2, besser 4 bis 8. Dazu Symbol 512×512 und das Titelbild 1024×500 (`store-bilder/google-titelbild.png`, macht dasselbe Skript).
 - Symbol 1024×1024 ohne Transparenz: `symbol.png` ist fertig.
 
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
@@ -134,7 +134,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 
 ### Kann Claude (ohne Kosten, der Reihe nach)
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
-2. **Titelbild 1024×500** für Google und englische Fassung von `konto-loeschen.html`.
+2. **Englische Fassung** von `konto-loeschen.html`.
 3. **Pause auf dem Sperrbildschirm mitlaufen lassen:** Android als laufende Mitteilung mit Uhr, iPhone als Live-Aktivität (Swift, braucht den Mac zum Prüfen).
 4. **Gesundheitsdaten direkt** statt über Kurzbefehle: Apple Health und Health Connect, zuerst Gewicht lesen und Trainings schreiben. Hilft gegen „nur eine verpackte Webseite“ (Apple 4.2). Google verlangt dafür eine eigene Erklärung. Datenschutzseite mitziehen.
 5. **Willkommensmail:** erklärt bisher, wie man die Webseite auf den Home-Bildschirm legt. Für neue Leute aus dem Store anpassen, sobald die Anmeldung da ist.

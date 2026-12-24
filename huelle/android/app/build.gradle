@@ -38,7 +38,7 @@ android {
         }
     }
     androidResources { localeFilters = ['de', 'en'] }
-    lint { htmlReport = false } // der HTML-Bericht von AGP 9.4.1 stürzt ab (Index out of bounds), Text und XML gehen
+    lint { htmlReport = false; sarifReport = false } // diese Berichte stürzen in AGP 9.4.1 ab (Index out of bounds), Text und XML gehen
     buildTypes {
         release {
             if (kbSchluessel) signingConfig signingConfigs.release

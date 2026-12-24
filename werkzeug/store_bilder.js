@@ -25,6 +25,13 @@ const SEITEN = [
       for (const [bild, gehe] of SEITEN) { await gehe(p); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(900); await p.screenshot({ path: path.join(dir, bild + '.jpg'), type: 'jpeg', quality: 95 }); }
       await ctx.close();
     }));
+    // Titelbild für Google Play (1024×500, Pflicht): Logo, Name und ein echtes Bild aus der App. Links und rechts bleibt Platz, Google schneidet manchmal zu.
+    const daten = (f, typ) => 'data:image/' + typ + ';base64,' + fs.readFileSync(f).toString('base64'), t = await b.newPage({ viewport: { width: 1024, height: 500 } });
+    await t.setContent(`<style>body{margin:0;width:1024px;height:500px;overflow:hidden;background:#090D19;color:#fff;font-family:Inter,system-ui,sans-serif;position:relative}
+      .logo{position:absolute;left:52px;top:28px;width:260px;-webkit-mask:radial-gradient(closest-side,#000 82%,transparent)} h1{position:absolute;left:84px;top:262px;margin:0;font-size:72px;letter-spacing:-2px;line-height:1}
+      p{position:absolute;left:87px;top:352px;margin:0;font-size:27px;line-height:1.35;color:#B9C4DA} .app{position:absolute;left:640px;top:54px;width:300px;border-radius:34px;border:7px solid #232B3D}</style>
+      <img class="logo" src="${daten(path.join(__dirname, '../symbol.png'), 'png')}"><h1>Kraftbuch</h1><p>Sätze eintragen, Plan erstellen,<br>Fortschritt sehen.</p><img class="app" src="${daten(path.join(ZIEL, 'google-handy/1-training.jpg'), 'jpeg')}">`);
+    await t.screenshot({ path: path.join(ZIEL, 'google-titelbild.png') });
     console.log('Bilder in ' + ZIEL);
   } finally { await b.close(); s.close(); }
 })().catch((e) => { console.error(e); process.exit(1); });
