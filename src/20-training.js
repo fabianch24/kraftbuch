@@ -103,6 +103,7 @@ function satzAbhaken(xi, si) {
   if (naechste) { stoppeTimer(); S.hinweis = "Weiter mit " + uebung(naechste.u).name + " (Supersatz)"; } else if (einheit !== "min") starteTimer(satzPause(gruppe, si));
   // Reserve nur bei Wiederholungen (ab 3.17, Fabian: „bei Ausdauerübungen macht es keinen Sinn, nach Reps in Reserve zu fragen“)
   S.rirFrage = s.art !== "w" && S.db.einst.reserve !== false && einheit === "wdh" && uebung(x.u).gruppe !== "Ausdauer" ? { xi, si } : null;
+  for (const y of alle) if (y !== x) delete y.offen; /* ab 3.185 (Fabian): wieder aufgeklappte, fertige Übungen klappen ein, sobald es woanders weitergeht */
   S.frisch = xi + "-" + si; S.aktiv.letzter = [xi, si]; /* bleibt über das Neuzeichnen: für „Als Nächstes“ und das Einklappen */ if (navigator.vibrate) navigator.vibrate(12);
   sichern(); render();
   if (S.rirFrage) reserveSichtbar(xi, si); // ab 3.104
@@ -259,12 +260,19 @@ function aufwaermLeiter(w, g, n, uid) {
   const roh = n <= 1 ? [[0.6, 5]] : n === 2 || w < 60 ? [[0.5, 6], [0.75, 3]] : [[0.4, 8], [0.6, 5], [0.8, 3]];
   return roh.map(([p, wdh]) => ({ kg: rund(w * p), wdh, art: "w", ok: false })).filter((s, i, a) => s.kg < w && (!i || s.kg > a[i - 1].kg));
 }
+/* ab 3.185 (Fabian: „Aufwärmsätze werden nicht übernommen“): Die Vorlage merkt sich nur die Anzahl. Gewicht und Wiederholungen kommen vom letzten
+   Mal, soweit es unter dem Arbeitsgewicht liegt (mit Hilfe: über der Hilfe), sonst rechnet die Leiter. */
+function aufwaermWieZuletzt(x, w, leiter, n) {
+  const l = letzteMit(x.u, S.aktiv && S.aktiv.id, ortAktuell(x.u), x), alt = l ? l.x.saetze.filter((s) => s.ok && s.art === "w") : [];
+  const passt = (s) => s && s.wdh > 0 && s.kg >= 0 && (istHilfe(x.u) ? s.kg > w : s.kg < w);
+  return Array.from({ length: n }, (_, i) => (passt(alt[i]) ? { kg: alt[i].kg, wdh: alt[i].wdh, art: "w", ok: false } : leiter[i])).filter(Boolean);
+}
 function aufwaermen(xi) {
   const x = S.aktiv.uebungen[xi], w = arbeitsGewicht(x), g = uebung(x.u).geraet;
   if (!(w > 0)) { S.hinweis = "Trag zuerst das Arbeitsgewicht ein, dann rechnet das Kraftbuch die Aufwärmsätze aus."; return; }
   const stufen = istHilfe(x.u) ? [{ kg: naechstesGewicht(w, g, 2, x.u), wdh: 6, art: "w", ok: false }] : aufwaermLeiter(w, g, 3, x.u); // Aufwärmen mit mehr Hilfe
   // ab 3.26 (Fabian: „wieso kommen gleich drei Aufwärmsätze, wenn man einen hinzufügen möchte“): je Tippen genau ein Satz, die nächste Stufe der Leiter
-  const da = x.saetze.filter((s) => s.art === "w"), neu = stufen.length ? stufen[da.length] || { ...stufen[stufen.length - 1] } : null;
+  const da = x.saetze.filter((s) => s.art === "w"), wie = aufwaermWieZuletzt(x, w, stufen, da.length + 1)[da.length], neu = wie || (stufen.length ? { ...stufen[stufen.length - 1] } : null);
   if (!neu) { S.hinweis = "Bei diesem Gewicht brauchst du keinen Aufwärmsatz."; return; }
   const pos = x.saetze.findIndex((s) => s.art !== "w"); x.saetze.splice(pos < 0 ? x.saetze.length : pos, 0, neu);
   S.hinweis = "Aufwärmsatz mit " + gewText(x.u, neu.kg) + (istHilfe(x.u) ? " Hilfe" : "") + " eingefügt."; sichern();
@@ -284,7 +292,7 @@ function aufwaermAutomatik(A) {
     const hat = x.aw != null, n0 = hat ? x.aw : auto && grosseGrundUebung(x.u) ? (warm.has(uebung(x.u).gruppe) ? 1 : 2) : 0, g = uebung(x.u).geraet;
     if (!(n0 > 0) || x.saetze.some((s) => s.art === "w")) return;
     const w = arbeitsGewicht(x); if (!(w > 0) || (!hat && w < 30)) return;
-    const leiter = aufwaermLeiter(w, g, n0, x.u); if (!leiter.length) return;
+    const leiter = aufwaermWieZuletzt(x, w, aufwaermLeiter(w, g, n0, x.u), n0); if (!leiter.length) return;
     x.saetze.unshift(...leiter); x.aw0 = leiter.length; warm.add(uebung(x.u).gruppe);
   });
 }

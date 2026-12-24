@@ -89,7 +89,7 @@ const I18N_EN = {}; // beim Bauen eingesetzt (ab 3.4): Wörterbuch deutsch → e
 const VARIANTEN = {}; // ab 3.8: Gruppe → Kennungen, Hauptvariante zuerst (werkzeug/katalog.py, Felder v, vt, vh, vn)
 const KATALOG = {}; // ab 3.0: über 700 Übungen von RepDB (katalog.json), lädt beim Start. BILDER: 2 Start und Ende, 1 ein Bild
 // Ordner „abb“ (ab 3.1): neue Adresse, damit iPhones keine alten Fotos aus dem Zwischenspeicher zeigen. Alle Bilder im selben Zeichenstil von RepDB.
-const BILD_STAND = "?2"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
+const BILD_STAND = "?3"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
 const bildVon = (uid) => (BILDER[uid] ? ["abb/" + uid + "-0.webp" + BILD_STAND, "abb/" + uid + (BILDER[uid] === 2 ? "-1" : "-0") + ".webp" + BILD_STAND, "abb/" + uid + "-k.webp" + BILD_STAND] : null); // Start, Ende, Vorschau
 const VORLAGEN_START = [
   ["start-push", "Push", [["bankdruecken", 3, 8, 150], ["schulterdruecken", 3, 8, 120], ["kh-schraeg", 3, 10, 90], ["seitheben", 3, 12, 60], ["trizeps-kabel", 3, 12, 60]]],
@@ -387,7 +387,12 @@ if (typeof window !== "undefined" && window.visualViewport) {
   const vv = window.visualViewport, anpassen = () => { const r = document.documentElement.style; r.setProperty("--vv-h", vv.height + "px"); r.setProperty("--vv-top", vv.offsetTop + "px");
     // ab 3.110.1 (Fabian: Tab-Leiste schwebte bei offenem Ziffernblock mitten im Bild): bei offener Tastatur sitzt die untere Leiste unten im sichtbaren Bereich, Tabs und KI-Knopf ausgeblendet
     const tast = window.innerHeight - vv.height - vv.offsetTop; document.documentElement.classList.toggle("tastatur", tast > 120); document.documentElement.classList.toggle("tast-fokus", tipptGerade() && /^(numeric|decimal)$/.test(document.activeElement.getAttribute("inputmode") || ""))  /* ab 3.110.2: auch wenn Safari die Fensterhöhe selbst verkleinert */; r.setProperty("--tast", Math.max(0, tast) + "px"); };
-  document.addEventListener("focusin", () => setTimeout(anpassen, 50)); document.addEventListener("focusout", () => setTimeout(anpassen, 50)); vv.addEventListener("resize", anpassen); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ anpassen();
+  // ab 3.185: das Feld, in das getippt wird, bleibt über den Leisten sichtbar (nur beim Antippen und beim Aufgehen der Tastatur, nicht beim Scrollen)
+  let voll = 0, breit = 0; // Höhe ohne Tastatur, neu nach Drehen
+  const feldZeigen = () => { anpassen(); if (vv.width !== breit) { breit = vv.width; voll = 0; } voll = Math.max(voll, vv.height); if (vv.height > voll - 120) return; /* keine Tastatur: nichts verschieben */ const el = document.activeElement, u = document.querySelector("#app .unten");
+    if (!u || !el || !el.matches || !el.matches(".satz input.zahl-eingabe") || !document.documentElement.classList.contains("tast-fokus") || !matchMedia("(pointer: coarse)").matches) return;
+    const zuviel = el.getBoundingClientRect().bottom + 8 - u.getBoundingClientRect().top; if (zuviel > 0) window.scrollBy(0, zuviel); };
+  document.addEventListener("focusin", () => { setTimeout(feldZeigen, 50); }); document.addEventListener("focusout", () => setTimeout(anpassen, 50)); vv.addEventListener("resize", feldZeigen); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ feldZeigen();
 }
 // Ab 3.25 (Fabian: „manchmal verschwinden die Kommentare und Posts, bis man wieder auf den Reiter geht“): Safari meldet kein focusout,
 // wenn das Feld beim Neuzeichnen entfernt wird. Dann blieb renderWartet hängen und schluckte jedes spätere leise Neuzeichnen. Jetzt wird nachgesehen.
