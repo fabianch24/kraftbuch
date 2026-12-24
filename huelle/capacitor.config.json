@@ -2,6 +2,7 @@
   "appId": "de.kraftbuch.app",
   "appName": "Kraftbuch",
   "webDir": "www",
+  "backgroundColor": "#090D19",
   "ios": { "contentInset": "never", "preferredContentMode": "mobile" },
   "plugins": {
     "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "DEFAULT" },
