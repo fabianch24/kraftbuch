@@ -25,11 +25,12 @@ Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer
 
 ## Offen
 Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
-- Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen.
+- Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4` und `trizeps-kabel.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md.
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.174.0 = neue Videos Latziehen und Trizepsdrücken am Kabel (nur aus Text, storetauglich). Nächstes Video: doku/uebungsvideos.md.
 - 24.12.: 3.173.0 = `ls.set` meldet Misserfolg (`S.speicherVoll`), Sicherung mit `essenbilder`, eigene CSV legt unbekannte Übungen als eigene an. Stand immer aus src/40-start.js (VERSION) und doku/aenderungen.md lesen.
 - 24.12.: 3.171.0 = ältere und importierte Trainings zählen beim bewegten Gewicht wie neue (Fabian: „Ja“); nur Auswertung, abschaltbar (`einst.altJe = false`).
 - 24.12.: 3.169.0 = Englisch vollständig. Datum/Zahlen nie fest „de-DE“, sondern `gebiet()`, Eingabefelder `kgEingabe` (src/10-kern.js). Texte außerhalb der Seite (confirm, prompt, share, canvas) durch `enText` (src/30-ansichten.js). Datenschutz/Regeln in zwei Fassungen (src/seiten/*.en.html), immer beide ändern. Prüfen: `node tests/englisch_test.js` (~6 Min., läuft nicht in GitHub).

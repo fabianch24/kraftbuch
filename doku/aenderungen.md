@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.174.0: Videos fürs Latziehen und Trizepsdrücken am Kabel
+- Beide zeigen jetzt die Bewegung als Video (Gemini, nur aus Text erstellt). Blau an die anderen Videos angeglichen, Schleife ohne Zucken; dafür werkzeug/video_angleichen.py.
+- „Tippen zum Anhalten“ verschwindet nach kurzem, damit es die Füße nicht verdeckt.
+
 ## 3.173.0: vier Funde aus Daten, Laufen und Store-Seiten
 - Import der eigenen Tabelle (CSV): selbst angelegte Übungen bleiben erhalten. Vorher landeten sie bei irgendeiner ähnlich klingenden (eine Seil-Übung bei „Plank“).
 - Voller Browser-Speicher blieb unbemerkt, neue Einträge waren beim nächsten Öffnen weg. Jetzt weicht zuerst der Feed-Zwischenspeicher, sonst warnt die Startseite.
