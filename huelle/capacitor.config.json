@@ -1,0 +1,11 @@
+{
+  "appId": "de.kraftbuch.app",
+  "appName": "Kraftbuch",
+  "webDir": "www",
+  "ios": { "contentInset": "never", "preferredContentMode": "mobile" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "DEFAULT" },
+    "SplashScreen": { "launchShowDuration": 4000, "launchAutoHide": true, "launchFadeOutDuration": 150, "backgroundColor": "#090D19", "showSpinner": false },
+    "LocalNotifications": { "smallIcon": "ic_stat_kraftbuch", "iconColor": "#2F6BEA", "presentationOptions": [] }
+  }
+}

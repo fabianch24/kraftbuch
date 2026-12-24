@@ -1,0 +1,37 @@
+# App-Hülle für App Store und Google Play
+
+Macht aus der fertigen Web-App (`website/`) eine Android- und eine iPhone-App. Technik: [Capacitor 9](https://capacitorjs.com/docs). Die Web-App liegt komplett in der App und startet ohne Netz. Was noch bis zum Einreichen fehlt, steht in [doku/app-stores.md](../doku/app-stores.md), Abschnitt 7.
+
+## Warum Capacitor
+- Die Web-App bleibt, wie sie ist. Eine Umschreibung (React Native, Flutter) hieße, rund 630 KB Programm doppelt zu pflegen.
+- Eine reine Verpackung der Webseite (Trusted Web Activity) gibt es nur für Android, und sie könnte weder Mitteilungen planen noch die Kopie der Trainings ablegen. Apple lehnt sie ab (4.2).
+- Zusatzmodule für Mitteilungen, Teilen, Dateien, Anmeldung und Gesundheitsdaten gibt es fertig und gepflegt.
+
+## Was wo steht
+| Datei | Zweck |
+|---|---|
+| `bruecke.js` | Verbindung zum Handy: stellt `window.KB_HUELLE` bereit und ersetzt Browser-Funktionen (Teilen, Zwischenablage, Vibration, Bildschirm anlassen, Speichern, Netlify-Funktionen) |
+| `../src/47-huelle.js` | der Teil in der Web-App: Frage nach der Mitteilung, Einstellung, Zurück. Läuft nur, wenn es `KB_HUELLE` gibt |
+| `bauen.mjs` | macht `www/` aus `website/` (ohne KI-Videos, ohne Offline-Hilfe), erzeugt den Pausenton, setzt die iPhone-Version |
+| `symbole.py` | Symbole und Startbilder aus `symbol.png`, nur bei neuem Logo |
+| `android/`, `ios/` | die beiden Projekte. Von Hand angepasst: Manifest, `build.gradle`, `Info.plist`, `App.entitlements`, `PrivacyInfo.xcprivacy` |
+
+## Bauen
+Braucht Node 24 und für Android Java 21 und das Android-SDK (Plattform 37). Für das iPhone einen Mac mit Xcode 27.
+```
+python3 bauen.py                      # Hauptordner: Web-App
+cd huelle && npm ci
+node bauen.mjs --sync                 # www/ bauen und in beide Projekte übertragen
+cd android && ./gradlew assembleDebug # Testversion: app/build/outputs/apk/debug/app-debug.apk
+npx cap open ios                      # auf dem Mac: Xcode
+```
+Prüfen ohne Handy: `node tests/huelle_test.js` (Browser mit nachgebautem Handy). Die Versionsnummer kommt immer aus `src/40-start.js`: 3.169.0 wird bei Android versionCode 3169000.
+
+Für den Store unterschreiben: `KB_KEYSTORE` (Pfad), `KB_KEYSTORE_PASSWORT`, `KB_KEY_ALIAS`, `KB_KEY_PASSWORT` als Umgebungsvariablen setzen, dann `./gradlew bundleRelease`. **Schlüssel und Passwörter nie ins Repo.**
+
+## Regeln
+- Nie ändern, sobald die App im Store ist: Kennung `de.kraftbuch.app` und die Adressen in der App (`https://localhost`, `capacitor://localhost`). Der Speicher hängt daran, sonst sind die Trainings weg.
+- Die Web-App nie direkt `location.origin` für Server oder geteilte Links benutzen lassen, sondern `SERVER` und `WEB_LINK` (`src/10-kern.js`).
+- Mitteilungen nur mit `isExactNotification: false` planen, wenn die Wecker-Erlaubnis fehlt. Sonst öffnet das Zusatzmodul bei jeder Pause die Android-Einstellungen.
+- Android: `USE_EXACT_ALARM` nicht benutzen. Google erlaubt das nur Weckern, Uhren und Kalendern; wir fragen nach `SCHEDULE_EXACT_ALARM`.
+- `npx cap sync` überschreibt `CapApp-SPM/Package.swift` und die Gradle-Dateien mit „capacitor“ im Namen, die nicht von Hand ändern.

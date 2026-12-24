@@ -95,7 +95,7 @@ function zurueckWischen() {
   const b = document.querySelector("[data-k=zurueck]"); if (b) b.click();
 }
 (() => {
-  const app = (window.navigator && navigator.standalone) || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  const app = HUELLE ? HUELLE.ios : (window.navigator && navigator.standalone) || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
   let x0 = null, y0 = 0, t0 = 0;
   document.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = app && e.touches.length === 1 && t.clientX < 28 ? t.clientX : null; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
   document.addEventListener("touchend", (e) => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); x0 = null;
@@ -798,10 +798,11 @@ function einstSeite(teil) {
     karte("Pause", schalter("pause-auto", "Je Übung automatisch", "1:15 bis 2:30, je nach Übung", E.pauseAuto !== false, (x) => setz("pauseAuto", x)),
       wahl(E.pauseAuto !== false ? "Pause für eigene Übungen" : "Pause nach jedem Satz", "pause", [60, 90, 120, 180], E.pause, (w) => setz("pause", w), uhr),
       h("button", { type: "button", class: "text-knopf links", "data-k": "zu-pausen", onclick: () => zeige("studien", { thema: "pausen" }) }, ic("buch"), "Was Studien zu Satzpausen sagen")),
+    HUELLE ? huelleKarte(karte, schalter, setz) : null,
     karte("Beim Training",
       schalter("aufwaerm-auto", "Aufwärmsätze automatisch", "Vor großen Grundübungen wie Bankdrücken", E.aufwaermAuto !== false, (x) => setz("aufwaermAuto", x)),
       schalter("reserve-schalter", "Nach jedem Satz nach der Reserve fragen", "Wie viele Wiederholungen noch gegangen wären", E.reserve !== false, (x) => setz("reserve", x)),
-      schalter("wach-schalter", "Bildschirm anlassen", "Sonst kommt der Pausenton am iPhone erst beim Entsperren", E.wach !== false, (x) => setz("wach", x)),
+      schalter("wach-schalter", "Bildschirm anlassen", HUELLE ? "Solange ein Training läuft" : "Sonst kommt der Pausenton am iPhone erst beim Entsperren", E.wach !== false, (x) => setz("wach", x)),
       schalter("plus-minus", "Plus- und Minus-Knöpfe", "Unter dem Gewicht, ein Gewichtssprung je Tippen", !!E.plusMinus, (x) => setz("plusMinus", x)))];
   if (teil === "gewichte") return [
     karte("Stangen", // ab 3.165 frei eintragbar, Multipresse eigens
@@ -850,7 +851,7 @@ function viewMehr() {
     uebernahmeKarte(),
     h("nav", { class: "karte einst-liste", "aria-label": "Bereiche der Einstellungen" }, bereiche.map(([k, t, stand]) => h("button", { type: "button", class: "zeile einst-zeile", "data-k": "einst-" + k, onclick: () => zeige("mehr", { teil: k }) },
       h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, t), h("span", { class: "mini leise" }, stand)), ic("rechts")))),
-    knopf(S.neueVersion ? "Version " + S.neueVersion + " laden" : "Nach Update suchen", () => (S.neueVersion ? updateLaden() : updatePruefen("knopf")), "update-knopf", (S.neueVersion ? "haupt" : "zweit") + " breit"),
+    HUELLE ? null : knopf(S.neueVersion ? "Version " + S.neueVersion + " laden" : "Nach Update suchen", () => (S.neueVersion ? updateLaden() : updatePruefen("knopf")), "update-knopf", (S.neueVersion ? "haupt" : "zweit") + " breit"),
     h("p", { class: "klein leise mitte" }, "Kraftbuch · Version " + VERSION + " · Exercise data by ", h("a", { href: "https://repdb.co", target: "_blank", rel: "noopener", "data-k": "repdb" }, "RepDB (repdb.co)"))];
 }
 async function sicherungSpeichern() {

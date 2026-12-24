@@ -89,5 +89,17 @@
 " kg": " kg",
 "Pause ": "Rest ",
 " lb": " lb",
-" kg": " kg"
+" kg": " kg",
+"Die Anmeldung kommt in dieser App noch. Bis dahin bleiben deine Daten auf diesem Gerät.": "Sign-in is coming to this app soon. Until then your data stays on this device.",
+"Solange ein Training läuft": "While a workout is running",
+"Pause vorbei": "Rest is over",
+"Soll dein Handy klingeln, wenn die Pause vorbei ist? Das klappt dann auch bei gesperrtem Bildschirm.": "Should your phone ring when your rest is over? It then works with the screen locked, too.",
+"Ja, Bescheid geben": "Yes, let me know",
+"Damit der Ton pünktlich kommt, braucht Android noch „Wecker und Erinnerungen“ für das Kraftbuch.": "For the sound to be on time, Android also needs “Alarms & reminders” for Kraftbuch.",
+"Einstellung öffnen": "Open setting",
+"Wenn das Handy gesperrt ist": "When your phone is locked",
+"Pausenende melden": "Tell me when rest is over",
+"Mit Ton und Mitteilung auf dem Sperrbildschirm": "With a sound and a notification on the lock screen",
+"Mitteilungen sind für das Kraftbuch ausgeschaltet. Einschalten kannst du sie in den Einstellungen deines Handys.": "Notifications are turned off for Kraftbuch. You can turn them on in your phone's settings.",
+"Pünktlichen Ton erlauben": "Allow on-time sound"
 }

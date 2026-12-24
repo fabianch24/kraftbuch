@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hantel für die Statusleiste, Android färbt sie selbst -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M8,11h8v2h-8zM5.5,6h2.5v12h-2.5zM16,6h2.5v12h-2.5zM2.5,8.5h2v7h-2zM19.5,8.5h2v7h-2z" />
+</vector>

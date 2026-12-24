@@ -26,7 +26,7 @@ async function teilenLink(paket) {
   const roh = new TextEncoder().encode(JSON.stringify(paket));
   let art = "j", bytes = roh;
   if (window.CompressionStream) { art = "z"; bytes = new Uint8Array(await new Response(new Blob([roh]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer()); }
-  return location.origin + location.pathname + "#teilen=" + art + "." + b64url(bytes);
+  return WEB_LINK + "#teilen=" + art + "." + b64url(bytes);
 }
 async function teilEntpacken(art, daten) {
   const bytes = ausB64url(daten);
@@ -74,7 +74,7 @@ async function teilLesen(text) {
 }
 async function teilenEmpfangen(text) {
   const g = await teilLesen(text);
-  if (g) S.dialog = { art: "geteilt", g, link: location.origin + location.pathname + String(text).match(/#teilen=[zj]\.[A-Za-z0-9_-]+/)[0] };
+  if (g) S.dialog = { art: "geteilt", g, link: WEB_LINK + String(text).match(/#teilen=[zj]\.[A-Za-z0-9_-]+/)[0] };
   else S.hinweis = Object.keys(KATALOG).length ? "Der Link ist unvollständig oder unlesbar. Lass ihn dir noch einmal schicken." : "Die Übungen sind noch nicht geladen. Öffne den Link noch einmal mit Internet.";
   render();
 }
@@ -147,7 +147,7 @@ function geteiltDialog(D, zu) {
   const g = D.g, plan = g.art === "p", alsPlan = plan && !aktiverPlan();
   const name = (x) => { const e = g.eigene.get(x.u); return e ? e.name : uebung(x.u).name; };
   const werte = (x) => { const b = x.ziel ? x : g.eigene.has(x.u) ? null : standardBereich(x.u); return b ? x.saetze + " × " + b.ziel + (b.bis > b.ziel ? "–" + b.bis : "") : x.saetze + (x.saetze === 1 ? " Satz" : " Sätze"); };
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone && !HUELLE;
   return [h("p", { class: "klein fett leise" }, plan ? "Geteilter Plan, " + g.tage.length + (g.tage.length === 1 ? " Trainingstag" : " Trainingstage") : "Geteilte Vorlage"),
     h("h2", { translate: "no" }, g.name),
     h("div", { class: "stapel", "data-k": "geteilt-inhalt" }, g.tage.map((t) => h("div", { class: "stapel eng" }, plan ? h("h3", { translate: "no" }, t.name) : null,

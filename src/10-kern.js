@@ -16,6 +16,9 @@ function h(tag, attrs, ...kids) {
   }
   return el;
 }
+// App-Hülle für die Stores (Ordner huelle/): Dort setzt huelle/bruecke.js window.KB_HUELLE vor diesem Skript, der Teil in der App steht in 47-huelle.js.
+// Im Browser ist HUELLE null und alles bleibt, wie es ist. SERVER = Adresse der Netlify-Funktionen, WEB_LINK = Anfang geteilter Links.
+const HUELLE = window.KB_HUELLE || null, SERVER = HUELLE ? HUELLE.web : location.origin, WEB_LINK = HUELLE ? HUELLE.web + "/" : location.origin + location.pathname;
 const jetzt = () => Date.now();
 const neueId = () => jetzt().toString(36) + Math.random().toString(36).slice(2, 7);
 const ls = {
@@ -363,6 +366,7 @@ function fbNeuVersuch(neuLaden) {
 window.addEventListener("online", () => fbNeuVersuch(false));
 function anmelden() {
   S.fehler = null;
+  if (HUELLE && !HUELLE.anmeldung) { S.fehler = "Die Anmeldung kommt in dieser App noch. Bis dahin bleiben deine Daten auf diesem Gerät."; return render(); } // Google sperrt sein Fenster in App-Hüllen (doku/app-stores.md)
   if (!FB.auth) { fbLaden().then(() => { S.fehler = "Bitte noch einmal tippen."; render(); }, () => { S.fehler = "Die Anmeldung lädt gerade nicht. Bist du online?"; render(); if ((FB.fehl || 0) >= 2 && navigator.onLine) fbNeuVersuch(true); }); return; }
   FB.au.signInWithPopup(FB.auth, new FB.au.GoogleAuthProvider()).catch((e) => {
     const code = (e && e.code) || "";

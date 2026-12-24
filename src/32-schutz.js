@@ -100,7 +100,7 @@ function meldenFragen(was) { // was = { art: "beitrag" | "kommentar" | "person",
 async function melden(was, grund) {
   S.dialog = null; S.hinweis = "Wird gemeldet …"; render(); let ok = false;
   try {
-    const r = await fetch(location.origin + "/.netlify/functions/melden", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + await S.nutzer.getIdToken() },
+    const r = await fetch(SERVER + "/.netlify/functions/melden", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + await S.nutzer.getIdToken() },
       body: JSON.stringify({ art: was.art, grund, person: was.uid, name: was.name || "", id: was.id || "", post: was.post || "", text: String(was.text || "").slice(0, 600) }) });
     const j = await r.json().catch(() => null); ok = !!(j && j.ok);
   } catch (e) { /* unten */ }

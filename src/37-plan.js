@@ -314,7 +314,7 @@ function viewMeinPlan() {
 // KI-Rückmeldung zum Plan (ab 3.10, Fabians Wunsch „KI-Feedback für den Plan, wissenschaftlich fundiert“): bewertet den Plan nur mit den Studien
 // des Kraftbuchs und nennt sie mit [S…]. Ab 3.18 die eigene KI des Kraftbuchs auf der eigenen Seite (ki/kern.mjs, Funktion /.netlify/functions/ki),
 // nicht mehr die KI-Zentrale des Klausurtrainers. Braucht die Anmeldung. Ändert sich der Plan, gilt die alte Rückmeldung nicht mehr (Schlüssel aus den Plandaten).
-const KI_URL = location.origin + "/.netlify/functions/ki";
+const KI_URL = SERVER + "/.netlify/functions/ki";
 S.kiPlan = null; // { key, laeuft, erg, fehler }
 function planFuerKi(name, tage, optionen) {
   const mus = planMuskeln({ tage: tage.map((t) => ({ uebungen: t.uebungen })) });

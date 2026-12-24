@@ -89,7 +89,7 @@ async function einladungAnnehmen() {
 }
 async function einladen() {
   if (!schutzStand().code) await schutzLaden();
-  const code = schutzStand().code, link = location.origin + location.pathname + "#freund-" + S.nutzer.uid + (code ? "-" + code : ""), text = "Trainier mit mir im Kraftbuch: " + link;
+  const code = schutzStand().code, link = WEB_LINK + "#freund-" + S.nutzer.uid + (code ? "-" + code : ""), text = "Trainier mit mir im Kraftbuch: " + link;
   try { if (navigator.share) { await navigator.share({ title: "Kraftbuch", text: enText("Trainier mit mir im Kraftbuch"), url: link }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   try { await navigator.clipboard.writeText(text); S.hinweis = "Link kopiert. Schick ihn deinem Freund."; } catch (e) { S.hinweis = link; }
   render();

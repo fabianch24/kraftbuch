@@ -5,7 +5,7 @@ name: Kraftbuch
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "werkzeug/rohvideo/**"]
+    paths-ignore: ["**.md", "werkzeug/rohvideo/**", "huelle/**"]
   schedule:
     - cron: "23 22 * * *" # abends, damit die kostenlosen KI-Kontingente morgens für den Lernpfad des Klausurtrainers frei sind
   workflow_dispatch:

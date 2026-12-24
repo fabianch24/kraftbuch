@@ -21,7 +21,7 @@ const KATALOG_DA = fetch("katalog.json").then((r) => r.json()).then((j) => { for
 if (!window.__kb_test) {
   const laden = () => fbLaden().catch(() => { setTimeout(() => fbNeuVersuch(false), 8000); });
   if (ls.get("kb-angemeldet", false)) laden(); else if (window.requestIdleCallback) requestIdleCallback(laden, { timeout: 3000 }); else setTimeout(laden, 1500);
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  if (!HUELLE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 document.addEventListener("visibilitychange", () => { wachHalten(); if (document.visibilityState === "visible") { tick(); fbNeuVersuch(false); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } else spaeterLaden(); });
 if (!window.__kb_test) setTimeout(() => updatePruefen(false), 4000);
@@ -34,6 +34,7 @@ window.__kb = { S, unzulaessig, kontoDatenLoeschen, einladen, healthBefehl, plan
 // ab 3.146 (Fabian: „dass da was lädt, was neu lädt“): Von selbst lädt die App nie mehr, während man sie ansieht. Eine neue Version wird im
 // Hintergrund geholt und erst geladen, wenn man die App verlässt. Sofort geht es weiter über Herunterziehen und „Nach Update suchen“.
 async function updatePruefen(sofort) {
+  if (HUELLE) return false; // in der Store-App kommt Neues nur über den Store (Apple 2.5.2)
   try {
     const r = await fetch("./?v=" + Date.now(), { cache: "no-store" }); if (!r.ok) return false;
     const m = (await r.text()).match(/const VERSION = "([^"]+)"/); if (!m || m[1] === VERSION) { if (sofort === "knopf") { S.hinweis = "Du hast die neueste Version (" + VERSION + ")."; render(); } return false; }

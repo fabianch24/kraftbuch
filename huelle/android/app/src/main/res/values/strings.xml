@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kraftbuch</string>
+    <string name="title_activity_main">Kraftbuch</string>
+    <string name="package_name">de.kraftbuch.app</string>
+    <string name="custom_url_scheme">de.kraftbuch.app</string>
+</resources>
