@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.166.0: Konto löschen
+- Einstellungen › „Datenschutz und Regeln“ › „Konto löschen“ ist freigeschaltet, dazu die Seite `konto-loeschen.html` für alle, die die App nicht mehr haben (Fabian hat am 24.12. zugestimmt). Vorher fragt Google noch einmal nach der Anmeldung, eine Sicherung lässt sich davor speichern.
+- Die neuen `firestore.rules` (Freunde nur mit Einladungslink, Blockierte bleiben draußen) fügt Fabian in Firebase ein.
+
 ## 3.165.0: Stangengewicht der Multipresse
 - Die Multipresse hat ein eigenes, frei eintragbares Stangengewicht (Einstellungen › Gewichte und Hanteln, auch 0 kg), je Gym auch ein anderes (im Training auf die drei Punkte der Übung). Langhantel und SZ-Stange sind ebenfalls frei eintragbar.
 - Scheiben pro Seite gibt es jetzt auch an der Multipresse, Vorschläge und Aufwärmsätze passen zur Stange.

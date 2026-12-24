@@ -1,12 +1,11 @@
 # App Store und Google Play: alles für den Tag der Veröffentlichung
 
-Stand 24.12.2026, App-Version 3.147.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
+Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
 
 ## 1. Was noch von Fabian kommt
 | Was | Wozu | Wohin |
 |---|---|---|
-| Ja zu „Konto löschen“ und zu den neuen Firestore-Regeln | Pflicht bei Apple (5.1.1 v) und Google | Abschnitt 4 |
-| Entscheidung zu den 10 KI-Videos | Lizenz der Übungsbilder verbietet sie | Abschnitt 3 |
+| Neue Firestore-Regeln in Firebase einfügen (Ja am 24.12.) | Freunde nur mit Einladung, Blockieren wirkt am Server | Abschnitt 4 |
 | Kraftbuch-Mailadresse | Pflicht als Kontakt | `src/anbieter.json`, Feld `kontakt` |
 | Voller Name des Verantwortlichen (und klären, ob ein Impressum mit Anschrift nötig ist) | Datenschutzseite | `src/anbieter.json`, Feld `name` |
 | Gemini bezahlen oder in der Store-App ohne Gemini | Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt | Abschnitt 3 |
@@ -22,7 +21,7 @@ Stand 24.12.2026, App-Version 3.147.0. Reihenfolge: erst Apple, dann Google. Nic
 | Beiträge, Kommentare, Personen melden (Apple 1.2, Google) | fertig, kommt als Mail an | `netlify/functions/melden.mjs`, `mail/meldung.mjs` |
 | Personen blockieren | in der App fertig; am Server wirksam erst mit den neuen Regeln | `blockieren`, `firestore.rules` |
 | Ausdrückliche Zustimmung vor KI, Anbieter genannt (Apple 5.1.2 i) | fertig, jederzeit widerrufbar | `kiDarf` |
-| Konto löschen in der App und im Web (Apple 5.1.1 v, Google) | gebaut und getestet, **aus** | `src/31-konto-loeschen.js`, `/konto-loeschen.html` |
+| Konto löschen in der App und im Web (Apple 5.1.1 v, Google) | fertig, seit 3.166 an | `src/31-konto-loeschen.js`, `/konto-loeschen.html` |
 | Ohne Anmeldung nutzbar (Apple 5.1.1 v) | erfüllt | Training, Verlauf, Übungen ohne Konto |
 | Gesundheitsdaten nicht für Werbung (Apple 5.1.3) | erfüllt | keine Werbung, kein Tracking |
 | Quelle für Gesundheitsaussagen (Apple 1.4.1) | erfüllt | Studien mit PubMed-Link |
@@ -32,14 +31,17 @@ Stand 24.12.2026, App-Version 3.147.0. Reihenfolge: erst Apple, dann Google. Nic
 | Kein nachgeladener Programmcode (Apple 2.5.2) | offen, Selbst-Update in der Store-App abschalten | Abschnitt 7 |
 
 ## 3. Zwei Funde
-**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. Wege: herausnehmen (dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen) oder RepDB um Erlaubnis fragen.
+**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen).
 
 **Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026) verlangen für Apps mit Nutzern in EU, Schweiz und Großbritannien den bezahlten Zugang; außerdem darf sich die App damit nicht an Menschen unter 18 richten. Betroffen: Essensfoto immer, Studienfragen und Plan-Rückmeldung nur als Ersatz hinter Groq und Cloudflare. Wege: bezahlter Schlüssel, oder Essensfoto in der Store-App weglassen und Gemini aus der Reihenfolge in `ki/kern.mjs` nehmen.
 
-## 4. „Konto löschen“ und neue Firestore-Regeln einschalten (nach Fabians Ja)
-1. `src/anbieter.json`: `kontoLoeschen` auf `true`, `python3 bauen.py`, Tests, auf main.
-2. Wenn die neue Version live ist: Inhalt von `firestore.rules` in der Firebase-Konsole (Projekt fabians-kraftbuch, Firestore, Regeln) einfügen und veröffentlichen. Nicht vorher: Ältere App-Versionen können mit den neuen Regeln keine neuen Freunde hinzufügen, bis sie sich aktualisiert haben.
-3. Mit einem Testkonto löschen und in der Konsole nachsehen, dass nichts übrig ist.
+## 4. Neue Firestore-Regeln einfügen
+„Konto löschen“ ist seit 3.166.0 an (`kontoLoeschen` in `src/anbieter.json`). Es fehlen noch die Regeln:
+1. In der Firebase-Konsole das Projekt fabians-kraftbuch öffnen, Firestore Database, Regeln.
+2. Alles durch den Inhalt von `firestore.rules` ersetzen und auf „Veröffentlichen“ tippen.
+3. Danach mit einem Testkonto löschen und in der Konsole nachsehen, dass nichts übrig ist.
+
+Wer noch eine App-Version vor 3.147 offen hat, kann danach erst nach dem Update neue Freunde hinzufügen.
 
 Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungslink, Blockierte kommen nicht zurück, und beim Löschen verschwindet auch der Umzugsvermerk. Bisher kann sich jeder, der die Kennung kennt, einseitig als Freund eintragen (am Firebase-Nachbau bestätigt). Bestehende Freundschaften bleiben. Prüfen: `tests/regeln_test.mjs` (Firestore-Emulator, Anleitung oben in der Datei).
 
@@ -121,6 +123,7 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
 ## 7. Am Tag der Veröffentlichung
+0. **Zuerst die 10 KI-Videos aus `media/` nehmen** (Abschnitt 3) und Gemini klären.
 1. **Konten:** Apple Developer Program und Google Play Console anlegen (Ausweis nötig). In der EU muss man angeben, ob man Händler ist; als Händler werden Anschrift, Telefon und Mail öffentlich. Kostenlose Hobby-App ohne Einnahmen spricht für „kein Händler“, sobald Geld verdient wird für „Händler“.
 2. **App-Hülle mit Capacitor** (die Web-Dateien liegen in der App). Anpassen:
    - `location.origin` ist dort nicht die Webseite: feste Adresse für `KI_URL` (`src/37-plan.js`), `MAIL_URL` (`src/42-willkommen.js`), Melden (`src/32-schutz.js`) und Einladungslink (`src/38-freunde.js`); die Netlify-Funktionen müssen die App als Absender zulassen.
