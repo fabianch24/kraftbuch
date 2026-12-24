@@ -1422,3 +1422,10 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 @media (prefers-reduced-motion: reduce) { .klapp > .ic { transition: none; } }
 .klapp + [data-k="ziel"] > h2, .klapp ~ [data-k="anleitung"] > h2 { display: none; }
 [data-k="lauf-form"] .masse-raster > :first-child { grid-column: 1 / -1; } /* ab 3.170: Datum war abgeschnitten */
+
+/* ---------- Startanimation (ab 3.175, src/01-startbild.js) ---------- */
+#intro { position: fixed; inset: 0; z-index: 99; background: #070D1C; touch-action: none; cursor: pointer; transition: opacity .34s; }
+#intro.aus { opacity: 0; pointer-events: none; }
+#intro canvas { display: block; width: 100%; height: 100%; }
+html:has(#intro:not(.aus)), html:has(#intro:not(.aus)) body { background: #070D1C; }
+@media print { #intro { display: none; } }
