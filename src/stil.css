@@ -783,13 +783,12 @@ html.gesperrt, html.gesperrt body { overflow: hidden; } /* ab 3.28 ohne fixierte
   .dialog:not(.ki-blatt)::before { content: ""; position: absolute; top: 8px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: var(--linie-2); }
   .dialog { position: relative; }
 }
-/* Übergänge: neue Seite kommt von rechts, zurück von links, Reiter blenden nur weich über */
+/* Übergänge: neue Seite kommt von rechts, zurück von links, Reiter wechseln ohne Effekt */
 @keyframes kb-vor { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
 @keyframes kb-zurueck { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
-@keyframes kb-reiter { from { opacity: .4; } to { opacity: 1; } }
 .bewegt .seite.rein.r-vor > * { animation: kb-vor .28s cubic-bezier(.2, .8, .2, 1) both; }
 .bewegt .seite.rein.r-zurueck > * { animation: kb-zurueck .28s cubic-bezier(.2, .8, .2, 1) both; }
-.bewegt .seite.rein.r-reiter > * { animation: kb-reiter .16s ease-out both; }
+.bewegt .seite.rein.r-reiter > * { animation: none; } /* ab 3.146: Reiter wechseln sofort, wie in Apps */
 /* Reiterleiste: durchscheinend mit Unschärfe wie bei iOS */
 .tabs { background: color-mix(in srgb, var(--papier) 82%, transparent); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 .tabs button { min-height: 50px; }

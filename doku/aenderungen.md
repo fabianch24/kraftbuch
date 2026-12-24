@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.146.0: Fühlt sich mehr wie eine App an
+- Zurückwischen in Safari zuckt nicht mehr: die Scrollstelle setzt nur noch die App, und die Seite wird danach nicht ein zweites Mal eingeblendet.
+- Reiter wechseln sofort, ohne kurzes Aufblenden.
+- Neue Versionen laden nicht mehr mitten in der Benutzung, sondern beim Verlassen der App (sofort weiterhin über Herunterziehen und „Nach Update suchen“).
+- Nachladen im Hintergrund wartet, während die Seite noch ausrollt.
+
 ## 3.145.1: Ladekreis beim Herunterziehen sitzt mittig
 - Beim Laden bekam der Kreis die Klasse der Leiste „Training läuft“ und damit deren Innenabstand; der blaue Ring saß dadurch versetzt. Eigene Klasse `laedt`.
 - Der Kreis verschwindet jetzt auch, wenn iOS die Geste abbricht oder das Neuladen einen Fehler wirft.

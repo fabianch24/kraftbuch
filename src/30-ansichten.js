@@ -51,6 +51,8 @@ if (typeof window !== "undefined") {
 // Im Browser bekommt jede Detailseite einen Eintrag im Verlauf, damit das Wischen von Safari dasselbe tut.
 const DETAIL = new Set(["rueckblick", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "mehr", "studien", "freund"]);
 S.stapel = [];
+// ab 3.146 (Fabian: „soll sich wie eine App anfühlen“): Die Scrollstelle setzt nur die App. Vorher hat Safari beim Zurückwischen zusätzlich selbst gescrollt, die Seite zuckte.
+try { history.scrollRestoration = "manual"; } catch (e) {}
 function zeige(ansicht, para, o) {
   o = o || {};
   S.wegFrage = null;
@@ -64,7 +66,7 @@ function zeige(ansicht, para, o) {
   // Ziel-Scrollstelle: zurück = wie vorher, neuer Reiter = wo man dort zuletzt war, neue Detailseite = oben
   let y = o.y; if (y == null && !vor && !o.oben) { const z = S.tabPos[posKey(ansicht, para)]; if (z) { y = z.y; S.mehrMindest = Math.max(S.mehrMindest || 0, z.n || 0); } }
   S.richtung = o.zurueck ? "zurueck" : vor ? "vor" : "reiter";
-  S.ansicht = ansicht; S.para = para || {}; S.dialog = null; S.neuAnsicht = true; S.zielBearbeiten = false; merkeAnsicht(); render(); scrollZu(y || 0); posMerken();
+  S.ansicht = ansicht; S.para = para || {}; S.dialog = null; S.neuAnsicht = !o.still; S.zielBearbeiten = false; merkeAnsicht(); render(); scrollZu(y || 0); posMerken();
 }
 // Reiter antippen wie in nativen Apps: in einer Unterseite zurück zur Wurzel des Reiters, auf der Wurzel nach oben scrollen
 function reiterTippen(id, aktivTab) {
@@ -83,7 +85,7 @@ window.addEventListener("popstate", () => { // Zurück im Browser oder Wischen i
   if (/^#freund-/.test(location.hash)) return; // Einladungslink, kein Zurück
   if (S.popIgnorieren) { S.popIgnorieren--; merkeAnsicht(); return; } // eigener Schritt im Verlauf: nur die Adresse wieder auf die aktuelle Ansicht setzen
   if (S.dialog) { S.dialog = null; render(); }
-  const z = S.stapel.pop(); if (z) { S.mehrMindest = z.n; zeige(z.a, z.p, { zurueck: true, y: z.y }); }
+  const z = S.stapel.pop(); if (z) { S.mehrMindest = z.n; zeige(z.a, z.p, { zurueck: true, y: z.y, still: true }); } // ab 3.146: Safari hat die Seite schon hereingewischt, nicht noch einmal einblenden
 });
 // Als App vom Home-Bildschirm gibt es kein Wischen des Systems: vom linken Rand nach rechts wischen schließt den Dialog oder geht zurück
 function zurueckWischen() {

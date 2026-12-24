@@ -310,7 +310,9 @@ if (typeof document !== "undefined") {
   document.addEventListener("touchend", los, { passive: true, capture: true }); document.addEventListener("touchcancel", los, { passive: true, capture: true });
   document.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" || e.pointerType === "pen") fingerBis = performance.now() + 450; }, { passive: true, capture: true }); // Maus: kein Warten
 }
-const fingerDran = () => (fingerAuf && performance.now() - fingerAuf < 1500) || performance.now() < fingerBis; // performance.now: unabhängig von der Uhrzeit // höchstens 1,5 s, falls ein touchend verloren geht
+let rollBis = 0; // ab 3.146: auch während die Seite nach dem Loslassen noch ausrollt, nicht neu zeichnen (das stoppte den Schwung)
+if (typeof window !== "undefined") window.addEventListener("scroll", () => { const t = performance.now(); if (fingerBis && (t < fingerBis + 1500 || t < rollBis + 100)) rollBis = t + 200; }, { passive: true });
+const fingerDran = () => (fingerAuf && performance.now() - fingerAuf < 1500) || performance.now() < fingerBis || performance.now() < rollBis; // performance.now: unabhängig von der Uhrzeit // höchstens 1,5 s, falls ein touchend verloren geht
 function renderLeise() {
   if (fingerDran()) { if (S.renderNachFinger) return; S.renderNachFinger = true;
     const warten = () => { if (fingerDran()) return setTimeout(warten, 120); S.renderNachFinger = false; renderLeise(); }; return setTimeout(warten, 120); }
