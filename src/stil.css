@@ -593,6 +593,7 @@ h2.abschnitt { font-size: 15px; color: var(--leise); margin: 6px 2px -4px; }
 .ki-belege { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--linie); }
 .ki-beleg { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.3; }
 .ki-beleg a { text-decoration: none; }
+.ki-blase p.ki-herkunft { margin-top: 8px; }
 .ki-netz { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 650; background: var(--gold-hell); color: var(--gold); }
 .laedt-punkte { display: flex; gap: 5px; padding: 14px 16px; }
 .laedt-punkte i { width: 7px; height: 7px; border-radius: 50%; background: var(--leise); animation: tippen 1.1s infinite ease-in-out; }

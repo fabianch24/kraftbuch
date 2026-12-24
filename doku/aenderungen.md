@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.174.0: die KI hilft auch ohne Studie
+- Auf „Wann sind drop Off Sätze gut?“ und „Und im Internet?“ kam zweimal nur „keine Studie“. Jetzt beantwortet die KI Trainingsfragen immer, versteht Tippfehler und Rückfragen und sagt unter der Antwort, wenn sie aus allgemeinem Trainingswissen kommt.
+- Sie erfindet keine Studien oder Links (zusätzlich im Code weggeschnitten), bei Schmerzen steht immer der Hinweis zum Arzt dabei. „Im Internet“ heißt weiter PubMed, andere Websuche gibt es nicht.
+- Neue Studie zu Dropsätzen (Sødal 2023, PubMed 37523092, von Hand gegen den Text geprüft; die Automatik hatte sie nur wegen des Worts „Set“ verworfen).
+
 ## 3.173.0: vier Funde aus Daten, Laufen und Store-Seiten
 - Import der eigenen Tabelle (CSV): selbst angelegte Übungen bleiben erhalten. Vorher landeten sie bei irgendeiner ähnlich klingenden (eine Seil-Übung bei „Plank“).
 - Voller Browser-Speicher blieb unbemerkt, neue Einträge waren beim nächsten Öffnen weg. Jetzt weicht zuerst der Feed-Zwischenspeicher, sonst warnt die Startseite.

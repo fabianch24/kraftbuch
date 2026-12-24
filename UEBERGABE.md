@@ -30,6 +30,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.174.0 = KI-Fragen (`ki/kern.mjs`, STUDIENFRAGE): antwortet immer, ohne Studie aus allgemeinem Trainingswissen (`wissen`, Zeile unter der Antwort), nie erfundene Quellen (`ohneErfundenes`). Das ersetzt das frühere „nur mit Studien“ (Fabian).
 - 24.12.: 3.173.0 = `ls.set` meldet Misserfolg (`S.speicherVoll`), Sicherung mit `essenbilder`, eigene CSV legt unbekannte Übungen als eigene an. Stand immer aus src/40-start.js (VERSION) und doku/aenderungen.md lesen.
 - 24.12.: 3.171.0 = ältere und importierte Trainings zählen beim bewegten Gewicht wie neue (Fabian: „Ja“); nur Auswertung, abschaltbar (`einst.altJe = false`).
 - 24.12.: 3.169.0 = Englisch vollständig. Datum/Zahlen nie fest „de-DE“, sondern `gebiet()`, Eingabefelder `kgEingabe` (src/10-kern.js). Texte außerhalb der Seite (confirm, prompt, share, canvas) durch `enText` (src/30-ansichten.js). Datenschutz/Regeln in zwei Fassungen (src/seiten/*.en.html), immer beide ändern. Prüfen: `node tests/englisch_test.js` (~6 Min., läuft nicht in GitHub).
