@@ -1,5 +1,23 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.177.0: Import aus Strong und Hevy ordnet nichts mehr still falsch zu
+- Gemessen mit 287 typischen Übungsnamen (englisch und deutsch): vorher 144 still bei einer anderen Übung (z. B. Schrägbank bei flach, „JM Press“ bei Beinpresse), jetzt keiner. 252 werden sicher zugeordnet, der Rest wird gefragt.
+- Neue Rückfrage „Kurz prüfen“: je unsicherer Übung ein Vorschlag mit Bild, ein Knopf übernimmt alle. Antippen zeigt Alternativen, Suche und „Als eigene Übung behalten“. Ohne passenden Vorschlag ist „eigene Übung“ vorausgewählt.
+- Lange Namen von Vorlagen und Trainings brechen um, statt abgeschnitten zu sein.
+
+## 3.176.0: Startanimation
+- Beim Öffnen drückt eine Figur die Langhantel über den Kopf, daraus wird das Logo mit dem aufgeschlagenen Buch (rund 2,5 Sekunden, `src/01-startbild.js`).
+- Antippen überspringt. Keine Animation beim Neuladen, über einen Link, mitten im Training oder bei „Bewegung reduzieren“. In Tests nur mit `window.__kb_intro` (`"halt"` = Einzelbilder über `window.__kb_bild(Sekunden)`).
+
+## 3.175.0: Videos fürs Latziehen und Trizepsdrücken am Kabel
+- Beide zeigen jetzt die Bewegung als Video (Gemini, nur aus Text erstellt). Blau an die anderen Videos angeglichen, Schleife ohne Zucken; dafür werkzeug/video_angleichen.py.
+- „Tippen zum Anhalten“ verschwindet nach kurzem, damit es die Füße nicht verdeckt.
+
+## 3.174.0: die KI hilft auch ohne Studie
+- Auf „Wann sind drop Off Sätze gut?“ und „Und im Internet?“ kam zweimal nur „keine Studie“. Jetzt beantwortet die KI Trainingsfragen immer, versteht Tippfehler und Rückfragen und sagt unter der Antwort, wenn sie aus allgemeinem Trainingswissen kommt.
+- Sie erfindet keine Studien oder Links (zusätzlich im Code weggeschnitten), bei Schmerzen steht immer der Hinweis zum Arzt dabei. „Im Internet“ heißt weiter PubMed, andere Websuche gibt es nicht.
+- Neue Studie zu Dropsätzen (Sødal 2023, PubMed 37523092, von Hand gegen den Text geprüft; die Automatik hatte sie nur wegen des Worts „Set“ verworfen).
+
 ## 3.173.0: vier Funde aus Daten, Laufen und Store-Seiten
 - Import der eigenen Tabelle (CSV): selbst angelegte Übungen bleiben erhalten. Vorher landeten sie bei irgendeiner ähnlich klingenden (eine Seil-Übung bei „Plank“).
 - Voller Browser-Speicher blieb unbemerkt, neue Einträge waren beim nächsten Öffnen weg. Jetzt weicht zuerst der Feed-Zwischenspeicher, sonst warnt die Startseite.

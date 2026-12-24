@@ -33,7 +33,7 @@ const handy = ({ plattform, rechte, kopie }) => {
 };
 async function seite(b, o) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: process.env.BILDER ? 2 : 1, isMobile: true, hasTouch: true, ...o.ctx });
-  await ctx.addInitScript(() => { window.__kb_test = true; }); await ctx.addInitScript(handy, { plattform: 'android', rechte: { m: 'granted', e: 'granted' }, ...o });
+  await ctx.addInitScript((intro) => { window.__kb_test = true; if (intro) window.__kb_intro = true; }, !!o.intro); await ctx.addInitScript(handy, { plattform: 'android', rechte: { m: 'granted', e: 'granted' }, ...o });
   const p = await ctx.newPage(), fehler = []; p.on('pageerror', (e) => fehler.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
   await p.goto(BASIS + (o.anker || '')); await p.waitForSelector('.tabs'); await p.waitForFunction(() => window.__handy.zahl('SplashScreen.hide') > 0); return { ctx, p, fehler };
 }
@@ -107,8 +107,13 @@ const teile = {
     const { p } = await seite(b, { kopie: JSON.stringify({ uebungen: {}, vorlagen: {}, trainings: { t1: { id: 't1', t: 1, name: 'Gerettet', start: Date.now() - 864e5, ende: Date.now() - 860e5, uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }] }] } }, einst: {} }) });
     await p.waitForFunction(() => window.__kb && window.__kb.S.db.trainings.t1); ok(true, 'Browser-Speicher geleert: Trainings kommen aus der Kopie zurück'); await p.evaluate(() => { window.__kb.S.db.trainings.t1.name = 'Neu'; localStorage.setItem('kb-db', JSON.stringify(window.__kb.S.db)); window.__handy.versteckt(true); }); await p.waitForFunction(() => /"Neu"/.test(window.__handy.dateien['kraftbuch.json'])); ok(true, 'Beim Verlassen wird die Kopie erneuert');
   },
+  async startbild(b, ok) {
+    const { p, fehler } = await seite(b, { intro: true }); const stil = () => p.evaluate(() => (window.__handy.letzter('SystemBars.setStyle') || {}).style);
+    ok((await p.$('#intro')) && (await stil()) === 'DARK', 'Startanimation: Startbild des Handys ist weg, Statusleiste hell auf dunkel');
+    await p.waitForFunction(() => !document.getElementById('intro')); ok((await stil()) !== 'DARK' && !fehler.length, 'Danach passt die Statusleiste wieder zur App');
+  },
   async inhalt(b, ok) {
-    const { p } = await seite(b, { ctx: { offline: false } }); ok(!fs.existsSync(path.join(WURZEL, 'media')) && !fs.existsSync(path.join(WURZEL, 'sw.js')) && /const VIDEOS = \[\];/.test(fs.readFileSync(path.join(WURZEL, 'index.html'), 'utf8')), 'Keine KI-Videos und keine Offline-Hilfe in der Hülle');
+    const { p } = await seite(b, { ctx: { offline: false } }); ok(fs.readdirSync(path.join(WURZEL, 'media')).join() === 'latziehen.mp4,trizeps-kabel.mp4' && !fs.existsSync(path.join(WURZEL, 'sw.js')) && fs.readFileSync(path.join(WURZEL, 'index.html'), 'utf8').includes('const VIDEOS = ["latziehen","trizeps-kabel"];'), 'Nur storetaugliche Videos und keine Offline-Hilfe in der Hülle');
     await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' })); await p.waitForTimeout(400); ok(!(await p.$('video')) && (await p.$$eval('#app img', (l) => l.some((i) => i.naturalWidth > 200))), 'Übung zeigt die Bilder statt des Videos');
     await p.evaluate(() => { window.__kb.S.db.einst.modus = 'dunkel'; window.__kb.render(); }); await p.waitForFunction(() => (window.__handy.letzter('SystemBars.setStyle') || {}).style === 'DARK'); ok(true, 'Statusleiste folgt dem Erscheinungsbild');
   },

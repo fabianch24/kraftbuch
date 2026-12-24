@@ -29,7 +29,7 @@ Stand 24.12.2026, App-Version 3.169.0. Reihenfolge: erst Apple, dann Google. Nic
 | Kein nachgeladener Programmcode (Apple 2.5.2) | erfüllt, Selbst-Update ist in der Hülle aus | `updatePruefen` |
 
 ## 3. Zwei Funde
-**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen).
+**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen). **Ausnahme: `latziehen.mp4` und `trizeps-kabel.mp4` (24.12.) sind nur aus Text entstanden, ohne Bild-Vorlage, und dürfen bleiben.** Liste und Ablauf für weitere: doku/uebungsvideos.md.
 
 **Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026) verlangen für Apps mit Nutzern in EU, Schweiz und Großbritannien den bezahlten Zugang; außerdem darf sich die App damit nicht an Menschen unter 18 richten. Betroffen: Essensfoto immer, Studienfragen und Plan-Rückmeldung nur als Ersatz hinter Groq und Cloudflare. Wege: bezahlter Schlüssel, oder Essensfoto in der Store-App weglassen und Gemini aus der Reihenfolge in `ki/kern.mjs` nehmen.
 
@@ -118,7 +118,7 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
 ## 7. App-Hülle: Stand und restliche Schritte
-**Stand 24.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (17 MB) sind in der Cloud gebaut. Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
+**Stand 24.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (18 MB) sind in der Cloud gebaut (zuletzt 3.177.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
 
 | Was eine Web-App nicht kann | In der Hülle |
 |---|---|
@@ -130,7 +130,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 | Links aus Einladungen | öffnen die App, sobald die zwei Dateien unten auf der Webseite liegen |
 | Trainings sicher auf dem Gerät | zweite Kopie als Datei, falls iOS den Browser-Speicher leert |
 | Selbst-Update (Apple 2.5.2) | abgeschaltet |
-| KI-Videos (RepDB) | nicht enthalten, die Webseite zeigt sie weiter |
+| KI-Videos | nur die zwei storetauglichen (Latziehen, Trizepsdrücken); die 10 älteren zeigt nur die Webseite |
 
 ### Kann Claude (ohne Kosten, der Reihe nach)
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
@@ -163,7 +163,7 @@ Beide Dateien kommen in `bauen.py` unter `website/.well-known/`, sobald die Kont
 - `apple-app-site-association` (ohne Endung, als JSON ausliefern): `{"applinks":{"details":[{"appIDs":["<Team-ID>.de.kraftbuch.app"],"components":[{"/":"/","#":"freund-*"},{"/":"/","#":"teilen=*"},{"/":"/","#":"health=*"}]}]}}`
 
 ### Am Tag der Veröffentlichung
-1. Gemini klären. Die 10 KI-Videos sind in der App nicht enthalten; für die Webseite gilt Fabians Entscheidung aus Abschnitt 3.
+1. Gemini klären. **Die 10 älteren KI-Videos aus `media/` nehmen** (nicht latziehen.mp4 und trizeps-kabel.mp4, Abschnitt 3). In der App sind sie schon jetzt nicht enthalten.
 2. Beide Store-Dateien bauen (`huelle/LIESMICH.md`). Vorgaben: Apple Xcode 26 oder neuer, Capacitor 9 braucht Xcode 27. Google Ziel Android 16 (API 36), unsere App zielt auf 37.
 3. Apple über TestFlight testen, Google über den geschlossenen Test.
 4. In der Play Console erklären: Wecker-Erlaubnis `SCHEDULE_EXACT_ALARM` („Ton am Ende der Satzpause, vom Nutzer gestartet“) und Gesundheits-Apps (Abschnitt 5).

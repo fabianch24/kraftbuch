@@ -84,7 +84,8 @@ function linkOeffnen(url) {
 }
 App.addListener("appUrlOpen", (e) => linkOeffnen(e.url));
 window.addEventListener("load", () => App.getLaunchUrl().then((r) => r && r.url && linkOeffnen(r.url)).catch(still));
-function leisten() { const m = document.documentElement.dataset.modus; SystemBars.setStyle({ style: m === "dunkel" ? "DARK" : m === "hell" ? "LIGHT" : "DEFAULT" }).catch(still); }
+function leisten() { const m = document.querySelector("#intro:not(.aus)") ? "dunkel" : document.documentElement.dataset.modus; // die Startanimation ist immer dunkel
+  SystemBars.setStyle({ style: m === "dunkel" ? "DARK" : m === "hell" ? "LIGHT" : "DEFAULT" }).catch(still); }
 new MutationObserver(leisten).observe(document.documentElement, { attributes: true, attributeFilter: ["data-modus"] });
 
 /* ---------- Browser-Funktionen, die in der Hülle fehlen ---------- */
@@ -142,7 +143,13 @@ async function kopieHolen() {
   return new Promise(() => {}); // Startbild stehen lassen, bis neu geladen ist
 }
 const leer = localStorage.getItem("kb-db") === null;
+const startbildWeg = () => { leisten(); requestAnimationFrame(() => requestAnimationFrame(() => SplashScreen.hide().catch(still))); };
+document.addEventListener("DOMContentLoaded", () => {
+  const intro = document.getElementById("intro"); if (!intro) return;
+  new MutationObserver(leisten).observe(intro, { attributes: true, attributeFilter: ["class"] });
+  if (!leer) startbildWeg(); // Startanimation von Anfang an zeigen, nicht erst nach dem Laden
+});
 window.addEventListener("load", async () => {
   if (leer) await kopieHolen(); else setTimeout(kopieSichern, 5000);
-  leisten(); requestAnimationFrame(() => requestAnimationFrame(() => SplashScreen.hide().catch(still)));
+  startbildWeg();
 });

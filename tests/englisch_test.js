@@ -19,7 +19,7 @@ const lese = (f) => JSON.parse(fs.readFileSync(path.join(HIER, f), 'utf8'));
 const dict = { ...lese('src/i18n_en.json'), ...lese('src/i18n_fix.json') };
 const deutsch = new Set(), englisch = new Set();
 for (const k of Object.keys(dict)) woerter(k).forEach((w) => deutsch.add(w.toLowerCase()));
-for (const f of fs.readdirSync(path.join(HIER, 'src')).filter((f) => /^\d\d-.*\.js$/.test(f))) {
+for (const f of fs.readdirSync(path.join(HIER, 'src')).filter((f) => /^\d\d-.*\.js$/.test(f) && !/import-namen/.test(f)) /* Namensliste für den Import enthält englische Namen */) {
   const s = fs.readFileSync(path.join(HIER, 'src', f), 'utf8');
   for (const m of s.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) if (/[ äöüÄÖÜß]/.test(m[1]) && !/^[a-z0-9\- .#_]+$/.test(m[1])) woerter(m[1]).forEach((w) => deutsch.add(w.toLowerCase()));
 }

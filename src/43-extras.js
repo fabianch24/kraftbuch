@@ -840,138 +840,6 @@ function kiTextTeil() {
     h("div", { class: "zeile" }, knopf("Text kopieren", () => textKopieren(kiText(), "Kopiert. Jetzt in einen KI-Chat einfügen."), "ki-text-kopieren", "klein zweit")));
 }
 
-// Import aus Strong, Hevy und dem eigenen CSV-Export (ab 3.74, Vorbild: Hevy importiert Strong-Dateien). Wer von einer anderen App kommt,
-// nimmt seinen Verlauf mit. Erkannt an den Spaltennamen: Strong („Exercise Name“, „Set Order“), Hevy („exercise_title“, „set_index“),
-// Kraftbuch („Übung“, „Satz“). Übungen werden über die Suche zugeordnet (auch englische Namen), unbekannte als eigene Übung angelegt.
-// Trainings bekommen eine feste id aus Start und Name: zweimal importieren legt nichts doppelt an; ein Training mit gleichem Start bleibt.
-function csvLesen(text) {
-  text = String(text || "").replace(/^﻿/, ""); const erste = text.split(/\r?\n/)[0] || "", nT = (erste.match(/\t/g) || []).length, nS = (erste.match(/;/g) || []).length, nK = (erste.match(/,/g) || []).length, trenn = nT > nS && nT > nK ? "\t" : nS > nK ? ";" : ","; /* ab 3.90 auch Tabulator */
-  const zeilen = []; let z = [], f = "", q = false;
-  for (let i = 0; i < text.length; i++) { const c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
-    else if (c === '"') q = true; else if (c === trenn) { z.push(f); f = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; z.push(f); f = ""; if (z.some((x) => x !== "")) zeilen.push(z); z = []; } else f += c; }
-  z.push(f); if (z.some((x) => x !== "")) zeilen.push(z);
-  const kopf = (zeilen.shift() || []).map((x) => x.trim()); return zeilen.map((r) => Object.fromEntries(kopf.map((k, i) => [k, (r[i] || "").trim()])));
-}
-function importDatum(s) {
-  const M = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-  let m = String(s).match(/^(\d{4})-(\d\d)-(\d\d)[ T]?(\d\d)?:?(\d\d)?/); if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 12), +(m[5] || 0)).getTime();
-  m = String(s).match(/^(\d{1,2}) ([A-Za-z]{3})\w* (\d{4}),? (\d{1,2}):(\d\d)/); if (m && M[m[2].toLowerCase()] != null) return new Date(+m[3], M[m[2].toLowerCase()], +m[1], +m[4], +m[5]).getTime();
-  const t = Date.parse(s); return Number.isFinite(t) ? t : null;
-}
-// ab 3.107 (Fabians Strong-Export, 54 Übungen geprüft): feste Zuordnung der Strong-Namen, bei denen die Suche das Gerät übersah
-// (zum Beispiel „Bicep Curl (Dumbbell)“ landete bei Langhantelcurls). null = als eigene Übung anlegen statt falsch zuordnen.
-function strongName(name) {
-  const T = { "bicep curl (dumbbell)": "kh-curls", "bicep curl (cable)": "kabelcurls", "bicep curl (machine)": "machine-bicep-curl", "bench press (dumbbell)": "kh-bank",
-    "incline bench press (dumbbell)": "kh-schraeg", "incline bench press (smith machine)": "smith-machine-incline-bench-press", "incline curl (dumbbell)": "incline-db-curl",
-    "preacher curl (dumbbell)": "db-preacher-curl", "preacher curl (barbell)": "barbell-preacher-curl", "seated overhead press (dumbbell)": "seated-db-press", "arnold press (dumbbell)": "arnold",
-    "squat (smith machine)": "smith-machine-squat", "incline chest fly (dumbbell)": "incline-dumbbell-fly", "chest fly (dumbbell)": "db-fly", "chest fly": "butterfly", "chest fly (machine)": "machine-chest-fly",
-    "reverse fly (machine)": "reverse-fly", "reverse fly (cable)": "cable-reverse-fly", "lateral raise (cable)": "seitheben-kabel", "lateral raise (machine)": "plate-loaded-lateral-raise",
-    "seated row (machine)": "chest-supported-machine-row", "crunch (machine)": "machine-seated-crunch", "triceps dip": "dips", "triceps extension (cable)": "cable-overhead-tricep-extension",
-    "lat pulldown (single arm)": "one-arm-lat-pulldown", "incline row (dumbbell)": "chest-supported-db-row", "bent over one arm row (dumbbell)": "kh-rudern",
-    "knee raise (captain's chair)": "captains-chair-knee-raise", "hanging knee raise": "hanging-knee-raise", "seated wide-grip row (cable)": "wide-grip-seated-cable-row",
-    "standing calf raise (machine)": "machine-calf-raise", "pullover (machine)": "db-pullover", "chest fly (band)": "cable-fly", "incline chest press (machine)": "brustpresse" }; /* ab 3.110 (Fabian: keine englischen Übungen ohne Bilder): auch diese drei auf die nächstliegende deutsche Übung */
-  const k = String(name).trim().toLowerCase(); if (!(k in T)) return undefined; const id = T[k]; return id && (KATALOG[id] || UEBUNGEN[id]) ? id : id === null ? null : undefined;
-}
-function importGenau(name) { // Übung mit genau diesem deutschen Namen, heute oder früher
-  const n = suchForm(name).trim(), alle = [...Object.values(UEBUNGEN), ...Object.values(S.db.uebungen).filter((u) => !u.weg), ...Object.values(KATALOG).filter((u) => !u.aus)];
-  const t = alle.find((u) => suchForm(u.name).trim() === n) || alle.find((u) => String(u.alt || "").split("|").some((a) => a && suchForm(a).trim() === n));
-  return t ? t.id : null;
-}
-function importUebung(name, cache, eigenerExport) {
-  if (cache[name]) return cache[name];
-  // ab 3.170: In der eigenen Tabelle ist ein unbekannter Name eine selbst angelegte Übung. Vorher landete sie bei irgendeiner ähnlichen (bis zu „Plank“).
-  if (eigenerExport) return (cache[name] = importGenau(name) || importEigen(name));
-  const fest = strongName(name); if (fest) return (cache[name] = fest);
-  if (fest === null) return (cache[name] = importEigen(name));
-  const genau = importGenau(name); if (genau) return (cache[name] = genau); // ab 3.162: eigene Exporte, auch mit früheren Namen und Varianten
-  const ohne = name.replace(/\s*\(.*?\)\s*/g, " ").trim(), klammer = (name.match(/\((.*?)\)/) || [])[1] || "";
-  for (const q of [name, (klammer + " " + ohne).trim(), ohne]) { const t = uebungenTreffer(q, null, true)[0]; if (t && suchPunkte(t, suchForm(q).split(" ").filter(Boolean)) != null) return (cache[name] = t.id); }
-  // ab 3.110 (Fabian: „auf Englisch, keine Bilder, einfach scheiße“): nie mehr eigene Übungen anlegen, sondern die nächstliegende vorhandene nehmen
-  const woerter = suchForm(ohne).split(" ").filter((w) => w.length > 2);
-  for (let n = woerter.length; n > 0; n--) for (let i = 0; i + n <= woerter.length; i++) { const t = uebungenTreffer(woerter.slice(i, i + n).join(" "), null, true)[0]; if (t) return (cache[name] = t.id); }
-  return (cache[name] = importEigen(name));
-}
-function importEigen(name) {
-  const id = "eigen-imp-" + suchForm(name).replace(/[^a-z0-9]+/g, "-").slice(0, 40);
-  if (!S.db.uebungen[id]) S.db.uebungen[id] = { id, name: name.slice(0, 60), gruppe: "Ganzkörper", geraet: /dumbbell|kurzhantel/i.test(name) ? "kh" : /barbell|langhantel/i.test(name) ? "lh" : /cable|kabel/i.test(name) ? "ka" : /machine|maschine/i.test(name) ? "ma" : "kg", eigen: true, t: jetzt() };
-  return id;
-}
-function importLesen(text) {
-  const rows = csvLesen(text); if (!rows.length) return textLesen(text); const h0 = Object.keys(rows[0]);
-  const sp = (re) => h0.find((k) => re.test(k)); /* ab 3.90 (Fabian: Strong exportiert als Textdatei): Spalten tolerant finden, alte und neue Strong-Fassung, Deutsch und Englisch */
-  // ab 3.98 (Fabians echter Export vom 11.12.: Spalten „Workout“, „Exercise“, „Set“, „Workout Duration (s)“ und „Duration (s)“ je Satz)
-  const trDauer = sp(/workout.?duration|trainingsdauer/i);
-  const SP = { datum: sp(/^(date|datum)\b/i), name: sp(/^workout(.?name)?$|^training$/i), ue: sp(/^exercise(.?name)?$|name der übung|^übung$/i), reihe: sp(/^set(.?order)?$|satz.?(reihenfolge|nr)|^satz$/i), kg: sp(/^(weight|gewicht)/i), wdh: sp(/^(reps|wiederh)/i), rpe: sp(/^rpe$/i),
-    dauer: trDauer || sp(/^(duration|dauer)/i), sek: sp(/^(seconds|sekunden)$/i) || (trDauer ? sp(/^(duration|dauer)\s*\((s|sec|sek)/i) : null) };
-  const art = h0.includes("exercise_title") ? "hevy" : h0.includes("Übung") && h0.includes("Satz") && h0.includes("Gewicht (kg)") ? "kraftbuch" : SP.ue && SP.datum && SP.wdh ? "strong" : null; if (!art) return textLesen(text);
-  const lb = SP.kg && /lb/i.test(SP.kg);
-  const num = (x) => { const n = zahl(String(x || "").replace(/[^\d,.-]/g, "")); return Number.isFinite(n) ? n : null; }, trs = {}, cache = {};
-  for (const r of rows) {
-    let start, name, dauer = null, ue, typ = "n", kg, wdh, rir = null;
-    if (art === "strong") { start = importDatum(r[SP.datum]); name = SP.name ? r[SP.name] : ""; ue = r[SP.ue]; const d = String(SP.dauer ? r[SP.dauer] : "");
-      if (/^\d+$/.test(d.trim())) dauer = /sec|sek|\(s\)/i.test(SP.dauer) ? Math.round(+d / 60) : +d; else { const hh = +(d.match(/(\d+)\s*h/) || [0, 0])[1], mm = +(d.match(/(\d+)\s*m/) || [0, 0])[1]; dauer = (hh * 60 + mm) || null; }
-      const so = String(SP.reihe ? r[SP.reihe] : ""); typ = /^w/i.test(so) ? "w" : /^d/i.test(so) ? "d" : /^f/i.test(so) ? "f" : "n"; if (/^rest/i.test(so)) continue;
-      kg = num(r[SP.kg]); if (kg != null && lb) kg = Math.round(kg * 0.4536 * 4) / 4; wdh = num(r[SP.wdh]); if (!(wdh > 0) && SP.sek && num(r[SP.sek])) wdh = num(r[SP.sek]); const rpe = SP.rpe ? num(r[SP.rpe]) : null; if (rpe) rir = Math.max(0, Math.round(10 - rpe)); }
-    else if (art === "hevy") { start = importDatum(r["start_time"]); name = r["title"]; ue = r["exercise_title"]; const e = importDatum(r["end_time"]); dauer = e && start && e > start ? Math.round((e - start) / 60000) : null;
-      typ = { warmup: "w", dropset: "d", failure: "f" }[String(r["set_type"]).toLowerCase()] || "n"; kg = num(r["weight_kg"]); wdh = num(r["reps"]); if (wdh == null && num(r["duration_seconds"])) wdh = num(r["duration_seconds"]); const rpe = num(r["rpe"]); if (rpe) rir = Math.max(0, Math.round(10 - rpe)); }
-    else { start = importDatum(r["Datum"] + " " + (r["Uhrzeit"] || "12:00")); name = r["Training"]; ue = r["Übung"]; dauer = num(r["Dauer (min)"]);
-      typ = Object.entries(ART_NAME).find(([, t]) => t === r["Art"]) ? Object.entries(ART_NAME).find(([, t]) => t === r["Art"])[0] : "n"; kg = num(r["Gewicht (kg)"]); wdh = num(r["Wiederholungen"]); rir = num(r["Reserve"]); }
-    if (!start || !ue || !(wdh > 0)) continue;
-    const key = start + "|" + (name || ""), tr = trs[key] || (trs[key] = { id: "imp-" + start.toString(36) + "-" + suchForm(name || "t").replace(/[^a-z0-9]/g, "").slice(0, 12), t: jetzt(), start, ende: start + (dauer || 60) * 60000, name: (name || "Training").slice(0, 60), uebungen: [], importiert: art });
-    const uid = importUebung(ue, cache, art === "kraftbuch"); let x = tr.uebungen[tr.uebungen.length - 1]; if (!x || x.u !== uid) { x = { u: uid, saetze: [] }; tr.uebungen.push(x); }
-    x.saetze.push({ kg: kg || 0, wdh, art: typ, ok: true, ...(rir != null ? { rir } : {}) });
-  }
-  return { art, trainings: Object.values(trs) };
-}
-function importieren(datei) {
-  if (!datei) return; datei.text().then((text) => importText(text)).catch(() => { S.hinweis = "Diese Datei kann das Kraftbuch nicht lesen."; render(); });
-}
-function importText(text) {
-  { const r = importLesen(text);
-    if (!r || !r.trainings.length) { S.hinweis = "Darin hat das Kraftbuch keine Trainings gefunden. Nimm die Exportdatei aus Strong oder Hevy oder kopierten Trainingstext."; return render(); }
-    const starts = new Set(trainingsNeu().map((tr) => Math.round(tr.start / 60000))); let neu = 0;
-    for (const tr of r.trainings) { if (S.db.trainings[tr.id] || starts.has(Math.round(tr.start / 60000))) continue; S.db.trainings[tr.id] = tr; S.offen.add("t-" + monatVon(tr.start)); neu++; }
-    sichern(); S.hinweis = neu + (neu === 1 ? " Training" : " Trainings") + " aus " + ({ strong: "Strong", hevy: "Hevy", kraftbuch: "der Tabelle", text: "dem Text" }[r.art]) + " übernommen" + (r.trainings.length > neu ? ", " + (r.trainings.length - neu) + " waren schon da" : "") + "."; S.importAuf = false; render();
-  }
-}
-// ab 3.90: Trainings als Text, so wie Strong sie beim Teilen schreibt („Satz 1: 80 kg × 8“ oder „Set 1: 80 kg × 8“), auch eingefügt.
-// Aufbau: Name, Datumszeile, dann je Übung eine Zeile mit dem Namen und darunter die Sätze; Leerzeilen trennen. Mehrere Trainings hintereinander gehen auch.
-function textDatum(z) {
-  const M = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
-  let m = z.match(/(\d{1,2})\.\s*([A-Za-zÄäÖöÜü]{3})[a-zäöü]*\.?\s+(\d{4})(?:\D+(\d{1,2}):(\d\d))?/); if (m && M[m[2].toLowerCase()] != null) return new Date(+m[3], M[m[2].toLowerCase()], +m[1], +(m[4] || 12), +(m[5] || 0)).getTime();
-  m = z.match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})(?:\D+(\d{1,2}):(\d\d)\s*(AM|PM)?)?/i); if (m && M[m[1].toLowerCase()] != null) { let hh = +(m[4] || 12); if (m[6] && /pm/i.test(m[6]) && hh < 12) hh += 12; if (m[6] && /am/i.test(m[6]) && hh === 12) hh = 0; return new Date(+m[3], M[m[1].toLowerCase()], +m[2], hh, +(m[5] || 0)).getTime(); }
-  m = z.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\D+(\d{1,2}):(\d\d))?/); if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 12), +(m[5] || 0)).getTime();
-  m = z.match(/(\d{4})-(\d\d)-(\d\d)/); if (m) return new Date(+m[1], +m[2] - 1, +m[3], 12).getTime();
-  return null;
-}
-function textLesen(text) {
-  const zeilen = String(text || "").replace(/\r/g, "").split("\n").map((z) => z.trim()), trs = [], cache = {};
-  const satzRe = /^(?:(?:satz|set|w|d|f)\s*\d*\s*[:.)-]?\s*)?([+]?\d+(?:[.,]\d+)?)\s*(kg|lbs?)?\s*[×x*]\s*(\d+)(?:\s*(?:@|rpe)\s*(\d+(?:[.,]\d)?))?/i, nurWdh = /^(?:(?:satz|set)\s*\d+\s*[:.]?\s*)?(\d+)\s*(?:wdh|wiederholungen|reps)\b/i;
-  let tr = null, x = null, name = "", vorher = "";
-  for (const z of zeilen) {
-    if (!z) { x = null; continue; }
-    const d = textDatum(z);
-    if (d && !satzRe.test(z)) { tr = { id: "imp-" + d.toString(36) + "-" + suchForm(vorher || "t").replace(/[^a-z0-9]/g, "").slice(0, 12), t: jetzt(), start: d, ende: d + 3600e3, name: (vorher || "Training").slice(0, 60), uebungen: [], importiert: "text" }; trs.push(tr); x = null; vorher = ""; continue; }
-    const s1 = z.match(satzRe), s2 = s1 ? null : z.match(nurWdh);
-    if ((s1 || s2) && tr && x) { const typ = /^w/i.test(z) || /aufwärm|warm/i.test(z) ? "w" : /^d\b|drop/i.test(z) ? "d" : /^f\b|versagen|failure/i.test(z) ? "f" : "n";
-      let kg = s1 ? zahl(s1[1].replace("+", "")) : 0; if (s1 && /lb/i.test(s1[2] || "")) kg = Math.round(kg * 0.4536 * 4) / 4; const rpe = s1 && s1[4] ? zahl(s1[4]) : null;
-      x.saetze.push({ kg: kg || 0, wdh: +(s1 ? s1[3] : s2[1]), art: typ, ok: true, ...(rpe ? { rir: Math.max(0, Math.round(10 - rpe)) } : {}) }); continue; }
-    if (tr && !(s1 || s2) && !/^(https?:|@|#)/.test(z) && z.length < 80) { const uid = importUebung(z.replace(/^\d+\s*[×x]\s*/, ""), cache); x = { u: uid, saetze: [] }; tr.uebungen.push(x); vorher = z; continue; }
-    vorher = z;
-  }
-  const gut = trs.map((t) => ({ ...t, uebungen: t.uebungen.filter((y) => y.saetze.length) })).filter((t) => t.uebungen.length);
-  return gut.length ? { art: "text", trainings: gut } : null;
-}
-function importTeil() {
-  return h("section", { class: "karte stapel", "data-k": "import-csv" }, h("h2", null, "Aus Strong oder Hevy übernehmen"),
-    h("p", { class: "klein leise" }, "Dort in den Einstellungen „Daten exportieren“, dann die Datei hier laden."),
-    h("div", { class: "zeile umbruch" }, h("label", { class: "knopf klein zweit", "data-k": "import-csv-knopf" }, "Datei laden", h("input", { type: "file", accept: ".csv,.txt,text/csv,text/plain,text/*", hidden: true, "data-k": "import-csv-datei", "aria-label": "Exportdatei wählen", onchange: (e) => importieren(e.target.files[0]) })),
-      h("button", { type: "button", class: "knopf klein zweit", "data-k": "import-text-auf", "aria-expanded": S.importAuf ? "true" : "false", onclick: () => { S.importAuf = !S.importAuf; render(); } }, "Text einfügen")),
-    S.importAuf ? h("div", { class: "stapel eng" }, h("textarea", { class: "suche import-feld", rows: "6", "data-k": "import-text", "aria-label": "Trainingstext", placeholder: "Push\nDonnerstag, 3. Dezember 2026 um 18:02\n\nBankdrücken (Langhantel)\nSatz 1: 80 kg × 8\nSatz 2: 80 kg × 8", oninput: (e) => { S.importTextWert = e.target.value; }, value: S.importTextWert || "" }),
-      knopf("Übernehmen", () => importText(S.importTextWert || ""), "import-text-los", "haupt klein")) : null);
-}
-
 // Fertige Vorlagen (ab 3.75, Vorbild: Hevy hat 26 fertige Programme, Strong Beispiel-Routinen). Neben „Neue Vorlage“ klappt „Fertige“ eine
 // kleine Bibliothek auf; Antippen legt eine eigene Kopie an, die sich danach frei ändern lässt. Bereiche nach der Standardregel der App.
 function bibliothek() {
@@ -1343,8 +1211,8 @@ function reserveSichtbar(xi, si) {
 // ab 3.110 (Fabian: Strong-Import legte englische Übungen ohne Bilder an): beim Start und nach dem Abgleich alle „eigen-imp-…“-Übungen
 // auf die passende deutsche Übung umziehen. Sätze und Verlauf bleiben, nur die Kennung in Trainings, Vorlagen, Plan, Notizen und im laufenden Training wechselt.
 function importReparatur() {
-  if (!Object.keys(KATALOG).length) return 0; const weg = {}, cache = {};
-  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && /^eigen-imp-/.test(e.id)) { delete cache[e.name]; const neu = importUebung(e.name, cache); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; }
+  if (!Object.keys(KATALOG).length) return 0; const weg = {};
+  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && !e.bleibt && /^eigen-imp-/.test(e.id)) { const neu = strongName(e.name) || importSicher(e.name); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; } /* ab 3.177: nur sichere Treffer */
   if (!Object.keys(weg).length) return 0;
   const tausch = (o) => { let n = 0; if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { if (typeof o[i] === "string" && weg[o[i]]) { o[i] = weg[o[i]]; n++; } else if (o[i] && typeof o[i] === "object") n += tausch(o[i]); } return n; }
     for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === "string" && weg[v]) { o[k] = weg[v]; n++; } else if (v && typeof v === "object") n += tausch(v);

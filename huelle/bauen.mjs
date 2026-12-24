@@ -9,13 +9,15 @@ const HIER = import.meta.dirname, WEB = path.join(HIER, "..", "website"), ZIEL =
 if (!fs.existsSync(path.join(WEB, "index.html"))) throw new Error("website/ fehlt. Zuerst im Hauptordner: python3 bauen.py");
 const ersetze = (text, alt, neu) => { const n = text.split(alt).length - 1; if (n !== 1) throw new Error(`„${alt}“ steht ${n}-mal in index.html, erwartet: einmal`); return text.replace(alt, () => neu); };
 
-// Nicht mit in die App: Offline-Hilfe und Kopfzeilen (alles liegt schon auf dem Handy) und die KI-Videos (Lizenz von RepDB, doku/app-stores.md).
-const OHNE = new Set(["sw.js", "_headers", "manifest.webmanifest", "media"]);
+// Nicht mit in die App: Offline-Hilfe und Kopfzeilen (alles liegt schon auf dem Handy) und KI-Videos, die nicht storetauglich sind (Lizenz von RepDB, doku/app-stores.md).
+// Neue Videos nur aus Text (doku/uebungsvideos.md) hier eintragen.
+const VIDEOS = ["latziehen", "trizeps-kabel"];
+const OHNE = new Set(["sw.js", "_headers", "manifest.webmanifest"]);
 fs.rmSync(ZIEL, { recursive: true, force: true });
-fs.cpSync(WEB, ZIEL, { recursive: true, filter: (q) => !OHNE.has(path.relative(WEB, q)) });
+fs.cpSync(WEB, ZIEL, { recursive: true, filter: (q) => { const r = path.relative(WEB, q); return !OHNE.has(r) && !(path.dirname(r) === "media" && !VIDEOS.includes(path.parse(r).name)); } });
 let html = fs.readFileSync(path.join(WEB, "index.html"), "utf8");
-html = html.replace(/const VIDEOS = \[[^\]]*\];/, "const VIDEOS = [];");
-if (!html.includes("const VIDEOS = [];")) throw new Error("Liste der Videos nicht gefunden");
+html = html.replace(/const VIDEOS = (\[[^\]]*\]);/, (_, l) => `const VIDEOS = ${JSON.stringify(JSON.parse(l).filter((v) => VIDEOS.includes(path.parse(v).name)))};`);
+if (!html.includes(`const VIDEOS = ${JSON.stringify(VIDEOS)};`)) throw new Error("Liste der Videos passt nicht");
 html = ersetze(html, '<link rel="manifest" href="manifest.webmanifest">\n', "");
 html = ersetze(html, '<script>\n(function () {\n"use strict";', '<script src="bruecke.js"></script>\n<script>\n(function () {\n"use strict";');
 fs.writeFileSync(path.join(ZIEL, "index.html"), html);
