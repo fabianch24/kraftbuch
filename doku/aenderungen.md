@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.156.0: Besserer erster Plan
+- Jeder Tag mit Beinen beginnt jetzt mit seiner großen Beinübung (mindestens 3 Sätze). Vorher stand oft Ausfallschritte oder Kreuzheben vorn, in manchen Plänen fehlten Kniebeuge und Beinpresse ganz.
+- Wer noch nie trainiert hat, bekommt leicht zu lernende Übungen: Beinpresse statt Kniebeuge, Rumänisches Kreuzheben statt Kreuzheben, Latziehen statt Klimmzüge, erste Übung mit 8 bis 12 Wiederholungen.
+- Schon angelegte Pläne ändern sich nicht; eigene getauschte Übungen bleiben beim Neuerstellen erhalten.
+
 ## 3.155.0: Einseitige Übungen klar zählen
 - Eine Regel: Gewicht einer Hantel oder Kettlebell, Wiederholungen je Seite. Sie steht an jeder Übung, bei der das unklar sein kann (Trainingskarte und Übungsseite).
 - Beim bewegten Gewicht zählen beide Hanteln und beide Seiten mit (Ausfallschritte mit 2 × 10 kg, 8 je Bein = 320 kg).

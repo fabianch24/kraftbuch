@@ -1,13 +1,12 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.155.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und ein eigener Durchlauf wie ein neuer Nutzer mit leerem Speicher. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 24.12.2026, Version 3.156.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod und JEFIT (Quellen unten) und ein eigener Durchlauf wie ein neuer Nutzer mit leerem Speicher. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-1. **Ersten Plan für Neue prüfen.** Beobachtet beim Prüfen von 3.154: Der 3-Tage-Plan beginnt mit Ausfallschritten (4 Sätze, 6 bis 10) als Hauptübung, Kreuzheben hat nur 2. Ob Kniebeuge oder Beinpresse zuerst für Neue verständlicher ist, mit Vergleichs-Plänen prüfen. Aufwand klein bis mittel.
-2. **Vorlage oder Plan per Link teilen.** Bei Alpha Progression gratis, bei Hevy schauen Nutzer gern fremde Pläne an. Ohne Datenbank möglich: Daten stecken im Link (Vorlage: Sideout). Bringt neue Nutzer, wirkt aber erst richtig, wenn die App draußen ist. Aufwand mittel.
-3. **Pause je Satz statt nur je Übung** (Wunsch bei Alpha Progression). Aufwand klein.
-4. **Uhrzeit je Satz** im fertigen Training (Wunsch bei Hevy). Aufwand klein, Nutzen klein.
-5. Weiter offen aus der Nachtschicht: Hinweis bei Lauf-Rekord, Trainingsdauer anhalten, Körpermaße mit Kurve.
+1. **Vorlage oder Plan per Link teilen.** Bei Alpha Progression gratis, bei Hevy schauen Nutzer gern fremde Pläne an. Ohne Datenbank möglich: Daten stecken im Link (Vorlage: Sideout). Bringt neue Nutzer, wirkt aber erst richtig, wenn die App draußen ist. Aufwand mittel.
+2. **Pause je Satz statt nur je Übung** (Wunsch bei Alpha Progression). Aufwand klein.
+3. **Uhrzeit je Satz** im fertigen Training (Wunsch bei Hevy). Aufwand klein, Nutzen klein.
+4. Weiter offen aus der Nachtschicht: Hinweis bei Lauf-Rekord, Trainingsdauer anhalten, Körpermaße mit Kurve.
 
 ## Erst mit der Store-App
 - **Pause auf dem Sperrbildschirm** und Ton bei gesperrtem Handy: Wunsch bei Alpha Progression und Hevy, in einer Web-App nicht zuverlässig möglich.

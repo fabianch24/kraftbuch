@@ -285,7 +285,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const nachPa = await p.evaluate(() => { const P = window.__kb.S.db.plan; return window.__kb.S.db.vorlagen[P.tage[0]].uebungen.map((x) => ({ u: x.u, s: x.saetze || 3, ziel: x.ziel, bis: x.bis, kg: x.kg })); });
     ok(nachPa[0].kg == null && nachPa[1].s === vorPa[1].s + 1 && nachPa[1].ziel === 15 && nachPa[1].bis === 20 && !nachPa.some((x) => x.u === vorPa[2].u) && nachPa.length === vorPa.length, 'Plan übernommen (ohne Gewicht): Sätze, Bereich, Übung getauscht gegen die neue' + ' – ' + JSON.stringify(nachPa).slice(0, 300));
     await p.click(k('fertig-zu')); await p.evaluate(() => window.__kb.zeige('meinplan')); await p.waitForSelector(k('mp-tag-0'));
-    ok(/4 × 15–20/.test(await p.textContent(k('mp-tag-0'))), 'Mein Plan zeigt die neuen Werte');
+    ok(new RegExp((vorPa[1].s + 1) + ' × 15–20').test(await p.textContent(k('mp-tag-0'))), 'Mein Plan zeigt die neuen Werte');
     await p.click(k('mp-start-0')); await p.waitForSelector(k('kg-0-0'));
     await p.evaluate(() => { const b = document.querySelector('[data-k="empfehlung-auf-0"]'); if (b) b.click(); }); ok(!!(await p.getAttribute(k('kg-0-0'), 'placeholder')), 'Training aus Plan startet mit Vorschlag aus dem letzten Training');
     const vorgabe = await p.evaluate(() => { const S = window.__kb.S, x = S.aktiv.uebungen[0], alt = x.kg; x.kg = 45; x.kgT = Date.now(); window.__kb.render(); const v = window.__kb.vorschlag(x, 0).kg; x.kg = alt; return v; });
@@ -303,6 +303,16 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!maengel.length, 'Planvorschlag ab 3 Tagen und 60 Minuten ohne Mängel in der Rückmeldung' + (maengel.length ? ' – ' + maengel.join(' | ') : ''));
     ok(await p.evaluate(() => { const K = window.__kb, o = { ...K.PLAN_STANDARD, tage: 2, dauer: 45 }; return K.planRueckmeldung(K.planErstellen(o), o).some((x) => /Mit \d Tagen zu je \d+ Minuten erreicht der Vorschlag alle Richtwerte/.test(x.text)); }), 'Zu wenig Zeit: Rückmeldung nennt die kleinste Änderung ohne Lücke');
     ok(await p.evaluate(() => JSON.stringify(window.__kb.scheibenFuer(62.5).seite) === '[20,1.25]' && window.__kb.scheibenFuer(15) === null), 'Scheibenrechner: 62,5 kg sind 20 und 1,25 pro Seite');
+    // ab 3.156: Tage mit Beinen beginnen mit der großen Beinübung; Neue mit Beinpresse, ohne Kreuzheben vom Boden und ohne Klimmzüge
+    const bein = await p.evaluate(() => { const K = window.__kb, f = []; for (const neu of [true, false]) for (const tage of [2, 3, 4, 5, 6]) for (const dauer of [45, 60, 90]) {
+      const pl = K.planErstellen({ ...K.PLAN_STANDARD, tage, dauer, neu });
+      for (const t of pl.tage) { const erste = t.uebungen[0];
+        if (/Ganzkörper|Unterkörper|Beine/.test(t.name) && !(/^(kniebeugen|frontkniebeugen|beinpresse|goblet|rdl|hipthrust)$/.test(erste.u) || (!neu && erste.u === 'kreuzheben'))) f.push((neu ? 'neu ' : '') + tage + '/' + dauer + ' ' + t.name + ' beginnt mit ' + erste.u);
+        if (/Ganzkörper|Unterkörper|Beine/.test(t.name) && erste.saetze < 3) f.push(tage + '/' + dauer + ' ' + erste.u + ' nur ' + erste.saetze);
+        if (neu && t.uebungen.some((x) => x.u === 'kreuzheben' || x.u === 'klimmzuege')) f.push('neu ' + tage + '/' + dauer + ' ' + t.name + ' zu schwer'); }
+      if (neu && pl.tage.some((t) => /Ganzkörper A|Unterkörper A|^Beine$|^Unterkörper$/.test(t.name) && t.uebungen[0].u !== 'beinpresse')) f.push('neu ' + tage + '/' + dauer + ': Tag A ohne Beinpresse vorn'); }
+      return f; });
+    ok(!bein.length, 'Plan: Beintage beginnen mit der großen Beinübung, Neue mit Beinpresse' + (bein.length ? ' – ' + bein.slice(0, 4).join(' | ') : ''));
     // Abgleich: neuere Angabe gewinnt, Gelöschtes bleibt gelöscht
     const m = await p.evaluate(() => window.__kb.mische({ a: { id: 'a', t: 1, x: 1 }, b: { id: 'b', t: 5, weg: true } }, { a: { id: 'a', t: 3, x: 2 }, b: { id: 'b', t: 2, x: 9 }, c: { id: 'c', t: 1 } }));
     ok(m.a.x === 2 && m.b.weg && m.c, 'Abgleich: neuere Angabe gewinnt, Gelöschtes bleibt gelöscht');
@@ -726,11 +736,12 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.screenshot({ path: '/tmp/kb-fortschritt.png', fullPage: true });
     // Plan: getauschte Übung bleibt beim Wechsel der Tage
     await p.click(k('tab-training')); await p.click(k('plan-erstellen')); await p.click(k('pw-tage-3'));
-    const vorher = await p.textContent(k('plan-tausch-0-1'));
-    await p.click(k('plan-tausch-0-1')); await p.fill(k('wahl-suche'), 'Dips'); await p.click('[data-k^="wahl-dips"]');
-    const neuName = await p.textContent(k('plan-tausch-0-1'));
+    const brust = await p.evaluate(() => window.__kb.S.planEntwurf.plan.tage[0].uebungen.findIndex((x) => /bank|brust/.test(x.u) || x.u === 'kh-schraeg'));
+    const vorher = await p.textContent(k('plan-tausch-0-' + brust));
+    await p.click(k('plan-tausch-0-' + brust)); await p.fill(k('wahl-suche'), 'Dips'); await p.click('[data-k^="wahl-dips"]');
+    const neuName = await p.textContent(k('plan-tausch-0-' + brust));
     await p.click(k('pw-tage-4')); await p.click(k('pw-tage-3'));
-    ok(neuName !== vorher && await p.textContent(k('plan-tausch-0-1')) === neuName && !!(await p.$(k('plan-tausch-hinweis'))), 'Plan: Tausch bleibt nach Wechsel von 3 auf 4 und zurück auf 3 Tage (' + vorher + ' → ' + neuName + ')');
+    ok(neuName !== vorher && await p.textContent(k('plan-tausch-0-' + brust)) === neuName && !!(await p.$(k('plan-tausch-hinweis'))), 'Plan: Tausch bleibt nach Wechsel von 3 auf 4 und zurück auf 3 Tage (' + vorher + ' → ' + neuName + ')');
     // Studien: Knopf klappt wirklich auf und zu, Frag die Studien, Englisch
     await ctx.route('**/.netlify/functions/ki', (route) => { const b = JSON.parse(route.request().postData() || '{}');
       route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b.was === 'studienfrage' ? { ok: true, antwort: 'Beides geht, wenn du nah ans Muskelversagen trainierst (Schoenfeld 2017).', studien: [{ nr: 1, name: 'Schoenfeld 2017', titel: 'Original title 27433992', autoren: 'Schoenfeld BJ', jahr: 2017, pmid: '27433992' }] } : { ok: false }) }); });

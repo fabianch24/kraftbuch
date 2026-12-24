@@ -1,6 +1,6 @@
 /* ---------- Trainingsplan erstellen (nach dem Vorbild von MacroFactor): Ziel, Tage, Zeit, Erfahrung, Ausstattung ---------- */
 // Ab 3.6 fragt der Plan nur noch Tage und Dauer (Fabian: Ziel, Erfahrung und Ort unnötig). Muskelaufbau im Studio, 3 Sätze je Übung, Sätze lassen sich danach ändern
-const PLAN_STANDARD = { ziel: "muskel", tage: 3, dauer: 60, erfahrung: "fortgeschritten", geraete: "studio" };
+const PLAN_STANDARD = { ziel: "muskel", tage: 3, dauer: 60, erfahrung: "fortgeschritten", geraete: "studio", regel: 2 };
 // Bewegungsmuster mit passenden Übungen [Fitnessstudio, Kurzhanteln zu Hause]. Tag A nimmt die erste, Tag B die zweite.
 const MUSTER = {
   kniebeuge: [["kniebeugen", "beinpresse", "frontkniebeugen", "goblet"], ["goblet", "bulgarisch"]],
@@ -20,6 +20,20 @@ const MUSTER = {
   waden: [["waden"], ["kh-waden"]],
   bauch: [["kabelcrunch", "beinheben", "crunches"], ["crunches", "beinheben"]],
 };
+// Ab 3.156: Für Neue leicht zu lernende Übungen (Beinpresse statt Kniebeuge, kein Kreuzheben vom Boden, keine Klimmzüge). Maschinen und freie
+// Gewichte bringen etwa gleich viel (ACSM 2026), also zählt, was man ohne Anleitung sauber hinbekommt.
+const MUSTER_NEU = {
+  kniebeuge: [["beinpresse", "goblet"], ["goblet"]],
+  huefte: [["rdl", "hipthrust", "hyperext"], ["kh-rdl"]],
+  einbeinig: [["ausfall"], ["ausfall"]],
+  druecken: [["brustpresse", "kh-bank"], ["kh-bank", "liegestuetze"]],
+  rudern: [["kabelrudern", "kh-rudern"], ["kh-rudern"]],
+  ziehen: [["latziehen"], []],
+  bauch: [["kabelcrunch", "crunches"], ["crunches"]],
+};
+// Ab 3.156: Jeder Tag mit Beinen beginnt mit seiner großen Beinübung (Kniebeuge-Bewegung oder Hüftstrecken), mit mindestens 3 Sätzen.
+// Vorher entschied nur die Rechnung: oft Ausfallschritte oder Kreuzheben zuerst, in manchen Plänen gar keine Kniebeuge und keine Beinpresse.
+const PFLICHT = { ga: "kniebeuge", gb: "huefte", gc: "kniebeuge", ua: "kniebeuge", ub: "huefte", beine: "kniebeuge" };
 const GRUNDUEBUNG = new Set(["kniebeuge", "huefte", "einbeinig", "druecken", "schraeg", "rudern", "ziehen", "schulter"]);
 const TAGESARTEN = {
   ga: ["Ganzkörper A", ["kniebeuge", "druecken", "ziehen", "huefte", "seitlich", "bizeps", "trizeps", "bauch"]],
@@ -77,8 +91,11 @@ function planErstellen(o) {
   const pauseFuerSlot = (slot, erste) => (erste ? (o.ziel === "kraft" ? 180 : 150) : GRUNDUEBUNG.has(slot) ? 120 : 60); // Isolation: eine Minute reicht (Singer et al. 2024)
   const sek = (t) => t.uebungen.reduce((a, x) => a + x.saetze * (45 + x.pause), 0);
   // Übungen für ein Muster an diesem Tag, die abwechslungsreichste zuerst (an früheren Tagen schon genutzte rücken nach hinten)
-  const wahl = (ti, slot) => { const kand = MUSTER[slot][studio ? 0 : 1], var0 = arten[ti][1] + (genutzt[slot] || 0);
+  const wahl = (ti, slot) => { const kand = ((o.neu && MUSTER_NEU[slot]) || MUSTER[slot])[studio ? 0 : 1], var0 = arten[ti][1] + (genutzt[slot] || 0);
     return [...new Set([...kand.slice(var0 % (kand.length || 1)), ...kand])].filter((u) => !tage[ti].uebungen.some((x) => x.u === u)); };
+  // o.regel fehlt bei Plänen von vor 3.156: tauscheAusPlan vergleicht sie mit der alten Rechnung, sonst gälte jede Neuerung als eigener Tausch
+  if (o.regel >= 2) tage.forEach((t, ti) => { const slot = PFLICHT[t.art], u = slot && wahl(ti, slot)[0]; if (!u) return;
+    t.uebungen.push({ u, slot, saetze: 3, pause: pauseFuerSlot(slot, true), pflicht: true }); genutzt[slot] = (genutzt[slot] || 0) + 1; });
   for (let runde = 0; runde < 400; runde++) {
     const vorher = planMaengel(tage, o.tage); let best = null;
     const probe = (ti, tun, kosten, abzug = 0) => { // tun() ändert, gibt rückgängig zurück; abzug: kleiner Malus für weniger Abwechslung
@@ -106,8 +123,8 @@ function planErstellen(o) {
     const vorher = planMaengel(tage, o.tage); let best = null;
     const probe = (tun, abzug = 0) => { const zurueck = tun(), ok = tage.every((t) => sek(t) <= budget), nutzen = vorher - planMaengel(tage, o.tage) - abzug; zurueck(); if (ok && nutzen > 1e-6 && (!best || nutzen > best.nutzen)) best = { nutzen, tun }; };
     const alle = tage.flatMap((t, ti) => t.uebungen.map((x) => ({ x, ti })));
-    for (const a of alle) for (const b of alle) if (a.x !== b.x && a.x.saetze > 2 && b.x.saetze < maxSaetze) probe(() => { a.x.saetze--; b.x.saetze++; return () => { a.x.saetze++; b.x.saetze--; }; });
-    for (const a of alle) for (const slot of PLAN_MUSTER_VON[tage[a.ti].art]) {
+    for (const a of alle) for (const b of alle) if (a.x !== b.x && a.x.saetze > (a.x.pflicht ? 3 : 2) && b.x.saetze < maxSaetze) probe(() => { a.x.saetze--; b.x.saetze++; return () => { a.x.saetze++; b.x.saetze--; }; });
+    for (const a of alle) if (!a.x.pflicht) for (const slot of PLAN_MUSTER_VON[tage[a.ti].art]) {
       if (tage[a.ti].uebungen.some((y) => y.slot === slot && y !== a.x) || (tage[a.ti].uebungen[0] === a.x && !GRUNDUEBUNG.has(slot) && !tage[a.ti].uebungen.some((y) => y !== a.x && GRUNDUEBUNG.has(y.slot)))) continue;
       wahl(a.ti, slot).forEach((u, i) => probe(() => { const alt = { u: a.x.u, slot: a.x.slot, pause: a.x.pause }; Object.assign(a.x, { u, slot, pause: pauseFuerSlot(slot, false) }); return () => Object.assign(a.x, alt); }, i * 0.3));
     }
@@ -129,10 +146,10 @@ function planErstellen(o) {
   });
   const aus = tage.map((t, ti) => {
     const [art, variante] = arten[ti], [basis] = TAGESARTEN[art], reihe = PLAN_MUSTER_VON[art];
-    t.uebungen.sort((a, b) => (GRUNDUEBUNG.has(b.slot) - GRUNDUEBUNG.has(a.slot)) || (b.saetze - a.saetze) || (reihe.indexOf(a.slot) - reihe.indexOf(b.slot)));
+    t.uebungen.sort((a, b) => (!!b.pflicht - !!a.pflicht) || (GRUNDUEBUNG.has(b.slot) - GRUNDUEBUNG.has(a.slot)) || (b.saetze - a.saetze) || (reihe.indexOf(a.slot) - reihe.indexOf(b.slot)));
     const uebungen = t.uebungen.map((x, i) => {
       const grund = GRUNDUEBUNG.has(x.slot), erste = i === 0;
-      const [ziel, bis] = o.ziel === "kraft" ? (erste ? [3, 5] : grund ? [5, 8] : [8, 12]) : o.ziel === "beides" ? (erste ? [5, 8] : grund ? [6, 10] : [10, 15]) : (erste ? [6, 10] : grund ? [8, 12] : [10, 15]);
+      const [ziel, bis] = o.ziel === "kraft" ? (erste ? [3, 5] : grund ? [5, 8] : [8, 12]) : o.ziel === "beides" ? (erste ? [5, 8] : grund ? [6, 10] : [10, 15]) : (erste && !o.neu ? [6, 10] : grund ? [8, 12] : [10, 15]);
       return { u: x.u, saetze: x.saetze, ziel, bis, pause: pauseFuerSlot(x.slot, erste) };
     });
     const name = o.tage === 6 ? basis + (variante ? " B" : " A") : o.tage === 5 && /^(oa|ua)$/.test(art) ? basis.replace(/ [AB]$/, "") : basis;
@@ -161,7 +178,7 @@ function planUebernehmen(plan) {
 // die Tausche aus dem bisherigen Plan dazu (Vergleich der Plantage mit dem, was der Plan damals vorgeschlagen hätte).
 function tauscheAusPlan() {
   const P = aktiverPlan(), t = {}; if (!P || !P.optionen) return t;
-  try { const vorschlag = planErstellen({ ...PLAN_STANDARD, ...P.optionen });
+  try { const vorschlag = planErstellen({ ...PLAN_STANDARD, ...P.optionen, regel: P.optionen.regel || 1 });
     P.tage.forEach((id, ti) => { const v = S.db.vorlagen[id], g = vorschlag.tage[ti]; if (!v || v.weg || !g) return;
       const eigene = new Set(v.uebungen.map((x) => x.u)), vorg = new Set(g.uebungen.map((x) => x.u));
       const neu = v.uebungen.map((x) => x.u).filter((u) => !vorg.has(u)), alt = g.uebungen.map((x) => x.u).filter((u) => !eigene.has(u));
@@ -202,7 +219,7 @@ function planRueckmeldung(plan, o) {
   const wenig = MUSKELN.filter(([k]) => mus[k] < RICHTWERT[k][0]).map(([k]) => name(k) + " (" + kgText(mus[k]) + ")"), viel = MUSKELN.filter(([k]) => mus[k] > RICHTWERT[k][1]).map(([k]) => name(k));
   // Ab 3.18: Reicht die Zeit nicht für alle Richtwerte, nennt die Rückmeldung die kleinste Änderung, mit der der Vorschlag keine Lücke mehr hat
   const reicht = (x) => { const p = planErstellen({ ...o, ...x }); return MUSKELN.every(([k]) => planMuskeln(p)[k] >= RICHTWERT[k][0]); };
-  const ck = JSON.stringify([o.tage, o.dauer, o.ziel, o.erfahrung, o.geraete]);
+  const ck = JSON.stringify([o.tage, o.dauer, o.ziel, o.erfahrung, o.geraete, o.neu, o.regel]);
   if (wenig.length && !(ck in PLAN_MEHR)) PLAN_MEHR[ck] = [{ dauer: o.dauer + 15 }, { tage: o.tage + 1 }, { dauer: o.dauer + 30 }, { tage: o.tage + 1, dauer: o.dauer + 15 }, { tage: o.tage + 2 }]
     .find((x) => (x.tage || o.tage) <= 6 && (x.dauer || o.dauer) <= 90 && reicht(x)) || null;
   const mehr = wenig.length ? PLAN_MEHR[ck] : null;
@@ -223,6 +240,7 @@ function planRueckmeldung(plan, o) {
 }
 function viewPlan() {
   const o = S.planWahl = S.planWahl || { ...PLAN_STANDARD, ...((aktiverPlan() || {}).optionen || {}) };
+  o.neu = sanftMoeglich(); o.regel = PLAN_STANDARD.regel; // bei jedem Öffnen neu: nach den ersten Wochen gilt wieder die volle Auswahl
   const planFrage = (titel, k, werte) => h("div", { class: "stapel eng" }, h("p", { class: "fett" }, titel), h("div", { class: "segment umbruch-segment", role: "group", "aria-label": titel },
     werte.map(([w, t]) => h("button", { type: "button", "data-k": "pw-" + k + "-" + w, "aria-pressed": o[k] === w ? "true" : "false", onclick: () => { o[k] = w; render(); } }, t))));
   // Ab 3.152 (Fabians Dauerauftrag, „zu voll“): erst eine ruhige Liste zum Lesen, „Anpassen“ blendet die Werkzeuge ein, die Rückmeldung ist
