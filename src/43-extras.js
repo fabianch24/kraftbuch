@@ -704,6 +704,13 @@ function konfetti() {
 // (bei Web-Apps, die lange nicht geöffnet wurden, möglich), sind sie weg. Ab 5 Trainings und wenn die letzte Sicherung länger als 30 Tage
 // her ist, eine Karte unter der Hauptaktion: anmelden (dann gleicht die App online ab) oder als Datei sichern. „Später“ = 7 Tage Ruhe.
 // Merker nur im Browser (kb-gesichert, kb-sicherung-spaeter), weil es um genau dieses Gerät geht.
+function speicherKarte() { // ab 3.170
+  if (!S.speicherVoll) return null;
+  return h("section", { class: "karte stapel eng", "data-k": "speicher-voll", role: "alert" },
+    h("strong", { class: "fehler" }, "Der Speicher ist voll"),
+    h("p", { class: "klein" }, "Neue Einträge sind weg, sobald du die App schließt. Speichere jetzt eine Sicherung als Datei."),
+    h("div", null, knopf("Sicherung speichern", () => { sicherungSpeichern().then(render); }, "speicher-sichern", "haupt klein")));
+}
 function sicherungKarte() {
   if (S.nutzer || ls.get("kb-angemeldet", false) || trainingsNeu().length < 5) return null;
   const t = jetzt(); if (t - (ls.get("kb-gesichert", 0) || 0) < 30 * TAG || t - (ls.get("kb-sicherung-spaeter", 0) || 0) < 7 * TAG) return null;
@@ -724,6 +731,17 @@ function koerperBilderLaden(b) {
   if (!b || typeof b !== "object") return;
   for (const [id, d] of Object.entries(b)) if (/^bild-\d{4}-\d\d-\d\d$/.test(id) && typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6)
     fotoIdb("get", "koerperbild-" + id).then((da) => { if (!da) return fotoIdb("put", "koerperbild-" + id, d).then(() => { FOTOS.delete("koerperbild-" + id); renderLeise(); }); }).catch(() => {});
+}
+
+// Essensfotos in der Sicherungsdatei (ab 3.170): { Kennung der Mahlzeit: data:-Adresse }
+async function essenBilderSammeln() {
+  const aus = {}; for (const e of mahlzeiten()) if (e.foto) { const d = await fotoDaten(e.id).catch(() => null); if (d) aus[e.id] = d; }
+  return Object.keys(aus).length ? aus : null;
+}
+function essenBilderLaden(b) {
+  if (!b || typeof b !== "object") return;
+  for (const [id, d] of Object.entries(b)) if (typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6 && S.db.essen[id] && S.db.essen[id].foto)
+    fotoIdb("get", id).then((da) => { if (da) return; return fotoIdb("put", id, d).then(() => { FOTOS.delete(id); if (S.nutzer && !fotoOben(S.nutzer.uid).has(id)) { S.offen.add("foto-" + id); sichern(); } renderLeise(); }); }).catch(() => {});
 }
 
 // Übungen für einen Muskel (ab 3.66): unter dem Raster „Muskeln über 12 Wochen“ nach Antippen eines Muskels. Eingebaute und eigene Übungen,
@@ -860,8 +878,10 @@ function importGenau(name) { // Übung mit genau diesem deutschen Namen, heute o
   const t = alle.find((u) => suchForm(u.name).trim() === n) || alle.find((u) => String(u.alt || "").split("|").some((a) => a && suchForm(a).trim() === n));
   return t ? t.id : null;
 }
-function importUebung(name, cache) {
+function importUebung(name, cache, eigenerExport) {
   if (cache[name]) return cache[name];
+  // ab 3.170: In der eigenen Tabelle ist ein unbekannter Name eine selbst angelegte Übung. Vorher landete sie bei irgendeiner ähnlichen (bis zu „Plank“).
+  if (eigenerExport) return (cache[name] = importGenau(name) || importEigen(name));
   const fest = strongName(name); if (fest) return (cache[name] = fest);
   if (fest === null) return (cache[name] = importEigen(name));
   const genau = importGenau(name); if (genau) return (cache[name] = genau); // ab 3.162: eigene Exporte, auch mit früheren Namen und Varianten
@@ -899,7 +919,7 @@ function importLesen(text) {
       typ = Object.entries(ART_NAME).find(([, t]) => t === r["Art"]) ? Object.entries(ART_NAME).find(([, t]) => t === r["Art"])[0] : "n"; kg = num(r["Gewicht (kg)"]); wdh = num(r["Wiederholungen"]); rir = num(r["Reserve"]); }
     if (!start || !ue || !(wdh > 0)) continue;
     const key = start + "|" + (name || ""), tr = trs[key] || (trs[key] = { id: "imp-" + start.toString(36) + "-" + suchForm(name || "t").replace(/[^a-z0-9]/g, "").slice(0, 12), t: jetzt(), start, ende: start + (dauer || 60) * 60000, name: (name || "Training").slice(0, 60), uebungen: [], importiert: art });
-    const uid = importUebung(ue, cache); let x = tr.uebungen[tr.uebungen.length - 1]; if (!x || x.u !== uid) { x = { u: uid, saetze: [] }; tr.uebungen.push(x); }
+    const uid = importUebung(ue, cache, art === "kraftbuch"); let x = tr.uebungen[tr.uebungen.length - 1]; if (!x || x.u !== uid) { x = { u: uid, saetze: [] }; tr.uebungen.push(x); }
     x.saetze.push({ kg: kg || 0, wdh, art: typ, ok: true, ...(rir != null ? { rir } : {}) });
   }
   return { art, trainings: Object.values(trs) };

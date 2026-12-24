@@ -313,7 +313,7 @@ input, select, textarea { font-size: max(16px, 1em); }
 .saeule.jetzt { fill: var(--blau); }
 .wert-klein { fill: var(--tinte-2); font-size: 11px; font-weight: 700; }
 .muskel-liste { display: flex; flex-direction: column; gap: 9px; }
-.muskel-zeile { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.muskel-zeile { display: grid; grid-template-columns: minmax(0, 9em) minmax(64px, 1fr) auto; align-items: center; gap: 10px; }
 .balken .band { position: absolute; top: -4px; bottom: -4px; border-left: 2px solid var(--tinte-2); border-right: 2px solid var(--tinte-2); border-radius: 2px; opacity: .5; }
 .satz-marken { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; } .art-marke { grid-column: 1 / -1; justify-self: start; font-size: 12px; font-weight: 650; border-radius: 8px; padding: 2px 8px; background: var(--blatt-2); }
 .art-marke.art-w, .wahl-art .art-w { color: var(--g-gelb); } .art-marke.art-d, .wahl-art .art-d { color: var(--g-lila); } .art-marke.art-f, .wahl-art .art-f { color: var(--rot); }
@@ -1420,3 +1420,4 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .klapp[aria-expanded="true"] > .ic { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .klapp > .ic { transition: none; } }
 .klapp + [data-k="ziel"] > h2, .klapp ~ [data-k="anleitung"] > h2 { display: none; }
+[data-k="lauf-form"] .masse-raster > :first-child { grid-column: 1 / -1; } /* ab 3.170: Datum war abgeschnitten */

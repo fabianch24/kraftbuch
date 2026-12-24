@@ -89,5 +89,9 @@
 " kg": " kg",
 "Pause ": "Rest ",
 " lb": " lb",
-" kg": " kg"
+" kg": " kg",
+"neu": "new",
+"Der Speicher ist voll": "Storage is full",
+"Neue Einträge sind weg, sobald du die App schließt. Speichere jetzt eine Sicherung als Datei.": "New entries will be lost when you close the app. Save a backup file now.",
+" Lauf": " run"
 }

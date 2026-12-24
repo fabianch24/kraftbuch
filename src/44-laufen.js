@@ -104,7 +104,7 @@ function laufZeile(e) {
 function laufStatistik(liste) {
   const km = liste.reduce((a, e) => a + laufKm(e.lauf), 0), sek = liste.reduce((a, e) => a + (laufKm(e.lauf) > 0 ? laufSek(e.lauf) : 0), 0), kmMitZeit = liste.reduce((a, e) => a + (laufSek(e.lauf) > 0 ? laufKm(e.lauf) : 0), 0);
   const lang = liste.reduce((a, e) => Math.max(a, laufKm(e.lauf)), 0), schnell = liste.filter((e) => laufKm(e.lauf) >= 3 && laufSek(e.lauf) > 0).reduce((a, e) => { const p = laufSek(e.lauf) / laufKm(e.lauf); return a == null || p < a ? p : a; }, null);
-  return h("div", { class: "werte", "data-k": "lauf-zahlen" }, h("span", null, h("strong", { class: "zahl" }, liste.length), " Läufe"), h("span", null, h("strong", { class: "zahl" }, kgText(Math.round(km))), " km"),
+  return h("div", { class: "werte", "data-k": "lauf-zahlen" }, h("span", null, h("strong", { class: "zahl" }, liste.length), liste.length === 1 ? " Lauf" : " Läufe"), h("span", null, h("strong", { class: "zahl" }, kgText(Math.round(km))), " km"),
     kmMitZeit > 0 && sek > 0 ? h("span", null, h("strong", { class: "zahl" }, laufTempo(sek, kmMitZeit).replace(" /km", "")), " Ø pro km") : null, lang > 0 ? h("span", null, h("strong", { class: "zahl" }, kgText(Math.round(lang * 10) / 10)), " km am längsten") : null,
     schnell ? h("span", null, h("strong", { class: "zahl" }, laufTempo(schnell, 1).replace(" /km", "")), " schnellster Lauf ab 3 km") : null);
 }

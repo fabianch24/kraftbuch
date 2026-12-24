@@ -150,16 +150,16 @@ def seiten(anbieter):
     loeschen = open(os.path.join(HIER, "src", "31-konto-loeschen.js"), encoding="utf-8").read()
     an, aus = ("KONTO", "OHNE") if anbieter["kontoLoeschen"] else ("OHNE", "KONTO")  # Textteile je nachdem, ob „Konto löschen“ freigeschaltet ist
     # Ab 3.169 Datenschutz und Regeln auch auf Englisch (<name>.en.html -> <name>-en.html). Änderungen immer in beiden Fassungen.
-    for name in ("datenschutz", "regeln", "datenschutz-en", "regeln-en") + (("konto-loeschen",) if anbieter["kontoLoeschen"] else ()):
+    for name in ("datenschutz", "regeln", "datenschutz-en", "regeln-en") + (("konto-loeschen", "konto-loeschen-en") if anbieter["kontoLoeschen"] else ()):
         en = name.endswith("-en")
         inhalt = lies(name.replace("-en", ".en") + ".html"); titel, inhalt = inhalt.split("\n", 1)
         rahmen = lies("rahmen.html")
         if en:
             for a, b in (('lang="de"', 'lang="en"'), ("Zum Kraftbuch", "To Kraftbuch"), ('href="datenschutz.html">Datenschutz', 'href="datenschutz-en.html">Privacy'),
-                         ('href="regeln.html">Regeln und Hinweise', 'href="regeln-en.html">Rules and notes'), (">Konto löschen<", ">Delete account<")):
+                         ('href="regeln.html">Regeln und Hinweise', 'href="regeln-en.html">Rules and notes'), ('href="konto-loeschen.html">Konto löschen', 'href="konto-loeschen-en.html">Delete account')):
                 assert a in rahmen, a; rahmen = rahmen.replace(a, b)
-        if name != "konto-loeschen":
-            andere, wort = (name[:-3], "Deutsch") if en else (name + "-en", "English")
+        andere, wort = (name[:-3], "Deutsch") if en else (name + "-en", "English")
+        if name != "konto-loeschen" or anbieter["kontoLoeschen"]:
             rahmen = rahmen.replace("</footer>", f' · <a href="{andere}.html">{wort}</a></footer>')
         if en and not anbieter["kontakt"]: kontakt = "address coming soon"
         elif anbieter["kontakt"]: kontakt = f'<a href="mailto:{esc(anbieter["kontakt"])}">{esc(anbieter["kontakt"])}</a>'
