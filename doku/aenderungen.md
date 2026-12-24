@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.170.0: Zurück aus den Einstellungen
+- In der App vom iPhone-Home-Bildschirm führte Zurückwischen aus einem Bereich der Einstellungen auf das Profil: iOS und die App gingen je einen Schritt zurück. Jetzt wischt dort nur die App. Gilt auch für andere Unterseiten von Unterseiten (z. B. Plan → Vorlage).
+
 ## 3.169.0: englische Ansicht ganz englisch
 - Datum, Wochentage, Monate und Zahlen folgen der Sprache (23 December, 5,203.6 kg). Deutsche Reste in Listen, Dialogen, Rückfragen, Teilen-Bild und Teilen-Text behoben, dazu die Anleitungen von zwei eigenen Übungen.
 - Datenschutz und Regeln gibt es auch auf Englisch (datenschutz-en.html, regeln-en.html), die deutsche Fassung gilt.
