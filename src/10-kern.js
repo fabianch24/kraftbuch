@@ -28,6 +28,10 @@ const kgText = (n) => (Math.round(n * 100) / 100).toLocaleString("de-DE", { maxi
 // ab 3.111 (Fabian: Kollege in Serbien hat Geräte mit Pfund): Pfund nur als Eingabe/Anzeige im Training, je Übung umschaltbar (einst.lb = { übungId: true }); gespeichert wird immer kg
 const LB = 0.45359237, istLb = (u) => !!(S.db.einst.lb && S.db.einst.lb[u]);
 const kgZuLb = (kg) => Math.round(kg / LB * 10) / 10, lbZuKg = (lb) => Math.round(lb * LB * 100) / 100;
+// ab 3.167: Anzeige in der Einheit der Übung, auch in Kraftrechner, Tipp und Rückmeldung. „rund“ rundet Schätzwerte auf halbe Schritte.
+const gewZahl = (uid, kg) => (istLb(uid) ? kgZuLb(kg) : kg);
+const gewEinheit = (uid) => (istLb(uid) ? "lb" : "kg");
+const gewText = (uid, kg, rund) => { const w = gewZahl(uid, kg); return kgText(rund ? Math.round(w * 2) / 2 : w) + " " + gewEinheit(uid); };
 const dauerText = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0") + " min"; };
 const uhr = (s) => { s = Math.max(0, Math.ceil(s)); const zwei = (n) => String(n).padStart(2, "0"), m = Math.floor(s / 60); return (m < 60 ? m : Math.floor(m / 60) + ":" + zwei(m % 60)) + ":" + zwei(s % 60); }; // ab 3.160 mit Stunden: „1610:01“ war unlesbar
 const datumText = (t, lang) => new Date(t).toLocaleDateString("de-DE", lang ? { weekday: "long", day: "numeric", month: "long" } : { day: "numeric", month: "short" });
@@ -127,6 +131,7 @@ function stangeVon(g, uid) {
 function naechstesGewicht(kg, g, stufen, uid) { // auf das nächste machbare Gewicht runden und um stufen Schritte verschieben
   const basis = stangeVon(g, uid);
   if (uid && istLb(uid) && hatStange(g)) { const b = kgZuLb(basis); return lbZuKg(Math.max(b, Math.round((Math.round((kgZuLb(kg) - b) / 5) + stufen) * 500) / 100 + b)); } // Pfund-Scheiben: 5-lb-Schritte ab der Stange
+  if (uid && istLb(uid)) { const lb = kgZuLb(kg) / 5, n = stufen > 0 ? Math.floor(lb + 0.02) : stufen < 0 ? Math.ceil(lb - 0.02) : Math.round(lb); return lbZuKg(Math.max(0, (n + stufen) * 5)); } // ab 3.167: auch ohne Stange in 5-lb-Schritten
   const s = gewichtsSchritt(g);
   return Math.max(basis, Math.round(((Math.round((kg - basis) / s) + stufen) * s + basis) * 100) / 100);
 }
@@ -226,12 +231,29 @@ function letzteMit(uid, ohne, ort, wie) {
   }
   return sonst;
 }
+// ab 3.167: Dieselbe Übung in mehreren Wiederholungsbereichen (Einteilung wie bei „Zuletzt“, bereichPasst). Ergibt nur dann Gruppen, wenn mindestens
+// zwei Bereiche je zwei Trainings haben (mit „ab“: in dieser Zeit), sonst null: Wer immer gleich trainiert, merkt nichts.
+// Einträge ohne Bereich (etwa importiert) zählen zum häufigsten. Neueste Gruppe zuerst.
+function bereiche(uid, ort, ab) {
+  const g = [], ohne = [];
+  for (const tr of trainingsNeu()) for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort) && x.saetze.some(zaehlt)) {
+    if (!x.ziel) { ohne.push(x); continue; }
+    let z = g.find((y) => bereichPasst(x, y.wie));
+    if (!z) g.push(z = { wie: { ziel: x.ziel, bis: Math.max(x.ziel, x.bis || x.ziel) }, xs: new Set(), tage: new Set(), zuletzt: tr.start });
+    z.xs.add(x); if (!ab || tr.start >= ab) z.tage.add(tr.id);
+  }
+  if (g.filter((z) => z.tage.size >= 2).length < 2) return null;
+  const haupt = g.reduce((a, z) => (z.xs.size > a.xs.size ? z : a)); for (const x of ohne) haupt.xs.add(x);
+  const e = { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(uid).einheit];
+  for (const z of g) z.name = (z.wie.bis > z.wie.ziel ? z.wie.ziel + "–" + z.wie.bis : z.wie.ziel) + " " + e;
+  return g;
+}
 // Verlauf je Training für die Kurve: bester geschätzter Maximalwert, schwerster Satz, Volumen der Übung
-function verlaufUebung(uid, ort) {
+function verlaufUebung(uid, ort, nur) {
   const aus = [];
   for (const tr of trainingsNeu().slice().reverse()) {
     let best = 0, kg = 0, vol = 0, n = 0; const hilfe = istHilfe(uid); // mit Hilfe: e1rm ist nur der Vergleichswert, kg die wenigste Hilfe
-    for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort)) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, leistung(uid, s.kg, s.wdh)); kg = hilfe ? (n ? Math.min(kg, s.kg) : s.kg) : Math.max(kg, s.kg); if (!hilfe) vol += s.kg * s.wdh; n++; }
+    for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort) && (!nur || nur.has(x))) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, leistung(uid, s.kg, s.wdh)); kg = hilfe ? (n ? Math.min(kg, s.kg) : s.kg) : Math.max(kg, s.kg); if (!hilfe) vol += s.kg * s.wdh; n++; }
     if (n) aus.push({ t: tr.start, e1rm: best, kg, vol });
   }
   return aus;
@@ -249,14 +271,14 @@ function bereichWechsel(x, ohne) {
   const best = arbeit.reduce((a, s) => (e1rm(s.kg, s.wdh) > e1rm(a.kg, a.wdh) ? s : a)), kg = naechstesGewicht(e1rm(best.kg, best.wdh) / (1 + (x.ziel + 2) / 30), uebung(x.u).geraet, 0, x.u);
   if (!(kg > 0)) return null;
   const bereich = x.bis > x.ziel ? x.ziel + " bis " + x.bis : String(x.ziel);
-  return { text: "Mit " + bereich + " Wiederholungen hast du diese Übung noch nicht gemacht. Zuletzt " + kgText(best.kg) + " kg × " + best.wdh + ", heute also etwa " + kgText(kg) + " kg.", kg, wdh: x.ziel, ohneQuelle: true };
+  return { text: "Mit " + bereich + " Wiederholungen hast du diese Übung noch nicht gemacht. Zuletzt " + gewText(x.u, best.kg) + " × " + best.wdh + ", heute also etwa " + gewText(x.u, kg) + ".", kg, wdh: x.ziel, ohneQuelle: true };
 }
 function empfehlung(x, ohne) { const e = empfehlungRoh(x, ohne); if (e && !e.quelle && !e.ohneQuelle) e.quelle = "Plotkin u. a. 2022"; return e; }
 function empfehlungRoh(x, ohne) {
   const [l, v] = letzteZwei(x.u, ohne, x); if (!l) return bereichWechsel(x, ohne);
   const std = standardBereich(x.u), z0 = x.ziel || l.x.ziel, ziel = z0 || std.ziel, bis = Math.max(ziel || 0, x.bis || l.x.bis || (z0 ? 0 : std.bis)), arbeit = l.x.saetze.filter((s) => s.ok && s.art !== "w");
   if (!ziel || !arbeit.length) return null;
-  const hilfe = istHilfe(x.u), top = (hilfe ? Math.min : Math.max)(...arbeit.map((s) => s.kg || 0)), geraet = uebung(x.u).geraet, last = (kg) => kgText(kg) + (hilfe ? " kg Hilfe" : " kg"), e = EINHEIT_NAME[std.einheit], bereich = (bis > ziel ? ziel + " bis " + bis : String(ziel)) + " " + e;
+  const hilfe = istHilfe(x.u), top = (hilfe ? Math.min : Math.max)(...arbeit.map((s) => s.kg || 0)), geraet = uebung(x.u).geraet, last = (kg) => gewText(x.u, kg) + (hilfe ? " Hilfe" : ""), e = EINHEIT_NAME[std.einheit], bereich = (bis > ziel ? ziel + " bis " + bis : String(ziel)) + " " + e;
   const rir = arbeit.map((s) => s.rir).filter((r) => r != null), schnitt = rir.length ? rir.reduce((a, b) => a + b, 0) / rir.length : null;
   if (std.einheit !== "wdh") return arbeit.every((s) => s.wdh >= bis) ? { text: "Letztes Mal alle Sätze mit " + bis + " " + e + ". Heute eine schwerere Variante oder etwas länger.", kg: top || null, wdh: bis }
     : { text: "Heute je Satz etwas länger als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: top || null, mehr: true };
@@ -265,7 +287,7 @@ function empfehlungRoh(x, ohne) {
       return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + (neu > 0 ? "nur noch " + last(neu) : "ohne Hilfe") + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null }; }
     if (top === 0) return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft. Heute 1 bis 2 Wiederholungen mehr oder eine schwerere Variante.", kg: null, wdh: bis + 1 };
     const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? 2 : 1, x.u);
-    return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + kgText(neu) + " kg mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null };
+    return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + gewText(x.u, neu) + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null };
   }
   const leichterKg = (stufen, anteil) => !hilfe ? naechstesGewicht(top * anteil, geraet, stufen, x.u) : anteil < 1 ? Math.max(naechstesGewicht(top * 1.1, geraet, 0, x.u), naechstesGewicht(top, geraet, 1, x.u)) : naechstesGewicht(top, geraet, -stufen, x.u);
   if (top === 0) return { text: "Schaff je Satz eine Wiederholung mehr als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: null, mehr: true };

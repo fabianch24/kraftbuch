@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.167.0: schwere und leichte Tage auch in Rückmeldung und Kurve getrennt
+- Ein leichter Tag nach einem schweren gilt nicht mehr als Rückschritt oder Stillstand. Stillstand wird je Wiederholungsbereich erkannt (nach dem Training und auf der Übungsseite, mit Angabe des Bereichs). Wer die Bereiche wechselt, hat dafür 16 statt 8 Wochen Fenster.
+- Beim ersten Mal in einem neuen Bereich steht „Neuer Bereich“ statt eines Vergleichs.
+- Kurve: bei zwei Bereichen eine durchgezogene und eine gestrichelte Linie mit Legende. Im Fortschritt zeigt die kleine Kurve den häufigsten Bereich.
+- Pfund: Kraftrechner, Tipp, Rückmeldung, Übungsseite (Rekorde, Kurve, Ziel) zeigen lb, wenn die Übung auf lb steht. Vorschläge gehen dort in 5-lb-Schritten.
+- Gespeicherte Trainings und Rekorde bleiben unverändert; wer immer im selben Bereich trainiert, sieht keinen Unterschied.
+
 ## 3.166.0: Konto löschen
 - Einstellungen › „Datenschutz und Regeln“ › „Konto löschen“ ist freigeschaltet, dazu die Seite `konto-loeschen.html` für alle, die die App nicht mehr haben (Fabian hat am 24.12. zugestimmt). Vorher fragt Google noch einmal nach der Anmeldung, eine Sicherung lässt sich davor speichern.
 - Die neuen `firestore.rules` (Freunde nur mit Einladungslink, Blockierte bleiben draußen) fügt Fabian in Firebase ein.

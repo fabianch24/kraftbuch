@@ -11,14 +11,14 @@ function bestwerteJeWdh(uid) { // schwerstes Gewicht, das schon mit mindestens w
 function kraftRechner(u, r) {
   if (!(r.e1rm > 0) || standardBereich(u.id).einheit !== "wdh" || u.geraet === "kg") return null;
   const best = bestwerteJeWdh(u.id);
-  const zeilen = [1, 3, 5, 8, 10, 12, 15].map((w) => { const roh = w <= 1 ? r.e1rm : r.e1rm / (1 + w / 30), kg = Math.max(stangeVon(u.geraet, istLb(u.id) ? null : u.id), naechstesGewicht(roh, u.geraet, 0, istLb(u.id) ? null : u.id)); return { w, kg, p: Math.round((roh / r.e1rm) * 100), bisher: best(w) }; });
+  const zeilen = [1, 3, 5, 8, 10, 12, 15].map((w) => { const roh = w <= 1 ? r.e1rm : r.e1rm / (1 + w / 30), kg = Math.max(stangeVon(u.geraet, u.id), naechstesGewicht(roh, u.geraet, 0, u.id)); return { w, kg, p: Math.round((roh / r.e1rm) * 100), bisher: best(w) }; });
   return h("section", { class: "karte", "data-k": "kraftrechner" }, h("h2", null, "Kraftrechner"),
-    h("p", { class: "klein leise" }, "Geschätzt aus deinem Maximum (" + kgText(Math.round(r.e1rm * 2) / 2) + " kg): so viel schaffst du etwa bis zum Versagen. Für Arbeitssätze mit 1 bis 3 Wiederholungen Reserve etwas weniger. Rechts dein bestes Gewicht mit mindestens so vielen Wiederholungen."),
+    h("p", { class: "klein leise" }, "Geschätzt aus deinem Maximum (" + gewText(u.id, r.e1rm, true) + "): so viel schaffst du etwa bis zum Versagen. Für Arbeitssätze mit 1 bis 3 Wiederholungen Reserve etwas weniger. Rechts dein bestes Gewicht mit mindestens so vielen Wiederholungen."),
     h("div", { class: "rechner", role: "table", "aria-label": "Gewicht je Wiederholungszahl" },
       h("div", { class: "rechner-zeile kopf", role: "row" }, ["Wdh", "Geschätzt", "Bisher geschafft"].map((t) => h("span", { role: "columnheader" }, t))),
       zeilen.map((z) => h("div", { class: "rechner-zeile", role: "row" }, h("span", { role: "cell", class: "zahl" }, String(z.w)),
-        h("span", { role: "cell", class: "rechner-balken" }, h("strong", { class: "zahl" }, kgText(z.kg) + " kg"), h("small", { class: "zahl" }, z.p + " %")),
-        h("span", { role: "cell", class: "zahl rechner-bisher" + (z.bisher && z.bisher >= z.kg ? " gut" : "") }, z.bisher ? kgText(z.bisher) + " kg" : "–")))));
+        h("span", { role: "cell", class: "rechner-balken" }, h("strong", { class: "zahl" }, gewText(u.id, z.kg)), h("small", { class: "zahl" }, z.p + " %")),
+        h("span", { role: "cell", class: "zahl rechner-bisher" + (z.bisher && z.bisher >= z.kg - 0.05 ? " gut" : "") }, z.bisher ? gewText(u.id, z.bisher) : "–")))));
 }
 
 // Stagnation (ab 3.33): Hat eine Übung seit mindestens 4 Trainings kein neues geschätztes Maximum, schlägt die App etwas vor. Vorbild: Fitbod und
@@ -28,17 +28,24 @@ function kraftRechner(u, r) {
 // ab 3.123 (Fabian: nach dem Import kam „seit Wochen kein Maximum“, obwohl der Rekord 1-2 Jahre alt war): Es zählt nur der aktuelle Rekord der letzten 8 Wochen
 // (mindestens 5 Trainings darin); der Allzeit-Rekord wird nur daneben gezeigt. Gleicher Ort (Gym/Gerät) wie beim letzten Mal.
 const STAG_TAGE = 56;
+// ab 3.167: je Wiederholungsbereich (sonst zählt jeder leichte Tag als „kein Maximum“). „alle“: in keinem Bereich geht es voran.
 function stagnation(uid) {
-  const ort = ortAktuell(uid), alle = verlaufUebung(uid, ort), v = alle.filter((d) => d.t >= jetzt() - STAG_TAGE * 864e5); if (v.length < 5) return null;
-  let best = -1, bi = 0; v.forEach((d, i) => { if (d.e1rm > best * 1.005) { best = d.e1rm; bi = i; } });
-  let all = alle[0]; for (const d of alle) if (d.e1rm > all.e1rm) all = d;
-  const seit = v.length - 1 - bi; return seit >= 4 ? { seit, best, wann: v[bi].t, allzeit: all.e1rm, allzeitWann: all.t, ort } : null;
+  const ort = ortAktuell(uid), gruppen = bereiche(uid, ort, jetzt() - 2 * STAG_TAGE * 864e5), tage = gruppen ? 2 * STAG_TAGE : STAG_TAGE, funde = []; let geprueft = 0;
+  for (const g of gruppen || [null]) {
+    if (g && !(g.zuletzt >= jetzt() - 28 * 864e5)) continue; // aufgegebene Bereiche nicht anmahnen
+    const alle = verlaufUebung(uid, ort, g && g.xs), v = alle.filter((d) => d.t >= jetzt() - tage * 864e5); if (v.length < 5) continue;
+    geprueft++;
+    let best = -1, bi = 0; v.forEach((d, i) => { if (d.e1rm > best * 1.005) { best = d.e1rm; bi = i; } });
+    let all = alle[0]; for (const d of alle) if (d.e1rm > all.e1rm) all = d;
+    const seit = v.length - 1 - bi; if (seit >= 4) funde.push({ seit, best, wann: v[bi].t, allzeit: all.e1rm, allzeitWann: all.t, ort, tage, bereich: g ? g.name : null });
+  }
+  return funde.length ? { ...funde[0], alle: funde.length === geprueft } : null;
 }
 function stagnationTeil(uid) {
   const s = stagnation(uid); if (!s) return null;
-  return h("section", { class: "karte hinweis-karte", "data-k": "stagnation" }, h("h2", null, "Seit " + s.seit + " Trainings " + (istHilfe(uid) ? "kein Fortschritt" : "kein neues Maximum")),
-    h("p", { class: "klein" }, istHilfe(uid) ? "Dein bestes Training der letzten 8 Wochen war am " + datumText(s.wann) + "." + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:" : "Bestes geschätztes Maximum der letzten 8 Wochen: " + kgText(Math.round(s.best * 2) / 2) + " kg (" + datumText(s.wann) + ")."
-      + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + kgText(Math.round(s.allzeit * 2) / 2) + " kg (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
+  return h("section", { class: "karte hinweis-karte", "data-k": "stagnation" }, h("h2", null, "Seit " + s.seit + " Trainings " + (istHilfe(uid) ? "kein Fortschritt" : "kein neues Maximum") + (s.bereich ? " bei " + s.bereich : "")),
+    h("p", { class: "klein" }, istHilfe(uid) ? "Dein bestes Training der letzten " + s.tage / 7 + " Wochen war am " + datumText(s.wann) + "." + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:" : "Bestes geschätztes Maximum der letzten " + s.tage / 7 + " Wochen: " + gewText(uid, s.best, true) + " (" + datumText(s.wann) + ")."
+      + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + gewText(uid, s.allzeit, true) + " (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
     h("ul", { class: "tipp-liste klein" },
       h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, " + (istHilfe(uid) ? "10 Prozent mehr Hilfe" : "Gewicht 10 Prozent runter") + ". Danach geht es meist weiter."),
       h("li", null, h("strong", null, "Anderer Wiederholungsbereich: "), "zum Beispiel 4 Wochen 5 bis 8 statt 8 bis 12. Für Muskelaufbau wirkt das ähnlich."),
@@ -157,7 +164,7 @@ function trainingBild(tr) {
   let y = 545; const liste = tr.uebungen.filter((x) => x.saetze.some(zaehlt)), zeigen = liste.slice(0, rek ? 5 : 6);
   for (const x of zeigen) { const b = besterSatz(x), n = x.saetze.filter(zaehlt).length, istRek = x.saetze.some((s) => istRekord(x.u, s));
     text(kuerzen(uebung(x.u).name, 40, "600", 640), 80, y, 40, "600"); text(n === 1 ? "1 Satz" : n + " Sätze", 80, y + 40, 28, "500", "rgba(255,255,255,.55)");
-    if (b) text((b.kg ? (istHilfe(x.u) ? "Hilfe " : "") + kgText(b.kg) + " kg × " : "") + b.wdh, B - 80, y + 18, 40, "600", istRek ? "#fbbf24" : "rgba(255,255,255,.85)", "right"); y += 102; }
+    if (b) text((b.kg ? (istHilfe(x.u) ? "Hilfe " : "") + gewText(x.u, b.kg) + " × " : "") + b.wdh, B - 80, y + 18, 40, "600", istRek ? "#fbbf24" : "rgba(255,255,255,.85)", "right"); y += 102; }
   if (liste.length > zeigen.length) text("und " + (liste.length - zeigen.length) + " weitere Übungen", 80, y, 32, "500", "rgba(255,255,255,.6)");
   if (rek) { g.fillStyle = "rgba(251,191,36,.16)"; const bx = 80, by = H - 220; g.beginPath(); g.roundRect ? g.roundRect(bx, by, B - 160, 90, 45) : g.rect(bx, by, B - 160, 90); g.fill();
     text("★ " + rek + (rek === 1 ? " neuer Rekord" : " neue Rekorde"), B / 2, by + 60, 40, "700", "#fbbf24", "center"); }
@@ -276,7 +283,7 @@ function naechsterSatz() {
   let xi = danach >= 0 ? fx : A.uebungen.findIndex((x) => x.saetze.some((s) => s.ok) && offen(x) >= 0);
   if (xi < 0) xi = A.uebungen.findIndex((x) => offen(x) >= 0); if (xi < 0) return null;
   const x = A.uebungen[xi], si = danach >= 0 ? danach : offen(x), v = vorschlag(x, si) || {}, e = standardBereich(x.u).einheit;
-  const wert = e === "wdh" ? (v.kg ? (istHilfe(x.u) ? "Hilfe " : "") + kgText(v.kg) + " kg × " : "") + (v.wdh || "") : (v.wdh || "") + (e === "s" ? " s" : " min");
+  const wert = e === "wdh" ? (v.kg ? (istHilfe(x.u) ? "Hilfe " : "") + gewText(x.u, v.kg) + " × " : "") + (v.wdh || "") : (v.wdh || "") + (e === "s" ? " s" : " min");
   return { name: uebung(x.u).name, wert: String(wert).trim() };
 }
 
@@ -315,26 +322,26 @@ function jahresRaster(jahr) {
 // Ziel je Übung mit Prognose (ab 3.46; Strong und Hevy kennen keine Prognose): Zielgewicht für das geschätzte Maximum (einst.ziele[uid]).
 // Die Prognose legt eine Gerade durch das Maximum der letzten 90 Tage (kleinste Quadrate) und rechnet, wann sie das Ziel erreicht.
 function zielPrognose(uid, ziel) {
-  if (stagnation(uid)) return { text: "Gerade stagniert dein Maximum (siehe oben). Mit neuem Fortschritt erscheint hier wieder eine Prognose." };
+  if ((stagnation(uid) || {}).alle) return { text: "Gerade stagniert dein Maximum (siehe oben). Mit neuem Fortschritt erscheint hier wieder eine Prognose." };
   const v = verlaufUebung(uid).filter((d) => d.t >= jetzt() - 90 * 864e5); if (v.length < 3) return { text: "Für eine Prognose braucht es 3 Trainings mit dieser Übung in den letzten 90 Tagen." };
   const n = v.length, mx = v.reduce((a, d) => a + d.t, 0) / n, my = v.reduce((a, d) => a + d.e1rm, 0) / n;
   const steig = v.reduce((a, d) => a + (d.t - mx) * (d.e1rm - my), 0) / (v.reduce((a, d) => a + (d.t - mx) ** 2, 0) || 1), jetztWert = my + steig * (jetzt() - mx);
   const proMonat = steig * 30 * 864e5; if (!(proMonat > 0.05)) return { text: "Gerade geht es nicht nach oben. Mit Fortschritt erscheint hier, wann du das Ziel etwa erreichst.", proMonat };
   const wann = jetzt() + (ziel - jetztWert) / steig; if (wann <= jetzt()) return { text: "Fast geschafft: Nach deinem Trend bist du schon da.", proMonat };
   const d = new Date(wann), monate = (wann - jetzt()) / (30 * 864e5);
-  return { text: monate > 24 ? "Nach deinem Trend dauert das noch über zwei Jahre. Kleinere Zwischenziele motivieren oft mehr." : "Nach deinem Trend (+" + kgText(Math.round(proMonat * 10) / 10) + " kg im Monat) etwa im " + ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][d.getMonth()] + " " + d.getFullYear() + ".", proMonat, wann };
+  return { text: monate > 24 ? "Nach deinem Trend dauert das noch über zwei Jahre. Kleinere Zwischenziele motivieren oft mehr." : "Nach deinem Trend (+" + kgText(Math.round(gewZahl(uid, proMonat) * 10) / 10) + " " + gewEinheit(uid) + " im Monat) etwa im " + ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"][d.getMonth()] + " " + d.getFullYear() + ".", proMonat, wann };
 }
 function zielTeil(u, r) {
   if (standardBereich(u.id).einheit !== "wdh" || u.geraet === "kg" || istHilfe(u.id)) return null;
   const E = S.db.einst, ziele = E.ziele || {}, ziel = ziele[u.id], aktuell = r.e1rm || 0;
-  const setzen = (wert) => { const z = zahl(wert); E.ziele = { ...(E.ziele || {}) }; if (z > 0 && z < 1000) E.ziele[u.id] = z; else delete E.ziele[u.id]; E.t = jetzt(); sichern(); S.zielBearbeiten = false; render(); };
-  if (!ziel || S.zielBearbeiten) { const feld = h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "ziel-kg", placeholder: aktuell ? kgText(Math.ceil((aktuell * 1.1) / 2.5) * 2.5) : "kg", "aria-label": "Ziel für das Maximum in kg", value: ziel ? kgText(ziel) : null });
+  const lb = istLb(u.id), setzen = (wert) => { const n = zahl(wert), z = lb && n > 0 ? lbZuKg(n) : n; E.ziele = { ...(E.ziele || {}) }; if (z > 0 && z < 1000) E.ziele[u.id] = z; else delete E.ziele[u.id]; E.t = jetzt(); sichern(); S.zielBearbeiten = false; render(); };
+  if (!ziel || S.zielBearbeiten) { const feld = h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "ziel-kg", placeholder: aktuell ? kgText(Math.ceil((gewZahl(u.id, aktuell) * 1.1) / (lb ? 5 : 2.5)) * (lb ? 5 : 2.5)) : gewEinheit(u.id), "aria-label": "Ziel für das Maximum in " + gewEinheit(u.id), value: ziel ? kgText(gewZahl(u.id, ziel)).replace(/\./g, "") : null });
     return h("section", { class: "karte stapel", "data-k": "ziel" }, h("h2", null, "Ziel"), h("p", { class: "klein leise" }, "Welches Maximum (eine Wiederholung) willst du schaffen? Das Kraftbuch zeigt dir den Weg und wann du es nach deinem Trend etwa erreichst."),
-      h("div", { class: "zeile" }, feld, h("span", { class: "leise" }, "kg"), knopf("Ziel setzen", () => setzen(feld.value), "ziel-setzen", "klein haupt"), ziel ? knopf("Entfernen", () => setzen(0), "ziel-weg", "klein zweit") : null)); }
+      h("div", { class: "zeile" }, feld, h("span", { class: "leise" }, gewEinheit(u.id)), knopf("Ziel setzen", () => setzen(feld.value), "ziel-setzen", "klein haupt"), ziel ? knopf("Entfernen", () => setzen(0), "ziel-weg", "klein zweit") : null)); }
   const v = verlaufUebung(u.id), start = v.length ? v[0].e1rm : 0, anteil = Math.max(0, Math.min(1, ziel > start ? (aktuell - start) / (ziel - start) : aktuell >= ziel ? 1 : 0)), p = zielPrognose(u.id, ziel), da = aktuell >= ziel;
-  return h("section", { class: "karte stapel", "data-k": "ziel" }, h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Ziel: " + kgText(ziel) + " kg"), h("button", { type: "button", class: "text-knopf klein", "data-k": "ziel-aendern", onclick: () => { S.zielBearbeiten = true; render(); } }, "Ändern")),
+  return h("section", { class: "karte stapel", "data-k": "ziel" }, h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Ziel: " + gewText(u.id, ziel, true)), h("button", { type: "button", class: "text-knopf klein", "data-k": "ziel-aendern", onclick: () => { S.zielBearbeiten = true; render(); } }, "Ändern")),
     h("div", { class: "ziel-balken" + (da ? " da" : "") }, h("i", { style: "width:" + Math.round(anteil * 100) + "%" })),
-    h("div", { class: "zeile klein" }, h("span", { class: "leise dehn" }, "Start " + kgText(Math.round(start * 2) / 2) + " kg"), h("strong", null, "jetzt " + kgText(Math.round(aktuell * 2) / 2) + " kg")),
+    h("div", { class: "zeile klein" }, h("span", { class: "leise dehn" }, "Start " + gewText(u.id, start, true)), h("strong", null, "jetzt " + gewText(u.id, aktuell, true))),
     h("p", { class: "klein", "data-k": "ziel-prognose" }, da ? "Geschafft! Zeit für ein neues Ziel." : p.text));
 }
 function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öffnet die Übung
@@ -342,7 +349,7 @@ function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öf
   return h("section", { class: "karte stapel", "data-k": "ziele" }, h("h2", null, "Deine Ziele"),
     ziele.map(([u, z]) => { const r = rekorde(u), v = verlaufUebung(u), start = v.length ? v[0].e1rm : 0, a = Math.max(0, Math.min(1, z > start ? (r.e1rm - start) / (z - start) : r.e1rm >= z ? 1 : 0));
       return h("button", { type: "button", class: "ziel-zeile", "data-k": "ziel-" + u, onclick: () => zeige("uebung", { id: u }) },
-        h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, uebung(u).name), h("span", { class: "klein leise zahl" }, kgText(Math.round(r.e1rm * 2) / 2) + " / " + kgText(z) + " kg")),
+        h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, uebung(u).name), h("span", { class: "klein leise zahl" }, kgText(Math.round(gewZahl(u, r.e1rm) * 2) / 2) + " / " + gewText(u, z, true))),
         h("div", { class: "ziel-balken klein-balken" + (r.e1rm >= z ? " da" : "") }, h("i", { style: "width:" + Math.round(a * 100) + "%" }))); }));
 }
 
@@ -1019,8 +1026,8 @@ function bestwerteTeil() {
   return h("section", { class: "karte stapel", "data-k": "bestwerte" }, h("h2", null, "Alle Bestwerte"),
     h("div", { class: "best-kopf mini leise" }, h("span", { class: "dehn" }, "Übung"), h("span", null, "Maximum"), h("span", null, "Bester Satz")),
     zeigen.map((r) => h("button", { type: "button", class: "best-zeile", "data-k": "best-" + r.u, onclick: () => zeige("uebung", { id: r.u }) },
-      h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, uebung(r.u).name), h("span", { class: "mini leise" }, datumText(r.wann) + " · schwerstes " + kgText(r.kg) + " kg")),
-      h("strong", { class: "zahl" }, kgText(Math.round(r.e1rm * 2) / 2)), h("span", { class: "klein zahl" }, satzKurz(r.u, r.satz, true)))),
+      h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, uebung(r.u).name), h("span", { class: "mini leise" }, datumText(r.wann) + " · schwerstes " + kgText(gewZahl(r.u, r.kg)) + " kg")),
+      h("strong", { class: "zahl" }, kgText(Math.round(gewZahl(r.u, r.e1rm) * 2) / 2)), h("span", { class: "klein zahl" }, satzKurz(r.u, r.satz, true)))),
     l.length > 5 && !S.bestAlle ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "best-alle", onclick: () => { S.bestAlle = true; render(); } }, "Alle " + l.length + " zeigen") : null);
 }
 
@@ -1133,12 +1140,12 @@ function gemachtUnter(e) { return e ? e.fav && !e.n ? "noch nicht trainiert" : e
 
 // ab 3.84: Satz kurz als Text ohne „0 × 8“ bei Körpergewicht; Sekunden und Minuten mit Einheit
 function satzKurz(uid, s, eng) {
-  const e = standardBereich(uid).einheit, x = eng ? "×" : " × ";
-  if (istHilfe(uid) && s.kg && e === "wdh") return "Hilfe " + kgText(s.kg) + " kg" + x + s.wdh;
-  if (e === "s") return (s.kg ? kgText(s.kg) + " kg" + x : "") + s.wdh + " s";
+  const e = standardBereich(uid).einheit, x = eng ? "×" : " × ", w = () => kgText(gewZahl(uid, s.kg)), lb = istLb(uid) && !eng ? " lb" : ""; // kurz (eng) wie bei kg ohne Einheit // ab 3.167 in der Einheit der Übung
+  if (istHilfe(uid) && s.kg && e === "wdh") return "Hilfe " + gewText(uid, s.kg) + x + s.wdh;
+  if (e === "s") return (s.kg ? gewText(uid, s.kg) + x : "") + s.wdh + " s";
   if (e === "min") return s.wdh + " min";
   if (!s.kg) return s.wdh + " Wdh.";
-  return (uebung(uid).geraet === "kg" ? "+" : "") + kgText(s.kg) + x + s.wdh;
+  return (uebung(uid).geraet === "kg" ? "+" : "") + w() + lb + x + s.wdh;
 }
 
 // ab 3.88 (wie in Hevy und Strong): Rückgängig nach Satz löschen, Übung entfernen und Training löschen. Der Hinweis unten bleibt 6 Sekunden.

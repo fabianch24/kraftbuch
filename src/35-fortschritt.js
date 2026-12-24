@@ -54,10 +54,15 @@ function funkel(werte, klasse) {
   const pfad = werte.map((v, i) => (i ? "L" : "M") + ((i / Math.max(1, werte.length - 1)) * (B - 4) + 2).toFixed(1) + " " + (H - 3 - ((v - min) / sp) * (H - 6)).toFixed(1)).join(" ");
   const svg = svgEl("svg", { viewBox: "0 0 " + B + " " + H, class: "funkel " + (klasse || ""), "aria-hidden": "true" }); svg.append(svgEl("path", { d: pfad })); return svg;
 }
+// ab 3.167: bei mehreren Wiederholungsbereichen zeigt die kleine Kurve nur den häufigsten, sonst sähe jeder leichte Tag wie ein Rückschritt aus.
+function hauptBereich(u, ab) {
+  const g = bereiche(u, undefined, ab); if (!g) return null;
+  return g.reduce((a, z) => (z.tage.size > a.tage.size ? z : a)).xs;
+}
 function kraftKurven() {
   const ab = jetzt() - 90 * TAG, anzahl = {};
   for (const tr of trainingsNeu()) if (tr.start >= ab) for (const x of tr.uebungen) if (x.saetze.some(zaehlt)) anzahl[x.u] = (anzahl[x.u] || 0) + 1;
-  return Object.entries(anzahl).sort((a, b) => b[1] - a[1]).map(([u]) => [u, verlaufUebung(u).filter((p) => p.t >= ab)]).filter(([, v]) => v.length >= 2).slice(0, 4);
+  return Object.entries(anzahl).sort((a, b) => b[1] - a[1]).map(([u]) => [u, verlaufUebung(u, undefined, hauptBereich(u, ab)).filter((p) => p.t >= ab)]).filter(([, v]) => v.length >= 2).slice(0, 4);
 }
 // Körpergewicht: geglätteter Verlauf, der Schwankungen durch Wasser und Essen abfedert (wie die Trendlinie in MacroFactor)
 function gewichtTrend(liste) {
@@ -204,9 +209,9 @@ function fsKraft() {
   const kurven = kraftKurven(), rekorde30 = fsRekorde30();
   return [
     kurven.length ? h("section", { class: "karte stapel", "data-k": "fs-kraft" }, h("h2", null, "Kraft"), h("p", { class: "klein leise" }, "Geschätztes Maximum für 1 Wiederholung, 90 Tage."),
-      kurven.map(([u, v]) => { const hilfe = istHilfe(u), wert = (p) => (hilfe ? p.kg : p.e1rm), a = wert(v[0]), b = wert(v[v.length - 1]), d = Math.round((b - a) * 2) / 2;
+      kurven.map(([u, v]) => { const hilfe = istHilfe(u), wert = (p) => (hilfe ? p.kg : p.e1rm), a = gewZahl(u, wert(v[0])), b = gewZahl(u, wert(v[v.length - 1])), d = Math.round((b - a) * 2) / 2, e = " " + gewEinheit(u), g = bereiche(u, undefined, jetzt() - 90 * TAG), gn = g && g.reduce((p, z) => (z.tage.size > p.tage.size ? z : p)).name;
         return h("button", { type: "button", class: "zeile kraft-zeile", "data-k": "kraft-" + u, onclick: () => zeige("uebung", { id: u }) }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, uebung(u).name),
-          h("span", { class: "klein leise" }, kgText(Math.round(b * 2) / 2) + (hilfe ? " kg Hilfe" : " kg") + (d ? ", " + (d > 0 ? "+" : "") + kgText(d) + " kg" : ""))), funkel(v.map(wert), (hilfe ? d <= 0 : d >= 0) ? "hoch" : "runter")); }))
+          h("span", { class: "klein leise" }, kgText(Math.round(b * 2) / 2) + e + (hilfe ? " Hilfe" : "") + (d ? ", " + (d > 0 ? "+" : "") + kgText(d) + e : "") + (gn ? " · " + gn : ""))), funkel(v.map(wert), (hilfe ? d <= 0 : d >= 0) ? "hoch" : "runter")); }))
       : leer("Sobald du eine Übung öfter trainiert hast, siehst du hier deine Kraftkurven."),
     zieleUebersicht(), // ab 3.47
     rekorde30.length ? h("section", { class: "karte stapel", "data-k": "fs-rekorde" }, h("h2", null, "Neue Rekorde"), h("ul", { class: "verlauf-liste" }, rekorde30.slice(0, 5).map(({ tr, x, s }) => h("li", null, h("span", { class: "gold" }, ic("pokal")), " " + uebung(x.u).name + ", " + satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ") + ", " + datumText(tr.start))))) : null,

@@ -33,6 +33,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Frage an Fabian: Ältere Trainings beim bewegten Gewicht auch so rechnen (beide Hanteln und Seiten)? Geht nur, wenn er je Hantel und je Seite eingetragen hat.
 
 ## Stand
+- 24.12.: 3.167.0 = Rückmeldung, Stillstand und Kurve je Wiederholungsbereich (`bereiche(uid, ort, ab)` in src/10-kern.js, null bei nur einem Bereich). Gewichte anzeigen mit `gewText`/`gewZahl`/`gewEinheit`, nie fest „kg“ bei Werten einer Übung.
 - 24.12.: 3.165.0 = Stangengewicht frei (`stangeVon(g, uid)`, `einst.smStange`, je Gym `einst.smOrte[ort]`). Gewichte zur Stange immer mit Übung rechnen: `naechstesGewicht(kg, g, stufen, uid)`, `scheibenFuer(kg, g, uid)` (auch Pfund). Nächste Punkte: doku/ideen.md.
 - 24.12.: 3.164.0 = „Zuletzt“ und Vorschlag je Wiederholungsbereich (`bereichPasst`, `letzteMit(uid, ohne, ort, x)`, `bereichWechsel` in src/10-kern.js). Wer das letzte Training für einen Vorschlag sucht, gibt `x` mit. Nächste Punkte: doku/ideen.md.
 - 24.12.: 3.163.0 = „Übung tauschen“ schlägt oben passenden Ersatz vor (`ersatzListe` in src/43-extras.js: gleiches Plan-Muster vor gleichem ersten Zielmuskel). Übung ohne Sätze ohne leere Kästen. Durchlauf als neuer Nutzer (Suche, drei Wochen, Fortschritt, Bearbeiten, ohne Netz) ohne schwere Fehler; Kleines in doku/ideen.md.
@@ -69,7 +70,7 @@ Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über d
 2. Prüfen, dass Drive die Änderung gespiegelt hat.
 3. Weitere Dokumente im selben Ordner ablegen; vorhandene aktualisieren, nichts löschen ohne Sicherung.
 4. Nachtschicht-2026-12-22.md dort mit dem Stand 3.142.0 aus dem Doc ergänzen.
-5. Ideenliste.md dort durch doku/ideen.md aus dem Repo ersetzen (Stand 3.165.0).
+5. Ideenliste.md dort durch doku/ideen.md aus dem Repo ersetzen (Stand 3.167.0).
 
 ## Regeln für alle Projekte (Kurzfassung)
 - Deutsch, kurz und einfach, Abkürzungen ausschreiben. Volle Entscheidungsfreiheit: umsetzen, hinterher berichten (Änderungen + Ideenliste). Fragen nur bei großen Folgen, Blockern oder Kosten.

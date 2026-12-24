@@ -1508,6 +1508,42 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, 'Stangen ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
+  // ab 3.167: schwer und leicht auch in Rückmeldung und Kurve getrennt; Pfund in Kraftrechner, Tipp und Rückmeldung
+  {
+    const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
+    const bau = (liste, u) => p.evaluate(([liste, u]) => { const K = window.__kb; K.S.db.trainings = {}; liste.forEach(([vor, ziel, bis, kg, wdh], i) => { const t = Date.now() - vor * 864e5, id = 't' + i;
+      K.S.db.trainings[id] = { id, name: id, t, start: t, ende: t + 36e5, uebungen: [{ u, ziel, bis, saetze: [{ kg, wdh, art: 'n', ok: true }] }] }; }); }, [liste, u]);
+    const rm = () => p.evaluate(() => { const K = window.__kb, tr = Object.values(K.S.db.trainings).sort((a, b) => b.start - a.start)[0]; return K.trainingRueckmeldung(tr)[0]; });
+    // schwer steigt, leicht steigt, abwechselnd; letzter Tag leicht
+    const gut = []; for (let i = 0; i < 6; i++) gut.push([40 - i * 6, 5, 8, 100 + i * 2.5, 5], [37 - i * 6, 10, 15, 60 + i * 2.5, 12]);
+    await bau(gut, 'bankdruecken'); let r = await rm();
+    ok(r.diff > 0 && !r.stillstand && r.bereich === '10–15 Wdh', 'Leichter Tag nach schwerem ist kein Rückschritt (3.167): ' + JSON.stringify(r));
+    ok(await p.evaluate(() => window.__kb.stagnation('bankdruecken') === null), 'Kein Stillstand auf der Übungsseite, wenn beide Bereiche steigen');
+    // echter Stillstand schwer, leicht steigt
+    const steht = []; for (let i = 0; i < 7; i++) steht.push([45 - i * 6, 10, 15, 60 + i * 2.5, 12], [42 - i * 6, 5, 8, 100, 5]);
+    await bau(steht, 'bankdruecken'); r = await rm(); const s = await p.evaluate(() => window.__kb.stagnation('bankdruecken'));
+    ok(r.stillstand && s && s.bereich === '5–8 Wdh' && !s.alle, 'Echter Stillstand wird je Bereich erkannt: ' + JSON.stringify([r.stillstand, s]));
+    await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' }));
+    ok(await p.locator(k('kurve-legende') + ' li').count() === 2 && await p.locator('.kurve path.linie').count() === 2, 'Kurve: je Bereich eine Linie mit Legende');
+    // erstes Mal in einem neuen Bereich
+    await bau([[9, 5, 8, 100, 5], [2, 10, 15, 60, 12]], 'bankdruecken'); r = await rm();
+    ok(r.diff == null && r.neuerBereich, 'Neuer Bereich statt Rückschritt: ' + JSON.stringify(r));
+    // immer gleich: eine Linie, keine Legende, Stillstand wie bisher
+    const gleich = []; for (let i = 0; i < 7; i++) gleich.push([45 - i * 6, 8, 12, 80, 10]);
+    await bau(gleich, 'bankdruecken'); r = await rm(); await p.evaluate(() => { const K = window.__kb; K.zeige('start'); K.zeige('uebung', { id: 'bankdruecken' }); });
+    ok(r.stillstand && r.bereich === null && r.diff === 0 && await p.locator(k('kurve-legende')).count() === 0 && await p.locator('.kurve path.linie').count() === 1, 'Ein Bereich: wie bisher: ' + JSON.stringify(r));
+    // Pfund
+    const vorher = await p.evaluate(() => { const K = window.__kb; K.S.db.einst.lb = { bankdruecken: true }; return JSON.stringify(K.S.db.trainings); });
+    await bau([[9, 8, 12, 61.23, 10], [2, 8, 12, 63.5, 10]], 'bankdruecken'); r = await rm();
+    const lbDaten = await p.evaluate(() => JSON.stringify(window.__kb.S.db.trainings));
+    await p.evaluate(() => window.__kb.render()); await p.waitForSelector(k('kraftrechner')); // die Übungsseite ist noch offen
+    const rechner = await p.textContent(k('kraftrechner')), seite = await p.textContent('main');
+    ok(r.einheit === 'lb' && r.diff === 6.5 && / lb/.test(r.naechstes) && !/ kg/.test(r.naechstes), 'Rückmeldung und Tipp in Pfund: ' + JSON.stringify(r));
+    ok(/ lb/.test(rechner) && !/ kg/.test(rechner) && !/\d kg/.test(seite), 'Kraftrechner und Übungsseite in Pfund: ' + rechner.slice(0, 200));
+    ok(await p.evaluate(() => JSON.stringify(window.__kb.S.db.trainings)) === lbDaten && vorher.length > 2, 'Gespeicherte Trainings bleiben in kg unverändert');
+    ok(!fehler.length, 'Rückmeldung und Kurve ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
   await b.close(); server.close();
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);

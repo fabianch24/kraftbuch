@@ -284,6 +284,14 @@ input, select, textarea { font-size: max(16px, 1em); }
 .kurve .punkt-k { fill: var(--blatt); stroke: var(--blau); stroke-width: 2; }
 .kurve .punkt-roh { fill: color-mix(in srgb, var(--leise) 55%, transparent); }
 .kurve .wert { fill: var(--tinte); font-size: 13px; font-weight: 700; }
+.kurve .linie.strich-1 { stroke-dasharray: 7 5; }
+.kurve .linie.strich-2 { stroke-dasharray: 1 6; }
+.kurve .punkt-k.strich-1 { fill: var(--blau); }
+.kurve-legende { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.kurve-legende li { display: flex; align-items: center; gap: 6px; }
+.kurve-legende i { width: 22px; border-top: 3px solid var(--blau); }
+.kurve-legende i.strich-1 { border-top-style: dashed; }
+.kurve-legende i.strich-2 { border-top-style: dotted; }
 .felder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 520px) { .felder { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .feld { display: flex; flex-direction: column; gap: 4px; }

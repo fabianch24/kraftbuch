@@ -119,11 +119,16 @@ function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " ent
 function besterWert(saetze, uid) { const z = saetze.filter(zaehlt), mitKg = istHilfe(uid) || z.some((s) => s.kg > 0); return { wert: Math.max(0, ...z.map((s) => mitKg ? leistung(uid, s.kg, s.wdh) : s.wdh)), wdh: !mitKg, ...(istHilfe(uid) && z.length ? { hilfe: Math.min(...z.map((s) => s.kg)) } : {}) }; }
 function trainingRueckmeldung(tr) {
   return tr.uebungen.map((x) => {
-    const ort = ortVon(x), jetzt1 = besterWert(x.saetze, x.u), vor = letzteMit(x.u, tr.id, ort, x), alt = vor ? besterWert(vor.x.saetze, x.u) : null;
-    const reihe = Object.values(S.db.trainings).filter((t) => t.ende && t.start <= tr.start && t.start >= tr.start - 56 * 864e5).sort((a, b) => a.start - b.start) // ab 3.123: nur die letzten 8 Wochen
-      .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u && ortVon(y) === ort).flatMap((y) => y.saetze), x.u).wert).filter((v) => v > 0).slice(-6);
-    const e = empfehlung({ u: x.u, ziel: x.ziel, bis: x.bis });
-    return { name: uebung(x.u).name, wdh: jetzt1.wdh, hilfe: istHilfe(x.u), diff: istHilfe(x.u) ? (alt && jetzt1.hilfe != null && alt.hilfe != null ? Math.round((jetzt1.hilfe - alt.hilfe) * 2) / 2 : null) : alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? Math.round((jetzt1.wert - alt.wert) * 2) / 2 : null,
+    const ort = ortVon(x), jetzt1 = besterWert(x.saetze, x.u), vor = letzteMit(x.u, tr.id, ort, x), neuerBereich = !!vor && !bereichPasst(vor.x, x), alt = vor && !neuerBereich ? besterWert(vor.x.saetze, x.u) : null;
+    // ab 3.167: Stillstand je Wiederholungsbereich. Wer wechselt, kommt je Bereich seltener dran, darum dann 16 statt 8 Wochen.
+    const gruppen = bereiche(x.u, ort, tr.start - 112 * 864e5), tage = gruppen ? 112 : 56;
+    const reihe = Object.values(S.db.trainings).filter((t) => t.ende && t.start <= tr.start && t.start >= tr.start - tage * 864e5).sort((a, b) => a.start - b.start) // ab 3.123: nur die letzten Wochen
+      .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u && ortVon(y) === ort && bereichPasst(y, x)).flatMap((y) => y.saetze), x.u).wert).filter((v) => v > 0).slice(-6);
+    const e = empfehlung({ u: x.u, ziel: x.ziel, bis: x.bis }), hilfe = istHilfe(x.u), rund = (d) => Math.round(d * 2) / 2;
+    const diff = hilfe ? (alt && jetzt1.hilfe != null && alt.hilfe != null ? rund(gewZahl(x.u, jetzt1.hilfe) - gewZahl(x.u, alt.hilfe)) : null)
+      : alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? rund(jetzt1.wdh ? jetzt1.wert - alt.wert : gewZahl(x.u, jetzt1.wert) - gewZahl(x.u, alt.wert)) : null;
+    const gruppe = gruppen && gruppen.find((g) => g.xs.has(x));
+    return { name: uebung(x.u).name, wdh: jetzt1.wdh, hilfe, diff, neuerBereich, einheit: gewEinheit(x.u), bereich: gruppe ? gruppe.name : null,
       stillstand: reihe.length >= 6 && Math.max(...reihe.slice(3)) <= Math.max(...reihe.slice(0, 3)) * 1.005,
       naechstes: e ? e.text.replace(/^Letztes Mal/, "Heute").replace(/\. Heute /, ". Nächstes Mal ") : null };
   });
@@ -262,7 +267,7 @@ function aufwaermen(xi) {
   const da = x.saetze.filter((s) => s.art === "w"), neu = stufen.length ? stufen[da.length] || { ...stufen[stufen.length - 1] } : null;
   if (!neu) { S.hinweis = "Bei diesem Gewicht brauchst du keinen Aufwärmsatz."; return; }
   const pos = x.saetze.findIndex((s) => s.art !== "w"); x.saetze.splice(pos < 0 ? x.saetze.length : pos, 0, neu);
-  S.hinweis = "Aufwärmsatz mit " + kgText(neu.kg) + (istHilfe(x.u) ? " kg Hilfe" : " kg") + " eingefügt."; sichern();
+  S.hinweis = "Aufwärmsatz mit " + gewText(x.u, neu.kg) + (istHilfe(x.u) ? " Hilfe" : "") + " eingefügt."; sichern();
 }
 // ab 3.112 (Fabian: „automatische Aufwärmsätze, vor allem vor großen Mehrgelenksübungen“): große Grundübungen mit Gewicht bekommen beim Start
 // automatisch Aufwärmsätze (2, bei einer zweiten großen Übung für dieselbe Muskelgruppe 1). Grundlage: Aufwärmsätze mit der Übung selbst

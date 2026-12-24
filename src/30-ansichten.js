@@ -651,32 +651,45 @@ function viewUebung() {
     h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit"))),
     ortFeld(u.id, "ort-uebung"),
     !verlauf.length ? null : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
-      h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : kgText(Math.round(w * 2) / 2), w != null && (w || r.satz) && e ? h("small", null, " " + e) : null)))),
+      h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : e ? kgText(Math.round(gewZahl(u.id, w) * 2) / 2) : kgText(w), w != null && (w || r.satz) && e ? h("small", null, " " + gewEinheit(u.id)) : null)))),
     jeWdhTeil(u.id, ort), // ab 3.135
     stagnationTeil(u.id),
     verlauf.length || (S.db.einst.ziele || {})[u.id] ? zielTeil(u, r) : null, // ab 3.46
     !verlauf.length ? h("p", { class: "leise", "data-k": "noch-nie" }, "Noch keine Sätze mit dieser Übung. Nach dem ersten Training stehen hier Bestwerte und Kurve.") : h("section", { class: "karte" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
       istHilfe(u.id) ? null : h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
-      v.length >= 2 ? kurve(v, mass, istHilfe(u.id)) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
+      v.length >= 2 ? verlaufKurve(u.id, ort, v, mass) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
       h("p", { class: "klein leise" }, istHilfe(u.id) ? "Wenigste Hilfe je Training. Weniger ist besser: Die Kurve geht nach unten, wenn du stärker wirst." : "Maximum: geschätztes Höchstgewicht für eine Wiederholung nach der Epley-Formel (Gewicht × (1 + Wiederholungen / 30)).")),
     verlauf.length ? h("section", { class: "karte" }, h("h2", null, "Letzte Trainings"), h("ul", { class: "verlauf-liste" }, verlauf.map((tr) => h("li", null, h("span", { class: "leise klein" }, datumText(tr.start)), " ",
       tr.uebungen.filter((x) => x.u === u.id).flatMap((x) => x.saetze.filter((s) => s.art !== "w")).map((s) => satzKurz(u.id, s, true)).join(", "))))) : null,
     kraftRechner(u, r),
     S.db.uebungen[u.id] ? sicherKnopf("Eigene Übung löschen", () => { S.db.uebungen[u.id] = { id: u.id, weg: true, t: jetzt() }; sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit", "ue-" + u.id) : null];
 }
-// Kurve als SVG: Zeitachse waagerecht, Wert senkrecht, letzter Punkt beschriftet
-function kurve(daten, mass, hilfe) {
-  const B = 340, H = 160, l = 40, r = 14, o = 14, u = 26, werte = daten.map((d) => d[mass]), min = Math.min(...werte), max = Math.max(...werte);
+// ab 3.167: Kurve in der Einheit der Übung; bei mehreren Wiederholungsbereichen eine Linie je Bereich mit Legende, ohne zusätzliche Knöpfe.
+function verlaufKurve(uid, ort, v, mass) {
+  const hilfe = istHilfe(uid), einheit = gewEinheit(uid), um = (l) => l.map((d) => ({ t: d.t, [mass]: gewZahl(uid, d[mass]) }));
+  const g = bereiche(uid, ort); if (!g) return kurve(um(v), mass, hilfe, einheit);
+  const reihen = g.map((z) => ({ name: z.name, daten: um(verlaufUebung(uid, ort, z.xs)) }));
+  return h("div", { class: "stapel eng" }, kurve(um(v), mass, hilfe, einheit, reihen),
+    h("ul", { class: "kurve-legende klein", "data-k": "kurve-legende" }, reihen.map((r, i) => h("li", null, h("i", { class: "strich-" + Math.min(i, 2), "aria-hidden": "true" }),
+      h("span", null, r.name), h("span", { class: "leise zahl" }, "zuletzt " + kgText(Math.round(r.daten[r.daten.length - 1][mass] * 2) / 2) + " " + einheit)))));
+}
+// Kurve als SVG: Zeitachse waagerecht, Wert senkrecht, letzter Punkt beschriftet (bei mehreren Linien steht der Wert in der Legende)
+function kurve(daten, mass, hilfe, einheit, reihen) {
+  const B = 340, H = 160, l = 40, r = 14, o = 14, u = 26, werte = daten.map((d) => d[mass]);
+  const alle = reihen ? reihen.flatMap((z) => z.daten.map((d) => d[mass])) : werte, min = Math.min(...alle), max = Math.max(...alle);
   const unten = Math.max(0, Math.floor((min - (max - min) * 0.15) / 5) * 5), oben = Math.ceil((max + (max - min) * 0.15 + 1) / 5) * 5, t0 = daten[0].t, t1 = daten[daten.length - 1].t;
   const x = (t) => l + (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * (B - l - r)), y = (w) => o + (1 - (w - unten) / (oben - unten || 1)) * (H - o - u);
-  const pfad = daten.map((d, i) => (i ? "L" : "M") + x(d.t).toFixed(1) + " " + y(d[mass]).toFixed(1)).join(" "), letzt = daten[daten.length - 1];
+  const letzt = daten[daten.length - 1], art = { e1rm: "geschätztes Maximum", kg: hilfe ? "Hilfe" : "Höchstgewicht", vol: "Volumen" }[mass];
   const NS = "http://www.w3.org/2000/svg", el = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; };
-  const svg = el("svg", { viewBox: "0 0 " + B + " " + H, class: "kurve", role: "img", "aria-label": "Verlauf " + { e1rm: "geschätztes Maximum", kg: "Höchstgewicht", vol: "Volumen" }[mass].replace("Höchstgewicht", hilfe ? "Hilfe" : "Höchstgewicht") + " von " + kgText(werte[0]) + " auf " + kgText(letzt[mass]) + " kg" });
+  const svg = el("svg", { viewBox: "0 0 " + B + " " + H, class: "kurve", role: "img", "aria-label": "Verlauf " + art + (reihen ? ", getrennt nach " + reihen.map((z) => z.name).join(" und ") : " von " + kgText(werte[0]) + " auf " + kgText(letzt[mass]) + " " + einheit) });
   for (const w of [unten, (unten + oben) / 2, oben]) { svg.append(el("line", { x1: l, x2: B - r, y1: y(w), y2: y(w), class: "gitter" }), el("text", { x: l - 6, y: y(w) + 4, "text-anchor": "end", class: "achse" }, kgText(Math.round(w)))); }
   svg.append(el("text", { x: l, y: H - 6, class: "achse" }, datumText(t0)), el("text", { x: B - r, y: H - 6, "text-anchor": "end", class: "achse" }, datumText(t1)));
-  svg.append(el("path", { d: pfad, class: "linie" }));
-  for (const d of daten) svg.append(el("circle", { cx: x(d.t), cy: y(d[mass]), r: 3.5, class: "punkt-k" }));
-  svg.append(el("text", { x: Math.min(x(letzt.t), B - r), y: y(letzt[mass]) + (hilfe && y(letzt[mass]) < H - u - 20 ? 17 : -9), "text-anchor": "end", class: "wert" }, kgText(Math.round(letzt[mass] * 2) / 2) + (hilfe ? " kg Hilfe" : " kg")));
+  (reihen ? reihen.map((z) => z.daten) : [daten]).forEach((d, i) => {
+    const s = reihen ? " strich-" + Math.min(i, 2) : "";
+    svg.append(el("path", { d: d.map((p, j) => (j ? "L" : "M") + x(p.t).toFixed(1) + " " + y(p[mass]).toFixed(1)).join(" "), class: "linie" + s }));
+    for (const p of d) svg.append(el("circle", { cx: x(p.t).toFixed(1), cy: y(p[mass]).toFixed(1), r: 3.5, class: "punkt-k" + s }));
+  });
+  if (!reihen) svg.append(el("text", { x: Math.min(x(letzt.t), B - r), y: y(letzt[mass]) + (hilfe && y(letzt[mass]) < H - u - 20 ? 17 : -9), "text-anchor": "end", class: "wert" }, kgText(Math.round(letzt[mass] * 2) / 2) + " " + einheit + (hilfe ? " Hilfe" : "")));
   return svg;
 }
 
@@ -993,10 +1006,10 @@ function dialog() {
       rek.length ? h("p", { class: "gold" }, ic("pokal"), " Rekorde: " + [...new Set(rek)].join(", ")) : null,
       h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, h("p", { class: "klein leise" }, "Im Vergleich zum letzten Mal (bester Satz, geschätztes Maximum)"),
         trainingRueckmeldung(tr).map((r, i) => h("div", { class: "rueck-zeile stapel eng", "data-k": "rueck-" + i },
-          h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, r.name), r.diff == null ? h("span", { class: "klein leise" }, "Erstes Mal")
-            : h("span", { class: "klein fett " + (r.diff && (r.diff > 0) !== !!r.hilfe ? "plus" : r.diff ? "minus" : "leise") }, (r.diff > 0 ? "+" : r.diff < 0 ? "−" : "±") + kgText(Math.abs(r.diff)) + (r.wdh ? " Wiederholungen" : r.hilfe ? " kg Hilfe" : " kg"))),
+          h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, r.name), r.diff == null ? h("span", { class: "klein leise" }, r.neuerBereich ? "Neuer Bereich" : "Erstes Mal")
+            : h("span", { class: "klein fett " + (r.diff && (r.diff > 0) !== !!r.hilfe ? "plus" : r.diff ? "minus" : "leise") }, (r.diff > 0 ? "+" : r.diff < 0 ? "−" : "±") + kgText(Math.abs(r.diff)) + (r.hilfe ? " " + r.einheit + " Hilfe" : r.wdh ? " Wiederholungen" : " " + r.einheit))),
           r.naechstes ? h("span", { class: "klein" }, r.naechstes) : null,
-          r.stillstand ? h("span", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt. Tipp: eine leichtere Woche mit " + (r.hilfe ? "etwas mehr Hilfe" : "etwa 10 % weniger Gewicht") + ", danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null)),
+          r.stillstand ? h("span", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt" + (r.bereich ? " bei " + r.bereich : "") + ". Tipp: eine leichtere Woche mit " + (r.hilfe ? "etwas mehr Hilfe" : "etwa 10 % weniger Gewicht") + ", danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null)),
         trainingRueckmeldung(tr).some((r) => r.stillstand) && !leichteWoche() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54 */
       S.planAend && S.planAend.tr === tr.id ? planAendKarte(D) : null,
       knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "fertig-posten", "zweit breit"),
