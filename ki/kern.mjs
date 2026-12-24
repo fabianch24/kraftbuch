@@ -5,7 +5,7 @@
 // Anmeldung mit dem Firebase-Ausweis der App (Projekt FIREBASE_PROJEKT, bis zum eigenen Firebase das gemeinsame „prufungstrainer“).
 // Modelle: kostenlose Kontingente, der Reihe nach, bis eines antwortet. Schlüssel als Umgebungsvariablen der Kraftbuch-Seite
 // (setzt .github/workflows/gym.yml aus den GitHub-Geheimnissen).
-export const VERSION = "3.94"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
+export const VERSION = "3.174"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
 const JWK_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 // Je Modell mehrere Namen: Anbieter benennen Modelle um, der erste, den es gibt, wird gemerkt.
 export const MODELLE = [
@@ -25,17 +25,28 @@ Regeln:
 4. Keine medizinischen Ratschläge. Bei Schmerzen: ärztlich abklären lassen.
 5. Deutsch, kurz, freundlich, du-Form, keine Abkürzungen außer kg.
 Gib NUR JSON zurück: {"urteil": "Gesamturteil in 2 bis 3 Sätzen", "gut": ["höchstens 3 Punkte"], "aendern": ["höchstens 4 konkrete Vorschläge"], "studien": ["S1"]}`;
-const STUDIENFRAGE = `Du beantwortest eine Frage zum Krafttraining. Grundlage sind nur die STUDIEN unten, jede mit Nummer [S1], [S2] und so weiter.
+// ab 3.174 (Fabian: „Wann sind drop Off Sätze gut?“ brachte zweimal nur „keine Studie“): Die KI hilft immer bei Trainingsfragen.
+// Ohne passende Studie antwortet sie aus allgemeinem Trainingswissen, und die App schreibt das darunter. Studien, Namen und Zahlen erfindet sie nicht.
+const STUDIENFRAGE = `Du bist der Trainingsassistent im Kraftbuch und beantwortest Fragen zu Krafttraining, Ernährung fürs Training und Erholung. Unten stehen STUDIEN, jede mit Nummer [S1], [S2] und so weiter.
 Regeln:
-1. Antworte direkt auf die Frage, praktisch und konkret (Sätze, Wiederholungen, Pausen, Häufigkeit), soweit die Studien das hergeben.
-2. Jede Aussage aus einer Studie bekommt die Nummer [S…]. Was die Studien nicht abdecken, sagst du ausdrücklich („Dazu gibt es im Kraftbuch keine Studie.“) und erfindest nichts.
-3. Studien vorsichtig wiedergeben: Durchschnittswerte, nicht für jeden gleich. Keine Zahlen, die nicht in den Studien stehen.
-4. Keine medizinischen Ratschläge. Bei Schmerzen oder Verletzungen: ärztlich abklären lassen.
-5. Deutsch, du-Form, freundlich, höchstens 6 Sätze oder 5 kurze Punkte, keine Abkürzungen außer kg.
-6. Fragen, die nichts mit Training, Ernährung fürs Training oder Erholung zu tun haben, beantwortest du nicht, sondern sagst freundlich, dass du nur Fragen zu den Studien im Kraftbuch beantwortest.
-7. Decken die STUDIEN die Frage nicht oder nur am Rand ab, setze "abgedeckt" auf false und schreib unter "suche" eine kurze englische PubMed-Suchanfrage (3 bis 6 Fachbegriffe, ohne Operatoren). Sonst "abgedeckt": true und "suche": "".
-Gib NUR JSON zurück: {"antwort": "die Antwort", "studien": ["S1"], "abgedeckt": true, "suche": ""}`;
-const STUDIENFRAGE_NETZ = "\n8. Die Studien ab [S{AB}] hat eben eine Suche in PubMed zu dieser Frage gefunden. Von ihnen kennst du nur den Abstract, sie sind nicht wie die anderen geprüft. Nutze sie, wenn sie passen, und sag in einem kurzen Satz dazu, dass diese Studien aus einer PubMed-Suche stammen.";
+1. Hilf immer: Antworte direkt, praktisch und konkret, auch wenn keine Studie passt. Dann antwortest du aus allgemein anerkanntem Trainingswissen und setzt "wissen": true. Sag nie nur, dass es keine Studie gibt.
+2. Verstehe, was gemeint ist, auch bei Tippfehlern, Denglisch oder Umschreibungen (zum Beispiel „drop Off Sätze“ = Dropsätze, „bis nichts mehr geht“ = Muskelversagen). Kurze Rückfragen wie „Und im Internet?“ oder „Warum?“ beziehen sich auf die frühere Frage im GESPRÄCH BISHER: Beantworte dann diese.
+3. Was aus den STUDIEN kommt, bekommt die Nummer [S…]. Nur passende Studien nennen, vorsichtig wiedergeben (Durchschnittswerte). Sagt eine Studie etwas anderes als das übliche Wissen, gilt die Studie.
+4. Nichts erfinden: keine Studien, Autoren, Jahreszahlen, Links oder Messwerte außer aus den STUDIEN. Allgemeines Wissen nennst du ohne „Studien zeigen“; übliche Richtwerte (etwa 2 bis 4 Sätze) sind erlaubt. Bist du unsicher, sag das. Fragt jemand nach einer Studie oder einem Link und es passt keine, sag das offen in einem Satz.
+5. Keine Diagnosen und keine medizinischen Ratschläge. Bei Schmerzen, Verletzungen, Krankheit, Schwangerschaft oder Medikamenten: ärztlich abklären lassen. Keine Ratschläge zu Dopingmitteln, keine Hungerkuren.
+6. Deutsch, du-Form, freundlich, höchstens 7 Sätze oder 6 kurze Punkte, keine Abkürzungen außer kg.
+7. Nur bei Fragen, die gar nichts mit Training, Ernährung, Körper oder Erholung zu tun haben, sagst du freundlich, dass du nur dabei hilfst, und setzt "thema": false.
+8. Decken die STUDIEN die Frage nicht oder nur am Rand ab, oder bittet die Person, im Internet nachzusehen, setze "abgedeckt" auf false und schreib unter "suche" eine kurze englische PubMed-Suchanfrage (2 bis 5 Fachbegriffe zur eigentlichen Frage, ohne Operatoren). Sonst "abgedeckt": true und "suche": "". Du kannst nicht frei im Internet suchen, nur in PubMed; behaupte nie, du hättest gesucht, wenn unten keine Studien aus einer PubMed-Suche stehen.
+Gib NUR JSON zurück: {"antwort": "die Antwort", "studien": ["S1"], "wissen": false, "thema": true, "abgedeckt": true, "suche": ""}`;
+const STUDIENFRAGE_NETZ = "\n9. Die Studien ab [S{AB}] hat eben eine Suche in PubMed zu dieser Frage gefunden. Von ihnen kennst du nur den Abstract, sie sind nicht wie die anderen geprüft. Nutze sie nur, wenn sie wirklich zur Frage passen, und sag dann in einem kurzen Satz, dass sie aus einer PubMed-Suche stammen.";
+// Sicherheitsnetz hinter dem Modell: keine selbst gebauten Links oder Quellenangaben, bei Beschwerden immer der Hinweis zum Arzt
+export const ohneErfundenes = (t) => String(t)
+  .replace(/\[([^\]]+)\]\((?:https?:\/\/)[^)]*\)/g, "$1").replace(/[(<]?\s*(?:https?:\/\/|www\.)[^\s)>]*[^\s)>.,;:!?][)>]?/g, "").replace(/\(?\b(?:doi|pmid)\s*:?\s*[0-9][^\s);]*\)?/gi, "")
+  .replace(/\s*\([A-ZÄÖÜ][\p{L}'’-]+(?:\s+(?:et al\.?|u\.\s?a\.|und|and|&)(?:\s+[A-ZÄÖÜ][\p{L}'’-]+)?)?,?\s+(?:19|20)\d\d[a-z]?\)/gu, "")
+  .replace(/\*\*/g, "").replace(/[ \t]+([.,;:!?])/g, "$1").replace(/[ \t]{2,}/g, " ").trim();
+const BESCHWERDEN = /schmerz|tut\b.{0,30}\bweh|\bweh\b|verletz|entzünd|zerrung|bandscheib|\bpain|\bhurts?\b|injur/i;
+const ARZT = /ärzt|arzt|ärztin|physio|doctor|physician|medical/i;
+const INTERNET = /internet|online|google|im netz|\bweb\b|quelle|source/i;
 // ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit aus dem Foto schätzen. Keine Studien nötig, nur Schätzung.
 const ESSEN = `Du schätzt die Nährwerte einer Mahlzeit auf einem Foto.
 Regeln:
@@ -261,9 +272,15 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
           } catch (e) { /* bei Ausfall bleibt die erste Antwort */ }
         }
       }
-      const antwort = j && typeof j.antwort === "string" ? satzKurz(j.antwort, 1500) : satzKurz(String(r.text).replace(/[{}"[\]]/g, " "), 1500);
-      const belege = belegeVon([antwort], j, auswahl), en = d.sprache === "en";
-      return { antwort: mitNamen(antwort, auswahl, en), studien: belege.map((b) => ({ ...b, name: kurzName(auswahl[b.nr - 1], en) })), netz, von: r.von, ms: r.ms, ...(rest != null ? { rest } : {}) };
+      const en = d.sprache === "en";
+      let antwort = j && typeof j.antwort === "string" ? satzKurz(j.antwort, 1500) : satzKurz(String(r.text).replace(/[{}"[\]]/g, " "), 1500);
+      const belege = belegeVon([antwort], j, auswahl);
+      antwort = mitNamen(ohneErfundenes(antwort), auswahl, en); // erst säubern, dann die echten Namen einsetzen
+      if (BESCHWERDEN.test(f) && !ARZT.test(antwort)) antwort += en ? " If it hurts, get it checked by a doctor." : " Bei Schmerzen lass das bitte ärztlich abklären.";
+      // „wissen“: Antwort (auch) aus allgemeinem Trainingswissen, die App schreibt das darunter. Ohne Beleg ist es das immer.
+      const wissen = !(j && j.thema === false) && (!belege.length || !!(j && j.wissen === true));
+      const nichts = INTERNET.test(f) && !belege.some((b) => b.web);
+      return { antwort, studien: belege.map((b) => ({ ...b, name: kurzName(auswahl[b.nr - 1], en) })), wissen, nichts, netz, von: r.von, ms: r.ms, ...(rest != null ? { rest } : {}) };
     },
   };
 

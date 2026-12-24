@@ -1110,6 +1110,33 @@
    }
   },
   {
+   "pmid": "37523092",
+   "doi": "10.1186/s40798-023-00620-5",
+   "titel": "Effects of Drop Sets on Skeletal Muscle Hypertrophy: A Systematic Review and Meta-analysis.",
+   "autoren": "Sødal LK, Kristiansen E, Larsen S u. a.",
+   "jahr": 2023,
+   "journal": "Sports Med Open",
+   "art": "Metaanalyse",
+   "thema": "programm",
+   "kern": true,
+   "kurz": "Dropsätze bauen etwa gleich viel Muskeln auf wie normale Sätze und sparen Zeit.",
+   "ergebnis": "Beim Dropsatz wird nach dem Muskelversagen das Gewicht gesenkt und sofort weitergemacht. Fünf Studien wurden gemeinsam ausgewertet: Die Muskeln wuchsen mit Dropsätzen und mit normalen Sätzen, ohne klaren Unterschied. Manche Varianten brauchten nur die Hälfte bis ein Drittel der Zeit.",
+   "praxis": "Dropsätze lohnen sich, wenn du wenig Zeit hast, zum Beispiel beim letzten Satz einer Übung. Mehr Muskeln als mit normalen Sätzen bringen sie nicht sicher.",
+   "grenzen": "Nur wenige, kurze Studien (6 bis 12 Wochen) mit jungen, meist schon aktiven Menschen; die Ergebnisse sind vorläufig.",
+   "studien": 6,
+   "teilnehmer": 142,
+   "aufgenommen": "2026-12-24",
+   "ki": "claude",
+   "pruefer": "gegen den Volltext geprüft",
+   "fassung": 2,
+   "en": {
+    "kurz": "Drop sets build about as much muscle as normal sets and save time.",
+    "ergebnis": "In a drop set you reduce the weight after reaching muscle failure and keep going right away. Five studies were pooled: muscles grew with drop sets and with normal sets, with no clear difference. Some versions took only half to a third of the time.",
+    "praxis": "Drop sets are worth it when you are short on time, for example on the last set of an exercise. They do not reliably build more muscle than normal sets.",
+    "grenzen": "Only a few short studies (6 to 12 weeks) with young, mostly active people; the results are preliminary."
+   }
+  },
+  {
    "pmid": "35044672",
    "doi": "10.1007/s40279-021-01636-1",
    "titel": "Effects of Periodization on Strength and Muscle Hypertrophy in Volume-Equated Resistance Training Programs: A Systematic Review and Meta-analysis.",
@@ -2597,10 +2624,6 @@
   "37293426": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter / Übersetzung von Fachbegriffen (Verwendung von 'nachgiebiges' statt exzentrisches Training)"
-  },
-  "37523092": {
-   "versuche": 3,
-   "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts „Set“ in der Zusammenfassung; Statistikbegriffe oder verbotene Wörter (wobei „Set“ explizit genannt wurde)"
   },
   "38028795": {
    "versuche": 1,

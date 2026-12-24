@@ -1,8 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.174.0: Videos fürs Latziehen und Trizepsdrücken am Kabel
+## 3.175.0: Videos fürs Latziehen und Trizepsdrücken am Kabel
 - Beide zeigen jetzt die Bewegung als Video (Gemini, nur aus Text erstellt). Blau an die anderen Videos angeglichen, Schleife ohne Zucken; dafür werkzeug/video_angleichen.py.
 - „Tippen zum Anhalten“ verschwindet nach kurzem, damit es die Füße nicht verdeckt.
+
+## 3.174.0: die KI hilft auch ohne Studie
+- Auf „Wann sind drop Off Sätze gut?“ und „Und im Internet?“ kam zweimal nur „keine Studie“. Jetzt beantwortet die KI Trainingsfragen immer, versteht Tippfehler und Rückfragen und sagt unter der Antwort, wenn sie aus allgemeinem Trainingswissen kommt.
+- Sie erfindet keine Studien oder Links (zusätzlich im Code weggeschnitten), bei Schmerzen steht immer der Hinweis zum Arzt dabei. „Im Internet“ heißt weiter PubMed, andere Websuche gibt es nicht.
+- Neue Studie zu Dropsätzen (Sødal 2023, PubMed 37523092, von Hand gegen den Text geprüft; die Automatik hatte sie nur wegen des Worts „Set“ verworfen).
 
 ## 3.173.0: vier Funde aus Daten, Laufen und Store-Seiten
 - Import der eigenen Tabelle (CSV): selbst angelegte Übungen bleiben erhalten. Vorher landeten sie bei irgendeiner ähnlich klingenden (eine Seil-Übung bei „Plank“).

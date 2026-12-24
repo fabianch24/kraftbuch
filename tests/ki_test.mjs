@@ -73,6 +73,18 @@ const ENV = { GROQ_API_KEY: "g", GEMINI_API_KEY: "m" };
   ok(r.status === 503 && /kein Modell/.test(r.body.meldung), "Ohne Schlüssel: verständliche Meldung statt Absturz");
   r = await neu(ENV).bearbeite({ token: "", daten: { was: "status" } });
   ok(r.body.ok && r.body.schritte.join() === "trainingsplan,essen,studienfrage" && r.body.modelle.includes("groq-gpt") && MODELLE.length >= 3, "Status: Schritte und verfügbare Modelle");
+  // ab 3.174: ohne Studie trotzdem eine Antwort, als Trainingswissen gekennzeichnet, ohne erfundene Quellen
+  const fest = (obj) => erstelle({ env: (k) => ENV[k], studienUrl: "https://kraftbuch.test/studien.json", pruefeToken: async () => NUTZER, fetch: async (u) => String(u).endsWith("/studien.json") ? new Response(JSON.stringify(STUDIEN))
+    : String(u).includes("eutils") ? new Response(JSON.stringify({ esearchresult: { idlist: [] } })) : new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(obj) } }] })) });
+  const fr = async (obj, frage) => (await fest(obj).bearbeite({ token: "gut", daten: { was: "studienfrage", frage } })).body;
+  let b = await fr({ antwort: "Dropsätze sparen Zeit (Meier et al. 2019), mehr unter https://erfunden.test/x.", studien: [], wissen: true, abgedeckt: false, suche: "drop sets" }, "Und im Internet?");
+  ok(b.antwort === "Dropsätze sparen Zeit, mehr unter." && b.wissen === true && b.nichts === true && !b.studien.length, "Ohne Studie: Antwort bleibt, erfundene Quelle und Link fallen weg, als Trainingswissen gekennzeichnet");
+  b = await fr({ antwort: "Mehr Sätze bringen mehr [S1].", studien: ["S1"], wissen: false }, "Wie viele Sätze?");
+  ok(b.wissen === false && b.nichts === false, "Mit Studie: kein Hinweis auf allgemeines Wissen");
+  b = await fr({ antwort: "Mach eine Pause und nimm weniger Gewicht.", wissen: true }, "Meine Schulter tut beim Bankdrücken weh");
+  ok(/ärztlich abklären/.test(b.antwort), "Bei Schmerzen steht immer der Hinweis zum Arzt dabei");
+  b = await fr({ antwort: "Dabei helfe ich nicht.", thema: false }, "Wer wird Kanzler?");
+  ok(b.wissen === false, "Fachfremde Frage: kein Kennzeichen");
   console.log(fehler ? fehler + " Fehler" : "Eigene KI: alles ok");
   process.exit(fehler ? 1 : 0);
 })();
