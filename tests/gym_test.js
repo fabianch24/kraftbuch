@@ -52,7 +52,9 @@ async function neueSeite(b, breite, schema) {
   await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'de'; window.__kb.S.para = {}; window.__kb.S.mobAuf = false; window.__kb.zeige('training'); });
   return { ctx, p, fehler };
 }
-async function satz(p, xi, si, kg, wdh) { if (kg != null) await p.fill(k('kg-' + xi + '-' + si), kg); if (wdh != null) await p.fill(k('wdh-' + xi + '-' + si), wdh); await p.click(k('ok-' + xi + '-' + si)); }
+async function satz(p, xi, si, kg, wdh) { if (kg != null) await p.fill(k('kg-' + xi + '-' + si), kg); if (wdh != null) await p.fill(k('wdh-' + xi + '-' + si), wdh); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.click(k('ok-' + xi + '-' + si)); }
+// Erst das Feld verlassen, dann tippen: Mit Feld im Fokus steht unten auch die Tastatur-Leiste. Playwright traf den Haken dann manchmal nur durch den
+// schmalen Spalt zwischen ihr und der Pausenleiste, beim Verlassen rutschte die Pausenleiste darüber („Hilfe: viel zu schwer“, 320 px, etwa jedes 20. Mal rot).
 async function beenden(p) { await p.click(k('beenden')); await p.click(k('beenden-ja')); await p.waitForSelector(k('fertig-zu')); }
 (async () => {
   await new Promise((r) => server.listen(PORT, r));
@@ -125,7 +127,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       x.saetze.unshift({ kg: 40, wdh: 5, art: 'w', ok: false }, { kg: 50, wdh: 3, art: 'w', ok: false }, { kg: 55, wdh: 2, art: 'w', ok: false }); const l2 = window.__kb.planAenderungen(A).liste.find((a) => a.typ === 'aufwaerm'); return { l1: l1 && l1.neu, l2: l2 && l2.neu }; });
     ok(awTr.l1 === 0 && awTr.l2 === 3, 'Aufwärmsätze weg oder dazu im Training werden für die Vorlage vorgeschlagen ' + JSON.stringify(awTr));
     await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.S.db.einst.aufwaermAuto = false; window.__kb.zeige('training'); });
-    await p.click(k('vorlage-bearbeiten-start-push')); await p.waitForSelector(k('v-aw-0'));
+    await p.click(k('vorlage-bearbeiten-start-push')); await p.click(k('v-auf-0')); await p.waitForSelector(k('v-aw-0'));
     ok(await p.inputValue(k('v-aw-0')) === '', 'Vorlage: Aufwärmen steht auf „Automatisch“'); await p.selectOption(k('v-aw-0'), '2');
     ok(await p.evaluate(() => window.__kb.S.db.vorlagen['start-push'].uebungen[0].aw) === 2, 'Vorlage: 2 Aufwärmsätze gespeichert');
     await p.evaluate(() => window.__kb.zeige('training'));
@@ -194,7 +196,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.fill(k('suche'), 'landmine');
     ok(await p.locator('[data-k^="uebung-eigen-"]').count() === 1, 'Eigene Übung angelegt und auffindbar');
     // Vorlage bearbeiten
-    await p.click(k('tab-training')); await p.click(k('vorlage-bearbeiten-start-pull')); await p.fill(k('v-ziel-0'), '6'); await p.fill(k('v-bis-0'), '8'); await p.click(k('v-fertig'));
+    await p.click(k('tab-training')); await p.click(k('vorlage-bearbeiten-start-pull')); await p.click(k('v-auf-0')); await p.fill(k('v-ziel-0'), '6'); await p.fill(k('v-bis-0'), '8'); await p.click(k('v-fertig'));
     ok(await p.evaluate(() => { const x = window.__kb.S.db.vorlagen['start-pull'].uebungen[0]; return x.ziel === 6 && x.bis === 8; }), 'Vorlage gespeichert (6 bis 8 Wiederholungen)');
     // Studien: Themen, Suche, Aufklappen mit Link zur Originalarbeit, Wege aus „Mehr“
     await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-studien')); await p.waitForSelector(k('studie-27433992'));
@@ -1410,6 +1412,41 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(await p.evaluate(() => Object.values(window.__kb.S.db.trainings)[0].uebungen.every((x) => x.saetze.every((s) => s.kg === 10 && s.wdh === 8))), breite + ' px: gespeicherte Sätze unverändert');
     await p.evaluate(() => window.__kb.zeige('uebung', { id: 'ausfall' })); await p.click(k('anleitung-auf')); await p.waitForSelector(k('zaehl-uebung')); await bild('uebung');
     ok(!fehler.length, breite + ' px: Zählregel ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
+  // ab 3.188: Übungen in der Vorlage eingeklappt, nur die angetippte zeigt alles
+  for (const [breite, schema, sprache] of [[320, 'dark', 'de'], [390, 'light', 'de'], [390, 'dark', 'en'], [834, 'light', 'de'], [1280, 'dark', 'de']]) {
+    const { ctx, p, fehler } = await neueSeite(b, breite, schema), wo = breite + ' px ' + sprache;
+    const bild = async (n) => { ok(!(await layout(p)).length, wo + ' Vorlage ' + n + ': ' + (await layout(p)).join(', ')); if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + '/vorlage-' + breite + '-' + sprache + '-' + n + '.png' }); };
+    await p.evaluate((sp) => { const K = window.__kb; K.S.db.einst.sprache = sp; document.documentElement.lang = sp;
+      K.S.db.vorlagen.sieben = { id: 'sieben', name: 'Ganzkörper', t: 1, uebungen: ['bankdruecken', 'kniebeugen', 'kh-rudern', 'schulterdruecken', 'beinbeuger', 'facepull', 'kabelcurls'].map((u) => ({ u, saetze: 3, ziel: 8, bis: 12, pause: null })) };
+      Object.assign(K.S.db.vorlagen.sieben.uebungen[1], { aw: 2, pausen: [180] }); Object.assign(K.S.db.vorlagen.sieben.uebungen[5], { ss: 'x' }); Object.assign(K.S.db.vorlagen.sieben.uebungen[6], { ss: 'x' });
+      K.zeige('vorlage', { id: 'sieben' }); }, sprache);
+    const offen = () => p.locator('.vorlage-karte.offen').count(), namen = () => p.evaluate(() => window.__kb.S.db.vorlagen.sieben.uebungen.map((x) => x.u));
+    const hoehe = await p.evaluate(() => [...document.querySelectorAll('.vorlage-karte')].reduce((n, k) => n + k.offsetHeight, 0));
+    ok(await offen() === 0 && !(await p.$(k('v-ziel-0'))) && hoehe < 7 * 110, wo + ': sieben Übungen eingeklappt, zusammen ' + hoehe + ' px');
+    ok(/3 × 8–12/.test(await p.textContent(k('v-kurz-0'))) && (sprache === 'en' ? /Warm-up 2/ : /Pause je Satz · Aufwärmen 2/).test(await p.textContent(k('v-kurz-1'))), wo + ': die Zeile zeigt Sätze, Pause und Aufwärmen ' + await p.textContent(k('v-kurz-1')));
+    await bild('zu');
+    await p.click(k('v-auf-3')); await p.click(k('v-saetze-plus-3'));
+    ok(await offen() === 1 && await p.textContent(k('v-saetze-3')) === '4', wo + ': angetippt zeigt Sätze, Pause, Aufwärmen');
+    await bild('offen');
+    const vor = (await p.locator(k('v-auf-5')).boundingBox()).y;
+    await p.click(k('v-auf-5'));
+    const nach = (await p.locator(k('v-auf-5')).boundingBox()).y, unten = await p.evaluate(() => document.querySelector('.vorlage-karte.offen').getBoundingClientRect().bottom <= document.querySelector('.unten').getBoundingClientRect().top + 1);
+    ok(await offen() === 1 && !!(await p.$(k('v-ziel-5'))) && nach <= vor + 2 && unten, wo + ': nur eine offen, sie ist ganz zu sehen (' + Math.round(vor) + ' → ' + Math.round(nach) + ')');
+    await p.click(k('v-hoch-5'));
+    ok((await namen())[4] === 'facepull' && !!(await p.$(k('v-ziel-4'))), wo + ': beim Verschieben bleibt die offene Übung offen');
+    await p.click(k('v-weg-0'));
+    ok((await namen()).length === 6 && !!(await p.$(k('v-ziel-3'))), wo + ': Entfernen einer anderen lässt die offene offen');
+    await p.focus(k('griff-vorlage-0')); await p.keyboard.press('ArrowDown');
+    ok((await namen())[1] === 'kniebeugen' && !!(await p.$(k('v-ziel-3'))), wo + ': Verschieben am Griff geht eingeklappt');
+    await p.click(k('v-auf-3')); ok(await offen() === 0, wo + ': zweites Antippen klappt zu');
+    await p.click(k('v-uebung-dazu')); await p.click(k('wahl-dips')); await p.click(k('wahl-los'));
+    ok(await offen() === 1 && !!(await p.$(k('v-ziel-6'))), wo + ': neu hinzugefügte Übung ist offen');
+    // offene Tastatur: wenig Höhe, Feld antippen
+    if (breite < 800) { await p.setViewportSize({ width: breite, height: 420 }); await p.click(k('v-ziel-6')); await p.waitForTimeout(400);
+      const f = await p.locator(k('v-ziel-6')).boundingBox(); ok(f && f.y >= 0 && f.y + f.height <= 420, wo + ': Feld bei offener Tastatur sichtbar ' + JSON.stringify(f)); await bild('tastatur'); }
+    ok(!fehler.length, wo + ': Vorlage ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
   // ab 3.157: Vorlage und Plan per Link teilen (ohne Datenbank, Daten im Link, Vorschau, nichts überschreiben)

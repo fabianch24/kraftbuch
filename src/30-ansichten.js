@@ -484,7 +484,7 @@ const mitText = (mit) => { const n = mit.map((m) => m.n); return n.length > 2 ? 
 function mitKnopf(tr, id) {
   const mit = mitListe(tr);
   return h("button", { type: "button", class: "text-knopf mit-knopf", "data-k": "mit", onclick: () => { S.dialog = { art: "mit", id, zurueck: S.dialog || undefined }; if (S.nutzer && (!S.freunde || jetzt() - S.freunde.t > 60000)) freundeLaden().then(() => { if (S.dialog && S.dialog.art === "mit") render(); }); render(); } },
-    ic("leute"), " ", mit.length ? "Mit " + mitText(mit) : "Mit wem trainiert?");
+    ic("leute"), " ", mit.length ? ["Mit ", mitText(mit)] : "Mit wem trainiert?");
 }
 // Frühere Partner ohne Kraftbuch-Konto als Vorschlag (häufigste zuerst)
 function mitVorschlaege() {
@@ -749,23 +749,43 @@ function viewVorlage() {
   const aufwaermWahl = (x, i) => h("select", { class: "pause-wahl", "data-k": "v-aw-" + i, "aria-label": "Aufwärmsätze", onchange: (e) => { const w = e.target.value; if (w === "") delete x.aw; else x.aw = +w; aend(); } },
     [["", "Automatisch"], ["0", "Keine"], ["1", "1 Satz"], ["2", "2 Sätze"], ["3", "3 Sätze"]].map(([w, t]) => { const o = h("option", { value: w }, t); if (w === (x.aw == null ? "" : String(x.aw))) o.selected = true; return o; }));
   const einheitKurz = (x) => ({ wdh: "Wiederholungen", s: "Sekunden", min: "Minuten" })[standardBereich(x.u).einheit];
+  // ab 3.188 (7 Übungen waren vier Bildschirme): eingeklappt mit kurzer Zeile, nur die angetippte zeigt alles. S.para.offen = Nummer der offenen Übung.
+  const offenBleibt = (tun) => { const o = v.uebungen[S.para.offen]; tun(); const j = v.uebungen.indexOf(o); S.para.offen = j < 0 ? null : j; merkeAnsicht(); aend(); render(); };
+  const kurz = (x) => { const e = standardBereich(x.u).einheit, ber = [...new Set([x.ziel, x.bis].filter((n) => n != null))].join("–"), n = x.saetze || 3;
+    return [ber ? n + " × " + ber + (e === "s" ? " s" : e === "min" ? " min" : "") : n + (n === 1 ? " Satz" : " Sätze"),
+      e === "min" ? null : pausenText(x) ? "Pause je Satz" : "Pause " + uhr(pauseVon(x)),
+      x.aw == null ? null : x.aw ? "Aufwärmen " + x.aw : "ohne Aufwärmen"].filter(Boolean); };
+  const klappen = (knopfEl, i) => {
+    const vor = knopfEl.getBoundingClientRect().top;
+    S.para.offen = S.para.offen === i ? null : i; merkeAnsicht(); render();
+    const neu = document.querySelector('[data-k="v-auf-' + i + '"]'), karte = neu.closest(".vorlage-karte");
+    window.scrollBy(0, neu.getBoundingClientRect().top - vor); // die angetippte Zeile bleibt, wo sie war, auch wenn darüber eine zuklappt
+    if (S.para.offen === i) { const u = document.querySelector(".unten"), r = karte.getBoundingClientRect(), fehlt = r.bottom + 8 - (u ? u.getBoundingClientRect().top : innerHeight);
+      if (fehlt > 0) window.scrollBy(0, Math.min(fehlt, r.top - 8)); } // unten verdeckt: so weit nachschieben, wie der Name sichtbar bleibt
+    neu.focus({ preventScroll: true });
+  };
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck(S.para.zurueck || "training") }, ic("links"), S.para.zurueck === "meinplan" ? "Mein Plan" : "Training"),
       titelFeld("vorlage-name", "Name der Vorlage", v.name, (w) => { v.name = w || "Vorlage"; aend(); }),
       ordnerFeld(v, aend)), // ab 3.120
     vorlageNotizTeil(v, aend), // ab 3.182
-    v.uebungen.length ? v.uebungen.map((x, i) => h("article", { class: "karte stapel eng vorlage-karte", "data-sort": "vorlage" },
-      h("div", { class: "zeile" }, griff("vorlage", i, (von, zu) => { if (umstellen(v.uebungen, von, zu)) { aend(); render(); } }, uebung(x.u).name), h("h3", { class: "dehn" }, uebung(x.u).vn && variantenVon(uebung(x.u)).length ? uebung(x.u).vn : uebung(x.u).name),
-        h("button", { type: "button", class: "text-knopf klein", "data-k": "v-hoch-" + i, "aria-label": "Nach oben", disabled: i === 0, onclick: () => { [v.uebungen[i - 1], v.uebungen[i]] = [v.uebungen[i], v.uebungen[i - 1]]; aend(); render(); } }, ic("hoch")),
-        h("button", { type: "button", class: "text-knopf klein rot", "data-k": "v-weg-" + i, "aria-label": "Entfernen", onclick: () => { v.uebungen.splice(i, 1); aend(); render(); } }, ic("x"))),
-      variantenAuswahl(uebung(x.u), (id) => { x.u = id; aend(); render(); }, "v-varianten-" + i),
+    v.uebungen.length ? v.uebungen.map((x, i) => { const offen = S.para.offen === i, verbunden = i < v.uebungen.length - 1 && x.ss && v.uebungen[i + 1].ss === x.ss, name = uebung(x.u).name;
+      return h("article", { class: "karte stapel eng vorlage-karte" + (offen ? " offen" : ""), "data-sort": "vorlage" },
+      h("div", { class: "zeile" }, griff("vorlage", i, (von, zu) => offenBleibt(() => umstellen(v.uebungen, von, zu)), name),
+        h("h3", { class: "dehn" }, h("button", { type: "button", class: "v-auf", "data-k": "v-auf-" + i, "aria-expanded": offen ? "true" : "false", onclick: (e) => klappen(e.currentTarget, i) },
+          h("span", { class: "dehn stapel eng" }, h("span", { class: "v-name" }, name, ic("rechts")),
+            offen ? null : h("span", { class: "klein leise v-kurz", "data-k": "v-kurz-" + i }, kurz(x).map((t, j) => [j ? " · " : "", h("span", null, t)])),
+            !offen && verbunden ? h("span", { class: "klein v-ss" }, "Supersatz mit der nächsten Übung") : null))),
+        h("button", { type: "button", class: "text-knopf klein", "data-k": "v-hoch-" + i, "aria-label": "Nach oben", disabled: i === 0, onclick: () => offenBleibt(() => { [v.uebungen[i - 1], v.uebungen[i]] = [v.uebungen[i], v.uebungen[i - 1]]; }) }, ic("hoch")),
+        h("button", { type: "button", class: "text-knopf klein rot", "data-k": "v-weg-" + i, "aria-label": "Entfernen", onclick: () => offenBleibt(() => { v.uebungen.splice(i, 1); }) }, ic("x"))),
+      offen ? [variantenAuswahl(uebung(x.u), (id) => { x.u = id; aend(); render(); }, "v-varianten-" + i),
       h("div", { class: "vorlage-werte" },
         h("div", { class: "feld" }, h("span", { class: "klein leise" }, "Sätze"), saetzeWahl(x, i)),
         h("div", { class: "feld" }, h("span", { class: "klein leise" }, einheitKurz(x)), h("div", { class: "bereich" }, zahlFeld(x, "ziel", einheitKurz(x) + " von", 1, 300), h("span", { class: "leise" }, "–"), zahlFeld(x, "bis", "bis", 1, 300))),
         h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Pause"), pauseWahl(x, i)),
         h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Aufwärmen"), aufwaermWahl(x, i))), // ab 3.112
       pausenText(x) ? h("p", { class: "klein leise", "data-k": "v-satzpausen-" + i }, "Eigene Pause: " + pausenText(x)) : null, // ab 3.158
-      i < v.uebungen.length - 1 ? h("button", { type: "button", class: "text-knopf klein ss-knopf", "data-k": "v-ss-" + i, "aria-pressed": x.ss && v.uebungen[i + 1].ss === x.ss ? "true" : "false",
-        onclick: () => { supersatzUmschalten(v.uebungen, i); aend(); render(); } }, x.ss && v.uebungen[i + 1].ss === x.ss ? "Supersatz mit der nächsten Übung ✓" : "Supersatz mit der nächsten Übung") : null)) : leer("Noch keine Übungen in dieser Vorlage."),
+      i < v.uebungen.length - 1 ? h("button", { type: "button", class: "text-knopf klein ss-knopf", "data-k": "v-ss-" + i, "aria-pressed": verbunden ? "true" : "false",
+        onclick: () => { supersatzUmschalten(v.uebungen, i); aend(); render(); } }, verbunden ? "Supersatz mit der nächsten Übung ✓" : "Supersatz mit der nächsten Übung") : null] : null); }) : leer("Noch keine Übungen in dieser Vorlage."),
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"),
     knopf("Fertig", () => zeige("training"), "v-fertig", "haupt breit"),
     knopf("Vorlage duplizieren", () => vorlageDuplizieren(v), "v-duplizieren", "zweit breit"), // ab 3.117
@@ -1009,7 +1029,7 @@ function dialog() {
         h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, unter || listenUnter(u))), h("span", { class: "auswahl" }, an ? ic("haken") : null)); };
     const vorab = () => { const e = ersatzTeil(D, zeileVon) /* ab 3.163 */, z = zuletztTeil(D, zeileVon); /* ab 3.77 */ return e.length && !z.length ? [...e, h("p", { class: "wahl-titel klein leise fett" }, "Alle Übungen")] : [...e, ...z]; };
     const fuellen = () => liste.replaceChildren(...vorab(), ...mitMehr(uebungenTreffer(D.suche || "", D.gruppe), (u) => zeileVon(u)), ...uebersetzt([seltenKnopf(D.suche || "", D.gruppe, () => fuellen())].filter(Boolean)));
-    const los = knopf("Hinzufügen", () => { const ids = D.gew.map(bevorzugteVariante); if (!ids.length) return zu(); if (D.fuer === "training") uebungenDazu(ids); else if (D.fuer === "tr-edit") trEditUebungenDazu(ids); else if (D.fuer === "tr-neu") { S.dialog = null; trNachtragen(ids); return; } else if (D.fuer === "plan") planDazu(D.tag, ids); else { const v = S.db.vorlagen[D.fuer]; for (const u of ids) v.uebungen.push({ u, saetze: 3, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null }); v.t = jetzt(); sichern(); } S.dialog = null; render(); }, "wahl-los", "haupt breit");
+    const los = knopf("Hinzufügen", () => { const ids = D.gew.map(bevorzugteVariante); if (!ids.length) return zu(); if (D.fuer === "training") uebungenDazu(ids); else if (D.fuer === "tr-edit") trEditUebungenDazu(ids); else if (D.fuer === "tr-neu") { S.dialog = null; trNachtragen(ids); return; } else if (D.fuer === "plan") planDazu(D.tag, ids); else { const v = S.db.vorlagen[D.fuer]; for (const u of ids) v.uebungen.push({ u, saetze: 3, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null }); v.t = jetzt(); sichern(); if (S.ansicht === "vorlage") { S.para.offen = ids.length === 1 ? v.uebungen.length - 1 : null; merkeAnsicht(); } } S.dialog = null; render(); }, "wahl-los", "haupt breit");
     fuellen();
     inhalt = [h("div", { class: "zeile" }, h("h2", { class: "dehn" }, D.einzeln ? "Übung tauschen" : "Übungen wählen"), h("button", { type: "button", class: "text-knopf", "data-k": "dialog-zu", onclick: zu }, "Abbrechen")),
       h("input", { class: "suche", type: "search", "data-k": "wahl-suche", placeholder: "Übung suchen", oninput: (e) => { D.suche = e.target.value; fuellen(); } }),

@@ -614,6 +614,17 @@ h2.abschnitt { font-size: 15px; color: var(--leise); margin: 6px 2px -4px; }
 /* Vorlage bearbeiten fürs Handy (ab 3.19): Sätze, Bereich und Pause in einer Zeile */
 .vorlage-werte { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; }
 .vorlage-werte .feld { min-width: 0; }
+/* ab 3.188: Übungen in der Vorlage eingeklappt */
+.vorlage-karte:not(.offen) { padding-block: 8px; }
+.vorlage-karte .zeile { gap: 4px; }
+.v-auf { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 2px 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: inherit; text-align: left; overflow-wrap: anywhere; }
+.v-auf .v-name { hyphens: auto; -webkit-hyphens: auto; }
+.v-auf .v-name > .ic { display: inline-block; width: 15px; height: 15px; margin-left: 4px; vertical-align: -2px; color: var(--leise); transition: transform .2s; }
+.v-auf[aria-expanded="true"] .v-name > .ic { transform: rotate(90deg); }
+@media (max-width: 359px) { .karte.vorlage-karte { padding-inline: 10px; } .vorlage-karte .text-knopf.klein { padding-inline: 2px; min-width: 30px; } }
+.v-auf .v-kurz, .v-auf .v-ss { font-weight: 500; letter-spacing: 0; }
+.v-auf .v-kurz > span { display: inline-block; white-space: nowrap; }
+.v-auf .v-ss { color: var(--g-lila, var(--blau)); }
 .stepper { display: flex; align-items: center; height: 44px; border-radius: 12px; background: var(--blatt-2); overflow: hidden; }
 .stepper button { width: 36px; height: 44px; border: 0; background: none; font-size: 20px; font-weight: 700; color: var(--blau); }
 .stepper button:disabled { color: var(--leise); opacity: .5; }

@@ -14,7 +14,6 @@ Klein, braucht Fabians Ja (Firestore-Regeln): Wer sein Konto löscht, nachdem ei
 Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierfach gedrosselter Prozessor, keine Ansicht über 0,4 s), Dunkelmodus, Kontrast (axe, WCAG AA, 16 Ansichten), Sicherung speichern und laden. Freunde und Feed am 24.12. im Emulator durchgespielt (3.178), Vorlesen nur mit axe, KI-Funktionen nur über die vorhandenen Tests.
 
 ## Aufgeräumt-Durchgang (3.187, 24.12.): noch offen
-- Vorlage bearbeiten ist lang (7 Übungen = vier Bildschirme): Übungen einklappen, nur die angetippte zeigt Sätze, Pause, Aufwärmen.
 - Startseite mit Plan: „Vorschlag für heute“ steht neben dem Plan als zweiter Vorschlag. Vorschlag an Fabian: mit Plan nur noch unter „Vorlagen“ zeigen (nicht entfernen).
 - Training: je Übung eine eigene Zeile für Variante und Notiz; bei nur selten gewechselter Variante könnte sie ins „…“-Menü (Fabian hat die Auswahl gewollt, erst fragen).
 

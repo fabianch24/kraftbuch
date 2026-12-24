@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.188.0: Vorlagen schneller bearbeiten
+- Im Vorlagen-Editor sind die Übungen eingeklappt. Jede Zeile zeigt Name, Sätze × Wiederholungen, Pause und abweichendes Aufwärmen; sieben Übungen passen in etwa eineinhalb statt vier Bildschirme.
+- Antippen zeigt Variante, Sätze, Wiederholungen, Pause, Aufwärmen und Supersatz. Immer nur eine ist offen, die angetippte Zeile bleibt an ihrer Stelle. Eine neu hinzugefügte Übung ist gleich offen.
+- Verschieben (Griff, Pfeil) und Entfernen gehen wie bisher direkt in der Zeile; die offene Übung bleibt dabei offen.
+- Test „Hilfe: viel zu schwer“ (320 px) war etwa jedes 20. Mal rot: Der Testklick traf den Haken nur durch einen Spalt zwischen Pausen- und Tastaturleiste. Behoben im Test.
+- Englisch: „Mit Lea“ im Verlauf bleibt nicht mehr deutsch.
+
 ## 3.187.0: Weniger Knöpfe, klarer beschriftet
 - Training im Verlauf: statt sechs breiter Knöpfe untereinander stehen „Posten“, „Als Bild“, „Als Text“ in einer Reihe, darunter „Bearbeiten“ und „Als Vorlage“.
 - Nach dem Training: „Posten“, „Als Bild“, „Apple Health“ in einer Reihe, „Fertig“ ist näher.
