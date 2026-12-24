@@ -30,6 +30,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 
 ## Stand
+- 24.12.: 3.185.0 = Fehler aus Fabians Training. Feld „Gym/Gerät“ ist aus der Oberfläche raus (Fabian: „soll komplett weg“), nicht wieder einbauen. Aufwärmsätze aus dem letzten Mal (`aufwaermWieZuletzt`). Leisten bei Tastatur hängen an `--vv-top + --vv-h`, nicht an der Fensterhöhe. Falle: Verschieben per Skript beim Antippen ohne offene Tastatur lässt Tests ins Leere klicken.
 - 24.12.: 3.182.0 = feste Notiz je Vorlage (`v.notiz`, `notizZurVorlage`/`vorlageNotizTeil` in src/43-extras.js, beim Teilen Feld `no`). Nächste Punkte: doku/ideen.md.
 - 24.12.: 3.180.0 = Notiz vom letzten Training derselben Vorlage steht beim nächsten Mal oben (`notizVomLetzten` in src/43-extras.js). Nächste Punkte: doku/ideen.md.
 - 24.12.: 3.179.0 = Update-Suche fragt nur `version.json` (bauen.py schreibt sie). Abfragen mit `cache: "no-store"` lässt der Service Worker durch. Start und Bedienung mit großem Verlauf gemessen: schnell genug, nicht umbauen.
