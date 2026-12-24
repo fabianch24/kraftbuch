@@ -39,6 +39,7 @@ android {
     }
     androidResources { localeFilters = ['de', 'en'] }
     lint { htmlReport = false; sarifReport = false } // diese Berichte stürzen in AGP 9.4.1 ab (Index out of bounds), Text und XML gehen
+    testOptions { unitTests { includeAndroidResources = true } } // StartTest
     buildTypes {
         release {
             if (kbSchluessel) signingConfig signingConfigs.release
@@ -55,6 +56,8 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.robolectric:robolectric:4.18.1"
+    testImplementation "com.google.firebase:firebase-common:23.0.0"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
 }
