@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.230.0 (25.12.2026): Mahlzeiten schneller eintragen
+Das Essen-Tagebuch eine Woche wie ein Nutzer durchgespielt. Wer oft dasselbe isst, musste Text und Eiweiß jedes Mal neu tippen; Kalorien gingen ohne Foto gar nicht.
+- „Nochmal essen“: bis zu drei häufige Mahlzeiten (mindestens zweimal in 60 Tagen, passend zur Tageszeit), ein Tipp trägt Text und Werte ein, mit „Rückgängig“. Kein Foto wird kopiert.
+- Portion ½, 1, 1½, 2 rechnet alle Werte um.
+- „Gestern“ im Blatt statt Datumsrad.
+- Kalorien, Kohlenhydrate und Fett lassen sich auch ohne Foto ändern.
+
 ## 3.229.0 (25.12.2026): Übungsvideo Rumänisches Kreuzheben
 Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
 Außerdem: Der Hinweis „Das Video kommt, sobald du Netz hast“ verschwand nach 2,5 Sekunden, jetzt bleibt er stehen.

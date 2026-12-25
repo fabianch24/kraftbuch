@@ -539,9 +539,9 @@ function eiweissUebernehmen(e, D) {
   if (z >= 0 && z <= 400) e.makros = { ...(e.makros || {}), eiweiss: z, quelle: (e.makros && e.makros.quelle) || "hand", t: jetzt() };
 }
 function eiweissFeld(D) {
-  const feld = h("input", { class: "zahl-eingabe", inputmode: "numeric", "data-k": "essen-eiweiss", placeholder: "g", "aria-label": "Eiweiß in Gramm", oninput: (e) => { D.eiweiss = e.target.value; } });
+  const feld = h("input", { class: "zahl-eingabe", inputmode: "numeric", "data-k": "essen-eiweiss", placeholder: "g", "aria-label": "Eiweiß in Gramm", oninput: (e) => { D.eiweiss = e.target.value; essenPortionVergessen(D); } });
   feld.value = D.eiweiss || "";
-  const plus = (n) => h("button", { type: "button", class: "chip", "data-k": "eiweiss-plus-" + n, onclick: () => { D.eiweiss = String(Math.round(zahl(D.eiweiss || "0") || 0) + n); feld.value = D.eiweiss; } }, "+" + n);
+  const plus = (n) => h("button", { type: "button", class: "chip", "data-k": "eiweiss-plus-" + n, onclick: () => { D.eiweiss = String(Math.round(zahl(D.eiweiss || "0") || 0) + n); feld.value = D.eiweiss; essenPortionVergessen(D); } }, "+" + n);
   return h("div", { class: "stapel eng" }, h("span", { class: "klein leise" }, "Eiweiß (freiwillig)"),
     h("div", { class: "zeile umbruch eiweiss-zeile" }, feld, h("span", { class: "klein leise" }, "g"), plus(10), plus(20), plus(30)),
     h("p", { class: "mini leise" }, "Grob reicht: 100 g Hähnchen oder Quark etwa 25 g, 3 Eier etwa 20 g, ein Shake etwa 25 g."));
@@ -1160,21 +1160,21 @@ async function essenKiSchaetzen(D) {
     if (!j || !j.ok) throw { meldung: (j && j.meldung) || "Die KI ist gerade nicht erreichbar." };
     if (j.essen === false) D.kiFehler = "Auf dem Foto erkennt die KI kein Essen.";
     else {
-      D.eiweiss = String(j.eiweiss); D.kcal = String(j.kcal); D.kh = String(j.kohlenhydrate); D.fett = String(j.fett); D.kiQuelle = true;
+      essenPortionVergessen(D); D.eiweiss = String(j.eiweiss); D.kcal = String(j.kcal); D.kh = String(j.kohlenhydrate); D.fett = String(j.fett); D.kiQuelle = true;
       D.ki = { name: j.name || "", sicher: j.sicher || "mittel", hinweis: j.hinweis || "" };
       if (!String(D.notiz || "").trim() && j.name) D.notiz = j.name;
     }
   } catch (e) { D.kiFehler = (e && e.meldung) || "Keine Verbindung zur KI. Bist du online?"; }
   D.kiLaeuft = false; render();
 }
-function essenKiTeil(D) {
-  if (!D.bild) return null;
+function essenKiTeil(D) { // ab 3.230: die Felder auch ohne Foto, wenn es schon Werte gibt (vorher ließen sich Kalorien dann nicht ändern)
   if (D.kcal == null && D.id && S.db.essen[D.id] && S.db.essen[D.id].makros) { const m = S.db.essen[D.id].makros; D.kcal = m.kcal != null ? String(m.kcal) : ""; D.kh = m.kohlenhydrate != null ? String(m.kohlenhydrate) : ""; D.fett = m.fett != null ? String(m.fett) : ""; }
-  const zahlFeld = (key, titel, einheit) => { const f = h("input", { class: "zahl-eingabe", inputmode: "numeric", "data-k": "essen-" + key, "aria-label": titel + " in " + einheit, placeholder: einheit, oninput: (e) => { D[key] = e.target.value; } }); f.value = D[key] || "";
+  const zahlFeld = (key, titel, einheit) => { const f = h("input", { class: "zahl-eingabe", inputmode: "numeric", "data-k": "essen-" + key, "aria-label": titel + " in " + einheit, placeholder: einheit, oninput: (e) => { D[key] = e.target.value; essenPortionVergessen(D); } }); f.value = D[key] || "";
     return h("label", { class: "stapel eng makro-feld" }, h("span", { class: "mini leise" }, titel), f); };
   const zeigt = D.ki || [D.kcal, D.kh, D.fett].some((x) => x != null && String(x).trim() !== "");
+  if (!D.bild && !zeigt) return null;
   return h("div", { class: "stapel eng", "data-k": "essen-ki" },
-    !S.nutzer ? h("p", { class: "mini leise", "data-k": "essen-ki-anmelden" }, "Im Profil anmelden, dann schätzt die KI Kalorien und Eiweiß aus dem Foto.")
+    !D.bild ? null : !S.nutzer ? h("p", { class: "mini leise", "data-k": "essen-ki-anmelden" }, "Im Profil anmelden, dann schätzt die KI Kalorien und Eiweiß aus dem Foto.")
       : knopf([ic("funken"), D.kiLaeuft ? "Die KI schaut sich das Foto an …" : D.ki ? "Noch einmal schätzen" : "Nährwerte mit KI schätzen"], () => essenKiSchaetzen(D), "essen-ki-los", "zweit breit" + (D.kiLaeuft ? " laedt" : "")),
     D.kiFehler ? h("p", { class: "klein fehler", role: "status", "data-k": "essen-ki-fehler" }, D.kiFehler) : null,
     D.ki ? h("p", { class: "klein", role: "status", "data-k": "essen-ki-ergebnis", translate: "no" }, h("span", { class: "fett" }, D.ki.name || "Geschätzt"),

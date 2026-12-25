@@ -25,6 +25,24 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
     return p; };
   const p = await geraet('2026-12-20T23:50:00+01:00'), text = (s) => p.innerText(s);
 
+  // ab 3.230: Häufiges mit einem Tipp, Portion, gestern nachtragen
+  const w = await geraet('2026-12-20T12:30:00+01:00');
+  await w.evaluate(() => { const K = window.__kb, t = Date.now(), m = { kcal: 500, eiweiss: 40, kohlenhydrate: 60, fett: 10, quelle: 'ki' };
+    for (const i of [1, 2]) K.S.db.essen['n' + i] = { id: 'n' + i, t: i, zeit: t - i * 864e5, art: 'mittag', notiz: 'Reis mit Hähnchen', makros: m, foto: i === 1 };
+    K.S.db.essen.einmal = { id: 'einmal', t: 3, zeit: t - 864e5, art: 'mittag', notiz: 'Döner' }; K.zeige('essen'); });
+  const anzahl = () => w.evaluate(() => Object.values(window.__kb.S.db.essen).filter((e) => !e.weg).length);
+  ok(await w.locator('.essen-nochmal').count() === 1, 'Nochmal essen zeigt nur, was öfter vorkam');
+  await w.click(k('essen-nochmal-0'));
+  ok(await w.evaluate(() => { const e = Object.values(window.__kb.S.db.essen).find((x) => x.zeit > Date.now() - 6e4); return !!e && e.notiz === 'Reis mit Hähnchen' && e.makros.kcal === 500 && !e.foto && e.art === 'mittag'; }), 'Ein Tipp trägt Text und Werte ein, ohne Foto');
+  await w.click(k('rueckgaengig')); ok(await anzahl() === 3, 'Rückgängig nimmt die Mahlzeit wieder weg');
+  await w.click(k('essen-nochmal-0'));
+  const neu = await w.evaluate(() => Object.values(window.__kb.S.db.essen).find((x) => !x.weg && x.zeit > Date.now() - 6e4).id);
+  await w.click(k('essen-bearbeiten-' + neu)); await w.click(k('essen-portion-0.5'));
+  ok(await w.inputValue(k('essen-kcal')) === '250' && await w.inputValue(k('essen-eiweiss')) === '20', 'Halbe Portion halbiert die Werte, auch ohne Foto');
+  await w.click(k('essen-portion-2')); ok(await w.inputValue(k('essen-kcal')) === '1000', 'Doppelte Portion rechnet vom Ausgangswert');
+  await w.click(k('essen-tag-wahl-gestern')); await w.click(k('essen-speichern'));
+  ok(await w.evaluate((id) => { const e = window.__kb.S.db.essen[id]; return e.makros.kcal === 1000 && e.makros.fett === 20 && new Date(e.zeit).getDate() === 19 && new Date(e.zeit).getHours() === 12; }, neu), 'Gestern nachgetragen, Portion gespeichert');
+
   // Essen: Foto, das auf diesem Gerät (noch) nicht da ist
   await p.evaluate(() => { const K = window.__kb; K.S.db.essen.x = { id: 'x', t: 1, zeit: Date.now() - 36e5, art: 'abend', notiz: 'Pizza', foto: true }; K.zeige('essen'); });
   await p.click(k('essen-bearbeiten-x')); await p.fill(k('essen-notiz'), 'Pizza Salami'); await p.click(k('essen-speichern'));

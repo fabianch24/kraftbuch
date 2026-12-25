@@ -522,6 +522,12 @@ h2.abschnitt { font-size: .9375rem; color: var(--leise); margin: 6px 2px -4px; }
 @keyframes notiz-rein { from { opacity: 0; transform: rotate(-5deg) scale(.92) translateY(-8px); } to { opacity: 1; transform: rotate(-1.2deg); } }
 @media (prefers-reduced-motion: reduce) { .notiz-zettel { animation: none; } }
 /* Essen (ab 3.23) */
+/* ab 3.230 „Nochmal essen“: ruhige Zeilen, ein Tipp trägt ein */
+.essen-tag-wahl { flex: none; }
+.essen-nochmal { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; text-align: left; background: var(--blatt); border: 1px solid var(--glas-rand); border-radius: 14px; color: var(--tinte); font: inherit; cursor: pointer; }
+.essen-nochmal > svg { flex: none; color: var(--blau); }
+.essen-nochmal .stapel { gap: 0; min-width: 0; }
+.essen-nochmal-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
 .essen-bild { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; background: var(--blatt-2); }
 .leer-bild { display: grid; place-items: center; }
 .essen-leiste { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
@@ -1545,7 +1551,7 @@ main.seite:focus, .dialog:focus { outline: none; }
   .s-plan .plan-los { width: 100%; max-width: 560px; align-self: center; }
   .s-plan > .karte, .s-plan > .zeile { width: 100%; max-width: 760px; }
   .s-essen [data-k^="essen-tag-"] > .stapel:last-child { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-  .s-essen > .karte { max-width: 640px; }
+  .s-essen > .karte, .s-essen > [data-k="essen-nochmal"] { max-width: 640px; }
   .s-studien [data-k="studien-liste"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); align-items: start; }
   .s-studien [data-k="studien-liste"] > h2, .s-studien [data-k="studien-liste"] > .studien-tipp { grid-column: 1 / -1; }
   .s-studien > :not([data-k="studien-liste"]):not(.kopf) { max-width: 760px; }
