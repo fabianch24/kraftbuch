@@ -1624,6 +1624,9 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
   }
   // ab 3.170: eigene Übungen beim Tabellen-Import, voller Speicher, Essensfotos in der Sicherung
   { const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
+    // ab 3.204: ein //-Kommentar mitten in der Zeile hatte Dips und Liegestütze aus den eigenen Übungen genommen
+    await p.waitForFunction(() => window.__kb.uebung('dips').name_en);
+    ok(await p.evaluate(() => ['dips', 'liegestuetze'].every((id) => { const u = window.__kb.uebung(id); return !u.katalog && u.gruppe === 'Brust'; }) && window.__kb.uebung('liegestuetze').name === 'Liegestütze'), 'Dips und Liegestütze sind eigene Übungen der App');
     const r = await p.evaluate(() => { const K = window.__kb;
       const csv = 'Datum;Uhrzeit;Training;Dauer (min);Übung;Satz;Art;Gewicht (kg);Wiederholungen;Reserve\n2026-01-05;18:00;Zug;60;Nackenzug am Seil XY;1;Normal;22,5;10;';
       const l = K.importLesen(csv), id = l.trainings[0].uebungen[0].u; return { id, name: K.uebung(id).name }; });

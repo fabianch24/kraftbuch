@@ -1227,10 +1227,10 @@ button.mv-name.an { color: var(--blau); font-weight: 650; }
 .bib-zeile .ic { color: var(--blau); flex: none; }
 
 /* Alle Bestwerte (ab 3.76) */
-.best-kopf, .best-zeile { display: grid; grid-template-columns: 1fr 64px 72px; gap: 8px; align-items: center; }
+.best-kopf, .best-zeile { display: grid; grid-template-columns: 1fr 84px 66px; gap: 8px; align-items: center; } /* ab 3.204: „253,5 kg“ brach um */
 .best-kopf span:not(.dehn), .best-zeile > :not(.dehn) { text-align: right; }
 .best-zeile { width: 100%; background: none; border: 0; border-top: 1px solid var(--linie-2); padding: 8px 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.best-zeile strong { font-size: 1.0625rem; }
+.best-zeile strong { font-size: 1.0625rem; white-space: nowrap; }
 /* ab 3.77 Zuletzt benutzt in der Übungswahl */
 .wahl-hinweis { padding: 10px 12px 0; margin: 0; }
 .wahl-titel { margin: 10px 4px 2px; text-transform: uppercase; letter-spacing: .04em; font-size: .72rem; }

@@ -31,6 +31,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Drei Vorschläge zum Abgleich, oben in doku/ideen.md; am wichtigsten die kostenlose Index-Ausnahme in Firestore.
 
 ## Stand
+- 25.12.: 3.204.0 = Gesamtprüfung nach der Nacht (Update von 3.150/3.185, Zusammenspiel, Geräte, Safari-Engine): behoben Dips/Liegestütze auskommentiert (nie //-Kommentar vor Code in dieselbe Zeile), Gewichtsschritt beim Zusammenlegen, Umbruch bei Bestwerten, „Profil“ auf Englisch. Sonst nichts gefunden.
 - 25.12.: 3.203.0 = neuer Plan behält eigene Änderungen (`planEigenes`, `eigenesAnwenden`, `planZurueckholen` in src/37-plan.js). Jeder Plantag merkt sich in `v.basis` den Vorschlag der App; neue Felder an Vorlagen-Übungen in `EIGEN_FELDER` eintragen. Der alte Plan liegt in `S.db.plan.vorher` (eine Stufe). Test: `node tests/plan_test.js`.
 - 25.12.: 3.202.0 = Gewichtsschritt je Übung (`einst.schrittJe[uid]` in kg, `schrittFeld` in src/30-ansichten.js). Wer Gewichte rundet, gibt `uid` an `gewichtsSchritt(g, uid)` bzw. `naechstesGewicht` mit.
 - 25.12.: 3.201.0 = „Nur Kurzhanteln“ (Koordinator, unter „Anpassen“): `passtDaheim`/`DAHEIM_BODEN` in src/37-plan.js; neue Bodenübungen dort eintragen.

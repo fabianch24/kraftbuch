@@ -13,7 +13,7 @@ const DB = () => ({ v: 1, uebungen: { [A]: { id: A, name: 'Butterfly Gerät blau
   trainings: { a1: tr('a1', 60, A, [satz(40, 10), satz(40, 9)], { ort: 'Altes Gym' }), a2: tr('a2', 40, A, [satz(45, 10), satz(45, 8), satz(45, 8)]), b1: tr('b1', 20, B, [satz(50, 10)]), c1: tr('c1', 10, 'eigen-test2', [satz(30, 12)]),
     ab: { ...tr('ab', 5, A, [satz(47.5, 8)]), uebungen: [{ u: A, saetze: [satz(47.5, 8)] }, { u: B, saetze: [satz(52.5, 6)] }] } },
   vorlagen: { v1: { id: 'v1', name: 'Brusttag', t: 7, uebungen: [{ u: A, saetze: 3, ziel: 8, bis: 12 }, { u: 'bankdruecken', saetze: 3, ziel: 6, bis: 10 }] } }, koerper: {}, essen: {},
-  notizen: { [A]: { id: A, t: 9, text: 'Sitz auf 4' }, [B]: { id: B, t: 9, text: 'Griffe vorn' } }, plan: null, einst: { fav: { [A]: true }, ziele: { [A]: 80 }, ort: {}, t: 3 } });
+  notizen: { [A]: { id: A, t: 9, text: 'Sitz auf 4' }, [B]: { id: B, t: 9, text: 'Griffe vorn' } }, plan: null, einst: { fav: { [A]: true }, ziele: { [A]: 80 }, schrittJe: { [A]: 7 }, ort: {}, t: 3 } });
 (async () => {
   await new Promise((r) => server.listen(0, r)); const URL_ = 'http://localhost:' + server.address().port + '/', b = await chromium.launch(), fehler = [];
   // Ein „Gerät“ ist ein eigener Browser-Kontext. Die Cloud liegt hier im Test und wird jedem Gerät als Kopie gegeben.
@@ -41,11 +41,11 @@ const DB = () => ({ v: 1, uebungen: { [A]: { id: A, name: 'Butterfly Gerät blau
   ok(await saetze(p, A) !== '', 'Vor dem Bestätigen ist nichts passiert');
   await p.click(k('zus-ja'));
   ok(await saetze(p, B) === alle && await saetze(p, A) === '', 'Alle Sätze stehen bei der anderen Übung');
-  ok(await p.evaluate(([a, b]) => { const K = window.__kb, d = K.S.db; return d.vorlagen.v1.uebungen[0].u === b && d.einst.fav[b] && d.einst.ziele[b] === 80 && K.rekorde(b, undefined, '').kg === 52.5 && K.verlaufUebung(b, '').length === 4 && !K.uebungenTreffer('Butterfly Gerät blau', null, true).some((u) => u.id === a); }, [A, B]), 'Vorlage, Favorit, Ziel, Bestwerte und Kurve ziehen mit (auch mit altem Gym), die eigene ist aus der Liste');
+  ok(await p.evaluate(([a, b]) => { const K = window.__kb, d = K.S.db; return d.vorlagen.v1.uebungen[0].u === b && d.einst.fav[b] && d.einst.ziele[b] === 80 && d.einst.schrittJe[b] === 7 && K.rekorde(b, undefined, '').kg === 52.5 && K.verlaufUebung(b, '').length === 4 && !K.uebungenTreffer('Butterfly Gerät blau', null, true).some((u) => u.id === a); }, [A, B]), 'Vorlage, Favorit, Ziel, Gewichtsschritt, Bestwerte und Kurve ziehen mit (auch mit altem Gym), die eigene ist aus der Liste');
   ok(await p.evaluate((b) => window.__kb.notizTexte(b), B) === 'Griffe vorn\nSitz auf 4', 'Beide Notizen stehen zusammen');
   ok(await p.evaluate(() => { const d = window.__kb.S.db; return d.trainings.a1.t < Date.now() - 59 * 864e5 && d.vorlagen.v1.t === 7; }), 'Änderungszeit der Trainings bleibt gleich');
   await p.click(k('rueckgaengig'));
-  ok(await ohneVon(p) === vorher && await p.evaluate(([a, b]) => { const E = window.__kb.S.db.einst; return !E.fav[b] && !E.ziele[b] && E.fav[a] && window.__kb.notizTexte(b) === 'Griffe vorn' && window.__kb.S.para.id === a; }, [A, B]), 'Rückgängig stellt alles genau wieder her');
+  ok(await ohneVon(p) === vorher && await p.evaluate(([a, b]) => { const E = window.__kb.S.db.einst; return !E.fav[b] && !E.ziele[b] && !E.schrittJe[b] && E.schrittJe[a] === 7 && E.fav[a] && window.__kb.notizTexte(b) === 'Griffe vorn' && window.__kb.S.para.id === a; }, [A, B]), 'Rückgängig stellt alles genau wieder her');
 
   // 2. Neu laden, später trennen; was seitdem dort eingetragen wurde, bleibt dort
   await p.evaluate(([a, b]) => window.__kb.uebungZusammenlegen(a, b), [A, B]); await p.reload(); await p.waitForFunction(() => window.__kb && window.__kb.uebung('chin-ups').name !== 'Unbekannte Übung');

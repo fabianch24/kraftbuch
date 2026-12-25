@@ -47,7 +47,9 @@ const UEBUNGEN = Object.fromEntries([
   ["bankdruecken", "Bankdrücken", "Brust", "lh"], ["schraegbank", "Schrägbankdrücken", "Brust", "lh"], ["kh-bank", "Kurzhantel-Bankdrücken", "Brust", "kh"],
   ["kh-schraeg", "Schrägbankdrücken mit Kurzhanteln", "Brust", "kh"], ["butterfly", "Butterfly an der Maschine", "Brust", "ma"], ["crossover", "Kabelzug-Crossover", "Brust", "ka"],
   ["brustpresse", "Brustpresse", "Brust", "ma"], ["schraeg-brustpresse", "Schrägbank-Brustpresse", "Brust", "ma"], ["pullover-maschine", "Pullover-Maschine", "Rücken", "ma"],
-  ["belt-squat", "Belt Squat", "Beine", "ma"], ["pendulum-squat", "Pendulum Squat", "Beine", "ma"], // ab 3.200: häufige Geräte, die RepDB nicht hat (ohne Bild) ["dips", "Dips", "Brust", "kg"], ["liegestuetze", "Liegestütze", "Brust", "kg"],
+  // ab 3.200: häufige Geräte, die RepDB nicht hat (ohne Bild)
+  ["belt-squat", "Belt Squat", "Beine", "ma"], ["pendulum-squat", "Pendulum Squat", "Beine", "ma"],
+  ["dips", "Dips", "Brust", "kg"], ["liegestuetze", "Liegestütze", "Brust", "kg"],
   ["kreuzheben", "Kreuzheben", "Rücken", "lh"], ["lh-rudern", "Langhantelrudern", "Rücken", "lh"], ["klimmzuege", "Klimmzüge", "Rücken", "kg"],
   ["latziehen", "Latziehen", "Rücken", "ka"], ["kabelrudern", "Rudern am Kabel", "Rücken", "ka"], ["kh-rudern", "Einarmiges Kurzhantelrudern", "Rücken", "kh"],
   ["tbar", "T-Bar-Rudern", "Rücken", "lh"], ["hyperext", "Hyperextensions", "Rücken", "kg"], ["facepull", "Face Pulls", "Rücken", "ka"],

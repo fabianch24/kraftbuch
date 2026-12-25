@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.204.0: Alles nach der Nacht zusammen geprüft
+
+- **Dips und Liegestütze** waren seit 3.200 durch einen Kommentar versehentlich aus den eigenen Übungen der App gefallen: sie kamen nur noch aus dem Katalog (anderer Name, vor dem Laden „Unbekannte Übung“).
+- **Zusammenlegen** nimmt jetzt auch den Gewichtsschritt der Übung mit (vorher schlug die App danach wieder Gewichte vor, die es am Gerät nicht gibt).
+- „Alle Bestwerte“: Zahlen wie 253,5 kg brechen nicht mehr um. Profil ohne Anmeldung heißt auf Englisch „Profile“.
+- Geprüft und für gut befunden: Update von 3.150 und 3.185 mit 1,5 Jahren Training und laufendem Training (kein Feld verändert, auch über den Service Worker), Tempo und Höhe des Trainings wie 3.185.
+
 ## 3.203.0: Eigene Änderungen bleiben im neuen Plan
 
 - Wer einen neuen Plan erstellt, behält nicht mehr nur getauschte Übungen: bei gleich benannten Tagen auch hinzugefügte und entfernte Übungen, Sätze, Wiederholungen, Pausen, Supersätze, Reihenfolge, Tagesname und Notiz.
