@@ -135,7 +135,7 @@ S.mt = ls.get("kb-mt", {});
 function offenMerken() { ls.set("kb-offen", [...new Set([...S.offen, ...S.unterwegs])]); }
 function abgemeldet() { // was zum Konto gehört, vergessen; die Trainings bleiben auf dem Gerät
   for (const k of ["kb-feed", "kb-freunde", "kb-mt", "kb-offen", "kb-schutz"]) ls.del(k);
-  S.schutz = null; FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; S.offen.clear(); S.unterwegs.clear(); S.abglLauf = null; S.sync = "aus"; clearTimeout(S.syncUhr); clearTimeout(S.nochmalUhr);
+  S.schutz = null; S.rueck = S.fotoHalt = null; FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; S.offen.clear(); S.unterwegs.clear(); S.abglLauf = null; S.sync = "aus"; clearTimeout(S.syncUhr); clearTimeout(S.nochmalUhr);
 }
 
 /* Cloud */
@@ -238,6 +238,7 @@ async function hochRunde(imAbgleich) {
   };
   for (const name of namen.filter((n) => n !== "stamm").sort((a, b) => rang(a) - rang(b)).concat(["stamm"])) {
     if (name === "stamm" && !namen.includes(name) && !monate.length) continue;
+    if (S.fotoHalt && S.fotoHalt.name === name && S.fotoHalt.rueck === S.rueck && wegFoto(name)) continue; // ab 3.220: solange „Rückgängig“ da ist (bleibt in offen)
     try { netzDa(); await tun(name); fertig.add(name); }
     catch (e) { fehler = e; if (!/invalid|resource|not-found|out-of-range/.test(String(e && e.code))) break; } // kein Netz: später. Nur dieses Dokument geht nicht (etwa zu groß): die anderen trotzdem
   }

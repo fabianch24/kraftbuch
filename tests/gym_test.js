@@ -62,6 +62,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
 const NEBENTESTS = [
+  ['rueckgaengig_test', [], 'Gelöschtes zurückholen'], // ab 3.220
   ['eintragen_test', [], 'Sätze eintragen ohne Wischen'], // ab 3.209
   ['sonderfaelle_test', [], 'Supersatz, Dropsatz, Stoppuhr, Tauschen'], // ab 3.217
   ['zusammenlegen_test', [], 'Übungen zusammenlegen'], // ab 3.186, so läuft es auch vor jedem Veröffentlichen
@@ -1040,9 +1041,10 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(lauf && lauf.lauf.km === 6.5 && lauf.lauf.sek === 2100 && lauf.lauf.runden.length === 5 && lauf.lauf.runden[0].sek === 100 && lauf.lauf.runden[1].typ === 'pause' && /5:23 \/km/.test(await p.textContent(k('lauf-' + lauf.id))) && (await layout(p)).length === 0, breite + ' px: Intervall-Lauf gespeichert ' + JSON.stringify(lauf && lauf.lauf).slice(0, 160) + ' ' + JSON.stringify(await layout(p)));
     await p.evaluate(() => window.__kb.zeige('fortschritt')); ok(/6,5 km diese Woche/.test(await p.textContent(k('laufen-karte'))), breite + ' px: Laufen-Karte zeigt Wochenkilometer');
     await p.click(k('laufen-oeffnen')); await p.click(k('lauf-weg'));
-    ok(await p.evaluate((id) => !window.__kb.S.db.koerper[id].weg, lauf.id) && /Wirklich/.test(await p.textContent(k('lauf-weg'))), breite + ' px: Lauf löschen fragt erst nach');
-    await p.click(k('lauf-weg'));
     ok(await p.evaluate((id) => !!window.__kb.S.db.koerper[id].weg, lauf.id), breite + ' px: Lauf gelöscht');
+    await p.click(k('rueckgaengig'));
+    ok(await p.evaluate((id) => !window.__kb.S.db.koerper[id].weg && window.__kb.S.db.koerper[id].lauf.runden.length === 5, lauf.id), breite + ' px: Lauf samt Runden zurück');
+    await p.click(k('lauf-weg'));
     await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = false; K.zeige('fortschritt', { teil: 'koerper' }); });
     ok(masse && masse.masse.taille === 84.5 && masse.masse.arm === 36 && /84,5/.test(await p.textContent(k('mass-taille'))) && /Geglättet 80/.test(await p.textContent(k('gewicht-trend'))) && (await layout(p)).length === 0, breite + ' px: Körpermaße gespeichert und angezeigt, Gewicht unverändert ' + JSON.stringify(await layout(p)));
     // ab 3.115: Apple Health über Kurzbefehl-Link (#health=…)

@@ -16,6 +16,8 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - **Sicherung** (`src/27-sicherung.js`), Test `tests/sicherung_test.js`. `ls.set` meldet Misserfolg (`S.speicherVoll`).
 - Ältere Trainings zählen beim bewegten Gewicht wie neue, nur in der Auswertung, abschaltbar (`einst.altJe = false`).
 
+- **Löschen** (ab 3.220): jedes Löschen bekommt „Rückgängig“. Einträge aus `S.db` über `wegMitRueck` (`43-extras.js`), sonst `rueckMerken(text, fn)`; Meldung steht dann unten in `.unten`, Strg/Cmd+Z geht auch. Zurückgeholtes braucht ein neueres `t`; ein beendeter Plan kommt nur mit neuer Kennung zurück (Regel 4 im Abgleich). Online-Foto einer Mahlzeit wartet, solange die Meldung da ist (`S.fotoHalt`). Rückfrage nur noch bei Großem oder nicht Umkehrbarem. Test: `tests/rueckgaengig_test.js`.
+
 ## Gewichte, Steigerung, Auswertung (`src/10-kern.js`)
 - Anzeigen mit `gewText`, `gewZahl`, `gewEinheit`, nie fest „kg“ bei Werten einer Übung.
 - Zur Stange immer mit Übung rechnen: `naechstesGewicht(kg, g, stufen, uid)`, `scheibenFuer(kg, g, uid)`, `gewichtsSchritt(g, uid)`. Stangengewicht: `stangeVon(g, uid)`, `einst.smStange`, `einst.smOrte[ort]`. Schritt je Übung: `einst.schrittJe[uid]` (kg), `schrittFeld` in `30-ansichten.js`.

@@ -166,7 +166,7 @@ async function faelle(browser, url) {
   // Foto einer Mahlzeit: ohne Netz gelöscht, später auch online weg; ersetzt, dann lädt das andere Gerät das neue
   const bild = (x) => 'data:image/jpeg;base64,' + x; await ev(a, `essenSpeichern({ id: 'm1', notiz: 'Brot', bild: '${bild('AAAA')}' }), essenSpeichern({ id: 'm2', notiz: 'Reis', bild: '${bild('CCCC')}' })`); await a.waitForFunction(() => window.__kb.S.db.essen.m1 && window.__kb.S.db.essen.m2); await hoch(a); await ev(b, 'abgleich()');
   ok(await ev(b, 'fotoDaten("m1")') === bild('AAAA') && !!roh('foto-m2'), 'Foto kommt auf dem zweiten Gerät an');
-  await ev(a, `essenSpeichern({ id: 'm1', notiz: 'Brot', bild: '${bild('BBBB')}', bildVorher: '${bild('AAAA')}' })`); C.netz[a.nr] = false; await ev(a, 'essenLoeschen("m2")'); await hoch(a); ok(!!roh('foto-m2'), 'Ohne Netz bleibt das gelöschte Foto erst einmal liegen');
+  await ev(a, `essenSpeichern({ id: 'm1', notiz: 'Brot', bild: '${bild('BBBB')}', bildVorher: '${bild('AAAA')}' })`); C.netz[a.nr] = false; await ev(a, 'essenLoeschen("m2"), hinweisWeg()'); await hoch(a); /* ab 3.220: erst wenn „Rückgängig“ weg ist */ ok(!!roh('foto-m2'), 'Ohne Netz bleibt das gelöschte Foto erst einmal liegen');
   C.netz[a.nr] = true; await hoch(a); ok(!roh('foto-m2') && roh('essen').essen.m2.weg, 'Mit Netz wird es online nachgelöscht'); await ev(b, 'abgleich()'); await b.waitForTimeout(50);
   ok(await ev(b, 'fotoDaten("m1")') === bild('BBBB'), 'Ersetztes Foto wird auf dem zweiten Gerät neu geladen');
 

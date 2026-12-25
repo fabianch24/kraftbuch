@@ -1248,6 +1248,9 @@ label.knopf { text-align: center; justify-content: center; }
 .notiz-knopf-fertig { display: inline-flex; gap: 6px; align-items: center; } /* ab 3.85 */
 /* ab 3.88 Rückgängig im Hinweis */
 .hinweis.mit-rueck { display: flex; align-items: center; gap: 14px; pointer-events: auto; }
+.unten > .hinweis.mit-rueck { position: static; transform: none; width: min(560px, calc(100% - 24px)); margin-bottom: 2px; }
+.bewegt .unten > .hinweis.neu { animation-name: hoch-rein; }
+@keyframes hoch-rein { from { transform: translateY(14px); opacity: 0; } }
 .rueck-knopf { background: none; border: 0; color: inherit; text-decoration: underline; text-underline-offset: 3px; margin-left: auto; font: inherit; font-weight: 700; padding: 6px 2px; cursor: pointer; flex: none; }
 /* ab 3.91 Reserve: nächster Satz schwerer */
 .satz.hoch .zahl-eingabe[data-k^="kg-"]::placeholder { color: var(--gruen); }

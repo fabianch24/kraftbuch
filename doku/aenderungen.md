@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.220.0 (25.12.2026): Gelöschtes mit einem Tipp zurückholen
+- „Rückgängig“ gibt es jetzt nach jedem Löschen: auch Mahlzeit (mit Foto), Lauf, Körperwert, Fortschrittsfoto, Vorlage, Übung in der Vorlage, eigene Übung, „Plan beenden“ und „Training verwerfen“. Am PC auch mit Strg/Cmd+Z. Die Meldung sitzt jetzt unten über der Leiste (oben lag sie auf „Beenden“).
+- Mahlzeit, Lauf und Körperwert löschen ohne Rückfrage (Mahlzeit fragt noch, wenn ein Beitrag im Feed mit verschwindet; der kommt nicht zurück).
+- Das Online-Foto einer Mahlzeit wird erst gelöscht, wenn „Rückgängig“ verschwunden ist.
+- Zurückgeholtes gewinnt auch gegen das Löschen auf anderen Geräten. Speicherformat unverändert.
+
 ## 3.219.0 (25.12.2026): zwei kleine Fehler aus der Gesamtprüfung
 - **Mahlzeit löschen:** „Wirklich löschen?“ blieb auch nach dem Verlassen der Seite scharf, ein späterer Tipp löschte sofort. Jetzt fragt „Löschen“ danach wieder neu.
 - **Plan erstellen:** Eine eigene Übung ohne obere Wiederholungszahl stand als „3 × 8–undefined“ da.

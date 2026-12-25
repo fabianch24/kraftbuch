@@ -222,7 +222,11 @@ function supersatzMit(xi, j) {
   });
   sichern(); render();
 }
-function trainingVerwerfen() { S.aktiv = null; stoppeTimer(); S.dialog = null; sichern(); render(); }
+function trainingVerwerfen() {
+  const A = S.aktiv; S.aktiv = null; stoppeTimer(); S.dialog = null;
+  if (A) rueckMerken("Training verworfen.", () => { if (!S.aktiv) { S.aktiv = A; sichern(); zeige("training"); } }); // ab 3.220
+  sichern(); render();
+}
 // Vergessenes Beenden (ab 3.160): Liegt der letzte Haken über eine halbe Stunde zurück, endet das Training dort und nicht beim Tippen auf „Fertig“.
 const VERGESSEN_NACH = 30 * 60000;
 function vergessenSeit(tr) {

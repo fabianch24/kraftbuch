@@ -92,12 +92,24 @@ async function essenSpeichern(D) {
 function fotoWeg(id) {
   FOTOS.delete(id); fotoIdb("del", id).catch(() => {}); S.offen.add("foto-" + id); // ab 3.191: hochladen löscht es online, auch wenn gerade kein Netz da ist
 }
+// ab 3.220: Vor dem Löschen eines Fotos die Daten festhalten, damit „Rückgängig“ es wieder hinlegen kann
+function fotoRetten(k) { const d = FOTOS.get(k); return d && d.startsWith("data:") ? Promise.resolve(d) : fotoIdb("get", k).catch(() => null); }
+function fotoZurueck(k, bild) {
+  FOTOS.set(k, "laedt"); // sonst lädt die Anzeige, bevor das Foto wieder liegt, und meldet „fehlt“
+  bild.then((d) => { if (!d) { FOTOS.delete(k); return; } FOTOS.set(k, d); return fotoIdb("put", k, d); }).catch(() => {}).then(() => { render(); if (S.nutzer && S.offen.size) hochladen(); });
+}
 function essenLoeschen(id) {
   const e = S.db.essen[id]; if (!e) return;
+  const bild = e.foto ? fotoRetten(id) : null, mitPost = !!(e.gepostet && S.nutzer && FB.fs);
   if (e.foto) fotoWeg(id);
-  if (e.gepostet && S.nutzer && FB.fs) FB.fs.deleteDoc(feedDok(S.nutzer.uid + "_essen-" + id)).then(() => { if (S.feed) S.feed.posts = S.feed.posts.filter((p) => p.id !== S.nutzer.uid + "_essen-" + id); }).catch(() => {});
-  S.db.essen[id] = { id, weg: true, t: jetzt(), zeit: e.zeit };
-  sichern("essen"); S.essenLoeschFrage = null; S.hinweis = "Mahlzeit gelöscht."; render();
+  if (mitPost) FB.fs.deleteDoc(feedDok(S.nutzer.uid + "_essen-" + id)).then(() => { if (S.feed) S.feed.posts = S.feed.posts.filter((p) => p.id !== S.nutzer.uid + "_essen-" + id); }).catch(() => {});
+  wegMitRueck("essen", id, { zeit: e.zeit }, "Mahlzeit gelöscht.", (x) => {
+    if (mitPost) delete x.gepostet; // der Beitrag bleibt gelöscht, die Mahlzeit lässt sich neu posten
+    if (x.foto) { S.offen.add("foto-" + id); fotoZurueck(id, bild); }
+  });
+  // Das Online-Foto erst löschen, wenn „Rückgängig“ verschwunden ist: Liegt es nur dort (anderes Gerät), wäre es sonst nicht mehr zurückzuholen.
+  if (e.foto) S.fotoHalt = { name: "foto-" + id, rueck: S.rueck };
+  sichern("essen"); S.essenLoeschFrage = null; render();
 }
 // Post für den Feed: gleiche Felder wie ein Training (Regel feedOk), erkennbar an tr = "essen-<id>"
 function essenPostVon(e, bild) {
@@ -158,7 +170,7 @@ function essenKarte(e) {
       : h("div", { class: "essen-bild leer-bild klein leise" }, FOTOS.get(e.id) === "fehlt" ? "Foto nicht verfügbar" : "Foto lädt …")) : null,
     h("div", { class: "zeile" }, h("div", { class: "dehn stapel eng" }, h("strong", null, ESSEN_ART_NAME[e.art] || "Mahlzeit"), h("span", { class: "klein leise" }, uhrzeitText(e.zeit) + ((e.mit || []).length ? " · mit " + e.mit.map((m) => m.n).join(", ") : "") + (e.gepostet ? " · im Feed" : ""))),
       h("button", { type: "button", class: "text-knopf klein", "data-k": "essen-bearbeiten-" + e.id, onclick: () => { S.dialog = { art: "essen", id: e.id, zeit: e.zeit, art2: e.art, notiz: e.notiz || "", bild: e.foto ? bild : null, bildVorher: e.foto ? bild : null, eiweiss: e.makros && e.makros.eiweiss != null ? String(e.makros.eiweiss) : "" }; render(); } }, "Bearbeiten"),
-      h("button", { type: "button", class: "text-knopf klein" + (frage ? " fehler" : ""), "data-k": "essen-loeschen-" + e.id, onclick: () => { if (frage) essenLoeschen(e.id); else { S.essenLoeschFrage = e.id; render(); } } }, frage ? "Wirklich löschen?" : "Löschen")), // ab 3.218 Löschen in derselben Zeile, je Mahlzeit eine Zeile weniger
+      h("button", { type: "button", class: "text-knopf klein" + (frage ? " fehler" : ""), "data-k": "essen-loeschen-" + e.id, onclick: () => { if (frage || !e.gepostet) essenLoeschen(e.id); else { S.essenLoeschFrage = e.id; render(); } } }, frage ? "Wirklich löschen?" : "Löschen")), // ab 3.218 Löschen in derselben Zeile; ab 3.220 nur noch Rückfrage, wenn ein Beitrag mit verschwindet
     e.notiz ? h("p", { class: "post-text", translate: "no" }, e.notiz) : null,
     makroTeil(e),
     e.foto && S.nutzer && !e.gepostet ? h("div", { class: "zeile umbruch" }, knopf(S.essenPostet === e.id ? "Wird gepostet …" : [ic("leute"), "Im Feed posten"], () => essenPosten(e.id), "essen-posten-" + e.id, "klein zweit")) : null);

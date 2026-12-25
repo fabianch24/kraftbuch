@@ -222,12 +222,12 @@ function masseSpeichern(werte) {
   S.masseAuf = false; S.masseWerte = null; sichern(); S.hinweis = "Maße für heute gespeichert."; render();
 }
 // Einzelne Messungen ansehen und löschen (ab 3.190: ein Tippfehler von gestern verfälschte Kurve und Vergleich für immer)
-function koerperWeg(id) { const e = S.db.koerper[id]; if (!e) return; S.db.koerper[id] = { id, t: jetzt(), datum: e.datum, weg: true }; sichern(); S.hinweis = "Eintrag gelöscht."; render(); }
+function koerperWeg(id) { const e = S.db.koerper[id]; if (!e) return; wegMitRueck("koerper", id, { datum: e.datum }, "Eintrag gelöscht."); sichern(); render(); }
 function koerperEintraege(art, liste, text) {
   if (!liste.length) return null; const auf = S.eintraegeAuf === art;
   return h("div", { class: "stapel eng" }, h("button", { type: "button", class: "text-knopf klein links", "data-k": art + "-eintraege", "aria-expanded": auf ? "true" : "false", onclick: () => { S.eintraegeAuf = auf ? null : art; render(); } }, auf ? "Einträge ausblenden" : "Einträge ansehen"),
     auf ? h("ul", { class: "verlauf-liste" }, liste.slice(-20).reverse().map((e) => h("li", { class: "zeile", "data-k": "eintrag-" + e.id }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, text(e)), h("span", { class: "klein leise" }, datumText(e.datum, true))),
-      sicherKnopf("Löschen", () => koerperWeg(e.id), "eintrag-weg-" + e.id, "klein text-knopf rot", e.id)))) : null);
+      knopf("Löschen", () => koerperWeg(e.id), "eintrag-weg-" + e.id, "klein text-knopf rot")))) : null);
 }
 function masseTeil() {
   if (karteAus("masse")) return null; // ab 3.67 ausblendbar
@@ -463,8 +463,9 @@ function bildLoeschen(id) {
   const e = S.db.koerper[id]; if (!e) return;
   if (S.bildWegFrage !== id) { S.bildWegFrage = id; S.hinweis = "Nochmal tippen zum Löschen. Das Foto ist danach weg."; return render(); }
   S.bildWegFrage = null;
-  S.db.koerper[id] = { id, t: jetzt(), weg: true }; FOTOS.delete("koerperbild-" + id); fotoIdb("del", "koerperbild-" + id).catch(() => {});
-  if (S.bildVorher === id) S.bildVorher = null; sichern(); S.hinweis = "Foto gelöscht."; render();
+  const k = "koerperbild-" + id, bild = fotoRetten(k); FOTOS.delete(k); fotoIdb("del", k).catch(() => {});
+  wegMitRueck("koerper", id, {}, "Foto gelöscht.", () => fotoZurueck(k, bild));
+  if (S.bildVorher === id) S.bildVorher = null; sichern(); render();
 }
 function gewichtUm(datum) {
   let best = null; for (const g of gewichte()) { const ab = Math.abs(g.datum - datum); if (ab <= 7 * 864e5 && (!best || ab < best.ab)) best = { kg: g.kg, ab }; }
@@ -1077,6 +1078,29 @@ function satzKurz(uid, s, eng) {
 // ab 3.88 (wie in Hevy und Strong): Rückgängig nach Satz löschen, Übung entfernen und Training löschen. Der Hinweis unten bleibt 6 Sekunden.
 function rueckMerken(text, fn) { S.rueck = fn; S.hinweis = [text]; }
 function rueckgaengig() { const fn = S.rueck; S.rueck = null; S.hinweis = null; if (fn) fn(); render(); }
+// ab 3.220 (Dauerauftrag): Gelöschtes aus S.db[feld] mit einem Tipp zurück. marke: Felder, die neben { weg, t } im Gelöschten bleiben.
+// Rückgängig legt die alte Fassung mit neuerer Zeit wieder hin. So gewinnt sie auch dann, wenn das Löschen schon online oder auf anderen Geräten ist.
+function wegMitRueck(feld, id, marke, text, danach) {
+  const alt = S.db[feld][id]; if (!alt) return; const kopie = JSON.parse(JSON.stringify(alt));
+  S.db[feld][id] = { id, ...marke, t: jetzt(), weg: true };
+  rueckMerken(text, () => { const w = S.db[feld][id]; if (w && !w.weg) return; const x = { ...kopie, t: Math.max(jetzt(), ((w && w.t) || 0) + 1) }; S.db[feld][id] = x; if (danach) danach(x); sichern(); });
+}
+// Vorlage: eine entfernte Übung zurück (ganze Liste, damit auch Supersätze wieder stimmen)
+function vorlageMerken(v, text) {
+  const vorher = JSON.stringify(v.uebungen), id = v.id;
+  rueckMerken(text, () => { const w = S.db.vorlagen[id]; if (w && !w.weg) { w.uebungen = JSON.parse(vorher); w.t = Math.max(jetzt(), (w.t || 0) + 1); sichern(); } });
+}
+// Beim selben Plan gewinnt im Abgleich immer das Beenden (11-abgleich.js, Regel 4). Zurück kommt er darum als neu angelegter Plan mit denselben Tagen.
+function planBeenden() {
+  const P = aktiverPlan(); if (!P) return; const kopie = JSON.parse(JSON.stringify(P));
+  S.db.plan = { id: P.id, weg: true, t: jetzt() };
+  rueckMerken("Plan beendet.", () => {
+    const w = S.db.plan; if (!w || !w.weg || w.id !== kopie.id) return; const pid = "plan-" + neueId();
+    for (const id of kopie.tage) { const v = S.db.vorlagen[id]; if (v && !v.weg && v.plan === kopie.id) { v.plan = pid; v.t = Math.max(jetzt(), (v.t || 0) + 1); } }
+    S.db.plan = { ...kopie, id: pid, t: jetzt(), seit: jetzt() }; sichern();
+  });
+  sichern(); render();
+}
 function aktivMerken(text) {
   if (!S.aktiv) return; const id = S.aktiv.id, vorher = JSON.stringify({ uebungen: S.aktiv.uebungen, stoppuhr: S.aktiv.stoppuhr || null, letzter: S.aktiv.letzter });
   rueckMerken(text, () => { if (S.aktiv && S.aktiv.id === id) { Object.assign(S.aktiv, JSON.parse(vorher)); sichern(); } }); // ab 3.217 mit Stoppuhr, sonst zeigte sie nach dem Zurücknehmen auf den falschen Satz
