@@ -18,8 +18,12 @@ const MUSTER = {
   beinbeuger: [["beinbeuger"], []],
   beinstrecker: [["beinstrecker"], []],
   waden: [["waden"], ["kh-waden"]],
-  bauch: [["kabelcrunch", "beinheben", "crunches"], ["crunches", "beinheben"]],
+  bauch: [["kabelcrunch", "beinheben", "crunches"], ["crunches", "lying-leg-raise"]],
 };
+// ab 3.201: „Nur Kurzhanteln“ (unter „Anpassen“): Kurzhanteln, am besten mit Bank, dazu Übungen am Boden. Keine Stange, kein Kabel, keine Klimmzugstange.
+const DAHEIM_BODEN = new Set(["liegestuetze", "crunches", "reverse-crunches", "lying-leg-raise", "dead-bug", "bicycle-crunch", "cross-body-crunch", "russian-twist", "glute-bridge"]);
+const passtDaheim = (id) => uebung(id).geraet === "kh" || DAHEIM_BODEN.has(id);
+const nurKurzhanteln = (optionen) => !!optionen && optionen.geraete === "kurzhantel";
 // Ab 3.156: Für Neue leicht zu lernende Übungen (Beinpresse statt Kniebeuge, kein Kreuzheben vom Boden, keine Klimmzüge). Maschinen und freie
 // Gewichte bringen etwa gleich viel (ACSM 2026), also zählt, was man ohne Anleitung sauber hinbekommt.
 const MUSTER_NEU = {
@@ -188,9 +192,9 @@ function tauscheAusPlan() {
   return t;
 }
 function tauscheAnwenden(plan) {
-  const T = S.planTausch || {};
+  const T = S.planTausch || {}, heim = nurKurzhanteln(plan.optionen); // ab 3.201: ein Studio-Tausch bringt keine Stange in den Kurzhantel-Plan
   for (const t of plan.tage) {
-    t.uebungen = t.uebungen.filter((x) => T[x.u] !== null).map((x) => (T[x.u] && T[x.u] !== x.u ? { ...x, u: T[x.u], vorschlag: x.u } : x));
+    t.uebungen = t.uebungen.filter((x) => T[x.u] !== null).map((x) => (T[x.u] && T[x.u] !== x.u && (!heim || passtDaheim(T[x.u])) ? { ...x, u: T[x.u], vorschlag: x.u } : x));
     const da = new Set(); t.uebungen = t.uebungen.filter((x) => (da.has(x.u) ? false : (da.add(x.u), true))); // dieselbe Übung nicht zweimal am Tag
   }
   return plan;
@@ -254,6 +258,8 @@ function viewPlan() {
       planFrage("Minuten pro Training", "dauer", [[45, "45"], [60, "60"], [75, "75"], [90, "90"]])),
     h("div", { class: "zeile plan-titel" }, h("h2", { class: "dehn", "data-k": "plan-name" }, plan.name),
       knopf(an ? "Fertig" : "Anpassen", () => { S.planAnpassen = !an; render(); }, "plan-anpassen", "klein zweit")),
+    an ? h("div", { class: "karte stapel" }, planFrage("Ausstattung", "geraete", [["studio", "Studio"], ["kurzhantel", "Nur Kurzhanteln"]])) : null,
+    nurKurzhanteln(o) ? h("p", { class: "klein leise", "data-k": "plan-daheim" }, "Nur Kurzhanteln, am besten mit einer verstellbaren Bank.") : null,
     an ? h("p", { class: "klein leise" }, "Tippe auf eine Übung, um sie zu tauschen. Die Pfeile verschieben, − und + ändern die Sätze, „Supersatz“ verbindet mit der nächsten Übung.") : null,
     h("div", { class: "raster" }, plan.tage.map((t, i) => h("article", { class: "kachel farbe-" + t.farbe, "data-k": "plan-tag-" + i }, h("h3", null, tagWort(i) + ": " + t.name),
       h("ul", { class: "plan-liste" }, t.uebungen.map((x, xi) => { const ss = !!(x.ss && t.uebungen[xi + 1] && t.uebungen[xi + 1].ss === x.ss), name = uebung(x.u).name;

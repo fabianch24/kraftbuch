@@ -87,4 +87,4 @@ function einstiegKarte() {
       zeile("einstieg-link", "Ich habe einen Link bekommen", "Plan oder Vorlage von jemandem übernehmen", teilenEinfuegen),
       ichVorab() ? null : zeile("einstieg-anmelden", "Ich habe schon ein Konto", "Im Profil anmelden, dann sind deine Trainings wieder da", () => zeige("profil"))));
 }
-Object.assign(window.__kb, { startGewicht, erstesMal }); // für die Tests (40-start.js läuft vor dieser Datei)
+Object.assign(window.__kb, { startGewicht, erstesMal, passtDaheim, ersatzListe }); // für die Tests (40-start.js läuft vor dieser Datei)

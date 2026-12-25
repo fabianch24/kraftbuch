@@ -37,6 +37,15 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(/Tag 1 von 2/.test(await karte()), 'Gelöschter Plantag: der nächste rückt nach');
   await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'en'; }); await zeige('meinplan');
   ok(/Day 1: /.test(await p.innerText('body')) && !/Tag \d/.test(await p.innerText('body')), 'Englisch: „Day“ statt „Tag“');
+  // ab 3.201: „Nur Kurzhanteln“ unter „Anpassen“
+  await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'de'; window.__kb.S.planWahl = null; window.__kb.S.planEntwurf = null; }); await zeige('plan');
+  if (!(await p.$(k('pw-geraete-kurzhantel')))) await p.click(k('plan-anpassen'));
+  await p.click(k('pw-geraete-kurzhantel'));
+  const stange = () => p.evaluate(() => window.__kb.S.planEntwurf.plan.tage.flatMap((t) => t.uebungen.map((x) => x.u)).filter((u) => !window.__kb.passtDaheim(u)));
+  for (const tage of [2, 4, 6]) { await p.click(k('pw-tage-' + tage)); ok(!(await stange()).length, 'Nur Kurzhanteln, ' + tage + ' Tage: keine Stange, kein Kabel, keine Maschine ' + (await stange()).join()); }
+  await p.click(k('plan-uebernehmen'));
+  ok(await p.evaluate(() => window.__kb.S.db.plan.optionen.geraete) === 'kurzhantel', 'Die Wahl bleibt am Plan');
+  ok(await p.evaluate(() => { const K = window.__kb; return ['bankdruecken', 'latziehen', 'kniebeugen', 'kabelcurls', 'butterfly'].every((u) => { const l = K.ersatzListe(u, [u], 5, true); return l.every((e) => K.passtDaheim(e.u.id)); }) && K.ersatzListe('butterfly', ['butterfly'], 5, true).length > 0; }), '„Übung tauschen“ schlägt nur Passendes vor, auch Kurzhantel-Varianten');
   ok(!fehler.length, 'keine Seitenfehler ' + fehler.join(' | '));
   await b.close(); server.close(); console.log(schlecht ? schlecht + ' FEHLER' : 'alles ok'); process.exit(schlecht ? 1 : 0);
 })();

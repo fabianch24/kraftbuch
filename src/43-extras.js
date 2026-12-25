@@ -972,24 +972,26 @@ function zuletztUebungen(gruppe, n) {
 }
 // ab 3.163 (als neuer Nutzer durchgespielt: Gerät besetzt, „Übung tauschen“ zeigte nur die ganze Gruppe nach Alphabet): zuerst, was dieselben
 // Muskeln trifft. Gleiches Bewegungsmuster aus dem Plan vor gleichen Muskeln, bekannte Übungen vor seltenen; nichts, was schon im Training steht.
-function ersatzListe(uid, belegt, anzahl = 5) {
+function ersatzListe(uid, belegt, anzahl = 5, heim = false) {
   const von = uebung(uid), m = muskelnVon(uid);
   if (!m.haupt.length || von.gruppe === "Ausdauer" || von.gruppe === "Dehnen") return [];
   const familie = (id) => { const u = uebung(id); return variantenVon(u).length ? u.v : id; }, weg = new Set([uid, ...belegt].map(familie));
   const imMuster = (liste) => liste.some((id) => familie(id) === familie(uid));
   const gleich = new Set(Object.values(MUSTER).map((x) => x.flat()).filter(imMuster).flat().map(familie));
-  return alleUebungen().filter((u) => !u.selten && u.gruppe !== "Ausdauer" && u.gruppe !== "Dehnen" && !weg.has(familie(u.id))).map((u) => {
+  // ab 3.201 daheim: auch Kurzhantel-Varianten, die sich in der Liste hinter einer Kabel- oder Stangenübung verstecken (Fliegende, Curls), je Familie eine
+  const da = new Set(), pool = heim ? [...Object.values(UEBUNGEN), ...Object.values(KATALOG).filter((u) => !u.aus)].filter((u) => passtDaheim(u.id)).map(lokal) : alleUebungen();
+  return pool.filter((u) => !u.selten && u.gruppe !== "Ausdauer" && u.gruppe !== "Dehnen" && !weg.has(familie(u.id))).map((u) => {
     const c = muskelnVon(u.id), beide = c.haupt.filter((k) => m.haupt.includes(k));
     if (!beide.length || (!gleich.has(familie(u.id)) && !beide.includes(m.haupt[0]))) return null; // ohne gleiches Muster muss der erste Zielmuskel passen (sonst Schulterdrücken für Schrägbankdrücken)
     const punkte = (gleich.has(familie(u.id)) ? 10 : 0) + 6 * beide.length / new Set([...c.haupt, ...m.haupt]).size + c.hilf.filter((k) => m.hilf.includes(k)).length + (UEBUNGEN[u.id] ? 3 : 0);
     return { u, punkte, beide };
-  }).filter(Boolean).sort((a, b) => b.punkte - a.punkte).slice(0, anzahl);
+  }).filter(Boolean).sort((a, b) => b.punkte - a.punkte).filter((e) => !heim || (!da.has(familie(e.u.id)) && !!da.add(familie(e.u.id)))).slice(0, anzahl);
 }
 function ersatzTeil(D, zeileVon) {
   if (!D.einzeln || suchForm(D.suche || "")) return [];
   const uebungen = D.plan ? S.planEntwurf && S.planEntwurf.plan.tage[D.tag].uebungen : S.aktiv && S.aktiv.uebungen, x = uebungen && uebungen[D.xi];
   if (!x || (D.gruppe && D.gruppe !== uebung(x.u).gruppe)) return [];
-  const liste = ersatzListe(x.u, uebungen.map((y) => y.u));
+  const liste = ersatzListe(x.u, uebungen.map((y) => y.u), 5, nurKurzhanteln(D.plan ? S.planEntwurf.plan.optionen : (aktiverPlan() || {}).optionen)); // ab 3.201
   // ab 3.164: ohne andere Übung (z. B. Wadenheben) sagen, wo das andere Gerät steckt
   if (!liste.length) return variantenVon(uebung(x.u)).length ? [h("p", { class: "klein leise wahl-hinweis", "data-k": "wahl-ersatz-variante" }, "Nur ein anderes Gerät? Wähl es direkt an der Übung bei „Variante“.")] : [];
   return [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-ersatz" }, "Passt als Ersatz"),
@@ -1019,7 +1021,7 @@ function heuteVorschlag() {
   if (!muskeln.length) return { muskeln: [], ids: [] };
   const oft = {}; for (const tr of trainingsNeu().slice(0, 60)) if (!tr.mobility) for (const x of tr.uebungen) oft[x.u] = (oft[x.u] || 0) + 1;
   const pool = [...new Set([...Object.keys(oft), ...Object.keys(UEBUNGEN)])].filter((id) => { const u = uebung(id), m = muskelnVon(id);
-    return u.name !== "Unbekannte Übung" && !u.selten && !["Dehnen", "Ausdauer"].includes(u.gruppe) && standardBereich(id).einheit === "wdh" && m.haupt.length && !m.haupt.some((k) => muede.has(k)); });
+    return u.name !== "Unbekannte Übung" && (!nurKurzhanteln((aktiverPlan() || {}).optionen) || passtDaheim(id)) && !u.selten && !["Dehnen", "Ausdauer"].includes(u.gruppe) && standardBereich(id).einheit === "wdh" && m.haupt.length && !m.haupt.some((k) => muede.has(k)); });
   const ids = [], gedeckt = {}, je = {};
   for (let runde = 0; runde < 2 && ids.length < 5; runde++) for (const k of muskeln) {
     if (ids.length >= 5 || (runde && (gedeckt[k] || 0) >= 2)) continue; if (!runde && gedeckt[k]) continue;

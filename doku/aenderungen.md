@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.201.0: „Nur Kurzhanteln“ beim Plan
+
+- „Plan erstellen“ › „Anpassen“ › Ausstattung: Studio (wie bisher) oder Nur Kurzhanteln (mit Bank und Übungen am Boden).
+- „Übung tauschen“ und „Vorschlag für heute“ schlagen dann nur Passendes vor.
+- „Ohne Geräte“ gibt es nicht: ohne Klimmzugstange bliebe der Rücken ohne Zugübung.
+
 ## 3.200.0: Der erste Eindruck (mit leerem Speicher durchgespielt)
 
 - Erstes Öffnen: Die Startkarte sagt in einem Satz, was die App kann. Die drei mitgelieferten Vorlagen sind eine Zeile zum Aufklappen.
