@@ -22,6 +22,13 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
 
   await zeige('plan'); await p.click(k('plan-uebernehmen'));
   ok(/Tag 1 von 3/.test(await karte()), 'Karte sagt, welcher Tag dran ist');
+  // ab 3.221: einmal nach den Trainingszeiten fragen; Speichern merkt es sich
+  await p.click(k('kalender-karte-auf')); await p.click(k('kal-tag-5')); await p.click(k('kal-tag-5'));
+  ok(await p.locator(k('kalender-export')).count() === 1 && await p.locator('.kal-tag[aria-pressed="true"]').count() === 3, 'Kalenderfrage klappt auf, drei Tage wie der Plan');
+  const [datei] = await Promise.all([p.waitForEvent('download'), p.click(k('kal-speichern'))]);
+  ok(/Training: /.test(fs.readFileSync(await datei.path(), 'utf8')) && await p.locator(k('kalender-export') + ', ' + k('kalender-karte')).count() === 0, 'Nach dem Speichern fragt die App nicht mehr');
+  await p.evaluate(() => { delete window.__kb.S.db.einst.kalenderGesehen; delete window.__kb.S.db.einst.kalender; }); await zeige('training');
+  await p.click(k('kalender-karte-zu')); ok(await p.locator(k('kalender-karte')).count() === 0, '„Nicht jetzt“ blendet die Frage aus');
   await trainiere('2026-09-07T18:00:00+02:00');
   ok(await dran() === 1 && /heute schon trainiert/.test(await karte()), 'Nach Tag 1 ist Tag 2 dran, „heute schon trainiert“');
   await trainiere('2026-09-09T18:00:00+02:00', 2);

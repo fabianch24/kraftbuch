@@ -1,6 +1,15 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 25.12.2026, Version 3.220.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 25.12.2026, Version 3.221.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+
+## Dranbleiben (recherchiert 25.12.2026, gebaut in 3.221)
+Belegt: Ein fester Plan, wann trainiert wird, hilft ein wenig, eher mit Wiederholung (Meta-Analyse, 11 Studien: Effekt 0,15, mit Nachfassen 0,25; https://pmc.ncbi.nlm.nih.gov/articles/PMC6235272/). Starre Zeitfenster sind nicht besser als flexible (2.508 Google-Beschäftigte, https://www.library.hbs.edu/working-knowledge/unexpected-exercise-advice-for-the-super-busy-ditch-the-rigid-routine). Am stärksten wirkte in einer Großstudie mit 61.000 Studio-Mitgliedern ein kleiner Bonus für das Zurückkommen nach einem verpassten Training (+27 % Besuche, https://penntoday.upenn.edu/news/wharton-study-best-ways-boost-workout-habits). Vermutung, nicht belegt: Druck durch Serien und häufige Mitteilungen schreckt ab.
+
+Schon da: Plantag wird nachgeholt, „Kürzer?“, leichtere Vorschläge nach Pause, sanfter Anfang, Abschluss „letztes Mal → heute“, Kalender-Erinnerung (seit 3.221 auf der Startseite angeboten).
+
+Offene Ideen, nach Nutzen:
+- Nach 2 bis 3 Wochen Pause ein Satz an der Karte „Als Nächstes“: „Schön, dass du wieder da bist. Kurz reicht.“ mit „Kürzer?“ vorgewählt. Erst wenn die App echte Nutzer hat.
+- Echte Erinnerung nur an ausgelassenen Tagen (statt jede Woche): geht erst mit der Store-App (örtliche Mitteilungen, ohne Server).
 
 ## Wartet auf Fabians Ja
 

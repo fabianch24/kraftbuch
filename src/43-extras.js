@@ -623,7 +623,8 @@ function sanftBand(k) {
 // der Kalender des Handys schon: Tage und Uhrzeit wählen, „In den Kalender“ lädt eine .ics-Datei mit je einem wöchentlichen Termin pro Tag und
 // einer Erinnerung 30 Minuten vorher (iPhone: „Alle hinzufügen“). Ortszeit ohne Zeitzone, Dauer aus dem Schnitt der letzten Trainings (sonst 60 min).
 // Wahl in einst.kalender = { tage: [0..6, Montag = 0], zeit: "18:00" }.
-function kalenderWahl() { const K = S.db.einst.kalender || {}; return { tage: Array.isArray(K.tage) ? K.tage : [0, 2, 4], zeit: /^\d\d:\d\d$/.test(K.zeit || "") ? K.zeit : "18:00" }; }
+const KALENDER_TAGE = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] }; // ab 3.221: so viele wie der Plan hat
+function kalenderWahl() { const K = S.db.einst.kalender || {}, P = aktiverPlan(); return { tage: Array.isArray(K.tage) ? K.tage : KALENDER_TAGE[P ? planTage(P).length : 3] || [0, 2, 4], zeit: /^\d\d:\d\d$/.test(K.zeit || "") ? K.zeit : "18:00" }; }
 function kalenderSetzen(teil) { const E = S.db.einst; E.kalender = { ...kalenderWahl(), ...teil }; E.t = jetzt(); sichern(); render(); }
 function kalenderDauer() {
   const d = trainingsNeu().slice(0, 10).map((tr) => tr.ende - tr.start).filter((ms) => ms >= 15 * 60000 && ms <= 3 * 3600000);
@@ -650,11 +651,28 @@ function kalenderSpeichern() {
   if (!kalenderWahl().tage.length) { S.hinweis = "Wähl mindestens einen Tag."; return render(); }
   const blob = new Blob([kalenderText()], { type: "text/calendar;charset=utf-8" }), a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Trainingszeiten.ics" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  kalenderGesehen();
   S.hinweis = "Kalenderdatei gespeichert. Öffne sie, um die Termine hinzuzufügen."; render();
 }
-function kalenderTeil() {
+// ab 3.221: Die Funktion lag nur in den Einstellungen. Mit Plan fragt die Startseite einmal danach, in den ersten 12 Trainings oder nach
+// 14 Tagen Pause (feste Zeiten helfen beim Dranbleiben). „Nicht jetzt“ oder Speichern merkt sich einst.kalenderGesehen, dann nie wieder.
+function kalenderGesehen() { const E = S.db.einst; S.kalenderAuf = false; if (!E.kalenderGesehen) { E.kalenderGesehen = true; E.t = jetzt(); sichern(); } }
+function kalenderKarte() {
+  const E = S.db.einst, P = aktiverPlan();
+  if (!P || E.kalenderGesehen || (E.kalender && !S.kalenderAuf)) return null;
+  const trs = trainingsNeu().filter((tr) => !tr.mobility);
+  if (trs.length >= 12 && jetzt() - trs[0].start < 14 * TAG) return null;
+  const zu = () => { kalenderGesehen(); render(); };
+  if (S.kalenderAuf) return kalenderTeil(zu);
+  return h("section", { class: "karte stapel eng", "data-k": "kalender-karte" }, h("strong", null, "Wann trainierst du?"),
+    h("p", { class: "klein leise" }, "Feste Tage helfen beim Dranbleiben. Dein Handy-Kalender kann dich erinnern."),
+    h("div", { class: "zeile umbruch" }, knopf("Tage wählen", () => { S.kalenderAuf = true; render(); }, "kalender-karte-auf", "zweit klein"),
+      knopf("Nicht jetzt", zu, "kalender-karte-zu", "text-knopf klein")));
+}
+function kalenderTeil(zu) {
   const W = kalenderWahl();
-  return h("section", { class: "karte stapel", "data-k": "kalender-export" }, h("h2", null, "Trainingszeiten im Kalender"),
+  return h("section", { class: "karte stapel", "data-k": "kalender-export" },
+    h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Trainingszeiten im Kalender"), zu ? h("button", { type: "button", class: "text-knopf klein", "data-k": "kalender-karte-zu", onclick: zu }, "Schließen") : null),
     h("p", { class: "klein leise" }, "Wöchentliche Termine mit Erinnerung 30 Minuten vorher."),
     h("div", { class: "kal-tage", role: "group", "aria-label": "Trainingstage" }, tagKurz().map((t, i) => h("button", { type: "button", class: "kal-tag", "data-k": "kal-tag-" + i, "aria-pressed": W.tage.includes(i) ? "true" : "false",
       onclick: () => kalenderSetzen({ tage: W.tage.includes(i) ? W.tage.filter((x) => x !== i) : [...W.tage, i] }) }, t))),

@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.221.0 (25.12.2026): Trainingszeiten werden gefunden
+- Mit Plan fragt die Startseite einmal „Wann trainierst du?“ (erste 12 Trainings oder nach 14 Tagen Pause) und bietet die Kalenderdatei mit Erinnerung an. Die Funktion lag bisher nur in den Einstellungen. „Nicht jetzt“ oder Speichern, dann nie wieder.
+- Vorgewählt sind so viele Tage, wie der Plan hat.
+
 ## 3.220.0 (25.12.2026): Gelöschtes mit einem Tipp zurückholen
 - „Rückgängig“ gibt es jetzt nach jedem Löschen: auch Mahlzeit (mit Foto), Lauf, Körperwert, Fortschrittsfoto, Vorlage, Übung in der Vorlage, eigene Übung, „Plan beenden“ und „Training verwerfen“. Am PC auch mit Strg/Cmd+Z. Die Meldung sitzt jetzt unten über der Leiste (oben lag sie auf „Beenden“).
 - Mahlzeit, Lauf und Körperwert löschen ohne Rückfrage (Mahlzeit fragt noch, wenn ein Beitrag im Feed mit verschwindet; der kommt nicht zurück).
