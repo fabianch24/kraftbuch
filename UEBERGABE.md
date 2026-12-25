@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 25.12.2026, Version 3.211.0)
+# Übergabe Kraftbuch (Stand 25.12.2026, Version 3.212.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -27,6 +27,7 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 - Der Ablauf veröffentlicht jede Nacht main. Liegt main hinter dem Live-Stand, wird die Live-Seite zurückgesetzt (so passiert am 22.12.).
 - Parallele Threads nehmen dieselbe Versionsnummer und überschreiben sich: möglichst nur einer veröffentlicht, vorher origin/main holen.
 - Der Ablauf committet oft selbst Übersetzungen auf main.
+- Hilfetexte altern still: Karte „Neu im Kraftbuch“ (`neuKarte`), Einstiegskarte, Store-Texte (doku/app-stores.md, Abschnitt 5) und Willkommensmail bei größeren Änderungen mitziehen.
 - Freunde-Challenges brauchen neue Felder in `gymOk` (firestore.rules).
 - Neue Daten, Anbieter oder KI-Funktionen: Datenschutzseite, `kiDarf`, `kontoDatenLoeschen` mitziehen.
 - Den schwersten Fund bringt meist nicht die Test-Reihe, sondern die App mit leerem Speicher wie ein neuer Nutzer durchzuklicken.

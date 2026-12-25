@@ -966,7 +966,7 @@ function einstSeite(teil) {
   if (teil === "plan") return [
     karte("Trainingsplan", aktiverPlan() ? [h("p", null, h("strong", null, aktiverPlan().name), h("span", { class: "leise" }, ", " + aktiverPlan().tage.length + " Trainingstage im Wechsel")),
       h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), sicherKnopf("Plan beenden", () => { S.db.plan = { id: aktiverPlan().id, weg: true, t: jetzt() }; sichern(); render(); }, "plan-beenden", "klein text-knopf rot", "plan", "Wirklich beenden?"))]
-      : [h("p", { class: "leise klein" }, "Noch kein Plan. Er richtet sich nach Ziel, Zeit und Ausstattung."), h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-mehr", "klein haupt"))]),
+      : [h("p", { class: "leise klein" }, "Noch kein Plan. Er richtet sich nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln."), h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-mehr", "klein haupt"))]),
     kalenderTeil()]; // ab 3.55
   if (teil === "anzeige") return [laufenEinstellungTeil(), kartenWahlTeil()]; // ab 3.124, ab 3.67
   if (teil === "daten") return [

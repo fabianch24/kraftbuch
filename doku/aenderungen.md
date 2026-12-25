@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.212.0 (25.12.2026): Hilfe und Erklärungen auf Stand
+- Karte „Neu im Kraftbuch“ zeigt, was seit 3.150 dazukam (vorher Stand 3.133, 7 statt 12 Punkte).
+- Einstellungen: Der Plan richtet sich nach Trainingstagen und Zeit (nicht mehr „Ziel und Ausstattung“).
+- Willkommensmail: am iPhone muss man sich im Symbol vom Home-Bildschirm neu anmelden („Du bleibst angemeldet“ stimmte nicht).
+- Store-Texte und LIESMICH an die heutige App angeglichen.
+
 ## 3.211.0 (25.12.2026): Abschluss nach dem Training auf einen Blick
 - Je Übung der beste Satz „letztes Mal → heute“ (z. B. 40 × 10 → 42,5 × 10) mit ▲ ▼ =. Vorher stand dort die Änderung des geschätzten Maximums („+3,5 kg“ bei 2,5 kg mehr).
 - Darunter kurz, was ansteht („Nächstes Mal mehr Gewicht: 45 kg × 8“). Die längere Begründung steht nur noch, wenn es leichter wird. Die Rechnung ist unverändert.

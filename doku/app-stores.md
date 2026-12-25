@@ -44,7 +44,7 @@ Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungs
 - **Name (bis 30):** Kraftbuch: Trainingstagebuch (28 Zeichen). Vorher prüfen, ob der Name frei ist.
 - **Untertitel, nur Apple (bis 30):** Krafttraining, Plan, Studien (28)
 - **Kurzbeschreibung, nur Google (bis 80):** Sätze eintragen, Plan erstellen, Fortschritt sehen. Ohne Werbung. (65)
-- **Werbetext, nur Apple (bis 170):** Trag deine Sätze ein, und das Kraftbuch schlägt dir das nächste Gewicht vor. Mit Plan nach deinem Ziel, 700 Übungen mit Bildern und Studien, einfach erklärt. (157)
+- **Werbetext, nur Apple (bis 170):** Trag deine Sätze ein, und das Kraftbuch schlägt dir das nächste Gewicht vor. Plan nach deinen Tagen, 700 Übungen mit Bildern und Studien, einfach erklärt. (154)
 - **Schlüsselwörter, nur Apple (bis 100, Komma ohne Leerzeichen):** `gym,fitness,muskelaufbau,workout,hantel,sätze,wiederholungen,trainingsplan,tracker,bankdrücken` (94)
 - **Kategorie:** Gesundheit und Fitness. **Preis:** kostenlos. **Sprachen:** Deutsch, Englisch.
 - **Datenschutz:** https://fabians-kraftbuch.netlify.app/datenschutz.html
@@ -62,11 +62,13 @@ Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungs
 > • Pausenuhr, Aufwärmsätze und Scheibenrechner
 >
 > PLANEN
-> • Trainingsplan nach Ziel, Tagen, Zeit und Ausstattung
+> • Trainingsplan nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln
 > • Über 700 Übungen mit Bildern, Anleitung und Tipps
-> • Eigene Übungen und Vorlagen
+> • Eigene Übungen und Vorlagen, als Link an andere verschicken
+> • Wechsel von Strong oder Hevy: dein Verlauf kommt mit
 >
 > FORTSCHRITT
+> • Nach jedem Training: letztes Mal und heute im Vergleich
 > • Rekorde, Kurven und Sätze je Muskel und Woche
 > • Körpergewicht, Körpermaße und Fortschrittsfotos, die Fotos bleiben auf deinem Gerät
 >
@@ -100,7 +102,7 @@ Kein Tracking. Alles Folgende ist mit der Person verknüpft und dient nur der Ap
 Im Fragebogen angeben: Nutzer können Inhalte teilen (Feed, Kommentare), keine freie Unterhaltung mit Fremden, keine Werbung, KI-Antworten vorhanden, Gesundheits- und Fitnessthemen ja. Sonst überall nein. Die App selbst nennt 16 Jahre; mit Gemini muss es 18 sein (dann auch auf der Datenschutzseite ändern).
 
 ### Hinweise für die Prüfer (englisch, ins Feld „Review Notes“)
-> Kraftbuch is a strength training log. Training, plans, exercises and statistics work without an account. Sign-in is only needed for backup and the friends feed.
+> Kraftbuch is a strength training log. Training, plans, exercises and statistics work without an account. Sign-in is only needed for backup, the friends feed and the AI features.
 > Demo account: [E-Mail und Passwort eines eigens angelegten Testkontos, das mit einem zweiten Testkonto befreundet ist]
 > User content: friends join only through a personal invite link. Report or block: three dots on a post, long press on a comment, or the person's profile. Reports reach us by e-mail and are handled within 24 hours. A word filter checks posts and comments.
 > AI: the app asks for permission before anything is sent and names the providers. It can be turned off in Settings.

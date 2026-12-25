@@ -272,5 +272,20 @@
 "Alles in einer Datei. Laden fügt sie zu dem hinzu, was hier schon ist, und löscht nichts.": "Everything in one file. Loading adds it to what is already here and deletes nothing.",
 "Hat eine Übung in deiner Vorlage oder deinem Plan eine eigene Pause, gilt diese.": "If an exercise in your template or plan has its own rest time, that one applies.",
 "Übungen hinzufügen": "Add exercises",
-"Steht schon in der Vorlage.": "Already in the template."
+"Steht schon in der Vorlage.": "Already in the template.",
+"Weniger wischen beim Training": "Less swiping during a workout",
+"der abgehakte Satz bleibt stehen, der nächste kommt von selbst": "the ticked set stays put, the next one comes into view",
+"Nach dem Training auf einen Blick": "The workout at a glance",
+"je Übung letztes Mal und heute, und was beim nächsten Mal ansteht": "last time and today for each exercise, and what comes next",
+"Gewichtsschritt je Übung": "Weight step per exercise",
+"über die drei Punkte, zum Beispiel 5 kg am Latzug": "via the three dots, for example 5 kg on the lat pulldown",
+"Vorlage oder Plan verschicken": "Send a template or plan",
+"als Link, unten in der Vorlage oder in „Mein Plan“": "as a link, at the bottom of the template or in \"My plan\"",
+"Neuer Plan behält deine Änderungen": "A new plan keeps your changes",
+"und in „Mein Plan“ holst du den alten zurück": "and \"My plan\" brings the old one back",
+"Studien sagen, was du tun sollst": "Studies tell you what to do",
+"je Thema ein Satz ganz oben": "one sentence at the top of each topic",
+"Notizen, die wiederkommen": "Notes that come back",
+"die vom letzten Mal steht oben, dazu eine feste Notiz je Vorlage": "last time's note shows at the top, plus a fixed note per template",
+"Noch kein Plan. Er richtet sich nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln.": "No plan yet. It fits your training days and your time, also with dumbbells only."
 }
