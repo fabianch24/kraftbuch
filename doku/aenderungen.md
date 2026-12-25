@@ -1,5 +1,14 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.200.0: Der erste Eindruck (mit leerem Speicher durchgespielt)
+
+- Erstes Öffnen: Die Startkarte sagt in einem Satz, was die App kann. Die drei mitgelieferten Vorlagen sind eine Zeile zum Aufklappen.
+- Ist das Handy nicht auf Deutsch, steht dort „Show in English“ (vorher nur tief im Profil).
+- Nach dem ersten Training heißt es „So geht es beim nächsten Mal weiter“ statt eines Vergleichs, den es noch nicht gibt. Aufwärm-Hinweis kürzer.
+- Fortschritt ohne Training: kein leeres Säulenbild, bei den Muskeln steht, was später dort zu sehen ist.
+- Die Meldung „Trag erst das Gewicht ein“ verschwindet, sobald der Satz abgehakt ist.
+- Neue Übungen ohne Bild: Schrägbank-Brustpresse, Pullover-Maschine, Belt Squat, Pendulum Squat (auch beim Strong- und Hevy-Import erkannt).
+
 ## 3.199.0 (25.12.2026): Sicherung verliert nichts mehr still
 - Laden: Einstellungen gingen ganz verloren, wenn auf dem neuen Gerät schon etwas umgestellt war (z. B. nur die Farbe). Jetzt Feld für Feld.
 - Falsche Dateien schrieben Müll in die App. Jetzt wird zuerst alles geprüft; bei unbrauchbarer Datei ändert sich nichts, kaputte Einträge werden gezählt und ausgelassen.

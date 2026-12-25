@@ -94,6 +94,7 @@ function satzAbhaken(xi, si) {
   const v = vorschlag(x, si), kg = ohneKg ? 0 : s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? v.kg : brauchtGewicht(x.u) ? null : 0, wdh = s.wdh != null && s.wdh !== "" ? zahl(s.wdh) : v.wdh;
   if (kg == null) return gewichtFehlt(xi, si); // ab 3.150: vorher landete still ein Satz ohne Gewicht im Verlauf (null >= 0 ist wahr)
   if (!(kg >= 0) || !(wdh > 0)) { S.hinweis = ohneKg ? "Trag erst die Minuten ein." : "Trag erst Gewicht und Wiederholungen ein."; return render(); }
+  if (typeof S.hinweis === "string" && S.hinweis.startsWith("Trag erst")) S.hinweis = null; // ab 3.200: erledigte Meldung nicht stehen lassen
   s.kg = kg; s.wdh = wdh; s.ok = true; s.am = jetzt(); // ab 3.160: Zeit des Hakens, nur im laufenden Training (siehe vergessenSeit)
   if (s.art !== "w" && istHilfe(x.u)) { // Hilfe: Rekord ist weniger Hilfe, oder bei der wenigsten Hilfe mehr Wiederholungen
     const ort = ortAktuell(x.u), davor = [];

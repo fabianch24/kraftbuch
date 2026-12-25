@@ -46,7 +46,8 @@ const GERAETE = { lh: "Langhantel", kh: "Kurzhantel", ma: "Maschine", ka: "Kabel
 const UEBUNGEN = Object.fromEntries([
   ["bankdruecken", "Bankdrücken", "Brust", "lh"], ["schraegbank", "Schrägbankdrücken", "Brust", "lh"], ["kh-bank", "Kurzhantel-Bankdrücken", "Brust", "kh"],
   ["kh-schraeg", "Schrägbankdrücken mit Kurzhanteln", "Brust", "kh"], ["butterfly", "Butterfly an der Maschine", "Brust", "ma"], ["crossover", "Kabelzug-Crossover", "Brust", "ka"],
-  ["brustpresse", "Brustpresse", "Brust", "ma"], ["dips", "Dips", "Brust", "kg"], ["liegestuetze", "Liegestütze", "Brust", "kg"],
+  ["brustpresse", "Brustpresse", "Brust", "ma"], ["schraeg-brustpresse", "Schrägbank-Brustpresse", "Brust", "ma"], ["pullover-maschine", "Pullover-Maschine", "Rücken", "ma"],
+  ["belt-squat", "Belt Squat", "Beine", "ma"], ["pendulum-squat", "Pendulum Squat", "Beine", "ma"], // ab 3.200: häufige Geräte, die RepDB nicht hat (ohne Bild) ["dips", "Dips", "Brust", "kg"], ["liegestuetze", "Liegestütze", "Brust", "kg"],
   ["kreuzheben", "Kreuzheben", "Rücken", "lh"], ["lh-rudern", "Langhantelrudern", "Rücken", "lh"], ["klimmzuege", "Klimmzüge", "Rücken", "kg"],
   ["latziehen", "Latziehen", "Rücken", "ka"], ["kabelrudern", "Rudern am Kabel", "Rücken", "ka"], ["kh-rudern", "Einarmiges Kurzhantelrudern", "Rücken", "kh"],
   ["tbar", "T-Bar-Rudern", "Rücken", "lh"], ["hyperext", "Hyperextensions", "Rücken", "kg"], ["facepull", "Face Pulls", "Rücken", "ka"],
@@ -63,6 +64,7 @@ const UEBUNGEN = Object.fromEntries([
   ["kh-rdl", "Rumänisches Kreuzheben mit Kurzhanteln", "Beine", "kh"], ["vorgebeugt-seitheben", "Vorgebeugtes Seitheben", "Schultern", "kh"], ["kh-waden", "Wadenheben mit Kurzhanteln", "Beine", "kh"],
   ["kabelcurl-einarmig", "Einarmiger Bizepscurl am Kabel", "Arme", "ka"], // ab 3.17 (Fabian), Variante von Bizepscurl
 ].map(([id, name, gruppe, geraet]) => [id, { id, name, gruppe, geraet }]));
+for (const [id, en] of [["schraeg-brustpresse", "Incline Chest Press Machine"], ["pullover-maschine", "Pullover Machine"], ["belt-squat", "Belt Squat"], ["pendulum-squat", "Pendulum Squat"]]) UEBUNGEN[id].name_en = en;
 UEBUNGEN["sz-schraeg-skull"].alt = "Skullcrusher mit SZ-Stange auf der Schrägbank"; // ab 3.162 früherer Name (die übrigen stehen in werkzeug/namen_alt.json)
 /* Muskeln für „Sätze pro Muskel“: Hauptmuskel zählt einen Satz, Hilfsmuskel einen halben */
 const MUSKELN = [["brust", "Brust"], ["lat", "Breiter Rücken"], ["oben", "Oberer Rücken"], ["unten", "Unterer Rücken"], ["sv", "Vordere Schulter"], ["ss", "Seitliche Schulter"], ["sh", "Hintere Schulter"],
@@ -71,7 +73,7 @@ const MUSKEL_NAME = Object.fromEntries(MUSKELN);
 const MUSKEL_VON = {
   "sz-schraeg-skull": "trizeps|", "kabelcurl-einarmig": "bizeps|",
   bankdruecken: "brust|trizeps sv", schraegbank: "brust sv|trizeps", "kh-bank": "brust|trizeps sv", "kh-schraeg": "brust sv|trizeps", butterfly: "brust|sv", crossover: "brust|sv",
-  brustpresse: "brust|trizeps sv", dips: "brust trizeps|sv", liegestuetze: "brust|trizeps sv", kreuzheben: "po ham unten|quad oben", "lh-rudern": "lat oben|sh bizeps unten",
+  brustpresse: "brust|trizeps sv", "schraeg-brustpresse": "brust sv|trizeps", "pullover-maschine": "lat|brust trizeps", "belt-squat": "quad po|ham", "pendulum-squat": "quad po|", dips: "brust trizeps|sv", liegestuetze: "brust|trizeps sv", kreuzheben: "po ham unten|quad oben", "lh-rudern": "lat oben|sh bizeps unten",
   klimmzuege: "lat|bizeps oben", latziehen: "lat|bizeps oben", kabelrudern: "oben lat|bizeps sh", "kh-rudern": "lat oben|bizeps sh", tbar: "oben lat|bizeps sh", hyperext: "unten po|ham",
   facepull: "sh oben|", kniebeugen: "quad po|unten", frontkniebeugen: "quad|po oben", beinpresse: "quad po|", rdl: "ham po|unten", "kh-rdl": "ham po|unten", ausfall: "quad po|ham",
   bulgarisch: "quad po|ham", beinstrecker: "quad|", beinbeuger: "ham|", hipthrust: "po|ham", waden: "waden|", "kh-waden": "waden|", goblet: "quad po|",
@@ -104,7 +106,7 @@ const EINST_START = { pause: 90, schritt: 2.5, stange: 20, szStange: 10, reserve
 // Pause je Übung (ab 2.3, Fabian): große Grundübungen 2:30, andere Grundübungen 2:00, Isolationsübungen 1:15. Grundlage: Bei Grundübungen
 // bringen längere Pausen (etwa 2 bis 3 Minuten) mehr Kraft und Muskelaufbau als 1 Minute (Schoenfeld et al. 2016; Grgic et al. 2017).
 const GRUND_GROSS = new Set(["kreuzheben", "kniebeugen", "frontkniebeugen", "beinpresse", "rdl", "kh-rdl", "bankdruecken", "schraegbank", "lh-rudern", "hipthrust", "bulgarisch", "tbar"]);
-const GRUND = new Set([...GRUND_GROSS, "kh-bank", "kh-schraeg", "brustpresse", "dips", "liegestuetze", "klimmzuege", "latziehen", "kabelrudern", "kh-rudern", "ausfall", "goblet", "schulterdruecken", "kh-schulter", "arnold", "enges-bank"]);
+const GRUND = new Set([...GRUND_GROSS, "kh-bank", "kh-schraeg", "brustpresse", "dips", "liegestuetze", "klimmzuege", "latziehen", "kabelrudern", "kh-rudern", "ausfall", "goblet", "schulterdruecken", "kh-schulter", "arnold", "enges-bank", "schraeg-brustpresse", "belt-squat", "pendulum-squat"]);
 const pauseFuer = (u) => { const k = KATALOG[u];
   if (S.db.einst.pauseAuto === false || (!UEBUNGEN[u] && !k)) return S.db.einst.pause || 90;
   if (k) return k.art !== "v" ? 75 : (k.geraet === "lh" || k.geraet === "sm") && /quad|ham|po|brust|lat/.test(k.haupt) ? 150 : 120;

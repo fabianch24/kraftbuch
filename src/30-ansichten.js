@@ -277,18 +277,19 @@ function viewStart() {
     laufenAn() ? knopf([ic("laufen"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "start-lauf", "zweit breit") : null, // ab 3.125
     einHinweis(speicherKarte(), leichtKarte(false), monatKarte(), sicherungKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
     erholungKarte(), // ab 3.39: nach der Hauptaktion, vor den Vorlagen
-    ...vorlagenTeil(vorlagen, mitPlan), // ab 3.24 vor „Essen heute“ (Training ist die Hauptsache der Seite), ab 3.153 mit Plan eingeklappt
+    ...vorlagenTeil(vorlagen, mitPlan, ganzNeu() && vorlagen.every((v) => v.id.startsWith("start-"))), // ab 3.24 vor „Essen heute“ (Training ist die Hauptsache der Seite), ab 3.153 mit Plan eingeklappt, ab 3.200 auch beim ersten Öffnen
     h("div", { class: "neben" }, essenTeil(), mobilityTeil()),
   ];
 }
 // ab 3.153 (Fabian: „was zu viel ist, was verwirrend ist“): Mit Plan steht der nächste Tag schon oben, die Vorlagen (dieselben Plan-Tage noch einmal) sind
 // deshalb eine Zeile zum Aufklappen. Ob offen oder zu, merkt sich das Gerät (kb-vorlagen-auf). Ohne Plan wie bisher.
-function vorlagenTeil(vorlagen, mitPlan) {
-  const auf = !mitPlan || ls.get("kb-vorlagen-auf", false), um = () => { ls.set("kb-vorlagen-auf", !auf); if (auf) S.bibAuf = false; render(); };
+// ab 3.200: ebenso beim allerersten Öffnen, solange es nur die drei mitgelieferten gibt (sie standen neben „Womit willst du anfangen?“ als weitere Wahl).
+function vorlagenTeil(vorlagen, mitPlan, neu) {
+  const auf = !(mitPlan || neu) || ls.get("kb-vorlagen-auf", false), um = () => { ls.set("kb-vorlagen-auf", !auf); if (auf) S.bibAuf = false; render(); };
   if (!auf) return [h("div", { class: "neben" }, h("section", { class: "neben-zeile" }, h("button", { type: "button", class: "neben-haupt", "data-k": "vorlagen-auf", "aria-expanded": "false", onclick: um },
-    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Vorlagen"), h("span", { class: "klein leise" }, "Deine Trainingstage, eigene und fertige Vorlagen")), ic("rechts"))))];
+    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Vorlagen"), h("span", { class: "klein leise" }, neu ? "Eigene anlegen oder fertige nehmen" : "Deine Trainingstage, eigene und fertige Vorlagen")), ic("rechts"))))];
   return [h("div", { class: "zeile abstand" },
-    mitPlan ? h("h2", { class: "dehn" }, h("button", { type: "button", class: "titel-klapp", "data-k": "vorlagen-auf", "aria-expanded": "true", onclick: um }, h("span", null, "Vorlagen"), ic("hoch"))) : h("h2", { class: "dehn" }, "Vorlagen"),
+    mitPlan || neu ? h("h2", { class: "dehn" }, h("button", { type: "button", class: "titel-klapp", "data-k": "vorlagen-auf", "aria-expanded": "true", onclick: um }, h("span", null, "Vorlagen"), ic("hoch"))) : h("h2", { class: "dehn" }, "Vorlagen"),
     h("button", { type: "button", class: "text-knopf", "data-k": "vorlagen-bib", onclick: () => { S.bibAuf = !S.bibAuf; render(); } }, "Fertige"), h("button", { type: "button", class: "text-knopf", "data-k": "vorlage-neu", onclick: () => neueVorlage() }, "Neue Vorlage")),
     bibliothekTeil(), // ab 3.75
     vorlagen.length ? vorlagenGruppiert(vorlagen) : leer("Noch keine Vorlagen. Erstell einen Plan, leg eine Vorlage an oder speichere ein Training als Vorlage.")];
@@ -1133,7 +1134,7 @@ function dialog() {
       h("div", { class: "stapel eng mitte", "data-k": "bewerten" }, h("p", { class: "klein leise" }, "Wie war dein Training?"), sterneWahl(tr)),
       h("div", { class: "mitte" }, mitKnopf(tr, tr.id)),
       rek.length ? h("p", { class: "gold" }, ic("pokal"), " Rekorde: " + [...new Set(rek)].join(", ")) : null,
-      h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, h("p", { class: "klein leise" }, "Im Vergleich zum letzten Mal (bester Satz, geschätztes Maximum)"),
+      h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, h("p", { class: "klein leise" }, trainingRueckmeldung(tr).every((r) => r.diff == null) ? "So geht es beim nächsten Mal weiter" : "Im Vergleich zum letzten Mal (bester Satz, geschätztes Maximum)"),
         trainingRueckmeldung(tr).map((r, i) => h("div", { class: "rueck-zeile stapel eng", "data-k": "rueck-" + i },
           h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, r.name), r.diff == null ? h("span", { class: "klein leise" }, r.neuerBereich ? "Neuer Bereich" : "Erstes Mal")
             : h("span", { class: "klein fett " + (r.diff && (r.diff > 0) !== !!r.hilfe ? "plus" : r.diff ? "minus" : "leise") }, (r.diff > 0 ? "+" : r.diff < 0 ? "−" : "±") + kgText(Math.abs(r.diff)) + (r.hilfe ? " " + r.einheit + " Hilfe" : r.wdh ? " Wiederholungen" : " " + r.einheit))),

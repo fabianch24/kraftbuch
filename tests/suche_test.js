@@ -21,15 +21,15 @@ const ERSTE = { 'rdl': 'rdl', 'flachbank': 'bankdruecken', 'military': 'schulter
   ok(!(await ids('rücken')).includes('bankdruecken'), '„Rücken“ findet kein Bankdrücken');
   ok((await ids('unterarm')).length > 3, '„Unterarm“ findet Unterarm-Übungen');
   await p.evaluate(() => window.__kb.zeige('uebungen'));
-  await p.fill(k('suche'), 'Pendulum Squat');
+  await p.fill(k('suche'), 'Kraftturm Zzz');
   ok(/Keine Übung gefunden/.test(await p.innerText(k('nichts'))), 'ohne Treffer steht das da');
   await p.click(k('eigene-uebung'));
-  ok(await p.inputValue(k('neu-name')) === 'Pendulum Squat', 'eigene Übung: der gesuchte Name steht schon da');
+  ok(await p.inputValue(k('neu-name')) === 'Kraftturm Zzz', 'eigene Übung: der gesuchte Name steht schon da');
   await p.click(k('neu-los'));
-  ok((await ids('pendulum')).length === 1, 'angelegt und gefunden');
+  ok((await ids('kraftturm zzz')).length === 1, 'angelegt und gefunden');
   await p.evaluate(() => window.__kb.zeige('training')); await p.click(k('start-leer'));
   if (await p.locator(k('uebung-dazu')).count()) {
-    await p.click(k('uebung-dazu')); await p.fill(k('wahl-suche'), 'Belt Squat'); await p.click(k('nichts-anlegen')); await p.click(k('neu-los'));
+    await p.click(k('uebung-dazu')); await p.fill(k('wahl-suche'), 'Qxv Gerät'); await p.click(k('nichts-anlegen')); await p.click(k('neu-los'));
     ok(await p.innerText(k('wahl-los')) === 'Hinzufügen (1)', 'aus der Auswahl angelegt: zurück und gleich ausgewählt');
   } else ok(false, 'Training gestartet');
   ok(!fehler.length, 'keine Seitenfehler ' + fehler.join(' | '));

@@ -25,7 +25,7 @@ for (const f of fs.readdirSync(path.join(HIER, 'src')).filter((f) => /^\d\d-.*\.
 }
 for (const v of Object.values(dict)) woerter(v).forEach((w) => englisch.add(w.toLowerCase()));
 // Gleich in beiden Sprachen oder Eigennamen
-for (const w of 'kraftbuch training google apple health netlify strong hevy gym kg lb km min sek kcal deutsch english ok app pdf csv txt ki ai pro plank dips push pull fabian iphone ipad android pc qr link foto video push tutorial rpe rir hiit trx sz mo sag quad'.split(' ')) englisch.add(w);
+for (const w of 'kraftbuch training google apple health netlify strong hevy gym kg lb km min sek kcal deutsch english ok app pdf csv txt ki ai pro plank dips push pull belt pendulum fabian iphone ipad android pc qr link foto video push tutorial rpe rir hiit trx sz mo sag quad'.split(' ')) englisch.add(w);
 const istDeutsch = (w) => /[äöüÄÖÜß]/.test(w) || (deutsch.has(w.toLowerCase()) && !englisch.has(w.toLowerCase()));
 
 const funde = new Map(); // Text -> wo

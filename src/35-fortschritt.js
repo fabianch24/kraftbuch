@@ -192,7 +192,7 @@ function fsUeberblick() {
     alle.length ? null : leer("Nach deinem ersten Training siehst du hier deine Woche."),
     kalender(),
     wochenVergleich(), // ab 3.48
-    h("section", { class: "karte stapel" }, h("h2", null, "Arbeitssätze pro Woche"), saeulen(wochenVerlauf(8))),
+    alle.length ? h("section", { class: "karte stapel" }, h("h2", null, "Arbeitssätze pro Woche"), saeulen(wochenVerlauf(8))) : null,
     laufenKarte(), // ab 3.124 (nur mit Zusatz „Laufen“)
     alle.length ? h("p", { class: "klein leise mitte", "data-k": "fs-gesamt" }, "Insgesamt " + alle.length + (alle.length === 1 ? " Training, " : " Trainings, ") + kgText(Math.round(tonnen * 10) / 10) + " Tonnen, " + rekorde + (rekorde === 1 ? " Rekord" : " Rekorde")) : null];
 }
@@ -200,7 +200,7 @@ function fsRekorde30() { return trainingsNeu().filter((tr) => tr.start >= jetzt(
 function fsMuskeln() {
   const { n, quellen } = saetzeProMuskel(jetzt() - 7 * TAG);
   return [
-    h("section", { class: "karte stapel", "data-k": "fs-muskeln" }, h("h2", null, "Sätze pro Muskel"), h("p", { class: "klein leise" }, "Letzte 7 Tage, Hilfsmuskeln zählen halb."),
+    h("section", { class: "karte stapel", "data-k": "fs-muskeln" }, h("h2", null, "Sätze pro Muskel"), h("p", { class: "klein leise" }, trainingsNeu().length ? "Letzte 7 Tage, Hilfsmuskeln zählen halb." : "Nach deinem ersten Training färben sich hier die trainierten Muskeln."),
       muskelKarte(n), muskelBalken(n, quellen), h("button", { type: "button", class: "text-knopf links", "data-k": "fs-volumen", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Was Studien zum Trainingsvolumen sagen")),
     muskelVerlaufTeil(), // ab 3.52
     balanceTeil()]; // ab 3.72

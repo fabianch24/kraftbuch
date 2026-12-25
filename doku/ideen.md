@@ -6,7 +6,7 @@ Stand 25.12.2026, Version 3.195.0. Grundlage: Vergleich mit Hevy, Strong, Alpha 
 Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182, das Zusammenlegen eigener Übungen mit 3.186 erledigt.
 
 1. **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
-- Fehlende Geräte (nicht bei RepDB, ohne Bild): Schrägbank-Brustpresse, Pullover-Maschine, Belt Squat, Pendulum Squat. Heute legt man sie selbst an (3.198).
+- **Nur Kurzhanteln daheim** (beim Durchspielen 3.200 gefunden): „Plan erstellen“ plant immer fürs Studio (Beinpresse, Kabelzug). Die Rechnung für Kurzhanteln gibt es schon (`geraete: "kurzhantel"`), nur keinen Schalter. Weil Fabian die Frage nach dem Ort gestrichen hat (3.6), nur mit seinem Ja, dann am besten als Schalter unter „Anpassen“.
 - Adduktoren und Unterarme zählen nicht in „Sätze pro Muskel“; zwei weitere Zeilen dort würden es voller machen.
 
 Nicht übernommen: Video je Satz und Erholungs-Schätzung je Muskel (viel Aufwand, wenig belegt), Apple-Watch (erst mit der Store-App).

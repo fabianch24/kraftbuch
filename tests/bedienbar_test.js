@@ -11,7 +11,8 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   const seite = async (breite, hoehe) => {
     const ctx = await b.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: true, locale: 'de-DE', serviceWorkers: 'block', reducedMotion: 'reduce' });
     await ctx.addInitScript(() => { window.__kb_test = true; }); await ctx.route(/\/firebase\//, (r) => r.abort());
-    const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => fehler.push(e.message)); await p.goto('http://localhost:' + server.address().port + '/'); await p.waitForFunction(() => window.__kb && window.__kb.zeige);
+    const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => fehler.push(e.message)); await p.goto('http://localhost:' + server.address().port + '/'); await p.waitForFunction(() => window.__kb && window.__kb.zeige); await p.click('[data-k="vorlagen-auf"]'); // ab 3.200 beim ersten Öffnen eingeklappt
+   
     return p; };
   const p = await seite(390, 844);
   const fokus = () => p.evaluate(() => { const a = document.activeElement; return a === document.body ? '' : a.getAttribute('data-k') || a.tagName.toLowerCase(); });

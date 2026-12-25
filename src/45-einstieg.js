@@ -59,7 +59,7 @@ function aufwaermZeile(x, xi) {
   const A = S.aktiv;
   if (A.mobility || A.leicht || trainingsNeu().length >= 3 || x.saetze.some((s) => s.ok)) return null;
   if (A.uebungen.findIndex((y) => grosseGrundUebung(y.u)) !== xi || A.uebungen.some((y) => y.saetze.some((s) => s.art === "w"))) return null;
-  return h("p", { class: "klein leise", "data-k": "aufwaerm-tipp" }, "Aufwärmen: über die drei Punkte oben kommt ein leichter Satz davor" + (S.db.einst.aufwaermAuto !== false ? ", ab 30 kg macht das Kraftbuch das künftig selbst." : "."));
+  return h("p", { class: "klein leise", "data-k": "aufwaerm-tipp" }, "Aufwärmen: über die drei Punkte oben." + (S.db.einst.aufwaermAuto !== false ? " Ab 30 kg macht das Kraftbuch das künftig selbst." : ""));
 }
 // Haken ohne Gewicht: Satz bleibt offen und das Feld ist gleich bereit zum Tippen
 function gewichtFehlt(xi, si) {
@@ -67,13 +67,19 @@ function gewichtFehlt(xi, si) {
   const f = document.querySelector('[data-k="kg-' + xi + "-" + si + '"]'); if (f) f.focus();
 }
 
+// ab 3.200: Die App startet auf Deutsch. Ist das Handy anders eingestellt, steht beim ersten Öffnen ein Knopf für Englisch da (vorher nur im Profil unter
+// „Sprache und Aussehen“, auf Deutsch kaum zu finden). Bewusst kein stilles Umstellen: Die Sprache wandert mit dem Konto auf alle Geräte.
+const englischKnopf = () => ((S.db.einst.sprache || "de") === "de" && !/^de\b/i.test(navigator.language || "de")
+  ? h("button", { type: "button", class: "text-knopf links", "data-k": "start-englisch", translate: "no", lang: "en", onclick: () => { document.documentElement.lang = "en"; S.db.einst.sprache = "en"; S.db.einst.t = jetzt(); sichern(); render(); } }, "Show in English") : null);
+
 // Startseite, solange es weder Training noch Plan gibt: eine Frage, ein klarer Hauptknopf, die anderen Wege als Zeilen
 const ganzNeu = () => !trainingsNeu().length && !aktiverPlan();
 function einstiegKarte() {
   const zeile = (k, titel, text, klick) => h("button", { type: "button", class: "zeile einst-zeile", "data-k": k, onclick: klick },
     h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, titel), h("span", { class: "klein leise" }, text)), ic("rechts"));
   return h("section", { class: "karte stapel einstieg", "data-k": "einstieg" }, h("h2", null, "Womit willst du anfangen?"),
-    h("p", { class: "leise" }, "Sag, wie oft und wie lange du trainierst. Das Kraftbuch stellt dir Übungen, Sätze und Wiederholungen zusammen."),
+    h("p", { class: "leise" }, "Trag deine Sätze ein, das Kraftbuch sagt dir, wann du mehr Gewicht nehmen kannst. Den Plan dazu stellt es dir nach zwei Fragen zusammen, ohne Anmeldung."),
+    englischKnopf(),
     knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "haupt breit"),
     h("div", { class: "einstieg-wege" },
       zeile("start-leer", "Leeres Training starten", "Du suchst die Übungen selbst aus", () => starteTraining(null)),
