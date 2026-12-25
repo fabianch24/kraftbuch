@@ -1,5 +1,5 @@
 // Eigene KI des Kraftbuchs (ki/kern.mjs): Ablauf mit nachgestellten Modellen, ohne Netz. Aufruf: node tests/ki_test.mjs
-import { erstelle, feldAus, absatzKurz, MODELLE, GRENZE, Fehler } from "../ki/kern.mjs";
+import { erstelle, feldAus, absatzKurz, MODELLE, GRENZE, ZEICHEN, Fehler } from "../ki/kern.mjs";
 let fehler = 0; const ok = (b, t) => { console.log((b ? "OK   " : "FEHLER ") + t); if (!b) fehler++; };
 const STUDIEN = { eintraege: [
   { titel: "Dose response", autoren: "Pelland", jahr: 2026, art: "Metaanalyse", thema: "volumen", kurz: "Mehr Sätze, mehr Wachstum.", ergebnis: "Abnehmender Nutzen.", praxis: "Sätze erhöhen.", pmid: "41343037" },
@@ -95,6 +95,16 @@ const ENV = { GROQ_API_KEY: "g", GEMINI_API_KEY: "m" };
   ok(/ärztlich abklären/.test(b.antwort), "Bei Schmerzen steht immer der Hinweis zum Arzt dabei");
   b = await fr({ antwort: "Dabei helfe ich nicht.", thema: false }, "Wer wird Kanzler?");
   ok(b.wissen === false, "Fachfremde Frage: kein Kennzeichen");
+  // ab 3.222: die Anfrage bleibt klein genug für Groq (8000 Tokens je Minute), auch mit vielen Studien und langem Gespräch
+  {
+    const viele = { eintraege: Array.from({ length: 200 }, (_, i) => ({ titel: "Study " + i, autoren: "A", jahr: 2020, thema: "volumen", kurz: "k".repeat(300), ergebnis: "e".repeat(600), praxis: "p".repeat(300) })) };
+    let gesendet = null;
+    const gross = erstelle({ env: (k) => ENV[k], studienUrl: "https://kraftbuch.test/studien.json", pruefeToken: async () => NUTZER, fetch: async (u, o) => { if (String(u).endsWith("/studien.json")) return new Response(JSON.stringify(viele)); gesendet = JSON.parse(o.body).messages; return new Response(JSON.stringify({ choices: [{ message: { content: '{"antwort":"Ja [S1].","urteil":"Gut."}' } }] })); } });
+    const laenge = () => gesendet[0].content.length + gesendet[1].content.length;
+    const alt = { frage: "f".repeat(300), antwort: "a".repeat(600) };
+    await gross.bearbeite({ token: "gut", daten: { was: "studienfrage", frage: "Wie viele Sätze? ".repeat(30), verlauf: [alt, alt, alt] } });
+    ok(laenge() <= ZEICHEN + 200 && /\[S12\][^\n]*Ergebnis: /.test(gesendet[1].content) && /\[S14\]/.test(gesendet[1].content), "Studienfrage bleibt in der Größe (" + laenge() + " Zeichen), die ersten Studien mit Ergebnis");
+  }
   console.log(fehler ? fehler + " Fehler" : "Eigene KI: alles ok");
   process.exit(fehler ? 1 : 0);
 })();

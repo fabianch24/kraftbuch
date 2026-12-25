@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.222.0 (25.12.2026): KI-Fragen verbrauchen ein Drittel weniger
+- Studienfragen schicken statt rund 7.500 nur rund 5.000 Tokens: dieselbe Zahl Studien (etwa 30), aber nur die 12 passendsten mit Ergebnis und Praxis, die übrigen als Kurzfassung.
+- Grund: Groq nimmt kostenlos höchstens 8.000 Tokens je Minute (Anfrage und erlaubte Antwort). Die alte Größe (rund 9.600) lag darüber, darum lief jede Frage über die knapperen Ersatz-Kontingente.
+- Verglichen (kostenloses Gemini-Modell, deutsch, englisch, Schmerzen, Dropsätze): Antworten gleichwertig. Rückmeldung zum Plan unverändert (gekürzt war sie blasser, darum verworfen). Essensfoto unverändert (wird schon auf 640 Pixel verkleinert).
+
 ## 3.221.0 (25.12.2026): Trainingszeiten werden gefunden
 - Mit Plan fragt die Startseite einmal „Wann trainierst du?“ (erste 12 Trainings oder nach 14 Tagen Pause) und bietet die Kalenderdatei mit Erinnerung an. Die Funktion lag bisher nur in den Einstellungen. „Nicht jetzt“ oder Speichern, dann nie wieder.
 - Vorgewählt sind so viele Tage, wie der Plan hat.

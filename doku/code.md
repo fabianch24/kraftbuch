@@ -64,6 +64,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 
 ## KI (`ki/kern.mjs`)
 - Studienfragen antworten immer, ohne Studie aus Trainingswissen (`wissen`), nie erfundene Quellen (`ohneErfundenes`). Studienauswahl über `THEMA_WORT` (neues Studienthema dort eintragen). Neue Server-Meldungen in `src/i18n_fix.json`.
+- Größe: Studienfragen bleiben unter `ZEICHEN` (Groq: 8.000 Tokens je Minute samt `max`), `passende` kürzt ab der 13. Studie auf die Kurzfassung. Längerer System-Text geht von den Studien ab. Trainingsplan absichtlich nicht gekürzt.
 - Essensfoto: Schritt `essen`. Testfragen ohne App-Schlüssel: `ki_frage` der KI-Zentrale mit demselben System-Text, Fotos mit `bild_ansehen`.
 - Studien: `werkzeug/studien.mjs` (entfernt zurückgezogene Arbeiten). PubMed ist aus der Cloud gesperrt, nicht umgehen.
 - Je Thema steht ein von Hand geschriebener Satz (`STUDIEN_TIPPS`, src/30-ansichten.js): neues Thema dort eintragen, Sätze müssen zu den Vorschlägen der App passen und mit neuen Studien stimmen bleiben. Neue Felder an Studien auch in `felder` (bauen.py) aufnehmen, sonst fehlen sie in der App (so bei `en` passiert).

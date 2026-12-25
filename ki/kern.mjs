@@ -5,7 +5,7 @@
 // Anmeldung mit dem Firebase-Ausweis der App (Projekt FIREBASE_PROJEKT, bis zum eigenen Firebase das gemeinsame „prufungstrainer“).
 // Modelle: kostenlose Kontingente, der Reihe nach, bis eines antwortet. Schlüssel als Umgebungsvariablen der Kraftbuch-Seite
 // (setzt .github/workflows/gym.yml aus den GitHub-Geheimnissen).
-export const VERSION = "3.192"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
+export const VERSION = "3.222"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
 const JWK_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 // Je Modell mehrere Namen: Anbieter benennen Modelle um, der erste, den es gibt, wird gemerkt.
 export const MODELLE = [
@@ -15,6 +15,9 @@ export const MODELLE = [
   { id: "gemini-flash", art: "gemini", basis: "https://generativelanguage.googleapis.com/v1beta", schluessel: "GEMINI_API_KEY", namen: ["gemini-flash-latest", "gemini-3.6-flash", "gemini-2.5-flash"], denkt: 1500 },
   { id: "groq-klein", art: "openai", basis: "https://api.groq.com/openai/v1", schluessel: "GROQ_API_KEY", namen: ["openai/gpt-oss-20b"], maxFeld: "max_completion_tokens", extra: { reasoning_effort: "low" }, denkt: 800 },
 ];
+// ab 3.222: Groq nimmt kostenlos höchstens 8000 Tokens je Minute, Anfrage und erlaubte Antwort zusammen. Mit 30 bis 40 vollen Studien
+// (rund 9600) wurde jede Frage abgelehnt und lief über die knappen Ersatz-Kontingente. So viele Zeichen (rund 4,2 je Token) passen bei Studienfragen hinein.
+export const ZEICHEN = 21000;
 export const GRENZE = { proStunde: 10, proTag: 30, alleTag: 400 }; // je Instanz der Funktion: eine Bremse, keine Garantie
 
 const TRAININGSPLAN = `Du gibst eine Rückmeldung zu einem Krafttrainingsplan. Grundlage sind nur die STUDIEN unten, jede mit Nummer [S1], [S2] und so weiter.
@@ -143,8 +146,9 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
     studienStand = { t: jetzt(), liste };
     return liste;
   }
-  const studienBlock = (liste, mitPraxis) => liste.map((e, i) => "[S" + (i + 1) + "] " + e.titel + " (" + [e.autoren, e.jahr, e.art].filter(Boolean).join(", ") + "). Kurz: " + e.kurz
-    + (typeof e.ergebnis === "string" ? " Ergebnis: " + e.ergebnis.slice(0, 450) : "") + (mitPraxis && typeof e.praxis === "string" ? " Praxis: " + e.praxis.slice(0, 250) : "")).join("\n");
+  const studieText = (e, voll, mitPraxis) => e.titel + " (" + [e.autoren, e.jahr, e.art].filter(Boolean).join(", ") + "). Kurz: " + e.kurz
+    + (voll && typeof e.ergebnis === "string" ? " Ergebnis: " + e.ergebnis.slice(0, 450) : "") + (voll && mitPraxis && typeof e.praxis === "string" ? " Praxis: " + e.praxis.slice(0, 250) : "");
+  const studienBlock = (auswahl) => auswahl.texte.map((t, i) => "[S" + (i + 1) + "] " + t).join("\n");
   const belegeVon = (texte, j, liste) => {
     const nrn = new Set([...texte.join(" ").matchAll(/\bS(\d{1,2})\b/g)].map((m) => +m[1]).concat((j && Array.isArray(j.studien) ? j.studien : []).map((x) => +String(x).replace(/\D/g, ""))));
     return [...nrn].filter((n) => n >= 1 && n <= liste.length).sort((a, b) => a - b).map((n) => { const e = liste[n - 1];
@@ -164,12 +168,19 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
 
   // Ab 3.20 (Fabian: „mehr Studien, und die KI soll ins Internet schauen, falls es zu der Frage keine Studie in der App gibt“):
   // passende Studien nach Stichworten statt der ersten 60, und PubMed (Metaanalysen, Übersichtsarbeiten, randomisierte Studien) als Ergänzung.
-  function passende(liste, text, n) {
+  // Nach Stichworten die passendsten zuerst: die ersten „voll“ mit Ergebnis (und Praxis), danach nur die Kurzfassung, bis „zeichen“ erreicht ist.
+  function passende(liste, text, { voll, zeichen, mitPraxis }) {
     const woerter = [...new Set(String(text).toLowerCase().normalize("NFC").split(/[^a-zäöüß0-9]+/).filter((w) => w.length >= 4 && !FUELLWOERTER.has(w)))];
     const themen = new Set(Object.keys(THEMA_WORT).filter((k) => THEMA_WORT[k].test(text)));
     const punkte = liste.map((e, i) => { const t = [e.titel, e.kurz, e.ergebnis, e.praxis, e.thema].filter((x) => typeof x === "string").join(" ").toLowerCase();
       return { e, i, p: woerter.reduce((a, w) => a + (t.includes(w) ? 1 : t.includes(w.slice(0, 5)) ? 0.5 : 0), 0) + (e.kern ? 0.2 : 0) + (themen.has(e.thema) ? (e.kern ? 8 : 6) : 0) }; });
-    return punkte.sort((a, b) => b.p - a.p || a.i - b.i).slice(0, n).sort((a, b) => a.i - b.i).map((x) => x.e);
+    const gewaehlt = []; let laenge = 0;
+    for (const x of punkte.sort((a, b) => b.p - a.p || a.i - b.i).slice(0, 40)) {
+      const t = studieText(x.e, gewaehlt.length < voll, mitPraxis); if (gewaehlt.length && laenge + t.length + 8 > zeichen) break;
+      laenge += t.length + 8; gewaehlt.push({ ...x, t });
+    }
+    gewaehlt.sort((a, b) => a.i - b.i);
+    return { liste: gewaehlt.map((x) => x.e), texte: gewaehlt.map((x) => x.t) };
   }
   const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
   const xmlText = (x) => String(x || "").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
@@ -249,10 +260,11 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
     async trainingsplan(d, nutzer, ende) {
       if (!d.plan || typeof d.plan !== "object" || !Array.isArray(d.plan.tage) || !d.plan.tage.length) throw new Fehler(400, "eingabe");
       const alle = await studienLaden(), rest = zaehle(nutzer);
-      // ab 3.20 mehr Studien: zum Plan die Kernarbeiten und passende Themen, höchstens 40 (sonst wird die Anfrage zu groß)
-      const studien = passende(alle, "volumen sätze frequenz häufigkeit wiederholungen pausen versagen übungen programm muskel " + planText(d), 40);
       const system = d.sprache === "en" ? TRAININGSPLAN.replace("5. Deutsch, kurz, freundlich, du-Form, keine Abkürzungen außer kg.", "5. " + ENGLISCH + " Kurz, freundlich, keine Abkürzungen außer kg.") : TRAININGSPLAN;
-      const r = await frage({ system, max: 1200, text: "STUDIEN:\n" + studienBlock(studien, false) + "\n\nPLAN:\n" + planText(d) }, ende);
+      // ab 3.20 mehr Studien: zum Plan die Kernarbeiten und passende Themen, höchstens 40. Bewusst nicht gekürzt (3.222 verglichen:
+      // mit weniger Ergebnissen wurde die Rückmeldung blasser), darum passt der Plan nicht in Groqs Grenze und läuft über das nächste Modell.
+      const auswahl = passende(alle, "volumen sätze frequenz häufigkeit wiederholungen pausen versagen übungen programm muskel " + planText(d), { voll: 40, zeichen: Infinity }), studien = auswahl.liste;
+      const r = await frage({ system, max: 1200, text: "STUDIEN:\n" + studienBlock(auswahl) + "\n\nPLAN:\n" + planText(d) }, ende);
       const j = jsonAus(r.text), liste = (x, n) => (Array.isArray(x) ? x : []).filter((y) => typeof y === "string" && y.trim()).slice(0, n).map((y) => satzKurz(y, 400));
       const urteil = j && typeof j.urteil === "string" ? satzKurz(j.urteil, 700) : satzKurz(feldAus(r.text, "urteil"), 900);
       const gut = j ? liste(j.gut, 3) : [], aendern = j ? liste(j.aendern, 4) : [];
@@ -277,16 +289,18 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
       const vorher = (Array.isArray(d.verlauf) ? d.verlauf : []).filter((x) => x && typeof x.frage === "string" && typeof x.antwort === "string").slice(-3)
         .map((x) => "Frühere Frage: " + x.frage.slice(0, 300) + "\nFrühere Antwort: " + x.antwort.slice(0, 600)).join("\n");
       const system = d.sprache === "en" ? STUDIENFRAGE.replace("6. Deutsch, du-Form,", "6. " + ENGLISCH + " Du-Form,").replace("„Fortschritt“, Reiter „Muskeln“", "Progress, Muscles").replace("unter „Zuletzt“", "under Last") : STUDIENFRAGE;
-      let auswahl = passende(studien, f + " " + vorher, 30), netz = false;
-      let r = await frage({ system, max: 900, text: "STUDIEN:\n" + studienBlock(auswahl, true) + (vorher ? "\n\nGESPRÄCH BISHER:\n" + vorher : "") + "\n\nFRAGE:\n" + f }, ende);
+      const platz = Math.max(8000, ZEICHEN - system.length - vorher.length - f.length), wahl = passende(studien, f + " " + vorher, { voll: 12, zeichen: platz, mitPraxis: true });
+      let auswahl = wahl.liste, netz = false;
+      let r = await frage({ system, max: 900, text: "STUDIEN:\n" + studienBlock(wahl) + (vorher ? "\n\nGESPRÄCH BISHER:\n" + vorher : "") + "\n\nFRAGE:\n" + f }, ende);
       let j = jsonAus(r.text);
       if (j && j.abgedeckt === false && typeof j.suche === "string" && j.suche.trim() && ende - jetzt() > 12000) {
         const extra = await pubmed(j.suche, 4, ende).catch(() => []);
         if (extra.length) {
-          const liste2 = auswahl.concat(extra);
+          // ab 3.222: für die zweite Runde weniger eigene Studien, die neuen brauchen den Platz
+          const wahl2 = passende(studien, f + " " + vorher, { voll: 8, zeichen: platz - 6000, mitPraxis: true }), liste2 = wahl2.liste.concat(extra);
           try {
-            const r2 = await frage({ system: system.replace("\nGib NUR JSON zurück", STUDIENFRAGE_NETZ.replace("{AB}", auswahl.length + 1) + "\nGib NUR JSON zurück"), max: 900,
-              text: "STUDIEN:\n" + studienBlock(liste2, true) + (vorher ? "\n\nGESPRÄCH BISHER:\n" + vorher : "") + "\n\nFRAGE:\n" + f }, ende);
+            const r2 = await frage({ system: system.replace("\nGib NUR JSON zurück", STUDIENFRAGE_NETZ.replace("{AB}", wahl2.liste.length + 1) + "\nGib NUR JSON zurück"), max: 900,
+              text: "STUDIEN:\n" + studienBlock({ texte: wahl2.texte.concat(extra.map((e) => studieText(e, true, true))) }) + (vorher ? "\n\nGESPRÄCH BISHER:\n" + vorher : "") + "\n\nFRAGE:\n" + f }, ende);
             const j2 = jsonAus(r2.text); if (j2 && typeof j2.antwort === "string" && j2.antwort.trim()) { r = r2; j = j2; auswahl = liste2; netz = true; }
           } catch (e) { /* bei Ausfall bleibt die erste Antwort */ }
         }

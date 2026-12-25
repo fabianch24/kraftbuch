@@ -1,6 +1,6 @@
 # Geld verdienen mit dem Kraftbuch: Entscheidungshilfe
 
-Stand 25.12.2026, App 3.221.0. Keine Rechts- oder Steuerberatung. Nichts davon ist gebaut, gekauft oder angemeldet. Preise in € (deutscher App Store) oder $ (Anbieter).
+Stand 25.12.2026, App 3.222.0. Keine Rechts- oder Steuerberatung. Nichts davon ist gebaut, gekauft oder angemeldet. Preise in € (deutscher App Store) oder $ (Anbieter).
 
 ## Empfehlung
 1. **Jetzt und zum Store-Start: komplett kostenlos, ohne Einnahmen.** Sobald Geld fließt, wird aus dem Hobby ein Geschäft: Google zeigt dann deine **volle Anschrift** öffentlich, Apple als „Händler“ Anschrift, Telefon und Mail. Das lohnt erst, wenn genug Leute die App nutzen.
@@ -34,7 +34,7 @@ Mehrere Preise je App stehen so im App Store; welcher gilt, hängt vom Angebot a
 
 **Annahmen je aktivem Nutzer und Monat:** 13 Trainings, alle angemeldet, etwa 1.500 Lese- und 800 Schreibzugriffe, 10 MB Downloads, 8 Essensfotos und 3 KI-Fragen (vermutlich zu hoch).
 
-**Rechenweg KI:** Foto 1.600 Zeichen-Einheiten (Token) rein, 600 raus bei Gemini 3.5 Flash-Lite (0,30 / 2,50 $ je Million) ≈ 0,002 $ [9]. Textfrage 4.000 rein, 1.500 raus bei Groq (0,33 / 0,71 $) ≈ 0,0024 $ [10]. Zusammen ≈ 0,025 $ je Nutzer und Monat.
+**Rechenweg KI:** Foto 1.600 Zeichen-Einheiten (Token) rein, 600 raus bei Gemini 3.5 Flash-Lite (0,30 / 2,50 $ je Million) ≈ 0,002 $ [9]. Textfrage 5.000 rein (gemessen seit 3.222, vorher 7.500), 1.500 raus bei Groq (0,33 / 0,71 $) ≈ 0,0027 $ [10]. Zusammen ≈ 0,025 $ je Nutzer und Monat.
 
 | Aktive Nutzer | 100 | 1.000 | 10.000 |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Dazu einmalig Google 25 $. Google-Anmeldung ist bis 50.000 Nutzer im Monat frei 
 
 - **Das meiste ist KI.** Nutzt sie nur jeder Vierte, sind es bei 10.000 Nutzern etwa 1.300 $ im Jahr.
 - Firestore gratis: 50.000 Lese- und 20.000 Schreibzugriffe am Tag. Das reicht rechnerisch bis etwa 700 Nutzer. Ohne Bezahltarif steht dann das Speichern in der Wolke bis zum nächsten Tag.
-- Groq gratis: 100 Anfragen am Tag [15], Cloudflare gratis: etwa 40 (10.000 Neurons) [16]. Ab einigen hundert Nutzern reicht das nicht.
+- Gratis am Tag, gerechnet: Groq etwa 35 Textfragen (200.000 Tokens) [15], Cloudflare etwa 50 (10.000 Neurons) [16]. Ab einigen hundert Nutzern reicht das nicht. Vor 3.222 waren Fragen für Groq zu groß.
 - Netlify: Der Alt-Tarif (Konten von vor dem 4.9.2025) hat 100 GB und 125.000 Funktionsaufrufe im Monat. Im Punkte-Tarif kostet **jede Veröffentlichung 15 von 300 Gratis-Punkten**. Im Alt-Tarif bleiben, nicht umstellen (geht nicht zurück).
 - Die Preise außerhalb der Gratis-Mengen sind US-Listenpreise; für Europa nicht einzeln geprüft.
 
