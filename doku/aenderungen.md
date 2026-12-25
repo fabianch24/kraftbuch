@@ -1,5 +1,14 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.228.0 (25.12.2026)
+Im Gym ohne oder mit totem Netz durchgespielt:
+- Neue Version bei schwachem Netz laden konnte die App unbrauchbar machen (Speicher zuerst geleert, dann kein Netz). Jetzt erst die neue Seite speichern, dann neu laden; reicht das Netz nicht, kommt eine Meldung.
+- Totes WLAN kurz nach Einrichten oder Update: Die App blieb weiß, bis alle kleinen Übungsbilder geladen waren. Die laden jetzt nebenher.
+- Ohne Netz geöffnet lud die Anmeldung nicht (KI, Feed, Abgleich), obwohl alles gespeichert war.
+- Netz wieder da: sofort abgleichen statt erst nach bis zu zehn Minuten.
+- Herunterziehen lädt mitten im Training nicht mehr neu.
+- Video und großes Übungsbild ohne Netz: kleines Bild mit Hinweis statt leerer Fläche; Anleitungen werden später erneut geholt.
+
 ## 3.227.0 (25.12.2026): Freunde und Feed bei schlechtem Netz
 Mit drei Testpersonen durchgespielt.
 - Bei schlechtem Netz hing „Wird gepostet …“, die Löschfrage blieb stehen, Kommentar und Blockieren zeigten nichts. Jetzt kommt nach wenigen Sekunden ein Satz: Es geht raus, sobald das Netz reicht, das Kraftbuch so lange offen lassen.

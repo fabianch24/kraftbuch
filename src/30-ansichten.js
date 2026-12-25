@@ -703,7 +703,7 @@ function mitMehr(t, fn, stueck = 80) {
 // Anleitung und Tipps von RepDB (ab 3.0), je Übung eine kleine Datei
 function anleitungTeil(id) {
   S.anleitung = S.anleitung || {};
-  if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if ((S.ansicht === "uebung" || S.ansicht === "uebungen") && S.para.id === id) render(); }).catch(() => {}); }
+  if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if ((S.ansicht === "uebung" || S.ansicht === "uebungen") && S.para.id === id) render(); }).catch(() => { delete S.anleitung[id]; /* ab 3.228: ohne Netz später noch einmal versuchen */ }); }
   const roh = S.anleitung[id], a = roh && S.db.einst.sprache === "en" && roh[2] && roh[2].length ? [roh[2], roh[3] || []] : roh;
   return a && (a[0].length || a[1].length) ? h("section", { class: "karte stapel", "data-k": "anleitung" }, h("h2", null, "So geht's"), a[0].length ? h("ol", { class: "anleitung" }, a[0].map((t) => h("li", null, t))) : null,
     a[1].length ? h("p", { class: "fett klein" }, "Tipps") : null, a[1].length ? h("ul", { class: "anleitung klein" }, a[1].map((t) => h("li", null, t))) : null) : null;
@@ -1167,7 +1167,9 @@ const VIDEOS = []; // wird beim Bauen mit den Dateien aus media gefüllt (bauen.
 function clipTeil(u) {
   if (VIDEOS.includes(u.id)) { // echtes Video (Gemini, Schleife), ab 3.27 für jede Übung mit Datei media/<Kennung>.mp4
     const v = h("video", { src: "media/" + u.id + ".mp4", muted: true, loop: true, playsinline: true, preload: "auto", "aria-label": u.name + ", Bewegung als Video" });
-    v.muted = true; v.setAttribute("playsinline", ""); if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { v.autoplay = true; let zuSehen = true, angehalten = false;
+    v.muted = true; v.setAttribute("playsinline", ""); const standbild = bildVon(u.id); if (standbild) v.poster = standbild[2]; // ab 3.228: ohne Netz blieb hier eine leere Fläche
+    v.addEventListener("error", () => { const fig = v.parentNode; if (fig && !fig.querySelector(".ohne-netz")) { fig.querySelectorAll("figcaption").forEach((x) => x.remove()); fig.append(h("figcaption", { class: "klein ohne-netz" }, "Das Video kommt, sobald du Netz hast.")); } });
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { v.autoplay = true; let zuSehen = true, angehalten = false;
       v.addEventListener("canplay", () => { if (zuSehen) v.play().catch(() => {}); }, { once: true });
       // ab 3.226 (Akku): aus dem Bild gescrollt hält das Video an, vorher lief es unsichtbar weiter
       if (window.IntersectionObserver) new IntersectionObserver((e) => { zuSehen = e[e.length - 1].isIntersecting;
@@ -1177,6 +1179,9 @@ function clipTeil(u) {
   }
   const zwei = BILDER[u.id] !== 1, fig = h("figure", { class: "clip", "data-k": "clip" }, h("img", { src: bildVon(u.id)[0], alt: u.name + ", Startposition" }), zwei ? h("img", { src: bildVon(u.id)[1], alt: u.name + ", Endposition" }) : null,
     h("figcaption", { class: "klein" }, zwei ? "Start und Ende der Bewegung" : "So sieht die Übung aus"));
+  // ab 3.228: Nie geöffnet und kein Netz: statt zweier kaputter Bilder das kleine, vorgeladene Bild
+  const klein = bildVon(u.id)[2];
+  for (const img of fig.querySelectorAll("img")) img.addEventListener("error", () => { if (fig.querySelector(".ohne-netz")) return; fig.replaceChildren(h("img", { src: klein, alt: u.name }), h("figcaption", { class: "klein ohne-netz" }, "Das große Bild kommt, sobald du Netz hast.")); });
   return fig;
 }
 function studieKarte(e, namen) {

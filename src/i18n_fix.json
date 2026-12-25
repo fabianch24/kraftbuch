@@ -308,5 +308,9 @@
 "Training verworfen.": "Workout discarded.",
 "Vorlage gelöscht.": "Template deleted.",
 "Übung gelöscht.": "Exercise deleted.",
-"Rückgängig ist möglich.": "You can undo this."
+"Rückgängig ist möglich.": "You can undo this.",
+ "Update wird geladen …": "Loading the update …",
+ "Das Netz reicht gerade nicht für das Update. Die App läuft so weiter.": "The signal is too weak for the update. The app keeps running as it is.",
+ "Das Video kommt, sobald du Netz hast.": "The video appears once you have signal.",
+ "Das große Bild kommt, sobald du Netz hast.": "The large picture appears once you have signal."
 }

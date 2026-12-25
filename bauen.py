@@ -281,8 +281,13 @@ def main():
 self.addEventListener("install", (e) => {{ e.waitUntil(caches.open(CACHE).then((c) => c.addAll(VORAB)).then(() => self.skipWaiting())); }});
 self.addEventListener("activate", (e) => {{
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== DAUER).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
-  e.waitUntil(caches.open(DAUER).then(async (c) => {{ for (let i = 0; i < KLEIN.length; i += 24) await Promise.all(KLEIN.slice(i, i + 24).map((u) => c.match(u).then((r) => r || c.add(u)).catch(() => {{}}))); }}));
+  bilder(); // ab 3.228: nicht in waitUntil. Solange „activate“ lief, wartete jeder Aufruf der App darauf, im toten WLAN blieb sie weiß
 }});
+let amLaden = null; // die kleinen Übungsbilder, die noch fehlen
+const bilder = () => amLaden || (amLaden = caches.open(DAUER).then(async (c) => {{
+  const da = new Set((await c.keys()).map((r) => r.url)), fehlt = KLEIN.filter((u) => !da.has(new URL(u, location).href));
+  for (let i = 0; i < fehlt.length; i += 24) await Promise.all(fehlt.slice(i, i + 24).map((u) => c.add(u).catch(() => {{}})));
+}}).catch(() => {{}}).finally(() => {{ amLaden = null; }}));
 const holen = (req, c) => fetch(req).then((r) => {{ if (r.ok) c.put(req, r.clone()); return r; }});
 self.addEventListener("fetch", (e) => {{
   const u = new URL(e.request.url);
@@ -293,6 +298,7 @@ self.addEventListener("fetch", (e) => {{
   if (u.pathname.includes("/firebase/")) {{ e.respondWith(caches.match(e.request, {{ ignoreSearch: true }}).then((r) => r || fetch(e.request))); return; }}
   const start = new URL("./", location).pathname, seite = e.request.mode === "navigate" && (u.pathname === start || u.pathname === start + "index.html"); // ab 3.147: datenschutz.html und andere Seiten sind nicht die App
   const schluessel = seite ? "./" : e.request;
+  if (seite) e.waitUntil(bilder()); // beim Öffnen nachholen, was noch fehlt
   e.respondWith(caches.open(CACHE).then(async (c) => {{ // sofort aus dem Speicher, im Hintergrund erneuern
     const alt = await c.match(schluessel, {{ ignoreSearch: seite }}), neu = fetch(e.request).then((r) => {{ if (r.ok) c.put(schluessel, r.clone()); return r; }});
     if (alt) {{ e.waitUntil(neu.catch(() => {{}})); return alt; }}

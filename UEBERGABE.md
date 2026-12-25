@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 25.12.2026, Version 3.227.0)
+# Übergabe Kraftbuch (Stand 25.12.2026, Version 3.228.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -48,6 +48,7 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 
 ## Offen
 Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand (Einzelheiten in doku/app-stores.md):
+- Ohne Netz (3.228) mit nachgebautem Funkloch geprüft, nicht im Gym am iPhone.
 - Akku/Tempo (3.226) nur in der Cloud gemessen (doku/code.md, „Tempo und Akku“), nicht am iPhone.
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Impressum klären.
 - Geld verdienen: Vergleich in doku/geld-verdienen.md (25.12.). Empfehlung: kostenlos starten, später einmalig „Plus“ für KI; wartet auf Fabians Ja, nichts bauen.

@@ -79,6 +79,10 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - Beim Zeichnen prüft `trainingsNeu()` nur einmal (`trFest`): in `zeichnen()` keine Trainings ändern.
 - Stand 3.226 (ms, 1200 Trainings, 4-fach gedrosselt, de / en): Satz abhaken 150 / 170 (3.179: 290 / 700), Training öffnen 250 / 300 (460 / 800), Übungen 240 / 380 (280 / 670), Start bis zum ersten Bild 0,4 s wie 3.179. Pause: 26 ms Prozessorzeit je Sekunde (vorher 429), 2 statt 120 Neuzeichnen.
 
+## Ohne Netz (ab 3.228)
+- Service Worker (Ende von `bauen.py`): nie Langes in `activate`-`waitUntil`, solange wartet jeder Seitenaufruf. Den Seitenspeicher nie leeren, bevor die neue Seite sicher darin liegt (`neueSeiteHolen`, `40-start.js`).
+- `cloud.json`: erst 3 s Netz, dann Speicher (`cloudLesen`). Test mit echtem Service Worker: `tests/empfang_test.js` (ohne Netz, totes WLAN, Update).
+
 ## Tests
 - `node tests/gym_test.js` (~3 Minuten) lässt alle Themen-Tests mitlaufen (Liste `NEBENTESTS`; dort neue eintragen). `schutz`, `studien`, `ki` und `mail` laufen einzeln bzw. im GitHub-Ablauf. Nicht automatisch: `englisch_test.js` (~6 Min.), `freunde_test.js` (Firebase-Emulator, Java 21, firebase-tools@14), `regeln_test.mjs` (Firestore-Emulator).
 - Fallen: Haken erst nach `blur()` antippen (`satz()`), sonst geht der Tipp durch den Spalt neben der Tastaturleiste. Start-Vorlagen erst mit `vorlagen-auf` öffnen, Felder im Vorlagen-Editor erst nach `v-auf-N`. Verschieben per Skript beim Antippen lässt Tests ins Leere klicken. Mit „Bewegung reduzieren“ kurz warten, bevor man neue Stile ausliest. Chromium hat `window.SpeechRecognition` selbst. Der Neu-Karte-Test prüft `einst.neuGesehen` (bei neuem Stand in `neuKarte` mitändern). Tests bei 1280 px sehen die PC-Fassung.
