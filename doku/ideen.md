@@ -38,7 +38,6 @@ Offene Ideen, nach Nutzen:
 - **App-Hülle, gelöschte Trainings:** Im Kraftbuch gelöschte Trainings würden auch in Health Connect (Android) gelöscht.
 
 ## Offen ohne Rückfrage
-- **Supersatz, Dropsatz, Tausch (3.217 durchgespielt), Rest:** Vorlagen merken sich die Satzart „Drop“ nicht (nächstes Mal neu antippen; der Plan schlägt sonst „1 Satz mehr“ vor). Der Verlauf zeigt nicht, was ein Supersatz war, und die Tabelle (CSV) auch nicht. Variante nach fertigen Sätzen wechseln benennt diese mit um. Alles kleiner Nutzen, erst wenn es stört.
 - **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
 - Adduktoren und Unterarme zählen nicht in „Sätze pro Muskel“; zwei weitere Zeilen dort würden es voller machen.
 - **Gewicht ans Gerät anpassen, ohne dass man suchen muss:** Der Schritt steht im „…“-Menü. Falls ihn keiner findet: einmaliger Hinweis, wenn jemand ein vorgeschlagenes Gewicht an Kabelzug oder Maschine überschreibt (Vermutung, nicht belegt).

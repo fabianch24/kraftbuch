@@ -22,6 +22,13 @@ function pausenSetzen(saetze, v) {
   for (const s of saetze) { const p = s.art === "w" ? (v.wpausen || [])[w++] : (v.pausen || [])[a++]; if (p) s.pause = p; }
 }
 const pausenText = (v) => [...(v.pausen || []).map((p, i) => p && "Satz " + (i + 1) + ": " + uhr(p)), ...(v.wpausen || []).map((p, i) => p && "Aufwärmsatz " + (i + 1) + ": " + uhr(p))].filter(Boolean).join(", ");
+/* ab 3.232: Dropsätze gehören zur Vorlage. `drop` nennt die Stellen unter den Arbeitssätzen (0 = erster); `saetze` zählt sie weiter mit,
+   damit ältere Versionen dieselbe Satzzahl zeigen und das Feld nur überlesen. */
+const dropListe = (saetze) => saetze.filter((s) => s.art !== "w").reduce((l, s, i) => (s.art === "d" ? [...l, i] : l), []);
+const dropVon = (p) => (p.drop || []).filter((i) => i < (p.saetze || 3));
+const dropFeld = (saetze) => { const d = dropListe(saetze); return d.length ? { drop: d } : {}; };
+function dropSetzen(saetze, v) { const arbeit = saetze.filter((s) => s.art !== "w"); for (const i of v.drop || []) if (arbeit[i]) arbeit[i].art = "d"; }
+const satzZahlText = (n, d) => (d.length ? n - d.length + " + " + d.length + " Drop" : String(n));
 // Pause nach einem Satz; im Supersatz zählt die längste eigene Pause dieser Runde, sonst die längste Übungspause der Gruppe
 function satzPause(gruppe, x, si) {
   // ab 3.217: dieselbe Runde zählt nach Arbeitssätzen, ein Aufwärmsatz nur bei einer Übung verschob sie sonst
@@ -39,7 +46,7 @@ function starteTraining(vorlage) {
   leichtAnwenden(S.aktiv); // ab 3.54: leichte Woche halbiert die Sätze
   sanftAnwenden(S.aktiv); // ab 3.154: die ersten 2 Wochen höchstens 2 Sätze
   aufwaermAutomatik(S.aktiv); // ab 3.112
-  for (const x of S.aktiv.uebungen) if (x.vi != null) pausenSetzen(x.saetze, vorlage.uebungen[x.vi]); // ab 3.158, nach den Aufwärmsätzen
+  for (const x of S.aktiv.uebungen) if (x.vi != null) { pausenSetzen(x.saetze, vorlage.uebungen[x.vi]); dropSetzen(x.saetze, vorlage.uebungen[x.vi]); } // ab 3.158 und 3.232, nach den Aufwärmsätzen
   sichern(); zeige("training"); tick(); /* ab 3.226: sonst stand die Dauer bis zum ersten Haken */
 }
 const nameNachZeit = (t) => { const h = new Date(t).getHours(); return h < 11 ? "Training am Morgen" : h < 17 ? "Training am Mittag" : "Training am Abend"; };
@@ -267,19 +274,21 @@ function planAenderungen(tr) {
   const alt = v.uebungen, liste = [], da = new Set(), name = (u) => uebung(u).name, bereich = (a, b) => (b > a ? a + "–" + b : String(a));
   tr.uebungen.forEach((x, xi) => {
     const p = x.vi != null && alt[x.vi] && !da.has(x.vi) ? alt[x.vi] : null;
-    const arbeit = x.saetze.filter((s) => s.art !== "w").length, fertig = x.saetze.filter((s) => s.ok && s.art !== "w" && s.art !== "d" && s.kg != null);
+    const arbeit = x.saetze.filter((s) => s.art !== "w").length, drop = dropListe(x.saetze), fertig = x.saetze.filter((s) => s.ok && s.art !== "w" && s.art !== "d" && s.kg != null);
     const kg = fertig.length ? Math.max(...fertig.map((s) => zahl(s.kg) || 0)) : null;
     if (!p) { // neu im Training
       if (x.rest) return; // ab 3.217: nur die restlichen Sätze auf ein anderes Gerät verlegt, die Vorlage bleibt
       if (!x.saetze.some((s) => s.ok)) return;
       const vor = tr.uebungen.slice(0, xi).reverse().find((y) => y.vi != null && alt[y.vi]);
       liste.push({ typ: "dazu", text: name(x.u) + " dazu", detail: arbeit + " × " + bereich(x.ziel || standardBereich(x.u).ziel, x.bis || standardBereich(x.u).bis),
-        neu: { u: x.u, saetze: arbeit || 3, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.bis || standardBereich(x.u).bis, pause: x.pause || null, ...pausenFelder(x.saetze), ...(warmN(x) ? { aw: warmN(x) } : {}) }, nach: vor ? vor.vi : -1, xi, an: true });
+        neu: { u: x.u, saetze: arbeit || 3, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.bis || standardBereich(x.u).bis, pause: x.pause || null, ...pausenFelder(x.saetze), ...dropFeld(x.saetze), ...(warmN(x) ? { aw: warmN(x) } : {}) }, nach: vor ? vor.vi : -1, xi, an: true });
       return;
     }
     da.add(x.vi); const vi = x.vi, getauscht = x.u !== p.u;
     if (getauscht) liste.push({ typ: "tausch", vi, text: name(x.u) + " statt " + name(p.u), neu: x.u, warm: Math.min(3, warmN(x)), pausen: pausenFelder(x.saetze), an: true }); // ab 3.189: Aufwärmsätze und Pause je Satz der neuen Übung kommen mit
-    if (arbeit && !x.geteilt && arbeit !== (p.saetze || 3) && !(tr.sanft && arbeit < (p.saetze || 3))) liste.push({ typ: "saetze", vi, text: name(x.u) + ": Sätze", alt: String(p.saetze || 3), neu: arbeit, zeigen: String(arbeit), an: true });
+    const pn = p.saetze || 3, pd = dropVon(p);
+    if (arbeit && !x.geteilt && (arbeit !== pn || drop.join() !== pd.join()) && !(tr.sanft && arbeit < pn)) // ab 3.232: ein Dropsatz heißt so und zählt nicht als „1 Satz mehr“
+      liste.push({ typ: "saetze", vi, text: name(x.u) + (arbeit - drop.length === pn - pd.length ? ": Dropsatz" : ": Sätze"), alt: satzZahlText(pn, pd), neu: arbeit, drop, zeigen: satzZahlText(arbeit, drop), an: true });
     const pz = p.ziel || standardBereich(p.u).ziel, pb = p.ziel ? p.bis || p.ziel : standardBereich(p.u).bis, xz = x.ziel || pz, xb = x.bis || xz;
     if (!getauscht && (xz !== pz || xb !== pb)) liste.push({ typ: "bereich", vi, text: name(x.u) + ": Wiederholungen", alt: bereich(pz, pb), neu: [xz, xb], zeigen: bereich(xz, xb), an: true });
     if ((x.pause || null) !== (p.pause || null) && x.pause) liste.push({ typ: "pause", vi, text: name(x.u) + ": Pause", alt: uhr(pauseVon(p)), neu: x.pause, zeigen: uhr(x.pause), an: true });
@@ -307,7 +316,7 @@ function aenderungenUebernehmen() {
   for (const a of an) {
     const e = a.vi != null ? l.find((q) => q.vi === a.vi) : null; if (!e) continue;
     if (a.typ === "tausch") { e.p.u = a.neu; delete e.p.kg; delete e.p.kgT; delete e.p.aw; delete e.p.pausen; delete e.p.wpausen; if (a.warm) e.p.aw = a.warm; Object.assign(e.p, a.pausen); } // Angaben der alten Übung gelten nicht für die neue
-    else if (a.typ === "saetze") e.p.saetze = a.neu;
+    else if (a.typ === "saetze") { e.p.saetze = a.neu; delete e.p.drop; if (a.drop.length) e.p.drop = a.drop; }
     else if (a.typ === "bereich") { e.p.ziel = a.neu[0]; e.p.bis = a.neu[1]; }
     else if (a.typ === "pause") e.p.pause = a.neu;
     else if (a.typ === "satzpause") { delete e.p.pausen; delete e.p.wpausen; Object.assign(e.p, a.neu); }
@@ -327,7 +336,7 @@ function aenderungenUebernehmen() {
 }
 // Aus einem Training die Übungen einer Vorlage, für „Als Vorlage“ und „Nochmal so trainieren“ (ab 3.217 gleich: Supersatz, Bereich, Aufwärmsätze getrennt)
 function uebungenAus(tr) {
-  const aus = tr.uebungen.map((x) => ({ u: x.u, ss: x.ss || null, saetze: x.saetze.filter((s) => s.art !== "w").length || x.saetze.length, ziel: x.ziel || Math.max(...x.saetze.map((s) => s.wdh || 0)) || 8, ...(x.ziel && x.bis ? { bis: x.bis } : {}), pause: x.pause || null, ...pausenFelder(x.saetze), ...(warmN(x) ? { aw: Math.min(3, warmN(x)) } : {}) }));
+  const aus = tr.uebungen.map((x) => ({ u: x.u, ss: x.ss || null, saetze: x.saetze.filter((s) => s.art !== "w").length || x.saetze.length, ziel: x.ziel || Math.max(...x.saetze.map((s) => s.wdh || 0)) || 8, ...(x.ziel && x.bis ? { bis: x.bis } : {}), pause: x.pause || null, ...pausenFelder(x.saetze), ...dropFeld(x.saetze), ...(warmN(x) ? { aw: Math.min(3, warmN(x)) } : {}) }));
   ssAufraeumen(aus); return aus;
 }
 function alsVorlage(tr) {

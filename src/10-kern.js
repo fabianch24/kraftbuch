@@ -98,7 +98,7 @@ const I18N_EN = {}; // beim Bauen eingesetzt (ab 3.4): Wörterbuch deutsch → e
 const VARIANTEN = {}; // ab 3.8: Gruppe → Kennungen, Hauptvariante zuerst (werkzeug/katalog.py, Felder v, vt, vh, vn)
 const KATALOG = {}; // ab 3.0: über 700 Übungen von RepDB (katalog.json), lädt beim Start. BILDER: 2 Start und Ende, 1 ein Bild
 // Ordner „abb“ (ab 3.1): neue Adresse, damit iPhones keine alten Fotos aus dem Zwischenspeicher zeigen. Alle Bilder im selben Zeichenstil von RepDB.
-const BILD_STAND = "?6"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
+const BILD_STAND = "?7"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
 const bildVon = (uid) => (BILDER[uid] ? ["abb/" + uid + "-0.webp" + BILD_STAND, "abb/" + uid + (BILDER[uid] === 2 ? "-1" : "-0") + ".webp" + BILD_STAND, "abb/" + uid + "-k.webp" + BILD_STAND] : null); // Start, Ende, Vorschau
 const VORLAGEN_START = [
   ["start-push", "Push", [["bankdruecken", 3, 8, 150], ["schulterdruecken", 3, 8, 120], ["kh-schraeg", 3, 10, 90], ["seitheben", 3, 12, 60], ["trizeps-kabel", 3, 12, 60]]],
@@ -399,10 +399,15 @@ function ichVorab() { if (S.nutzer) return S.nutzer; const a = ls.get("kb-angeme
 
 /* Anmeldung über Firebase, der Abgleich selbst steht in 11-abgleich.js (ab 3.30 eigenes Projekt „fabians-kraftbuch“, Dokumente nutzer/<uid>/daten/gym-…; vorher gemeinsam mit dem Klausurtrainer) */
 const FB = { laden: null };
+// ab 3.228: Ohne Netz oder im toten WLAN geöffnet, scheiterte oder hing die Anmeldung an dieser einen Datei, obwohl sie gespeichert ist. Erst kurz das Netz, dann der Speicher.
+async function cloudLesen() {
+  try { return await (await fetch("cloud.json", { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(3000) : undefined })).json(); }
+  catch (e) { return (await fetch("cloud.json")).json(); }
+}
 function fbLaden() {
   if (FB.laden) return FB.laden;
   FB.laden = (async () => {
-    const roh = await (await fetch("cloud.json", { cache: "no-store" })).json();
+    const roh = await cloudLesen();
     if (!roh || !roh.apiKey) throw new Error("ohne Firebase");
     const { alt, ...cfg } = roh; FB.alt = alt || null; // alt = altes gemeinsames Projekt, nur für die einmalige Übernahme (41-uebernahme.js)
     const v = "./firebase/12.19.0/";

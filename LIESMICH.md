@@ -12,7 +12,7 @@ Stand 3.212. Wo was im Code liegt: [doku/code.md](doku/code.md).
 - **Übungen:** 708 mit Bildern, Anleitung und Tipps von RepDB (fester Stand, `werkzeug/katalog.py`; sichtbarer Vermerk „Exercise data by RepDB (repdb.co)“, nicht als Datensatz weitergeben, Bilder nur verkleinern, keine KI-Bearbeitung) und eigene Übungen.
 - **Studien:** Metaanalysen zu Kraft und Muskelaufbau mit Quelle, je Thema „Was du tun sollst“, Fragen an die KI.
 - **Mit Konto (Google):** Sicherung und Abgleich, Freunde und Feed, KI (nur mit Zustimmung). Ohne Konto läuft alles andere, auch ohne Netz.
-- **Außerdem:** Essen mit Foto, Laufen, Apple Health über Kurzbefehle, Teilen als Bild oder Link, Export als Datei oder Tabelle, Deutsch und Englisch, Handy, Tablet und PC.
+- **Außerdem:** Essen mit Foto (Häufiges mit einem Tipp, Portion, gestern nachtragen), Laufen, Apple Health über Kurzbefehle, Teilen als Bild oder Link, Export als Datei oder Tabelle, Deutsch und Englisch, Handy, Tablet und PC.
 - **Datenschutz, Regeln, Schutz im Feed:** Melden, Blockieren, Wortfilter (`src/32-schutz.js`), Konto löschen (`src/31-konto-loeschen.js`), Webseiten aus `src/seiten/`, Betreiberangaben in `src/anbieter.json`. Store-Vorbereitung: `doku/app-stores.md`.
 
 ## Technik

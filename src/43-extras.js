@@ -66,7 +66,8 @@ function wocheStand() {
   const tage = tagKurz().map((_, i) => { const d = new Date(ab); d.setDate(d.getDate() + i); return tagSchluessel(d); });
   const trainiert = new Set(), heute = tagSchluessel(new Date()); let n = 0;
   for (const tr of trainingsNeu()) { if (tr.start < ab.getTime()) break; if (tr.mobility) continue; n++; trainiert.add(tagSchluessel(new Date(tr.start))); }
-  return { n, tage: tage.map((k) => ({ k, an: trainiert.has(k), heute: k === heute })) };
+  const laeufe = laufTage();
+  return { n, tage: tage.map((k) => ({ k, an: trainiert.has(k), lauf: laeufe[k] || null, heute: k === heute })) };
 }
 function zielRing(n, ziel) {
   const r = 26, u = 2 * Math.PI * r, anteil = Math.min(1, n / ziel), svg = svgEl("svg", { viewBox: "0 0 64 64", class: "ziel-ring" + (n >= ziel ? " voll" : ""), "aria-hidden": "true" });
@@ -77,13 +78,15 @@ function wochenKarte() {
   if (karteAus("woche")) return null; // ab 3.67 ausblendbar
   const { n, tage } = wocheStand(), ziel = wochenziel(), serie = serieWochen();
   const text = n >= ziel ? (n > ziel ? "Ziel übertroffen. Stark!" : "Wochenziel geschafft. Stark!") : null; // ab 3.218: „noch 2 bis zum Ziel“ sagt schon der Ring
+  const gelaufen = tage.flatMap((t) => t.lauf || []), km = Math.round(gelaufen.reduce((a, e) => a + laufKm(e.lauf), 0) * 10) / 10;
   return h("section", { class: "karte woche-karte", "data-k": "woche" },
     h("div", { class: "ring-box", role: "img", "aria-label": n + " von " + ziel + " Trainings diese Woche" }, zielRing(n, ziel), h("span", { class: "ring-zahl zahl" }, h("b", null, String(n)), "/" + ziel)),
     h("div", { class: "stapel eng dehn" },
       h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Diese Woche"),
         h("button", { type: "button", class: "text-knopf klein ziel-knopf", "data-k": "wochenziel", "aria-label": "Ziel " + ziel + "×, Wochenziel ändern", onclick: () => { const E = S.db.einst; E.wochenziel = (wochenziel() % 7) + 1; E.t = jetzt(); sichern(); render(); } }, "Ziel " + ziel + "×")),
       text ? h("span", { class: "klein leise", "data-k": "woche-text" }, text) : null,
-      h("div", { class: "tage-reihe" }, tage.map((t, i) => h("span", { class: "tag-punkt" + (t.an ? " an" : "") + (t.heute ? " heute" : ""), title: tagKurz()[i] }, h("i", null, t.an ? ic("haken") : null), tagKurz()[i]))),
+      h("div", { class: "tage-reihe" }, tage.map((t, i) => h("span", { class: "tag-punkt" + (t.an ? " an" : "") + (t.lauf ? " lauf" : "") + (t.heute ? " heute" : ""), title: tagKurz()[i] + (t.lauf ? zwei(", Lauf", ", run") : "") }, h("i", null, t.an ? ic("haken") : null), tagKurz()[i]))),
+      gelaufen.length ? h("span", { class: "klein leise lauf-legende", "data-k": "woche-lauf" }, zwei((gelaufen.length === 1 ? "1 Lauf" : gelaufen.length + " Läufe") + (km ? ", " + kgText(km) + " km" : ""), (gelaufen.length === 1 ? "1 run" : gelaufen.length + " runs") + (km ? ", " + kgText(km) + " km" : ""))) : null,
       serie > 1 ? h("span", { class: "klein serie-text" }, serie + " Wochen in Folge trainiert") : null));
 }
 
@@ -275,11 +278,12 @@ function erholungKarte() {
 // Komma als Dezimalzeichen, damit deutsches Excel die Zahlen erkennt; BOM für Umlaute.
 function tabelleSpeichern() {
   const feld = (v) => { const t = v == null ? "" : String(v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }, zahlD = (v) => (v == null || v === "" ? "" : String(v).replace(".", ","));
-  const zeilen = [["Datum", "Uhrzeit", "Training", "Dauer (min)", "Übung", "Satz", "Art", "Gewicht (kg)", "Wiederholungen", "Reserve", "Rekord", "Geschätztes Maximum (kg)"]];
+  const zeilen = [["Datum", "Uhrzeit", "Training", "Dauer (min)", "Übung", "Satz", "Art", "Gewicht (kg)", "Wiederholungen", "Reserve", "Rekord", "Geschätztes Maximum (kg)", "Supersatz"]];
   for (const tr of trainingsNeu().slice().reverse()) { const d = new Date(tr.start), dauer = tr.ende > tr.start ? Math.round((tr.ende - tr.start) / 60000) : "";
+    const gruppen = [...new Set(tr.uebungen.map((x) => x.ss).filter((id) => id && tr.uebungen.filter((y) => y.ss === id).length > 1))]; // ab 3.232: je Training 1, 2, …
     for (const x of tr.uebungen) x.saetze.forEach((s, i) => { if (!s.ok) return;
       zeilen.push([tagSchluessel(d), String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"), tr.name || "", dauer, uebung(x.u).name, i + 1, ART_NAME[s.art || "n"],
-        zahlD(s.kg), s.wdh, s.rir != null ? s.rir : "", istRekord(x.u, s) ? "ja" : "", zaehlt(s) && !istHilfe(x.u) ? zahlD(Math.round(e1rm(s.kg, s.wdh) * 10) / 10) : ""]); }); }
+        zahlD(s.kg), s.wdh, s.rir != null ? s.rir : "", istRekord(x.u, s) ? "ja" : "", zaehlt(s) && !istHilfe(x.u) ? zahlD(Math.round(e1rm(s.kg, s.wdh) * 10) / 10) : "", gruppen.indexOf(x.ss) + 1 || ""]); }); }
   const text = "﻿" + zeilen.map((z) => z.map(feld).join(";")).join("\r\n"), blob = new Blob([text], { type: "text/csv;charset=utf-8" });
   const a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Trainings " + new Date().toISOString().slice(0, 10) + ".csv" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -539,9 +543,9 @@ function eiweissUebernehmen(e, D) {
   if (z >= 0 && z <= 400) e.makros = { ...(e.makros || {}), eiweiss: z, quelle: (e.makros && e.makros.quelle) || "hand", t: jetzt() };
 }
 function eiweissFeld(D) {
-  const feld = h("input", { class: "zahl-eingabe", inputmode: "numeric", "data-k": "essen-eiweiss", placeholder: "g", "aria-label": "Eiweiß in Gramm", oninput: (e) => { D.eiweiss = e.target.value; } });
+  const feld = h("input", { class: "zahl-eingabe", inputmode: "numeric", "data-k": "essen-eiweiss", placeholder: "g", "aria-label": "Eiweiß in Gramm", oninput: (e) => { D.eiweiss = e.target.value; essenPortionVergessen(D); } });
   feld.value = D.eiweiss || "";
-  const plus = (n) => h("button", { type: "button", class: "chip", "data-k": "eiweiss-plus-" + n, onclick: () => { D.eiweiss = String(Math.round(zahl(D.eiweiss || "0") || 0) + n); feld.value = D.eiweiss; } }, "+" + n);
+  const plus = (n) => h("button", { type: "button", class: "chip", "data-k": "eiweiss-plus-" + n, onclick: () => { D.eiweiss = String(Math.round(zahl(D.eiweiss || "0") || 0) + n); feld.value = D.eiweiss; essenPortionVergessen(D); } }, "+" + n);
   return h("div", { class: "stapel eng" }, h("span", { class: "klein leise" }, "Eiweiß (freiwillig)"),
     h("div", { class: "zeile umbruch eiweiss-zeile" }, feld, h("span", { class: "klein leise" }, "g"), plus(10), plus(20), plus(30)),
     h("p", { class: "mini leise" }, "Grob reicht: 100 g Hähnchen oder Quark etwa 25 g, 3 Eier etwa 20 g, ein Shake etwa 25 g."));
@@ -610,7 +614,7 @@ function sanftAus() {
   const P = aktiverPlan(), A = S.aktiv; if (!P) return; P.sanft = false; P.t = jetzt();
   const v = A && A.sanft && A.vorlage && S.db.vorlagen[A.vorlage];
   if (v) for (const x of A.uebungen) { const p = x.vi != null && v.uebungen[x.vi]; if (!p) continue;
-    for (let n = x.saetze.filter((s) => s.art !== "w").length; n < (p.saetze || 3); n++) { x.saetze.push(neuerSatz()); delete x.offen; } }
+    for (let n = x.saetze.filter((s) => s.art !== "w").length; n < (p.saetze || 3); n++) { x.saetze.push(neuerSatz()); if (dropVon(p).includes(n)) x.saetze[x.saetze.length - 1].art = "d"; delete x.offen; } }
   if (A) delete A.sanft;
   sichern(); S.hinweis = "Ab jetzt alle Sätze."; render();
 }
@@ -1160,21 +1164,21 @@ async function essenKiSchaetzen(D) {
     if (!j || !j.ok) throw { meldung: (j && j.meldung) || "Die KI ist gerade nicht erreichbar." };
     if (j.essen === false) D.kiFehler = "Auf dem Foto erkennt die KI kein Essen.";
     else {
-      D.eiweiss = String(j.eiweiss); D.kcal = String(j.kcal); D.kh = String(j.kohlenhydrate); D.fett = String(j.fett); D.kiQuelle = true;
+      essenPortionVergessen(D); D.eiweiss = String(j.eiweiss); D.kcal = String(j.kcal); D.kh = String(j.kohlenhydrate); D.fett = String(j.fett); D.kiQuelle = true;
       D.ki = { name: j.name || "", sicher: j.sicher || "mittel", hinweis: j.hinweis || "" };
       if (!String(D.notiz || "").trim() && j.name) D.notiz = j.name;
     }
   } catch (e) { D.kiFehler = (e && e.meldung) || "Keine Verbindung zur KI. Bist du online?"; }
   D.kiLaeuft = false; render();
 }
-function essenKiTeil(D) {
-  if (!D.bild) return null;
+function essenKiTeil(D) { // ab 3.230: die Felder auch ohne Foto, wenn es schon Werte gibt (vorher ließen sich Kalorien dann nicht ändern)
   if (D.kcal == null && D.id && S.db.essen[D.id] && S.db.essen[D.id].makros) { const m = S.db.essen[D.id].makros; D.kcal = m.kcal != null ? String(m.kcal) : ""; D.kh = m.kohlenhydrate != null ? String(m.kohlenhydrate) : ""; D.fett = m.fett != null ? String(m.fett) : ""; }
-  const zahlFeld = (key, titel, einheit) => { const f = h("input", { class: "zahl-eingabe", inputmode: "numeric", "data-k": "essen-" + key, "aria-label": titel + " in " + einheit, placeholder: einheit, oninput: (e) => { D[key] = e.target.value; } }); f.value = D[key] || "";
+  const zahlFeld = (key, titel, einheit) => { const f = h("input", { class: "zahl-eingabe", inputmode: "numeric", "data-k": "essen-" + key, "aria-label": titel + " in " + einheit, placeholder: einheit, oninput: (e) => { D[key] = e.target.value; essenPortionVergessen(D); } }); f.value = D[key] || "";
     return h("label", { class: "stapel eng makro-feld" }, h("span", { class: "mini leise" }, titel), f); };
   const zeigt = D.ki || [D.kcal, D.kh, D.fett].some((x) => x != null && String(x).trim() !== "");
+  if (!D.bild && !zeigt) return null;
   return h("div", { class: "stapel eng", "data-k": "essen-ki" },
-    !S.nutzer ? h("p", { class: "mini leise", "data-k": "essen-ki-anmelden" }, "Im Profil anmelden, dann schätzt die KI Kalorien und Eiweiß aus dem Foto.")
+    !D.bild ? null : !S.nutzer ? h("p", { class: "mini leise", "data-k": "essen-ki-anmelden" }, "Im Profil anmelden, dann schätzt die KI Kalorien und Eiweiß aus dem Foto.")
       : knopf([ic("funken"), D.kiLaeuft ? "Die KI schaut sich das Foto an …" : D.ki ? "Noch einmal schätzen" : "Nährwerte mit KI schätzen"], () => essenKiSchaetzen(D), "essen-ki-los", "zweit breit" + (D.kiLaeuft ? " laedt" : "")),
     D.kiFehler ? h("p", { class: "klein fehler", role: "status", "data-k": "essen-ki-fehler" }, D.kiFehler) : null,
     D.ki ? h("p", { class: "klein", role: "status", "data-k": "essen-ki-ergebnis", translate: "no" }, h("span", { class: "fett" }, D.ki.name || "Geschätzt"),
@@ -1462,7 +1466,7 @@ function ordnerFeld(v, aend) {
   const namen = [...new Set(Object.values(S.db.vorlagen).filter((x) => x && !x.weg && x.ordner).map((x) => x.ordner))];
   const liste = h("datalist", { id: "ordner-liste" }, namen.map((n) => h("option", { value: n })));
   return h("label", { class: "ordner-feld" }, h("span", { class: "klein leise" }, "Ordner"),
-    h("input", { class: "suche", list: "ordner-liste", maxlength: 30, "data-k": "vorlage-ordner", placeholder: "z. B. Push-Pull-Beine (leer = kein Ordner)", "aria-label": "Ordner der Vorlage", value: v.ordner || "",
+    h("input", { class: "suche", list: "ordner-liste", maxlength: 30, "data-k": "vorlage-ordner", placeholder: "z. B. Push-Pull-Beine", "aria-label": "Ordner der Vorlage", value: v.ordner || "",
       oninput: (e) => { const t = e.target.value.trim().slice(0, 30); if (t) v.ordner = t; else delete v.ordner; aend(); } }), liste);
 }
 function vorlagenGruppiert(vorlagen) {

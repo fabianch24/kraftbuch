@@ -62,6 +62,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
 const NEBENTESTS = [
+  ['empfang_test', [], 'ohne und mit totem Netz im Gym'], // ab 3.228
   ['ankommen_test', [], 'Ankommen über einen Link'], // ab 3.225
   ['eigennamen_test', [], 'eigene Namen auf Englisch'], // ab 3.223
   ['rueckgaengig_test', [], 'Gelöschtes zurückholen'], // ab 3.220
@@ -219,9 +220,9 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(/Brust/.test(await p.textContent(k('muskeln'))) && /Trizeps hilft mit/.test(await p.textContent(k('muskeln'))), 'Übung zeigt Haupt- und Hilfsmuskeln');
     if (await p.evaluate(() => Object.keys(window.__kb.bilder || {}).length >= 40)) {
       ok(await p.evaluate(() => { const v = document.querySelector('[data-k="clip"] video'); return !!v && /media\/bankdruecken\.mp4$/.test(v.getAttribute('src')) && v.loop && v.muted; }), 'Bankdrücken zeigt das Video in Schleife (ab 3.27)');
-      await p.click(k('tab-uebungen')); await p.click(k('uebung-rdl'));
+      await p.click(k('tab-uebungen')); await p.click(k('uebung-hipthrust'));
       if (await p.$(k('anleitung-auf'))) await p.click(k('anleitung-auf'));
-      ok(await p.evaluate(async () => { const b = [...document.querySelectorAll('[data-k="clip"] img')]; await Promise.all(b.map((i) => i.decode().catch(() => {}))); return b.length >= 1 && b.every((i) => i.naturalWidth >= 300); }), 'Übung zeigt Fotos (Rumänisches Kreuzheben)');
+      ok(await p.evaluate(async () => { const b = [...document.querySelectorAll('[data-k="clip"] img')]; await Promise.all(b.map((i) => i.decode().catch(() => {}))); return b.length >= 1 && b.every((i) => i.naturalWidth >= 300); }), 'Übung zeigt Fotos (Hip Thrust)');
       await p.click(k('tab-uebungen')); await p.click(k('uebung-bankdruecken'));
     } else console.log('Hinweis: ohne Übungsfotos gebaut (kein Netz?)');
     await p.click(k('mass-vol'));
@@ -1106,7 +1107,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => window.__kb.zeige('mehr', { teil: 'daten' })); await p.waitForSelector(k('export-csv'));
     const [csv] = await Promise.all([p.waitForEvent('download'), p.click(k('export-csv'))]);
     const csvText = fs.readFileSync(await csv.path(), 'utf8');
-    ok(/^\ufeffDatum;Uhrzeit;Training/.test(csvText) && /;Bankdrücken;1;Normaler Satz;70;8;;;88,7\r?$/m.test(csvText) && /\.csv$/.test(csv.suggestedFilename()), breite + ' px: Export als Tabelle (CSV mit Semikolon und Dezimalkomma) ' + csvText.split('\n')[1]);
+    ok(/^\ufeffDatum;Uhrzeit;Training/.test(csvText) && /;Bankdrücken;1;Normaler Satz;70;8;;;88,7;\r?$/m.test(csvText) && /\.csv$/.test(csv.suggestedFilename()), breite + ' px: Export als Tabelle (CSV mit Semikolon und Dezimalkomma) ' + csvText.split('\n')[1]);
     // ab 3.64: Sicherung enthält Fortschrittsfotos und Körperwerte, Laden stellt sie wieder her
     const [sd] = await Promise.all([p.waitForEvent('download'), p.click(k('export'))]);
     const sj = JSON.parse(fs.readFileSync(await sd.path(), 'utf8')), bildIds = Object.keys(sj.koerperbilder || {});

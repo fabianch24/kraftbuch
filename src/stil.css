@@ -183,8 +183,9 @@ input, select, textarea { font-size: max(16px, 1em); }
 .griff .ic { stroke-width: 3.2; } .griff:active { cursor: grabbing; }
 .zieht { position: relative; z-index: 5; box-shadow: 0 14px 34px rgba(0, 0, 0, .28); transition: none; }
 .plan-ue { display: flex; align-items: center; gap: 6px; } .plan-ue-name { text-align: left; padding: 2px 0; font-size: .875rem; }
-.plan-los { position: sticky; bottom: calc(var(--unten-h, 80px) + 8px); z-index: 5; } .plan-los .fehler { align-self: center; margin: 0; padding: 4px 12px; border-radius: 999px; background: var(--blatt); }
+.plan-los { position: sticky; bottom: calc(var(--unten-h, 80px) + 8px); z-index: 5; } .plan-los .fehler { align-self: center; margin: 0; padding: 6px 12px; border-radius: 12px; background: var(--blatt); box-shadow: inset 0 0 0 1px var(--linie); text-align: center; }
 .plan-los .knopf { box-shadow: 0 10px 28px -8px rgba(8, 12, 40, .4); }
+.essen-wahl > .knopf { padding-inline: 14px; } /* ab 3.231: beide Knöpfe gleich groß in einer Zeile */
 .plan-los .plan-sanft { flex-direction: row; align-items: center; padding: 10px 14px; text-align: left; box-shadow: 0 10px 28px -8px rgba(8, 12, 40, .4); } /* ab 3.154: klebt mit „Plan übernehmen“ unten */
 .plan-mehr { width: 100%; flex-direction: row; align-items: center; text-align: left; color: inherit; font: inherit; } .plan-mehr .dehn { display: flex; flex-direction: column; }
 .plan-rm { align-items: flex-start; } .rm-zeichen { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .8125rem; }
@@ -266,6 +267,7 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 /* ab 3.175: Der Hinweis „Tippen zum Anhalten“ verdeckte auf dem Handy die Füße, er blendet nach kurzem aus */
 @media (prefers-reduced-motion: no-preference) { .clip.video figcaption { animation: hinweis-weg .4s 2.5s forwards; } }
 @keyframes hinweis-weg { to { opacity: 0; visibility: hidden; } }
+.clip.video figcaption.ohne-netz { animation: none; z-index: 1; } /* der Hinweis ohne Netz bleibt stehen */
 /* ab 3.20 (Fabian: „Animationen smoother, nicht nur Start und Endposition“): Die Bildquelle hat nur Start und Ende. Statt kurz umzuschalten
    gleitet das Bild jetzt langsam und weich hinüber und zurück (wie eine Wiederholung: hoch, kurz halten, runter). Mit dem Regler geht man die Bewegung selbst durch. */
 /* ab 3.28 (Fabian): keine weichen Übergänge und kein Regler mehr, Start und Ende wechseln hart */
@@ -521,6 +523,12 @@ h2.abschnitt { font-size: .9375rem; color: var(--leise); margin: 6px 2px -4px; }
 @keyframes notiz-rein { from { opacity: 0; transform: rotate(-5deg) scale(.92) translateY(-8px); } to { opacity: 1; transform: rotate(-1.2deg); } }
 @media (prefers-reduced-motion: reduce) { .notiz-zettel { animation: none; } }
 /* Essen (ab 3.23) */
+/* ab 3.230 „Nochmal essen“: ruhige Zeilen, ein Tipp trägt ein */
+.essen-tag-wahl { flex: none; }
+.essen-nochmal { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; text-align: left; background: var(--blatt); border: 1px solid var(--glas-rand); border-radius: 14px; color: var(--tinte); font: inherit; cursor: pointer; }
+.essen-nochmal > svg { flex: none; color: var(--blau); }
+.essen-nochmal .stapel { gap: 0; min-width: 0; }
+.essen-nochmal-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 650; }
 .essen-bild { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; background: var(--blatt-2); }
 .leer-bild { display: grid; place-items: center; }
 .essen-leiste { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
@@ -1361,6 +1369,14 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .verlauf-meta { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 /* ab 3.124: Laufen (Zusatzfunktion) */
 .lauf-arten { flex-wrap: wrap; }
+/* ab 3.234: Punkt = an diesem Tag gelaufen (Wochenkarte und Trainingskalender) */
+.tag-punkt i { position: relative; }
+.tag-punkt.lauf i::after, .kal-tag.lauf::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--blau); }
+.tag-punkt.lauf i::after { bottom: 8px; }
+.tag-punkt.an.lauf i::after { left: auto; right: -2px; bottom: auto; top: -2px; width: 7px; height: 7px; margin: 0; background: var(--blau); box-shadow: 0 0 0 2px var(--blatt); } /* am Haken vorbei */
+.kal-tag.an.lauf::after { background: var(--auf-blau); }
+.kal-tag { position: relative; }
+.lauf-punkt { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--blau); vertical-align: middle; }
 .lauf-runde, .lauf-gen { display: flex; align-items: center; gap: 6px; }
 .lauf-runde input, .lauf-gen input { min-width: 0; flex: 1 1 0; width: 0; }
 .lauf-gen { flex-wrap: wrap; } .lauf-gen input { flex: 0 0 52px; width: 52px; }
@@ -1544,7 +1560,7 @@ main.seite:focus, .dialog:focus { outline: none; }
   .s-plan .plan-los { width: 100%; max-width: 560px; align-self: center; }
   .s-plan > .karte, .s-plan > .zeile { width: 100%; max-width: 760px; }
   .s-essen [data-k^="essen-tag-"] > .stapel:last-child { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-  .s-essen > .karte { max-width: 640px; }
+  .s-essen > .karte, .s-essen > [data-k="essen-nochmal"] { max-width: 640px; }
   .s-studien [data-k="studien-liste"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); align-items: start; }
   .s-studien [data-k="studien-liste"] > h2, .s-studien [data-k="studien-liste"] > .studien-tipp { grid-column: 1 / -1; }
   .s-studien > :not([data-k="studien-liste"]):not(.kopf) { max-width: 760px; }

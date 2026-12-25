@@ -371,7 +371,7 @@ function vorlagenTeil(vorlagen, mitPlan, neu) {
   const auf = !(mitPlan || neu) || ls.get("kb-vorlagen-auf", false), um = () => { ls.set("kb-vorlagen-auf", !auf); if (auf) S.bibAuf = false; render(); };
   if (!auf) return [h("div", { class: "neben" }, h("section", { class: "neben-zeile" }, h("button", { type: "button", class: "neben-haupt", "data-k": "vorlagen-auf", "aria-expanded": "false", onclick: um },
     h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Vorlagen"), h("span", { class: "klein leise" }, neu ? "Eigene anlegen oder fertige nehmen" : "Deine Trainingstage, eigene und fertige Vorlagen")), ic("rechts"))))];
-  return [h("div", { class: "zeile abstand" },
+  return [h("div", { class: "zeile abstand umbruch" }, /* ab 3.233: auf 320 px lag „Finished“ über „Templates“ */
     mitPlan || neu ? h("h2", { class: "dehn" }, h("button", { type: "button", class: "titel-klapp", "data-k": "vorlagen-auf", "aria-expanded": "true", onclick: um }, h("span", null, "Vorlagen"), ic("hoch"))) : h("h2", { class: "dehn" }, "Vorlagen"),
     h("button", { type: "button", class: "text-knopf", "data-k": "vorlagen-bib", onclick: () => { S.bibAuf = !S.bibAuf; render(); } }, "Fertige"), h("button", { type: "button", class: "text-knopf", "data-k": "vorlage-neu", onclick: () => neueVorlage() }, "Neue Vorlage")),
     bibliothekTeil(), // ab 3.75
@@ -554,7 +554,7 @@ function uebungKarte(x, xi) {
       h("button", { type: "button", class: "text-knopf klein", "data-k": "ue-menue-" + xi, "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uemenue", xi }; render(); } }, ic("punkte"))),
     // ab 3.161 (Fabians Dauerauftrag: weniger Scrollen): Variante, Notiz und Tipp in einer Zeile statt untereinander
     h("div", { class: "ue-werkzeug", "data-k": "werkzeug-" + xi },
-      variantenAuswahl(u, (id) => { tauschen(xi, id); sichern(); render(); }, "varianten-" + xi),
+      variantenAuswahl(u, (id) => { tauschWahl(xi, id); render(); }, "varianten-" + xi) /* ab 3.232: wie der Tausch, fertige Sätze nicht still umbenennen */,
       notizVon(x.u).trim() ? null : notizKnopf(x.u, "notiz-" + xi + "-knopf"),
       emp ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-label": tipp ? "Tipp schließen" : "Tipp zeigen", "aria-expanded": tipp ? "true" : "false", onclick: () => tippUm(!tipp) }, ic("pfeil"), h("span", null, "Tipp")) : null), // ab 3.127: Tipp standardmäßig eingeklappt
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : notizVon(x.u).trim() ? notizStreifen(x.u, "notiz-" + xi + "-knopf") : null,
@@ -664,13 +664,18 @@ function sterneWahl(tr) {
     h("button", { type: "button", class: "stern" + (k <= n ? " an" : ""), "data-k": "stern-" + k, "aria-label": k + (k === 1 ? " Stern" : " Sterne"), "aria-pressed": k <= n ? "true" : "false", onclick: () => setzen(k) }, ic("stern"))));
 }
 const sterneText = (tr) => (tr.sterne ? h("span", { class: "sterne-klein", "aria-label": tr.sterne + " von 5 Sternen", "data-k": "sterne-text-" + tr.id }, "★".repeat(tr.sterne) + "☆".repeat(5 - tr.sterne)) : null);
+// ab 3.232: im Verlauf steht leise dabei, was zusammen als Supersatz lief
+function ssZeile(tr, x) {
+  const mit = x.ss ? tr.uebungen.filter((y) => y !== x && y.ss === x.ss).map((y) => uebung(y.u).name) : [];
+  return mit.length ? h("p", { class: "klein leise", "data-k": "tr-ss" }, "Supersatz mit " + mit.join(", ")) : null;
+}
 const besterSatz = (x) => x.saetze.filter(zaehlt).sort((a, b) => leistung(x.u, b.kg, b.wdh) - leistung(x.u, a.kg, a.wdh) || b.wdh - a.wdh)[0] || null;
 function viewTraining() {
   const tr = S.db.trainings[S.para.id]; if (!tr || tr.weg) return viewVerlauf();
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("verlauf") }, ic("links"), "Verlauf"),
       h("h1", null, tr.name), h("p", { class: "leise" }, datumText(tr.start, true) + " · " + dauerText(tr.ende - tr.start) + (volumen(tr) ? " · " + kgText(volumen(tr)) + " kg bewegt" : "")), sterneWahl(tr), mitKnopf(tr, tr.id)),
     trainingsNotizFertig(tr), // ab 3.44
-    S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name),
+    S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name), ssZeile(tr, x), // ab 3.232
       h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, istRekord(x.u, s) ? h("span", { class: "gold" }, " · Rekord") : null))))),
     h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: uebungenAus(tr) }), "nochmal", "haupt breit"),
       h("div", { class: "knopf-reihe", "data-k": "tr-weiter" }, // ab 3.187: Teilen nebeneinander statt drei breiter Knöpfe
@@ -703,7 +708,7 @@ function mitMehr(t, fn, stueck = 80) {
 // Anleitung und Tipps von RepDB (ab 3.0), je Übung eine kleine Datei
 function anleitungTeil(id) {
   S.anleitung = S.anleitung || {};
-  if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if ((S.ansicht === "uebung" || S.ansicht === "uebungen") && S.para.id === id) render(); }).catch(() => {}); }
+  if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if ((S.ansicht === "uebung" || S.ansicht === "uebungen") && S.para.id === id) render(); }).catch(() => { delete S.anleitung[id]; /* ab 3.228: ohne Netz später noch einmal versuchen */ }); }
   const roh = S.anleitung[id], a = roh && S.db.einst.sprache === "en" && roh[2] && roh[2].length ? [roh[2], roh[3] || []] : roh;
   return a && (a[0].length || a[1].length) ? h("section", { class: "karte stapel", "data-k": "anleitung" }, h("h2", null, "So geht's"), a[0].length ? h("ol", { class: "anleitung" }, a[0].map((t) => h("li", null, t))) : null,
     a[1].length ? h("p", { class: "fett klein" }, "Tipps") : null, a[1].length ? h("ul", { class: "anleitung klein" }, a[1].map((t) => h("li", null, t))) : null) : null;
@@ -914,9 +919,10 @@ function viewVorlage() {
     return h("select", { class: "pause-wahl", "data-k": "v-pause-" + i, "aria-label": "Pause", onchange: (e) => { x.pause = +e.target.value; delete x.pausen; delete x.wpausen; aend(); render(); } },
       liste.map((sek) => { const o = h("option", { value: sek }, uhr(sek)); if (sek === jetztP) o.selected = true; return o; })); };
   const saetzeWahl = (x, i) => h("div", { class: "stepper" },
-    h("button", { type: "button", "data-k": "v-saetze-minus-" + i, "aria-label": "Ein Satz weniger", disabled: (x.saetze || 3) <= 1, onclick: () => { x.saetze = Math.max(1, (x.saetze || 3) - 1); aend(); render(); } }, "−"),
+    h("button", { type: "button", "data-k": "v-saetze-minus-" + i, "aria-label": "Ein Satz weniger", disabled: (x.saetze || 3) <= 1, onclick: () => { x.saetze = Math.max(1, (x.saetze || 3) - 1); const d = dropVon(x); delete x.drop; if (d.length) x.drop = d; aend(); render(); } }, "−"),
     h("strong", { class: "zahl", "data-k": "v-saetze-" + i }, String(x.saetze || 3)),
-    h("button", { type: "button", "data-k": "v-saetze-plus-" + i, "aria-label": "Ein Satz mehr", disabled: (x.saetze || 3) >= 12, onclick: () => { x.saetze = Math.min(12, (x.saetze || 3) + 1); aend(); render(); } }, "+"));
+    h("button", { type: "button", "data-k": "v-saetze-plus-" + i, "aria-label": "Ein Satz mehr", disabled: (x.saetze || 3) >= 12, onclick: () => { const n = x.saetze || 3, d = dropVon(x); let i = n - 1; x.saetze = Math.min(12, n + 1);
+      while (d.includes(i)) i--; if (x.saetze > n && d.length) x.drop = d.map((k) => (k > i ? k + 1 : k)); aend(); render(); } }, "+"));
   const aufwaermWahl = (x, i) => h("select", { class: "pause-wahl", "data-k": "v-aw-" + i, "aria-label": "Aufwärmsätze", onchange: (e) => { const w = e.target.value; if (w === "") delete x.aw; else x.aw = +w; aend(); } },
     [["", "Automatisch"], ["0", "Keine"], ["1", "1 Satz"], ["2", "2 Sätze"], ["3", "3 Sätze"]].map(([w, t]) => { const o = h("option", { value: w }, t); if (w === (x.aw == null ? "" : String(x.aw))) o.selected = true; return o; }));
   const einheitKurz = (x) => ({ wdh: "Wiederholungen", s: "Sekunden", min: "Minuten" })[standardBereich(x.u).einheit];
@@ -925,6 +931,7 @@ function viewVorlage() {
   const kurz = (x) => { const e = standardBereich(x.u).einheit, ber = [...new Set([x.ziel, x.bis].filter((n) => n != null))].join("–"), n = x.saetze || 3;
     return [ber ? n + " × " + ber + (e === "s" ? " s" : e === "min" ? " min" : "") : n + (n === 1 ? " Satz" : " Sätze"),
       e === "min" ? null : pausenText(x) ? "Pause je Satz" : "Pause " + uhr(pauseVon(x)),
+      dropVon(x).length ? "mit Dropsatz" : null,
       x.aw == null ? null : x.aw ? "Aufwärmen " + x.aw : "ohne Aufwärmen"].filter(Boolean); };
   const klappen = (knopfEl, i) => {
     const vor = knopfEl.getBoundingClientRect().top;
@@ -955,6 +962,7 @@ function viewVorlage() {
         h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Pause"), pauseWahl(x, i)),
         h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Aufwärmen"), aufwaermWahl(x, i))), // ab 3.112
       pausenText(x) ? h("p", { class: "klein leise", "data-k": "v-satzpausen-" + i }, "Eigene Pause: " + pausenText(x)) : null, // ab 3.158
+      dropVon(x).length ? h("p", { class: "klein leise", "data-k": "v-drop-" + i }, "Dropsatz: " + dropVon(x).map((k) => "Satz " + (k + 1)).join(", ")) : null, // ab 3.232
       i < v.uebungen.length - 1 ? h("button", { type: "button", class: "text-knopf klein ss-knopf", "data-k": "v-ss-" + i, "aria-pressed": verbunden ? "true" : "false",
         onclick: () => { supersatzUmschalten(v.uebungen, i); aend(); render(); } }, verbunden ? "Supersatz mit der nächsten Übung ✓" : "Supersatz mit der nächsten Übung") : null] : null); }) : leer("Noch keine Übungen in dieser Vorlage."),
     breit() ? null : knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"), // am großen Bildschirm steht die Sammlung daneben
@@ -1105,7 +1113,7 @@ function viewStudien() {
   fuellen();
   const themen = (D.themen || []).filter(([id]) => alle.some((e) => e.thema === id));
   return [kopf,
-    h("input", { class: "suche", type: "search", "data-k": "studien-suche", placeholder: "Studien durchsuchen, zum Beispiel Kreatin", value: P.suche || "", oninput: (e) => { P.suche = e.target.value; fuellen(); } }),
+    h("input", { class: "suche", type: "search", "data-k": "studien-suche", "aria-label": "Studien durchsuchen", placeholder: "Suchen, z. B. Kreatin", value: P.suche || "", oninput: (e) => { P.suche = e.target.value; fuellen(); } }),
     h("div", { class: "chips", role: "group", "aria-label": "Thema" }, [["", "Alle"], ...themen].map(([id, name]) => h("button", { type: "button", "data-k": "thema-" + (id || "alle"), "aria-pressed": (P.thema || "") === id ? "true" : "false",
       onclick: (e) => { P.thema = id || null; for (const b of e.currentTarget.parentNode.children) b.setAttribute("aria-pressed", b === e.currentTarget ? "true" : "false"); fuellen(); } }, name))),
     liste,
@@ -1167,7 +1175,9 @@ const VIDEOS = []; // wird beim Bauen mit den Dateien aus media gefüllt (bauen.
 function clipTeil(u) {
   if (VIDEOS.includes(u.id)) { // echtes Video (Gemini, Schleife), ab 3.27 für jede Übung mit Datei media/<Kennung>.mp4
     const v = h("video", { src: "media/" + u.id + ".mp4", muted: true, loop: true, playsinline: true, preload: "auto", "aria-label": u.name + ", Bewegung als Video" });
-    v.muted = true; v.setAttribute("playsinline", ""); if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { v.autoplay = true; let zuSehen = true, angehalten = false;
+    v.muted = true; v.setAttribute("playsinline", ""); const standbild = bildVon(u.id); if (standbild) v.poster = standbild[2]; // ab 3.228: ohne Netz blieb hier eine leere Fläche
+    v.addEventListener("error", () => { const fig = v.parentNode; if (fig && !fig.querySelector(".ohne-netz")) { fig.querySelectorAll("figcaption").forEach((x) => x.remove()); fig.append(h("figcaption", { class: "klein ohne-netz" }, "Das Video kommt, sobald du Netz hast.")); } });
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { v.autoplay = true; let zuSehen = true, angehalten = false;
       v.addEventListener("canplay", () => { if (zuSehen) v.play().catch(() => {}); }, { once: true });
       // ab 3.226 (Akku): aus dem Bild gescrollt hält das Video an, vorher lief es unsichtbar weiter
       if (window.IntersectionObserver) new IntersectionObserver((e) => { zuSehen = e[e.length - 1].isIntersecting;
@@ -1177,6 +1187,9 @@ function clipTeil(u) {
   }
   const zwei = BILDER[u.id] !== 1, fig = h("figure", { class: "clip", "data-k": "clip" }, h("img", { src: bildVon(u.id)[0], alt: u.name + ", Startposition" }), zwei ? h("img", { src: bildVon(u.id)[1], alt: u.name + ", Endposition" }) : null,
     h("figcaption", { class: "klein" }, zwei ? "Start und Ende der Bewegung" : "So sieht die Übung aus"));
+  // ab 3.228: Nie geöffnet und kein Netz: statt zweier kaputter Bilder das kleine, vorgeladene Bild
+  const klein = bildVon(u.id)[2];
+  for (const img of fig.querySelectorAll("img")) img.addEventListener("error", () => { if (fig.querySelector(".ohne-netz")) return; fig.replaceChildren(h("img", { src: klein, alt: u.name }), h("figcaption", { class: "klein ohne-netz" }, "Das große Bild kommt, sobald du Netz hast.")); });
   return fig;
 }
 function studieKarte(e, namen) {
@@ -1253,7 +1266,7 @@ function dialog() {
     inhalt = [h("h2", null, uebung(D.u).name), h("p", { class: "leise", "data-k": "tauschwie-text" }, n === 1 ? zwei("Ein Satz ist schon fertig. Wo hast du ihn gemacht?", "One set is already done. Where did you do it?") : zwei(n + " Sätze sind schon fertig. Wo hast du sie gemacht?", n + " sets are already done. Where did you do them?")),
       knopf(zwei("Bei " + alt + ", nur den Rest tauschen", "On " + alt + ", swap only the rest"), () => { tauschTeilen(D.xi, D.u); render(); }, "tausch-rest", "haupt breit"),
       knopf(zwei("Alles bei " + uebung(D.u).name + " eintragen", "Log everything as " + uebung(D.u).name), () => { S.dialog = null; tauschen(D.xi, D.u); render(); }, "tausch-alle", "zweit breit"),
-      knopf("Abbrechen", zu, "tausch-nein", "text-knopf breit")];
+      knopf("Abbrechen", zu, "tausch-nein", "zweit breit")];
   } else if (D.art === "satzart") {
     const x = S.aktiv.uebungen[D.xi], s = x.saetze[D.si], jetztArt = s.art || "n";
     inhalt = [h("h2", null, "Satz " + (D.si + 1)),
@@ -1327,7 +1340,7 @@ function dialog() {
       h("p", { class: "klein leise", "data-k": "ue-pause-tipp" }, x.saetze.some((s) => s.pause) ? "Einzelne Sätze haben eine eigene Pause. Eine Wahl hier gilt wieder für alle." : "Nur für einen Satz: auf die Satznummer tippen."), // ab 3.158
       S.aktiv.uebungen.length > 1 ? h("p", { class: "klein leise", "data-k": "ue-tipp" }, "Tipp: Zum Verschieben die Übung lange gedrückt halten.") : null,
       S.aktiv.uebungen.length > 1 ? h("div", { class: "stapel eng nur-tastatur", "data-k": "ue-schieben" }, schiebeKnopf(D.xi, -1), schiebeKnopf(D.xi, 1)) : null,
-      knopf("Übung entfernen", () => { uebungWeg(D.xi); S.dialog = null; render(); }, "ue-weg", "rot breit"), knopf("Schließen", zu, "ue-zu", "text-knopf breit")];
+      knopf("Übung entfernen", () => { uebungWeg(D.xi); S.dialog = null; render(); }, "ue-weg", "rot breit"), knopf("Schließen", zu, "ue-zu", "zweit breit")];
   } else if (D.art === "mit") {
     const tr = D.id === "aktiv" ? S.aktiv : S.db.trainings[D.id]; if (!tr) { S.dialog = null; return null; }
     const mit = mitListe(tr), freunde = ((S.freunde || {}).liste || []), andere = mit.filter((m) => !m.uid);
@@ -1359,7 +1372,7 @@ function dialog() {
   } else if (D.art === "ki") {
     inhalt = [studienFrageTeil()];
   } else if (D.art === "neu-uebung") {
-    inhalt = [h("h2", null, "Eigene Übung"), h("input", { class: "suche", "data-k": "neu-name", placeholder: "Name, zum Beispiel Schrägbank-Butterfly", oninput: (e) => { D.name = e.target.value; } }),
+    inhalt = [h("h2", null, "Eigene Übung"), h("input", { class: "suche", "data-k": "neu-name", placeholder: "Name der Übung", oninput: (e) => { D.name = e.target.value; } }),
       h("p", { class: "klein leise" }, "Muskelgruppe"), h("div", { class: "chips" }, GRUPPEN.map((g) => h("button", { type: "button", "aria-pressed": D.gruppe === g ? "true" : "false", onclick: () => { D.gruppe = g; render(); } }, g))),
       h("p", { class: "klein leise" }, "Gerät"), h("div", { class: "chips" }, Object.entries(GERAETE).map(([k, g]) => h("button", { type: "button", "aria-pressed": D.geraet === k ? "true" : "false", onclick: () => { D.geraet = k; render(); } }, g))),
       knopf("Anlegen", () => { const name = (D.name || "").trim(); if (!name) { S.hinweis = "Gib der Übung einen Namen."; return render(); } const id = "eigen-" + neueId(); S.db.uebungen[id] = { id, name, gruppe: D.gruppe, geraet: D.geraet, eigen: true, t: jetzt() }; sichern(); const w = D.zurueck; S.dialog = w || null; if (w) { w.suche = name; if (!w.einzeln) w.gew.push(id); } render(); }, "neu-los", "haupt breit"),
