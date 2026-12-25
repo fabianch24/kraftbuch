@@ -26,6 +26,7 @@ const ls = {
 const zahl = (x) => { if (x == null || String(x).trim() === "") return NaN; const n = Number(String(x).trim().replace(",", ".")); return isFinite(n) ? n : NaN; };
 // ab 3.169: Datum und Zahlen in der Sprache der Oberfläche (render() setzt <html lang> nach einst.sprache)
 const englisch = () => document.documentElement.lang === "en", gebiet = () => (englisch() ? "en-GB" : "de-DE");
+const tagWort = (i) => (englisch() ? "Day " : "Tag ") + (i + 1); // ab 3.197: „Tag“ blieb im Englischen stehen (auch ein englisches Wort)
 const kgEingabe = (n) => (Math.round(n * 100) / 100).toLocaleString(gebiet(), { maximumFractionDigits: 2, useGrouping: false }); // für Eingabefelder, ohne Tausenderzeichen
 const kgText = (n) => (Math.round(n * 100) / 100).toLocaleString(gebiet(), { maximumFractionDigits: 2 });
 // ab 3.111 (Fabian: Kollege in Serbien hat Geräte mit Pfund): Pfund nur als Eingabe/Anzeige im Training, je Übung umschaltbar (einst.lb = { übungId: true }); gespeichert wird immer kg

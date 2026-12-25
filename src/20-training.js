@@ -179,7 +179,7 @@ function trainingBeenden(bisJetzt) {
   if (!tr.uebungen.length) { S.dialog = null; S.hinweis = "Noch kein Satz abgehakt. Hake erst Sätze ab oder verwirf das Training."; return render(); }
   tr.ende = ende; tr.t = jetzt();
   S.db.trainings[tr.id] = tr; S.aktiv = null; stoppeTimer(); S.rirFrage = null;
-  const P = S.db.plan; if (P && !P.weg && tr.vorlage && (P.tage || []).includes(tr.vorlage)) { P.naechster = (P.tage.indexOf(tr.vorlage) + 1) % P.tage.length; P.t = jetzt(); }
+  const P = S.db.plan; if (P && !P.weg && tr.vorlage && (P.tage || []).includes(tr.vorlage)) { planWeiter(P, tr.vorlage); }
   S.planAend = aend && aend.liste.length ? { ...aend, tr: tr.id } : null;
   S.dialog = { art: "fertig", id: tr.id }; // Erfolge ab 3.108 entfernt (Fabian will sie nicht)
   sichern("t-" + monatVon(tr.start)); render();
@@ -341,7 +341,7 @@ function stoppuhr(xi, si) {
   A.stoppuhr = { xi, si, start: jetzt() }; stoppeTimer(); sichern(); render(); tick();
 }
 function reserveSetzen(xi, si, r) { const s = S.aktiv.uebungen[xi].saetze[si]; if (s) s.rir = r; S.rirFrage = null; S.hinweis = reserveHinweis(xi, si, r); sichern(); render(); } /* ab 3.91 mit Rückmeldung */
-function trainingLoeschen(id) { trainingMerken(id); /* ab 3.88 */ S.db.trainings[id] = { id, weg: true, t: jetzt(), start: S.db.trainings[id].start }; sichern("t-" + monatVon(S.db.trainings[id].start)); zeige("verlauf"); }
+function trainingLoeschen(id) { trainingMerken(id); /* ab 3.88 */ planZurueck(S.db.trainings[id]); /* ab 3.197 */ S.db.trainings[id] = { id, weg: true, t: jetzt(), start: S.db.trainings[id].start }; sichern("t-" + monatVon(S.db.trainings[id].start)); zeige("verlauf"); }
 
 /* Pausentimer: rechnet mit der Endzeit, stimmt also auch nach dem Sperren des Handys */
 /* ab 3.159: die laufende Pause übersteht das Neuladen (iPhone beendet die App im Hintergrund), 90-los.js holt sie zurück */

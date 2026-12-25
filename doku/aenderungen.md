@@ -1,5 +1,16 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.197.0: „Mein Plan“ im unruhigen Alltag durchgespielt
+Getauschte und verpasste Tage, Urlaub, neuer Plan, gelöschte Tage. Behoben:
+- **Tag getauscht:** Nach einem vorgezogenen Tag fiel der ausgelassene weg. Jetzt ist nach jedem Plantag der dran, der am längsten her ist (`planWeiter`).
+- **Plantag gelöscht:** War er als Nächstes dran, verschwand die ganze Karte und „Plan erstellen“ stand da. Jetzt rückt der nächste nach (`planNaechster`).
+- **Training gelöscht** (aus Versehen gestartet): Sein Tag ist wieder dran, „Rückgängig“ stellt beides her.
+- Die Karte sagt, was dran ist: „Tag 2 von 3 · zuletzt 9. Sept.“, nach einem Training am selben Tag „Nächstes Mal“, nach 4 Wochen Pause, warum die Vorschläge leichter sind.
+- „Mein Plan“ zeigt je Tag, wann er zuletzt dran war; beim Ersetzen eines Plans steht, dass Verlauf und Gewichte bleiben.
+- Englisch: „Tag 1“ heißt jetzt „Day 1“.
+
+Test: `node tests/plan_test.js`.
+
 ## 3.196.0: Verlauf und Auswertung durchgespielt
 Alte Trainings geändert, nachgetragen, gelöscht und die Zahlen nachgerechnet (Volumen, Sätze je Muskel, Maximum, Pfund, einseitig, Aufwärmsätze, Wochen- und Jahreswechsel). Behoben:
 - **Rekorde** blieben nach Bearbeiten, Löschen oder Nachtragen stehen bzw. fehlten; importierte Trainings hatten nie welche. Sie werden jetzt aus dem Verlauf gerechnet (`rekordMarken`), gespeicherte Daten bleiben unverändert.

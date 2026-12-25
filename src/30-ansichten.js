@@ -254,11 +254,12 @@ function timerLeiste() {
 /* Start: Vorlagen und leeres Training */
 function viewStart() {
   const vorlagen = lebend(S.db.vorlagen).sort((a, b) => (a.plan ? 0 : 1) - (b.plan ? 0 : 1) || a.name.localeCompare(b.name, "de"));
-  const P = aktiverPlan(), naechste = P ? S.db.vorlagen[P.tage[(P.naechster || 0) % P.tage.length]] : null;
+  const P = aktiverPlan(), naechste = P ? planNaechster(P) : null;
   const mitPlan = !!(naechste && !naechste.weg);
   const planTeil = naechste && !naechste.weg ? h("article", { class: "kachel held farbe-" + farbeVon(naechste), "data-k": "naechstes" },
-    h("div", { class: "zeile" }, h("span", { class: "klein fett leise dehn" }, "Als Nächstes in deinem Plan"),
+    h("div", { class: "zeile" }, h("span", { class: "klein fett leise dehn" }, heuteTrainiert() ? "Nächstes Mal (heute schon trainiert)" : "Als Nächstes in deinem Plan"),
       h("button", { type: "button", class: "text-knopf hell", "data-k": "plan-ansehen", onclick: () => zeige("meinplan") }, "Ganzer Plan")), h("h2", { class: "gross-titel" }, naechste.name),
+    h("p", { class: "klein leise", "data-k": "naechstes-wann" }, planStelle(P, naechste)), pausenZeile(),
     h("p", { class: "klein leise" }, naechste.uebungen.map((x) => uebung(x.u).name).join(" · ")),
     h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, dauerSchaetzung(sanftVorlage(naechste)) + (sanftFuer(naechste) ? " · sanfter Anfang" : "")), kurzKnopf(sanftVorlage(naechste)), knopf("Starten", () => starteTraining(naechste), "naechstes-start", "weiss")), kurzWahl(sanftVorlage(naechste)))
     : h("article", { class: "kachel held farbe-2", "data-k": "plan-cta" }, h("h2", { class: "gross-titel" }, "Dein Trainingsplan"),
@@ -330,6 +331,34 @@ function dauerSchnitt(v) {
 const dauerSchaetzung = (v) => { const s = dauerSchnitt(v); if (s) return "im Schnitt " + dauerText(s.ms); return dauerGrob(v); };
 const dauerGrob = (v) => { const sek = v.uebungen.reduce((a, x) => a + (x.saetze || 3) * (45 + pauseVon(x)), 0); return "etwa " + Math.max(10, Math.round(sek / 300) * 5) + " Minuten"; };
 const aktiverPlan = () => (S.db.plan && !S.db.plan.weg && S.db.plan.tage && S.db.plan.tage.length ? S.db.plan : null);
+// ab 3.197 (beim Durchspielen gefunden): Ein gelöschter Plantag zählt nicht mehr mit. Vorher verschwand dann die ganze Karte „Als Nächstes“.
+const planTage = (P) => P.tage.map((id) => S.db.vorlagen[id]).filter((v) => v && !v.weg);
+function planNaechster(P) {
+  for (let i = 0; i < P.tage.length; i++) { const v = S.db.vorlagen[P.tage[((P.naechster || 0) + i) % P.tage.length]]; if (v && !v.weg) return v; }
+  return null;
+}
+// Nach einem Plantag ist der dran, der am längsten her ist (noch nie gemachte zuerst, der Reihe nach). Bei normaler Reihenfolge ist das der nächste;
+// wer Tage tauscht, bekommt den ausgelassenen nachgeholt. Vorher ging es stur beim Tag danach weiter und der ausgelassene fiel weg.
+function planWeiter(P, fertig) {
+  const n = P.tage.length, k = P.tage.indexOf(fertig), trs = trainingsNeu(), zuletzt = (id) => { const t = trs.find((x) => x.vorlage === id); return t ? t.start : 0; };
+  let beste = null;
+  for (let i = 1; i < n; i++) { const j = (k + i) % n, v = S.db.vorlagen[P.tage[j]]; if (!v || v.weg) continue; const t = zuletzt(v.id); if (!beste || t < beste.t) beste = { j, t }; }
+  P.naechster = beste ? beste.j : k; P.t = jetzt();
+}
+// Ein gelöschtes Training war der letzte Plantag (zum Beispiel aus Versehen gestartet): dieser Tag ist wieder dran
+function planZurueck(tr) {
+  const P = aktiverPlan(); if (!P || !tr || !P.tage.includes(tr.vorlage)) return;
+  if (!trainingsNeu().some((x) => x.id !== tr.id && P.tage.includes(x.vorlage) && x.start > tr.start)) { P.naechster = P.tage.indexOf(tr.vorlage); P.t = jetzt(); }
+}
+const heuteTrainiert = () => trainingsNeu().some((tr) => !tr.mobility && new Date(tr.start).toDateString() === new Date(jetzt()).toDateString());
+function planStelle(P, v) {
+  const tage = planTage(P), tr = trainingsNeu().find((x) => x.vorlage === v.id);
+  return tagWort(tage.indexOf(v)) + " von " + tage.length + " · " + (tr ? "zuletzt " + datumText(tr.start) : "noch nicht gemacht");
+}
+function pausenZeile() { // ab 3.197: nach 4 Wochen ohne Training gleich sagen, warum die Vorschläge leichter sind (Rechnung in empfehlung, ab 3.195)
+  const l = trainingsNeu().find((tr) => !tr.mobility), tage = l ? (jetzt() - l.start) / TAG : 0;
+  return tage >= 28 ? h("p", { class: "klein", "data-k": "pause-hinweis" }, "Pause seit " + Math.floor(tage / 7) + " Wochen. Beim ersten Mal sind die Vorschläge etwas leichter.") : null;
+}
 const daumen = (uid) => { const b = bildVon(uid); return b ? h("img", { class: "daumen", src: b[2], alt: "", loading: "lazy" }) : h("span", { class: "daumen ohne", "aria-hidden": "true" }, ic("hantel")); };
 const zielText = (x) => [x.ziel ? (x.bis > x.ziel ? x.ziel + " bis " + x.bis : x.ziel) + " " + EINHEIT_NAME[standardBereich(x.u).einheit] : null, "Pause\u00a0" + uhr(pauseVon(x))].filter(Boolean).join(" · "); // ab 3.92: „Pause 2:30“ bricht nicht mehr auseinander
 function wochenText() {

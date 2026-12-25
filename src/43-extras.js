@@ -60,7 +60,7 @@ function stagnationTeil(uid) {
 // darunter die sieben Tage (Punkt = trainiert) und die Wochen in Folge. Vorbild: Apple Fitness (Ringe) und Strava (Wochenziel), hier mit der Zahl
 // der Trainingstage. Ziel: eigene Wahl (einst.wochenziel), sonst die Tage des Plans, sonst 3. Antippen von „Ziel“ schaltet 1 bis 7 durch.
 function tagKurz() { return englisch() ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; }
-function wochenziel() { const E = S.db.einst, P = aktiverPlan(); return E.wochenziel || (P && P.tage && P.tage.length) || 3; }
+function wochenziel() { const E = S.db.einst, P = aktiverPlan(); return E.wochenziel || (P && planTage(P).length) || 3; }
 function wocheStand() {
   const m = montag(jetzt()), ab = new Date(m); ab.setHours(0, 0, 0, 0);
   const tage = tagKurz().map((_, i) => { const d = new Date(ab); d.setDate(d.getDate() + i); return tagSchluessel(d); });
@@ -1081,8 +1081,8 @@ function aktivMerken(text) {
   rueckMerken(text, () => { if (S.aktiv && S.aktiv.id === id) { S.aktiv.uebungen = vorher; sichern(); } });
 }
 function trainingMerken(id) {
-  const alt = S.db.trainings[id]; if (!alt) return; const kopie = JSON.parse(JSON.stringify(alt));
-  rueckMerken("Training gelöscht.", () => { S.db.trainings[id] = { ...kopie, t: jetzt() }; sichern("t-" + monatVon(kopie.start)); zeige("tr", { id }); });
+  const alt = S.db.trainings[id]; if (!alt) return; const kopie = JSON.parse(JSON.stringify(alt)), plan = aktiverPlan(), pid = plan && plan.id, dran = plan && plan.naechster;
+  rueckMerken("Training gelöscht.", () => { S.db.trainings[id] = { ...kopie, t: jetzt() }; const P = aktiverPlan(); if (P && P.id === pid && P.naechster !== dran) { P.naechster = dran; P.t = jetzt(); } sichern("t-" + monatVon(kopie.start)); zeige("tr", { id }); });
 }
 
 // ab 3.91 (Fabian: „bringt das anklicken von RiR etwas?“): sofortige Rückmeldung, was die Angabe bewirkt
