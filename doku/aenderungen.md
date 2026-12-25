@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.193.0: Bedienbar mit Tastatur, Vorlesefunktion und großer Schrift
+- Beim Bedienen mit Tastatur oder Vorlesefunktion bleibt die Stelle jetzt erhalten (vorher sprang sie nach jedem Knopf an den Anfang).
+- Fenster bekommen den Fokus, dahinter ist gesperrt, Esc schließt sie.
+- Pausenende, Zielzeit und kurze Meldungen werden vorgelesen; die Reserve-Knöpfe sagen, was die Zahl bedeutet.
+- Die Schrift richtet sich nach der Schriftgröße, die im Browser eingestellt ist (bei normaler Einstellung sieht alles aus wie vorher).
+- Sehr schmale Anzeigen: Pausenleiste überlappt nicht mehr. Sehr niedrige (Querformat, starker Zoom): der Trainingskopf scrollt mit.
+
 ## 3.192.0: KI-Antworten durchgeprüft und verbessert
 - Bei Schmerzen gibt es jetzt Tipps fürs Training statt nur „geh zum Arzt“; bei „8 kg in 2 Wochen“ ein vernünftiges Tempo.
 - Passende Studien werden auch bei deutschen Wörtern gefunden („Kardio“, „Bizeps“, „Muskelkater“ bekamen vorher teils keine).

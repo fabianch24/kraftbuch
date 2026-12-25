@@ -193,6 +193,7 @@ function render() {
   // Bewegung (ab 3.6): Auftritte nur beim Wechsel, nicht bei jedem Neuzeichnen (render baut alles neu)
   const rein = S.neuAnsicht, rueckNeu = !!S.rueck && S.rueck !== S.rueckVorher, dialogNeu = !!S.dialog && S.dialog !== S.dialogVorher, timerNeu = !!S.timer && S.timer !== S.timerVorher, hinweisNeu = !!S.hinweis && S.hinweis !== S.hinweisVorher;
   S.neuAnsicht = false; S.dialogVorher = S.dialog; S.timerVorher = S.timer; S.hinweisVorher = S.hinweis; S.rueckVorher = S.rueck;
+  const dialogWar = !!$app.querySelector("[role=dialog]"), fokusWar = fokusMerken(); S.dialogZu = null;
   const dlg = S.dialog ? dialog() : null, tl = S.timer ? timerLeiste() : null;
   if (dlg && dialogNeu) dlg.classList.add("neu"); if (tl && timerNeu) tl.classList.add("neu");
   // Ab 3.26: Scrollstellen in Dialogen und Listen und schon geladene Bilder bleiben beim Neuzeichnen erhalten (kein Springen, kein Flackern)
@@ -200,7 +201,7 @@ function render() {
   const altBilder = new Map(); for (const el of $app.querySelectorAll("img[src]")) if (el.complete && el.naturalWidth) altBilder.set(el.getAttribute("src"), el);
   const neu = [
     h("main", { class: "seite" + (S.aktiv && S.ansicht === "training" ? " im-training" : "") + (rein ? " rein r-" + (S.richtung || "reiter") : "") }, inhalt),
-    S.hinweis ? h("div", { class: "hinweis" + (hinweisNeu ? " neu" : "") + (S.rueck ? " mit-rueck" : ""), role: "status", "data-k": "hinweis" }, S.hinweis, S.rueck ? h("button", { type: "button", class: "rueck-knopf", "data-k": "rueckgaengig", onclick: rueckgaengig }, "Rückgängig") : null) : null, /* ab 3.88 */
+    S.hinweis ? h("div", { class: "hinweis" + (hinweisNeu ? " neu" : "") + (S.rueck ? " mit-rueck" : ""), "data-k": "hinweis" }, S.hinweis, S.rueck ? h("button", { type: "button", class: "rueck-knopf", "data-k": "rueckgaengig", onclick: rueckgaengig }, "Rückgängig") : null) : null, /* ab 3.88 */
     h("div", { class: "unten" + (rein ? " rein" : "") },
       S.aktiv && S.ansicht !== "training" ? h("button", { type: "button", class: "laeuft", "data-k": "zum-training", onclick: () => zeige("training") }, h("span", { class: "punkt" }), h("span", { class: "dehn" }, S.aktiv.name), h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - S.aktiv.start) / 1000))) : null,
       tl,
@@ -213,11 +214,14 @@ function render() {
   requestAnimationFrame(() => { const u = $app.querySelector(".unten"); if (u) { document.documentElement.style.setProperty("--unten-h", u.offsetHeight + "px"); if (window.ResizeObserver && !window.__kbUntenRO) { window.__kbUntenRO = new ResizeObserver(() => { const x = document.querySelector(".unten"); if (x) document.documentElement.style.setProperty("--unten-h", x.offsetHeight + "px"); }); } if (window.__kbUntenRO) { window.__kbUntenRO.disconnect(); window.__kbUntenRO.observe(u); } } }); // ab 3.110.1: Platz unter dem Inhalt = Höhe der schwebenden Leisten
   for (const t of neu) for (const img of t.querySelectorAll ? t.querySelectorAll("img[src]") : []) { const alt = altBilder.get(img.getAttribute("src"));
     if (alt && alt !== img && !img.isConnected) { alt.className = img.className; alt.alt = img.alt; img.replaceWith(alt); altBilder.delete(img.getAttribute("src")); } }
+  if (dlg) for (const t of neu) if (t !== dlg && t.tagName !== undefined && !t.classList.contains("hinweis")) t.inert = true; // ab 3.193: hinter dem Fenster nichts anwählbar
   $app.replaceChildren(...neu);
   for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
   sperreSetzen(!!S.dialog);
   if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(() => { S.hinweis = null; S.rueck = null; const el = document.querySelector("[data-k=hinweis]"); if (el) el.remove(); }, Array.isArray(S.hinweis) ? 6000 : 3500); } /* ab 3.88: mit Rückgängig länger */
   zeichneUhren(); wachHalten(); uebersetzen($app);
+  fokusSetzen($app, fokusWar, !!rein, dialogWar);
+  if (hinweisNeu) { const el = $app.querySelector("[data-k=hinweis]"); if (el) ansage([...el.childNodes].filter((n) => !(n.classList && n.classList.contains("rueck-knopf"))).map((n) => n.textContent).join(" ")); }
   if (S.startY != null) { const y = S.startY; S.startY = null; scrollZu(y); } // nach dem Neuladen an dieselbe Stelle
   S.posKeyAktuell = posKey();
 }
@@ -466,7 +470,7 @@ function satzZeile(x, xi, s, si) {
     !s.ok && standardBereich(x.u).einheit !== "wdh" ? stoppuhrKnopf(xi, si) : null,
     S.db.einst.plusMinus && !s.ok && !ohneKg && standardBereich(x.u).einheit === "wdh" ? gewichtSchritte(x, xi, s, si, v) : null, /* ab 3.119 */
     S.rirFrage && S.rirFrage.xi === xi && S.rirFrage.si === si && s.ok ? h("div", { class: "reserve", "data-k": "reserve-" + xi + "-" + si }, h("span", { class: "dehn stapel eng" }, h("span", null, "Wie viele Wiederholungen wären noch gegangen?"), trainingsNeu().length < 3 ? h("span", { class: "mini leise" }, "Steuert das Gewicht für den nächsten Satz und das nächste Training.") : null), /* ab 3.91; ab 3.159 Erklärung nur am Anfang */
-      h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : String(r), onclick: () => reserveSetzen(xi, si, r) }, r === 0 ? [h("span", null, "0"), h("small", null, "Versagen")] : r === 4 ? "4+" : String(r))))) : null);
+      h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : r === 1 ? "1 Wiederholung übrig" : r + " Wiederholungen übrig", onclick: () => reserveSetzen(xi, si, r) }, r === 0 ? [h("span", null, "0"), h("small", null, "Versagen")] : r === 4 ? "4+" : String(r))))) : null);
 }
 
 function stoppuhrKnopf(xi, si) {
@@ -1157,6 +1161,7 @@ function dialog() {
       knopf("Anlegen", () => { const name = (D.name || "").trim(); if (!name) { S.hinweis = "Gib der Übung einen Namen."; return render(); } const id = "eigen-" + neueId(); S.db.uebungen[id] = { id, name, gruppe: D.gruppe, geraet: D.geraet, eigen: true, t: jetzt() }; sichern(); S.dialog = null; render(); }, "neu-los", "haupt breit"),
       knopf("Abbrechen", zu, "neu-zu", "zweit breit")];
   }
+  if (D.art !== "fertig") S.dialogZu = () => { if (!D.laeuft) zu(); }; // ab 3.193: Esc schließt
   const el = h("div", { class: "dialog-hg" + (D.art === "ki" ? " ki-hg" : ""), onpointerdown: (e) => { el.unten = e.target === el; }, onclick: (e) => { if (e.target === el && el.unten && D.art !== "fertig" && !D.laeuft) zu(); } }, h("div", { class: "dialog" + (D.art === "wahl" || (D.art === "zusammen" && !D.ziel) ? " hoch" : D.art === "ki" ? " ki-blatt" : D.art === "aktion" ? " aktion-blatt" : D.art === "komm" ? " komm-blatt" : ""), role: "dialog", "aria-modal": "true", "data-k": "dialog-" + D.art }, inhalt));
   const blatt = el.firstChild, titel = blatt.querySelector("h2, h3"); blatt.setAttribute("aria-label", titel ? titel.textContent : D.art === "aktion" ? "Menü" : D.art === "ki" ? "Frag die Studien (KI)" : "Fenster"); // ab 3.149: Vorlesefunktion nennt das Fenster
   if (D.art === "neu-uebung" && D.name) setTimeout(() => { const i = el.querySelector("[data-k=neu-name]"); if (i) i.value = D.name; });

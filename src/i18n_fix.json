@@ -168,5 +168,9 @@
 "Gerade antwortet kein Modell. Versuch es in ein paar Minuten noch einmal.": "No model is answering right now. Try again in a few minutes.",
 "Die KI ist gerade nicht erreichbar.": "The AI can't be reached right now.",
 "Keine Verbindung zur KI. Bist du online?": "No connection to the AI. Are you online?",
-"Auf dem Foto erkennt die KI kein Essen.": "The AI can't see any food in the photo."
+"Auf dem Foto erkennt die KI kein Essen.": "The AI can't see any food in the photo.",
+"Pause vorbei, weiter geht's": "Rest over, let's go",
+"Zielzeit erreicht": "Target time reached",
+"1 Wiederholung übrig": "1 rep left",
+"Wiederholungen übrig": "reps left"
 }

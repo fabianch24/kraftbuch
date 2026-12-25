@@ -331,7 +331,7 @@ function timerPlus(sek) { if (!S.timer) return; S.timer.ende += sek * 1000; S.ti
 let tickUhr = null;
 function tick() {
   clearTimeout(tickUhr);
-  if (S.timer && !S.timer.fertig && S.timer.ende <= jetzt()) { S.timer.fertig = true; ton("pause"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); setTimeout(() => { if (S.timer && S.timer.fertig) { stoppeTimer(); renderLeise(); } }, 4000); }
+  if (S.timer && !S.timer.fertig && S.timer.ende <= jetzt()) { S.timer.fertig = true; ton("pause"); ansage("Pause vorbei, weiter geht's"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); setTimeout(() => { if (S.timer && S.timer.fertig) { stoppeTimer(); renderLeise(); } }, 4000); }
   zielSignal();
   zeichneUhren();
   if (S.timer || S.aktiv) tickUhr = setTimeout(tick, 250);
@@ -341,7 +341,7 @@ function stoppZiel(xi) { const x = S.aktiv.uebungen[xi]; if (!x) return 0; const
 function zielSignal() {
   const l = S.aktiv && S.aktiv.stoppuhr; if (!l) return;
   const z = stoppZiel(l.xi); if (!z || (jetzt() - l.start) / 1000 < z) return;
-  if (!l.gemeldet) { l.gemeldet = true; ton("pause"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+  if (!l.gemeldet) { l.gemeldet = true; ton("pause"); ansage("Zielzeit erreicht"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
   const b = document.querySelector('[data-k="stoppuhr-' + l.xi + '-' + l.si + '"]'); if (b) b.classList.add("ziel-da");
 }
 function zeichneUhren() {
