@@ -33,6 +33,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - Vorlagen-Editor ist eingeklappt (`S.para.offen`, `viewVorlage`). Umsortieren: sichtbar nur Langdruck; „Nach oben/unten“ (`nur-tastatur`, `uebungSchieben`) nur für Tastatur und Vorlesen.
 - Übung tauschen: `ersatzListe` in `43-extras.js` (gleiches Plan-Muster vor gleichem Zielmuskel).
 - Teilen per Link (`src/46-teilen.js`, `#teilen=…`): fremde Eingabe nur über `teilPruefen`, Übernehmen legt immer Neues an; neue mitzuteilende Felder in `teilPaket` und `teilPruefen`. Am echten iPhone noch nicht geprüft.
+- Abschluss nach dem Training (ab 3.211): Daten aus `trainingRueckmeldung`/`naechstesKurz` (`20-training.js`), Zeile in `rueckZeile` (`30-ansichten.js`). „Das letzte Mal“ heißt mindestens ein Arbeitssatz (`arbeitssatz` in `10-kern.js`), nur Aufwärmen zählt nicht.
 
 ## Plan (`src/37-plan.js`)
 - Welcher Plantag dran ist: nur über `planNaechster(P)`/`planTage(P)` lesen, über `planWeiter` setzen (`30-ansichten.js`); gelöschte Tage bleiben in `P.tage`. „Tag N“ mit `tagWort(i)`.
