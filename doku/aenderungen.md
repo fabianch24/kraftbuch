@@ -1,5 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.218.0 (25.12.2026): wieder ruhiger
+Nur gekürzt, eingeklappt oder einmalig gezeigt, nichts entfernt.
+- Studien: unter „Alle“ je Thema zwei Arbeiten, der Rest hinter „Alle N zeigen“.
+- Start: ohne „noch 2 bis zum Ziel“ (sagt der Ring), „noch nicht gemacht“ und „alles andere ist bereit“; Übungen des nächsten Tags höchstens zwei Zeilen; kürzere Texte zur leichten Woche und beim ersten Öffnen; „Essen heute“ ohne leere Kamera-Kästchen.
+- Training: dieselbe Zählregel („je Hantel“) nur einmal, „Aufwärmsatz“ nur am ersten von mehreren.
+- Essen: Einleitung nur bis zur ersten Mahlzeit, „Löschen“ neben „Bearbeiten“.
+- „Tippen zum Anhalten“ nur bis zum ersten Antippen; kürzere Texte bei Maximum, Apple Health und KI-Rückmeldung.
+
 ## 3.217.0 (25.12.2026): Supersatz, Dropsatz, Stoppuhr und Tauschen im Training
 Die Sonderfälle einzeln durchgespielt (tests/sonderfaelle_test.js).
 - **Dropsatz:** schlägt leichteres Gewicht vor (wie beim letzten Mal, sonst etwa 20 Prozent weniger, mit Hilfe mehr Hilfe), keine Pause und keine Reserve-Frage dazwischen. Der normale Satz danach nimmt wieder das Arbeitsgewicht. Vorher stand beim Dropsatz dasselbe Gewicht, die Pause lief, und danach kam das leichte Gewicht.

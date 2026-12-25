@@ -289,10 +289,10 @@ function viewStart() {
   const P = aktiverPlan(), naechste = P ? planNaechster(P) : null;
   const mitPlan = !!(naechste && !naechste.weg);
   const planTeil = naechste && !naechste.weg ? h("article", { class: "kachel held farbe-" + farbeVon(naechste), "data-k": "naechstes" },
-    h("div", { class: "zeile" }, h("span", { class: "klein fett leise dehn" }, heuteTrainiert() ? "Nächstes Mal (heute schon trainiert)" : "Als Nächstes in deinem Plan"),
+    h("div", { class: "zeile" }, h("span", { class: "klein fett leise dehn" }, heuteTrainiert() ? "Nächstes Mal (heute schon trainiert)" : "Als Nächstes"),
       h("button", { type: "button", class: "text-knopf hell", "data-k": "plan-ansehen", onclick: () => zeige("meinplan") }, "Ganzer Plan")), h("h2", { class: "gross-titel" }, naechste.name),
     h("p", { class: "klein leise", "data-k": "naechstes-wann" }, planStelle(P, naechste)), pausenZeile(),
-    h("p", { class: "klein leise" }, naechste.uebungen.map((x) => uebung(x.u).name).join(" · ")),
+    h("p", { class: "klein leise held-uebungen" }, naechste.uebungen.map((x) => uebung(x.u).name).join(" · ")),
     h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, dauerSchaetzung(sanftVorlage(naechste)) + (sanftFuer(naechste) ? " · sanfter Anfang" : "")), kurzKnopf(sanftVorlage(naechste)), knopf("Starten", () => starteTraining(naechste), "naechstes-start", "weiss")), kurzWahl(sanftVorlage(naechste)))
     : h("article", { class: "kachel held farbe-2", "data-k": "plan-cta" }, h("h2", { class: "gross-titel" }, "Dein Trainingsplan"),
       h("p", { class: "leise" }, "Zwei kurze Fragen, dann stellt das Kraftbuch dir Trainingstage mit Übungen, Sätzen und Wiederholungsbereichen zusammen."),
@@ -353,7 +353,7 @@ function vorlageKachel(v) {
   return h("article", { class: "kachel vorlage farbe-" + farbeVon(v), "data-k": "vorlage-" + v.id },
     h("div", { class: "zeile" }, h("h3", { class: "dehn" }, v.name), h("button", { type: "button", class: "text-knopf hell", "data-k": "vorlage-bearbeiten-" + v.id, onclick: () => zeige("vorlage", { id: v.id }) }, "Bearbeiten")),
     h("p", { class: "klein leise" }, namen.slice(0, 4).join(" · ") + (namen.length > 4 ? " und " + (namen.length - 4) + " mehr" : "")),
-    h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, (tr ? "zuletzt " + datumText(tr.start) : "noch nicht gemacht") + " · " + dauerSchaetzung(v)), kurzKnopf(v), knopf("Starten", () => starteTraining(v), "vorlage-start-" + v.id, "klein weiss")), kurzWahl(v)); /* ab 3.71 wenig Zeit */
+    h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, (tr ? "zuletzt " + datumText(tr.start) + " · " : "") + dauerSchaetzung(v)), kurzKnopf(v), knopf("Starten", () => starteTraining(v), "vorlage-start-" + v.id, "klein weiss")), kurzWahl(v)); /* ab 3.71 wenig Zeit */
 }
 const farbeVon = (v) => vorlagenFarben()[v.id] || v.farbe || (Array.from(String(v.id)).reduce((a, c) => a + c.charCodeAt(0), 0) % 6) + 1; // ab 3.98 eindeutig (vorlagenFarben in 43-extras.js)
 // Dauer grob: je Satz etwa 45 Sekunden Arbeit plus die Pause
@@ -388,7 +388,7 @@ function planZurueck(tr) {
 const heuteTrainiert = () => trainingsNeu().some((tr) => !tr.mobility && new Date(tr.start).toDateString() === new Date(jetzt()).toDateString());
 function planStelle(P, v) {
   const tage = planTage(P), tr = trainingsNeu().find((x) => x.vorlage === v.id);
-  return tagWort(tage.indexOf(v)) + " von " + tage.length + " · " + (tr ? "zuletzt " + datumText(tr.start) : "noch nicht gemacht");
+  return tagWort(tage.indexOf(v)) + " von " + tage.length + (tr ? " · zuletzt " + datumText(tr.start) : ""); // ab 3.218 ohne „noch nicht gemacht“
 }
 function pausenZeile() { // ab 3.197: nach 4 Wochen ohne Training gleich sagen, warum die Vorschläge leichter sind (Rechnung in empfehlung, ab 3.195)
   const l = trainingsNeu().find((tr) => !tr.mobility), tage = l ? (jetzt() - l.start) / TAG : 0;
@@ -509,7 +509,8 @@ function uebungKarte(x, xi) {
       notizVon(x.u).trim() ? null : notizKnopf(x.u, "notiz-" + xi + "-knopf"),
       emp ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-label": tipp ? "Tipp schließen" : "Tipp zeigen", "aria-expanded": tipp ? "true" : "false", onclick: () => tippUm(!tipp) }, ic("pfeil"), h("span", null, "Tipp")) : null), // ab 3.127: Tipp standardmäßig eingeklappt
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : notizVon(x.u).trim() ? notizStreifen(x.u, "notiz-" + xi + "-knopf") : null,
-    zaehlHinweis(x.u, "zaehl-" + xi),
+    // ab 3.218: dieselbe Zählregel nur an der ersten Übung, für die sie gilt
+    S.aktiv.uebungen.slice(0, xi).some((y) => zaehlRegel(y.u).join() === zaehlRegel(x.u).join()) ? null : zaehlHinweis(x.u, "zaehl-" + xi),
     tipp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi, onclick: () => tippUm(false) }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
     erstesMalZeile(x, xi), // ab 3.150
     aufwaermZeile(x, xi), // ab 3.165
@@ -523,7 +524,7 @@ function lbKnopf(u, plus) {
   return h("button", { type: "button", class: "einheit-wahl", "data-k": "lb-" + u, title: "Einheit dieser Übung: tippen für " + (istLb(u) ? "kg" : "Pfund (lb)"), onclick: () => { const l = { ...(S.db.einst.lb || {}) }; if (l[u]) delete l[u]; else l[u] = true; S.db.einst.lb = l; S.db.einst.t = jetzt(); sichern(); render(); } }, plus + (istLb(u) ? "lb" : "kg"));
 }
 function satzMarken(x, xi, s, si) {
-  const art = s.art && s.art !== "n", pause = s.pause && !s.ok && s.pause !== pauseVon(x); // ab 3.158: Pause nur, wenn sie von der Übung abweicht
+  const art = s.art && s.art !== "n" && !(s.art === "w" && si && x.saetze[si - 1].art === "w"), pause = s.pause && !s.ok && s.pause !== pauseVon(x); // ab 3.158: Pause nur, wenn sie von der Übung abweicht
   if (!art && !pause) return null;
   return h("span", { class: "satz-marken" },
     art ? h("span", { class: "art-marke art-" + s.art, "data-k": "artmarke-" + xi + "-" + si }, ART_NAME[s.art]) : null,
@@ -792,7 +793,7 @@ function viewUebung() {
       h("p", { class: "klein leise", "data-k": "kurve-erklaerung" }, istHilfe(u.id) ? "Wenigste Hilfe je Training. Weniger ist besser: Die Kurve geht nach unten, wenn du stärker wirst."
         : ohne ? (zeit ? "Die längste Zeit in einem Satz, je Training." : "Die meisten Wiederholungen in einem Satz, je Training.") // ab 3.196: die Zeile erklärt die gewählte Kurve
         : mass === "kg" ? "Das schwerste Gewicht je Training." : mass === "vol" ? "Gewicht × Wiederholungen, alle Arbeitssätze je Training zusammen." + (zaehlRegel(u.id).length ? " So wie eingetragen, also ohne zu verdoppeln." : "")
-        : "Maximum: geschätztes Höchstgewicht für eine Wiederholung nach der Epley-Formel (Gewicht × (1 + Wiederholungen / 30)).")),
+        : "Maximum: geschätzt für 1 Wiederholung (Epley: Gewicht × (1 + Wiederholungen / 30)).")),
     stagnationTeil(u.id),
     geuebt ? letzteTeil(u.id, verlauf) : null,
     notizVon(u.id).trim() || (S.notizAuf || {})[u.id] ? h("section", { class: "stapel" }, h("h2", null, "Notiz"), notizFeld(u.id, "notiz-uebung"), h("p", { class: "klein leise" }, "Gilt für diese Übung in jedem Training.")) /* ab 3.92: leer nur als Knopf (Fabians Haftnotiz-Wunsch) */
@@ -1044,7 +1045,10 @@ function viewStudien() {
     // ab 3.210: Themen in fester Reihenfolge, je Thema erst die wichtigen Arbeiten, dann die neuesten (kein eigener Block „Neu“ mehr ganz oben)
     const wichtig = (l) => [...l].sort((a, b) => !!b.kern - !!a.kern || b.jahr - a.jahr);
     const gruppen = s ? [[null, treffer]] : (D.themen || []).map(([id]) => [id, wichtig(treffer.filter((e) => e.thema === id))]).filter(([, l]) => l.length);
-    liste.replaceChildren(...gruppen.map(([id, l]) => [id && !t ? h("h2", { class: "monat" }, namen[id] || id) : null, id ? studienTipp(id) : null, l.map((e) => studieKarte(e, namen))]).flat(Infinity).filter(Boolean));
+    // ab 3.218: unter „Alle“ je Thema nur die zwei wichtigsten, der Rest hinter einem Knopf (Suche und Thema zeigen alles)
+    const kurz = (id, l) => !t && id && l.length > 3 && !(P.auf || []).includes(id) && !l.slice(2).some((e) => e.pmid === P.zeig);
+    liste.replaceChildren(...gruppen.map(([id, l]) => [id && !t ? h("h2", { class: "monat" }, namen[id] || id) : null, id ? studienTipp(id) : null, (kurz(id, l) ? l.slice(0, 2) : l).map((e) => studieKarte(e, namen)),
+      kurz(id, l) ? h("button", { type: "button", class: "knopf zweit breit", "data-k": "studien-alle-" + id, onclick: () => { P.auf = [...(P.auf || []), id]; merkeAnsicht(); fuellen(); } }, "Alle " + l.length + " zeigen") : null]).flat(Infinity).filter(Boolean));
   };
   fuellen();
   const themen = (D.themen || []).filter(([id]) => alle.some((e) => e.thema === id));
@@ -1081,7 +1085,7 @@ function studienFrageTeil() {
   feld.value = S.kiFrageText || "";
   const beleg = (s) => h("div", { class: "ki-beleg" }, h("span", { class: "dehn", translate: "no" }, s.name ? h("span", { class: "fett" }, s.name) : null, s.web ? h("span", { class: "ki-netz" }, "PubMed-Suche") : null, h("br"), h("span", { class: "leise" }, s.titel)),
     s.web && s.pmid ? h("a", { class: "text-knopf klein", href: "https://pubmed.ncbi.nlm.nih.gov/" + s.pmid + "/", target: "_blank", rel: "noopener" }, "Öffnen")
-      : s.pmid ? h("button", { type: "button", class: "text-knopf klein", onclick: () => { zeige("studien"); setTimeout(() => { const el = document.querySelector('[data-k="studie-' + s.pmid + '"]'); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); } }, "Ansehen")
+      : s.pmid ? h("button", { type: "button", class: "text-knopf klein", onclick: () => { zeige("studien", { zeig: s.pmid }); setTimeout(() => { const el = document.querySelector('[data-k="studie-' + s.pmid + '"]'); if (el) el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60); } }, "Ansehen")
       : s.doi ? h("a", { class: "text-knopf klein", href: "https://doi.org/" + s.doi, target: "_blank", rel: "noopener" }, "Öffnen") : null);
   const verlauf = h("div", { class: "ki-verlauf", "data-k": "ki-verlauf" },
     !S.kiFragen.length ? h("div", { class: "ki-leer" }, h("div", { class: "ki-leer-symbol" }, ic("funken")), h("p", { class: "fett" }, "Frag die Studien"),
@@ -1112,7 +1116,8 @@ function clipTeil(u) {
   if (VIDEOS.includes(u.id)) { // echtes Video (Gemini, Schleife), ab 3.27 für jede Übung mit Datei media/<Kennung>.mp4
     const v = h("video", { src: "media/" + u.id + ".mp4", muted: true, loop: true, playsinline: true, preload: "auto", "aria-label": u.name + ", Bewegung als Video" });
     v.muted = true; v.setAttribute("playsinline", ""); if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { v.autoplay = true; v.addEventListener("canplay", () => v.play().catch(() => {}), { once: true }); }
-    return h("figure", { class: "clip video", "data-k": "clip", onclick: () => { v.paused ? v.play().catch(() => {}) : v.pause(); } }, v, h("figcaption", { class: "klein" }, "Tippen zum Anhalten"));
+    const tipp = ls.get("kb-video-tipp") ? null : h("figcaption", { class: "klein" }, "Tippen zum Anhalten"); // ab 3.218: nur bis zum ersten Antippen
+    return h("figure", { class: "clip video", "data-k": "clip", onclick: () => { v.paused ? v.play().catch(() => {}) : v.pause(); if (tipp) { tipp.remove(); ls.set("kb-video-tipp", 1); } } }, v, tipp);
   }
   const zwei = BILDER[u.id] !== 1, fig = h("figure", { class: "clip", "data-k": "clip" }, h("img", { src: bildVon(u.id)[0], alt: u.name + ", Startposition" }), zwei ? h("img", { src: bildVon(u.id)[1], alt: u.name + ", Endposition" }) : null,
     h("figcaption", { class: "klein" }, zwei ? "Start und Ende der Bewegung" : "So sieht die Übung aus"));

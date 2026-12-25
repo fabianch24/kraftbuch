@@ -21,7 +21,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
       const id = K.S.aktiv.id; K.trainingBeenden(true); K.S.dialog = null; K.zeige('training'); return id; }, tag); };
 
   await zeige('plan'); await p.click(k('plan-uebernehmen'));
-  ok(/Tag 1 von 3 · noch nicht gemacht/.test(await karte()), 'Karte sagt, welcher Tag dran ist');
+  ok(/Tag 1 von 3/.test(await karte()), 'Karte sagt, welcher Tag dran ist');
   await trainiere('2026-09-07T18:00:00+02:00');
   ok(await dran() === 1 && /heute schon trainiert/.test(await karte()), 'Nach Tag 1 ist Tag 2 dran, „heute schon trainiert“');
   await trainiere('2026-09-09T18:00:00+02:00', 2);

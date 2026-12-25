@@ -429,7 +429,7 @@ function viewMeinPlan() {
   return [kopf, sanftAktiv() ? sanftBand("mp-sanft") : null,
     ...tage.map((v, i) => h("article", { class: "karte stapel", "data-k": "mp-tag-" + i },
       h("div", { class: "zeile" }, h("h2", { class: "dehn" }, tagWort(i) + ": " + v.name), v.id === naechsteId ? h("span", { class: "klein fett", "data-k": "mp-als-naechstes" }, "Als Nächstes") : null),
-      h("p", { class: "mini leise", "data-k": "mp-zuletzt-" + i }, (() => { const tr = trainingsNeu().find((x) => x.vorlage === v.id); return tr ? "zuletzt " + datumText(tr.start) : "noch nicht gemacht"; })()),
+      (() => { const tr = trainingsNeu().find((x) => x.vorlage === v.id); return tr ? h("p", { class: "mini leise", "data-k": "mp-zuletzt-" + i }, "zuletzt " + datumText(tr.start)) : null; })(),
       v.uebungen.length ? h("ul", { class: "plan-liste" }, v.uebungen.map((x, xi) => h("li", { class: "plan-ue" + (x.ss ? " im-supersatz" : "") },
         h("span", { class: "zahl" }, (x.saetze || 3) + " × " + (x.ziel || standardBereich(x.u).ziel) + "–" + (x.bis || standardBereich(x.u).bis)),
         h("span", { class: "dehn" }, uebung(x.u).name, (() => { const g = planGewicht(x); return g > 0 ? h("span", { class: "mini leise zahl", "data-k": "mp-kg-" + i + "-" + xi }, "\u00a0· " + kgText(g) + (istHilfe(x.u) ? " kg Hilfe" : " kg")) : null; })(), x.ss && v.uebungen[xi + 1] && v.uebungen[xi + 1].ss === x.ss ? h("span", { class: "mini leise" }, " · Supersatz mit der nächsten") : null)))) : leer("Noch keine Übungen an diesem Tag."),
@@ -475,8 +475,8 @@ function kiPlanTeil(daten) {
   const key = JSON.stringify(daten), k = S.kiPlan && S.kiPlan.key === key ? S.kiPlan : null, e = k && k.erg;
   const liste = (titel, punkte, dk) => punkte && punkte.length ? h("div", { class: "stapel eng", "data-k": dk }, h("p", { class: "fett" }, titel), h("ul", { class: "ki-plan-liste", translate: "no" }, punkte.map((x) => h("li", null, x)))) : null;
   return h("section", { class: "karte stapel", "data-k": "ki-plan" }, h("h2", null, "Rückmeldung der KI"),
-    h("p", { class: "klein leise" }, "Die KI bewertet deinen Plan nur mit den Studien, die im Kraftbuch stehen, und nennt sie beim Namen."),
-    !S.nutzer ? h("p", { class: "klein", "data-k": "ki-plan-anmelden" }, "Dafür musst du angemeldet sein (im Profil anmelden).")
+    h("p", { class: "klein leise" }, "Bewertet deinen Plan mit den Studien im Kraftbuch und nennt sie."),
+    !S.nutzer ? h("p", { class: "klein", "data-k": "ki-plan-anmelden" }, "Dafür im Profil anmelden.")
       // translate="no": die Antwort der KI nicht Wort für Wort übersetzen, sie kommt schon in der eingestellten Sprache
       : e ? [h("p", { "data-k": "ki-plan-urteil", translate: "no" }, e.urteil), liste("Was gut ist", e.gut, "ki-plan-gut"), liste("Was du ändern könntest", e.aendern, "ki-plan-aendern"),
         e.studien && e.studien.length ? h("div", { class: "stapel eng", "data-k": "ki-plan-studien" }, h("p", { class: "fett" }, "Studien"),
