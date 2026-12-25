@@ -1,5 +1,53 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.226.0: Weniger Akku und flotter im Training
+- **Pausenuhr:** Der blaue Balken hat die ganze Pause lang das Seitenlayout mit voller Bildrate neu gerechnet. Er springt jetzt einmal je Sekunde. Prozessorzeit in der Pause rund 16-mal kleiner.
+- **Satz abhaken:** schreibt nur noch das laufende Training statt den ganzen Verlauf und ist etwa doppelt so schnell, auf Englisch etwa viermal.
+- **Englisch:** Übersetzen merkt sich, was es schon übersetzt hat.
+- **Übungsvideo** hält an, wenn es aus dem Bild gescrollt ist.
+- Die Dauer oben im Training läuft jetzt ab dem Start, nicht erst ab dem ersten Haken.
+
+## 3.225.0 (25.12.2026): Ankommen über einen Link
+- Geteilte Links zeigen in WhatsApp und iMessage eine Vorschau mit Bild: Einladung (`einladung.html`) und Vorlage oder Plan (`teilen.html`) mit eigenem Text. Code und Plan bleiben hinter dem `#`. Alte Links gehen weiter.
+- Suchmaschinen: Titel, Beschreibung, `robots.txt`, `sitemap.xml`, Infoseiten `ueber.html` und `ueber-en.html`. Einladungs- und Teilseiten sind `noindex`.
+- Im Browser von Instagram, Facebook, TikTok oder anderen Android-Apps steht ein Hinweis, das Kraftbuch in Safari oder Chrome zu öffnen, mit „Link kopieren“.
+- Am Handy im Browser: Karte „Kraftbuch als App aufs Handy“ (einmal wegtippbar) und Anleitung in den Einstellungen; am iPhone mit Warnung zum getrennten Speicher.
+
+## 3.224.0 (25.12.2026): Übungsvideo Kurzhantelcurls
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
+## 3.223.0 (25.12.2026): Eigene Namen bleiben auf Englisch, wie sie sind
+- Vorher wurde Selbstgetipptes in Listen und zusammengesetzten Zeilen teils mitübersetzt („Testzug am Turm“ → „Testzug on Turm“).
+- Jetzt bleiben eigene Übungen, Vorlagen, Ordner, Trainingsnamen, Notizen, Mahlzeiten, Personen und Beiträge und Kommentare von Freunden unverändert, auch beim Vorlesen, in Rückfragen und auf Bildern. Eingebautes ist weiter englisch.
+- Grenze: Wer etwas genau so nennt, wie die App selbst (z. B. „Beine“), sieht es auf Englisch übersetzt.
+
+## 3.222.0 (25.12.2026): KI-Fragen verbrauchen ein Drittel weniger
+- Studienfragen schicken statt rund 7.500 nur rund 5.000 Tokens: dieselbe Zahl Studien (etwa 30), aber nur die 12 passendsten mit Ergebnis und Praxis, die übrigen als Kurzfassung.
+- Grund: Groq nimmt kostenlos höchstens 8.000 Tokens je Minute (Anfrage und erlaubte Antwort). Die alte Größe (rund 9.600) lag darüber, darum lief jede Frage über die knapperen Ersatz-Kontingente.
+- Verglichen (kostenloses Gemini-Modell, deutsch, englisch, Schmerzen, Dropsätze): Antworten gleichwertig. Rückmeldung zum Plan unverändert (gekürzt war sie blasser, darum verworfen). Essensfoto unverändert (wird schon auf 640 Pixel verkleinert).
+
+## 3.221.0 (25.12.2026): Trainingszeiten werden gefunden
+- Mit Plan fragt die Startseite einmal „Wann trainierst du?“ (erste 12 Trainings oder nach 14 Tagen Pause) und bietet die Kalenderdatei mit Erinnerung an. Die Funktion lag bisher nur in den Einstellungen. „Nicht jetzt“ oder Speichern, dann nie wieder.
+- Vorgewählt sind so viele Tage, wie der Plan hat.
+
+## 3.220.0 (25.12.2026): Gelöschtes mit einem Tipp zurückholen
+- „Rückgängig“ gibt es jetzt nach jedem Löschen: auch Mahlzeit (mit Foto), Lauf, Körperwert, Fortschrittsfoto, Vorlage, Übung in der Vorlage, eigene Übung, „Plan beenden“ und „Training verwerfen“. Am PC auch mit Strg/Cmd+Z. Die Meldung sitzt jetzt unten über der Leiste (oben lag sie auf „Beenden“).
+- Mahlzeit, Lauf und Körperwert löschen ohne Rückfrage (Mahlzeit fragt noch, wenn ein Beitrag im Feed mit verschwindet; der kommt nicht zurück).
+- Das Online-Foto einer Mahlzeit wird erst gelöscht, wenn „Rückgängig“ verschwunden ist.
+- Zurückgeholtes gewinnt auch gegen das Löschen auf anderen Geräten. Speicherformat unverändert.
+
+## 3.219.0 (25.12.2026): zwei kleine Fehler aus der Gesamtprüfung
+- **Mahlzeit löschen:** „Wirklich löschen?“ blieb auch nach dem Verlassen der Seite scharf, ein späterer Tipp löschte sofort. Jetzt fragt „Löschen“ danach wieder neu.
+- **Plan erstellen:** Eine eigene Übung ohne obere Wiederholungszahl stand als „3 × 8–undefined“ da.
+
+## 3.218.0 (25.12.2026): wieder ruhiger
+Nur gekürzt, eingeklappt oder einmalig gezeigt, nichts entfernt.
+- Studien: unter „Alle“ je Thema zwei Arbeiten, der Rest hinter „Alle N zeigen“.
+- Start: ohne „noch 2 bis zum Ziel“ (sagt der Ring), „noch nicht gemacht“ und „alles andere ist bereit“; Übungen des nächsten Tags höchstens zwei Zeilen; kürzere Texte zur leichten Woche und beim ersten Öffnen; „Essen heute“ ohne leere Kamera-Kästchen.
+- Training: dieselbe Zählregel („je Hantel“) nur einmal, „Aufwärmsatz“ nur am ersten von mehreren.
+- Essen: Einleitung nur bis zur ersten Mahlzeit, „Löschen“ neben „Bearbeiten“.
+- „Tippen zum Anhalten“ nur bis zum ersten Antippen; kürzere Texte bei Maximum, Apple Health und KI-Rückmeldung.
+
 ## 3.217.0 (25.12.2026): Supersatz, Dropsatz, Stoppuhr und Tauschen im Training
 Die Sonderfälle einzeln durchgespielt (tests/sonderfaelle_test.js).
 - **Dropsatz:** schlägt leichteres Gewicht vor (wie beim letzten Mal, sonst etwa 20 Prozent weniger, mit Hilfe mehr Hilfe), keine Pause und keine Reserve-Frage dazwischen. Der normale Satz danach nimmt wieder das Arbeitsgewicht. Vorher stand beim Dropsatz dasselbe Gewicht, die Pause lief, und danach kam das leichte Gewicht.

@@ -118,7 +118,8 @@ function viewProfil() {
   if (S.nutzer) S.aktualisieren = () => { freundeLaden(); return feedLaden(false, true); }; // Freunde laden nebenher, der Kreis wartet nur auf die Posts
   const meine = ich ? ((S.feed || {}).posts || []).filter((p) => p.uid === ich.uid || postBegleitet(p, ich.uid)) : []; // ab 3.111: auch Beiträge, in denen man als Begleitung markiert ist
   const freunde = ((S.freunde || {}).liste || []);
-  return [h("header", { class: "kopf profil-kopf" },
+  return [ich ? null : fremdKarte(),
+    h("header", { class: "kopf profil-kopf" },
       h("div", { class: "zeile" }, h("h1", { class: "dehn titel-klein", translate: ich ? "no" : null }, ich ? meinName() : "Profil"),
         h("button", { type: "button", class: "symbol-knopf", "data-k": "profil-menue", "aria-label": "Menü", title: "Menü", onclick: profilMenue }, ic("menue"))),
       h("div", { class: "profil-oben" },

@@ -92,12 +92,24 @@ async function essenSpeichern(D) {
 function fotoWeg(id) {
   FOTOS.delete(id); fotoIdb("del", id).catch(() => {}); S.offen.add("foto-" + id); // ab 3.191: hochladen löscht es online, auch wenn gerade kein Netz da ist
 }
+// ab 3.220: Vor dem Löschen eines Fotos die Daten festhalten, damit „Rückgängig“ es wieder hinlegen kann
+function fotoRetten(k) { const d = FOTOS.get(k); return d && d.startsWith("data:") ? Promise.resolve(d) : fotoIdb("get", k).catch(() => null); }
+function fotoZurueck(k, bild) {
+  FOTOS.set(k, "laedt"); // sonst lädt die Anzeige, bevor das Foto wieder liegt, und meldet „fehlt“
+  bild.then((d) => { if (!d) { FOTOS.delete(k); return; } FOTOS.set(k, d); return fotoIdb("put", k, d); }).catch(() => {}).then(() => { render(); if (S.nutzer && S.offen.size) hochladen(); });
+}
 function essenLoeschen(id) {
   const e = S.db.essen[id]; if (!e) return;
+  const bild = e.foto ? fotoRetten(id) : null, mitPost = !!(e.gepostet && S.nutzer && FB.fs);
   if (e.foto) fotoWeg(id);
-  if (e.gepostet && S.nutzer && FB.fs) FB.fs.deleteDoc(feedDok(S.nutzer.uid + "_essen-" + id)).then(() => { if (S.feed) S.feed.posts = S.feed.posts.filter((p) => p.id !== S.nutzer.uid + "_essen-" + id); }).catch(() => {});
-  S.db.essen[id] = { id, weg: true, t: jetzt(), zeit: e.zeit };
-  sichern("essen"); S.essenLoeschFrage = null; S.hinweis = "Mahlzeit gelöscht."; render();
+  if (mitPost) FB.fs.deleteDoc(feedDok(S.nutzer.uid + "_essen-" + id)).then(() => { if (S.feed) S.feed.posts = S.feed.posts.filter((p) => p.id !== S.nutzer.uid + "_essen-" + id); }).catch(() => {});
+  wegMitRueck("essen", id, { zeit: e.zeit }, "Mahlzeit gelöscht.", (x) => {
+    if (mitPost) delete x.gepostet; // der Beitrag bleibt gelöscht, die Mahlzeit lässt sich neu posten
+    if (x.foto) { S.offen.add("foto-" + id); fotoZurueck(id, bild); }
+  });
+  // Das Online-Foto erst löschen, wenn „Rückgängig“ verschwunden ist: Liegt es nur dort (anderes Gerät), wäre es sonst nicht mehr zurückzuholen.
+  if (e.foto) S.fotoHalt = { name: "foto-" + id, rueck: S.rueck };
+  sichern("essen"); S.essenLoeschFrage = null; render();
 }
 // Post für den Feed: gleiche Felder wie ein Training (Regel feedOk), erkennbar an tr = "essen-<id>"
 function essenPostVon(e, bild) {
@@ -157,12 +169,11 @@ function essenKarte(e) {
     e.foto ? (bild ? h("img", { class: "essen-bild", src: bild, alt: (ESSEN_ART_NAME[e.art] || "Mahlzeit") + " am " + datumText(e.zeit), loading: "lazy", decoding: "async" })
       : h("div", { class: "essen-bild leer-bild klein leise" }, FOTOS.get(e.id) === "fehlt" ? "Foto nicht verfügbar" : "Foto lädt …")) : null,
     h("div", { class: "zeile" }, h("div", { class: "dehn stapel eng" }, h("strong", null, ESSEN_ART_NAME[e.art] || "Mahlzeit"), h("span", { class: "klein leise" }, uhrzeitText(e.zeit) + ((e.mit || []).length ? " · mit " + e.mit.map((m) => m.n).join(", ") : "") + (e.gepostet ? " · im Feed" : ""))),
-      h("button", { type: "button", class: "text-knopf klein", "data-k": "essen-bearbeiten-" + e.id, onclick: () => { S.dialog = { art: "essen", id: e.id, zeit: e.zeit, art2: e.art, notiz: e.notiz || "", bild: e.foto ? bild : null, bildVorher: e.foto ? bild : null, eiweiss: e.makros && e.makros.eiweiss != null ? String(e.makros.eiweiss) : "" }; render(); } }, "Bearbeiten")),
+      h("button", { type: "button", class: "text-knopf klein", "data-k": "essen-bearbeiten-" + e.id, onclick: () => { S.dialog = { art: "essen", id: e.id, zeit: e.zeit, art2: e.art, notiz: e.notiz || "", bild: e.foto ? bild : null, bildVorher: e.foto ? bild : null, eiweiss: e.makros && e.makros.eiweiss != null ? String(e.makros.eiweiss) : "" }; render(); } }, "Bearbeiten"),
+      h("button", { type: "button", class: "text-knopf klein" + (frage ? " fehler" : ""), "data-k": "essen-loeschen-" + e.id, onclick: () => { if (frage || !e.gepostet) essenLoeschen(e.id); else { S.essenLoeschFrage = e.id; render(); } } }, frage ? "Wirklich löschen?" : "Löschen")), // ab 3.218 Löschen in derselben Zeile; ab 3.220 nur noch Rückfrage, wenn ein Beitrag mit verschwindet
     e.notiz ? h("p", { class: "post-text", translate: "no" }, e.notiz) : null,
     makroTeil(e),
-    h("div", { class: "zeile umbruch" },
-      e.foto && S.nutzer && !e.gepostet ? knopf(S.essenPostet === e.id ? "Wird gepostet …" : [ic("leute"), "Im Feed posten"], () => essenPosten(e.id), "essen-posten-" + e.id, "klein zweit") : null,
-      h("button", { type: "button", class: "text-knopf klein" + (frage ? " fehler" : ""), "data-k": "essen-loeschen-" + e.id, onclick: () => { if (frage) essenLoeschen(e.id); else { S.essenLoeschFrage = e.id; render(); } } }, frage ? "Wirklich löschen?" : "Löschen")));
+    e.foto && S.nutzer && !e.gepostet ? h("div", { class: "zeile umbruch" }, knopf(S.essenPostet === e.id ? "Wird gepostet …" : [ic("leute"), "Im Feed posten"], () => essenPosten(e.id), "essen-posten-" + e.id, "klein zweit")) : null);
 }
 // Karte auf der Trainingsseite: heute gegessen, schnell ein Foto machen
 // ab 3.28 (Fabian: „Mobility und Essen heute sollen versteckter sein, die App ist vor allem fürs Training“): eine schlichte Zeile unten auf der Trainingsseite
@@ -174,7 +185,7 @@ function essenTeil() {
     h("button", { type: "button", class: "neben-haupt", "data-k": "essen-tagebuch", onclick: () => zeige("essen") },
       h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Essen heute"),
         h("span", { class: "klein leise" }, (liste.length ? liste.length + (liste.length === 1 ? " Mahlzeit" : " Mahlzeiten") : "Noch nichts eingetragen") + eiweissKurz(liste))),
-      liste.length ? h("span", { class: "essen-leiste klein-leiste" }, liste.slice(-3).reverse().map((e) => { const b = e.foto ? fotoFuer(e.id) : null;
+      liste.some((e) => e.foto) ? h("span", { class: "essen-leiste klein-leiste" }, liste.filter((e) => e.foto).slice(-3).reverse().map((e) => { const b = fotoFuer(e.id); // ab 3.218 nur echte Fotos, leere Kästchen sahen wie Knöpfe aus
         return h("span", { class: "essen-mini", "data-k": "essen-mini-" + e.id }, b ? h("img", { src: b, alt: "" }) : h("span", { class: "essen-mini-leer" }, ic("kamera"))); })) : null),
     ...kamera);
 }
@@ -184,7 +195,7 @@ function viewEssen() {
   for (const e of sichtbar) { const d = new Date(e.zeit); d.setHours(0, 0, 0, 0); const g = gruppen[gruppen.length - 1]; if (g && g.tag === d.getTime()) g.liste.push(e); else gruppen.push({ tag: d.getTime(), liste: [e] }); }
   const tagName = (t) => t === grenze.getTime() ? "Heute" : t === grenze.getTime() - TAG ? "Gestern" : datumText(t, true);
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("training") }, ic("links"), "Training"),
-      h("h1", null, "Essen"), h("p", { class: "leise" }, "Dein Essens-Tagebuch mit Fotos. Posten kannst du einzelne Mahlzeiten für deine Freunde.")),
+      h("h1", null, "Essen"), alle.length ? null : h("p", { class: "leise" }, "Dein Essens-Tagebuch mit Fotos. Posten kannst du einzelne Mahlzeiten für deine Freunde.")), // ab 3.218 nur bis zur ersten Mahlzeit
     eiweissKarte(alle), /* ab 3.53 */
     h("div", { class: "zeile umbruch" }, ...essenFotoWahl(null, [ic("kamera"), "Mahlzeit fotografieren"], "essen-neu"),
       knopf("Ohne Foto", () => { S.dialog = { art: "essen", zeit: jetzt() }; render(); }, "essen-neu-ohne", "klein text-knopf")),

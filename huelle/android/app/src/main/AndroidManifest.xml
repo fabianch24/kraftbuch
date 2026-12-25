@@ -30,6 +30,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="fabians-kraftbuch.netlify.app" android:path="/" />
+                <data android:path="/einladung.html" />
+                <data android:path="/teilen.html" />
             </intent-filter>
 
         </activity>

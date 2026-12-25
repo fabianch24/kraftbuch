@@ -31,7 +31,7 @@ public class StartTest {
         FirebaseApp.initializeApp(RuntimeEnvironment.getApplication());
 
         MainActivity app = Robolectric.buildActivity(MainActivity.class).create().get();
-        for (String modul : new String[] { "App", "Clipboard", "Filesystem", "Haptics", "HealthConnect", "KeepAwake", "LocalNotifications", "Pausenuhr", "Share", "SplashScreen" }) {
+        for (String modul : new String[] { "App", "Clipboard", "Filesystem", "Haptics", "HealthConnect", "Kalender", "KeepAwake", "LocalNotifications", "Pausenuhr", "Share", "SplashScreen" }) {
             assertNotNull(modul + " fehlt", app.getBridge().getPlugin(modul));
         }
         boolean firebase = app.getResources().getIdentifier("google_app_id", "string", app.getPackageName()) != 0;

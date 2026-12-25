@@ -116,12 +116,14 @@ function zeitenPruefen() {
 /* Speichern: im Browser sofort, online (wenn angemeldet) kurz danach */
 function sichern(monat) {
   umziehen(); // ab 3.186: zusammengelegte Übungen, egal woher der Eintrag kommt
-  rekFrisch = false;
+  rekFrisch = false; trFest = false;
   const dran = zeitenPruefen(); dbSpeichern(); ls.set("kb-aktiv", S.aktiv);
   if (!ichVorab()) return; // auch schon, bevor die Anmeldung nach dem Öffnen bestätigt ist
   for (const n of dran) S.offen.add(n); if (monat) S.offen.add(monat); offenMerken();
   if (S.nutzer && S.offen.size) { clearTimeout(S.syncUhr); S.syncUhr = setTimeout(hochladen, 1500); }
 }
+// ab 3.226: Beim Abhaken ändert sich nur das laufende Training. Vorher schrieb jeder Haken den ganzen Verlauf mit (bei 1200 Trainings 1,7 MB).
+function aktivSichern() { if (!ls.set("kb-aktiv", S.aktiv)) sichern(); }
 function dbSpeichern() { // ab 3.170: voller Speicher blieb vorher unbemerkt. Erst den Feed-Zwischenspeicher opfern, sonst auf der Startseite warnen.
   let gut = ls.set("kb-db", S.db);
   if (!gut) { ls.del("kb-feed"); ls.del("kb-komm"); gut = ls.set("kb-db", S.db); }
@@ -135,7 +137,7 @@ S.mt = ls.get("kb-mt", {});
 function offenMerken() { ls.set("kb-offen", [...new Set([...S.offen, ...S.unterwegs])]); }
 function abgemeldet() { // was zum Konto gehört, vergessen; die Trainings bleiben auf dem Gerät
   for (const k of ["kb-feed", "kb-freunde", "kb-mt", "kb-offen", "kb-schutz"]) ls.del(k);
-  S.schutz = null; FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; S.offen.clear(); S.unterwegs.clear(); S.abglLauf = null; S.sync = "aus"; clearTimeout(S.syncUhr); clearTimeout(S.nochmalUhr);
+  S.schutz = null; S.rueck = S.fotoHalt = null; FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; S.offen.clear(); S.unterwegs.clear(); S.abglLauf = null; S.sync = "aus"; clearTimeout(S.syncUhr); clearTimeout(S.nochmalUhr);
 }
 
 /* Cloud */
@@ -238,6 +240,7 @@ async function hochRunde(imAbgleich) {
   };
   for (const name of namen.filter((n) => n !== "stamm").sort((a, b) => rang(a) - rang(b)).concat(["stamm"])) {
     if (name === "stamm" && !namen.includes(name) && !monate.length) continue;
+    if (S.fotoHalt && S.fotoHalt.name === name && S.fotoHalt.rueck === S.rueck && wegFoto(name)) continue; // ab 3.220: solange „Rückgängig“ da ist (bleibt in offen)
     try { netzDa(); await tun(name); fertig.add(name); }
     catch (e) { fehler = e; if (!/invalid|resource|not-found|out-of-range/.test(String(e && e.code))) break; } // kein Netz: später. Nur dieses Dokument geht nicht (etwa zu groß): die anderen trotzdem
   }

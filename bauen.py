@@ -1,6 +1,6 @@
 # Baut das Kraftbuch (eigene Website, Gym-Tagebuch) nach website.
 # Aufruf: python3 bauen.py    (braucht Pillow für die App-Symbole)
-# Öffentlich sind nur: index.html, datenschutz.html, regeln.html, konto-loeschen.html (wenn freigeschaltet), manifest.webmanifest, sw.js, cloud.json, studien.json, katalog.json, version.json, anleitung/, _headers, Symbole, Übungsbilder und die Firebase-Bausteine.
+# Öffentlich sind nur: index.html, einladung.html, teilen.html, ueber(-en).html, vorschau.jpg, robots.txt, sitemap.xml, datenschutz.html, regeln.html, konto-loeschen.html (wenn freigeschaltet), manifest.webmanifest, sw.js, cloud.json, studien.json, katalog.json, version.json, anleitung/, _headers, Symbole, Übungsbilder und die Firebase-Bausteine.
 import glob, hashlib, json, os, pathlib, re, shutil, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageOps
@@ -146,6 +146,39 @@ def repdb():
     return da
 
 
+ADRESSE = "https://fabians-kraftbuch.netlify.app/"
+
+
+def ankommen():
+    # ab 3.225: Vorschau für geteilte Links (WhatsApp, iMessage lesen nur diese Angaben, nie den Teil hinter #). Die Seite reicht Code oder Plan im Browser an die App weiter.
+    for name, titel, text in (("einladung", "Trainier mit mir im Kraftbuch", "Einladung zum Trainingstagebuch fürs Gym: eintragen, Fortschritt sehen, zusammen trainieren. Kostenlos."),
+                              ("teilen", "Ein Trainingsplan für dich", "Im Kraftbuch ansehen und übernehmen. Kostenlos und ohne Anmeldung.")):
+        open(os.path.join(ZIEL, name + ".html"), "w", encoding="utf-8").write(f"""<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{titel} · Kraftbuch</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kraftbuch">
+<meta property="og:title" content="{titel}">
+<meta property="og:description" content="{text}">
+<meta property="og:image" content="{ADRESSE}vorschau.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>location.replace("./" + location.hash);</script>
+</head>
+<body><p><a href="./">Zum Kraftbuch</a></p></body>
+</html>
+""")
+    shutil.copy(os.path.join(HIER, "vorschau.jpg"), os.path.join(ZIEL, "vorschau.jpg"))
+    open(os.path.join(ZIEL, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nSitemap: {ADRESSE}sitemap.xml\n")
+    adressen = "".join(f"<url><loc>{ADRESSE}{p}</loc></url>" for p in ("", "ueber.html", "ueber-en.html"))
+    open(os.path.join(ZIEL, "sitemap.xml"), "w", encoding="utf-8").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{adressen}</urlset>\n')
+
+
 def seiten(anbieter):
     # Ab 3.147 (Vorbereitung App Store): Datenschutz, Regeln und „Konto löschen“ als eigene Seiten (Adressen für die Store-Angaben); die App zeigt denselben Text.
     ordner = os.path.join(HIER, "src", "seiten")
@@ -156,7 +189,7 @@ def seiten(anbieter):
     loeschen = open(os.path.join(HIER, "src", "31-konto-loeschen.js"), encoding="utf-8").read()
     an, aus = ("KONTO", "OHNE") if anbieter["kontoLoeschen"] else ("OHNE", "KONTO")  # Textteile je nachdem, ob „Konto löschen“ freigeschaltet ist
     # Ab 3.169 Datenschutz und Regeln auch auf Englisch (<name>.en.html -> <name>-en.html). Änderungen immer in beiden Fassungen.
-    for name in ("datenschutz", "regeln", "datenschutz-en", "regeln-en") + (("konto-loeschen", "konto-loeschen-en") if anbieter["kontoLoeschen"] else ()):
+    for name in ("datenschutz", "regeln", "datenschutz-en", "regeln-en", "ueber", "ueber-en") + (("konto-loeschen", "konto-loeschen-en") if anbieter["kontoLoeschen"] else ()):
         en = name.endswith("-en")
         inhalt = lies(name.replace("-en", ".en") + ".html"); titel, inhalt = inhalt.split("\n", 1)
         rahmen = lies("rahmen.html")
@@ -174,6 +207,10 @@ def seiten(anbieter):
         s = s.replace("{{NAME}}", esc(anbieter.get("name_en", anbieter["name"]) if en else anbieter["name"])).replace("{{KONTAKT}}", kontakt).replace("{{FIREBASE}}", FIREBASE_VERSION).replace("/*LOESCHEN*/", loeschen)
         s = re.sub(rf"<!--{aus}-->.*?<!--/{aus}-->", "", s, flags=re.S).replace(f"<!--{an}-->", "").replace(f"<!--/{an}-->", "")
         assert "{{" not in s and "KONTO-->" not in s, name + ": Platzhalter offen"
+        if name.startswith("ueber"):  # ab 3.225: Seiten für Suchmaschinen, ohne JavaScript lesbar
+            text = "Free gym workout log: sets, weights, rest timer, training plan and progress. No sign-up, works offline." if en else "Kostenloses Trainingstagebuch fürs Gym: Sätze, Gewichte, Pausentimer, Trainingsplan und Fortschritt. Ohne Anmeldung, auch ohne Netz."
+            kopf = f'<meta name="description" content="{text}">\n<link rel="canonical" href="{ADRESSE}{name}.html">\n<link rel="alternate" hreflang="de" href="{ADRESSE}ueber.html">\n<link rel="alternate" hreflang="en" href="{ADRESSE}ueber-en.html">\n<meta property="og:title" content="Kraftbuch">\n<meta property="og:description" content="{text}">\n<meta property="og:image" content="{ADRESSE}vorschau.jpg">\n<title>'
+            s = s.replace("<title>", kopf, 1)
         open(os.path.join(ZIEL, name + ".html"), "w", encoding="utf-8").write(s)
 
 
@@ -206,6 +243,7 @@ def main():
     html = html.replace('const KONTAKT = "", KONTO_WEG = false;', f'const KONTAKT = {json.dumps(anbieter["kontakt"])}, KONTO_WEG = {json.dumps(anbieter["kontoLoeschen"])};')
     open(os.path.join(ZIEL, "index.html"), "w", encoding="utf-8").write(html)
     seiten(anbieter)
+    ankommen()
     # Wie im Klausurtrainer (src/website.py): Auth und Firestore importieren firebase-app.js sonst von gstatic.com, dann gibt es
     # zwei App-Instanzen und getAuth scheitert („Component auth has not been registered yet“). Der Import zeigt auf die Kopie daneben.
     cdn = f'from"https://www.gstatic.com/firebasejs/{FIREBASE_VERSION}/firebase-app.js"'
@@ -236,7 +274,7 @@ def main():
     # Die App startet sofort aus dem Speicher und holt sich im Hintergrund den neuen Stand (wie native Apps). Katalog, Studien und die kleinen
     # Übungsbilder werden nach dem Einrichten im Hintergrund vorgeladen; Bilder und Anleitungen liegen in einem eigenen Speicher, der Updates übersteht.
     version = hashlib.sha1((html + open(os.path.join(ZIEL, "cloud.json"), encoding="utf-8").read()).encode("utf-8")).hexdigest()[:10]  # ab 3.30.1 auch cloud.json: sonst blieb die alte Konfiguration im Speicher des Geräts
-    vorab = ["./", "manifest.webmanifest", "cloud.json", "katalog.json", "studien.json", "datenschutz.html", "regeln.html", "datenschutz-en.html", "regeln-en.html", "icon-192.png", "apple-touch-icon.png"] + [f"firebase/{FIREBASE_VERSION}/{f}" for f in ("firebase-app.js", "firebase-auth.js", "firebase-firestore.js")]
+    vorab = ["./", "einladung.html", "teilen.html", "manifest.webmanifest", "cloud.json", "katalog.json", "studien.json", "datenschutz.html", "regeln.html", "datenschutz-en.html", "regeln-en.html", "icon-192.png", "apple-touch-icon.png"] + [f"firebase/{FIREBASE_VERSION}/{f}" for f in ("firebase-app.js", "firebase-auth.js", "firebase-firestore.js")]
     import re as _re; stand = (_re.search(r'const BILD_STAND = "([^"]*)"', app) or [None, ""])[1]  # Bilder werden mit ?Stand geladen
     klein = sorted(f"abb/{n}{stand}" for n in os.listdir(os.path.join(ZIEL, "abb")) if n.endswith("-k.webp")) if os.path.isdir(os.path.join(ZIEL, "abb")) else []
     sw = f"""const CACHE = "kraftbuch-{version}", DAUER = "kraftbuch-bilder-1", VORAB = {json.dumps(vorab)}, KLEIN = {json.dumps(klein, separators=(",", ":"))};

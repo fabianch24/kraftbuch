@@ -16,6 +16,8 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - **Sicherung** (`src/27-sicherung.js`), Test `tests/sicherung_test.js`. `ls.set` meldet Misserfolg (`S.speicherVoll`).
 - Ältere Trainings zählen beim bewegten Gewicht wie neue, nur in der Auswertung, abschaltbar (`einst.altJe = false`).
 
+- **Löschen** (ab 3.220): jedes Löschen bekommt „Rückgängig“. Einträge aus `S.db` über `wegMitRueck` (`43-extras.js`), sonst `rueckMerken(text, fn)`; Meldung steht dann unten in `.unten`, Strg/Cmd+Z geht auch. Zurückgeholtes braucht ein neueres `t`; ein beendeter Plan kommt nur mit neuer Kennung zurück (Regel 4 im Abgleich). Online-Foto einer Mahlzeit wartet, solange die Meldung da ist (`S.fotoHalt`). Rückfrage nur noch bei Großem oder nicht Umkehrbarem. Test: `tests/rueckgaengig_test.js`.
+
 ## Gewichte, Steigerung, Auswertung (`src/10-kern.js`)
 - Anzeigen mit `gewText`, `gewZahl`, `gewEinheit`, nie fest „kg“ bei Werten einer Übung.
 - Zur Stange immer mit Übung rechnen: `naechstesGewicht(kg, g, stufen, uid)`, `scheibenFuer(kg, g, uid)`, `gewichtsSchritt(g, uid)`. Stangengewicht: `stangeVon(g, uid)`, `einst.smStange`, `einst.smOrte[ort]`. Schritt je Übung: `einst.schrittJe[uid]` (kg), `schrittFeld` in `30-ansichten.js`.
@@ -58,11 +60,15 @@ Vor Arbeit daran huelle/LIESMICH.md lesen. Für jede Änderung in src/ gilt:
 - Health Connect (`48-health-connect.js`): Gewichte daraus tragen `hc` und dürfen nie an KI, Freunde oder Werbung gehen (Googles Regeln). Neue Rechte erst in app-stores.md, Datenschutzseite und Play Console erklären.
 - Die Datenschutzseite auf dem App-Zweig beschreibt schon die Android-App: nicht vor der App auf main bringen.
 - Neues Übungsvideo nur aus Text: Kennung auch in `VIDEOS` in `huelle/bauen.mjs`.
+- Hinweise, die nur im Browser stimmen (Safari, Chrome, Home-Bildschirm, „in diesem Browser“), mit `!HUELLE` abfragen. Neue Seiten, auf die geteilte Links zeigen, auch in AndroidManifest.xml und app-stores.md („Links in der App öffnen“) eintragen.
 - Test: `node tests/huelle_test.js` nach Änderungen an Pause, Zurück, Teilen, Speichern, Links.
 
 ## Ansichten
+- **Ankommen über Links** (ab 3.225, `src/48-ankommen.js`): Links nach außen immer mit `teilAdresse()` (über `einladung.html`/`teilen.html`, die `bauen.py` in `ankommen()` schreibt), sonst fehlt die Vorschau. Geheimes nur hinter `#`. Vorschaubild `vorschau.jpg` (1200×630, unter 300 KB).
+- **Englisch und eigene Texte** (ab 3.223): `eigeneTexte()` in `30-ansichten.js` schützt Selbstgetipptes vor dem Wörterbuch. Jedes neue Freitext-Feld dort eintragen. Test: `tests/eigennamen_test.js`.
 - Einstellungen mit Unterseiten (`zeige("mehr", { teil })`), Fortschritt in Reitern (`{ teil: "muskeln" | "kraft" | "koerper" }`): Neues in den passenden Bereich, nicht unten anhängen.
 - Übungsseite: Bestwerte und Kurve oben, Seltenes mit `klappTeil` (`S.para.auf`).
+- Ruhig halten (ab 3.218): Hinweise und Einleitungen nur beim ersten Mal (Zählregel je Text einmal pro Training, Essen-Einleitung nur ohne Mahlzeit, `kb-video-tipp`); Studien unter „Alle“ je Thema zwei (`P.auf`, `P.zeig` für „Ansehen“ aus der KI).
 - Startseite: `ganzNeu()` und ein laufender Plan klappen die Vorlagen ein (`vorlagenTeil`, `kb-vorlagen-auf`).
 - **PC und Tablet quer** (ab 1000×600, `src/47-breit.js`): Spalten mit `spalten()`, breite Ansichten in die `weit`-Liste in `render()`, Stile nur im Media-Block am Ende von `stil.css`. „tr“/„uebung“ wird dort zu „verlauf“/„uebungen“ mit `para.id`. Am PC: `vorlageBreit`, `sammlungTeil`; „Übung hinzufügen“ gibt es dort nicht; laufendes Training bleibt einspaltig. Test: `tests/breit_test.js`.
 - Startanimation (`src/01-startbild.js`): Einzelbilder prüfen mit `window.__kb_intro = "halt"`. Einfarbige Silhouette, keine Gesichter, Haut, Kleidung oder Umrisse.
@@ -70,9 +76,17 @@ Vor Arbeit daran huelle/LIESMICH.md lesen. Für jede Änderung in src/ gilt:
 
 ## KI (`ki/kern.mjs`)
 - Studienfragen antworten immer, ohne Studie aus Trainingswissen (`wissen`), nie erfundene Quellen (`ohneErfundenes`). Studienauswahl über `THEMA_WORT` (neues Studienthema dort eintragen). Neue Server-Meldungen in `src/i18n_fix.json`.
+- Größe: Studienfragen bleiben unter `ZEICHEN` (Groq: 8.000 Tokens je Minute samt `max`), `passende` kürzt ab der 13. Studie auf die Kurzfassung. Längerer System-Text geht von den Studien ab. Trainingsplan absichtlich nicht gekürzt.
 - Essensfoto: Schritt `essen`. Testfragen ohne App-Schlüssel: `ki_frage` der KI-Zentrale mit demselben System-Text, Fotos mit `bild_ansehen`.
 - Studien: `werkzeug/studien.mjs` (entfernt zurückgezogene Arbeiten). PubMed ist aus der Cloud gesperrt, nicht umgehen.
 - Je Thema steht ein von Hand geschriebener Satz (`STUDIEN_TIPPS`, src/30-ansichten.js): neues Thema dort eintragen, Sätze müssen zu den Vorschlägen der App passen und mit neuen Studien stimmen bleiben. Neue Felder an Studien auch in `felder` (bauen.py) aufnehmen, sonst fehlen sie in der App (so bei `en` passiert).
+
+## Tempo und Akku (ab 3.226)
+- Messen: `node werkzeug/tempo_messen.js` (Akku lässt sich nicht direkt messen: Prozessorzeit, Neuzeichnen, Zeitgeber, Schreiben je Satz). Am echten iPhone nicht gemessen.
+- In der Pause oder Ruhe nichts dauerhaft animieren, vor allem nicht `width`/`height`; Uhren schreiben nur bei Änderung (`textSetzen`).
+- Ändert eine Aktion nur `S.aktiv`, `aktivSichern()` statt `sichern()`. Alles, was `S.db` ändert, braucht weiter `sichern()`.
+- Beim Zeichnen prüft `trainingsNeu()` nur einmal (`trFest`): in `zeichnen()` keine Trainings ändern.
+- Stand 3.226 (ms, 1200 Trainings, 4-fach gedrosselt, de / en): Satz abhaken 150 / 170 (3.179: 290 / 700), Training öffnen 250 / 300 (460 / 800), Übungen 240 / 380 (280 / 670), Start bis zum ersten Bild 0,4 s wie 3.179. Pause: 26 ms Prozessorzeit je Sekunde (vorher 429), 2 statt 120 Neuzeichnen.
 
 ## Tests
 - `node tests/gym_test.js` (~3 Minuten) lässt alle Themen-Tests mitlaufen (Liste `NEBENTESTS`; dort neue eintragen). `schutz`, `studien`, `ki` und `mail` laufen einzeln bzw. im GitHub-Ablauf. Nicht automatisch: `englisch_test.js` (~6 Min.), `freunde_test.js` (Firebase-Emulator, Java 21, firebase-tools@14), `regeln_test.mjs` (Firestore-Emulator).

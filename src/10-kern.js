@@ -101,7 +101,7 @@ const I18N_EN = {}; // beim Bauen eingesetzt (ab 3.4): Wörterbuch deutsch → e
 const VARIANTEN = {}; // ab 3.8: Gruppe → Kennungen, Hauptvariante zuerst (werkzeug/katalog.py, Felder v, vt, vh, vn)
 const KATALOG = {}; // ab 3.0: über 700 Übungen von RepDB (katalog.json), lädt beim Start. BILDER: 2 Start und Ende, 1 ein Bild
 // Ordner „abb“ (ab 3.1): neue Adresse, damit iPhones keine alten Fotos aus dem Zwischenspeicher zeigen. Alle Bilder im selben Zeichenstil von RepDB.
-const BILD_STAND = "?5"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
+const BILD_STAND = "?6"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
 const bildVon = (uid) => (BILDER[uid] ? ["abb/" + uid + "-0.webp" + BILD_STAND, "abb/" + uid + (BILDER[uid] === 2 ? "-1" : "-0") + ".webp" + BILD_STAND, "abb/" + uid + "-k.webp" + BILD_STAND] : null); // Start, Ende, Vorschau
 const VORLAGEN_START = [
   ["start-push", "Push", [["bankdruecken", 3, 8, 150], ["schulterdruecken", 3, 8, 120], ["kh-schraeg", 3, 10, 90], ["seitheben", 3, 12, 60], ["trizeps-kabel", 3, 12, 60]]],
@@ -179,9 +179,10 @@ function bevorzugteVariante(id) { // zuletzt trainierte Variante der Gruppe, son
 const alleUebungen = () => [...Object.values(UEBUNGEN).filter((u) => !verborgeneVariante(u)), ...Object.values(S.db.uebungen).filter((u) => !u.weg && !istUmgezogen(u.id)), ...Object.values(KATALOG).filter((u) => !u.aus && !verborgeneVariante(u))].map(lokal).sort((a, b) => listenName(a).localeCompare(listenName(b), "de")); // ab 3.28 eine alphabetische Liste
 const lebend = (obj) => Object.values(obj).filter((x) => x && !x.weg);
 // ab 3.62: zwischengespeichert, solange sich die Trainings nicht ändern (Schlüssel: Objekt, Anzahl, Summe aus t und start). Nicht verändern, nur lesen.
-let trCache = { db: null, key: "", liste: [] };
+let trCache = { db: null, key: "", liste: [] }, trFest = false; // ab 3.226: beim Zeichnen ändert sich nichts, dort nur einmal prüfen (render)
 function trainingsNeu() { // neueste zuerst
-  const T = S.db.trainings; let n = 0, sum = 0; for (const k in T) { const tr = T[k]; n++; sum += (tr.t || 0) + (tr.start || 0) + (tr.weg ? 1 : 0); }
+  const T = S.db.trainings; if (trFest && trCache.db === T) return trCache.liste;
+  let n = 0, sum = 0; for (const k in T) { const tr = T[k]; n++; sum += (tr.t || 0) + (tr.start || 0) + (tr.weg ? 1 : 0); }
   const key = n + ":" + sum; if (trCache.db === T && trCache.key === key) return trCache.liste;
   trCache = { db: T, key, liste: lebend(T).sort((a, b) => b.start - a.start) }; return trCache.liste;
 }

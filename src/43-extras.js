@@ -75,14 +75,14 @@ function zielRing(n, ziel) {
 }
 function wochenKarte() {
   if (karteAus("woche")) return null; // ab 3.67 ausblendbar
-  const { n, tage } = wocheStand(), ziel = wochenziel(), serie = serieWochen(), rest = ziel - n;
-  const text = n >= ziel ? (n > ziel ? "Ziel übertroffen. Stark!" : "Wochenziel geschafft. Stark!") : n ? "Noch " + rest + (rest === 1 ? " Training" : " Trainings") + " bis zum Ziel." : "Diese Woche noch kein Training.";
+  const { n, tage } = wocheStand(), ziel = wochenziel(), serie = serieWochen();
+  const text = n >= ziel ? (n > ziel ? "Ziel übertroffen. Stark!" : "Wochenziel geschafft. Stark!") : null; // ab 3.218: „noch 2 bis zum Ziel“ sagt schon der Ring
   return h("section", { class: "karte woche-karte", "data-k": "woche" },
     h("div", { class: "ring-box", role: "img", "aria-label": n + " von " + ziel + " Trainings diese Woche" }, zielRing(n, ziel), h("span", { class: "ring-zahl zahl" }, h("b", null, String(n)), "/" + ziel)),
     h("div", { class: "stapel eng dehn" },
       h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Diese Woche"),
         h("button", { type: "button", class: "text-knopf klein ziel-knopf", "data-k": "wochenziel", "aria-label": "Ziel " + ziel + "×, Wochenziel ändern", onclick: () => { const E = S.db.einst; E.wochenziel = (wochenziel() % 7) + 1; E.t = jetzt(); sichern(); render(); } }, "Ziel " + ziel + "×")),
-      h("span", { class: "klein leise", "data-k": "woche-text" }, text),
+      text ? h("span", { class: "klein leise", "data-k": "woche-text" }, text) : null,
       h("div", { class: "tage-reihe" }, tage.map((t, i) => h("span", { class: "tag-punkt" + (t.an ? " an" : "") + (t.heute ? " heute" : ""), title: tagKurz()[i] }, h("i", null, t.an ? ic("haken") : null), tagKurz()[i]))),
       serie > 1 ? h("span", { class: "klein serie-text" }, serie + " Wochen in Folge trainiert") : null));
 }
@@ -222,12 +222,12 @@ function masseSpeichern(werte) {
   S.masseAuf = false; S.masseWerte = null; sichern(); S.hinweis = "Maße für heute gespeichert."; render();
 }
 // Einzelne Messungen ansehen und löschen (ab 3.190: ein Tippfehler von gestern verfälschte Kurve und Vergleich für immer)
-function koerperWeg(id) { const e = S.db.koerper[id]; if (!e) return; S.db.koerper[id] = { id, t: jetzt(), datum: e.datum, weg: true }; sichern(); S.hinweis = "Eintrag gelöscht."; render(); }
+function koerperWeg(id) { const e = S.db.koerper[id]; if (!e) return; wegMitRueck("koerper", id, { datum: e.datum }, "Eintrag gelöscht."); sichern(); render(); }
 function koerperEintraege(art, liste, text) {
   if (!liste.length) return null; const auf = S.eintraegeAuf === art;
   return h("div", { class: "stapel eng" }, h("button", { type: "button", class: "text-knopf klein links", "data-k": art + "-eintraege", "aria-expanded": auf ? "true" : "false", onclick: () => { S.eintraegeAuf = auf ? null : art; render(); } }, auf ? "Einträge ausblenden" : "Einträge ansehen"),
     auf ? h("ul", { class: "verlauf-liste" }, liste.slice(-20).reverse().map((e) => h("li", { class: "zeile", "data-k": "eintrag-" + e.id }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, text(e)), h("span", { class: "klein leise" }, datumText(e.datum, true))),
-      sicherKnopf("Löschen", () => koerperWeg(e.id), "eintrag-weg-" + e.id, "klein text-knopf rot", e.id)))) : null);
+      knopf("Löschen", () => koerperWeg(e.id), "eintrag-weg-" + e.id, "klein text-knopf rot")))) : null);
 }
 function masseTeil() {
   if (karteAus("masse")) return null; // ab 3.67 ausblendbar
@@ -266,7 +266,7 @@ function erholungKarte() {
   const liste = erholung(); if (!liste.length) return null;
   const rest = (h) => h >= 30 ? kgText(Math.round(h / 12) / 2) + " Tage" : h + " h"; // ab 3.187 ohne „noch“ (steht in der Überschrift), so passen zwei nebeneinander
   return h("section", { class: "karte stapel eng erholung-karte", "data-k": "erholung" },
-    h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Erholt sich noch"), h("span", { class: "klein leise" }, "alles andere ist bereit")),
+    h("strong", null, "Erholt sich noch"),
     h("div", { class: "erholung-liste" }, liste.map((e) => h("span", { class: "erholung-chip", "data-k": "erholt-" + e.k, title: e.prozent + " % erholt" },
       h("span", { class: "erholung-ring", style: "--p:" + e.prozent }), h("span", { class: "fett" }, MUSKEL_NAME[e.k]), h("span", { class: "leise" }, rest(e.rest))))));
 }
@@ -463,8 +463,9 @@ function bildLoeschen(id) {
   const e = S.db.koerper[id]; if (!e) return;
   if (S.bildWegFrage !== id) { S.bildWegFrage = id; S.hinweis = "Nochmal tippen zum Löschen. Das Foto ist danach weg."; return render(); }
   S.bildWegFrage = null;
-  S.db.koerper[id] = { id, t: jetzt(), weg: true }; FOTOS.delete("koerperbild-" + id); fotoIdb("del", "koerperbild-" + id).catch(() => {});
-  if (S.bildVorher === id) S.bildVorher = null; sichern(); S.hinweis = "Foto gelöscht."; render();
+  const k = "koerperbild-" + id, bild = fotoRetten(k); FOTOS.delete(k); fotoIdb("del", k).catch(() => {});
+  wegMitRueck("koerper", id, {}, "Foto gelöscht.", () => fotoZurueck(k, bild));
+  if (S.bildVorher === id) S.bildVorher = null; sichern(); render();
 }
 function gewichtUm(datum) {
   let best = null; for (const g of gewichte()) { const ab = Math.abs(g.datum - datum); if (ab <= 7 * 864e5 && (!best || ab < best.ab)) best = { kg: g.kg, ab }; }
@@ -585,7 +586,7 @@ function leichtKarte(oben) {
   if (oben || !leichtFaellig()) return null;
   return h("section", { class: "karte stapel eng leicht-karte", "data-k": "leicht-vorschlag" },
     h("strong", null, serieWochen() + " Wochen am Stück trainiert. Zeit für eine leichte Woche?"),
-    h("p", { class: "klein leise" }, "Eine Woche mit halben Sätzen und etwas weniger Gewicht lässt Gelenke und Kopf durchatmen. Danach geht es meist mit mehr Schwung weiter. Viele planen das alle 4 bis 8\u00a0Wochen ein."),
+    h("p", { class: "klein leise" }, "Halbe Sätze, etwas weniger Gewicht: Gelenke und Kopf erholen sich. Üblich alle 4 bis 8\u00a0Wochen."),
     h("div", { class: "zeile" }, knopf("Leichte Woche starten", leichtStarten, "leicht-start", "haupt klein dehn"),
       knopf("Später", () => { const E = S.db.einst; E.leichtSpaeter = jetzt(); E.t = jetzt(); sichern(); render(); }, "leicht-spaeter", "zweit klein")));
 }
@@ -622,7 +623,8 @@ function sanftBand(k) {
 // der Kalender des Handys schon: Tage und Uhrzeit wählen, „In den Kalender“ lädt eine .ics-Datei mit je einem wöchentlichen Termin pro Tag und
 // einer Erinnerung 30 Minuten vorher (iPhone: „Alle hinzufügen“). Ortszeit ohne Zeitzone, Dauer aus dem Schnitt der letzten Trainings (sonst 60 min).
 // Wahl in einst.kalender = { tage: [0..6, Montag = 0], zeit: "18:00" }.
-function kalenderWahl() { const K = S.db.einst.kalender || {}; return { tage: Array.isArray(K.tage) ? K.tage : [0, 2, 4], zeit: /^\d\d:\d\d$/.test(K.zeit || "") ? K.zeit : "18:00" }; }
+const KALENDER_TAGE = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] }; // ab 3.221: so viele wie der Plan hat
+function kalenderWahl() { const K = S.db.einst.kalender || {}, P = aktiverPlan(); return { tage: Array.isArray(K.tage) ? K.tage : KALENDER_TAGE[P ? planTage(P).length : 3] || [0, 2, 4], zeit: /^\d\d:\d\d$/.test(K.zeit || "") ? K.zeit : "18:00" }; }
 function kalenderSetzen(teil) { const E = S.db.einst; E.kalender = { ...kalenderWahl(), ...teil }; E.t = jetzt(); sichern(); render(); }
 function kalenderDauer() {
   const d = trainingsNeu().slice(0, 10).map((tr) => tr.ende - tr.start).filter((ms) => ms >= 15 * 60000 && ms <= 3 * 3600000);
@@ -647,20 +649,41 @@ function kalenderText() {
 }
 function kalenderSpeichern() {
   if (!kalenderWahl().tage.length) { S.hinweis = "Wähl mindestens einen Tag."; return render(); }
+  if (HUELLE && HUELLE.kalender) return huelleKalender(); // 47-huelle.js
+  kalenderDatei();
+}
+function kalenderDatei() {
   const blob = new Blob([kalenderText()], { type: "text/calendar;charset=utf-8" }), a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Trainingszeiten.ics" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  kalenderGesehen();
   S.hinweis = "Kalenderdatei gespeichert. Öffne sie, um die Termine hinzuzufügen."; render();
 }
-function kalenderTeil() {
+// ab 3.221: Die Funktion lag nur in den Einstellungen. Mit Plan fragt die Startseite einmal danach, in den ersten 12 Trainings oder nach
+// 14 Tagen Pause (feste Zeiten helfen beim Dranbleiben). „Nicht jetzt“ oder Speichern merkt sich einst.kalenderGesehen, dann nie wieder.
+function kalenderGesehen() { const E = S.db.einst; S.kalenderAuf = false; if (!E.kalenderGesehen) { E.kalenderGesehen = true; E.t = jetzt(); sichern(); } }
+function kalenderKarte() {
+  const E = S.db.einst, P = aktiverPlan();
+  if (!P || E.kalenderGesehen || (E.kalender && !S.kalenderAuf)) return null;
+  const trs = trainingsNeu().filter((tr) => !tr.mobility);
+  if (trs.length >= 12 && jetzt() - trs[0].start < 14 * TAG) return null;
+  const zu = () => { kalenderGesehen(); render(); };
+  if (S.kalenderAuf) return kalenderTeil(zu);
+  return h("section", { class: "karte stapel eng", "data-k": "kalender-karte" }, h("strong", null, "Wann trainierst du?"),
+    h("p", { class: "klein leise" }, "Feste Tage helfen beim Dranbleiben. Dein Handy-Kalender kann dich erinnern."),
+    h("div", { class: "zeile umbruch" }, knopf("Tage wählen", () => { S.kalenderAuf = true; render(); }, "kalender-karte-auf", "zweit klein"),
+      knopf("Nicht jetzt", zu, "kalender-karte-zu", "text-knopf klein")));
+}
+function kalenderTeil(zu) {
   const W = kalenderWahl();
-  return h("section", { class: "karte stapel", "data-k": "kalender-export" }, h("h2", null, "Trainingszeiten im Kalender"),
-    h("p", { class: "klein leise" }, "Wöchentliche Termine mit Erinnerung 30 Minuten vorher."),
+  return h("section", { class: "karte stapel", "data-k": "kalender-export" },
+    h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Trainingszeiten im Kalender"), zu ? h("button", { type: "button", class: "text-knopf klein", "data-k": "kalender-karte-zu", onclick: zu }, "Schließen") : null),
+    h("p", { class: "klein leise" }, HUELLE && HUELLE.kalender ? "Ein Termin, der sich jede Woche wiederholt. Erinnern lässt du dich im Kalender." : "Wöchentliche Termine mit Erinnerung 30 Minuten vorher."),
     h("div", { class: "kal-tage", role: "group", "aria-label": "Trainingstage" }, tagKurz().map((t, i) => h("button", { type: "button", class: "kal-tag", "data-k": "kal-tag-" + i, "aria-pressed": W.tage.includes(i) ? "true" : "false",
       onclick: () => kalenderSetzen({ tage: W.tage.includes(i) ? W.tage.filter((x) => x !== i) : [...W.tage, i] }) }, t))),
     h("div", { class: "stapel eng" } /* ab 3.79: Knopf unter der Uhrzeit, sonst überlappt die 12-Stunden-Anzeige */, h("label", { class: "zeile kal-zeit" }, h("span", { class: "klein leise" }, "Uhrzeit"),
       h("input", { type: "time", class: "suche", "data-k": "kal-zeit", value: W.zeit, onchange: (e) => { if (/^\d\d:\d\d$/.test(e.target.value)) kalenderSetzen({ zeit: e.target.value }); } })),
       knopf("In den Kalender", kalenderSpeichern, "kal-speichern", "haupt breit")),
-    h("p", { class: "mini leise" }, "Dauer der Termine: " + kalenderDauer() + " Minuten (Schnitt deiner letzten Trainings)." + (aktiverPlan() ? " Wählst du so viele Tage wie dein Plan hat (" + aktiverPlan().tage.length + "), heißt jeder Termin wie sein Plantag." : "") + " Ändern sich die Zeiten, die alten Termine im Kalender löschen."));
+    h("p", { class: "mini leise" }, "Dauer der Termine: " + kalenderDauer() + " Minuten (Schnitt deiner letzten Trainings)." + (aktiverPlan() && !(HUELLE && HUELLE.kalender) ? " Wählst du so viele Tage wie dein Plan hat (" + aktiverPlan().tage.length + "), heißt jeder Termin wie sein Plantag." : "") + " Ändern sich die Zeiten, die alten Termine im Kalender löschen."));
 }
 
 function kopfKnoepfe(A) { const [notizK, zettel] = trainingsNotizAktiv(A); return [h("div", { class: "kopf-knoepfe" }, mitKnopf(A, "aktiv"), notizK), zettel, notizZurVorlage(A), notizVomLetzten(A)]; } /* ab 3.108 ohne „Satz sagen“ (Fabian will es nicht) */
@@ -862,7 +885,7 @@ function textKopieren(text, meldung) {
 }
 function textFallback(text, meldung) {
   const f = document.createElement("textarea"); f.value = text; f.setAttribute("readonly", ""); f.style.position = "fixed"; f.style.opacity = "0"; document.body.append(f); f.select();
-  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} f.remove(); S.hinweis = ok ? meldung : "Kopieren ging nicht. Versuch es in Safari oder Chrome."; render();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} f.remove(); S.hinweis = ok ? meldung : HUELLE ? "Kopieren ging nicht. Versuch es noch einmal." : "Kopieren ging nicht. Versuch es in Safari oder Chrome."; render();
 }
 function kiText() {
   const ab = jetzt() - 28 * TAG, trs = trainingsNeu().filter((tr) => tr.start >= ab && !tr.mobility).slice().reverse(), g = gewichte().filter((e) => !e.hc) /* Werte aus Health Connect nie in einen KI-Text */, kg = g.length ? g[g.length - 1].kg : null;
@@ -1077,6 +1100,29 @@ function satzKurz(uid, s, eng) {
 // ab 3.88 (wie in Hevy und Strong): Rückgängig nach Satz löschen, Übung entfernen und Training löschen. Der Hinweis unten bleibt 6 Sekunden.
 function rueckMerken(text, fn) { S.rueck = fn; S.hinweis = [text]; }
 function rueckgaengig() { const fn = S.rueck; S.rueck = null; S.hinweis = null; if (fn) fn(); render(); }
+// ab 3.220 (Dauerauftrag): Gelöschtes aus S.db[feld] mit einem Tipp zurück. marke: Felder, die neben { weg, t } im Gelöschten bleiben.
+// Rückgängig legt die alte Fassung mit neuerer Zeit wieder hin. So gewinnt sie auch dann, wenn das Löschen schon online oder auf anderen Geräten ist.
+function wegMitRueck(feld, id, marke, text, danach) {
+  const alt = S.db[feld][id]; if (!alt) return; const kopie = JSON.parse(JSON.stringify(alt));
+  S.db[feld][id] = { id, ...marke, t: jetzt(), weg: true };
+  rueckMerken(text, () => { const w = S.db[feld][id]; if (w && !w.weg) return; const x = { ...kopie, t: Math.max(jetzt(), ((w && w.t) || 0) + 1) }; S.db[feld][id] = x; if (danach) danach(x); sichern(); });
+}
+// Vorlage: eine entfernte Übung zurück (ganze Liste, damit auch Supersätze wieder stimmen)
+function vorlageMerken(v, text) {
+  const vorher = JSON.stringify(v.uebungen), id = v.id;
+  rueckMerken(text, () => { const w = S.db.vorlagen[id]; if (w && !w.weg) { w.uebungen = JSON.parse(vorher); w.t = Math.max(jetzt(), (w.t || 0) + 1); sichern(); } });
+}
+// Beim selben Plan gewinnt im Abgleich immer das Beenden (11-abgleich.js, Regel 4). Zurück kommt er darum als neu angelegter Plan mit denselben Tagen.
+function planBeenden() {
+  const P = aktiverPlan(); if (!P) return; const kopie = JSON.parse(JSON.stringify(P));
+  S.db.plan = { id: P.id, weg: true, t: jetzt() };
+  rueckMerken("Plan beendet.", () => {
+    const w = S.db.plan; if (!w || !w.weg || w.id !== kopie.id) return; const pid = "plan-" + neueId();
+    for (const id of kopie.tage) { const v = S.db.vorlagen[id]; if (v && !v.weg && v.plan === kopie.id) { v.plan = pid; v.t = Math.max(jetzt(), (v.t || 0) + 1); } }
+    S.db.plan = { ...kopie, id: pid, t: jetzt(), seit: jetzt() }; sichern();
+  });
+  sichern(); render();
+}
 function aktivMerken(text) {
   if (!S.aktiv) return; const id = S.aktiv.id, vorher = JSON.stringify({ uebungen: S.aktiv.uebungen, stoppuhr: S.aktiv.stoppuhr || null, letzter: S.aktiv.letzter });
   rueckMerken(text, () => { if (S.aktiv && S.aktiv.id === id) { Object.assign(S.aktiv, JSON.parse(vorher)); sichern(); } }); // ab 3.217 mit Stoppuhr, sonst zeigte sie nach dem Zurücknehmen auf den falschen Satz
@@ -1216,7 +1262,7 @@ function jeWdhTeil(uid, ort) {
   }
   const l = Object.values(best).sort((a, b) => a.wdh - b.wdh); if (l.length < 2 || standardBereich(uid).einheit !== "wdh") return null;
   return h("section", { class: "karte stapel", "data-k": "je-wdh" }, h("button", { type: "button", class: "zeile je-wdh-auf", "data-k": "je-wdh-auf", "aria-expanded": S.jeWdhAuf ? "true" : "false", onclick: () => { S.jeWdhAuf = !S.jeWdhAuf; render(); } },
-    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, istHilfe(uid) ? "Wenigste Hilfe je Wiederholungszahl" : "Bestes Gewicht je Wiederholungszahl"), h("span", { class: "klein leise" }, "Was du für wie viele Wiederholungen schon geschafft hast")), ic("rechts")),
+    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, istHilfe(uid) ? "Wenigste Hilfe je Wiederholungszahl" : "Bestes Gewicht je Wiederholungszahl")), ic("rechts")),
     S.jeWdhAuf ? l.map((r) => h("div", { class: "zeile je-wdh-zeile", "data-k": "je-wdh-" + r.wdh }, h("span", { class: "fett dehn" }, r.wdh + (r.wdh === 1 ? " Wiederholung" : " Wiederholungen")), h("span", { class: "klein leise" }, datumText(r.wann)), h("strong", { class: "zahl" }, satzKurz(uid, r)))) : null);
 }
 

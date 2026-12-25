@@ -12,6 +12,7 @@ Macht aus der fertigen Web-App (`website/`) eine Android- und eine iPhone-App. T
 |---|---|
 | `bruecke.js` | Verbindung zum Handy: stellt `window.KB_HUELLE` bereit und ersetzt Browser-Funktionen (Teilen, Zwischenablage, Vibration, Bildschirm anlassen, Speichern, Netlify-Funktionen) |
 | `../src/47-huelle.js` | der Teil in der Web-App: Frage nach der Mitteilung, Einstellung, Zurück. Läuft nur, wenn es `KB_HUELLE` gibt |
+| `android/…/Kalender.java` | öffnet die Kalender-App mit dem ausgefüllten Trainingstermin |
 | `bauen.mjs` | macht `www/` aus `website/` (nur storetaugliche Übungsvideos aus der Liste `VIDEOS`, ohne Offline-Hilfe), erzeugt den Pausenton, setzt die iPhone-Version |
 | `android/app/src/main/java/…/Pausenuhr.java` | laufende Pause als stille Mitteilung mit Uhr (nur Android). Ohne Vordergrunddienst: Uhr und Ende übernimmt das Betriebssystem |
 | `android/app/src/main/kotlin/…/HealthConnect.kt` | Körpergewicht lesen, fertige Trainings schreiben (nur Android). Wann, entscheidet `../src/48-health-connect.js`. `DatenschutzActivity.kt` zeigt die Datenschutzseite, wenn Health Connect darauf verlinkt |

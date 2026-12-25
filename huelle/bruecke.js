@@ -16,6 +16,7 @@ const PAUSE_ID = 1, KANAL = "pause", TON = "pause.wav";
 const Anmeldung = registerPlugin("FirebaseAuthentication"); // ohne den Web-Teil des Zusatzmoduls, der noch ein Firebase mitbrächte
 const Uhr = registerPlugin("Pausenuhr"); // android/…/Pausenuhr.java, gibt es auf dem iPhone nicht
 const Health = registerPlugin("HealthConnect"); // android/…/HealthConnect.kt
+const Kalender = registerPlugin("Kalender"); // android/…/Kalender.java
 const still = (e) => console.warn("Hülle:", (e && e.message) || e);
 const ersetze = (ziel, name, wert) => Object.defineProperty(ziel, name, { value: wert, configurable: true, writable: true });
 
@@ -75,6 +76,7 @@ const huelle = window.KB_HUELLE = {
     stand: () => Health.stand(), erlauben: (was) => Health.erlauben({ was }), oeffnen: () => Health.oeffnen(),
     gewichte: async (seit) => (await Health.gewichte({ seit })).liste, trainings: async (liste) => (await Health.trainings({ liste })).fertig,
   } : null,
+  kalender: ANDROID ? (termin) => Kalender.eintragen(termin) : null, // iPhone: Kalenderdatei über das Teilen-Menü
   rechte, pause, pauseWeg, selbstMelden, zurueck: null, neuGeprueft: null,
   erlauben: async () => { try { await LocalNotifications.requestPermissions(); } catch (e) { still(e); } await rechtePruefen().catch(still); },
   puenktlich: async () => { try { await LocalNotifications.changeExactNotificationSetting(); } catch (e) { still(e); } await rechtePruefen().catch(still); },

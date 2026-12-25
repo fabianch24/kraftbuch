@@ -5,6 +5,7 @@ let mitTaste = false;
 if (typeof document !== "undefined") {
   document.addEventListener("keydown", (e) => { if (e.key === "Tab" || e.key === "Enter" || e.key === " ") mitTaste = true; }, true);
   document.addEventListener("pointerdown", () => { mitTaste = false; }, true);
+  document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === "z" || e.key === "Z") && S.rueck && Array.isArray(S.hinweis) && !(e.target.tagName && (fokusFeld(e.target) || e.target.isContentEditable))) { e.preventDefault(); rueckgaengig(); } }); // ab 3.220: am PC wie gewohnt mit Strg/Cmd+Z
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.isComposing && !e.defaultPrevented && S.dialog && S.dialogZu) { e.preventDefault(); S.dialogZu(); } });
 }
 const fokusFeld = (el) => /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/^(checkbox|radio|button|file)$/.test(el.type);

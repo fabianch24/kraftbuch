@@ -37,6 +37,16 @@ function huelleKarte(karte, schalter, setz) { // Einstellungen › Training
     an && R.puenktlich === "denied" ? knopf("Pünktlichen Ton erlauben", async () => { await HUELLE.puenktlich(); huelleNeu(); }, "huelle-puenktlich-mehr", "klein zweit") : null);
 }
 
+// Android öffnet den Kalender mit einem ausgefüllten Serientermin. Ohne Kalender-App bleibt die Datei.
+function huelleKalender() {
+  const W = kalenderWahl(), [hh, mm] = W.zeit.split(":").map(Number), tage = W.tage.slice().sort(), P = aktiverPlan(), d = new Date(jetzt());
+  d.setHours(hh, mm, 0, 0); while (!tage.includes((d.getDay() + 6) % 7) || d.getTime() < jetzt()) d.setDate(d.getDate() + 1);
+  const namen = P ? P.tage.map((id) => S.db.vorlagen[id]).filter((v) => v && !v.weg).map((v) => enText(v.name)) : [];
+  kalenderGesehen(); render();
+  return HUELLE.kalender({ beginn: d.getTime(), ende: d.getTime() + kalenderDauer() * 60000, regel: "FREQ=WEEKLY;BYDAY=" + tage.map((t) => ["MO", "TU", "WE", "TH", "FR", "SA", "SU"][t]).join(","),
+    titel: "Training", text: enText("Geplant im Kraftbuch") + (namen.length ? ": " + namen.join(" · ") : "") }).catch(kalenderDatei);
+}
+
 /* Anmeldung (Fabian, 24.12.2026: Ja). Das Handy zeigt die Kontoauswahl, angemeldet wird wie im Web bei Firebase. Dasselbe Google-Konto bekommt also dieselben Daten.
    Apple gibt es nur in der iPhone-App: Pflicht neben Google (Apple 4.8). Browser und Android kennen nur Google. */
 const APPLE_LOGO = "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701";
