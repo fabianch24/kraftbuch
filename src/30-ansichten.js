@@ -554,7 +554,7 @@ function uebungKarte(x, xi) {
       h("button", { type: "button", class: "text-knopf klein", "data-k": "ue-menue-" + xi, "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uemenue", xi }; render(); } }, ic("punkte"))),
     // ab 3.161 (Fabians Dauerauftrag: weniger Scrollen): Variante, Notiz und Tipp in einer Zeile statt untereinander
     h("div", { class: "ue-werkzeug", "data-k": "werkzeug-" + xi },
-      variantenAuswahl(u, (id) => { tauschen(xi, id); sichern(); render(); }, "varianten-" + xi),
+      variantenAuswahl(u, (id) => { tauschWahl(xi, id); render(); }, "varianten-" + xi) /* ab 3.232: wie der Tausch, fertige Sätze nicht still umbenennen */,
       notizVon(x.u).trim() ? null : notizKnopf(x.u, "notiz-" + xi + "-knopf"),
       emp ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-label": tipp ? "Tipp schließen" : "Tipp zeigen", "aria-expanded": tipp ? "true" : "false", onclick: () => tippUm(!tipp) }, ic("pfeil"), h("span", null, "Tipp")) : null), // ab 3.127: Tipp standardmäßig eingeklappt
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : notizVon(x.u).trim() ? notizStreifen(x.u, "notiz-" + xi + "-knopf") : null,
@@ -664,13 +664,18 @@ function sterneWahl(tr) {
     h("button", { type: "button", class: "stern" + (k <= n ? " an" : ""), "data-k": "stern-" + k, "aria-label": k + (k === 1 ? " Stern" : " Sterne"), "aria-pressed": k <= n ? "true" : "false", onclick: () => setzen(k) }, ic("stern"))));
 }
 const sterneText = (tr) => (tr.sterne ? h("span", { class: "sterne-klein", "aria-label": tr.sterne + " von 5 Sternen", "data-k": "sterne-text-" + tr.id }, "★".repeat(tr.sterne) + "☆".repeat(5 - tr.sterne)) : null);
+// ab 3.232: im Verlauf steht leise dabei, was zusammen als Supersatz lief
+function ssZeile(tr, x) {
+  const mit = x.ss ? tr.uebungen.filter((y) => y !== x && y.ss === x.ss).map((y) => uebung(y.u).name) : [];
+  return mit.length ? h("p", { class: "klein leise", "data-k": "tr-ss" }, "Supersatz mit " + mit.join(", ")) : null;
+}
 const besterSatz = (x) => x.saetze.filter(zaehlt).sort((a, b) => leistung(x.u, b.kg, b.wdh) - leistung(x.u, a.kg, a.wdh) || b.wdh - a.wdh)[0] || null;
 function viewTraining() {
   const tr = S.db.trainings[S.para.id]; if (!tr || tr.weg) return viewVerlauf();
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("verlauf") }, ic("links"), "Verlauf"),
       h("h1", null, tr.name), h("p", { class: "leise" }, datumText(tr.start, true) + " · " + dauerText(tr.ende - tr.start) + (volumen(tr) ? " · " + kgText(volumen(tr)) + " kg bewegt" : "")), sterneWahl(tr), mitKnopf(tr, tr.id)),
     trainingsNotizFertig(tr), // ab 3.44
-    S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name),
+    S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name), ssZeile(tr, x), // ab 3.232
       h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, istRekord(x.u, s) ? h("span", { class: "gold" }, " · Rekord") : null))))),
     h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: uebungenAus(tr) }), "nochmal", "haupt breit"),
       h("div", { class: "knopf-reihe", "data-k": "tr-weiter" }, // ab 3.187: Teilen nebeneinander statt drei breiter Knöpfe
@@ -914,9 +919,10 @@ function viewVorlage() {
     return h("select", { class: "pause-wahl", "data-k": "v-pause-" + i, "aria-label": "Pause", onchange: (e) => { x.pause = +e.target.value; delete x.pausen; delete x.wpausen; aend(); render(); } },
       liste.map((sek) => { const o = h("option", { value: sek }, uhr(sek)); if (sek === jetztP) o.selected = true; return o; })); };
   const saetzeWahl = (x, i) => h("div", { class: "stepper" },
-    h("button", { type: "button", "data-k": "v-saetze-minus-" + i, "aria-label": "Ein Satz weniger", disabled: (x.saetze || 3) <= 1, onclick: () => { x.saetze = Math.max(1, (x.saetze || 3) - 1); aend(); render(); } }, "−"),
+    h("button", { type: "button", "data-k": "v-saetze-minus-" + i, "aria-label": "Ein Satz weniger", disabled: (x.saetze || 3) <= 1, onclick: () => { x.saetze = Math.max(1, (x.saetze || 3) - 1); const d = dropVon(x); delete x.drop; if (d.length) x.drop = d; aend(); render(); } }, "−"),
     h("strong", { class: "zahl", "data-k": "v-saetze-" + i }, String(x.saetze || 3)),
-    h("button", { type: "button", "data-k": "v-saetze-plus-" + i, "aria-label": "Ein Satz mehr", disabled: (x.saetze || 3) >= 12, onclick: () => { x.saetze = Math.min(12, (x.saetze || 3) + 1); aend(); render(); } }, "+"));
+    h("button", { type: "button", "data-k": "v-saetze-plus-" + i, "aria-label": "Ein Satz mehr", disabled: (x.saetze || 3) >= 12, onclick: () => { const n = x.saetze || 3, d = dropVon(x); let i = n - 1; x.saetze = Math.min(12, n + 1);
+      while (d.includes(i)) i--; if (x.saetze > n && d.length) x.drop = d.map((k) => (k > i ? k + 1 : k)); aend(); render(); } }, "+"));
   const aufwaermWahl = (x, i) => h("select", { class: "pause-wahl", "data-k": "v-aw-" + i, "aria-label": "Aufwärmsätze", onchange: (e) => { const w = e.target.value; if (w === "") delete x.aw; else x.aw = +w; aend(); } },
     [["", "Automatisch"], ["0", "Keine"], ["1", "1 Satz"], ["2", "2 Sätze"], ["3", "3 Sätze"]].map(([w, t]) => { const o = h("option", { value: w }, t); if (w === (x.aw == null ? "" : String(x.aw))) o.selected = true; return o; }));
   const einheitKurz = (x) => ({ wdh: "Wiederholungen", s: "Sekunden", min: "Minuten" })[standardBereich(x.u).einheit];
@@ -925,6 +931,7 @@ function viewVorlage() {
   const kurz = (x) => { const e = standardBereich(x.u).einheit, ber = [...new Set([x.ziel, x.bis].filter((n) => n != null))].join("–"), n = x.saetze || 3;
     return [ber ? n + " × " + ber + (e === "s" ? " s" : e === "min" ? " min" : "") : n + (n === 1 ? " Satz" : " Sätze"),
       e === "min" ? null : pausenText(x) ? "Pause je Satz" : "Pause " + uhr(pauseVon(x)),
+      dropVon(x).length ? "mit Dropsatz" : null,
       x.aw == null ? null : x.aw ? "Aufwärmen " + x.aw : "ohne Aufwärmen"].filter(Boolean); };
   const klappen = (knopfEl, i) => {
     const vor = knopfEl.getBoundingClientRect().top;
@@ -955,6 +962,7 @@ function viewVorlage() {
         h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Pause"), pauseWahl(x, i)),
         h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Aufwärmen"), aufwaermWahl(x, i))), // ab 3.112
       pausenText(x) ? h("p", { class: "klein leise", "data-k": "v-satzpausen-" + i }, "Eigene Pause: " + pausenText(x)) : null, // ab 3.158
+      dropVon(x).length ? h("p", { class: "klein leise", "data-k": "v-drop-" + i }, "Dropsatz: " + dropVon(x).map((k) => "Satz " + (k + 1)).join(", ")) : null, // ab 3.232
       i < v.uebungen.length - 1 ? h("button", { type: "button", class: "text-knopf klein ss-knopf", "data-k": "v-ss-" + i, "aria-pressed": verbunden ? "true" : "false",
         onclick: () => { supersatzUmschalten(v.uebungen, i); aend(); render(); } }, verbunden ? "Supersatz mit der nächsten Übung ✓" : "Supersatz mit der nächsten Übung") : null] : null); }) : leer("Noch keine Übungen in dieser Vorlage."),
     breit() ? null : knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"), // am großen Bildschirm steht die Sammlung daneben

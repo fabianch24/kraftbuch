@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.232.0 (25.12.2026): Dropsätze und Supersätze bleiben erhalten
+- Vorlage und Plan merken sich, welcher Satz ein Dropsatz war; das nächste Training beginnt damit. Kommt einer dazu, heißt der Vorschlag „Dropsatz“ (2 + 1 Drop) statt „1 Satz mehr“.
+- Im Verlauf steht leise „Supersatz mit …“. Die Tabelle (CSV) hat hinten die Spalte „Supersatz“, der Import liest sie wieder; alte Tabellen gehen weiter.
+- Eine andere Variante nach fertigen Sätzen fragt wie der Übungstausch, statt die fertigen Sätze mit umzubenennen.
+- Englisch-Prüfung: „improves“ war ein Fehlalarm des Tests, der Übungstext stimmt.
+
 ## 3.231.0 (25.12.2026): Aussehen überall gleich
 Alle Ansichten, Fenster und leeren Zustände hell, dunkel, am Tablet und PC nebeneinander angesehen. Das Bild passt weitgehend zusammen, geändert sind nur Ausreißer:
 - „Abbrechen“ und „Schließen“ unten in Fenstern sind überall derselbe Knopf (vorher teils blaue Schrift).

@@ -102,8 +102,10 @@ function importLesen(text) {
     if (!start || !ue || !(wdh > 0)) continue;
     const key = start + "|" + (name || ""), tr = trs[key] || (trs[key] = { id: "imp-" + start.toString(36) + "-" + suchForm(name || "t").replace(/[^a-z0-9]/g, "").slice(0, 12), t: jetzt(), start, ende: start + (dauer || 60) * 60000, name: (name || "Training").slice(0, 60), uebungen: [], importiert: art });
     const uid = importUebung(ue, cache, art === "kraftbuch"); let x = tr.uebungen[tr.uebungen.length - 1]; if (!x || x.u !== uid) { x = { u: uid, saetze: [] }; tr.uebungen.push(x); }
+    if (art === "kraftbuch" && r["Supersatz"]) x.ss = tr.id + "-ss" + r["Supersatz"]; // ab 3.232
     x.saetze.push({ kg: kg || 0, wdh, art: typ, ok: true, ...(rir != null ? { rir } : {}) });
   }
+  for (const tr of Object.values(trs)) ssAufraeumen(tr.uebungen);
   return { art, trainings: Object.values(trs) }; // unsichere Übungen stehen als „?Name“ darin, bis bestätigt ist
 }
 function importieren(datei) {

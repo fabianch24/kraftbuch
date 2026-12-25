@@ -275,11 +275,12 @@ function erholungKarte() {
 // Komma als Dezimalzeichen, damit deutsches Excel die Zahlen erkennt; BOM für Umlaute.
 function tabelleSpeichern() {
   const feld = (v) => { const t = v == null ? "" : String(v); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }, zahlD = (v) => (v == null || v === "" ? "" : String(v).replace(".", ","));
-  const zeilen = [["Datum", "Uhrzeit", "Training", "Dauer (min)", "Übung", "Satz", "Art", "Gewicht (kg)", "Wiederholungen", "Reserve", "Rekord", "Geschätztes Maximum (kg)"]];
+  const zeilen = [["Datum", "Uhrzeit", "Training", "Dauer (min)", "Übung", "Satz", "Art", "Gewicht (kg)", "Wiederholungen", "Reserve", "Rekord", "Geschätztes Maximum (kg)", "Supersatz"]];
   for (const tr of trainingsNeu().slice().reverse()) { const d = new Date(tr.start), dauer = tr.ende > tr.start ? Math.round((tr.ende - tr.start) / 60000) : "";
+    const gruppen = [...new Set(tr.uebungen.map((x) => x.ss).filter((id) => id && tr.uebungen.filter((y) => y.ss === id).length > 1))]; // ab 3.232: je Training 1, 2, …
     for (const x of tr.uebungen) x.saetze.forEach((s, i) => { if (!s.ok) return;
       zeilen.push([tagSchluessel(d), String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"), tr.name || "", dauer, uebung(x.u).name, i + 1, ART_NAME[s.art || "n"],
-        zahlD(s.kg), s.wdh, s.rir != null ? s.rir : "", istRekord(x.u, s) ? "ja" : "", zaehlt(s) && !istHilfe(x.u) ? zahlD(Math.round(e1rm(s.kg, s.wdh) * 10) / 10) : ""]); }); }
+        zahlD(s.kg), s.wdh, s.rir != null ? s.rir : "", istRekord(x.u, s) ? "ja" : "", zaehlt(s) && !istHilfe(x.u) ? zahlD(Math.round(e1rm(s.kg, s.wdh) * 10) / 10) : "", gruppen.indexOf(x.ss) + 1 || ""]); }); }
   const text = "﻿" + zeilen.map((z) => z.map(feld).join(";")).join("\r\n"), blob = new Blob([text], { type: "text/csv;charset=utf-8" });
   const a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Trainings " + new Date().toISOString().slice(0, 10) + ".csv" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -610,7 +611,7 @@ function sanftAus() {
   const P = aktiverPlan(), A = S.aktiv; if (!P) return; P.sanft = false; P.t = jetzt();
   const v = A && A.sanft && A.vorlage && S.db.vorlagen[A.vorlage];
   if (v) for (const x of A.uebungen) { const p = x.vi != null && v.uebungen[x.vi]; if (!p) continue;
-    for (let n = x.saetze.filter((s) => s.art !== "w").length; n < (p.saetze || 3); n++) { x.saetze.push(neuerSatz()); delete x.offen; } }
+    for (let n = x.saetze.filter((s) => s.art !== "w").length; n < (p.saetze || 3); n++) { x.saetze.push(neuerSatz()); if (dropVon(p).includes(n)) x.saetze[x.saetze.length - 1].art = "d"; delete x.offen; } }
   if (A) delete A.sanft;
   sichern(); S.hinweis = "Ab jetzt alle Sätze."; render();
 }
