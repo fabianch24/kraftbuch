@@ -54,6 +54,17 @@ const leben = (N) => { const K = window.__kb, S = K.S, TAG = 864e5, basis = Date
   r = await fall('bankdruecken', 6, 10, [[3, d3(60, 9, 9, 9)]], [[60, 7, 0]]); ok(r.kg === 60 && r.wdh === 7, 'Schlechter Tag: nie mehr als eben plus Reserve', r);
   r = await fall('bankdruecken', 8, 12, [[3, [[40, 12], [50, 10], [60, 8]]]]); ok(r.kg === 60 && r.wdh === 9, 'Pyramide: 60 kg × 9 statt × 12', r);
   r = await fall('kniebeugen', 5, null, [[3, d3(60, 5, 5, 4)]]); ok(r.kg === 60 && r.wdh === 5, 'Feste Zahl (5): nie 6 vorschlagen', r);
+  // ab 3.236 (Fabian): ein Satz oben, die anderen mindestens in der Mitte
+  r = await fall('bankdruecken', 6, 10, [[3, d3(60, 10, 9, 8)]]); ok(r.kg === 62.5 && r.wdh === 6 && /\(10, 9, 8\)/.test(r.text), '10, 9, 8 reicht für mehr Gewicht', r);
+  r = await fall('bankdruecken', 6, 10, [[3, d3(60, 10, 9, 7)]]); ok(r.kg === 60 && r.wdh === 10 && /mindestens 8/.test(r.text), '10, 9, 7 reicht noch nicht, der Tipp nennt die Regel', r);
+  r = await fall('bankdruecken', 6, 10, [[3, d3(60, 9, 9, 9)]]); ok(r.kg === 60 && r.wdh === 10, '9, 9, 9: erst muss ein Satz oben ankommen', r);
+  r = await fall('bankdruecken', 6, 10, [[3, [[60, 8], [55, 10], [55, 10]]]]); ok(r.kg === 60, 'Nur mit weniger Gewicht oben: noch nicht steigern', r);
+  r = await fall('bankdruecken', 6, 10, [[3, [[60, 10], [55, 8], [55, 8]]]]); ok(r.kg === 60, 'Leichtere Sätze zählen nur am oberen Ende', r);
+  r = await fall('kniebeugen', 5, null, [[3, d3(60, 5, 5, 4)]]); ok(r.kg === 60, 'Feste Zahl (5): weiter alle Sätze', r);
+  r = await fall('assisted-dips', 8, 12, [[3, d3(30, 12, 11, 10)]]); ok(r.kg === 27.5, 'Assistenzmaschine: 12, 11, 10 heißt weniger Hilfe', r);
+  r = await fall('klimmzuege', 5, 8, [[3, d3(0, 8, 7, 7)]]); ok(r.kg === 0 && r.wdh === 8, 'Ohne Gewicht bleibt es bei allen Sätzen', r);
+  r = await fall('kh-schulter', 8, 12, [[3, d3(20, 12, 11, 10)]]); ok(r.kg === 20 && /alle Sätze 12/.test(r.text), 'Großer Schritt mit Hanteln (20 → 22,5 kg): erst alle Sätze', r);
+  r = await fall('kh-schulter', 8, 12, [[3, [[20, 12, 2], [20, 11, 1], [20, 10, 0]]]]); ok(r.kg === 22.5, 'Mit etwas Reserve im besten Satz geht es auch mit Hanteln früher', r);
   // kleine Hanteln
   r = await fall('seitheben', 10, 15, [[3, [[5, 15, 1], [5, 15, 0], [5, 15, 0]]]]); ok(r.kg === 5 && r.wdh === 16 && /7,5 kg/.test(r.text) && /50 Prozent/.test(r.text), 'Seitheben 5 kg × 15: erst mehr Wiederholungen statt 50 Prozent Sprung', r);
   r = await fall('seitheben', 10, 15, [[3, d3(5, 27, 27, 27)]]); ok(r.kg === 7.5 && r.wdh === 10, 'Bei 27 Wiederholungen kommt der Sprung', r);
@@ -117,7 +128,7 @@ const leben = (N) => { const K = window.__kb, S = K.S, TAG = 864e5, basis = Date
   ok(r.art === 'w' && r.kg === 20 && r.wdh === 10, 'Eigener Aufwärmsatz (20 × 10) bleibt, wie er war', r);
   // Englisch: keine deutschen Reste in den neuen Texten
   r = await p.evaluate(() => { const K = window.__kb, S = K.S; S.db.einst.sprache = 'en'; const aus = [], zeig = (u, ziel, bis, l) => { window.vorleben(u, ziel, bis, l); S.empAuf = { [u]: true }; K.starteTraining({ id: null, name: 'T', uebungen: [{ u, saetze: 3, ziel, bis }] }); aus.push(document.querySelector('[data-k="empfehlung-0"]').textContent); S.aktiv = null; };
-    const s3 = (kg, w) => [[kg, w], [kg, w], [kg, w]]; zeig('seitheben', 10, 15, [[3, s3(5, 15)]]); zeig('bankdruecken', 6, 10, [[42, s3(80, 9)]]); zeig('assisted-dips', 8, 12, [[42, s3(30, 9)]]); zeig('seitheben', 10, 15, [[42, s3(2.5, 12)]]); zeig('klimmzuege', 5, 8, [[42, s3(0, 6)]]);
+    const s3 = (kg, w) => [[kg, w], [kg, w], [kg, w]]; zeig('seitheben', 10, 15, [[3, s3(5, 15)]]); zeig('bankdruecken', 6, 10, [[42, s3(80, 9)]]); zeig('assisted-dips', 8, 12, [[42, s3(30, 9)]]); zeig('seitheben', 10, 15, [[42, s3(2.5, 12)]]); zeig('klimmzuege', 5, 8, [[42, s3(0, 6)]]); zeig('bankdruecken', 6, 10, [[3, [[60, 10], [60, 9], [60, 8]]]]); zeig('bankdruecken', 6, 10, [[3, s3(60, 8)]]); zeig('assisted-dips', 8, 12, [[3, s3(30, 9)]]); zeig('kh-schulter', 8, 12, [[3, s3(20, 9)]]);
     S.db.einst.leicht = { ab: Date.now(), bis: Date.now() + 864e5 }; zeig('bankdruecken', 6, 10, [[3, s3(60, 8)]]); delete S.db.einst.leicht; S.empAuf = {}; S.db.einst.sprache = 'de'; return aus; });
   if (LANG) console.log(r.join('\n')); ok(!r.some((t) => /[äöüß]|\b(Pause|Fang|Hilfe|Wochen|Kraft|bleib|Sätze|Schritt|mit|und|bis)\b/i.test(t)), 'Englisch: neue Tipps ganz übersetzt', r);
   ok(!fehler.length, 'Keine Fehler in der Konsole', fehler.slice(0, 3));
