@@ -66,6 +66,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - **PC und Tablet quer** (ab 1000×600, `src/47-breit.js`): Spalten mit `spalten()`, breite Ansichten in die `weit`-Liste in `render()`, Stile nur im Media-Block am Ende von `stil.css`. „tr“/„uebung“ wird dort zu „verlauf“/„uebungen“ mit `para.id`. Am PC: `vorlageBreit`, `sammlungTeil`; „Übung hinzufügen“ gibt es dort nicht; laufendes Training bleibt einspaltig. Test: `tests/breit_test.js`.
 - Startanimation (`src/01-startbild.js`): Einzelbilder prüfen mit `window.__kb_intro = "halt"`. Einfarbige Silhouette, keine Gesichter, Haut, Kleidung oder Umrisse.
 - Update-Suche fragt nur `version.json` (schreibt `bauen.py`); Abfragen mit `cache: "no-store"` lässt der Service Worker durch.
+- **Laufen** (`src/44-laufen.js`, Einträge `lauf-…` in `db.koerper`): Wochenkarte und Kalender holen Läufe über `laufTage()` (leer ohne den Zusatz). Formular: Alltagsfelder offen, Rest hinter „lauf-alles“. Apple Health bringt keine Läufe.
 
 ## KI (`ki/kern.mjs`)
 - Studienfragen antworten immer, ohne Studie aus Trainingswissen (`wissen`), nie erfundene Quellen (`ohneErfundenes`). Studienauswahl über `THEMA_WORT` (neues Studienthema dort eintragen). Neue Server-Meldungen in `src/i18n_fix.json`.

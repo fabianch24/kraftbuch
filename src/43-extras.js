@@ -66,7 +66,8 @@ function wocheStand() {
   const tage = tagKurz().map((_, i) => { const d = new Date(ab); d.setDate(d.getDate() + i); return tagSchluessel(d); });
   const trainiert = new Set(), heute = tagSchluessel(new Date()); let n = 0;
   for (const tr of trainingsNeu()) { if (tr.start < ab.getTime()) break; if (tr.mobility) continue; n++; trainiert.add(tagSchluessel(new Date(tr.start))); }
-  return { n, tage: tage.map((k) => ({ k, an: trainiert.has(k), heute: k === heute })) };
+  const laeufe = laufTage();
+  return { n, tage: tage.map((k) => ({ k, an: trainiert.has(k), lauf: laeufe[k] || null, heute: k === heute })) };
 }
 function zielRing(n, ziel) {
   const r = 26, u = 2 * Math.PI * r, anteil = Math.min(1, n / ziel), svg = svgEl("svg", { viewBox: "0 0 64 64", class: "ziel-ring" + (n >= ziel ? " voll" : ""), "aria-hidden": "true" });
@@ -77,13 +78,15 @@ function wochenKarte() {
   if (karteAus("woche")) return null; // ab 3.67 ausblendbar
   const { n, tage } = wocheStand(), ziel = wochenziel(), serie = serieWochen();
   const text = n >= ziel ? (n > ziel ? "Ziel übertroffen. Stark!" : "Wochenziel geschafft. Stark!") : null; // ab 3.218: „noch 2 bis zum Ziel“ sagt schon der Ring
+  const gelaufen = tage.flatMap((t) => t.lauf || []), km = Math.round(gelaufen.reduce((a, e) => a + laufKm(e.lauf), 0) * 10) / 10;
   return h("section", { class: "karte woche-karte", "data-k": "woche" },
     h("div", { class: "ring-box", role: "img", "aria-label": n + " von " + ziel + " Trainings diese Woche" }, zielRing(n, ziel), h("span", { class: "ring-zahl zahl" }, h("b", null, String(n)), "/" + ziel)),
     h("div", { class: "stapel eng dehn" },
       h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Diese Woche"),
         h("button", { type: "button", class: "text-knopf klein ziel-knopf", "data-k": "wochenziel", "aria-label": "Ziel " + ziel + "×, Wochenziel ändern", onclick: () => { const E = S.db.einst; E.wochenziel = (wochenziel() % 7) + 1; E.t = jetzt(); sichern(); render(); } }, "Ziel " + ziel + "×")),
       text ? h("span", { class: "klein leise", "data-k": "woche-text" }, text) : null,
-      h("div", { class: "tage-reihe" }, tage.map((t, i) => h("span", { class: "tag-punkt" + (t.an ? " an" : "") + (t.heute ? " heute" : ""), title: tagKurz()[i] }, h("i", null, t.an ? ic("haken") : null), tagKurz()[i]))),
+      h("div", { class: "tage-reihe" }, tage.map((t, i) => h("span", { class: "tag-punkt" + (t.an ? " an" : "") + (t.lauf ? " lauf" : "") + (t.heute ? " heute" : ""), title: tagKurz()[i] + (t.lauf ? zwei(", Lauf", ", run") : "") }, h("i", null, t.an ? ic("haken") : null), tagKurz()[i]))),
+      gelaufen.length ? h("span", { class: "klein leise lauf-legende", "data-k": "woche-lauf" }, zwei((gelaufen.length === 1 ? "1 Lauf" : gelaufen.length + " Läufe") + (km ? ", " + kgText(km) + " km" : ""), (gelaufen.length === 1 ? "1 run" : gelaufen.length + " runs") + (km ? ", " + kgText(km) + " km" : ""))) : null,
       serie > 1 ? h("span", { class: "klein serie-text" }, serie + " Wochen in Folge trainiert") : null));
 }
 

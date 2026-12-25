@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.234.0 Laufen im Alltag
+- Wochenkarte und Trainingskalender zeigen Läufe als Punkt (mit Anzahl und Kilometern). Tag nur mit Lauf antippen öffnet den Lauf.
+- „Lauf eintragen“ ist kurz: Datum, Strecke, Zeit, Puls, Speichern. Runden, Gefühl, Notiz, Puls max und Höhenmeter klappen auf.
+- Laufen: eine Zeile „Dauerlauf, letzte 4 Wochen: Tempo, schneller/langsamer als davor“.
+
 ## 3.233.0 (25.12.2026): Funde aus der Prüfung 3.220 bis 3.232
 - Update von einer Version vor 3.228 (Herunterziehen oder „Nach Update suchen“): Die App ging danach ohne Netz nicht auf, bis sie noch einmal mit Netz geöffnet war. Der Speicher wird jetzt nachgefüllt.
 - Auf Englisch gespeicherte Tabelle wieder laden: Aus jeder Übung wurde eine zweite, eigene. Jetzt bleiben es dieselben.

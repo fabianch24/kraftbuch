@@ -1369,6 +1369,14 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .verlauf-meta { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 /* ab 3.124: Laufen (Zusatzfunktion) */
 .lauf-arten { flex-wrap: wrap; }
+/* ab 3.234: Punkt = an diesem Tag gelaufen (Wochenkarte und Trainingskalender) */
+.tag-punkt i { position: relative; }
+.tag-punkt.lauf i::after, .kal-tag.lauf::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: var(--blau); }
+.tag-punkt.lauf i::after { bottom: 8px; }
+.tag-punkt.an.lauf i::after { left: auto; right: -2px; bottom: auto; top: -2px; width: 7px; height: 7px; margin: 0; background: var(--blau); box-shadow: 0 0 0 2px var(--blatt); } /* am Haken vorbei */
+.kal-tag.an.lauf::after { background: var(--auf-blau); }
+.kal-tag { position: relative; }
+.lauf-punkt { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--blau); vertical-align: middle; }
 .lauf-runde, .lauf-gen { display: flex; align-items: center; gap: 6px; }
 .lauf-runde input, .lauf-gen input { min-width: 0; flex: 1 1 0; width: 0; }
 .lauf-gen { flex-wrap: wrap; } .lauf-gen input { flex: 0 0 52px; width: 52px; }

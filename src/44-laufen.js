@@ -65,14 +65,17 @@ function laufFormTeil() {
     h("input", { class: "zahl-eingabe", inputmode: "text", placeholder: "Zeit", "aria-label": "Zeit", "data-k": "lauf-rz-" + i, value: r.z, oninput: (e) => { r.z = e.target.value; } }),
     h("input", { class: "zahl-eingabe", inputmode: "numeric", placeholder: "Puls", "aria-label": "Puls", "data-k": "lauf-rp-" + i, value: r.puls, oninput: (e) => { r.puls = e.target.value; } }),
     h("button", { type: "button", class: "text-knopf", "aria-label": "Runde entfernen", "data-k": "lauf-rweg-" + i, onclick: () => { f.runden.splice(i, 1); render(); } }, "×"));
+  // ab 3.234: Im Alltag reichen Datum, Strecke, Zeit und Puls, vorher lag „Speichern“ eine Bildschirmhöhe tiefer. Der Rest klappt auf und ist offen, sobald er gebraucht wird.
+  const alles = f.mehr || f.art === "Intervalle" || f.runden.length > 0 || !!(f.pmax || f.hm || f.gef || f.notiz);
   return h("section", { class: "karte stapel", "data-k": "lauf-form" }, h("h2", null, f.id ? "Lauf bearbeiten" : "Lauf eintragen"),
     h("p", { class: "klein leise" }, "Übernimm die Werte aus deiner Uhr oder App. Zeiten als Minuten:Sekunden, zum Beispiel 5:30, oder h:mm:ss."),
     h("div", { class: "segment lauf-arten", role: "group", "aria-label": "Art" }, LAUF_ARTEN.map((a) => h("button", { type: "button", "data-k": "lauf-art-" + a, "aria-pressed": f.art === a ? "true" : "false", onclick: () => setz("art", a) }, a))),
     h("div", { class: "masse-raster" },
       laufFeld("Datum", h("input", { type: "date", class: "zahl-eingabe", "data-k": "lauf-datum", value: f.datum, oninput: (e) => { f.datum = e.target.value; } })),
       laufFeld("Strecke (km)", laufInput(f, "km", "km")), laufFeld("Zeit", laufInput(f, "zeit", "45:00", "text")),
-      laufFeld("Puls Ø", laufInput(f, "puls", "bpm", "numeric")), laufFeld("Puls max", laufInput(f, "pmax", "bpm", "numeric")), laufFeld("Höhenmeter", laufInput(f, "hm", "m", "numeric"))),
+      laufFeld("Puls Ø", laufInput(f, "puls", "bpm", "numeric")), alles ? laufFeld("Puls max", laufInput(f, "pmax", "bpm", "numeric")) : null, alles ? laufFeld("Höhenmeter", laufInput(f, "hm", "m", "numeric")) : null),
     f.km && f.zeit && zahl(f.km) > 0 && zeitLesen(f.zeit) > 0 ? h("p", { class: "klein leise", "data-k": "lauf-tempo-vorschau" }, "Tempo " + laufTempo(zeitLesen(f.zeit), zahl(f.km))) : null,
+    alles ? [
     h("p", { class: "klein leise" }, "Wie fühlte es sich an?"),
     h("div", { class: "segment", role: "group", "aria-label": "Gefühl" }, [[1, "Schwer"], [2, "Zäh"], [3, "Okay"], [4, "Gut"], [5, "Stark"]].map(([w, t]) => h("button", { type: "button", "data-k": "lauf-gef-" + w, "aria-pressed": f.gef === w ? "true" : "false", onclick: () => setz("gef", f.gef === w ? 0 : w) }, t))),
     h("div", { class: "stapel eng lauf-runden" }, h("strong", { class: "klein" }, "Runden und Intervalle (optional)"),
@@ -86,7 +89,7 @@ function laufFormTeil() {
       f.runden.map(rundeZeile),
       h("div", { class: "zeile umbruch" }, knopf([ic("plus"), "Runde"], () => { const l = f.runden[f.runden.length - 1]; f.runden.push({ typ: "lauf", m: l && l.typ !== "pause" ? l.m : "", z: "", puls: "" }); render(); }, "lauf-runde-neu", "klein zweit"),
         f.art !== "Intervalle" && !f.runden.length ? knopf("Als Intervalle", () => { f.art = "Intervalle"; render(); }, "lauf-als-intervalle", "klein zweit") : null)),
-    h("label", { class: "stapel eng" }, h("span", { class: "klein leise" }, "Notiz"), h("input", { class: "suche", "data-k": "lauf-notiz", maxlength: "500", placeholder: "Strecke, Wetter, Schuhe …", value: f.notiz, oninput: (e) => { f.notiz = e.target.value; } })),
+    h("label", { class: "stapel eng" }, h("span", { class: "klein leise" }, "Notiz"), h("input", { class: "suche", "data-k": "lauf-notiz", maxlength: "500", placeholder: "Strecke, Wetter, Schuhe …", value: f.notiz, oninput: (e) => { f.notiz = e.target.value; } }))] : h("button", { type: "button", class: "text-knopf links", "data-k": "lauf-alles", onclick: () => { f.mehr = true; render(); } }, ic("plus"), "Runden, Gefühl, Notiz"),
     h("div", { class: "zeile" }, knopf("Speichern", laufSpeichern, "lauf-speichern", "haupt dehn"), knopf("Abbrechen", () => { S.laufForm = null; S.laufAuf = false; render(); }, "lauf-abbrechen", "zweit")));
 }
 function laufWochen(liste) { // Kilometer der letzten 8 Wochen (Montag bis Sonntag), neueste zuletzt
@@ -100,6 +103,17 @@ function laufZusammen(liste) {
   return h("div", { class: "stapel eng", "data-k": "lauf-wochen" }, h("p", { class: "klein leise" }, "Kilometer pro Woche, letzte 8 Wochen"),
     h("div", { class: "lauf-balken", role: "img", "aria-label": "Kilometer pro Woche: " + w.map((x) => kgText(Math.round(x.km * 10) / 10)).join(", ") }, w.map((x, i) => h("div", { class: "lauf-spalte" }, h("span", { class: "mini leise" }, x.km ? kgText(Math.round(x.km)) : ""), h("i", { class: i === 7 ? "jetzt" : "", style: "height:" + Math.max(x.km ? 6 : 2, Math.round(x.km / max * 64)) + "px" })))));
 }
+// ab 3.234: Wird man schneller? Nur Dauerläufe miteinander (Intervalle und lange Läufe sind anders gemeint), letzte 4 Wochen gegen die 4 davor, je mindestens 2.
+function laufTrend(liste) {
+  const tempo = (von, bis) => { const l = liste.filter((e) => e.lauf.art === "Dauerlauf" && e.datum > von && e.datum <= bis && laufKm(e.lauf) > 0 && laufTempoSek(e.lauf) > 0);
+    return l.length < 2 ? null : l.reduce((a, e) => a + laufTempoSek(e.lauf), 0) / l.reduce((a, e) => a + laufKm(e.lauf), 0); };
+  const t = jetzt() + TAG / 2, neu = tempo(t - 28 * TAG, t), alt = tempo(t - 56 * TAG, t - 28 * TAG);
+  if (neu == null || alt == null) return null;
+  const d = Math.round(alt) - Math.round(neu), p = laufTempo(neu, 1);
+  return h("p", { class: "klein", "data-k": "lauf-trend" }, Math.abs(d) < 3 ? zwei("Dauerlauf, letzte 4 Wochen: " + p + ", wie in den 4 Wochen davor.", "Steady run, last 4 weeks: " + p + ", same as the 4 weeks before.")
+    : zwei("Dauerlauf, letzte 4 Wochen: " + p + ", " + Math.abs(d) + " s " + (d > 0 ? "schneller" : "langsamer") + " als davor.", "Steady run, last 4 weeks: " + p + ", " + Math.abs(d) + " s " + (d > 0 ? "faster" : "slower") + " than before."));
+}
+function laufTage() { const m = {}; if (laufenAn()) for (const e of laufListe()) { const k = tagSchluessel(new Date(e.datum)); (m[k] = m[k] || []).push(e); } return m; } // ab 3.234: Läufe in Wochenkarte und Kalender
 function laufZeile(e) {
   const l = e.lauf, km = laufKm(l), sek = laufSek(l), offen = S.laufOffen === e.id, tempo = laufTempo(laufTempoSek(l), km);
   const kopf = h("button", { type: "button", class: "zeile kraft-zeile", "data-k": "lauf-" + e.id, "aria-expanded": offen ? "true" : "false", onclick: () => { S.laufOffen = offen ? null : e.id; render(); } },
@@ -124,7 +138,7 @@ function laufStatistik(liste) {
 function viewLaufen() {
   const liste = laufListe();
   return [h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Laufen")),
-    S.laufAuf ? laufFormTeil() : h("section", { class: "karte stapel", "data-k": "lauf-start" }, liste.length ? [laufStatistik(liste), laufZusammen(liste)] : h("p", { class: "klein leise" }, "Trag Läufe von deiner Uhr ein: Dauerläufe, Intervalle, Tempoläufe. Hier siehst du dann Kilometer pro Woche, dein Tempo und jede Runde."),
+    S.laufAuf ? laufFormTeil() : h("section", { class: "karte stapel", "data-k": "lauf-start" }, liste.length ? [laufStatistik(liste), laufZusammen(liste), laufTrend(liste)] : h("p", { class: "klein leise" }, "Trag Läufe von deiner Uhr ein: Dauerläufe, Intervalle, Tempoläufe. Hier siehst du dann Kilometer pro Woche, dein Tempo und jede Runde."),
       knopf([ic("plus"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; render(); }, "lauf-neu", "haupt breit")),
     liste.length ? h("section", { class: "karte stapel", "data-k": "lauf-liste" }, h("h2", null, "Deine Läufe"), h("ul", { class: "verlauf-liste" }, liste.slice(0, S.laufMehr || 20).map(laufZeile)),
       liste.length > (S.laufMehr || 20) ? knopf("Mehr zeigen", () => { S.laufMehr = (S.laufMehr || 20) + 20; render(); }, "lauf-mehr", "klein zweit") : null) : null];

@@ -75,6 +75,24 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   await p.click(k('lauf-speichern'));
   ok(/18:00 · 4:23 \/km/.test(await text(k('lauf-liste'))), 'Intervalle: Gesamtzeit 18:00, Tempo aus den Laufrunden 4:23');
 
+  // ab 3.234: kurzes Formular, Läufe in Woche und Kalender, Tempo-Vergleich
+  await p.evaluate(() => window.__kb.zeige('laufen')); await p.click(k('lauf-neu'));
+  ok(await p.locator(k('lauf-notiz')).count() === 0 && await p.locator(k('lauf-puls')).count() === 1, 'Kurzes Formular: Notiz erst nach dem Aufklappen');
+  await p.click(k('lauf-alles')); ok(await p.locator(k('lauf-notiz')).count() === 1 && await p.locator(k('lauf-gef-4')).count() === 1, 'Aufgeklappt sind Gefühl und Notiz da');
+  await p.click(k('lauf-abbrechen'));
+  await p.evaluate(() => { const K = window.__kb, tag = (vor) => { const d = new Date(); d.setDate(d.getDate() - vor); d.setHours(12, 0, 0, 0); return d.getTime(); };
+    for (const [vor, sek] of [[0, 1740], [3, 1740], [10, 1740], [35, 1800], [42, 1800]]) K.S.db.koerper['lauf-t' + vor] = { id: 'lauf-t' + vor, t: 1, datum: tag(vor), lauf: { art: 'Dauerlauf', km: 5, sek } }; K.render(); });
+  ok(/letzte 4 Wochen: \d:\d\d \/km, \d+ s schneller/.test(await text(k('lauf-trend'))), 'Tempo-Vergleich sagt „schneller“: ' + await text(k('lauf-trend')));
+  await p.evaluate(() => { const K = window.__kb, t = Date.now() - 36e5; K.S.db.trainings.lt = { id: 'lt', t: 1, start: t, ende: t + 18e5, name: 'Beine', uebungen: [{ u: 'kniebeugen', saetze: [{ kg: 60, wdh: 8, ok: true }] }] }; K.zeige('training'); });
+  ok(await p.locator('.tag-punkt.lauf').count() >= 1 && /Lauf|Läufe/.test(await text(k('woche-lauf'))), 'Wochenkarte zeigt die Läufe');
+  await p.evaluate(() => window.__kb.zeige('fortschritt'));
+  ok(await p.locator('button.kal-tag.lauf').count() >= 1 && /mit Lauf/.test(await text(k('kal-lauf'))), 'Kalender zeigt Lauftage');
+  await p.locator('button.kal-tag.lauf').first().click();
+  ok(await p.locator(k('lauf-liste') + ' [aria-expanded="true"]').count() === 1, 'Tag nur mit Lauf antippen öffnet den Lauf');
+  await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = false; K.zeige('fortschritt'); });
+  ok(await p.locator('.kal-tag.lauf').count() === 0 && await p.locator(k('kal-lauf')).count() === 0, 'Ohne Zusatz „Laufen“ bleibt der Kalender wie vorher');
+  await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = true; for (const v of [0, 3, 10, 35, 42]) delete K.S.db.koerper['lauf-t' + v]; delete K.S.db.trainings.lt; });
+
   // Gewicht: Tippfehler von gestern löschen
   await p.evaluate(() => window.__kb.zeige('fortschritt', { teil: 'koerper' }));
   await p.fill(k('gewicht'), '28,4'); await p.click(k('gewicht-eintragen')); await p.clock.fastForward('24:00:00'); await p.fill(k('gewicht'), '82,4'); await p.click(k('gewicht-eintragen'));
