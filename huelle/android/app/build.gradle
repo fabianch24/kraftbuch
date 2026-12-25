@@ -49,15 +49,19 @@ android {
     }
 }
 
+kotlin { jvmToolchain(21) }
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.core:core:$androidxCoreVersion" // Pausenuhr: Live-Updates
+    implementation "androidx.health.connect:connect-client:1.1.0" // HealthConnect.kt
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:$junitVersion"
     testImplementation "org.robolectric:robolectric:4.18.1"
+    testImplementation("androidx.health.connect:connect-testing:1.0.0-alpha03") { exclude group: "androidx.health.connect", module: "connect-client" } // verlangt sonst eine ältere Fassung
     testImplementation "com.google.firebase:firebase-common:23.0.0"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

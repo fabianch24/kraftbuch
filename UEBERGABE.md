@@ -33,6 +33,8 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 ## App-Hülle (24.12.)
 Android- und iPhone-App liegen in `huelle/` (Capacitor 9). Vor Arbeit daran [huelle/LIESMICH.md](huelle/LIESMICH.md) lesen. Für jede Änderung in src/ gilt:
 - Nie `location.origin` für Server oder geteilte Links, sondern `SERVER` und `WEB_LINK` (src/10-kern.js). Was nur in der App läuft, hängt an `HUELLE` (src/47-huelle.js).
+- Health Connect (src/48-health-connect.js): Gewichte daraus tragen `hc`. Sie dürfen nie an KI, Freunde oder Werbung gehen (Googles Regeln), auch nicht über neue Funktionen. Neue Rechte erst in app-stores.md, Datenschutzseite und Play Console erklären.
+- Die Datenschutzseite auf diesem Zweig beschreibt schon die Android-App. Kommt der Zweig vorher auf main, stünde das zu früh auf der Webseite.
 - Jede Änderung an `S.timer` geht über `timerMerken()`, daran hängen Mitteilung und Pausenuhr auf dem Sperrbildschirm.
 - Nach Änderungen an Pause, Zurück, Teilen oder Speichern auch `node tests/huelle_test.js` laufen lassen.
 

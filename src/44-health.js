@@ -88,13 +88,13 @@ function schlafKarte() {
     h("p", { class: "klein leise", "data-k": "schlaf-text" }, (gut.length && schlecht.length ? "Nach 7 Std. Schlaf oder mehr: Leistung Ø " + mw(gut) + " % (" + gut.length + " Trainings). Darunter: Ø " + mw(schlecht) + " % (" + schlecht.length + "). " : "") + "Leistung = Ø bester Satz je Übung im Vergleich zum eigenen Bestwert (100 %). Das zeigt nur einen Zusammenhang, keine Ursache."));
 }
 function healthTeil() { // Karte unter Fortschritt: letzte Werte, Kurven, Schlaf gegen Leistung
-  if (karteAus("health")) return null;
+  if (karteAus("health") || (HEALTH && !healthListe().length)) return null; // Android-App: nur Werte zeigen, die vom iPhone kommen
   const liste = healthListe(), letzt = liste[liste.length - 1], ab = jetzt() - 7 * TAG, wo = liste.filter((e) => e.datum >= ab && e.hl.schritte != null);
   const schnitt = wo.length ? Math.round(wo.reduce((a, e) => a + e.hl.schritte, 0) / wo.length) : null;
   const feld = S.hlFeld && HL_FELDER[S.hlFeld] ? S.hlFeld : "schritte", daten = liste.filter((e) => e.hl[feld] != null).slice(-60);
   return h("section", { class: "karte stapel", "data-k": "health" }, h("h2", null, "Apple Health"),
     letzt ? h("p", { "data-k": "health-letzt" }, healthText(letzt.hl) + " (" + datumText(letzt.datum) + ")") : h("p", { class: "klein leise" }, "Noch nichts übernommen. Der Kurzbefehl „Kraftbuch Health“ holt Gewicht, Schritte, Ruhepuls und Schlaf aus Apple Health. Anleitung: Einstellungen › Apple Health."),
-    knopf("Aus Zwischenablage einfügen", healthEinfuegen, "health-einfuegen", "klein haupt"),
+    HEALTH ? null : knopf("Aus Zwischenablage einfügen", healthEinfuegen, "health-einfuegen", "klein haupt"),
     schnitt != null ? h("p", { class: "klein leise", "data-k": "health-schnitt" }, "Schritte, Schnitt der letzten 7 Tage: " + schnitt.toLocaleString(gebiet())) : null,
     liste.length ? h("div", { class: "segment", role: "group", "aria-label": "Messwert" }, Object.entries(HL_FELDER).map(([f, [n]]) => h("button", { type: "button", "data-k": "health-f-" + f, "aria-pressed": f === feld ? "true" : "false", onclick: () => { S.hlFeld = f; render(); } }, n))) : null,
     daten.length >= 2 ? healthKurve(daten, feld) : (liste.length ? h("p", { class: "klein leise", "data-k": "health-kurve-leer" }, "Die Kurve erscheint ab 2 Tageswerten.") : null),

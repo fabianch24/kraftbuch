@@ -15,6 +15,7 @@ const WEB = "https://fabians-kraftbuch.netlify.app", ANDROID = Capacitor.getPlat
 const PAUSE_ID = 1, KANAL = "pause", TON = "pause.wav";
 const Anmeldung = registerPlugin("FirebaseAuthentication"); // ohne den Web-Teil des Zusatzmoduls, der noch ein Firebase mitbrächte
 const Uhr = registerPlugin("Pausenuhr"); // android/…/Pausenuhr.java, gibt es auf dem iPhone nicht
+const Health = registerPlugin("HealthConnect"); // android/…/HealthConnect.kt
 const still = (e) => console.warn("Hülle:", (e && e.message) || e);
 const ersetze = (ziel, name, wert) => Object.defineProperty(ziel, name, { value: wert, configurable: true, writable: true });
 
@@ -69,6 +70,11 @@ const huelle = window.KB_HUELLE = {
     return { idToken: c.idToken, accessToken: c.accessToken, nonce: c.nonce, code: c.authorizationCode, name: (r.user && r.user.displayName) || "" };
   },
   abmelden: () => { if (huelle.anmeldung.length) Anmeldung.signOut().catch(still); }, // damit das Handy beim nächsten Mal wieder nach dem Konto fragt
+  // Health Connect gibt es nur auf Android (src/48-health-connect.js)
+  health: ANDROID ? {
+    stand: () => Health.stand(), erlauben: (was) => Health.erlauben({ was }), oeffnen: () => Health.oeffnen(),
+    gewichte: async (seit) => (await Health.gewichte({ seit })).liste, trainings: async (liste) => (await Health.trainings({ liste })).fertig,
+  } : null,
   rechte, pause, pauseWeg, selbstMelden, zurueck: null, neuGeprueft: null,
   erlauben: async () => { try { await LocalNotifications.requestPermissions(); } catch (e) { still(e); } await rechtePruefen().catch(still); },
   puenktlich: async () => { try { await LocalNotifications.changeExactNotificationSetting(); } catch (e) { still(e); } await rechtePruefen().catch(still); },

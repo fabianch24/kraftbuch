@@ -797,7 +797,7 @@ function karteAus(k) { const a = S.db && S.db.einst && S.db.einst.aus; return Ar
 function kartenWahlTeil() {
   const E = S.db.einst, liste = [["woche", "Wochenziel-Ring", "Startseite"], ["erholung", "Erholung der Muskeln", "Startseite"], ["monat", "Monatsrückblick", "Startseite"], ["heute", "Vorschlag für heute", "Startseite"],
     ["rueckblick", "Jahresrückblick", "Fortschritt"], ["wochenvergleich", "Woche im Vergleich", "Fortschritt"], ["muskelverlauf", "Muskeln über 12 Wochen", "Fortschritt"], ["balance", "Balance Drücken/Ziehen", "Fortschritt"],
-    ["kraftniveau", "Kraftniveau", "Fortschritt"], ["bestwerte", "Alle Bestwerte", "Fortschritt"], ["masse", "Körpermaße", "Fortschritt"], ["health", "Apple Health", "Fortschritt und Einstellungen"], ["bilder", "Fortschrittsfotos", "Fortschritt"], ["rangliste", "Wochen-Rangliste", "Freunde"]];
+    ["kraftniveau", "Kraftniveau", "Fortschritt"], ["bestwerte", "Alle Bestwerte", "Fortschritt"], ["masse", "Körpermaße", "Fortschritt"], HEALTH ? ["health", "Health Connect", "Einstellungen"] : ["health", "Apple Health", "Fortschritt und Einstellungen"], ["bilder", "Fortschrittsfotos", "Fortschritt"], ["rangliste", "Wochen-Rangliste", "Freunde"]];
   return h("section", { class: "karte stapel", "data-k": "karten-wahl" }, h("h2", null, "Karten anzeigen"), h("p", { class: "klein leise" }, "Was du nicht brauchst, blendest du hier aus. Deine Daten bleiben erhalten."),
     liste.map(([k, t, wo]) => h("label", { class: "schalter" }, h("span", { class: "dehn stapel eng" }, h("span", null, t), h("span", { class: "mini leise" }, wo)),
       h("input", { type: "checkbox", "data-k": "karte-" + k, checked: !karteAus(k), onchange: (e) => { const a = new Set(E.aus || []); if (e.target.checked) a.delete(k); else a.add(k); E.aus = [...a]; E.t = jetzt(); sichern(); render(); } }))));
@@ -866,7 +866,7 @@ function textFallback(text, meldung) {
   let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} f.remove(); S.hinweis = ok ? meldung : "Kopieren ging nicht. Versuch es in Safari oder Chrome."; render();
 }
 function kiText() {
-  const ab = jetzt() - 28 * TAG, trs = trainingsNeu().filter((tr) => tr.start >= ab && !tr.mobility).slice().reverse(), g = gewichte(), kg = g.length ? g[g.length - 1].kg : null;
+  const ab = jetzt() - 28 * TAG, trs = trainingsNeu().filter((tr) => tr.start >= ab && !tr.mobility).slice().reverse(), g = gewichte().filter((e) => !e.hc) /* Werte aus Health Connect nie in einen KI-Text */, kg = g.length ? g[g.length - 1].kg : null;
   return "Hier sind meine Krafttrainings der letzten 4 Wochen aus meiner App Kraftbuch" + (kg ? " (Körpergewicht etwa " + kgText(kg) + " kg)" : "") + ". Bitte gib mir eine kurze Rückmeldung: Was läuft gut, wo stagniere ich, und was sollte ich in den nächsten Wochen ändern?\n\n" + (trs.length ? trainingText(trs) : "(keine Trainings)");
 }
 function kiTextTeil() {

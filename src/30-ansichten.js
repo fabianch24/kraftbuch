@@ -885,7 +885,7 @@ function einstBereiche() {
     ["plan", "Plan und Kalender", plan ? plan.name : "Noch kein Plan"],
     ["anzeige", "Karten und Zusatzfunktionen", "Ausblenden, Laufen dazuschalten"],
     ["daten", "Daten", "Sichern, exportieren, aus Strong oder Hevy"],
-    karteAus("health") ? null : ["health", "Apple Health", "Gewicht und Schritte übernehmen"],
+    karteAus("health") ? null : HEALTH ? ["health", "Health Connect", "Gewicht und Trainings, freiwillig"] : ["health", "Apple Health", "Gewicht und Schritte übernehmen"],
     ["recht", "Datenschutz und Regeln", "KI, Freunde, Konto"]].filter(Boolean);
 }
 function einstSeite(teil) {
@@ -940,7 +940,7 @@ function einstSeite(teil) {
     karte("Als Tabelle exportieren", h("p", { class: "klein leise" }, "Alle Sätze als CSV für Excel, Numbers oder Google Tabellen."), // ab 3.40
       h("div", { class: "zeile" }, knopf("Tabelle speichern", tabelleSpeichern, "export-csv", "klein zweit"))),
     kiTextTeil()]; // ab 3.73
-  if (teil === "health") return [healthMehrKarte()]; // ab 3.115
+  if (teil === "health") return [HEALTH ? hcKarte(karte, schalter) : healthMehrKarte()]; // ab 3.115
   if (teil === "recht") return [schutzTeil(), // ab 3.147
     karte("Freunde", schalter("freunde-schalter", "Freunde sehen meinen Wochenstand", "Trainings, Sätze, neue Rekorde", E.freundeSicht !== false, (x) => { setz("freundeSicht", x); gymVeroeffentlichen(); }))];
   return [];
@@ -1146,7 +1146,7 @@ function dialog() {
       h("div", { class: "knopf-reihe" }, // ab 3.187: nebeneinander, damit „Fertig“ ohne Scrollen erreichbar bleibt
         knopf([ic("leute"), "Posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "fertig-posten", "zweit"),
         knopf([ic("teilen"), "Als Bild"], () => trainingTeilen(tr), "fertig-teilen", "zweit"), // ab 3.36
-        karteAus("health") ? null : knopf([ic("herz"), "Apple Health"], () => healthZurueck(tr), "fertig-health", "zweit")), // ab 3.115 (Kurzbefehl „Kraftbuch Training“)
+        karteAus("health") || HEALTH ? null : knopf([ic("herz"), "Apple Health"], () => healthZurueck(tr), "fertig-health", "zweit")), // ab 3.115 (Kurzbefehl „Kraftbuch Training“)
       tr.vorlage ? null : knopf("Als Vorlage speichern", () => { alsVorlage(tr); S.dialog = null; render(); }, "fertig-vorlage", "zweit breit"),
       knopf("Fertig", zu, "fertig-zu", "haupt breit")];
   } else if (D.art === "teilen") {

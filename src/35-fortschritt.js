@@ -232,7 +232,7 @@ function fsKoerper() {
       kg.length >= 2 ? gewichtKurve(kg.slice(-60)) : null,
       gewichtTempoTeil(kg), // ab 3.59
       h("div", { class: "zeile" }, eingabe, knopf("Eintragen", () => gewichtEintragen(eingabe.value), "gewicht-eintragen", "klein haupt")),
-      koerperEintraege("gewicht", gewichte(), (e) => kgText(e.kg) + " kg")),
+      koerperEintraege("gewicht", gewichte(), (e) => kgText(e.kg) + " kg" + (e.hc ? " · Health Connect" : ""))),
     masseTeil(), // ab 3.38
     bilderTeil(), // ab 3.51
     healthTeil()]; // ab 3.115

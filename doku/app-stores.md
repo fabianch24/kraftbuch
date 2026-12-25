@@ -1,6 +1,6 @@
 # App Store und Google Play: alles für den Tag der Veröffentlichung
 
-Stand 25.12.2026, App-Version 3.201.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
+Stand 25.12.2026, App-Version 3.204.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
 
 ## 1. Was noch von Fabian kommt
 | Was | Wozu | Wohin |
@@ -25,7 +25,7 @@ Stand 25.12.2026, App-Version 3.201.0. Reihenfolge: erst Apple, dann Google. Nic
 | Quelle für Gesundheitsaussagen (Apple 1.4.1) | erfüllt | Studien mit PubMed-Link |
 | Vermerk der Übungsbilder | erfüllt | Einstellungen unten, Link zu repdb.co |
 | Anmelden mit Apple (Apple 4.8, weil es Google-Anmeldung gibt) | gebaut, wird mit dem Apple-Konto eingeschaltet | Abschnitt 7 |
-| Mehr als eine verpackte Webseite (Apple 4.2) | Mitteilung am Pausenende, Vibration, Teilen-Menü fertig; Gesundheitsdaten fehlen | `huelle/`, Abschnitt 7 |
+| Mehr als eine verpackte Webseite (Apple 4.2) | Mitteilung am Pausenende, Vibration, Teilen-Menü fertig; Gesundheitsdaten auf Android fertig (Health Connect), auf dem iPhone fehlen sie | `huelle/`, Abschnitt 7 |
 | Kein nachgeladener Programmcode (Apple 2.5.2) | erfüllt, Selbst-Update ist in der Hülle aus | `updatePruefen` |
 
 ## 3. Zwei Funde
@@ -93,8 +93,26 @@ Kein Tracking. Alles Folgende ist mit der Person verknüpft und dient nur der Ap
 - Erhoben: Name, E-Mail-Adresse, Nutzerkennung, Gesundheitsdaten, Fitnessdaten, Fotos, andere Nutzerinhalte. Zweck: App-Funktionen und Kontoverwaltung. Freiwillig, weil die App ohne Konto läuft.
 - Weitergabe: nein. Firebase, Netlify und die KI-Anbieter arbeiten im Auftrag; vor dem Ausfüllen die Bedingungen von Groq und Cloudflare noch einmal darauf ansehen.
 - Übertragung verschlüsselt: ja. Löschen möglich: ja, mit der Adresse oben.
-- **Erklärung zu Gesundheits-Apps (Pflicht für alle):** „Activity and Fitness“ und „Nutrition and Weight Management“. Kein Medizinprodukt.
+- **Erklärung zu Gesundheits-Apps (Pflicht für alle):** „Activity and Fitness“ und „Nutrition and Weight Management“. Kein Medizinprodukt. Fragt dabei auch nach Health Connect, Texte dafür direkt hier drunter.
 - Werbung: nein. Zielgruppe: ab 18, solange Gemini benutzt wird, sonst ab 16.
+
+### Health Connect: Erklärung in der Play Console
+Unter „App-Inhalte“, „Gesundheits-Apps“. Google will je Recht einen Zweck, der der Person nützt, und nur die Rechte, die die App wirklich benutzt. Das Kraftbuch benutzt genau zwei. Kommt später ein Recht dazu, muss die Erklärung vorher neu eingereicht werden. Ohne Erklärung zeigt Health Connect den Leuten eine Fehlermeldung.
+
+**`READ_WEIGHT` (Gewicht lesen)**
+> Kraftbuch is a strength training log. Users who weigh themselves with a connected scale can choose to import their body weight, so they do not have to type it in. The app shows the weight trend and relates strength to body weight (e.g. bench press at 1.0 × body weight). The import is off by default, is explained in the app before the system permission is requested, and can be turned off at any time. Data is only read while the app is open.
+
+**`WRITE_EXERCISE` (Trainings schreiben)**
+> Users can choose to add their finished strength workouts to Health Connect, so that their training also appears in their other health apps. Kraftbuch writes the workout name, start and end time, after the user has finished the workout. It does not read exercise data. The option is off by default and can be turned off at any time.
+
+**Umgang mit den Daten, falls gefragt**
+> Weight from Health Connect is stored on the device and, only if the user signs in, in the user's own account (Google Firebase, encrypted in transit) for backup and sync. It is never used for advertising, never sold, never shared with friends in the app and never sent to the AI features. Users can delete single entries in the app or their whole account.
+
+- **Datenschutzadresse:** dieselbe wie im Store-Eintrag. In Health Connect führt der Link „Datenschutz“ zur gleichen Seite in der App (`DatenschutzActivity`). Die Texte dazu (deutsch und englisch, Abschnitt „Health Connect“) sind auf dem Zweig fertig und müssen spätestens mit der App auf der Webseite stehen.
+- **Store-Beschreibung:** Google verlangt den Satz, dass die App kein Medizinprodukt ist: „Kraftbuch ist kein Medizinprodukt und stellt keine Diagnosen. Frag bei Beschwerden eine Ärztin oder einen Arzt.“ / „Kraftbuch is not a medical device and does not diagnose, treat, cure or prevent any medical condition. For medical advice, please consult a healthcare professional.“
+- **Datensicherheit:** Gewicht und Trainings sind oben schon als Gesundheits- und Fitnessdaten angegeben, daran ändert sich nichts.
+
+Quellen: [Veröffentlichen mit Health Connect](https://developer.android.com/health-and-fitness/health-connect/publish), [Regeln für Health-Connect-Rechte](https://support.google.com/googleplay/android-developer/answer/16558241), [Gesundheits-Apps](https://support.google.com/googleplay/android-developer/answer/16679511).
 
 ### Altersfreigabe
 Im Fragebogen angeben: Nutzer können Inhalte teilen (Feed, Kommentare), keine freie Unterhaltung mit Fremden, keine Werbung, KI-Antworten vorhanden, Gesundheits- und Fitnessthemen ja. Sonst überall nein. Die App selbst nennt 16 Jahre; mit Gemini muss es 18 sein (dann auch auf der Datenschutzseite ändern).
@@ -118,12 +136,13 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
 ## 7. App-Hülle: Stand und restliche Schritte
-**Stand 25.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (zuletzt 3.201.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die laufende Pausenuhr ist nur mit nachgebautem Android geprüft (`PausenuhrTest`), wie sie auf dem Sperrbildschirm aussieht, hat noch niemand gesehen; der Emulator stürzte in der Cloud vorher ab. Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
+**Stand 25.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (zuletzt 3.204.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die laufende Pausenuhr ist nur mit nachgebautem Android geprüft (`PausenuhrTest`), wie sie auf dem Sperrbildschirm aussieht, hat noch niemand gesehen; der Emulator stürzte in der Cloud vorher ab. Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
 
 | Was eine Web-App nicht kann | In der Hülle |
 |---|---|
 | Pausenende bei gesperrtem Handy | Mitteilung mit Ton, vom Betriebssystem geplant, nennt den nächsten Satz. Schalter unter Einstellungen › Training |
 | Pause auf dem Sperrbildschirm | Android: stille Mitteilung mit herunterzählender Uhr und nächstem Satz, ab Android 16 als Live-Update. Verschwindet beim Ende, bei „Weiter“ und mit dem Training. iPhone fehlt noch |
+| Gesundheitsdaten | Android: Health Connect, zwei freiwillige Schalter unter Einstellungen (Gewicht lesen, fertige Trainings eintragen). iPhone: weiter über Kurzbefehle |
 | Start ohne Netz | alles liegt in der App, keine Offline-Hilfe nötig |
 | Zurück | Android-Geste und -Taste: Dialog zu, Seite zurück, Startseite, Hintergrund. iPhone: Wischen vom Rand |
 | Ränder, Statusleiste | bis an den Rand, Schrift der Statusleiste passend zu Hell und Dunkel |
@@ -136,9 +155,9 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 ### Kann Claude (ohne Kosten, der Reihe nach)
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
 2. **Pausenuhr auf dem iPhone-Sperrbildschirm** als Live-Aktivität (Swift). Nicht vorbereitet, weil sie sich ohne Mac nicht einmal bauen lässt. Android ist seit dem 25.12. fertig.
-3. **Gesundheitsdaten direkt** statt über Kurzbefehle: Apple Health und Health Connect, zuerst Gewicht lesen und Trainings schreiben. Hilft gegen „nur eine verpackte Webseite“ (Apple 4.2). Google verlangt dafür eine eigene Erklärung. Datenschutzseite mitziehen.
+3. **Apple Health direkt** statt über Kurzbefehle (hilft gegen „nur eine verpackte Webseite“, Apple 4.2). Braucht den Mac zum Bauen. Health Connect für Android ist seit dem 25.12. fertig. Offen dort: Löscht jemand im Kraftbuch ein Training, bleibt es in Health Connect stehen. Google empfiehlt, es mitzulöschen; das braucht Fabians Ja, weil es Daten löscht.
 4. **Willkommensmail:** erklärt bisher, wie man die Webseite auf den Home-Bildschirm legt. Für neue Leute aus dem Store anpassen, sobald die Anmeldung da ist.
-5. **Datenschutzseite ergänzen,** bevor die App erscheint: Mitteilungen bleiben auf dem Gerät; Android sichert die Kopie der Trainings verschlüsselt im Google-Konto der Person, iOS in iCloud, wenn die Person das eingeschaltet hat.
+5. **Datenschutzseite ergänzen,** bevor die iPhone-App erscheint: iOS sichert die Kopie der Trainings in iCloud, wenn die Person das eingeschaltet hat. Der Teil für Android (Sicherung, Health Connect) ist auf dem Zweig fertig.
 6. **iPhone ohne Mac bauen:** Ein Testbau ohne Unterschrift ginge über GitHub (Mac-Rechner). Die Minuten zählen dort zehnfach, deshalb erst nach Rückfrage.
 
 ### Braucht Fabian

@@ -14,6 +14,7 @@ Macht aus der fertigen Web-App (`website/`) eine Android- und eine iPhone-App. T
 | `../src/47-huelle.js` | der Teil in der Web-App: Frage nach der Mitteilung, Einstellung, Zurück. Läuft nur, wenn es `KB_HUELLE` gibt |
 | `bauen.mjs` | macht `www/` aus `website/` (ohne KI-Videos, ohne Offline-Hilfe), erzeugt den Pausenton, setzt die iPhone-Version |
 | `android/app/src/main/java/…/Pausenuhr.java` | laufende Pause als stille Mitteilung mit Uhr (nur Android). Ohne Vordergrunddienst: Uhr und Ende übernimmt das Betriebssystem |
+| `android/app/src/main/kotlin/…/HealthConnect.kt` | Körpergewicht lesen, fertige Trainings schreiben (nur Android). Wann, entscheidet `../src/48-health-connect.js`. `DatenschutzActivity.kt` zeigt die Datenschutzseite, wenn Health Connect darauf verlinkt |
 | `symbole.py` | Symbole und Startbilder aus `symbol.png`, nur bei neuem Logo |
 | `android/`, `ios/` | die beiden Projekte. Von Hand angepasst: Manifest, `build.gradle`, `Info.plist`, `App.entitlements`, `PrivacyInfo.xcprivacy` |
 
@@ -30,6 +31,7 @@ Prüfen ohne Handy:
 - `node tests/huelle_test.js`: Browser mit nachgebautem Handy, prüft alles aus `bruecke.js`.
 - `StartTest` (ohne Handy und Emulator, 10 Sekunden): startet die App mit allen Zusatzmodulen. `cd android && ./gradlew :app:testDebugUnitTest`. Mit `google-services.json` muss die Anmeldung da sein, ohne fehlt nur sie.
 - `PausenuhrTest` (läuft mit): Angaben der laufenden Uhr, verlängern, überspringen, wegwischen, Vorgaben für Live-Updates.
+- `HealthConnectTest` (läuft mit): lesen und schreiben gegen Googles nachgebautes Health Connect, nichts doppelt, nur die zwei Rechte, Datenschutzseite verlinkt.
 - `PausenuhrHandyTest` (Handy oder Emulator nötig, wie der nächste): verschwindet die Uhr bei 0 von selbst, auch bei ausgeschaltetem Bildschirm? Legt ein Bild vom Sperrbildschirm unter `/data/local/tmp/pausenuhr.png` ab.
 - `PauseMitteilungTest` (Android, Handy oder Emulator nötig): schaltet den Bildschirm aus und wartet auf die Mitteilung mit Ton. `./gradlew assembleDebug assembleDebugAndroidTest`, beide APKs mit `adb install -r -g` laden, dann `adb shell am instrument -w de.kraftbuch.app.test/androidx.test.runner.AndroidJUnitRunner`.
 

@@ -183,7 +183,7 @@ function trainingBeenden(bisJetzt) {
   const P = S.db.plan; if (P && !P.weg && tr.vorlage && (P.tage || []).includes(tr.vorlage)) { planWeiter(P, tr.vorlage); }
   S.planAend = aend && aend.liste.length ? { ...aend, tr: tr.id } : null;
   S.dialog = { art: "fertig", id: tr.id }; // Erfolge ab 3.108 entfernt (Fabian will sie nicht)
-  sichern("t-" + monatVon(tr.start)); render();
+  sichern("t-" + monatVon(tr.start)); render(); hcBald();
 }
 // Änderungen im Training in den Plan übernehmen (ab 3.16, Guide-Wunsch „Änderungen während des Trainings direkt in den Plan übernehmen“).
 // Beim Beenden vergleicht planAenderungen() das Training mit seiner Vorlage (Tag im Plan oder eigene Vorlage): Übungen getauscht, dazu, weg oder
