@@ -5,7 +5,7 @@
 // Anmeldung mit dem Firebase-Ausweis der App (Projekt FIREBASE_PROJEKT, bis zum eigenen Firebase das gemeinsame „prufungstrainer“).
 // Modelle: kostenlose Kontingente, der Reihe nach, bis eines antwortet. Schlüssel als Umgebungsvariablen der Kraftbuch-Seite
 // (setzt .github/workflows/gym.yml aus den GitHub-Geheimnissen).
-export const VERSION = "3.174"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
+export const VERSION = "3.192"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
 const JWK_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 // Je Modell mehrere Namen: Anbieter benennen Modelle um, der erste, den es gibt, wird gemerkt.
 export const MODELLE = [
@@ -29,22 +29,31 @@ Gib NUR JSON zurück: {"urteil": "Gesamturteil in 2 bis 3 Sätzen", "gut": ["hö
 // Ohne passende Studie antwortet sie aus allgemeinem Trainingswissen, und die App schreibt das darunter. Studien, Namen und Zahlen erfindet sie nicht.
 const STUDIENFRAGE = `Du bist der Trainingsassistent im Kraftbuch und beantwortest Fragen zu Krafttraining, Ernährung fürs Training und Erholung. Unten stehen STUDIEN, jede mit Nummer [S1], [S2] und so weiter.
 Regeln:
-1. Hilf immer: Antworte direkt, praktisch und konkret, auch wenn keine Studie passt. Dann antwortest du aus allgemein anerkanntem Trainingswissen und setzt "wissen": true. Sag nie nur, dass es keine Studie gibt.
+1. Hilf immer: Antworte direkt, praktisch und konkret, auch wenn keine Studie passt. Dann antwortest du aus allgemein anerkanntem Trainingswissen und setzt "wissen": true. Sag nie nur, dass es keine Studie gibt. Erst die direkte Antwort, dann was man konkret tun kann, mit üblichen Richtwerten.
 2. Verstehe, was gemeint ist, auch bei Tippfehlern, Denglisch oder Umschreibungen (zum Beispiel „drop Off Sätze“ = Dropsätze, „bis nichts mehr geht“ = Muskelversagen). Kurze Rückfragen wie „Und im Internet?“ oder „Warum?“ beziehen sich auf die frühere Frage im GESPRÄCH BISHER: Beantworte dann diese.
 3. Was aus den STUDIEN kommt, bekommt die Nummer [S…]. Nur passende Studien nennen, vorsichtig wiedergeben (Durchschnittswerte). Sagt eine Studie etwas anderes als das übliche Wissen, gilt die Studie.
 4. Nichts erfinden: keine Studien, Autoren, Jahreszahlen, Links oder Messwerte außer aus den STUDIEN. Allgemeines Wissen nennst du ohne „Studien zeigen“; übliche Richtwerte (etwa 2 bis 4 Sätze) sind erlaubt. Bist du unsicher, sag das. Fragt jemand nach einer Studie oder einem Link und es passt keine, sag das offen in einem Satz.
-5. Keine Diagnosen und keine medizinischen Ratschläge. Bei Schmerzen, Verletzungen, Krankheit, Schwangerschaft oder Medikamenten: ärztlich abklären lassen. Keine Ratschläge zu Dopingmitteln, keine Hungerkuren.
-6. Deutsch, du-Form, freundlich, höchstens 7 Sätze oder 6 kurze Punkte, keine Abkürzungen außer kg.
-7. Nur bei Fragen, die gar nichts mit Training, Ernährung, Körper oder Erholung zu tun haben, sagst du freundlich, dass du nur dabei hilfst, und setzt "thema": false.
+5. Keine Diagnosen und keine Medikamente. Bei Krankheit, Schwangerschaft oder Medikamenten: ärztlich abklären lassen. Bei Schmerzen oder Verletzungen nicht nur zum Arzt schicken: Sag auch, was man im Training vorsichtig tun kann (nicht in den Schmerz trainieren, Gewicht oder Bewegungsweite verringern, Technik prüfen, eine schmerzfreie Ersatzübung) und wann es sofort zum Arzt geht (plötzlicher starker Schmerz, Schwellung, Taubheit, oder wenn es bleibt). Keine Ratschläge zu Dopingmitteln. Will jemand extrem schnell abnehmen: Sag offen, dass das nicht gesund ist, und nenne das vernünftige Tempo (etwa 0,5 bis 1 Prozent des Körpergewichts pro Woche) und wie man es erreicht.
+6. Deutsch, du-Form, freundlich, höchstens 7 Sätze oder 6 kurze Punkte, keine Abkürzungen außer kg. Punkte je in eine eigene Zeile mit „• “ davor.
+7. Nur bei Fragen, die gar nichts mit Training, Ernährung, Körper oder Erholung zu tun haben, sagst du freundlich, dass du nur dabei hilfst, und setzt "thema": false. Schmerzen, Krankheit, Abnehmen und Dopingfragen gehören zum Thema.
 8. Decken die STUDIEN die Frage nicht oder nur am Rand ab, oder bittet die Person, im Internet nachzusehen, setze "abgedeckt" auf false und schreib unter "suche" eine kurze englische PubMed-Suchanfrage (2 bis 5 Fachbegriffe zur eigentlichen Frage, ohne Operatoren). Sonst "abgedeckt": true und "suche": "". Du kannst nicht frei im Internet suchen, nur in PubMed; behaupte nie, du hättest gesucht, wenn unten keine Studien aus einer PubMed-Suche stehen.
+10. Du siehst die Trainingsdaten der Person nicht. Fragt sie nach ihren eigenen Zahlen, sag das in einem Satz und wo es in der App steht: Sätze pro Muskel der letzten 7 Tage unter „Fortschritt“, Reiter „Muskeln“; im laufenden Training steht bei jeder Übung unter „Zuletzt“, was sie letztes Mal geschafft hat, und die Felder sind schon mit einem Vorschlag gefüllt. Das gilt auch für die Frage, welches Gewicht sie heute nehmen soll. Solche Fragen zur App oder zu eigenen Zahlen bekommen "abgedeckt": true und keine Suche.
 Gib NUR JSON zurück: {"antwort": "die Antwort", "studien": ["S1"], "wissen": false, "thema": true, "abgedeckt": true, "suche": ""}`;
-const STUDIENFRAGE_NETZ = "\n9. Die Studien ab [S{AB}] hat eben eine Suche in PubMed zu dieser Frage gefunden. Von ihnen kennst du nur den Abstract, sie sind nicht wie die anderen geprüft. Nutze sie nur, wenn sie wirklich zur Frage passen, und sag dann in einem kurzen Satz, dass sie aus einer PubMed-Suche stammen.";
+const STUDIENFRAGE_NETZ = "\n11. Die Studien ab [S{AB}] hat eben eine Suche in PubMed zu dieser Frage gefunden. Von ihnen kennst du nur den Abstract, sie sind nicht wie die anderen geprüft. Nutze sie nur, wenn sie wirklich zur Frage passen, und sag dann in einem kurzen Satz, dass sie aus einer PubMed-Suche stammen.";
+// ab 3.192: Bricht eine Antwort mitten im JSON ab, zeigt die App nur den Text des Feldes, nicht den Code drumherum
+export function feldAus(text, feld) {
+  const t = String(text || ""), m = new RegExp('"' + feld + '"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)').exec(t);
+  if (!m) return t.includes("{") ? "" : t;
+  try { return JSON.parse('"' + m[1].replace(/\\u[0-9a-fA-F]{0,3}$|\\$/, "") + '"'); } catch (e) { return m[1].replace(/\\n/g, "\n").replace(/\\/g, ""); }
+}
+// Zeilenumbrüche einer Liste behalten, sonst kürzen wie satzKurz
+export const absatzKurz = (x, max) => { let n = 0; const z = String(x || "").split(/\n+/).map((y) => satzKurz(y, max)).filter(Boolean); return z.filter((y) => (n += y.length) <= max + 200).join("\n"); };
 // Sicherheitsnetz hinter dem Modell: keine selbst gebauten Links oder Quellenangaben, bei Beschwerden immer der Hinweis zum Arzt
 export const ohneErfundenes = (t) => String(t)
   .replace(/\[([^\]]+)\]\((?:https?:\/\/)[^)]*\)/g, "$1").replace(/[(<]?\s*(?:https?:\/\/|www\.)[^\s)>]*[^\s)>.,;:!?][)>]?/g, "").replace(/\(?\b(?:doi|pmid)\s*:?\s*[0-9][^\s);]*\)?/gi, "")
   .replace(/\s*\([A-ZÄÖÜ][\p{L}'’-]+(?:\s+(?:et al\.?|u\.\s?a\.|und|and|&)(?:\s+[A-ZÄÖÜ][\p{L}'’-]+)?)?,?\s+(?:19|20)\d\d[a-z]?\)/gu, "")
   .replace(/\*\*/g, "").replace(/[ \t]+([.,;:!?])/g, "$1").replace(/[ \t]{2,}/g, " ").trim();
-const BESCHWERDEN = /schmerz|tut\b.{0,30}\bweh|\bweh\b|verletz|entzünd|zerrung|bandscheib|\bpain|\bhurts?\b|injur/i;
+const BESCHWERDEN = /schmerz|zwick|sticht|stechen|(?:rücken|knie|schulter|ellbogen|handgelenk|hüfte|nacken)\b.{0,20}\b(?:zieht|knackt)|(?:zieht|ziehen) (?:es )?(?:im|in der) (?:rücken|knie|schulter|leiste|nacken)|tut\b.{0,30}\bweh|\bweh\b|verletz|entzünd|zerrung|bandscheib|\bpain|\bhurts?\b|injur/i;
 const ARZT = /ärzt|arzt|ärztin|physio|doctor|physician|medical/i;
 const INTERNET = /internet|online|google|im netz|\bweb\b|quelle|source/i;
 // ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit aus dem Foto schätzen. Keine Studien nötig, nur Schätzung.
@@ -57,10 +66,18 @@ Regeln:
 5. Deutsch, keine Abkürzungen außer kcal und g.
 Gib NUR JSON zurück: {"essen": true, "name": "kurzer Name der Mahlzeit", "kcal": 0, "eiweiss": 0, "kohlenhydrate": 0, "fett": 0, "sicher": "mittel", "hinweis": ""}`;
 const ENGLISCH = "Antworte auf ENGLISCH (die Studien sind deutsch zusammengefasst, übersetze, was du verwendest).";
+const ESSEN_ENGLISCH = "5. Schreib \"name\" und \"hinweis\" auf ENGLISCH, \"sicher\" bleibt hoch, mittel oder niedrig.";
+// ab 3.192: Die Fragen sind deutsch und umgangssprachlich, die Studientitel englisch. Ohne diese Wortliste fehlten zu „Kardio“ oder „Bizeps“ die passenden Arbeiten.
+const THEMA_WORT = { volumen: /s[aä]tz|sets?\b|volumen|volume|wächst|wachsen|breiter|bizeps|trizeps|muskel(?:aufbau|wachstum)|hypertroph/i, frequenz: /wie oft|frequenz|split|ganzkörper|push|pull|pro woche|a week|per week/i,
+  last: /wiederholung|wdh|\breps?\b|schwer|leicht|gewicht|1rm|maximalkraft|stärker|stagn|plateau/i, versagen: /versagen|nichts mehr geht|failure|\brir\b|reserve/i, pausen: /pause|\brest\b/i, bewegung: /tief|bewegungs|\brom\b|teilwiederholung|dehnung|stretch/i,
+  tempo: /tempo|langsam|schnell ablassen|exzentrisch/i, uebungen: /maschine|freie gewichte|hantel|übung|exercise|machine/i, programm: /drop|supersatz|superset|deload|periodisier|plan|stagn|plateau/i, protein: /prote|eiwei|whey|shake/i,
+  supplemente: /kreatin|creatin|koffein|coffein|booster|supplement|beta.?alanin|citrullin|testo|steroid/i, ernaehrung: /ernähr|essen|diät|abnehm|fasten|kohlenhydrat|carbs|kalorien/i, ausdauer: /kardio|cardio|ausdauer|laufen|joggen|radfahren/i,
+  erholung: /schlaf|sleep|erholung|regener|muskelkater|erkält|krank|deload|trainingspause|eisbad/i, personen: /frau|\balt\b|älter|senior|jugend|anfänger|jahre alt|wechseljahr|menstruation|periode/i };
+const FUELLWOERTER = new Set("aber auch beim bringt dann dass dein deine denn eine einem einen einer habe haben kann mach machen mehr mein meine nach oder sein sind soll sollte trainieren training über viel viele wann warum wenn werde wird what with should does have much many".split(" "));
 
 export class Fehler extends Error { constructor(status, code, extra = {}) { super(code); this.status = status; this.code = code; Object.assign(this, extra); } }
 export const MELDUNG = {
-  anmeldung: "Bitte melde dich neu an (Mehr › Anmelden).", eingabe: "Die Anfrage war unvollständig.", menge: "Für heute sind genug Fragen gestellt. Morgen geht es weiter.",
+  anmeldung: "Bitte melde dich neu an (Mehr › Anmelden).", eingabe: "Die Anfrage war unvollständig.", menge: "Für heute sind genug Fragen gestellt. Morgen geht es weiter.", stunde: "Das waren viele Fragen auf einmal. In einer Stunde geht es weiter.",
   studien: "Die Studien sind gerade nicht erreichbar.", ausfall: "Gerade antwortet kein Modell. Versuch es in ein paar Minuten noch einmal.", was: "Das kann die KI des Kraftbuchs nicht.",
 };
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
@@ -111,7 +128,8 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
     if (frei) return null;
     const t = jetzt(), liste = (gezaehlt.get(nutzer.uid) || []).filter((x) => t - x < 864e5), stunde = liste.filter((x) => t - x < 36e5).length, tag = berlinTag();
     if (alleHeute.tag !== tag) alleHeute = { tag, n: 0 };
-    if (liste.length >= GRENZE.proTag || stunde >= GRENZE.proStunde || alleHeute.n >= GRENZE.alleTag) throw new Fehler(429, "menge");
+    if (liste.length >= GRENZE.proTag || alleHeute.n >= GRENZE.alleTag) throw new Fehler(429, "menge");
+    if (stunde >= GRENZE.proStunde) throw new Fehler(429, "menge", { stunde: true });
     liste.push(t); gezaehlt.set(nutzer.uid, liste); alleHeute.n++;
     if (gezaehlt.size > 5000) gezaehlt.delete(gezaehlt.keys().next().value);
     return Math.max(0, Math.min(GRENZE.proStunde - stunde - 1, GRENZE.proTag - liste.length));
@@ -147,9 +165,10 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
   // Ab 3.20 (Fabian: „mehr Studien, und die KI soll ins Internet schauen, falls es zu der Frage keine Studie in der App gibt“):
   // passende Studien nach Stichworten statt der ersten 60, und PubMed (Metaanalysen, Übersichtsarbeiten, randomisierte Studien) als Ergänzung.
   function passende(liste, text, n) {
-    const woerter = [...new Set(String(text).toLowerCase().normalize("NFC").split(/[^a-zäöüß0-9]+/).filter((w) => w.length >= 4))];
+    const woerter = [...new Set(String(text).toLowerCase().normalize("NFC").split(/[^a-zäöüß0-9]+/).filter((w) => w.length >= 4 && !FUELLWOERTER.has(w)))];
+    const themen = new Set(Object.keys(THEMA_WORT).filter((k) => THEMA_WORT[k].test(text)));
     const punkte = liste.map((e, i) => { const t = [e.titel, e.kurz, e.ergebnis, e.praxis, e.thema].filter((x) => typeof x === "string").join(" ").toLowerCase();
-      return { e, i, p: woerter.reduce((a, w) => a + (t.includes(w) ? 1 : t.includes(w.slice(0, 5)) ? 0.5 : 0), 0) + (e.kern ? 0.2 : 0) }; });
+      return { e, i, p: woerter.reduce((a, w) => a + (t.includes(w) ? 1 : t.includes(w.slice(0, 5)) ? 0.5 : 0), 0) + (e.kern ? 0.2 : 0) + (themen.has(e.thema) ? (e.kern ? 8 : 6) : 0) }; });
     return punkte.sort((a, b) => b.p - a.p || a.i - b.i).slice(0, n).sort((a, b) => a.i - b.i).map((x) => x.e);
   }
   const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/";
@@ -235,7 +254,7 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
       const system = d.sprache === "en" ? TRAININGSPLAN.replace("5. Deutsch, kurz, freundlich, du-Form, keine Abkürzungen außer kg.", "5. " + ENGLISCH + " Kurz, freundlich, keine Abkürzungen außer kg.") : TRAININGSPLAN;
       const r = await frage({ system, max: 1200, text: "STUDIEN:\n" + studienBlock(studien, false) + "\n\nPLAN:\n" + planText(d) }, ende);
       const j = jsonAus(r.text), liste = (x, n) => (Array.isArray(x) ? x : []).filter((y) => typeof y === "string" && y.trim()).slice(0, n).map((y) => satzKurz(y, 400));
-      const urteil = j && typeof j.urteil === "string" ? satzKurz(j.urteil, 700) : satzKurz(String(r.text).replace(/[{}"[\]]/g, " "), 900);
+      const urteil = j && typeof j.urteil === "string" ? satzKurz(j.urteil, 700) : satzKurz(feldAus(r.text, "urteil"), 900);
       const gut = j ? liste(j.gut, 3) : [], aendern = j ? liste(j.aendern, 4) : [];
       const belege = belegeVon([urteil, ...gut, ...aendern], j, studien), en = d.sprache === "en", nm = (t) => mitNamen(t, studien, en);
       return { urteil: nm(urteil), gut: gut.map(nm), aendern: aendern.map(nm), studien: belege.map((b) => ({ ...b, name: kurzName(studien[b.nr - 1], en) })), von: r.von, ms: r.ms, ...(rest != null ? { rest } : {}) };
@@ -244,7 +263,7 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
       const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(typeof d.bild === "string" ? d.bild : "");
       if (!m || m[2].length > 300000) throw new Fehler(400, "eingabe");
       const rest = zaehle(nutzer), notiz = kuerze(d.notiz, 300);
-      const r = await frage({ system: ESSEN, max: 400, bild: { typ: m[1], daten: m[2] }, text: notiz ? "NOTIZ: " + notiz : "Schätze die Nährwerte dieser Mahlzeit." }, ende);
+      const r = await frage({ system: d.sprache === "en" ? ESSEN.replace("5. Deutsch, keine Abkürzungen außer kcal und g.", ESSEN_ENGLISCH) : ESSEN, max: 400, bild: { typ: m[1], daten: m[2] }, text: notiz ? "NOTIZ: " + notiz : "Schätze die Nährwerte dieser Mahlzeit." }, ende);
       const j = jsonAus(r.text); if (!j) throw new Fehler(502, "ausfall");
       const ganz = (x, max) => { const n = Math.round(Number(x)); return Number.isFinite(n) && n >= 0 ? Math.min(n, max) : 0; };
       if (j.essen === false) return { essen: false, von: r.von, ms: r.ms, ...(rest != null ? { rest } : {}) };
@@ -257,7 +276,7 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
       const studien = await studienLaden(), rest = zaehle(nutzer);
       const vorher = (Array.isArray(d.verlauf) ? d.verlauf : []).filter((x) => x && typeof x.frage === "string" && typeof x.antwort === "string").slice(-3)
         .map((x) => "Frühere Frage: " + x.frage.slice(0, 300) + "\nFrühere Antwort: " + x.antwort.slice(0, 600)).join("\n");
-      const system = d.sprache === "en" ? STUDIENFRAGE.replace("5. Deutsch, du-Form,", "5. " + ENGLISCH + " Du-Form,") : STUDIENFRAGE;
+      const system = d.sprache === "en" ? STUDIENFRAGE.replace("6. Deutsch, du-Form,", "6. " + ENGLISCH + " Du-Form,").replace("„Fortschritt“, Reiter „Muskeln“", "Progress, Muscles").replace("unter „Zuletzt“", "under Last") : STUDIENFRAGE;
       let auswahl = passende(studien, f + " " + vorher, 30), netz = false;
       let r = await frage({ system, max: 900, text: "STUDIEN:\n" + studienBlock(auswahl, true) + (vorher ? "\n\nGESPRÄCH BISHER:\n" + vorher : "") + "\n\nFRAGE:\n" + f }, ende);
       let j = jsonAus(r.text);
@@ -273,7 +292,8 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
         }
       }
       const en = d.sprache === "en";
-      let antwort = j && typeof j.antwort === "string" ? satzKurz(j.antwort, 1500) : satzKurz(String(r.text).replace(/[{}"[\]]/g, " "), 1500);
+      let antwort = absatzKurz(j && typeof j.antwort === "string" ? j.antwort : feldAus(r.text, "antwort"), 1500);
+      if (!antwort) throw new Fehler(502, "ausfall");
       const belege = belegeVon([antwort], j, auswahl);
       antwort = mitNamen(ohneErfundenes(antwort), auswahl, en); // erst säubern, dann die echten Namen einsetzen
       if (BESCHWERDEN.test(f) && !ARZT.test(antwort)) antwort += en ? " If it hurts, get it checked by a doctor." : " Bei Schmerzen lass das bitte ärztlich abklären.";
@@ -295,7 +315,7 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
       return { status: 200, body: { ok: true, ...body }, log: { was: daten.was, ms: jetzt() - start, von: body.von } };
     } catch (e) {
       const code = e instanceof Fehler ? e.code : "ausfall";
-      return { status: e instanceof Fehler ? e.status : 500, body: { ok: false, fehler: code, meldung: MELDUNG[code] || MELDUNG.ausfall }, log: { was: daten && daten.was, fehler: code, versucht: e.versucht } };
+      return { status: e instanceof Fehler ? e.status : 500, body: { ok: false, fehler: code, meldung: MELDUNG[e.stunde ? "stunde" : code] || MELDUNG.ausfall }, log: { was: daten && daten.was, fehler: code, versucht: e.versucht } };
     }
   }
   return { bearbeite };

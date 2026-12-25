@@ -30,24 +30,26 @@ function kraftRechner(u, r) {
 const STAG_TAGE = 56;
 // ab 3.167: je Wiederholungsbereich (sonst zählt jeder leichte Tag als „kein Maximum“). „alle“: in keinem Bereich geht es voran.
 function stagnation(uid) {
-  const ort = ortAktuell(uid), gruppen = bereiche(uid, ort, jetzt() - 2 * STAG_TAGE * 864e5), tage = gruppen ? 2 * STAG_TAGE : STAG_TAGE, funde = []; let geprueft = 0;
+  const ort = ortAktuell(uid), gruppen = bereiche(uid, ort, jetzt() - 2 * STAG_TAGE * 864e5), tage = gruppen ? 2 * STAG_TAGE : STAG_TAGE, frueh = seitPause(jetzt()), /* ab 3.195: nach einer langen Pause neu zählen */ funde = []; let geprueft = 0;
   for (const g of gruppen || [null]) {
     if (g && !(g.zuletzt >= jetzt() - 28 * 864e5)) continue; // aufgegebene Bereiche nicht anmahnen
-    const alle = verlaufUebung(uid, ort, g && g.xs), v = alle.filter((d) => d.t >= jetzt() - tage * 864e5); if (v.length < 5) continue;
+    const alle = verlaufUebung(uid, ort, g && g.xs), v = alle.filter((d) => d.t >= Math.max(frueh, jetzt() - tage * 864e5)); if (v.length < 5) continue;
     geprueft++;
-    let best = -1, bi = 0; v.forEach((d, i) => { if (d.e1rm > best * 1.005) { best = d.e1rm; bi = i; } });
-    let all = alle[0]; for (const d of alle) if (d.e1rm > all.e1rm) all = d;
-    const seit = v.length - 1 - bi; if (seit >= 4) funde.push({ seit, best, wann: v[bi].t, allzeit: all.e1rm, allzeitWann: all.t, ort, tage, bereich: g ? g.name : null });
+    const w = nurWdh(uid) ? "wdh" : "e1rm"; // ab 3.196: ohne Gewicht zählen die Wiederholungen, sonst hieß es trotz Fortschritt „kein neues Maximum“
+    let best = -1, bi = 0; v.forEach((d, i) => { if (d[w] > best * 1.005) { best = d[w]; bi = i; } });
+    let all = alle[0]; for (const d of alle) if (d[w] > all[w]) all = d;
+    const seit = v.length - 1 - bi; if (seit >= 4) funde.push({ seit, best, wann: v[bi].t, allzeit: all[w], allzeitWann: all.t, ort, tage, bereich: g ? g.name : null });
   }
   return funde.length ? { ...funde[0], alle: funde.length === geprueft } : null;
 }
 function stagnationTeil(uid) {
   const s = stagnation(uid); if (!s) return null;
-  return klappTeil("stagnation", "Seit " + s.seit + " Trainings " + (istHilfe(uid) ? "kein Fortschritt" : "kein neues Maximum") + (s.bereich ? " bei " + s.bereich : ""), "Was jetzt oft hilft", () => h("section", { class: "karte stapel hinweis-karte", "data-k": "stagnation" },
-    h("p", { class: "klein" }, istHilfe(uid) ? "Dein bestes Training der letzten " + s.tage / 7 + " Wochen war am " + datumText(s.wann) + "." + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:" : "Bestes geschätztes Maximum der letzten " + s.tage / 7 + " Wochen: " + gewText(uid, s.best, true) + " (" + datumText(s.wann) + ")."
-      + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + gewText(uid, s.allzeit, true) + " (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
+  const ohne = nurWdh(uid), wert = (w) => (ohne ? kgText(w) + " " + wdhEinheit(uid) : gewText(uid, w, true));
+  return klappTeil("stagnation", "Seit " + s.seit + " Trainings " + (istHilfe(uid) ? "kein Fortschritt" : ohne ? "kein neuer Bestwert" : "kein neues Maximum") + (s.bereich ? " bei " + s.bereich : ""), "Was jetzt oft hilft", () => h("section", { class: "karte stapel hinweis-karte", "data-k": "stagnation" },
+    h("p", { class: "klein" }, istHilfe(uid) ? "Dein bestes Training der letzten " + s.tage / 7 + " Wochen war am " + datumText(s.wann) + "." + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:" : (ohne ? "Bester Satz der letzten " : "Bestes geschätztes Maximum der letzten ") + s.tage / 7 + " Wochen: " + wert(s.best) + " (" + datumText(s.wann) + ")."
+      + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + wert(s.allzeit) + " (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
     h("ul", { class: "tipp-liste klein" },
-      h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, " + (istHilfe(uid) ? "10 Prozent mehr Hilfe" : "Gewicht 10 Prozent runter") + ". Danach geht es meist weiter."),
+      h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, " + (istHilfe(uid) ? "10 Prozent mehr Hilfe" : ohne ? "keinen Satz bis ganz ans Ende" : "Gewicht 10 Prozent runter") + ". Danach geht es meist weiter."),
       h("li", null, h("strong", null, "Anderer Wiederholungsbereich: "), "zum Beispiel 4 Wochen 5 bis 8 statt 8 bis 12. Für Muskelaufbau wirkt das ähnlich."),
       h("li", null, h("strong", null, "Eine Variante: "), "etwa Kurzhantel statt Langhantel, oben bei den Varianten."),
       h("li", null, h("strong", null, "Schlaf und Essen: "), "genug Eiweiß (etwa 1,6 g pro kg Körpergewicht) und 7 bis 9 Stunden Schlaf.")),
@@ -58,7 +60,7 @@ function stagnationTeil(uid) {
 // darunter die sieben Tage (Punkt = trainiert) und die Wochen in Folge. Vorbild: Apple Fitness (Ringe) und Strava (Wochenziel), hier mit der Zahl
 // der Trainingstage. Ziel: eigene Wahl (einst.wochenziel), sonst die Tage des Plans, sonst 3. Antippen von „Ziel“ schaltet 1 bis 7 durch.
 function tagKurz() { return englisch() ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; }
-function wochenziel() { const E = S.db.einst, P = aktiverPlan(); return E.wochenziel || (P && P.tage && P.tage.length) || 3; }
+function wochenziel() { const E = S.db.einst, P = aktiverPlan(); return E.wochenziel || (P && planTage(P).length) || 3; }
 function wocheStand() {
   const m = montag(jetzt()), ab = new Date(m); ab.setHours(0, 0, 0, 0);
   const tage = tagKurz().map((_, i) => { const d = new Date(ab); d.setDate(d.getDate() + i); return tagSchluessel(d); });
@@ -211,15 +213,25 @@ function kraftNiveauTeil() {
 function masseFelder() { return [["brust", "Brust"], ["taille", "Taille"], ["huefte", "Hüfte"], ["arm", "Oberarm"], ["bein", "Oberschenkel"], ["wade", "Wade"]]; }
 function masseListe() { return lebend(S.db.koerper || {}).filter((e) => e.masse).sort((a, b) => a.datum - b.datum); }
 function masseSpeichern(werte) {
+  const falsch = masseFelder().find(([k]) => String(werte[k] || "").trim() && !(zahl(werte[k]) >= 10 && zahl(werte[k]) <= 250)); // ab 3.190: vorher still weggelassen
+  if (falsch) { S.hinweis = falsch[1] + ": bitte 10 bis 250 cm eintragen."; return render(); }
   const masse = {}; for (const [k] of masseFelder()) { const z = zahl(werte[k]); if (z >= 10 && z <= 250) masse[k] = Math.round(z * 10) / 10; }
   if (!Object.keys(masse).length) { S.hinweis = "Trag mindestens ein Maß zwischen 10 und 250 cm ein."; return render(); }
   const d = new Date(); d.setHours(12, 0, 0, 0); const id = "mass-" + tagSchluessel(d), alt = S.db.koerper[id];
   S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), masse: { ...((alt && !alt.weg && alt.masse) || {}), ...masse } };
-  S.masseAuf = false; sichern(); S.hinweis = "Maße für heute gespeichert."; render();
+  S.masseAuf = false; S.masseWerte = null; sichern(); S.hinweis = "Maße für heute gespeichert."; render();
+}
+// Einzelne Messungen ansehen und löschen (ab 3.190: ein Tippfehler von gestern verfälschte Kurve und Vergleich für immer)
+function koerperWeg(id) { const e = S.db.koerper[id]; if (!e) return; S.db.koerper[id] = { id, t: jetzt(), datum: e.datum, weg: true }; sichern(); S.hinweis = "Eintrag gelöscht."; render(); }
+function koerperEintraege(art, liste, text) {
+  if (!liste.length) return null; const auf = S.eintraegeAuf === art;
+  return h("div", { class: "stapel eng" }, h("button", { type: "button", class: "text-knopf klein links", "data-k": art + "-eintraege", "aria-expanded": auf ? "true" : "false", onclick: () => { S.eintraegeAuf = auf ? null : art; render(); } }, auf ? "Einträge ausblenden" : "Einträge ansehen"),
+    auf ? h("ul", { class: "verlauf-liste" }, liste.slice(-20).reverse().map((e) => h("li", { class: "zeile", "data-k": "eintrag-" + e.id }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, text(e)), h("span", { class: "klein leise" }, datumText(e.datum, true))),
+      sicherKnopf("Löschen", () => koerperWeg(e.id), "eintrag-weg-" + e.id, "klein text-knopf rot", e.id)))) : null);
 }
 function masseTeil() {
   if (karteAus("masse")) return null; // ab 3.67 ausblendbar
-  const liste = masseListe(), werte = {}, letzt = {}, erst = {};
+  const liste = masseListe(), werte = (S.masseWerte = S.masseWerte || {}), letzt = {}, erst = {};
   for (const e of liste) for (const [k, v] of Object.entries(e.masse)) { if (!(k in erst)) erst[k] = { v, datum: e.datum }; letzt[k] = { v, datum: e.datum }; }
   const zeilen = masseFelder().filter(([k]) => letzt[k]);
   return h("section", { class: "karte stapel", "data-k": "masse" }, h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Körpermaße"),
@@ -231,9 +243,10 @@ function masseTeil() {
     liste.length > 1 ? h("p", { class: "klein leise" }, "Veränderung seit der ersten Messung am " + datumText(liste[0].datum) + ", zuletzt gemessen am " + datumText(liste[liste.length - 1].datum) + ".") : null,
     S.masseAuf ? h("div", { class: "stapel", "data-k": "masse-form" },
       h("div", { class: "masse-raster" }, masseFelder().map(([k, t]) => h("label", { class: "masse-feld" }, h("span", { class: "klein leise" }, t),
-        h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "masse-" + k, placeholder: letzt[k] ? kgText(letzt[k].v) : "cm", "aria-label": t + " in cm", oninput: (e) => { werte[k] = e.target.value; } })))),
+        h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "masse-" + k, value: werte[k] || "", placeholder: letzt[k] ? kgText(letzt[k].v) : "cm", "aria-label": t + " in cm", oninput: (e) => { werte[k] = e.target.value; } })))),
       h("p", { class: "klein leise" }, "Am besten morgens, entspannt und immer an derselben Stelle messen. Taille auf Höhe des Bauchnabels, Oberarm und Oberschenkel an der dicksten Stelle."),
-      h("div", { class: "zeile" }, knopf("Speichern", () => masseSpeichern(werte), "masse-speichern", "haupt dehn"), knopf("Abbrechen", () => { S.masseAuf = false; render(); }, "masse-zu", "zweit"))) : null);
+      h("div", { class: "zeile" }, knopf("Speichern", () => masseSpeichern(werte), "masse-speichern", "haupt dehn"), knopf("Abbrechen", () => { S.masseAuf = false; S.masseWerte = null; render(); }, "masse-zu", "zweit"))) : null,
+    koerperEintraege("masse", liste, (e) => masseFelder().filter(([k]) => e.masse[k]).map(([k, t]) => t + " " + kgText(e.masse[k])).join(" · ")));
 }
 
 // Erholung je Muskel (ab 3.39, Vorbild: Fitbod zeigt „Muscle Recovery“). Faustregel: Ein Muskel braucht nach harten Sätzen etwa 48 bis 72
@@ -251,7 +264,7 @@ function erholung() {
 function erholungKarte() {
   if (karteAus("erholung")) return null; // ab 3.67 ausblendbar
   const liste = erholung(); if (!liste.length) return null;
-  const rest = (h) => h >= 30 ? "noch " + kgText(Math.round(h / 12) / 2) + " Tage" : "noch " + h + " h";
+  const rest = (h) => h >= 30 ? kgText(Math.round(h / 12) / 2) + " Tage" : h + " h"; // ab 3.187 ohne „noch“ (steht in der Überschrift), so passen zwei nebeneinander
   return h("section", { class: "karte stapel eng erholung-karte", "data-k": "erholung" },
     h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Erholt sich noch"), h("span", { class: "klein leise" }, "alles andere ist bereit")),
     h("div", { class: "erholung-liste" }, liste.map((e) => h("span", { class: "erholung-chip", "data-k": "erholt-" + e.k, title: e.prozent + " % erholt" },
@@ -369,7 +382,7 @@ function zielTeil(u, r) {
     h("p", { class: "klein", "data-k": "ziel-prognose" }, da ? "Geschafft! Zeit für ein neues Ziel." : p.text));
 }
 function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öffnet die Übung
-  const ziele = Object.entries(S.db.einst.ziele || {}).filter(([u, z]) => z > 0 && !istHilfe(u)); if (!ziele.length) return null;
+  const ziele = Object.entries(S.db.einst.ziele || {}).filter(([u, z]) => z > 0 && !istHilfe(u) && !istUmgezogen(u)); if (!ziele.length) return null;
   return h("section", { class: "karte stapel", "data-k": "ziele" }, h("h2", null, "Deine Ziele"),
     ziele.map(([u, z]) => { const r = rekorde(u), v = verlaufUebung(u), start = v.length ? v[0].e1rm : 0, a = Math.max(0, Math.min(1, z > start ? (r.e1rm - start) / (z - start) : r.e1rm >= z ? 1 : 0));
       return h("button", { type: "button", class: "ziel-zeile", "data-k": "ziel-" + u, onclick: () => zeige("uebung", { id: u }) },
@@ -380,13 +393,13 @@ function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öf
 // Woche im Vergleich (ab 3.48, wie der Wochenbericht bei Strava): diese Woche bis jetzt gegen die letzte Woche bis zum gleichen Zeitpunkt.
 function wochenZahlen(von, bis) {
   const z = { n: 0, saetze: 0, vol: 0, rek: 0 };
-  for (const tr of trainingsNeu()) { if (tr.start < von || tr.start >= bis || tr.mobility) continue; z.n++;
+  for (const tr of trainingsNeu()) { if (tr.start < von || tr.start >= bis) continue; z.n++; if (tr.mobility) continue; /* ab 3.196: Trainings zählen wie oben in den Kennzahlen */
     for (const x of tr.uebungen) for (const s of x.saetze) if (zaehlt(s)) { z.saetze++; if (!istHilfe(x.u)) z.vol += satzVolumen(tr, x.u, s); if (istRekord(x.u, s)) z.rek++; } }
   return z;
 }
 function wochenVergleich() {
   if (karteAus("wochenvergleich")) return null; // ab 3.67 ausblendbar
-  const ab = new Date(montag(jetzt())); ab.setHours(0, 0, 0, 0); const jetztT = jetzt(), w = 7 * 864e5, a = wochenZahlen(ab.getTime(), jetztT + 1), b = wochenZahlen(ab.getTime() - w, jetztT - w + 1);
+  const ab = new Date(montag(jetzt())); ab.setHours(0, 0, 0, 0); const jetztT = jetzt(), woche = (t) => { const d = new Date(t); d.setDate(d.getDate() - 7); return d.getTime(); }, /* ab 3.196: Kalendertage, auch über die Zeitumstellung */ a = wochenZahlen(ab.getTime(), jetztT + 1), b = wochenZahlen(woche(ab), woche(jetztT) + 1);
   if (!a.n && !b.n) return null;
   const tag = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"][new Date().getDay()];
   const zeile = (k, t, x, y, fmt) => { const d = x - y; return h("div", { class: "vergleich-zeile", "data-k": "wv-" + k }, h("span", { class: "leise dehn" }, t), h("strong", { class: "zahl" }, fmt(x)),
@@ -750,10 +763,10 @@ async function koerperBilderSammeln() {
   const aus = {}; for (const e of bildListe()) { const d = await fotoIdb("get", "koerperbild-" + e.id).catch(() => null); if (d) aus[e.id] = d; }
   return Object.keys(aus).length ? aus : null;
 }
-function koerperBilderLaden(b) {
-  if (!b || typeof b !== "object") return;
-  for (const [id, d] of Object.entries(b)) if (/^bild-\d{4}-\d\d-\d\d$/.test(id) && typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6)
-    fotoIdb("get", "koerperbild-" + id).then((da) => { if (!da) return fotoIdb("put", "koerperbild-" + id, d).then(() => { FOTOS.delete("koerperbild-" + id); renderLeise(); }); }).catch(() => {});
+function koerperBilderLaden(b) { // gibt zurück, wie viele Fotos sich nicht speichern ließen
+  if (!b || typeof b !== "object") return Promise.resolve(0);
+  return Promise.all(Object.entries(b).filter(([id, d]) => /^bild-\d{4}-\d\d-\d\d$/.test(id) && typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6).map(([id, d]) =>
+    fotoIdb("get", "koerperbild-" + id).then((da) => { if (!da) return fotoIdb("put", "koerperbild-" + id, d).then(() => { FOTOS.delete("koerperbild-" + id); renderLeise(); }); }).then(() => 0, () => 1))).then((n) => n.reduce((a, x) => a + x, 0));
 }
 
 // Essensfotos in der Sicherungsdatei (ab 3.170): { Kennung der Mahlzeit: data:-Adresse }
@@ -762,16 +775,16 @@ async function essenBilderSammeln() {
   return Object.keys(aus).length ? aus : null;
 }
 function essenBilderLaden(b) {
-  if (!b || typeof b !== "object") return;
-  for (const [id, d] of Object.entries(b)) if (typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6 && S.db.essen[id] && S.db.essen[id].foto)
-    fotoIdb("get", id).then((da) => { if (da) return; return fotoIdb("put", id, d).then(() => { FOTOS.delete(id); if (S.nutzer && !fotoOben(S.nutzer.uid).has(id)) { S.offen.add("foto-" + id); sichern(); } renderLeise(); }); }).catch(() => {});
+  if (!b || typeof b !== "object") return Promise.resolve(0);
+  return Promise.all(Object.entries(b).filter(([id, d]) => typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6 && S.db.essen[id] && S.db.essen[id].foto).map(([id, d]) =>
+    fotoIdb("get", id).then((da) => { if (da) return; return fotoIdb("put", id, d).then(() => { FOTOS.delete(id); if (S.nutzer && !fotoOben(S.nutzer.uid).has(id)) { S.offen.add("foto-" + id); sichern(); } renderLeise(); }); }).then(() => 0, () => 1))).then((n) => n.reduce((a, x) => a + x, 0));
 }
 
 // Übungen für einen Muskel (ab 3.66): unter dem Raster „Muskeln über 12 Wochen“ nach Antippen eines Muskels. Eingebaute und eigene Übungen,
 // bei denen der Muskel Hauptmuskel ist; zuerst die, die du schon machst (nach Häufigkeit), dann die übrigen nach Namen. Höchstens 6.
 function muskelUebungen(k) {
   const oft = {}; for (const tr of trainingsNeu().slice(0, 60)) for (const x of tr.uebungen) oft[x.u] = (oft[x.u] || 0) + 1;
-  const ids = [...new Set([...Object.keys(UEBUNGEN), ...Object.keys(S.db.uebungen || {}).filter((id) => !S.db.uebungen[id].weg), ...Object.keys(oft)])]
+  const ids = [...new Set([...Object.keys(UEBUNGEN), ...Object.keys(S.db.uebungen || {}).filter((id) => !S.db.uebungen[id].weg && !istUmgezogen(id)), ...Object.keys(oft)])]
     .filter((id) => muskelnVon(id).haupt.includes(k)).sort((a, b) => (oft[b] || 0) - (oft[a] || 0) || uebung(a).name.localeCompare(uebung(b).name, "de")).slice(0, 6);
   return h("div", { class: "stapel eng mv-uebungen", "data-k": "mv-uebungen" }, h("strong", { class: "klein" }, "Übungen für " + MUSKEL_NAME[k]),
     ids.length ? ids.map((id) => h("button", { type: "button", class: "zeile mv-ue", "data-k": "mv-ue-" + id, onclick: () => zeige("uebung", { id }) },
@@ -807,7 +820,7 @@ function kurzStarten(v, min) { S.kurzFuer = null; starteTraining(kurzVorlage(v, 
 function kurzKnopf(v) {
   if (!v || v.mobility || kurzSek(v.uebungen) <= 35 * 60) return null;
   return h("button", { type: "button", class: "text-knopf hell klein kurz-knopf", "data-k": "kurz-" + v.id, "aria-label": "Wenig Zeit: kürzer trainieren", "aria-expanded": S.kurzFuer === v.id ? "true" : "false",
-    onclick: () => { S.kurzFuer = S.kurzFuer === v.id ? null : v.id; render(); } }, ic("uhr"));
+    onclick: () => { S.kurzFuer = S.kurzFuer === v.id ? null : v.id; render(); } }, "Kürzer?"); // ab 3.187: Wort statt Uhr-Symbol, das verstand man nicht
 }
 function kurzWahl(v) {
   if (!v || S.kurzFuer !== v.id) return null; const voll = kurzSek(v.uebungen) / 60;
@@ -938,8 +951,8 @@ function bestwerteTeil() {
   return h("section", { class: "karte stapel", "data-k": "bestwerte" }, h("h2", null, "Alle Bestwerte"),
     h("div", { class: "best-kopf mini leise" }, h("span", { class: "dehn" }, "Übung"), h("span", null, "Maximum"), h("span", null, "Bester Satz")),
     zeigen.map((r) => h("button", { type: "button", class: "best-zeile", "data-k": "best-" + r.u, onclick: () => zeige("uebung", { id: r.u }) },
-      h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, uebung(r.u).name), h("span", { class: "mini leise" }, datumText(r.wann) + " · schwerstes " + kgText(gewZahl(r.u, r.kg)) + " kg")),
-      h("strong", { class: "zahl" }, kgText(Math.round(gewZahl(r.u, r.e1rm) * 2) / 2)), h("span", { class: "klein zahl" }, satzKurz(r.u, r.satz, true)))),
+      h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, uebung(r.u).name), h("span", { class: "mini leise" }, datumText(r.wann) + " · schwerstes " + gewText(r.u, r.kg))),
+      h("strong", { class: "zahl nowrap" }, gewText(r.u, r.e1rm, true)), h("span", { class: "klein zahl" }, satzKurz(r.u, r.satz, true)))),
     l.length > 5 && !S.bestAlle ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "best-alle", onclick: () => { S.bestAlle = true; render(); } }, "Alle " + l.length + " zeigen") : null);
 }
 
@@ -959,24 +972,26 @@ function zuletztUebungen(gruppe, n) {
 }
 // ab 3.163 (als neuer Nutzer durchgespielt: Gerät besetzt, „Übung tauschen“ zeigte nur die ganze Gruppe nach Alphabet): zuerst, was dieselben
 // Muskeln trifft. Gleiches Bewegungsmuster aus dem Plan vor gleichen Muskeln, bekannte Übungen vor seltenen; nichts, was schon im Training steht.
-function ersatzListe(uid, belegt, anzahl = 5) {
+function ersatzListe(uid, belegt, anzahl = 5, heim = false) {
   const von = uebung(uid), m = muskelnVon(uid);
   if (!m.haupt.length || von.gruppe === "Ausdauer" || von.gruppe === "Dehnen") return [];
   const familie = (id) => { const u = uebung(id); return variantenVon(u).length ? u.v : id; }, weg = new Set([uid, ...belegt].map(familie));
   const imMuster = (liste) => liste.some((id) => familie(id) === familie(uid));
   const gleich = new Set(Object.values(MUSTER).map((x) => x.flat()).filter(imMuster).flat().map(familie));
-  return alleUebungen().filter((u) => !u.selten && u.gruppe !== "Ausdauer" && u.gruppe !== "Dehnen" && !weg.has(familie(u.id))).map((u) => {
+  // ab 3.201 daheim: auch Kurzhantel-Varianten, die sich in der Liste hinter einer Kabel- oder Stangenübung verstecken (Fliegende, Curls), je Familie eine
+  const da = new Set(), pool = heim ? [...Object.values(UEBUNGEN), ...Object.values(KATALOG).filter((u) => !u.aus)].filter((u) => passtDaheim(u.id)).map(lokal) : alleUebungen();
+  return pool.filter((u) => !u.selten && u.gruppe !== "Ausdauer" && u.gruppe !== "Dehnen" && !weg.has(familie(u.id))).map((u) => {
     const c = muskelnVon(u.id), beide = c.haupt.filter((k) => m.haupt.includes(k));
     if (!beide.length || (!gleich.has(familie(u.id)) && !beide.includes(m.haupt[0]))) return null; // ohne gleiches Muster muss der erste Zielmuskel passen (sonst Schulterdrücken für Schrägbankdrücken)
     const punkte = (gleich.has(familie(u.id)) ? 10 : 0) + 6 * beide.length / new Set([...c.haupt, ...m.haupt]).size + c.hilf.filter((k) => m.hilf.includes(k)).length + (UEBUNGEN[u.id] ? 3 : 0);
     return { u, punkte, beide };
-  }).filter(Boolean).sort((a, b) => b.punkte - a.punkte).slice(0, anzahl);
+  }).filter(Boolean).sort((a, b) => b.punkte - a.punkte).filter((e) => !heim || (!da.has(familie(e.u.id)) && !!da.add(familie(e.u.id)))).slice(0, anzahl);
 }
 function ersatzTeil(D, zeileVon) {
   if (!D.einzeln || suchForm(D.suche || "")) return [];
   const uebungen = D.plan ? S.planEntwurf && S.planEntwurf.plan.tage[D.tag].uebungen : S.aktiv && S.aktiv.uebungen, x = uebungen && uebungen[D.xi];
   if (!x || (D.gruppe && D.gruppe !== uebung(x.u).gruppe)) return [];
-  const liste = ersatzListe(x.u, uebungen.map((y) => y.u));
+  const liste = ersatzListe(x.u, uebungen.map((y) => y.u), 5, nurKurzhanteln(D.plan ? S.planEntwurf.plan.optionen : (aktiverPlan() || {}).optionen)); // ab 3.201
   // ab 3.164: ohne andere Übung (z. B. Wadenheben) sagen, wo das andere Gerät steckt
   if (!liste.length) return variantenVon(uebung(x.u)).length ? [h("p", { class: "klein leise wahl-hinweis", "data-k": "wahl-ersatz-variante" }, "Nur ein anderes Gerät? Wähl es direkt an der Übung bei „Variante“.")] : [];
   return [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-ersatz" }, "Passt als Ersatz"),
@@ -1006,7 +1021,7 @@ function heuteVorschlag() {
   if (!muskeln.length) return { muskeln: [], ids: [] };
   const oft = {}; for (const tr of trainingsNeu().slice(0, 60)) if (!tr.mobility) for (const x of tr.uebungen) oft[x.u] = (oft[x.u] || 0) + 1;
   const pool = [...new Set([...Object.keys(oft), ...Object.keys(UEBUNGEN)])].filter((id) => { const u = uebung(id), m = muskelnVon(id);
-    return u.name !== "Unbekannte Übung" && !u.selten && !["Dehnen", "Ausdauer"].includes(u.gruppe) && standardBereich(id).einheit === "wdh" && m.haupt.length && !m.haupt.some((k) => muede.has(k)); });
+    return u.name !== "Unbekannte Übung" && (!nurKurzhanteln((aktiverPlan() || {}).optionen) || passtDaheim(id)) && !u.selten && !["Dehnen", "Ausdauer"].includes(u.gruppe) && standardBereich(id).einheit === "wdh" && m.haupt.length && !m.haupt.some((k) => muede.has(k)); });
   const ids = [], gedeckt = {}, je = {};
   for (let runde = 0; runde < 2 && ids.length < 5; runde++) for (const k of muskeln) {
     if (ids.length >= 5 || (runde && (gedeckt[k] || 0) >= 2)) continue; if (!runde && gedeckt[k]) continue;
@@ -1068,8 +1083,8 @@ function aktivMerken(text) {
   rueckMerken(text, () => { if (S.aktiv && S.aktiv.id === id) { S.aktiv.uebungen = vorher; sichern(); } });
 }
 function trainingMerken(id) {
-  const alt = S.db.trainings[id]; if (!alt) return; const kopie = JSON.parse(JSON.stringify(alt));
-  rueckMerken("Training gelöscht.", () => { S.db.trainings[id] = { ...kopie, t: jetzt() }; sichern("t-" + monatVon(kopie.start)); zeige("tr", { id }); });
+  const alt = S.db.trainings[id]; if (!alt) return; const kopie = JSON.parse(JSON.stringify(alt)), plan = aktiverPlan(), pid = plan && plan.id, dran = plan && plan.naechster;
+  rueckMerken("Training gelöscht.", () => { S.db.trainings[id] = { ...kopie, t: jetzt() }; const P = aktiverPlan(); if (P && P.id === pid && P.naechster !== dran) { P.naechster = dran; P.t = jetzt(); } sichern("t-" + monatVon(kopie.start)); zeige("tr", { id }); });
 }
 
 // ab 3.91 (Fabian: „bringt das anklicken von RiR etwas?“): sofortige Rückmeldung, was die Angabe bewirkt
@@ -1098,7 +1113,7 @@ async function essenKiSchaetzen(D) {
   D.kiLaeuft = true; D.kiFehler = null; render();
   try {
     const bild = await kiBildKlein(D.bild), token = await S.nutzer.getIdToken();
-    const r = await fetch(KI_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    const r = await fetch(KI_URL, { signal: kiFrist(), method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ was: "essen", bild, notiz: String(D.notiz || "").slice(0, 300), sprache: S.db.einst.sprache === "en" ? "en" : "de" }) });
     const j = await r.json().catch(() => null);
     if (!j || !j.ok) throw { meldung: (j && j.meldung) || "Die KI ist gerade nicht erreichbar." };
@@ -1235,7 +1250,7 @@ function reserveSichtbar(xi, si) {
 // auf die passende deutsche Übung umziehen. Sätze und Verlauf bleiben, nur die Kennung in Trainings, Vorlagen, Plan, Notizen und im laufenden Training wechselt.
 function importReparatur() {
   if (!Object.keys(KATALOG).length) return 0; const weg = {};
-  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && !e.bleibt && /^eigen-imp-/.test(e.id)) { const neu = strongName(e.name) || importSicher(e.name); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; } /* ab 3.177: nur sichere Treffer */
+  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && !e.bleibt && !e.zu && /^eigen-imp-/.test(e.id)) { const neu = strongName(e.name) || importSicher(e.name); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; } /* ab 3.177: nur sichere Treffer */
   if (!Object.keys(weg).length) return 0;
   const tausch = (o) => { let n = 0; if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { if (typeof o[i] === "string" && weg[o[i]]) { o[i] = weg[o[i]]; n++; } else if (o[i] && typeof o[i] === "object") n += tausch(o[i]); } return n; }
     for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === "string" && weg[v]) { o[k] = weg[v]; n++; } else if (v && typeof v === "object") n += tausch(v);
@@ -1243,6 +1258,7 @@ function importReparatur() {
   for (const tr of Object.values(S.db.trainings)) if (tr && tausch(tr)) { tr.t = jetzt(); S.offen.add("t-" + monatVon(tr.start)); }
   for (const k of ["vorlagen", "notizen"]) for (const x of Object.values(S.db[k] || {})) if (x && tausch(x)) x.t = jetzt();
   if (S.db.plan && tausch(S.db.plan)) S.db.plan.t = jetzt(); if (S.aktiv) tausch(S.aktiv); if (S.db.notizen) tausch(S.db.notizen);
+  for (const e of Object.values(S.db.uebungen)) if (e && weg[e.zu]) { e.zu = weg[e.zu]; e.t = jetzt(); } // ab 3.186
   for (const id in weg) S.db.uebungen[id] = { id, weg: true, t: jetzt() };
   S.offen.add("stamm"); sichern(); return Object.keys(weg).length;
 }
@@ -1347,7 +1363,7 @@ function trNachtragen(ids) {
 
 // ab 3.115 (Nachtschicht): Favoriten. Stern neben der Muskelgruppe in der Übungsansicht (`einst.fav = { übungId: true }`, geht per Konto mit),
 // in der Übungsliste der Filter „Favoriten“ (nur sichtbar, wenn es welche gibt) und in der Übungswahl stehen Favoriten oben bei „Zuletzt benutzt“.
-function favoritenListe() { const f = (S.db && S.db.einst && S.db.einst.fav) || {}; return Object.keys(f).filter((id) => f[id] && uebung(id).name !== "Unbekannte Übung"); }
+function favoritenListe() { const f = (S.db && S.db.einst && S.db.einst.fav) || {}; return Object.keys(f).filter((id) => f[id] && !istUmgezogen(id) && uebung(id).name !== "Unbekannte Übung"); }
 function favoritenZahlen() {
   const z = {}, g = gemachtZahlen(); for (const id of favoritenListe()) { const k = (uebung(id).v && VARIANTEN[uebung(id).v] && VARIANTEN[uebung(id).v].length > 1 ? VARIANTEN[uebung(id).v][0] : id); z[id] = { fav: true, n: (g[k] || g[id] || {}).n || 0, zuletzt: (g[k] || g[id] || {}).zuletzt || 0 }; }
   return z;
@@ -1355,7 +1371,7 @@ function favoritenZahlen() {
 function favKnopf(id) {
   const an = !!((S.db.einst.fav || {})[id]);
   return h("button", { type: "button", class: "fav-knopf" + (an ? " an" : ""), "data-k": "fav-" + id, "aria-pressed": an ? "true" : "false", title: an ? "Aus Favoriten entfernen" : "Zu Favoriten",
-    onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; sichern(); render(); } }, ic("stern"), an ? "Favorit" : "Favorit?");
+    onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; S.db.einst.t = jetzt(); sichern(); render(); } }, ic("stern"), an ? "Favorit" : "Favorit?");
 }
 
 // ab 3.117: Vorlage duplizieren (zum Abwandeln, z. B. Push A → Push B). Kopie ohne Planzugehörigkeit, Name + „(Kopie)“.

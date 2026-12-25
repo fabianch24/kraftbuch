@@ -1,10 +1,11 @@
 /* ---------- Start ---------- */
-const VERSION = "3.185.0";
+const VERSION = "3.201.0";
 S.db = ls.get("kb-db", null) || leereDb();
 for (const k of ["uebungen", "vorlagen", "trainings", "koerper", "essen", "notizen"]) S.db[k] = S.db[k] || {};
 if (S.db.plan === undefined) S.db.plan = null;
 S.db.einst = { ...EINST_START, ...(S.db.einst || {}) };
-S.aktiv = ls.get("kb-aktiv", null);
+zeitenPruefen(); // ab 3.191: Ausgangsstand für „was hat sich geändert“
+S.aktiv = ls.get("kb-aktiv", null); umziehen(); // ab 3.186
 if (!window.__kb_test && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("bewegt");
 document.documentElement.lang = S.db.einst.sprache || "de"; UEBUNGEN["sz-schraeg-skull"].name_en = "Incline EZ-Bar Skull Crusher";
 Object.assign(UEBUNGEN["kabelcurl-einarmig"], { name_en: "Single-Arm Cable Curl", v: "curl", vt: "Kabel einarmig", vte: "Cable, single-arm", vh: 0 });
@@ -23,9 +24,10 @@ if (!window.__kb_test) {
   if (ls.get("kb-angemeldet", false)) laden(); else if (window.requestIdleCallback) requestIdleCallback(laden, { timeout: 3000 }); else setTimeout(laden, 1500);
   if (!HUELLE && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
-document.addEventListener("visibilitychange", () => { wachHalten(); if (document.visibilityState === "visible") { tick(); fbNeuVersuch(false); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } else spaeterLaden(); });
+let wegSeit = null; // ab 3.190: nach Mitternacht zeigte „Essen heute“ noch die Mahlzeiten von gestern, bis man woanders hin tippte
+document.addEventListener("visibilitychange", () => { wachHalten(); if (document.visibilityState === "visible") { if (wegSeit && wegSeit !== new Date(jetzt()).toDateString()) renderLeise(); tick(); fbNeuVersuch(false); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } else { wegSeit = new Date(jetzt()).toDateString(); spaeterLaden(); } });
 if (!window.__kb_test) setTimeout(() => updatePruefen(false), 4000);
-window.__kb = { S, unzulaessig, kontoDatenLoeschen, einladen, healthBefehl, planAenderungen, FB, importReparatur, wochenRangliste, importLesen, importUebung, importSicher, importVorschlaege, uebung, essenPostVon, fotoDaten, essenMakrosSetzen, FOTOS, abgleich, renderLeise, aussehenSetzen, feedLaden, postVon, bildVerkleinern, gymStand, freundeLaden, gymBefreunden, einladungAusAdresse, render, zeige, rekorde, empfehlung, vorschlag, trainingRueckmeldung, stagnation, bereiche, satzKurz, naechstesGewicht, standardBereich, mische, planErstellen, planRueckmeldung, PLAN_STANDARD, planMuskeln, planKg, planGewicht, planAenderungen, muskelnVon, scheibenFuer, gewichtTrend, arbeitsGewicht, bilder: BILDER, rueckgaengig: () => rueckgaengig(), trEditUebungenDazu: (i) => trEditUebungenDazu(i), trNachtragen: (i) => trNachtragen(i) }; // für die Tests
+window.__kb = { S, starteTraining, trainingBeenden, uebungSchieben, sicherungSpeichern, hochladen, abgemeldet, zielVon, umziehen, uebungZusammenlegen, uebungTrennen, zusammenVorschlaege, notizTexte, sicherungLaden, importText, uebungenTreffer, verlaufUebung, sichern, unzulaessig, kontoDatenLoeschen, einladen, healthBefehl, planAenderungen, FB, importReparatur, wochenRangliste, importLesen, importUebung, importSicher, importVorschlaege, uebung, essenPostVon, fotoDaten, essenMakrosSetzen, FOTOS, abgleich, renderLeise, aussehenSetzen, feedLaden, postVon, bildVerkleinern, gymStand, freundeLaden, gymBefreunden, einladungAusAdresse, render, zeige, rekorde, empfehlung, vorschlag, trainingRueckmeldung, stagnation, bereiche, satzKurz, naechstesGewicht, standardBereich, mische, planErstellen, planRueckmeldung, PLAN_STANDARD, planMuskeln, planKg, planGewicht, planAenderungen, muskelnVon, scheibenFuer, gewichtTrend, arbeitsGewicht, bilder: BILDER, rueckgaengig: () => rueckgaengig(), trEditUebungenDazu: (i) => trEditUebungenDazu(i), trNachtragen: (i) => trNachtragen(i) }; // für die Tests
 
 // Updates (ab 3.29, Fabian: „wenn es Updates gibt, muss man die App schließen und wieder öffnen, und teilweise kommt selbst dann nicht das neue Update“).
 // Grund: Der Service Worker zeigt die Seite sofort aus dem Speicher und holt die neue erst im Hintergrund, man war also immer ein Öffnen hinterher.

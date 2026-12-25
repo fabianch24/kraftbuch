@@ -1,0 +1,51 @@
+// „Mein Plan“ im unruhigen Alltag (ab 3.197, beim Durchspielen gefunden): Wer Tage tauscht, bekommt den ausgelassenen nachgeholt; ein gelöschter Plantag
+// lässt die Karte „Als Nächstes“ nicht verschwinden; ein gelöschtes Training macht seinen Tag wieder fällig; nach langer Pause steht warum. Nur erfundene Daten.
+// Aufruf: node tests/plan_test.js (nach python3 bauen.py)
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const WURZEL = path.join(__dirname, '..', 'website');
+const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
+const server = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html'; const p = path.join(WURZEL, f);
+  if (!p.startsWith(WURZEL) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TYP[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
+let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') + ' ' + t); if (!b) schlecht++; }, k = (x) => `[data-k="${x}"]`;
+(async () => {
+  await new Promise((r) => server.listen(0, r)); const b = await chromium.launch(), fehler = [];
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', timezoneId: 'Europe/Berlin', serviceWorkers: 'block' });
+  await ctx.addInitScript(() => { window.__kb_test = true; }); await ctx.clock.install({ time: new Date('2026-09-07T18:00:00+02:00') });
+  const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => fehler.push(e.message));
+  await p.goto('http://localhost:' + server.address().port + '/'); await p.waitForFunction(() => window.__kb && window.__kb.zeige);
+  const zeige = (a, o) => p.evaluate(([a, o]) => window.__kb.zeige(a, o), [a, o || {}]), karte = () => p.innerText(k('naechstes'));
+  const dran = () => p.evaluate(() => window.__kb.S.db.plan.naechster);
+  const trainiere = async (wann, tag) => { await ctx.clock.setSystemTime(new Date(wann));
+    return p.evaluate((i) => { const K = window.__kb, P = K.S.db.plan; K.starteTraining(K.S.db.vorlagen[P.tage[i ?? P.naechster]]);
+      for (const x of K.S.aktiv.uebungen) for (const s of x.saetze) Object.assign(s, { kg: 40, wdh: 10, ok: true });
+      const id = K.S.aktiv.id; K.trainingBeenden(true); K.S.dialog = null; K.zeige('training'); return id; }, tag); };
+
+  await zeige('plan'); await p.click(k('plan-uebernehmen'));
+  ok(/Tag 1 von 3 · noch nicht gemacht/.test(await karte()), 'Karte sagt, welcher Tag dran ist');
+  await trainiere('2026-09-07T18:00:00+02:00');
+  ok(await dran() === 1 && /heute schon trainiert/.test(await karte()), 'Nach Tag 1 ist Tag 2 dran, „heute schon trainiert“');
+  await trainiere('2026-09-09T18:00:00+02:00', 2);
+  ok(await dran() === 1, 'Tag 3 vorgezogen: Tag 2 bleibt dran');
+  await trainiere('2026-09-11T18:00:00+02:00');
+  ok(await dran() === 0 && /Tag 1 von 3 · zuletzt 7\. Sept/.test(await karte()), 'Danach wieder Tag 1');
+  const id = await trainiere('2026-09-14T18:00:00+02:00');
+  await zeige('tr', { id }); await p.click(k('tr-loeschen')); await p.click(k('loeschen-ja'));
+  ok(await dran() === 0, 'Gelöschtes Training: sein Tag ist wieder dran');
+  await ctx.clock.setSystemTime(new Date('2026-10-20T18:00:00+02:00')); await zeige('training');
+  ok(/Pause seit 5 Wochen/.test(await karte()) && !/heute schon/.test(await karte()), 'Nach langer Pause steht, warum es leichter wird');
+  await zeige('meinplan'); await p.click(k('mp-bearbeiten-0')); await p.click(k('v-loeschen')); await p.click(k('v-loeschen')); await zeige('training');
+  ok(/Tag 1 von 2/.test(await karte()), 'Gelöschter Plantag: der nächste rückt nach');
+  await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'en'; }); await zeige('meinplan');
+  ok(/Day 1: /.test(await p.innerText('body')) && !/Tag \d/.test(await p.innerText('body')), 'Englisch: „Day“ statt „Tag“');
+  // ab 3.201: „Nur Kurzhanteln“ unter „Anpassen“
+  await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'de'; window.__kb.S.planWahl = null; window.__kb.S.planEntwurf = null; }); await zeige('plan');
+  if (!(await p.$(k('pw-geraete-kurzhantel')))) await p.click(k('plan-anpassen'));
+  await p.click(k('pw-geraete-kurzhantel'));
+  const stange = () => p.evaluate(() => window.__kb.S.planEntwurf.plan.tage.flatMap((t) => t.uebungen.map((x) => x.u)).filter((u) => !window.__kb.passtDaheim(u)));
+  for (const tage of [2, 4, 6]) { await p.click(k('pw-tage-' + tage)); ok(!(await stange()).length, 'Nur Kurzhanteln, ' + tage + ' Tage: keine Stange, kein Kabel, keine Maschine ' + (await stange()).join()); }
+  await p.click(k('plan-uebernehmen'));
+  ok(await p.evaluate(() => window.__kb.S.db.plan.optionen.geraete) === 'kurzhantel', 'Die Wahl bleibt am Plan');
+  ok(await p.evaluate(() => { const K = window.__kb; return ['bankdruecken', 'latziehen', 'kniebeugen', 'kabelcurls', 'butterfly'].every((u) => { const l = K.ersatzListe(u, [u], 5, true); return l.every((e) => K.passtDaheim(e.u.id)); }) && K.ersatzListe('butterfly', ['butterfly'], 5, true).length > 0; }), '„Übung tauschen“ schlägt nur Passendes vor, auch Kurzhantel-Varianten');
+  ok(!fehler.length, 'keine Seitenfehler ' + fehler.join(' | '));
+  await b.close(); server.close(); console.log(schlecht ? schlecht + ' FEHLER' : 'alles ok'); process.exit(schlecht ? 1 : 0);
+})();

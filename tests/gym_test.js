@@ -34,11 +34,14 @@ const layout = (p) => p.evaluate(() => {
 async function neueSeite(b, breite, schema) {
   const ctx = await b.newContext({ viewport: { width: breite, height: breite > 800 ? 900 : 844 }, deviceScaleFactor: 1, colorScheme: schema, isMobile: breite < 800, hasTouch: breite < 800 });
   await ctx.addInitScript(() => { window.__kb_test = true; });
+  await ctx.addInitScript(require('./wolke.js'));
   await ctx.route('**/studien.json', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(STUDIEN) }));
   const p = await ctx.newPage(), fehler = [];
   p.on('pageerror', (e) => fehler.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' '))); p.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
   await p.goto('http://localhost:' + PORT + '/'); await p.waitForSelector(k('start-leer'));
   await p.evaluate(() => { const E = window.__kb.S.db.einst; E.kiOk = E.regelnOk = 1; }); // ab 3.147: Zustimmungen prüft tests/schutz_test.js
+  ok(await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 0 && !!(await p.$(k('vorlagen-auf'))), 'Erstes Öffnen: die mitgelieferten Vorlagen sind eine Zeile zum Aufklappen (ab 3.200)');
+  await p.click(k('vorlagen-auf'));
   ok(!(await p.$(k('mob-ham'))), 'Mobility ist zugeklappt (ab 3.28)'); await p.click(k('mobility-auf'));
   await p.waitForFunction(() => !/Unbekannte/.test((document.querySelector('[data-k="mob-ham"]') || {}).textContent || 'x'));
   ok(!!(await p.$(k('mobility'))), 'Mobility-Bereich auf der Trainingsseite');
@@ -52,7 +55,9 @@ async function neueSeite(b, breite, schema) {
   await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'de'; window.__kb.S.para = {}; window.__kb.S.mobAuf = false; window.__kb.zeige('training'); });
   return { ctx, p, fehler };
 }
-async function satz(p, xi, si, kg, wdh) { if (kg != null) await p.fill(k('kg-' + xi + '-' + si), kg); if (wdh != null) await p.fill(k('wdh-' + xi + '-' + si), wdh); await p.click(k('ok-' + xi + '-' + si)); }
+async function satz(p, xi, si, kg, wdh) { if (kg != null) await p.fill(k('kg-' + xi + '-' + si), kg); if (wdh != null) await p.fill(k('wdh-' + xi + '-' + si), wdh); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.click(k('ok-' + xi + '-' + si)); }
+// Erst das Feld verlassen, dann tippen: Mit Feld im Fokus steht unten auch die Tastatur-Leiste. Playwright traf den Haken dann manchmal nur durch den
+// schmalen Spalt zwischen ihr und der Pausenleiste, beim Verlassen rutschte die Pausenleiste darüber („Hilfe: viel zu schwer“, 320 px, etwa jedes 20. Mal rot).
 async function beenden(p) { await p.click(k('beenden')); await p.click(k('beenden-ja')); await p.waitForSelector(k('fertig-zu')); }
 (async () => {
   await new Promise((r) => server.listen(PORT, r));
@@ -94,7 +99,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!!(await p.$(k('timer'))) && /2:(2\d|30)/.test(await p.textContent(k('timer-zeit'))), 'Nach dem Haken läuft die Pause der Vorlage (2:30)');
     ok(await p.getAttribute(k('kg-0-1'), 'placeholder') === '60' && await p.getAttribute(k('wdh-0-1'), 'placeholder') === '8', 'Nächster Satz schlägt 60 × 8 vor');
     { await p.click(k('ue-menue-0'));
-      ok(!(await p.$(k('ue-hoch'))) && !(await p.$(k('ue-runter'))) && !!(await p.$(k('ue-tipp'))) && (await layout(p)).length === 0, 'Im Übungsmenü keine Nach-oben/unten-Punkte mehr, nur ein Tipp (ab 3.111)');
+      ok(await p.$$eval(k('ue-schieben'), (e) => e.length === 1 && e[0].offsetWidth <= 1) && !!(await p.$(k('ue-tipp'))) && (await layout(p)).length === 0, 'Im Übungsmenü keine sichtbaren Nach-oben/unten-Punkte, nur ein Tipp (ab 3.111, 3.194 nur für Tastatur/Vorlesen)');
       await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.render(); }); }
     ok(await p.getAttribute(k('kg-0-2'), 'placeholder') === '60', 'Auch der übernächste Satz schlägt 60 kg vor');
     await satz(p, 0, 1); await satz(p, 0, 2);
@@ -125,7 +130,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       x.saetze.unshift({ kg: 40, wdh: 5, art: 'w', ok: false }, { kg: 50, wdh: 3, art: 'w', ok: false }, { kg: 55, wdh: 2, art: 'w', ok: false }); const l2 = window.__kb.planAenderungen(A).liste.find((a) => a.typ === 'aufwaerm'); return { l1: l1 && l1.neu, l2: l2 && l2.neu }; });
     ok(awTr.l1 === 0 && awTr.l2 === 3, 'Aufwärmsätze weg oder dazu im Training werden für die Vorlage vorgeschlagen ' + JSON.stringify(awTr));
     await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.S.db.einst.aufwaermAuto = false; window.__kb.zeige('training'); });
-    await p.click(k('vorlage-bearbeiten-start-push')); await p.waitForSelector(k('v-aw-0'));
+    await p.click(k('vorlage-bearbeiten-start-push')); await p.click(k('v-auf-0')); await p.waitForSelector(k('v-aw-0'));
     ok(await p.inputValue(k('v-aw-0')) === '', 'Vorlage: Aufwärmen steht auf „Automatisch“'); await p.selectOption(k('v-aw-0'), '2');
     ok(await p.evaluate(() => window.__kb.S.db.vorlagen['start-push'].uebungen[0].aw) === 2, 'Vorlage: 2 Aufwärmsätze gespeichert');
     await p.evaluate(() => window.__kb.zeige('training'));
@@ -194,7 +199,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.fill(k('suche'), 'landmine');
     ok(await p.locator('[data-k^="uebung-eigen-"]').count() === 1, 'Eigene Übung angelegt und auffindbar');
     // Vorlage bearbeiten
-    await p.click(k('tab-training')); await p.click(k('vorlage-bearbeiten-start-pull')); await p.fill(k('v-ziel-0'), '6'); await p.fill(k('v-bis-0'), '8'); await p.click(k('v-fertig'));
+    await p.click(k('tab-training')); await p.click(k('vorlage-bearbeiten-start-pull')); await p.click(k('v-auf-0')); await p.fill(k('v-ziel-0'), '6'); await p.fill(k('v-bis-0'), '8'); await p.click(k('v-fertig'));
     ok(await p.evaluate(() => { const x = window.__kb.S.db.vorlagen['start-pull'].uebungen[0]; return x.ziel === 6 && x.bis === 8; }), 'Vorlage gespeichert (6 bis 8 Wiederholungen)');
     // Studien: Themen, Suche, Aufklappen mit Link zur Originalarbeit, Wege aus „Mehr“
     await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-studien')); await p.waitForSelector(k('studie-27433992'));
@@ -268,6 +273,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.click(k('zurueck')); await p.click(k('mp-naechster-2'));
     ok(/Als Nächstes/.test(await p.textContent(k('mp-tag-2'))) && await p.evaluate(() => window.__kb.S.db.plan.naechster) === 2, 'Mein Plan: nächsten Tag festlegen');
     await p.click(k('mp-naechster-0')); await p.click(k('zurueck'));
+    await p.evaluate(() => { localStorage.removeItem('kb-vorlagen-auf'); window.__kb.render(); });
     ok(await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 0, 'Mit Plan sind die Vorlagen eingeklappt (ab 3.153)');
     await p.click(k('vorlagen-auf'));
     ok(/Oberkörper A/.test(await p.textContent(k('naechstes'))) && await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 7, 'Plan übernommen: nächstes Training oben, vier neue Vorlagen');
@@ -391,7 +397,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       K.FB.fs = { doc: (db, ...t) => ({ pfad: t.join('/') }), collection: (db, n) => ({ n }), where: (f, op, v) => ({ f, v }), query: (c, w) => ({ c, w }),
         getDocs: async (q) => ({ docs: Object.entries(DB).filter(([k, v]) => k.startsWith(q.c.n + '/') && v[q.w.f] === q.w.v).map(([, v]) => ({ data: () => v })) }),
         getDoc: async (r) => { darf(r.pfad, false); return { exists: () => !!DB[r.pfad], data: () => DB[r.pfad] }; },
-        setDoc: async (r, v) => { darf(r.pfad, true); DB[r.pfad] = JSON.parse(JSON.stringify(v)); }, deleteDoc: async (r) => { darf(r.pfad, true); delete DB[r.pfad]; } };
+        setDoc: async (r, v) => { darf(r.pfad, true); DB[r.pfad] = JSON.parse(JSON.stringify(v)); }, deleteDoc: async (r) => { darf(r.pfad, true); delete DB[r.pfad]; } }; window.__wolke(K.FB.fs);
       K.S.nutzer = { uid: 'ichUid12345', displayName: 'Fabian Chudzik' }; K.S.freunde = null;
       K.zeige('feed');
     });
@@ -604,7 +610,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
           else if (t[0] === 'feed') { if (v.uid !== ich || !Object.keys(v).every((x) => FELDER.includes(x)) || String(v.titel).length > 60 || String(v.tr).length > 40 || (v.bild || '').length > 700000 || !v.sicht.includes(ich)) nein(); } else nein();
           if (JSON.stringify(v).length > 1000000) nein(); DB[r.pfad] = JSON.parse(JSON.stringify(v)); },
         updateDoc: async (r, v) => { Object.assign(DB[r.pfad], v); },
-        deleteDoc: async (r) => { delete DB[r.pfad]; } };
+        deleteDoc: async (r) => { delete DB[r.pfad]; } }; window.__wolke(K.FB.fs);
       K.S.freunde = { liste: [{ uid: 'leaUid123456', name: 'Lea' }], t: Date.now() };
       K.S.nutzer = { uid: ich, displayName: 'Fabian Chudzik' }; K.abgleich();
     });
@@ -817,7 +823,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       delete S.db.trainings.vt1; return { v0: [v0.kg, v0.wdh], v1: [v1.kg, v1.wdh], v2: [v2.kg, v2.wdh], q: e && e.quelle }; });
     ok(vs.v0.join() === '60,11' && vs.v1.join() === '60,10' && vs.v2.join() === '60,12' && vs.q === 'Plotkin u. a. 2022', 'Vorschlag je Satz: letztes Mal 10, 9, 12 → heute 11, 10, 12 bei 60 kg (' + JSON.stringify(vs) + ')');
     const sync = await p.evaluate(async () => { const K = window.__kb, S = K.S, altFs = K.FB.fs, altDb = K.FB.db, gelesen = [], D = {};
-      K.FB.db = {}; K.FB.fs = { doc: (db, ...t) => ({ pfad: t.join('/') }), getDoc: async (r) => { gelesen.push(r.pfad.split('gym-')[1]); return { exists: () => !!D[r.pfad], data: () => D[r.pfad] }; }, setDoc: async (r, v) => { D[r.pfad] = JSON.parse(JSON.stringify(v)); } };
+      K.FB.db = {}; K.FB.fs = { doc: (db, ...t) => ({ pfad: t.join('/') }), getDoc: async (r) => { gelesen.push(r.pfad.split('gym-')[1]); return { exists: () => !!D[r.pfad], data: () => D[r.pfad] }; }, setDoc: async (r, v) => { D[r.pfad] = JSON.parse(JSON.stringify(v)); } }; window.__wolke(K.FB.fs);
       S.nutzer = { uid: 'syncUid', getIdToken: async () => 'x' }; S.mt = {}; S.sync = 'aus';
       const alt = Date.now() - 400 * 86400000; S.db.trainings.alt1 = { id: 'alt1', start: alt, ende: alt + 1, t: alt, uebungen: [] };
       await K.abgleich(); const erst = gelesen.length; gelesen.length = 0;
@@ -863,7 +869,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     const [sich] = await Promise.all([p.waitForEvent('download'), p.click(k('sicherung-datei'))]);
     ok(/Sicherung/.test(sich.suggestedFilename()) && !(await p.$(k('sicherung-karte'))), breite + ' px: Sicherung als Datei, Karte weg');
     await p.evaluate(() => { const S = window.__kb.S, n = Date.now(); S.db.trainings.er1 = { id: 'er1', t: n, start: n - 3 * 36e5, ende: n - 2 * 36e5, name: 'Beine', uebungen: [{ u: 'kniebeugen', saetze: [1, 2, 3, 4].map(() => ({ kg: 60, wdh: 8, art: 'n', ok: true })) }] }; window.__kb.render(); });
-    ok(!!(await p.$(k('erholt-quad'))) && /noch/.test(await p.textContent(k('erholt-quad'))) && (await layout(p)).length === 0, breite + ' px: Erholung zeigt den vorderen Oberschenkel nach Kniebeugen vor 2 Stunden');
+    ok(!!(await p.$(k('erholt-quad'))) && /Tage| h$/.test(await p.textContent(k('erholt-quad'))) && (await layout(p)).length === 0, breite + ' px: Erholung zeigt den vorderen Oberschenkel nach Kniebeugen vor 2 Stunden');
     await p.evaluate(() => { delete window.__kb.S.db.trainings.er1; window.__kb.render(); });
     await p.click(k('wochenziel'));
     ok(/Ziel 4×/.test(await p.textContent(k('wochenziel'))) && await p.evaluate(() => window.__kb.S.db.einst.wochenziel) === 4 && (await layout(p)).length === 0, breite + ' px: Wochenziel änderbar und gespeichert, Startseite passt ' + JSON.stringify(await layout(p)));
@@ -1121,7 +1127,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(echt.art === 'strong' && echt.trainings.length === 1 && et.name === 'Abend-Workout' && Math.round((et.ende - et.start) / 60000) === 68 && et.uebungen.map((x) => x.u).join() === 'brustpresse,klimmzuege,plank'
       && et.uebungen[0].saetze[0].art === 'w' && et.uebungen[0].saetze[1].kg === 50 && et.uebungen[2].saetze[0].wdh === 60, 'Strong-Export im neuen Format (Workout, Exercise, Set) ' + JSON.stringify(et && et.uebungen));
     const zuord = await p.evaluate(() => { const c = {}; return ['Bicep Curl (Dumbbell)', 'Bench Press (Dumbbell)', 'Triceps Dip', 'Incline Curl (Dumbbell)', 'Pullover (Machine)'].map((n) => window.__kb.importUebung(n, c)); });
-    ok(zuord.slice(0, 4).join() === 'kh-curls,kh-bank,dips,incline-db-curl' && zuord[4] === '?Pullover (Machine)', 'Strong-Namen mit Gerät richtig zugeordnet, nur Ungefähres wird gefragt (ab 3.177) ' + zuord.join());
+    ok(zuord.join() === 'kh-curls,kh-bank,dips,incline-db-curl,pullover-maschine', 'Strong-Namen mit Gerät richtig zugeordnet (ab 3.177, Pullover-Maschine ab 3.200) ' + zuord.join());
     { const rep = await p.evaluate(() => { const K = window.__kb, S = K.S; S.db.uebungen['eigen-imp-incline-chest-press-machine'] = { id: 'eigen-imp-incline-chest-press-machine', name: 'Incline Chest Press (Machine)', gruppe: 'Ganzkörper', geraet: 'ma', eigen: true, t: 1 };
         S.db.trainings['rep-t'] = { id: 'rep-t', name: 'Alt', start: Date.now() - 864e5, ende: Date.now() - 860e5, t: 1, uebungen: [{ u: 'eigen-imp-incline-chest-press-machine', saetze: [{ kg: 50, wdh: 10, fertig: true }] }] };
         const n = K.importReparatur(), tr = S.db.trainings['rep-t'], r = { n, u: tr.uebungen[0].u, kg: tr.uebungen[0].saetze[0].kg, weg: !!S.db.uebungen['eigen-imp-incline-chest-press-machine'].weg };
@@ -1412,6 +1418,41 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!fehler.length, breite + ' px: Zählregel ohne Fehler ' + fehler.join(' | '));
     await ctx.close();
   }
+  // ab 3.188: Übungen in der Vorlage eingeklappt, nur die angetippte zeigt alles
+  for (const [breite, schema, sprache] of [[320, 'dark', 'de'], [390, 'light', 'de'], [390, 'dark', 'en'], [834, 'light', 'de'], [1280, 'dark', 'de']]) {
+    const { ctx, p, fehler } = await neueSeite(b, breite, schema), wo = breite + ' px ' + sprache;
+    const bild = async (n) => { ok(!(await layout(p)).length, wo + ' Vorlage ' + n + ': ' + (await layout(p)).join(', ')); if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + '/vorlage-' + breite + '-' + sprache + '-' + n + '.png' }); };
+    await p.evaluate((sp) => { const K = window.__kb; K.S.db.einst.sprache = sp; document.documentElement.lang = sp;
+      K.S.db.vorlagen.sieben = { id: 'sieben', name: 'Ganzkörper', t: 1, uebungen: ['bankdruecken', 'kniebeugen', 'kh-rudern', 'schulterdruecken', 'beinbeuger', 'facepull', 'kabelcurls'].map((u) => ({ u, saetze: 3, ziel: 8, bis: 12, pause: null })) };
+      Object.assign(K.S.db.vorlagen.sieben.uebungen[1], { aw: 2, pausen: [180] }); Object.assign(K.S.db.vorlagen.sieben.uebungen[5], { ss: 'x' }); Object.assign(K.S.db.vorlagen.sieben.uebungen[6], { ss: 'x' });
+      K.zeige('vorlage', { id: 'sieben' }); }, sprache);
+    const offen = () => p.locator('.vorlage-karte.offen').count(), namen = () => p.evaluate(() => window.__kb.S.db.vorlagen.sieben.uebungen.map((x) => x.u));
+    const hoehe = await p.evaluate(() => [...document.querySelectorAll('.vorlage-karte')].reduce((n, k) => n + k.offsetHeight, 0));
+    ok(await offen() === 0 && !(await p.$(k('v-ziel-0'))) && hoehe < 7 * 110, wo + ': sieben Übungen eingeklappt, zusammen ' + hoehe + ' px');
+    ok(/3 × 8–12/.test(await p.textContent(k('v-kurz-0'))) && (sprache === 'en' ? /Warm-up 2/ : /Pause je Satz · Aufwärmen 2/).test(await p.textContent(k('v-kurz-1'))), wo + ': die Zeile zeigt Sätze, Pause und Aufwärmen ' + await p.textContent(k('v-kurz-1')));
+    await bild('zu');
+    await p.click(k('v-auf-3')); await p.click(k('v-saetze-plus-3'));
+    ok(await offen() === 1 && await p.textContent(k('v-saetze-3')) === '4', wo + ': angetippt zeigt Sätze, Pause, Aufwärmen');
+    await bild('offen');
+    const vor = (await p.locator(k('v-auf-5')).boundingBox()).y;
+    await p.click(k('v-auf-5'));
+    const nach = (await p.locator(k('v-auf-5')).boundingBox()).y, unten = await p.evaluate(() => document.querySelector('.vorlage-karte.offen').getBoundingClientRect().bottom <= document.querySelector('.unten').getBoundingClientRect().top + 1);
+    ok(await offen() === 1 && !!(await p.$(k('v-ziel-5'))) && nach <= vor + 2 && unten, wo + ': nur eine offen, sie ist ganz zu sehen (' + Math.round(vor) + ' → ' + Math.round(nach) + ')');
+    await p.click(k('v-hoch-5'));
+    ok((await namen())[4] === 'facepull' && !!(await p.$(k('v-ziel-4'))), wo + ': beim Verschieben bleibt die offene Übung offen');
+    await p.click(k('v-weg-0'));
+    ok((await namen()).length === 6 && !!(await p.$(k('v-ziel-3'))), wo + ': Entfernen einer anderen lässt die offene offen');
+    await p.focus(k('griff-vorlage-0')); await p.keyboard.press('ArrowDown');
+    ok((await namen())[1] === 'kniebeugen' && !!(await p.$(k('v-ziel-3'))), wo + ': Verschieben am Griff geht eingeklappt');
+    await p.click(k('v-auf-3')); ok(await offen() === 0, wo + ': zweites Antippen klappt zu');
+    await p.click(k('v-uebung-dazu')); await p.click(k('wahl-dips')); await p.click(k('wahl-los'));
+    ok(await offen() === 1 && !!(await p.$(k('v-ziel-6'))), wo + ': neu hinzugefügte Übung ist offen');
+    // offene Tastatur: wenig Höhe, Feld antippen
+    if (breite < 800) { await p.setViewportSize({ width: breite, height: 420 }); await p.click(k('v-ziel-6')); await p.waitForTimeout(400);
+      const f = await p.locator(k('v-ziel-6')).boundingBox(); ok(f && f.y >= 0 && f.y + f.height <= 420, wo + ': Feld bei offener Tastatur sichtbar ' + JSON.stringify(f)); await bild('tastatur'); }
+    ok(!fehler.length, wo + ': Vorlage ohne Fehler ' + fehler.join(' | '));
+    await ctx.close();
+  }
   // ab 3.157: Vorlage und Plan per Link teilen (ohne Datenbank, Daten im Link, Vorschau, nichts überschreiben)
   for (const breite of [360, 390, 820, 1280]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, breite === 390 ? 'light' : 'dark');
@@ -1654,12 +1695,32 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
       ok(Math.abs(m.u - hoch - oben) < 2 && m.f <= m.ob, 'Tastatur: Leisten sitzen am unteren Rand des Sichtbaren, das Feld bleibt darüber ' + JSON.stringify(m));
       await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.offsetTop = 0; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(150);
     }
+    // ab 3.189: beim Übungen-Wählen mit offener Tastatur bleibt „Hinzufügen“ über der Tastatur
+    await p.click(k('uebung-dazu')); await p.focus(k('wahl-suche'));
+    await p.evaluate(() => { window.__vv.height = 500; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(300);
+    const unten = await p.evaluate(() => [...document.querySelectorAll('.dialog button')].find((x) => /Hinzufügen/.test(x.textContent)).getBoundingClientRect().bottom);
+    ok(unten <= 500, 'Tastatur: „Hinzufügen“ liegt über der Tastatur (' + Math.round(unten) + ')');
+    await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.click(k('dialog-zu'));
+    // ab 3.189: getauschte Übung nimmt ihre Aufwärmsätze mit in die Vorlage
+    await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.fill(k('wahl-suche'), 'Langhantelrudern'); await p.click(k('wahl-lh-rudern'));
+    await p.click(k('ue-menue-1')); await p.click(k('ue-aufwaermen')); await satz(p, 1, 0, '20', '8'); // der neue Aufwärmsatz steht vorn
     await beenden(p); await p.click(k('pa-ansehen')); await p.click(k('pa-ja'));
     ok(await p.evaluate(() => window.__kb.S.db.vorlagen.vb.uebungen[0].aw === 3), 'Übernehmen schreibt die Aufwärmsätze in die Vorlage');
+    const getauscht = await p.evaluate(() => window.__kb.S.db.vorlagen.vb.uebungen[1]);
+    ok(getauscht.u === 'lh-rudern' && getauscht.aw === 1, 'Getauschte Übung behält ihren Aufwärmsatz (' + JSON.stringify(getauscht) + ')');
     await p.click(k('fertig-zu')); await p.evaluate(() => window.__kb.zeige('training')); await p.click(k('vorlage-start-vb'));
     ok((await warm()).split(' ').length === 3 && (await warm()).startsWith('60x12 100x10'), 'Nächstes Training hat drei Aufwärmsätze wie zuletzt (' + await warm() + ')');
     ok(!fehler.length, 'Training mit Aufwärmsätzen ohne Fehler ' + fehler.join(' | ')); await ctx.close(); }
   await b.close(); server.close();
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'zusammenlegen_test.js')], { stdio: 'inherit' }).status === 0, 'Übungen zusammenlegen (tests/zusammenlegen_test.js)'); // ab 3.186, so läuft es auch vor jedem Veröffentlichen
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'bedienbar_test.js')], { stdio: 'inherit' }).status === 0, 'Tastatur, Vorlesen, große Schrift (tests/bedienbar_test.js)'); // ab 3.193
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'sicherung_test.js')], { stdio: 'inherit' }).status === 0, 'Sicherung als Datei (tests/sicherung_test.js)'); // ab 3.199
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'koerper_test.js')], { stdio: 'inherit' }).status === 0, 'Essen, Laufen, Körperwerte (tests/koerper_test.js)'); // ab 3.190
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'steigerung_test.js')], { stdio: 'inherit' }).status === 0, 'Steigerung über Monate (tests/steigerung_test.js)'); // ab 3.195
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'auswertung_test.js')], { stdio: 'inherit' }).status === 0, 'Verlauf und Auswertung (tests/auswertung_test.js)');
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'plan_test.js')], { stdio: 'inherit' }).status === 0, 'Mein Plan im Alltag (tests/plan_test.js)'); // ab 3.197
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'suche_test.js')], { stdio: 'inherit' }).status === 0, 'Übungssuche (tests/suche_test.js)'); // ab 3.198
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'abgleich_test.js'), '12'], { stdio: 'inherit' }).status === 0, 'Abgleich zwischen drei Geräten (tests/abgleich_test.js)'); // ab 3.191
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -47,6 +47,12 @@ function vorschlag(x, i) {
   const nr = x.saetze.slice(0, i).filter((s) => (s.art === "w") === warm).length; // Aufwärm- und Arbeitssätze getrennt mit dem letzten Mal vergleichen
   const alt = l ? l.x.saetze.filter((s) => s.ok && (s.art === "w") === warm)[nr] || null : null;
   const oben = i > 0 ? x.saetze[i - 1] : null, emp = empfehlung(x, ohne), pk = planKg(x, ohne);
+  // ab 3.195: gerechnet wird vom letzten normalen Training. „Zuletzt“ zeigt auch eine leichte Woche, daraus kam sonst danach ein zu hoher Vorschlag.
+  const normal = warm ? null : letzteZwei(x.u, ohne, x)[0], von = normal ? normal.x.saetze.filter((s) => s.ok && s.art !== "w")[nr] || null : alt, leichteW = !!(S.aktiv && S.aktiv.leicht);
+  const grenze = (emp && emp.grenze) || Math.max(x.bis || 0, x.ziel || 0) || 999; // ab 3.195: auch bei fester Zahl (5 × 5) nie über das Ziel hinaus
+  // Wiederholungen beim Gewicht der Empfehlung: Ausgangspunkt ist der gleiche Satz vom letzten Mal, bei anderem Gewicht (Pyramide, Zwischenschritt) der erste Satz mit diesem Gewicht
+  const mehrWdh = (kg) => { const y = von && zahl(von.kg) === zahl(kg) ? von : normal && normal.x.saetze.find((s) => s.ok && s.art !== "w" && zahl(s.kg) === zahl(kg)); if (!y) return null;
+    const vor = emp && emp.wieVor && emp.wieVor.length ? emp.wieVor[Math.min(nr, emp.wieVor.length - 1)] : null; if (vor) return Math.min(vor, grenze); if (!emp || !emp.mehr || leichteW) return y.wdh; const n = Math.min(y.wdh + 1, grenze); return standardBereich(x.u).einheit === "wdh" ? n : Math.max(n, y.wdh); };
   let kg = null, wdh = null;
   let runter = false, hoch = false;
   const hilfe = istHilfe(x.u), g = uebung(x.u).geraet; // ab 3.151: mit Hilfe heißt leichter = mehr Hilfe
@@ -58,15 +64,22 @@ function vorschlag(x, i) {
     const f = erstesMal(x.u, ohne) ? Math.min(0.9, (1 + zahl(oben.wdh) / 30) / (1 + (ziel0 + 2) / 30)) : 0.9;
     wdh = ziel0;
     if (hilfe) { kg = Math.max(naechstesGewicht(zahl(oben.kg) / f, g, 0, x.u), naechstesGewicht(zahl(oben.kg), g, 1, x.u)); runter = true; }
-    else { kg = naechstesGewicht(zahl(oben.kg) * f, g, 0, x.u); if (!(kg < zahl(oben.kg))) kg = naechstesGewicht(zahl(oben.kg), g, -1, x.u); runter = kg < zahl(oben.kg); } }
-  else if (oben && oben.ok && oben.art !== "w" && !warm && zahl(oben.kg) > 0 && ziel0 && oben.rir >= 4 && zahl(oben.wdh) >= ziel0 && standardBereich(x.u).einheit === "wdh") {
+    else { kg = naechstesGewicht(zahl(oben.kg) * f, g, 0, x.u); if (!(kg < zahl(oben.kg))) kg = naechstesGewicht(zahl(oben.kg), g, -1, x.u); runter = kg < zahl(oben.kg);
+      if (runter && kg > 0 && kg < zahl(oben.kg) * 0.85) wdh = Math.max(ziel0, Math.min(x.bis || ziel0, Math.floor(30 * (e1rm(zahl(oben.kg), zahl(oben.wdh)) / kg - 1)) - 2)); } } // ab 3.195: großer Schritt nach unten, dann auch mehr Wiederholungen
+  else if (oben && oben.ok && oben.art !== "w" && !warm && !leichteW && zahl(oben.kg) > 0 && ziel0 && oben.rir >= 4 && zahl(oben.wdh) >= ziel0 && standardBereich(x.u).einheit === "wdh"
+    // ab 3.195: nicht in der leichten Woche (da soll Luft bleiben) und nicht, wenn der nächste Schritt viel zu groß ist. Beim ersten Mal darf weiter probiert werden.
+    && (erstesMal(x.u, ohne) || zahl(oben.wdh) + oben.rir >= sprungWdh(x.u, zahl(oben.kg), naechstesGewicht(zahl(oben.kg), g, 1, x.u), ziel0))) {
     if (hilfe) { kg = naechstesGewicht(zahl(oben.kg), g, -1, x.u); wdh = ziel0; hoch = kg < zahl(oben.kg); }
     else { kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, 1, x.u); if (erstesMal(x.u, ohne)) kg = Math.max(kg, naechstesGewicht(zahl(oben.kg) * 1.2, uebung(x.u).geraet, 0, x.u)); /* ab 3.150 */ wdh = ziel0; hoch = kg > zahl(oben.kg); } } /* ab 3.91 (Fabian: Reserve soll etwas bringen): 4+ in Reserve im Bereich → nächster Satz schwerer (Helms u. a. 2016) */
-  else if (oben && oben.ok && oben.art !== "w" && !warm) { kg = oben.kg; wdh = alt ? alt.wdh : oben.wdh;
+  else if (oben && oben.ok && oben.art !== "w" && !warm) { kg = oben.kg;
     // ab 3.20 (Fabian: „letztes Mal 10, dann 11 vorschlagen“): auch die weiteren Sätze je eine Wiederholung mehr, solange das Gewicht gleich bleibt
-    if (alt && emp && emp.mehr && zahl(oben.kg) === zahl(alt.kg)) wdh = Math.min(alt.wdh + 1, x.bis || alt.wdh + 1); }
+    // ab 3.195: Bei anderem Gewicht als letztes Mal zählt der Satz eben (sonst hieß es nach 62,5 × 6 „62,5 × 10“, weil es letztes Mal 60 × 10 waren),
+    // und mehr als eben plus die angegebene Reserve wird nie vorgeschlagen.
+    wdh = von && zahl(oben.kg) === zahl(von.kg) ? mehrWdh(oben.kg) : oben.wdh;
+    if (zahl(oben.wdh) > 0 && oben.rir != null) wdh = Math.min(wdh, zahl(oben.wdh) + oben.rir); }
   else if (!warm && pk != null && !(emp && emp.kg === pk)) { kg = pk; wdh = x.ziel || (alt ? alt.wdh : null); } // ab 3.16: ins Plan übernommenes Gewicht
-  else if (!warm && emp && emp.kg != null) { kg = emp.kg; wdh = emp.mehr && alt ? Math.min(alt.wdh + 1, x.bis || alt.wdh + 1) : emp.wdh || x.ziel || (alt ? alt.wdh : null); }
+  else if (!warm && emp && emp.kg != null) { kg = emp.kg; wdh = emp.mehr || emp.wieVor ? mehrWdh(emp.kg) : emp.wdh; wdh = wdh || x.ziel || (von ? von.wdh : null); }
+  else if (!warm && emp && von) { kg = von.kg; wdh = emp.vorsicht ? Math.min(emp.wdh, von.wdh) : mehrWdh(von.kg); } // ab 3.195: ohne Gewicht (Klimmzüge) stand hier jedes Mal dieselbe Zahl
   else if (alt) { kg = alt.kg; wdh = alt.wdh; }
   else if (oben) { const vo = vorschlag(x, i - 1); kg = zahl(oben.kg); wdh = zahl(oben.wdh); if (!(kg >= 0)) kg = vo.kg; if (!(wdh > 0)) wdh = vo.wdh; }
   if (wdh == null && x.ziel) wdh = x.ziel;
@@ -81,6 +94,7 @@ function satzAbhaken(xi, si) {
   const v = vorschlag(x, si), kg = ohneKg ? 0 : s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? v.kg : brauchtGewicht(x.u) ? null : 0, wdh = s.wdh != null && s.wdh !== "" ? zahl(s.wdh) : v.wdh;
   if (kg == null) return gewichtFehlt(xi, si); // ab 3.150: vorher landete still ein Satz ohne Gewicht im Verlauf (null >= 0 ist wahr)
   if (!(kg >= 0) || !(wdh > 0)) { S.hinweis = ohneKg ? "Trag erst die Minuten ein." : "Trag erst Gewicht und Wiederholungen ein."; return render(); }
+  if (typeof S.hinweis === "string" && S.hinweis.startsWith("Trag erst")) S.hinweis = null; // ab 3.200: erledigte Meldung nicht stehen lassen
   s.kg = kg; s.wdh = wdh; s.ok = true; s.am = jetzt(); // ab 3.160: Zeit des Hakens, nur im laufenden Training (siehe vergessenSeit)
   if (s.art !== "w" && istHilfe(x.u)) { // Hilfe: Rekord ist weniger Hilfe, oder bei der wenigsten Hilfe mehr Wiederholungen
     const ort = ortAktuell(x.u), davor = [];
@@ -117,20 +131,24 @@ function uebungenDazu(ids) { for (const u of ids) S.aktiv.uebungen.push({ u, zie
 function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " entfernt."); /* ab 3.88 */ S.aktiv.uebungen.splice(xi, 1); sichern(); render(); }
 // Rückmeldung nach dem Training (ab 2.4, Fabian: „Feedback nach jedem Training und Tipps, zum Beispiel wenn ich stagniere“).
 // Vergleich: bester Satz als geschätztes Maximum (Epley), ohne Zusatzgewicht die meisten Wiederholungen. Stillstand: die letzten 3 Trainings nicht besser als die 3 davor.
-function besterWert(saetze, uid) { const z = saetze.filter(zaehlt), mitKg = istHilfe(uid) || z.some((s) => s.kg > 0); return { wert: Math.max(0, ...z.map((s) => mitKg ? leistung(uid, s.kg, s.wdh) : s.wdh)), wdh: !mitKg, ...(istHilfe(uid) && z.length ? { hilfe: Math.min(...z.map((s) => s.kg)) } : {}) }; }
+function besterWert(saetze, uid) { const z = saetze.filter(zaehlt), mitKg = istHilfe(uid) || z.some((s) => s.kg > 0), gew = (s) => (istHilfe(uid) ? -s.kg : s.kg), last = Math.max(...z.map((s) => (s.wdh >= 3 ? gew(s) : -Infinity))); return { last, reihen: z.filter((s) => gew(s) === last), wert: Math.max(0, ...z.map((s) => mitKg ? leistung(uid, s.kg, s.wdh) : s.wdh)), wdh: !mitKg, ...(istHilfe(uid) && z.length ? { hilfe: Math.min(...z.map((s) => s.kg)) } : {}) }; }
 function trainingRueckmeldung(tr) {
   return tr.uebungen.map((x) => {
     const ort = ortVon(x), jetzt1 = besterWert(x.saetze, x.u), vor = letzteMit(x.u, tr.id, ort, x), neuerBereich = !!vor && !bereichPasst(vor.x, x), alt = vor && !neuerBereich ? besterWert(vor.x.saetze, x.u) : null;
     // ab 3.167: Stillstand je Wiederholungsbereich. Wer wechselt, kommt je Bereich seltener dran, darum dann 16 statt 8 Wochen.
-    const gruppen = bereiche(x.u, ort, tr.start - 112 * 864e5), tage = gruppen ? 112 : 56;
-    const reihe = Object.values(S.db.trainings).filter((t) => t.ende && t.start <= tr.start && t.start >= tr.start - tage * 864e5).sort((a, b) => a.start - b.start) // ab 3.123: nur die letzten Wochen
-      .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u && ortVon(y) === ort && bereichPasst(y, x)).flatMap((y) => y.saetze), x.u).wert).filter((v) => v > 0).slice(-6);
+    const gruppen = bereiche(x.u, ort, tr.start - 112 * 864e5), tage = gruppen ? 112 : 56, frueh = seitPause(tr.start);
+    const reihe = Object.values(S.db.trainings).filter((t) => t.ende && t.start <= tr.start && t.start >= Math.max(frueh, tr.start - tage * 864e5)).filter((t) => !t.leicht).sort((a, b) => a.start - b.start) // ab 3.195 ohne leichte Woche; ab 3.123: nur die letzten Wochen
+      .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u && ortVon(y) === ort && bereichPasst(y, x)).flatMap((y) => y.saetze), x.u)).filter((v) => v.wert > 0).slice(-6);
+    const wert = (a) => Math.max(...a.map((v) => v.wert));
+    // ab 3.195: Nach jeder Steigerung (60 × 10, dann 62,5 × 6) sinkt das geschätzte Maximum kurz, und bei 5 × 5 bleibt es gleich, bis alle Sätze sitzen.
+    // Wer schwerer trainiert oder beim gleichen Gewicht über alle Sätze mindestens 2 Wiederholungen mehr schafft (oder so viel mehr übrig hat), steht nicht still.
+    const weiter = (n, a) => { if (n.last !== a.last) return n.last > a.last; const k = Math.min(n.reihen.length, a.reihen.length), mitRir = [...n.reihen, ...a.reihen].every((s) => s.rir != null), sum = (r) => r.slice(0, k).reduce((p, s) => p + s.wdh + (mitRir ? s.rir : 0), 0); return sum(n.reihen) >= sum(a.reihen) + 2; };
     const e = empfehlung({ u: x.u, ziel: x.ziel, bis: x.bis }), hilfe = istHilfe(x.u), rund = (d) => Math.round(d * 2) / 2;
     const diff = hilfe ? (alt && jetzt1.hilfe != null && alt.hilfe != null ? rund(gewZahl(x.u, jetzt1.hilfe) - gewZahl(x.u, alt.hilfe)) : null)
       : alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? rund(jetzt1.wdh ? jetzt1.wert - alt.wert : gewZahl(x.u, jetzt1.wert) - gewZahl(x.u, alt.wert)) : null;
     const gruppe = gruppen && gruppen.find((g) => g.xs.has(x));
     return { name: uebung(x.u).name, wdh: jetzt1.wdh, hilfe, diff, neuerBereich, einheit: gewEinheit(x.u), bereich: gruppe ? gruppe.name : null,
-      stillstand: reihe.length >= 6 && Math.max(...reihe.slice(3)) <= Math.max(...reihe.slice(0, 3)) * 1.005,
+      stillstand: !tr.leicht && reihe.length >= 6 && wert(reihe.slice(3)) <= wert(reihe.slice(0, 3)) * 1.005 && !reihe.slice(3).some((n) => reihe.slice(0, 3).every((a) => weiter(n, a))),
       naechstes: e ? e.text.replace(/^Letztes Mal/, "Heute").replace(/\. Heute /, ". Nächstes Mal ") : null };
   });
 }
@@ -162,7 +180,7 @@ function trainingBeenden(bisJetzt) {
   if (!tr.uebungen.length) { S.dialog = null; S.hinweis = "Noch kein Satz abgehakt. Hake erst Sätze ab oder verwirf das Training."; return render(); }
   tr.ende = ende; tr.t = jetzt();
   S.db.trainings[tr.id] = tr; S.aktiv = null; stoppeTimer(); S.rirFrage = null;
-  const P = S.db.plan; if (P && !P.weg && tr.vorlage && (P.tage || []).includes(tr.vorlage)) { P.naechster = (P.tage.indexOf(tr.vorlage) + 1) % P.tage.length; P.t = jetzt(); }
+  const P = S.db.plan; if (P && !P.weg && tr.vorlage && (P.tage || []).includes(tr.vorlage)) { planWeiter(P, tr.vorlage); }
   S.planAend = aend && aend.liste.length ? { ...aend, tr: tr.id } : null;
   S.dialog = { art: "fertig", id: tr.id }; // Erfolge ab 3.108 entfernt (Fabian will sie nicht)
   sichern("t-" + monatVon(tr.start)); render();
@@ -196,7 +214,7 @@ function planAenderungen(tr) {
       return;
     }
     da.add(x.vi); const vi = x.vi, getauscht = x.u !== p.u;
-    if (getauscht) liste.push({ typ: "tausch", vi, text: name(x.u) + " statt " + name(p.u), neu: x.u, an: true });
+    if (getauscht) liste.push({ typ: "tausch", vi, text: name(x.u) + " statt " + name(p.u), neu: x.u, warm: Math.min(3, warmN(x)), pausen: pausenFelder(x.saetze), an: true }); // ab 3.189: Aufwärmsätze und Pause je Satz der neuen Übung kommen mit
     if (arbeit && arbeit !== (p.saetze || 3) && !(tr.sanft && arbeit < (p.saetze || 3))) liste.push({ typ: "saetze", vi, text: name(x.u) + ": Sätze", alt: String(p.saetze || 3), neu: arbeit, zeigen: String(arbeit), an: true });
     const pz = p.ziel || standardBereich(p.u).ziel, pb = p.ziel ? p.bis || p.ziel : standardBereich(p.u).bis, xz = x.ziel || pz, xb = x.bis || xz;
     if (!getauscht && (xz !== pz || xb !== pb)) liste.push({ typ: "bereich", vi, text: name(x.u) + ": Wiederholungen", alt: bereich(pz, pb), neu: [xz, xb], zeigen: bereich(xz, xb), an: true });
@@ -224,7 +242,7 @@ function aenderungenUebernehmen() {
   let l = v.uebungen.map((p, vi) => ({ p: { ...p }, vi }));
   for (const a of an) {
     const e = a.vi != null ? l.find((q) => q.vi === a.vi) : null; if (!e) continue;
-    if (a.typ === "tausch") { e.p.u = a.neu; delete e.p.kg; delete e.p.kgT; }
+    if (a.typ === "tausch") { e.p.u = a.neu; delete e.p.kg; delete e.p.kgT; delete e.p.aw; delete e.p.pausen; delete e.p.wpausen; if (a.warm) e.p.aw = a.warm; Object.assign(e.p, a.pausen); } // Angaben der alten Übung gelten nicht für die neue
     else if (a.typ === "saetze") e.p.saetze = a.neu;
     else if (a.typ === "bereich") { e.p.ziel = a.neu[0]; e.p.bis = a.neu[1]; }
     else if (a.typ === "pause") e.p.pause = a.neu;
@@ -263,7 +281,11 @@ function aufwaermLeiter(w, g, n, uid) {
 /* ab 3.185 (Fabian: „Aufwärmsätze werden nicht übernommen“): Die Vorlage merkt sich nur die Anzahl. Gewicht und Wiederholungen kommen vom letzten
    Mal, soweit es unter dem Arbeitsgewicht liegt (mit Hilfe: über der Hilfe), sonst rechnet die Leiter. */
 function aufwaermWieZuletzt(x, w, leiter, n) {
-  const l = letzteMit(x.u, S.aktiv && S.aktiv.id, ortAktuell(x.u), x), alt = l ? l.x.saetze.filter((s) => s.ok && s.art === "w") : [];
+  const ohne = S.aktiv && S.aktiv.id, l = letzteZwei(x.u, ohne, x)[0] || letzteMit(x.u, ohne, ortAktuell(x.u), x), alt = l ? l.x.saetze.filter((s) => s.ok && s.art === "w") : []; // ab 3.195: leichte Woche (ohne Aufwärmsätze) überspringen
+  // ab 3.195: Waren die Sätze vom letzten Mal nur die gerechnete Leiter, wächst sie mit dem Arbeitsgewicht mit (sonst wärmte man sich nach Monaten mit 60 kg noch
+  // mit 20 und 22,5 kg auf). Selbst geänderte Gewichte bleiben, wie sie sind.
+  const erst = l && l.x.saetze.find((s) => s.ok && s.art !== "w"), damals = erst && erst.kg > 0 && !istHilfe(x.u) ? aufwaermLeiter(erst.kg, uebung(x.u).geraet, alt.length, x.u) : [];
+  if (alt.length && damals.length === alt.length && alt.every((s, i) => Math.abs(s.kg - damals[i].kg) < 0.02)) return Array.from({ length: n }, (_, i) => (leiter[i] && alt[i] ? { ...leiter[i], wdh: alt[i].wdh } : leiter[i])).filter(Boolean);
   const passt = (s) => s && s.wdh > 0 && s.kg >= 0 && (istHilfe(x.u) ? s.kg > w : s.kg < w);
   return Array.from({ length: n }, (_, i) => (passt(alt[i]) ? { kg: alt[i].kg, wdh: alt[i].wdh, art: "w", ok: false } : leiter[i])).filter(Boolean);
 }
@@ -320,7 +342,7 @@ function stoppuhr(xi, si) {
   A.stoppuhr = { xi, si, start: jetzt() }; stoppeTimer(); sichern(); render(); tick();
 }
 function reserveSetzen(xi, si, r) { const s = S.aktiv.uebungen[xi].saetze[si]; if (s) s.rir = r; S.rirFrage = null; S.hinweis = reserveHinweis(xi, si, r); sichern(); render(); } /* ab 3.91 mit Rückmeldung */
-function trainingLoeschen(id) { trainingMerken(id); /* ab 3.88 */ S.db.trainings[id] = { id, weg: true, t: jetzt(), start: S.db.trainings[id].start }; sichern("t-" + monatVon(S.db.trainings[id].start)); zeige("verlauf"); }
+function trainingLoeschen(id) { trainingMerken(id); /* ab 3.88 */ planZurueck(S.db.trainings[id]); /* ab 3.197 */ S.db.trainings[id] = { id, weg: true, t: jetzt(), start: S.db.trainings[id].start }; sichern("t-" + monatVon(S.db.trainings[id].start)); zeige("verlauf"); }
 
 /* Pausentimer: rechnet mit der Endzeit, stimmt also auch nach dem Sperren des Handys */
 /* ab 3.159: die laufende Pause übersteht das Neuladen (iPhone beendet die App im Hintergrund), 90-los.js holt sie zurück */
@@ -331,7 +353,7 @@ function timerPlus(sek) { if (!S.timer) return; S.timer.ende += sek * 1000; S.ti
 let tickUhr = null;
 function tick() {
   clearTimeout(tickUhr);
-  if (S.timer && !S.timer.fertig && S.timer.ende <= jetzt()) { S.timer.fertig = true; if (!HUELLE || HUELLE.selbstMelden(S.timer.ende)) { ton("pause"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } setTimeout(() => { if (S.timer && S.timer.fertig) { stoppeTimer(); renderLeise(); } }, 4000); }
+  if (S.timer && !S.timer.fertig && S.timer.ende <= jetzt()) { S.timer.fertig = true; ansage("Pause vorbei, weiter geht's"); if (!HUELLE || HUELLE.selbstMelden(S.timer.ende)) { ton("pause"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } setTimeout(() => { if (S.timer && S.timer.fertig) { stoppeTimer(); renderLeise(); } }, 4000); }
   zielSignal();
   zeichneUhren();
   if (S.timer || S.aktiv) tickUhr = setTimeout(tick, 250);
@@ -341,7 +363,7 @@ function stoppZiel(xi) { const x = S.aktiv.uebungen[xi]; if (!x) return 0; const
 function zielSignal() {
   const l = S.aktiv && S.aktiv.stoppuhr; if (!l) return;
   const z = stoppZiel(l.xi); if (!z || (jetzt() - l.start) / 1000 < z) return;
-  if (!l.gemeldet) { l.gemeldet = true; ton("pause"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+  if (!l.gemeldet) { l.gemeldet = true; ton("pause"); ansage("Zielzeit erreicht"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
   const b = document.querySelector('[data-k="stoppuhr-' + l.xi + '-' + l.si + '"]'); if (b) b.classList.add("ziel-da");
 }
 function zeichneUhren() {

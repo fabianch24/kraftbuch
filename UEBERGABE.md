@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 24.12.2026)
+# Übergabe Kraftbuch (Stand 25.12.2026)
 
 Diese Datei sichert das Wissen aus dem alten Claude-Projekt „Assistent“. Neue Sitzungen lesen sie zuerst, Details stehen in LIESMICH.md (was die App kann, Technik), der Versionsverlauf in doku/aenderungen.md.
 
@@ -28,6 +28,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4` und `trizeps-kabel.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md.
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Android- und iPhone-App in Firebase anlegen, damit die fertige Anmeldung in der App angeht (Fabians Ja vom 24.12.); Kennung `de.kraftbuch.app` bestätigen (danach nie mehr änderbar). Genaue Liste: doku/app-stores.md, Abschnitt 7.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
+- Drei Vorschläge zum Abgleich, oben in doku/ideen.md; am wichtigsten die kostenlose Index-Ausnahme in Firestore.
 
 ## App-Hülle (24.12.)
 Android- und iPhone-App liegen in `huelle/` (Capacitor 9). Vor Arbeit daran [huelle/LIESMICH.md](huelle/LIESMICH.md) lesen. Für jede Änderung in src/ gilt:
@@ -35,6 +36,22 @@ Android- und iPhone-App liegen in `huelle/` (Capacitor 9). Vor Arbeit daran [hue
 - Nach Änderungen an Pause, Zurück, Teilen oder Speichern auch `node tests/huelle_test.js` laufen lassen.
 
 ## Stand
+- 25.12.: 3.201.0 = „Nur Kurzhanteln“ (Koordinator, unter „Anpassen“): `passtDaheim`/`DAHEIM_BODEN` in src/37-plan.js; neue Bodenübungen dort eintragen.
+- 25.12.: 3.200.0 = Erster Eindruck mit leerem Speicher. `ganzNeu()` klappt die Start-Vorlagen ein (Tests: erst `vorlagen-auf`). Eigene Geräte ohne Bild stehen in `UEBUNGEN` (src/10-kern.js).
+- 25.12.: 3.199.0 = Einstellungen und Sicherung durchgespielt. Sicherung liegt in src/27-sicherung.js; neue Sammlung oder neues Pflichtfeld in `SICHER_PRUEFEN` mitziehen, Sätze mit Zahlen mit `zwei(de, en)`. Test: `node tests/sicherung_test.js`.
+- 25.12.: 3.198.0 = Übungssuche und Katalog geprüft. Neue Gym-Wörter in `SYNONYME`/`WENDUNGEN` (src/30-ansichten.js), Datenfehler des Datensatzes in `KORREKTUR` (werkzeug/katalog.py). Test: `node tests/suche_test.js`.
+- 25.12.: 3.197.0 = „Mein Plan“ im Alltag durchgespielt. Welcher Plantag dran ist, nur über `planNaechster(P)`/`planTage(P)` lesen und über `planWeiter` setzen (src/30-ansichten.js), gelöschte Tage bleiben in `P.tage` stehen. „Tag N“ mit `tagWort(i)` schreiben. Test: `node tests/plan_test.js` (läuft in gym_test mit).
+- 25.12.: 3.196.0 = Verlauf und Auswertung durchgespielt. Rekorde gespeicherter Trainings kommen aus `rekordMarken()` (src/10-kern.js), nur über `istRekord(uid, s)` lesen; `s.rekord` gilt nur im laufenden Training. Ohne Gewicht/Zeit-Übungen: `nurWdh(uid)`. Test: `node tests/auswertung_test.js` (läuft in gym_test mit). CSS-Klassennamen vor neuem Stil mit `grep` prüfen (`.kal-tag` war doppelt).
+- 25.12.: 3.195.0 = Steigerung über 12 Wochen mit erfundenen Nutzern geprüft (Liste in doku/aenderungen.md). Wer an `empfehlung`, `vorschlag` oder `trainingRueckmeldung` etwas ändert: `node tests/steigerung_test.js` (2 Sekunden, `lang` zeigt jedes Training). Felder der Empfehlung: `mehr` (+1 Wiederholung), `grenze` (Obergrenze statt `bis`), `wieVor` (Wiederholungen vom vorletzten Mal), `vorsicht` (nach Pause). Zum Rechnen `letzteZwei` nehmen (ohne leichte Woche), `letzteMit` nur für die Anzeige „Zuletzt“. Vorschläge zur Trainingslogik, die Fabian entscheiden soll, stehen in doku/ideen.md.
+- 25.12.: 3.194.0 = „Nach oben/unten“ im Übungsmenü nur für Tastatur und Vorlesen (`nur-tastatur`, `uebungSchieben`), Supersatz bleibt als Block. Sichtbar bleibt nur der Langdruck (Fabian, 3.111).
+- 25.12.: 3.193.0 = bedienbar für alle (src/05-bedienbar.js): Fokus wird nach `render()` über `data-k` zurückgesetzt (neue Knöpfe also immer mit `data-k`), Meldungen über `ansage()`, Schriftgrößen in stil.css in rem. Falle beim Testen: mit „Bewegung reduzieren“ kurz warten, bevor man neue Stile ausliest. Test: `node tests/bedienbar_test.js`.
+- 25.12.: 3.192.0 = KI-Antworten geprüft (ki/kern.mjs): Studienauswahl über Themenwörter (`THEMA_WORT`; neues Studienthema dort eintragen), Regeln für Schmerzen/Abnehmen/eigene Zahlen, Englisch für Fragen und Essen. Neue Server-Meldungen in src/i18n_fix.json ergänzen. Testfragen ohne App-Schlüssel: `ki_frage` der KI-Zentrale mit demselben System-Text; Fotos mit `bild_ansehen` gegen Nutrition5k (Schätzungen lagen nah dran).
+- 25.12.: 3.191.0 = Abgleich neu geordnet, Regeln oben in src/11-abgleich.js. Eigene Dokumente (gym-stamm, gym-t-…, gym-essen, gym-foto-…) nur über `austauschen` bzw. eine Transaktion schreiben, nie direkt mit setDoc; löschen nur mit `weg: true`. Jede Änderung an einem Eintrag, am Plan oder an `einst` braucht `t = jetzt()`, daran erkennt `sichern()`, was hochmuss. Neue Sammlung: in `STAMM_FELDER` eintragen. Prüfen: `node tests/abgleich_test.js 45` (läuft kurz in gym_test mit, auch gegen ältere Fassung oder Emulator). Nachgebaute Clouds in Tests brauchen `tests/wolke.js`.
+- 24.12.: 3.190.0 = Essen, Laufen, Körperwerte durchgespielt. Test: `node tests/koerper_test.js`.
+- 24.12.: 3.189.0 = ganzes Training und zwei Geräte durchgespielt. Fenster mit Eingabe: bei offener Tastatur gilt `--vv-h` (stil.css).
+- 24.12.: 3.188.0 = Vorlagen-Editor eingeklappt (`S.para.offen` = offene Übung, `viewVorlage`). Tests, die dort Felder anfassen, erst `v-auf-N` antippen. Test-Falle: Haken erst nach `blur()` antippen (`satz()`), sonst trifft Playwright ihn durch den Spalt zwischen Pausen- und Tastaturleiste.
+- 24.12.: 3.187.0 = aufgeräumt: Nebenaktionen nach dem Training und im Verlauf in Reihen (`.knopf-reihe`), „Kürzer?“ statt Uhr-Symbol, „Vorziehen“ in Mein Plan, „Erholt sich noch“ kürzer. Offene Punkte dazu in doku/ideen.md.
+- 24.12.: 3.186.0 = eigene Übung mit einer anderen zusammenlegen (src/26-zusammenlegen.js). Die eigene bekommt `zu`, `umziehen()` rechnet bei jedem Speichern, Start und Abgleich um und merkt sich die Herkunft in `x.von`. Dabei `t` der Trainings nie ändern, sonst verliert ein zweites Gerät ungesicherte Sätze. Eigene Übungen auflisten: `!istUmgezogen(id)` mitprüfen. Wer `x.u` aus einem Eintrag ausliest, bekommt immer schon die richtige. Test: `node tests/zusammenlegen_test.js` (läuft in gym_test mit).
 - 24.12.: 3.185.0 = Fehler aus Fabians Training. Feld „Gym/Gerät“ ist aus der Oberfläche raus (Fabian: „soll komplett weg“), nicht wieder einbauen. Aufwärmsätze aus dem letzten Mal (`aufwaermWieZuletzt`). Leisten bei Tastatur hängen an `--vv-top + --vv-h`, nicht an der Fensterhöhe. Falle: Verschieben per Skript beim Antippen ohne offene Tastatur lässt Tests ins Leere klicken.
 - 24.12.: 3.182.0 = feste Notiz je Vorlage (`v.notiz`, `notizZurVorlage`/`vorlageNotizTeil` in src/43-extras.js, beim Teilen Feld `no`). Nächste Punkte: doku/ideen.md.
 - 24.12.: 3.180.0 = Notiz vom letzten Training derselben Vorlage steht beim nächsten Mal oben (`notizVomLetzten` in src/43-extras.js). Nächste Punkte: doku/ideen.md.

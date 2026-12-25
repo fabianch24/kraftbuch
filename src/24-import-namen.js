@@ -9,7 +9,7 @@ const IMPORT_NAMEN = {
   "butterfly": "chest fly|butterfly pec deck|pec deck machine|butterfly machine|butterfly maschine", "db-fly": "chest fly dumbbell|fliegende kurzhantel", "machine-chest-fly": "chest fly machine", "incline-dumbbell-fly": "incline chest fly dumbbell", "decline-db-fly": "decline chest fly dumbbell",
   "crossover": "cable crossover|cable fly crossovers", "dips": "chest dip|triceps dip|dip", "assisted-dips": "chest dip assisted|triceps dip assisted|assisted dip machine", "weighted-dips": "chest dip weighted|triceps dip weighted", "bench-dips": "bench dip",
   "liegestuetze": "push up", "knee-push-ups": "push up knees|knee push up", "close-grip-push-ups": "push up close grip", "diamond-push-ups": "diamond push up", "decline-push-up": "decline push up", "incline-push-ups": "incline push up",
-  "db-pullover": "pullover dumbbell", "kreuzheben": "deadlift barbell|kreuzheben langhantel", "dumbbell-deadlift": "deadlift dumbbell", "hex-bar-deadlift": "deadlift trap bar|trap bar deadlift", "sumo-deadlift": "sumo deadlift barbell|sumo deadlift",
+  "db-pullover": "pullover dumbbell", "pullover-maschine": "pullover machine", "schraeg-brustpresse": "incline chest press machine", "belt-squat": "belt squat machine|belt squat", "pendulum-squat": "pendulum squat machine|pendulum squat", "kreuzheben": "deadlift barbell|kreuzheben langhantel", "dumbbell-deadlift": "deadlift dumbbell", "hex-bar-deadlift": "deadlift trap bar|trap bar deadlift", "sumo-deadlift": "sumo deadlift barbell|sumo deadlift",
   "rdl": "romanian deadlift barbell|romanian deadlift|rumänisches kreuzheben langhantel", "kh-rdl": "romanian deadlift dumbbell|rumänisches kreuzheben kurzhantel", "stiff-leg-deadlift": "stiff leg deadlift barbell",
   "single-leg-romanian-deadlift": "single leg romanian deadlift dumbbell", "deficit-deadlift": "deficit deadlift barbell", "rack-pull": "rack pull barbell", "good-morning": "good morning barbell",
   "hyperext": "back extension|back extension hyperextension|hyperextension", "machine-back-extension": "back extension machine",
@@ -50,7 +50,7 @@ const IMPORT_NAMEN = {
   "smith-machine-bent-over-row": "smith machine row",
 };
 // Ähnlich, aber nicht dasselbe: wird nur vorgeschlagen, nie still übernommen.
-const IMPORT_AEHNLICH = { "brustpresse": "incline chest press machine|iso lateral chest press machine", "db-pullover": "pullover machine", "chest-supported-machine-row": "iso lateral row machine|low row machine|high row machine",
+const IMPORT_AEHNLICH = { "schraeg-brustpresse": "iso lateral incline press machine", "brustpresse": "iso lateral chest press machine", "chest-supported-machine-row": "iso lateral row machine|low row machine|high row machine",
   "hack-squat": "squat machine", "reverse-lunge": "reverse lunge dumbbell" };
 // Deutsche Wörter auf die englischen der Exporte, damit beide Sprachen denselben Schlüssel ergeben. Reihenfolge zählt (lange zuerst).
 const IMPORT_WORTE = [["schragbankdrucken", "incline bench press"], ["bankdrucken", "bench press"], ["schulterdrucken", "shoulder press"], ["trizeps ?drucken", "triceps pushdown"], ["bi[cz]eps? ?curls?", "bicep curl"],

@@ -1,20 +1,35 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.182.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 25.12.2026, Version 3.195.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
-Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182 erledigt.
+Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182, das Zusammenlegen eigener Übungen mit 3.186 erledigt.
 
-1. **Eigene Übung in eine Katalog-Übung überführen** (Verlauf zieht mit): Wunsch bei Strong, hilft nach einem Import. Erst sinnvoll mit Rückfrage und Rückweg.
-2. **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
+1. **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
+- Adduktoren und Unterarme zählen nicht in „Sätze pro Muskel“; zwei weitere Zeilen dort würden es voller machen.
 
 Nicht übernommen: Video je Satz und Erholungs-Schätzung je Muskel (viel Aufwand, wenig belegt), Apple-Watch (erst mit der Store-App).
+
+Aus der Prüfung der Steigerung (3.195, 25.12.), verändern Fabians eigenes Training, deshalb nur mit seinem Ja:
+- **Schneller hochgehen:** Heute steigt das Gewicht erst, wenn alle Sätze am oberen Ende sind (3 × 10). Der letzte Satz hinkt meist 1 bis 2 Wiederholungen hinterher, Fortgeschrittene hängen dadurch wochenlang am selben Gewicht. Vorschlag: Es reicht, wenn der erste Satz das obere Ende und die anderen mindestens die Mitte schaffen. Für den Muskelaufbau ist beides ähnlich gut (Plotkin u. a. 2022), es fühlt sich nur schneller an.
+- **Leichte Woche seltener vorschlagen:** Heute nach 6 Wochen am Stück. In einer Studie brachte eine Woche ganz ohne Training in der Mitte von 9 Wochen keinen Vorteil beim Muskel und etwas weniger Kraft (Coleman u. a. 2024). Vorschlag: nur vorschlagen, wenn mehrere Übungen stillstehen.
+- **Pyramide (40, 50, 60 kg):** Die App schlägt für alle Sätze das schwerste Gewicht vor. Vorschlag: je Satz das Gewicht vom letzten Mal, wenn es absichtlich anstieg.
+
+Aus der Prüfung des Abgleichs (3.191, 25.12.), brauchen Fabians Ja:
+- **Index-Ausnahme in Firestore (kostenlos, ein Klickweg, keine Datenänderung):** Firestore legt für jedes Feld jeder Mahlzeit Suchindizes an, höchstens 40.000 je Dokument. Bei drei Mahlzeiten am Tag mit Makros ist `gym-essen` nach rund 16 Monaten voll und lässt sich dann nicht mehr hochladen (gerechnet, nicht gemessen). Lösung: Firebase-Konsole › Firestore › Indexe › Einzelfeld › Ausnahme für die Sammlung `daten`, Felder `essen`, `koerper`, `trainings`, `vorlagen`, `uebungen`, `notizen`, `einst`, alles aus. Die App fragt diese Felder nie ab.
+- **Anderes Konto auf demselben Gerät:** Meldet sich jemand mit einem zweiten Google-Konto an, wandern die Trainings auf dem Gerät mit in dieses Konto. Vorschlag: vorher fragen „Trainings dieses Geräts übernehmen?“ (betrifft die Anmeldung).
+- **Konto löschen mit zweitem Gerät:** Ist ein zweites Gerät noch angemeldet, kann es bis zu eine Stunde lang seine Daten wieder hochladen. Vorschlag: beim Löschen eine Sperrmarke setzen (betrifft Anmeldung und Datenlöschung).
 
 Klein, braucht Fabians Ja (Firestore-Regeln): Wer sein Konto löscht, nachdem eine Freundschaft schon beendet war, hinterlässt bei alten Beiträgen sein „Stark“ (nur eine zufällige Kennung, kein Name).
 
 Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierfach gedrosselter Prozessor, keine Ansicht über 0,4 s), Dunkelmodus, Kontrast (axe, WCAG AA, 16 Ansichten), Sicherung speichern und laden. Freunde und Feed am 24.12. im Emulator durchgespielt (3.178), Vorlesen nur mit axe, KI-Funktionen nur über die vorhandenen Tests.
 
+## Aufgeräumt-Durchgang (3.187, 24.12.): noch offen
+- Startseite mit Plan: „Vorschlag für heute“ steht neben dem Plan als zweiter Vorschlag. Vorschlag an Fabian: mit Plan nur noch unter „Vorlagen“ zeigen (nicht entfernen).
+- Training: je Übung eine eigene Zeile für Variante und Notiz; bei nur selten gewechselter Variante könnte sie ins „…“-Menü (Fabian hat die Auswahl gewollt, erst fragen).
+
 ## Nur bei Bedarf
+- Neuer Plan übernimmt nur getauschte Übungen. Selbst hinzugefügte Übungen, Sätze und Pausen an den alten Tagen gehen verloren (beim Durchspielen 3.197 gesehen).
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.
 
 ## Erst mit der Store-App
@@ -37,6 +52,7 @@ Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierf
 Fachleute-Zahlen dazu, warum Leute aufhören, waren in den gefundenen Artikeln ohne Beleg und stehen deshalb nicht hier.
 
 ## Quellen (abgerufen 24.12.2026)
+- Steigerung (25.12.): Plotkin 2022 https://pubmed.ncbi.nlm.nih.gov/36199287/, Schoenfeld 2021 https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/, McMaster 2013 https://pubmed.ncbi.nlm.nih.gov/23529287/, Halonen 2024 https://pubmed.ncbi.nlm.nih.gov/39364857/, Coleman 2024 https://pubmed.ncbi.nlm.nih.gov/38274324/, ACSM 2026 https://acsm.org/resistance-training-guidelines-update-2026/
 - Hevy, deutsche Bewertungen: https://apps.apple.com/de/app/hevy-gym-trainingstagebuch/id1458862350?see-all=reviews
 - Hevy-Test (Schwächen für Anfänger): https://repreturn.com/hevy-app-review/
 - Strong, App Store: https://apps.apple.com/gb/app/id464254577
@@ -51,4 +67,5 @@ Fachleute-Zahlen dazu, warum Leute aufhören, waren in den gefundenen Artikeln o
 - Hevy, was Nutzer wünschten und Hevy im Herbst 2026 lieferte (Notizen auf drei Ebenen): https://www.hevyapp.com/community-updates/october-26/
 - Strong, Bewertungen (Notizen vom letzten Mal, Übungen zusammenführen und umbenennen): https://justuseapp.com/en/app/464254577/strong-workout-tracker-gym-log/reviews
 - Hevy aus Sicht eines Mitbewerbers: https://mesostrength.com/blog/hevy-app-review
+- Doppelte Übungen zusammenlegen, Wunsch bei ABC Trainerize (Verlauf, Bestwerte und Pläne sollen mitziehen): https://ideas.abcfitness.com/forums/167887-coach-trainer-abc-trainerize/suggestions/50784086-merge-exercises-in-exercise-library
 - Ältere Auswertung: doku/nachtschicht.md

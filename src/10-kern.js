@@ -1,4 +1,4 @@
-/* ---------- Kraftbuch: Kern (Daten, Übungen, Rechnen, Speichern, Abgleich) ----------
+/* ---------- Kraftbuch: Kern (Daten, Übungen, Rechnen, Anmeldung; Speichern und Abgleich in 11-abgleich.js) ----------
    Daten: S.db = { uebungen (eigene), vorlagen, trainings, einst }, jedes Element mit id und t (Zeit der letzten Änderung).
    Gelöschtes bleibt als { id, weg: true, t }, damit das Löschen auf andere Geräte kommt. Das laufende Training liegt in S.aktiv. */
 function h(tag, attrs, ...kids) {
@@ -29,6 +29,7 @@ const ls = {
 const zahl = (x) => { if (x == null || String(x).trim() === "") return NaN; const n = Number(String(x).trim().replace(",", ".")); return isFinite(n) ? n : NaN; };
 // ab 3.169: Datum und Zahlen in der Sprache der Oberfläche (render() setzt <html lang> nach einst.sprache)
 const englisch = () => document.documentElement.lang === "en", gebiet = () => (englisch() ? "en-GB" : "de-DE");
+const tagWort = (i) => (englisch() ? "Day " : "Tag ") + (i + 1); // ab 3.197: „Tag“ blieb im Englischen stehen (auch ein englisches Wort)
 const kgEingabe = (n) => (Math.round(n * 100) / 100).toLocaleString(gebiet(), { maximumFractionDigits: 2, useGrouping: false }); // für Eingabefelder, ohne Tausenderzeichen
 const kgText = (n) => (Math.round(n * 100) / 100).toLocaleString(gebiet(), { maximumFractionDigits: 2 });
 // ab 3.111 (Fabian: Kollege in Serbien hat Geräte mit Pfund): Pfund nur als Eingabe/Anzeige im Training, je Übung umschaltbar (einst.lb = { übungId: true }); gespeichert wird immer kg
@@ -48,7 +49,8 @@ const GERAETE = { lh: "Langhantel", kh: "Kurzhantel", ma: "Maschine", ka: "Kabel
 const UEBUNGEN = Object.fromEntries([
   ["bankdruecken", "Bankdrücken", "Brust", "lh"], ["schraegbank", "Schrägbankdrücken", "Brust", "lh"], ["kh-bank", "Kurzhantel-Bankdrücken", "Brust", "kh"],
   ["kh-schraeg", "Schrägbankdrücken mit Kurzhanteln", "Brust", "kh"], ["butterfly", "Butterfly an der Maschine", "Brust", "ma"], ["crossover", "Kabelzug-Crossover", "Brust", "ka"],
-  ["brustpresse", "Brustpresse", "Brust", "ma"], ["dips", "Dips", "Brust", "kg"], ["liegestuetze", "Liegestütze", "Brust", "kg"],
+  ["brustpresse", "Brustpresse", "Brust", "ma"], ["schraeg-brustpresse", "Schrägbank-Brustpresse", "Brust", "ma"], ["pullover-maschine", "Pullover-Maschine", "Rücken", "ma"],
+  ["belt-squat", "Belt Squat", "Beine", "ma"], ["pendulum-squat", "Pendulum Squat", "Beine", "ma"], // ab 3.200: häufige Geräte, die RepDB nicht hat (ohne Bild) ["dips", "Dips", "Brust", "kg"], ["liegestuetze", "Liegestütze", "Brust", "kg"],
   ["kreuzheben", "Kreuzheben", "Rücken", "lh"], ["lh-rudern", "Langhantelrudern", "Rücken", "lh"], ["klimmzuege", "Klimmzüge", "Rücken", "kg"],
   ["latziehen", "Latziehen", "Rücken", "ka"], ["kabelrudern", "Rudern am Kabel", "Rücken", "ka"], ["kh-rudern", "Einarmiges Kurzhantelrudern", "Rücken", "kh"],
   ["tbar", "T-Bar-Rudern", "Rücken", "lh"], ["hyperext", "Hyperextensions", "Rücken", "kg"], ["facepull", "Face Pulls", "Rücken", "ka"],
@@ -65,6 +67,7 @@ const UEBUNGEN = Object.fromEntries([
   ["kh-rdl", "Rumänisches Kreuzheben mit Kurzhanteln", "Beine", "kh"], ["vorgebeugt-seitheben", "Vorgebeugtes Seitheben", "Schultern", "kh"], ["kh-waden", "Wadenheben mit Kurzhanteln", "Beine", "kh"],
   ["kabelcurl-einarmig", "Einarmiger Bizepscurl am Kabel", "Arme", "ka"], // ab 3.17 (Fabian), Variante von Bizepscurl
 ].map(([id, name, gruppe, geraet]) => [id, { id, name, gruppe, geraet }]));
+for (const [id, en] of [["schraeg-brustpresse", "Incline Chest Press Machine"], ["pullover-maschine", "Pullover Machine"], ["belt-squat", "Belt Squat"], ["pendulum-squat", "Pendulum Squat"]]) UEBUNGEN[id].name_en = en;
 UEBUNGEN["sz-schraeg-skull"].alt = "Skullcrusher mit SZ-Stange auf der Schrägbank"; // ab 3.162 früherer Name (die übrigen stehen in werkzeug/namen_alt.json)
 /* Muskeln für „Sätze pro Muskel“: Hauptmuskel zählt einen Satz, Hilfsmuskel einen halben */
 const MUSKELN = [["brust", "Brust"], ["lat", "Breiter Rücken"], ["oben", "Oberer Rücken"], ["unten", "Unterer Rücken"], ["sv", "Vordere Schulter"], ["ss", "Seitliche Schulter"], ["sh", "Hintere Schulter"],
@@ -73,7 +76,7 @@ const MUSKEL_NAME = Object.fromEntries(MUSKELN);
 const MUSKEL_VON = {
   "sz-schraeg-skull": "trizeps|", "kabelcurl-einarmig": "bizeps|",
   bankdruecken: "brust|trizeps sv", schraegbank: "brust sv|trizeps", "kh-bank": "brust|trizeps sv", "kh-schraeg": "brust sv|trizeps", butterfly: "brust|sv", crossover: "brust|sv",
-  brustpresse: "brust|trizeps sv", dips: "brust trizeps|sv", liegestuetze: "brust|trizeps sv", kreuzheben: "po ham unten|quad oben", "lh-rudern": "lat oben|sh bizeps unten",
+  brustpresse: "brust|trizeps sv", "schraeg-brustpresse": "brust sv|trizeps", "pullover-maschine": "lat|brust trizeps", "belt-squat": "quad po|ham", "pendulum-squat": "quad po|", dips: "brust trizeps|sv", liegestuetze: "brust|trizeps sv", kreuzheben: "po ham unten|quad oben", "lh-rudern": "lat oben|sh bizeps unten",
   klimmzuege: "lat|bizeps oben", latziehen: "lat|bizeps oben", kabelrudern: "oben lat|bizeps sh", "kh-rudern": "lat oben|bizeps sh", tbar: "oben lat|bizeps sh", hyperext: "unten po|ham",
   facepull: "sh oben|", kniebeugen: "quad po|unten", frontkniebeugen: "quad|po oben", beinpresse: "quad po|", rdl: "ham po|unten", "kh-rdl": "ham po|unten", ausfall: "quad po|ham",
   bulgarisch: "quad po|ham", beinstrecker: "quad|", beinbeuger: "ham|", hipthrust: "po|ham", waden: "waden|", "kh-waden": "waden|", goblet: "quad po|",
@@ -82,6 +85,9 @@ const MUSKEL_VON = {
   "enges-bank": "trizeps brust|sv", crunches: "bauch|", beinheben: "bauch|", kabelcrunch: "bauch|", abroller: "bauch|lat",
 };
 const GRUPPE_MUSKELN = { Brust: "brust|trizeps sv", "Rücken": "lat oben|bizeps", Beine: "quad po|ham", Schultern: "sv ss|trizeps", Arme: "bizeps trizeps|", Bauch: "bauch|" };
+// ab 3.198: Adduktoren und Unterarme zählen in der Auswertung nicht, stehen aber an der Übung und in der Suche (vorher stand dort kein Muskel)
+const WEITERE_MUSKELN = { add: "Adduktoren", unterarm: "Unterarme" };
+const weitereMuskeln = (uid) => (KATALOG[uid] && !MUSKEL_VON[uid] ? KATALOG[uid].haupt.split(" ").map((k) => WEITERE_MUSKELN[k]).filter(Boolean) : []);
 function muskelnVon(uid) {
   const k = !MUSKEL_VON[uid] && KATALOG[uid], m = (MUSKEL_VON[uid] || (k ? k.haupt + "|" + k.hilf : GRUPPE_MUSKELN[uebung(uid).gruppe]) || "|").split("|"), gilt = (x) => !!MUSKEL_NAME[x];
   return { haupt: m[0].split(" ").filter(gilt), hilf: (m[1] || "").split(" ").filter(gilt) };
@@ -103,7 +109,7 @@ const EINST_START = { pause: 90, schritt: 2.5, stange: 20, szStange: 10, reserve
 // Pause je Übung (ab 2.3, Fabian): große Grundübungen 2:30, andere Grundübungen 2:00, Isolationsübungen 1:15. Grundlage: Bei Grundübungen
 // bringen längere Pausen (etwa 2 bis 3 Minuten) mehr Kraft und Muskelaufbau als 1 Minute (Schoenfeld et al. 2016; Grgic et al. 2017).
 const GRUND_GROSS = new Set(["kreuzheben", "kniebeugen", "frontkniebeugen", "beinpresse", "rdl", "kh-rdl", "bankdruecken", "schraegbank", "lh-rudern", "hipthrust", "bulgarisch", "tbar"]);
-const GRUND = new Set([...GRUND_GROSS, "kh-bank", "kh-schraeg", "brustpresse", "dips", "liegestuetze", "klimmzuege", "latziehen", "kabelrudern", "kh-rudern", "ausfall", "goblet", "schulterdruecken", "kh-schulter", "arnold", "enges-bank"]);
+const GRUND = new Set([...GRUND_GROSS, "kh-bank", "kh-schraeg", "brustpresse", "dips", "liegestuetze", "klimmzuege", "latziehen", "kabelrudern", "kh-rudern", "ausfall", "goblet", "schulterdruecken", "kh-schulter", "arnold", "enges-bank", "schraeg-brustpresse", "belt-squat", "pendulum-squat"]);
 const pauseFuer = (u) => { const k = KATALOG[u];
   if (S.db.einst.pauseAuto === false || (!UEBUNGEN[u] && !k)) return S.db.einst.pause || 90;
   if (k) return k.art !== "v" ? 75 : (k.geraet === "lh" || k.geraet === "sm") && /quad|ham|po|brust|lat/.test(k.haupt) ? 150 : 120;
@@ -138,8 +144,8 @@ function naechstesGewicht(kg, g, stufen, uid) { // auf das nächste machbare Gew
   const basis = stangeVon(g, uid);
   if (uid && istLb(uid) && hatStange(g)) { const b = kgZuLb(basis); return lbZuKg(Math.max(b, Math.round((Math.round((kgZuLb(kg) - b) / 5) + stufen) * 500) / 100 + b)); } // Pfund-Scheiben: 5-lb-Schritte ab der Stange
   if (uid && istLb(uid)) { const lb = kgZuLb(kg) / 5, n = stufen > 0 ? Math.floor(lb + 0.02) : stufen < 0 ? Math.ceil(lb - 0.02) : Math.round(lb); return lbZuKg(Math.max(0, (n + stufen) * 5)); } // ab 3.167: auch ohne Stange in 5-lb-Schritten
-  const s = gewichtsSchritt(g);
-  return Math.max(basis, Math.round(((Math.round((kg - basis) / s) + stufen) * s + basis) * 100) / 100);
+  const s = gewichtsSchritt(g), r = (kg - basis) / s, n = stufen > 0 ? Math.floor(r + 0.02) : stufen < 0 ? Math.ceil(r - 0.02) : Math.round(r); // ab 3.195 wie bei Pfund: nach 12 kg kommen 12,5 kg, nicht 15
+  return Math.max(basis, Math.round(((n + stufen) * s + basis) * 100) / 100);
 }
 // Richtwerte Arbeitssätze pro Muskel und Woche (ab 2.3): Studien sehen meist 10 bis 20 Sätze als guten Bereich (Schoenfeld, Ogborn & Krieger 2017;
 // Baz-Valle et al. 2022). Muskeln, die bei Grundübungen stark mitarbeiten (vordere Schulter, unterer Rücken), brauchen weniger eigene Sätze. Hilfsmuskeln zählen halb.
@@ -163,7 +169,7 @@ function bevorzugteVariante(id) { // zuletzt trainierte Variante der Gruppe, son
   for (const tr of trainingsNeu()) { const x = tr.uebungen.find((y) => ids.includes(y.u)); if (x) return x.u; }
   return id;
 }
-const alleUebungen = () => [...Object.values(UEBUNGEN).filter((u) => !verborgeneVariante(u)), ...Object.values(S.db.uebungen).filter((u) => !u.weg), ...Object.values(KATALOG).filter((u) => !u.aus && !verborgeneVariante(u))].map(lokal).sort((a, b) => listenName(a).localeCompare(listenName(b), "de")); // ab 3.28 eine alphabetische Liste
+const alleUebungen = () => [...Object.values(UEBUNGEN).filter((u) => !verborgeneVariante(u)), ...Object.values(S.db.uebungen).filter((u) => !u.weg && !istUmgezogen(u.id)), ...Object.values(KATALOG).filter((u) => !u.aus && !verborgeneVariante(u))].map(lokal).sort((a, b) => listenName(a).localeCompare(listenName(b), "de")); // ab 3.28 eine alphabetische Liste
 const lebend = (obj) => Object.values(obj).filter((x) => x && !x.weg);
 // ab 3.62: zwischengespeichert, solange sich die Trainings nicht ändern (Schlüssel: Objekt, Anzahl, Summe aus t und start). Nicht verändern, nur lesen.
 let trCache = { db: null, key: "", liste: [] };
@@ -188,7 +194,35 @@ function leistung(uid, kg, wdh) {
   return Math.max(1, koerper - kg) * (1 + wdh / 30);
 }
 // Rekord eines Satzes: Vor 3.151 gemerkte Rekorde an Assistenzmaschinen galten für mehr Hilfe und zählen nicht.
-const istRekord = (uid, s) => !!s.rekord && (!istHilfe(uid) || s.rekord.every((r) => r === "weniger Hilfe" || r === "Wiederholungen"));
+// ab 3.196: Für gespeicherte Trainings wird der Rekord aus dem Verlauf neu gerechnet (rekordMarken). Der beim Abhaken gemerkte s.rekord stimmte
+// nach Bearbeiten, Löschen, Nachtragen oder Import nicht mehr und gilt nur noch im laufenden Training.
+const istRekord = (uid, s) => { const m = rekordMarken(); if (m.has(s)) return m.get(s);
+  return !!s.rekord && (!istHilfe(uid) || s.rekord.every((r) => r === "weniger Hilfe" || r === "Wiederholungen")); };
+let rekCache = { liste: null, m: new WeakMap() }, rekFrisch = false; // einmal je Durchlauf prüfen, sonst wird die Übersicht mit vielen Trainings träge
+function rekordMarken() { // je Satz: war er damals ein Rekord? Dieselben Regeln wie satzAbhaken, älteste Trainings zuerst
+  if (rekFrisch) return rekCache.m;
+  const liste = trainingsNeu(); rekFrisch = true; queueMicrotask(() => { rekFrisch = false; }); if (rekCache.liste === liste) return rekCache.m;
+  const m = new WeakMap(), stand = new Map();
+  for (let i = liste.length - 1; i >= 0; i--) {
+    const da = new Set();
+    for (const x of liste[i].uebungen) {
+      const k = x.u + "|" + ortVon(x), hilfe = istHilfe(x.u); let r = stand.get(k);
+      if (!r) stand.set(k, (r = { kg: 0, e1rm: 0, vol: 0, min: Infinity, wdh: 0, frueher: false }));
+      for (const s of x.saetze) {
+        let neu = false;
+        if (zaehlt(s)) {
+          const e = e1rm(s.kg, s.wdh);
+          neu = r.frueher && (hilfe ? s.kg < r.min || (s.kg === r.min && s.wdh > r.wdh) : s.kg > 0 && (s.kg > r.kg || e > r.e1rm + 0.01 || s.kg * s.wdh > r.vol));
+          if (s.kg < r.min) { r.min = s.kg; r.wdh = s.wdh; } else if (s.kg === r.min) r.wdh = Math.max(r.wdh, s.wdh);
+          r.kg = Math.max(r.kg, s.kg); r.e1rm = Math.max(r.e1rm, e); r.vol = Math.max(r.vol, s.kg * s.wdh);
+        }
+        m.set(s, neu); if (s.ok) da.add(r);
+      }
+    }
+    for (const r of da) r.frueher = true;
+  }
+  rekCache = { liste, m }; return m;
+}
 /* ab 3.155: Eine Zählregel. Eingetragen wird das Gewicht einer Hantel und die Wiederholungen je Seite. Beim bewegten Gewicht zählt beides mit.
    ab 3.171 (Fabian: „Ja“): Auch ältere und importierte Trainings (ohne tr.je) rechnen so. Nur die Auswertung, gespeichert bleibt alles.
    Wer früher anders eingetragen hat, schaltet es in Einstellungen › Training ab (einst.altJe = false).
@@ -207,7 +241,7 @@ function volumen(tr) { let v = 0; for (const x of tr.uebungen) if (!istHilfe(x.u
 // ab 3.123 (Fabian: anderes Gym oder andere Maschine → andere Gewichte): optionales Gym/Gerät je Übung (einst.ort[uid] aktuell, x.ort im Training).
 // Rekorde, Verlauf, Empfehlung und Stillstand rechnen nur mit Trainings desselben Ortes; ohne Angabe gilt "" (alle bisherigen Trainings).
 const ortAktuell = (uid) => ((S.db.einst.ort || {})[uid] || "").trim();
-const ortVon = (x) => (x.ort || "").trim();
+const ortVon = (x) => (x.von ? ortAktuell(x.u) : (x.ort || "").trim()); // ab 3.186: Zusammengelegtes zählt immer mit, sonst fehlte es in Kurve und Bestwerten
 function rekorde(uid, ohne, ort) {
   const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null }, hilfe = istHilfe(uid); let best = 0;
   if (hilfe) r.kg = null; // mit Hilfe: die wenigste; kein Maximum, kein Volumen
@@ -259,12 +293,16 @@ function bereiche(uid, ort, ab) {
 function verlaufUebung(uid, ort, nur) {
   const aus = [];
   for (const tr of trainingsNeu().slice().reverse()) {
-    let best = 0, kg = 0, vol = 0, n = 0; const hilfe = istHilfe(uid); // mit Hilfe: e1rm ist nur der Vergleichswert, kg die wenigste Hilfe
-    for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort) && (!nur || nur.has(x))) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, leistung(uid, s.kg, s.wdh)); kg = hilfe ? (n ? Math.min(kg, s.kg) : s.kg) : Math.max(kg, s.kg); if (!hilfe) vol += s.kg * s.wdh; n++; }
-    if (n) aus.push({ t: tr.start, e1rm: best, kg, vol });
+    let best = 0, kg = 0, vol = 0, n = 0, wdh = 0; const hilfe = istHilfe(uid); // mit Hilfe: e1rm ist nur der Vergleichswert, kg die wenigste Hilfe
+    for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort) && (!nur || nur.has(x))) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, leistung(uid, s.kg, s.wdh)); kg = hilfe ? (n ? Math.min(kg, s.kg) : s.kg) : Math.max(kg, s.kg); if (!hilfe) vol += s.kg * s.wdh; wdh = Math.max(wdh, s.wdh); n++; }
+    if (n) aus.push({ t: tr.start, e1rm: best, kg, vol, wdh });
   }
   return aus;
 }
+// ab 3.196: Ohne Zusatzgewicht (Klimmzüge, Liegestütze) und bei Zeit-Übungen sagt ein „geschätztes Maximum“ in kg nichts (überall 0 kg).
+// Dort zählen die Wiederholungen oder die Zeit des besten Satzes.
+const nurWdh = (uid) => !istHilfe(uid) && (standardBereich(uid).einheit !== "wdh" || !trainingsNeu().some((tr) => tr.uebungen.some((x) => x.u === uid && x.saetze.some((s) => zaehlt(s) && s.kg > 0))));
+const wdhEinheit = (uid) => ({ wdh: "Wdh.", s: "s", min: "min" })[standardBereich(uid).einheit];
 // Steigerung (doppelte Progression): Beim letzten Mal alle Arbeitssätze mit mindestens der Zielzahl geschafft → Gewicht erhöhen.
 // Nächstes Ziel je Übung (doppelte Progression, ab 3.1 mit Rückschritt-Erkennung und machbaren Gewichten). Erst Wiederholungen bis zum oberen Ende
 // des Bereichs, dann das nächste machbare Gewicht und zurück zum unteren Ende. Mehr Wiederholungen wirken für Muskelaufbau ähnlich wie mehr Gewicht
@@ -280,64 +318,79 @@ function bereichWechsel(x, ohne) {
   const bereich = x.bis > x.ziel ? x.ziel + " bis " + x.bis : String(x.ziel);
   return { text: "Mit " + bereich + " Wiederholungen hast du diese Übung noch nicht gemacht. Zuletzt " + gewText(x.u, best.kg) + " × " + best.wdh + ", heute also etwa " + gewText(x.u, kg) + ".", kg, wdh: x.ziel, ohneQuelle: true };
 }
+// ab 3.195 (Prüfung mit erfundenen Nutzern über 12 Wochen): Ist der nächste Schritt groß (Seitheben 5 → 7,5 kg sind 50 Prozent), reichen die Wiederholungen
+// dort oft nicht einmal für die Hälfte des Bereichs. Dann erst mehr Wiederholungen, bis nach Epley mit dem neuen Gewicht etwa das untere Ende (minus 2) geht,
+// höchstens 30. Ab etwa 30 Prozent des Maximums wächst der Muskel ähnlich, wenn der Satz anstrengend ist (Schoenfeld u. a. 2021). Bei kleinen Schritten ändert das nichts.
+const VIELE_WDH = 30;
+function sprungWdh(uid, kg, neu, ziel) { // so viele Wiederholungen mit kg sollten vor dem Sprung auf neu gehen; 0 = keine Vorgabe
+  if (istHilfe(uid) || uebung(uid).geraet === "kg" || !(kg > 0) || !(neu > kg)) return 0; // mit Körpergewicht ist der Schritt immer klein
+  return Math.min(VIELE_WDH, Math.ceil(30 * (e1rm(neu, Math.max(1, ziel - 2)) / kg - 1) - 0.01));
+}
+// Längste Zeit ganz ohne Training seit einem Zeitpunkt, in Tagen (ab 3.195: Urlaub, krank)
+function trainingsLuecke(seit) {
+  let bis = jetzt(), max = 0;
+  for (const tr of trainingsNeu()) { if (tr.start > bis || tr.mobility) continue; max = Math.max(max, bis - tr.start); bis = tr.start; if (tr.start <= seit) break; }
+  return max / 864e5;
+}
+// Beginn des Trainings nach der letzten Pause von mindestens 3 Wochen (0 = keine): Der Vergleich mit davor sagt nichts über Stillstand
+function seitPause(zeit) {
+  let spaeter = null;
+  for (const tr of trainingsNeu()) { if (tr.start > zeit || tr.mobility) continue; if (spaeter && spaeter - tr.start >= 21 * 864e5) return spaeter; spaeter = tr.start; }
+  return 0;
+}
 function empfehlung(x, ohne) { const e = empfehlungRoh(x, ohne); if (e && !e.quelle && !e.ohneQuelle) e.quelle = "Plotkin u. a. 2022"; return e; }
 function empfehlungRoh(x, ohne) {
   const [l, v] = letzteZwei(x.u, ohne, x); if (!l) return bereichWechsel(x, ohne);
-  const std = standardBereich(x.u), z0 = x.ziel || l.x.ziel, ziel = z0 || std.ziel, bis = Math.max(ziel || 0, x.bis || l.x.bis || (z0 ? 0 : std.bis)), arbeit = l.x.saetze.filter((s) => s.ok && s.art !== "w");
-  if (!ziel || !arbeit.length) return null;
-  const hilfe = istHilfe(x.u), top = (hilfe ? Math.min : Math.max)(...arbeit.map((s) => s.kg || 0)), geraet = uebung(x.u).geraet, last = (kg) => gewText(x.u, kg) + (hilfe ? " Hilfe" : ""), e = EINHEIT_NAME[std.einheit], bereich = (bis > ziel ? ziel + " bis " + bis : String(ziel)) + " " + e;
+  const std = standardBereich(x.u), z0 = x.ziel || l.x.ziel, ziel = z0 || std.ziel, bis = Math.max(ziel || 0, x.bis || l.x.bis || (z0 ? 0 : std.bis)), alle = l.x.saetze.filter((s) => s.ok && s.art !== "w");
+  if (!ziel || !alle.length) return null;
+  // ab 3.195: Drop-Sätze sind absichtlich leichter und hielten sonst die Steigerung auf
+  const ohneDrop = alle.filter((s) => s.art !== "d"), hilfe = istHilfe(x.u); let arbeit = ohneDrop.length ? ohneDrop : alle, top = (hilfe ? Math.min : Math.max)(...arbeit.map((s) => s.kg || 0));
+  // ab 3.195: Ein Versuch mit viel zu viel Gewicht (nicht einmal die halbe Zielzahl) ist nicht das neue Arbeitsgewicht, wenn es leichter im Bereich klappte
+  if (!hilfe && std.einheit === "wdh" && arbeit.every((s) => (s.kg || 0) < top || s.wdh < ziel / 2)) { const rest = arbeit.filter((s) => (s.kg || 0) < top), gut = rest.filter((s) => s.wdh >= ziel); if (gut.length) { arbeit = rest; top = Math.max(...gut.map((s) => s.kg || 0)); } }
+  const geraet = uebung(x.u).geraet, last = (kg) => gewText(x.u, kg) + (hilfe ? " Hilfe" : ""), e = EINHEIT_NAME[std.einheit], bereich = (bis > ziel ? ziel + " bis " + bis : String(ziel)) + " " + e;
   const rir = arbeit.map((s) => s.rir).filter((r) => r != null), schnitt = rir.length ? rir.reduce((a, b) => a + b, 0) / rir.length : null;
   if (std.einheit !== "wdh") return arbeit.every((s) => s.wdh >= bis) ? { text: "Letztes Mal alle Sätze mit " + bis + " " + e + ". Heute eine schwerere Variante oder etwas länger.", kg: top || null, wdh: bis }
     : { text: "Heute je Satz etwas länger als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: top || null, mehr: true };
+  // ab 3.195: nach 4 Wochen ohne jedes Training vorsichtig einsteigen. Kraft hält etwa 3 Wochen, nach rund 7 Wochen fehlen im Schnitt 14,5 Prozent (McMaster u. a. 2013,
+  // Leistungssportler), danach kommt sie schnell wieder (Halonen u. a. 2024).
+  const tage = trainingsLuecke(l.tr.start);
+  if (tage >= 28) { const lang = tage >= 84, wochen = Math.floor(tage / 7), an = lang ? 0.8 : 0.9;
+    const kg = !(top > 0) ? null : hilfe ? naechstesGewicht(top / an, geraet, 0, x.u) : Math.min(top, naechstesGewicht(top * an, geraet, 0, x.u));
+    return { text: "Pause von " + wochen + " Wochen: " + (kg == null ? "Fang mit weniger Wiederholungen an als zuletzt" : kg === top ? "Fang bei " + last(kg) + " mit wenigen Wiederholungen an" : "Fang mit " + last(kg) + " an, " + (hilfe ? "etwas mehr Hilfe" : "etwas leichter") + " als zuletzt") + ". Die Kraft kommt meist schnell zurück.", kg, wdh: ziel, vorsicht: true, quelle: "McMaster u. a. 2013, Halonen u. a. 2024" }; }
   if (arbeit.every((s) => s.wdh >= bis)) {
     if (hilfe && top > 0) { const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? -2 : -1, x.u);
       return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + (neu > 0 ? "nur noch " + last(neu) : "ohne Hilfe") + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null }; }
-    if (top === 0) return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft. Heute 1 bis 2 Wiederholungen mehr oder eine schwerere Variante.", kg: null, wdh: bis + 1 };
-    const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? 2 : 1, x.u);
+    if (top === 0) return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft. Heute 1 bis 2 Wiederholungen mehr oder eine schwerere Variante.", kg: null, wdh: bis + 1, mehr: true, grenze: 999 };
+    const kann = Math.max(...arbeit.filter((s) => s.kg === top).map((s) => s.wdh + (s.rir || 0))), eins = naechstesGewicht(top, geraet, 1, x.u), noetig = sprungWdh(x.u, top, eins, ziel);
+    if (noetig > bis && kann < noetig) return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft. Der nächste Schritt auf " + last(eins) + " ist aber groß (" + Math.round((eins / top - 1) * 100) + " Prozent). Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr, bis etwa " + noetig + ".", kg: top, mehr: true, grenze: noetig, quelle: "Schoenfeld u. a. 2021" };
+    const zwei = naechstesGewicht(top, geraet, 2, x.u), leicht = schnitt != null && schnitt >= 3 && kann >= sprungWdh(x.u, top, zwei, ziel), neu = leicht ? zwei : eins;
     return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + gewText(x.u, neu) + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null };
   }
   const leichterKg = (stufen, anteil) => !hilfe ? naechstesGewicht(top * anteil, geraet, stufen, x.u) : anteil < 1 ? Math.max(naechstesGewicht(top * 1.1, geraet, 0, x.u), naechstesGewicht(top, geraet, 1, x.u)) : naechstesGewicht(top, geraet, -stufen, x.u);
   if (top === 0) return { text: "Schaff je Satz eine Wiederholung mehr als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: null, mehr: true };
-  const summe = (y) => y.saetze.filter((s) => s.ok && s.art !== "w" && s.kg === top).reduce((a, s) => a + s.wdh, 0), alt = v ? summe(v.x) : 0, zuletzt = summe(l.x);
+  // ab 3.195: gleich viele Sätze vergleichen. Wer nur 2 statt 3 Sätze gemacht hat (wenig Zeit), hat nicht schlechter trainiert.
+  const beiTop = (y) => (y ? y.saetze.filter((s) => s.ok && s.art !== "w" && s.kg === top).map((s) => s.wdh) : []), a1 = beiTop(l.x), a0 = beiTop(v && v.x), gleich = Math.min(a1.length, a0.length), summe = (a) => a.slice(0, gleich).reduce((p, n) => p + n, 0), alt = summe(a0), zuletzt = summe(a1);
   const zurueck = alt > 0 && zuletzt < alt && (arbeit.some((s) => s.rir === 0 || s.art === "f") || zuletzt < alt * 0.85);
-  if (zurueck && arbeit.every((s) => s.wdh < ziel)) { const leichter = leichterKg(0, 0.9);
+  if (zurueck && arbeit.every((s) => s.wdh < ziel) && leichterKg(0, 0.9) !== top) { const leichter = leichterKg(0, 0.9);
     return { text: "Weniger geschafft als beim Training davor und unter dem Bereich. Heute " + last(leichter) + (hilfe ? " (etwas mehr Hilfe)" : " (etwa 10 Prozent weniger)") + ", danach wieder steigern.", kg: leichter, wdh: ziel }; }
-  if (zurueck) return { text: "Letztes Mal weniger als beim Training davor. Bleib bei " + last(top) + " und versuch die Wiederholungen von davor zu schaffen.", kg: top };
-  if (arbeit.every((s) => s.wdh < ziel) && schnitt === 0) { const leichter = leichterKg(-1, 1);
+  if (zurueck) return { text: "Letztes Mal weniger als beim Training davor. Bleib bei " + last(top) + " und versuch die Wiederholungen von davor zu schaffen.", kg: top, wieVor: a0 };
+  // ab 3.195: Ist der Schritt zurück groß (kleine Hanteln) und fehlen nur wenige Wiederholungen, beim Gewicht bleiben, sonst springt es ewig hin und her
+  const grob = !hilfe && Math.max(...arbeit.map((s) => s.wdh)) >= ziel - 3 && leichterKg(-1, 1) < top * 0.87;
+  if (arbeit.every((s) => s.wdh < ziel) && schnitt === 0 && !grob && leichterKg(-1, 1) !== top) { const leichter = leichterKg(-1, 1);
     return { text: "Alle Sätze unter " + ziel + " und am Limit. Heute " + last(leichter) + ", damit du in den Bereich " + bereich + " kommst.", kg: leichter, wdh: ziel, quelle2: "Refalo u. a. 2023" }; }
   if (schnitt != null && schnitt >= 3 && arbeit.some((s) => s.wdh < bis)) return { text: "Letztes Mal im Schnitt " + kgText(Math.round(schnitt * 10) / 10) + " Wiederholungen in Reserve, also noch viel Luft. Bleib bei " + last(top) + " und geh je Satz näher ans Limit (1 bis 2 in Reserve), dann klappt die Steigerung schneller.", kg: top, mehr: true, quelle2: "Refalo u. a. 2023" }; /* ab 3.91 */
   if (bis > ziel && arbeit.every((s) => s.wdh >= ziel)) return { text: "Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr. Wenn alle Sätze " + bis + " haben, " + (hilfe ? "gibt es weniger Hilfe." : "geht es hoch."), kg: top, mehr: true };
   return { text: "Ziel noch nicht ganz erreicht. Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr, bis alle Sätze " + bereich + " haben.", kg: top, mehr: true };
 }
 
-/* Speichern: im Browser sofort, online (wenn angemeldet) kurz danach */
-function sichern(monat) {
-  // ab 3.170: voller Speicher blieb vorher unbemerkt. Erst den Feed-Zwischenspeicher opfern, sonst auf der Startseite warnen.
-  let gut = ls.set("kb-db", S.db);
-  if (!gut) { ls.del("kb-feed"); ls.del("kb-komm"); gut = ls.set("kb-db", S.db); }
-  S.speicherVoll = !gut; ls.set("kb-aktiv", S.aktiv);
-  if (S.nutzer) { S.offen.add("stamm"); if (monat) S.offen.add(monat); offenMerken(); clearTimeout(S.syncUhr); S.syncUhr = setTimeout(hochladen, 1500); }
-}
-// Weniger neu laden (ab 3.20, Fabian: „nicht immer alles neu laden, vieles lokal im Browser speichern“): Noch nicht hochgeladene Teile überstehen
-// das Schließen der App (kb-offen). Der Stamm führt je Monat die Zeit der letzten Änderung (mt), der Browser merkt sich, welchen Stand er schon hat
-// (kb-mt). Beim Abgleich lädt das Kraftbuch nur Monate, die sich woanders geändert haben, statt jedes Mal alle.
-S.offen = new Set(ls.get("kb-offen", []));
-S.mt = ls.get("kb-mt", {});
-function offenMerken() { ls.set("kb-offen", [...S.offen]); }
 // Feed und Freunde (ab 3.20) je Konto im Browser, damit die Reiter sofort etwas zeigen und im Hintergrund aktualisieren
 function cacheSetzen(k, daten) { if (S.nutzer) ls.set(k, { uid: S.nutzer.uid, daten }); }
 function cacheHolen(k) { const c = ls.get(k, null), ich = ichVorab(); return c && ich && c.uid === ich.uid ? c.daten : null; }
 // Ab 3.26 (Fabian: „soll sich wie eine echte App anfühlen, auch offline“): Beim Start ist die Anmeldung erst nach einem Moment bekannt.
 // Bis dahin gilt die zuletzt angemeldete Person (uid und Name aus kb-angemeldet), damit Feed, Freunde und Profil sofort aus dem Speicher erscheinen.
 function ichVorab() { if (S.nutzer) return S.nutzer; const a = ls.get("kb-angemeldet", false); return a && a.uid ? a : null; }
-const monatVon = (t) => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
-function mische(a, b) { // je Kennung gewinnt die neuere Angabe
-  const out = { ...a };
-  for (const [id, x] of Object.entries(b || {})) if (x && (!out[id] || (x.t || 0) > (out[id].t || 0))) out[id] = x;
-  return out;
-}
 
-/* Abgleich über Firebase (ab 3.30 eigenes Projekt „fabians-kraftbuch“, Dokumente nutzer/<uid>/daten/gym-…; vorher gemeinsam mit dem Klausurtrainer) */
+/* Anmeldung über Firebase, der Abgleich selbst steht in 11-abgleich.js (ab 3.30 eigenes Projekt „fabians-kraftbuch“, Dokumente nutzer/<uid>/daten/gym-…; vorher gemeinsam mit dem Klausurtrainer) */
 const FB = { laden: null };
 function fbLaden() {
   if (FB.laden) return FB.laden;
@@ -350,7 +403,7 @@ function fbLaden() {
     Object.assign(FB, { a, au, fs, app: a.initializeApp(cfg) });
     FB.auth = HUELLE ? huelleAuth(au, FB.app) : au.getAuth(FB.app); FB.db = fs.getFirestore(FB.app);
     if (!HUELLE) au.getRedirectResult(FB.auth).catch((e) => { S.fehler = "Anmeldung hat nicht geklappt (" + (e && e.code || "Fehler") + ")."; render(); });
-    au.onAuthStateChanged(FB.auth, (u) => { S.nutzer = u || null; ls.set("kb-angemeldet", u ? { uid: u.uid, displayName: u.displayName || "" } : false); if (u) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; S.sync = "aus"; for (const k of ["kb-feed", "kb-freunde", "kb-mt", "kb-offen", "kb-schutz"]) ls.del(k); S.schutz = null; FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; } render(); });
+    au.onAuthStateChanged(FB.auth, (u) => { S.nutzer = u || null; ls.set("kb-angemeldet", u ? { uid: u.uid, displayName: u.displayName || "" } : false); if (u) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; abgemeldet(); } render(); });
     return FB;
   })();
   FB.laden.catch(() => { FB.laden = null; FB.fehl = (FB.fehl || 0) + 1; });
@@ -381,8 +434,6 @@ function anmelden() {
   });
 }
 function abmelden() { if (FB.auth) FB.au.signOut(FB.auth); if (HUELLE) HUELLE.abmelden(); }
-const dok = (name) => FB.fs.doc(FB.db, "nutzer", S.nutzer.uid, "daten", "gym-" + name);
-const sauber = (x) => JSON.parse(JSON.stringify(x));
 // Ab 3.20 (Fabian: „Manchmal bugged die App beim Eintragen, die Tastatur geht nach einem Moment wieder zu“): render() baut alles neu,
 // ein Neuzeichnen im Hintergrund (Abgleich fertig, Pause vorbei) nahm dem Eingabefeld den Fokus. Solange getippt wird, wartet es bis zum Verlassen des Felds.
 function tipptGerade() { const el = document.activeElement; return !!(el && el.closest && el.closest("#app") && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/.test(el.type)))); }
@@ -395,7 +446,8 @@ if (typeof window !== "undefined" && window.visualViewport) {
   let voll = 0, breit = 0; // Höhe ohne Tastatur, neu nach Drehen
   const feldZeigen = () => { anpassen(); if (vv.width !== breit) { breit = vv.width; voll = 0; } voll = Math.max(voll, vv.height); if (vv.height > voll - 120) return; /* keine Tastatur: nichts verschieben */ const el = document.activeElement, u = document.querySelector("#app .unten");
     if (!u || !el || !el.matches || !el.matches(".satz input.zahl-eingabe") || !document.documentElement.classList.contains("tast-fokus") || !matchMedia("(pointer: coarse)").matches) return;
-    const zuviel = el.getBoundingClientRect().bottom + 8 - u.getBoundingClientRect().top; if (zuviel > 0) window.scrollBy(0, zuviel); };
+    const leiste = vv.offsetTop + vv.height - u.offsetHeight; /* ab 3.189: gerechnet statt gemessen, mit „Bewegung reduzieren“ stand die Leiste beim Messen noch an der alten Stelle */
+    const zuviel = el.getBoundingClientRect().bottom + 8 - leiste; if (zuviel > 0) window.scrollBy(0, zuviel); };
   document.addEventListener("focusin", () => { setTimeout(feldZeigen, 50); }); document.addEventListener("focusout", () => setTimeout(anpassen, 50)); vv.addEventListener("resize", feldZeigen); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ feldZeigen();
 }
 // Ab 3.25 (Fabian: „manchmal verschwinden die Kommentare und Posts, bis man wieder auf den Reiter geht“): Safari meldet kein focusout,
@@ -423,50 +475,3 @@ function renderLeise() {
 // ab 3.28 ein fester Zuhörer für focusout statt einer je Aufruf (ein früher Aufruf konnte sonst den späteren um bis zu 0,4 s verzögern)
 function leiseFertig() { if (!S.renderWartet) return true; if (tipptGerade()) return false; S.renderWartet = false; render(); return true; }
 if (typeof document !== "undefined") document.addEventListener("focusout", () => setTimeout(leiseFertig, 0));
-async function abgleich() {
-  if (!S.nutzer || S.kontoWeg || S.sync === "laeuft") return;
-  S.sync = "laeuft"; renderLeise();
-  try {
-    const stamm = await FB.fs.getDoc(dok("stamm")), r = stamm.exists() ? stamm.data() : {};
-    S.db.uebungen = mische(S.db.uebungen, r.uebungen); S.db.vorlagen = mische(S.db.vorlagen, r.vorlagen); S.db.koerper = mische(S.db.koerper || {}, r.koerper); S.db.notizen = mische(S.db.notizen || {}, r.notizen);
-    if (r.plan && (r.plan.t || 0) > ((S.db.plan || {}).t || 0)) S.db.plan = r.plan;
-    if (r.einst && (r.einst.t || 0) > (S.db.einst.t || 0)) S.db.einst = r.einst;
-    const monate = new Set([...(r.monate || []), ...Object.values(S.db.trainings).map((x) => monatVon(x.start))]);
-    // Einmal am Tag und für den aktuellen Monat immer alles holen (falls ein Gerät noch eine ältere Version ohne mt hat)
-    const mt = r.mt || {}, uid = S.nutzer.uid, bekannt = S.mt.uid === uid ? S.mt.m || {} : {}, voll = !(S.mt.uid === uid && jetzt() - (S.mt.voll || 0) < 86400000), heute = monatVon(jetzt());
-    for (const m of monate) {
-      if (!voll && m !== heute && mt[m] && bekannt[m] === mt[m] && !S.offen.has("t-" + m)) continue; // unverändert seit dem letzten Abgleich
-      const d = await FB.fs.getDoc(dok("t-" + m)), rt = d.exists() ? d.data().trainings || {} : {};
-      bekannt[m] = mt[m] || (d.exists() && d.data().t) || 1;
-      const vorher = JSON.stringify(Object.values(S.db.trainings).filter((x) => monatVon(x.start) === m));
-      S.db.trainings = mische(S.db.trainings, rt);
-      if (JSON.stringify(Object.values(rt)) !== vorher || Object.values(S.db.trainings).some((x) => monatVon(x.start) === m && !rt[x.id])) S.offen.add("t-" + m);
-    }
-    S.mt = { uid, m: bekannt, voll: voll ? jetzt() : S.mt.voll }; ls.set("kb-mt", S.mt);
-    // Essen (ab 3.23): Einträge ohne Fotos in gym-essen, Fotos einzeln in gym-foto-<id> (lädt erst beim Anzeigen)
-    const es = await FB.fs.getDoc(dok("essen")), re = es.exists() ? es.data().essen || {} : {};
-    S.db.essen = mische(S.db.essen || {}, re); if (JSON.stringify(re) !== JSON.stringify(S.db.essen)) S.offen.add("essen");
-    for (const e of lebend(S.db.essen)) if (e.foto && !fotoOben(uid).has(e.id)) S.offen.add("foto-" + e.id); // z. B. ohne Anmeldung fotografiert
-    if (typeof importReparatur === "function") importReparatur(); /* ab 3.110: englische Import-Übungen auch nach dem Abgleich umziehen */
-    S.offen.add("stamm"); ls.set("kb-db", S.db);
-    await hochladen(true); S.sync = "ok"; gymVeroeffentlichen(); // Wochenstand für Freunde (ab 3.7)
-    if (!S.freunde || jetzt() - S.freunde.t > 600000) freundeLaden(); // ab 3.178: neue Freunde sehen ältere Posts, auch wenn man den Reiter nie öffnet (feedSichtAbgleich)
-  } catch (e) { S.sync = "fehler"; }
-  renderLeise();
-}
-async function hochladen(imAbgleich) {
-  if (!S.nutzer || S.kontoWeg || !FB.fs) return;
-  const offen = [...S.offen].sort((a, b) => (a === "stamm") - (b === "stamm")); S.offen.clear(); // Monate vor dem Stamm, damit mt stimmt
-  const uid = S.nutzer.uid; if (S.mt.uid !== uid) S.mt = { uid, m: {} };
-  try {
-    for (const name of offen) {
-      if (name === "essen") { await FB.fs.setDoc(dok("essen"), sauber({ essen: S.db.essen || {}, t: jetzt() })); continue; }
-      if (name.startsWith("foto-")) { const id = name.slice(5), e = S.db.essen[id], b = await fotoIdb("get", id).catch(() => null); // nur Fotos von diesem Gerät
-        if (b && e && !e.weg) await FB.fs.setDoc(dok(name), { bild: b, t: jetzt() }); fotoObenMerken(uid, id); continue; }
-      if (name === "stamm") { await FB.fs.setDoc(dok("stamm"), sauber({ uebungen: S.db.uebungen, vorlagen: S.db.vorlagen, einst: S.db.einst, koerper: S.db.koerper || {}, notizen: S.db.notizen || {}, plan: S.db.plan || null, monate: [...new Set(Object.values(S.db.trainings).map((x) => monatVon(x.start)))], mt: S.mt.m, t: jetzt() })); }
-      else { const m = name.slice(2), t = jetzt(); await FB.fs.setDoc(dok(name), sauber({ trainings: Object.fromEntries(Object.entries(S.db.trainings).filter(([, x]) => monatVon(x.start) === m)), t })); S.mt.m[m] = t; }
-    }
-    ls.set("kb-mt", S.mt); offenMerken();
-    if (!imAbgleich) { S.sync = "ok"; renderLeise(); gymVeroeffentlichen(); }
-  } catch (e) { for (const n of offen) S.offen.add(n); offenMerken(); S.sync = "fehler"; if (!imAbgleich) renderLeise(); }
-}

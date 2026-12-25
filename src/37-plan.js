@@ -18,8 +18,12 @@ const MUSTER = {
   beinbeuger: [["beinbeuger"], []],
   beinstrecker: [["beinstrecker"], []],
   waden: [["waden"], ["kh-waden"]],
-  bauch: [["kabelcrunch", "beinheben", "crunches"], ["crunches", "beinheben"]],
+  bauch: [["kabelcrunch", "beinheben", "crunches"], ["crunches", "lying-leg-raise"]],
 };
+// ab 3.201: „Nur Kurzhanteln“ (unter „Anpassen“): Kurzhanteln, am besten mit Bank, dazu Übungen am Boden. Keine Stange, kein Kabel, keine Klimmzugstange.
+const DAHEIM_BODEN = new Set(["liegestuetze", "crunches", "reverse-crunches", "lying-leg-raise", "dead-bug", "bicycle-crunch", "cross-body-crunch", "russian-twist", "glute-bridge"]);
+const passtDaheim = (id) => uebung(id).geraet === "kh" || DAHEIM_BODEN.has(id);
+const nurKurzhanteln = (optionen) => !!optionen && optionen.geraete === "kurzhantel";
 // Ab 3.156: Für Neue leicht zu lernende Übungen (Beinpresse statt Kniebeuge, kein Kreuzheben vom Boden, keine Klimmzüge). Maschinen und freie
 // Gewichte bringen etwa gleich viel (ACSM 2026), also zählt, was man ohne Anleitung sauber hinbekommt.
 const MUSTER_NEU = {
@@ -188,9 +192,9 @@ function tauscheAusPlan() {
   return t;
 }
 function tauscheAnwenden(plan) {
-  const T = S.planTausch || {};
+  const T = S.planTausch || {}, heim = nurKurzhanteln(plan.optionen); // ab 3.201: ein Studio-Tausch bringt keine Stange in den Kurzhantel-Plan
   for (const t of plan.tage) {
-    t.uebungen = t.uebungen.filter((x) => T[x.u] !== null).map((x) => (T[x.u] && T[x.u] !== x.u ? { ...x, u: T[x.u], vorschlag: x.u } : x));
+    t.uebungen = t.uebungen.filter((x) => T[x.u] !== null).map((x) => (T[x.u] && T[x.u] !== x.u && (!heim || passtDaheim(T[x.u])) ? { ...x, u: T[x.u], vorschlag: x.u } : x));
     const da = new Set(); t.uebungen = t.uebungen.filter((x) => (da.has(x.u) ? false : (da.add(x.u), true))); // dieselbe Übung nicht zweimal am Tag
   }
   return plan;
@@ -234,7 +238,7 @@ function planRueckmeldung(plan, o) {
   const druck = mus.brust + mus.sv + mus.trizeps, zug = mus.lat + mus.oben + mus.sh + mus.bizeps;
   if (druck && zug < druck * 0.8) aus.push({ ok: false, text: "Mehr Drücken als Ziehen (" + kgText(druck) + " zu " + kgText(zug) + " Sätzen). Eine Rudern- oder Zugübung mehr gleicht das aus." });
   const lang = plan.tage.map((t, i) => [i, Math.round(t.uebungen.reduce((a, x) => a + (x.saetze || 3) * (45 + pauseVon(x)), 0) / 60)]).filter(([, m]) => m > o.dauer + 5);
-  aus.push(lang.length ? { ok: false, text: lang.map(([i, m]) => "Tag " + (i + 1) + " dauert etwa " + m + " Minuten").join(", ") + ", länger als deine " + o.dauer + ". Eine Übung weniger oder kürzere Pausen bei Isolationsübungen helfen." }
+  aus.push(lang.length ? { ok: false, text: lang.map(([i, m]) => tagWort(i) + " dauert etwa " + m + " Minuten").join(", ") + ", länger als deine " + o.dauer + ". Eine Übung weniger oder kürzere Pausen bei Isolationsübungen helfen." }
     : { ok: true, text: "Jeder Tag passt in etwa " + o.dauer + " Minuten, geschätzt mit längeren Pausen bei Grundübungen.", quelle: "Schoenfeld et al. 2016" });
   aus.push({ ok: true, text: "Für Muskelaufbau eignen sich leichte und schwere Gewichte ähnlich gut, solange die Sätze nah ans Muskelversagen gehen. Für Maximalkraft helfen schwere Sätze mit wenigen Wiederholungen.", quelle: "Schoenfeld et al. 2017" });
   return aus;
@@ -254,8 +258,10 @@ function viewPlan() {
       planFrage("Minuten pro Training", "dauer", [[45, "45"], [60, "60"], [75, "75"], [90, "90"]])),
     h("div", { class: "zeile plan-titel" }, h("h2", { class: "dehn", "data-k": "plan-name" }, plan.name),
       knopf(an ? "Fertig" : "Anpassen", () => { S.planAnpassen = !an; render(); }, "plan-anpassen", "klein zweit")),
+    an ? h("div", { class: "karte stapel" }, planFrage("Ausstattung", "geraete", [["studio", "Studio"], ["kurzhantel", "Nur Kurzhanteln"]])) : null,
+    nurKurzhanteln(o) ? h("p", { class: "klein leise", "data-k": "plan-daheim" }, "Nur Kurzhanteln, am besten mit einer verstellbaren Bank.") : null,
     an ? h("p", { class: "klein leise" }, "Tippe auf eine Übung, um sie zu tauschen. Die Pfeile verschieben, − und + ändern die Sätze, „Supersatz“ verbindet mit der nächsten Übung.") : null,
-    h("div", { class: "raster" }, plan.tage.map((t, i) => h("article", { class: "kachel farbe-" + t.farbe, "data-k": "plan-tag-" + i }, h("h3", null, "Tag " + (i + 1) + ": " + t.name),
+    h("div", { class: "raster" }, plan.tage.map((t, i) => h("article", { class: "kachel farbe-" + t.farbe, "data-k": "plan-tag-" + i }, h("h3", null, tagWort(i) + ": " + t.name),
       h("ul", { class: "plan-liste" }, t.uebungen.map((x, xi) => { const ss = !!(x.ss && t.uebungen[xi + 1] && t.uebungen[xi + 1].ss === x.ss), name = uebung(x.u).name;
         return h("li", { class: "plan-ue stapel eng" + (an ? "" : " lesen") + (x.ss ? " im-supersatz" : "") },
           h("div", { class: "zeile" }, h("span", { class: "zahl" }, x.saetze + " × " + x.ziel + "–" + x.bis),
@@ -282,7 +288,7 @@ function viewPlan() {
       kiPlanTeil(planFuerKi(plan.name, plan.tage, { tage: o.tage, dauer: o.dauer })),
       h("p", { class: "klein leise" }, "Die Gewichte trägst du beim ersten Training selbst ein. Danach schlägt das Kraftbuch vor, wann du steigerst: erst mehr Wiederholungen, und wenn alle Sätze das obere Ende des Bereichs erreichen, mehr Gewicht.")],
     h("div", { class: "plan-los stapel eng" },
-      aktiverPlan() ? h("p", { class: "klein fehler" }, "Ersetzt deinen Plan „" + aktiverPlan().name + "“.") : null,
+      aktiverPlan() ? h("p", { class: "klein fehler" }, "Ersetzt deinen Plan „" + aktiverPlan().name + "“.", " ", "Verlauf und Gewichte bleiben.") : null,
       sanftMoeglich() ? h("label", { class: "karte schalter plan-sanft" }, h("span", { class: "dehn stapel eng" }, h("span", null, "Sanft anfangen"), h("span", { class: "mini leise" }, "2 Wochen lang nur 2 Sätze je Übung")),
         h("input", { type: "checkbox", "data-k": "plan-sanft", checked: S.planSanft !== false, onchange: (e) => { S.planSanft = e.target.checked; } })) : null,
       knopf("Plan übernehmen", () => { planUebernehmen(plan); S.planEntwurf = null; S.planTausch = null; }, "plan-uebernehmen", "haupt breit"))];
@@ -295,16 +301,17 @@ function viewMeinPlan() {
   const kopf = h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("training") }, ic("links"), "Training"), h("h1", null, "Mein Plan"),
     P ? h("p", { class: "leise", "data-k": "mp-name" }, P.name) : null);
   if (!P) return [kopf, leer("Du hast noch keinen Plan."), knopf("Plan erstellen", () => zeige("plan"), "mp-erstellen", "haupt breit")];
-  const tage = P.tage.map((id) => S.db.vorlagen[id]).filter((v) => v && !v.weg), naechsteId = P.tage[(P.naechster || 0) % P.tage.length];
+  const tage = planTage(P), naechsteId = (planNaechster(P) || {}).id;
   return [kopf, sanftAktiv() ? sanftBand("mp-sanft") : null,
     ...tage.map((v, i) => h("article", { class: "karte stapel", "data-k": "mp-tag-" + i },
-      h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Tag " + (i + 1) + ": " + v.name), v.id === naechsteId ? h("span", { class: "klein fett", "data-k": "mp-als-naechstes" }, "Als Nächstes") : null),
+      h("div", { class: "zeile" }, h("h2", { class: "dehn" }, tagWort(i) + ": " + v.name), v.id === naechsteId ? h("span", { class: "klein fett", "data-k": "mp-als-naechstes" }, "Als Nächstes") : null),
+      h("p", { class: "mini leise", "data-k": "mp-zuletzt-" + i }, (() => { const tr = trainingsNeu().find((x) => x.vorlage === v.id); return tr ? "zuletzt " + datumText(tr.start) : "noch nicht gemacht"; })()),
       v.uebungen.length ? h("ul", { class: "plan-liste" }, v.uebungen.map((x, xi) => h("li", { class: "plan-ue" + (x.ss ? " im-supersatz" : "") },
         h("span", { class: "zahl" }, (x.saetze || 3) + " × " + (x.ziel || standardBereich(x.u).ziel) + "–" + (x.bis || standardBereich(x.u).bis)),
         h("span", { class: "dehn" }, uebung(x.u).name, (() => { const g = planGewicht(x); return g > 0 ? h("span", { class: "mini leise zahl", "data-k": "mp-kg-" + i + "-" + xi }, "\u00a0· " + kgText(g) + (istHilfe(x.u) ? " kg Hilfe" : " kg")) : null; })(), x.ss && v.uebungen[xi + 1] && v.uebungen[xi + 1].ss === x.ss ? h("span", { class: "mini leise" }, " · Supersatz mit der nächsten") : null)))) : leer("Noch keine Übungen an diesem Tag."),
       h("div", { class: "zeile umbruch" },
         knopf("Bearbeiten", () => zeige("vorlage", { id: v.id, zurueck: "meinplan" }), "mp-bearbeiten-" + i, "klein zweit"),
-        v.id !== naechsteId ? knopf("Als Nächstes", () => { P.naechster = P.tage.indexOf(v.id); P.t = jetzt(); sichern(); render(); }, "mp-naechster-" + i, "klein zweit") : null,
+        v.id !== naechsteId ? knopf("Vorziehen", () => { P.naechster = P.tage.indexOf(v.id); P.t = jetzt(); sichern(); render(); }, "mp-naechster-" + i, "klein zweit") : null,
         knopf("Starten", () => starteTraining(v), "mp-start-" + i, "klein")))),
     h("section", { class: "karte stapel" }, h("h2", null, "Sätze pro Muskel und Woche"), muskelBalken(planMuskeln({ tage: tage.map((v) => ({ uebungen: v.uebungen })) }), {})),
     kiPlanTeil(planFuerKi(P.name, tage, P.optionen)),
@@ -316,6 +323,8 @@ function viewMeinPlan() {
 // des Kraftbuchs und nennt sie mit [S…]. Ab 3.18 die eigene KI des Kraftbuchs auf der eigenen Seite (ki/kern.mjs, Funktion /.netlify/functions/ki),
 // nicht mehr die KI-Zentrale des Klausurtrainers. Braucht die Anmeldung. Ändert sich der Plan, gilt die alte Rückmeldung nicht mehr (Schlüssel aus den Plandaten).
 const KI_URL = SERVER + "/.netlify/functions/ki";
+// ab 3.192: bei hängendem Netz nicht ewig drehen. Die Funktion selbst braucht höchstens 25 Sekunden.
+function kiFrist() { return AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined; }
 S.kiPlan = null; // { key, laeuft, erg, fehler }
 function planFuerKi(name, tage, optionen) {
   const mus = planMuskeln({ tage: tage.map((t) => ({ uebungen: t.uebungen })) });
@@ -330,7 +339,7 @@ async function kiPlanFragen(daten, key) {
   S.kiPlan = { key, laeuft: true }; render();
   try {
     const token = await S.nutzer.getIdToken();
-    const r = await fetch(KI_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify({ was: "trainingsplan", ...daten }) });
+    const r = await fetch(KI_URL, { signal: kiFrist(), method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify({ was: "trainingsplan", ...daten }) });
     const j = await r.json().catch(() => null);
     if (!j || !j.ok) throw { meldung: (j && j.meldung) || "Die KI ist gerade nicht erreichbar." };
     S.kiPlan = { key, erg: j };

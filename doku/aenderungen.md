@@ -1,5 +1,136 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.201.0: „Nur Kurzhanteln“ beim Plan
+
+- „Plan erstellen“ › „Anpassen“ › Ausstattung: Studio (wie bisher) oder Nur Kurzhanteln (mit Bank und Übungen am Boden).
+- „Übung tauschen“ und „Vorschlag für heute“ schlagen dann nur Passendes vor.
+- „Ohne Geräte“ gibt es nicht: ohne Klimmzugstange bliebe der Rücken ohne Zugübung.
+
+## 3.200.0: Der erste Eindruck (mit leerem Speicher durchgespielt)
+
+- Erstes Öffnen: Die Startkarte sagt in einem Satz, was die App kann. Die drei mitgelieferten Vorlagen sind eine Zeile zum Aufklappen.
+- Ist das Handy nicht auf Deutsch, steht dort „Show in English“ (vorher nur tief im Profil).
+- Nach dem ersten Training heißt es „So geht es beim nächsten Mal weiter“ statt eines Vergleichs, den es noch nicht gibt. Aufwärm-Hinweis kürzer.
+- Fortschritt ohne Training: kein leeres Säulenbild, bei den Muskeln steht, was später dort zu sehen ist.
+- Die Meldung „Trag erst das Gewicht ein“ verschwindet, sobald der Satz abgehakt ist.
+- Neue Übungen ohne Bild: Schrägbank-Brustpresse, Pullover-Maschine, Belt Squat, Pendulum Squat (auch beim Strong- und Hevy-Import erkannt).
+
+## 3.199.0 (25.12.2026): Sicherung verliert nichts mehr still
+- Laden: Einstellungen gingen ganz verloren, wenn auf dem neuen Gerät schon etwas umgestellt war (z. B. nur die Farbe). Jetzt Feld für Feld.
+- Falsche Dateien schrieben Müll in die App. Jetzt wird zuerst alles geprüft; bei unbrauchbarer Datei ändert sich nichts, kaputte Einträge werden gezählt und ausgelassen.
+- Ergebnis steht als Karte unter Daten: was dazukam, ob Fotos oder Speicher fehlschlugen. Selbst Gelöschtes bleibt gelöscht und lässt sich mit einem Knopf zurückholen.
+- Speichern sagt, was in der Datei ist, und dass ein laufendes Training fehlt.
+- Einstellungen › Training: Hinweis, dass eigene Pausen aus Vorlage oder Plan Vorrang haben.
+- Code in src/27-sicherung.js, Test tests/sicherung_test.js (läuft in gym_test mit).
+
+## 3.198.0 (25.12.2026): Übungen schneller finden
+- Suche: Gym-Wörter (RDL, Flachbank, Military, Larry Scott, Seildrücken, French Press, Barren, Stepper, Innenschenkel, Beckenheben …). Tippfehler zählen nur noch, wenn es sonst nichts gibt („Barren“ fand alle Langhantel-Übungen). „Rücken“ findet kein Bankdrücken mehr. Trainierte und gängige Übungen stehen oben.
+- Ohne Treffer: Hinweis, „In allen Übungen suchen“ bei gewählter Gruppe, sonst eigene Übung mit dem gesuchten Namen anlegen (auch aus der Auswahl im Training).
+- Inhalte: Adduktoren und Unterarme stehen an der Übung (vorher kein Muskel). Nordic Curl = Körpergewicht, V-Griff-Latzug = Kabel, Step-Ups je Seite, Landmine-Drücken beidarmig. Doppelte Namen (Goblet Squat, Handgelenk-Curl) getrennt. Tippfehler in Anleitungen (katalog.py `TEXTFEHLER`).
+- Test: tests/suche_test.js (läuft in gym_test mit).
+
+## 3.197.0: „Mein Plan“ im unruhigen Alltag durchgespielt
+Getauschte und verpasste Tage, Urlaub, neuer Plan, gelöschte Tage. Behoben:
+- **Tag getauscht:** Nach einem vorgezogenen Tag fiel der ausgelassene weg. Jetzt ist nach jedem Plantag der dran, der am längsten her ist (`planWeiter`).
+- **Plantag gelöscht:** War er als Nächstes dran, verschwand die ganze Karte und „Plan erstellen“ stand da. Jetzt rückt der nächste nach (`planNaechster`).
+- **Training gelöscht** (aus Versehen gestartet): Sein Tag ist wieder dran, „Rückgängig“ stellt beides her.
+- Die Karte sagt, was dran ist: „Tag 2 von 3 · zuletzt 9. Sept.“, nach einem Training am selben Tag „Nächstes Mal“, nach 4 Wochen Pause, warum die Vorschläge leichter sind.
+- „Mein Plan“ zeigt je Tag, wann er zuletzt dran war; beim Ersetzen eines Plans steht, dass Verlauf und Gewichte bleiben.
+- Englisch: „Tag 1“ heißt jetzt „Day 1“.
+
+Test: `node tests/plan_test.js`.
+
+## 3.196.0: Verlauf und Auswertung durchgespielt
+Alte Trainings geändert, nachgetragen, gelöscht und die Zahlen nachgerechnet (Volumen, Sätze je Muskel, Maximum, Pfund, einseitig, Aufwärmsätze, Wochen- und Jahreswechsel). Behoben:
+- **Rekorde** blieben nach Bearbeiten, Löschen oder Nachtragen stehen bzw. fehlten; importierte Trainings hatten nie welche. Sie werden jetzt aus dem Verlauf gerechnet (`rekordMarken`), gespeicherte Daten bleiben unverändert.
+- **Ohne Zusatzgewicht und Zeit-Übungen** (Klimmzüge, Plank): überall „0 kg“ bzw. „–“ und nach steigenden Wiederholungen „kein neues Maximum“. Jetzt zählen Wiederholungen bzw. Sekunden (Bestwerte, Kurve, Kraft-Liste, Stillstand).
+- **Trainingskalender:** Seit 3.55 hatte jeder Tag einen Rahmen, man sah die Trainingstage schlecht. Am PC nicht mehr riesig; an Tagen mit Mobility öffnet er das Krafttraining.
+- Kurve „Gewicht“ und „Volumen“ erklärt sich selbst (vorher stand dort die Maximum-Formel).
+- Kein „0 kg“ im Verlauf, „3 ×“ zählt Arbeitssätze ohne Aufwärmen, Pfund-Übungen in „Alle Bestwerte“ mit lb.
+- „Woche im Vergleich“ zählt Trainings wie die Kennzahl darüber und stimmt auch bei der Zeitumstellung.
+
+Test: `node tests/auswertung_test.js`.
+
+## 3.195.0: Steigerung über Monate geprüft
+14 erfundene Nutzer haben 12 bis 16 Wochen genau nach den Vorschlägen der App trainiert (Einsteiger, Fortgeschrittene, schwer/leicht, Urlaub, Stillstand, schlechte Tage, kleine Hanteln, Assistenzmaschine, Pfund, 5 × 5). Behoben:
+- **Kleine Hanteln:** Nach 5 kg × 15 beim Seitheben kamen sofort 7,5 kg (50 Prozent mehr, davon ging noch 1 Wiederholung), monatelang immer wieder. Ist der Schritt so groß, kommen jetzt erst mehr Wiederholungen (höchstens 30), der Tipp sagt bis wann. Bei normalen Schritten ändert sich nichts. Grundlage: Leichte Gewichte mit vielen Wiederholungen bauen ähnlich Muskeln auf wie schwere, ab etwa 30 Prozent des Maximums (Schoenfeld u. a. 2021).
+- **Folgesätze:** Nach einer Steigerung (62,5 kg × 6) stand beim zweiten Satz × 10, weil es letztes Mal 60 × 10 waren. Jetzt zählt der Satz eben, nie mehr als eben plus Reserve.
+- **„Seit 3 Trainings kein Fortschritt“** kam auch, wenn man genau nach Plan schwerer geworden war, nach dem Urlaub und bei 5 × 5. Jetzt nur noch bei echtem Stillstand.
+- **Klimmzüge und anderes ohne Gewicht:** Der Tipp sagte „eine Wiederholung mehr“, im Feld stand immer dieselbe Zahl.
+- **Nach der leichten Woche** wurde von den leichten Sätzen aus gerechnet (zu viele Wiederholungen). In der leichten Woche nannte der Tipp ein anderes Gewicht als das Feld, und „viel Luft“ machte den nächsten Satz schwerer.
+- **Lange Pause:** Nach 4 Wochen ganz ohne Training 10 Prozent leichter, nach 12 Wochen 20 Prozent, statt weiter zu steigern. Kraft hält etwa 3 Wochen, nach rund 7 Wochen fehlten in Studien im Schnitt 14,5 Prozent (McMaster u. a. 2013), danach kommt sie schnell wieder (Halonen u. a. 2024).
+- **Rückschritt:** Wer nur 2 statt 3 Sätze gemacht hatte, bekam „weniger als beim Training davor“. Bei echtem Rückschritt stehen jetzt die Wiederholungen von davor im Feld, wie es der Tipp sagt.
+- **Aufwärmsätze** wachsen mit dem Arbeitsgewicht mit (vorher nach drei Monaten noch 20 und 22,5 kg vor 60 kg). Selbst geänderte bleiben.
+- Kleineres: Drop-Sätze halten die Steigerung nicht mehr auf, ein Fehlversuch wird nicht das neue Arbeitsgewicht, bei fester Zahl (5 × 5) nie 6, nach 12 kg kommen 12,5 statt 15 kg.
+- Gespeicherte Trainings bleiben unverändert. Für gut befunden: Steigerung mit Langhantel, Maschine und Pfund, schwer/leicht getrennt, Sätze je Muskel im Plan (ab 3 Tagen mit 60 Minuten meist um 10 und mehr je Woche).
+- Neuer Test: `node tests/steigerung_test.js` (mit `lang` jedes Training ansehen), läuft in gym_test mit.
+
+## 3.194.0: Übungen auch ohne langes Drücken verschieben
+- Mit Tastatur oder Vorlesefunktion gibt es im „…“-Menü der Übung „Nach oben“ und „Nach unten“ (beim Antippen unsichtbar, Langdruck bleibt). Ein Supersatz bleibt dabei zusammen.
+
+## 3.193.0: Bedienbar mit Tastatur, Vorlesefunktion und großer Schrift
+- Beim Bedienen mit Tastatur oder Vorlesefunktion bleibt die Stelle jetzt erhalten (vorher sprang sie nach jedem Knopf an den Anfang).
+- Fenster bekommen den Fokus, dahinter ist gesperrt, Esc schließt sie.
+- Pausenende, Zielzeit und kurze Meldungen werden vorgelesen; die Reserve-Knöpfe sagen, was die Zahl bedeutet.
+- Die Schrift richtet sich nach der Schriftgröße, die im Browser eingestellt ist (bei normaler Einstellung sieht alles aus wie vorher).
+- Sehr schmale Anzeigen: Pausenleiste überlappt nicht mehr. Sehr niedrige (Querformat, starker Zoom): der Trainingskopf scrollt mit.
+
+## 3.192.0: KI-Antworten durchgeprüft und verbessert
+- Bei Schmerzen gibt es jetzt Tipps fürs Training statt nur „geh zum Arzt“; bei „8 kg in 2 Wochen“ ein vernünftiges Tempo.
+- Passende Studien werden auch bei deutschen Wörtern gefunden („Kardio“, „Bizeps“, „Muskelkater“ bekamen vorher teils keine).
+- Die KI weiß, dass sie die eigenen Trainings nicht sieht, und sagt, wo die Zahlen in der App stehen.
+- Englische App: Antworten und Essensnamen kamen auf Deutsch, jetzt englisch. Fehlermeldungen übersetzt.
+- Listen bleiben Listen; abgebrochene Antworten zeigen keinen Code mehr.
+- Grenze je Stunde sagt „in einer Stunde“ statt „morgen“; bei hängendem Netz bricht die App nach 45 Sekunden ab.
+
+## 3.191.0: Abgleich zwischen Geräten von Grund auf geprüft und neu geordnet
+
+Ein neuer Zufallstest (drei Geräte, falsche Uhr, ohne Netz, abgebrochenes Hochladen, Abmelden, alte Sicherung) fand im alten Stand in 54 von 60 Läufen einen Verlust. Jetzt keinen mehr, auch mit dem echten Firebase-Paket im Emulator. Der Aufbau der gespeicherten Daten ist gleich geblieben.
+
+- Hochladen liest immer zuerst und mischt ein, in einer Transaktion. Vorher schrieb ein Gerät mit altem Stand seine alten Fassungen über neuere, bis das andere wieder geöffnet wurde.
+- Neues Handy: Brach der erste Abgleich ab, überschrieb der nächste Eintrag Plan, Einstellungen und die Liste der Monate in der Cloud. Jetzt wird erst alles geholt.
+- Einstellungen, Favoriten und Ziele werden einzeln gemischt. Vorher gewann das Gerät mit der letzten Änderung ganz, auch ein frisch eingerichtetes.
+- Falsche Uhr: Wer eine Fassung gesehen hat und ändert oder löscht, gewinnt gegen sie, auch wenn die eigene Uhr nachgeht.
+- Plan: Der später angelegte gewinnt, ein beendeter kommt nicht zurück, nur weil auf einem anderen Gerät noch ein Training damit fertig wurde.
+- Ohne Netz: Vorgemerktes geht nicht mehr verloren, die App versucht es von selbst wieder, und „Gesichert“ steht nur da, wenn es stimmt. Ein Dokument, das nicht geht, hält die anderen nicht mehr auf.
+- Fotos von Mahlzeiten: Ohne Netz gelöschte verschwinden später auch online, ersetzte lädt das andere Gerät neu.
+- Zwei offene Fenster im selben Browser überschreiben sich nicht mehr.
+
+## 3.190.0: Essen, Laufen und Körperwerte durchgespielt
+
+- Zwei Geräte: Essen, Gewicht, Maße, Läufe, Vorlagen und eigene Übungen ersetzen in der Wolke nur noch einzelne Einträge. Vorher schrieb ein Gerät mit altem Stand alles neu.
+- Mahlzeit bearbeiten, während das Foto noch nicht geladen ist (zweites Gerät, ohne Netz), verlor das Foto.
+- Unmögliche oder unlesbare Zahlen (Eiweiß 500, 5000 km, Taille 800) werden gemeldet, statt still zu verschwinden. „28 min“ wird als Zeit gelesen.
+- Gewicht und Maße: „Einträge ansehen“ mit Löschen, damit ein Tippfehler die Kurve nicht für immer verfälscht.
+- Intervalle: Runden ohne Pausen nummeriert, Tempo aus den Laufrunden (vorher mit Trabpausen).
+- Nachgetragene Mahlzeit bekommt die Art passend zur Uhrzeit. Nach Mitternacht zeigt „Essen heute“ nicht mehr den Vortag.
+
+## 3.189.0: Beim Durchspielen wie im Gym gefunden
+- Übung hinzufügen oder tauschen mit offener Tastatur: das Fenster endet jetzt über der Tastatur. Vorher lagen „Hinzufügen“ und die unteren Treffer darunter.
+- Mit „Bewegung reduzieren“ am iPhone rutschte das angetippte Feld nicht über die Pausenleiste und war verdeckt.
+- Getauschte Übung: ihre Aufwärmsätze und die Pause je Satz gehen beim Übernehmen in Plan oder Vorlage mit, statt verloren zu gehen.
+- Zwei Geräte mit demselben Konto: Ein Gerät mit altem Stand nahm beim Speichern die Trainings des anderen aus der Wolke, bis dieses wieder geöffnet wurde. Jetzt ersetzt jedes Gerät nur seine eigenen Einträge.
+
+## 3.188.0: Vorlagen schneller bearbeiten
+- Im Vorlagen-Editor sind die Übungen eingeklappt. Jede Zeile zeigt Name, Sätze × Wiederholungen, Pause und abweichendes Aufwärmen; sieben Übungen passen in etwa eineinhalb statt vier Bildschirme.
+- Antippen zeigt Variante, Sätze, Wiederholungen, Pause, Aufwärmen und Supersatz. Immer nur eine ist offen, die angetippte Zeile bleibt an ihrer Stelle. Eine neu hinzugefügte Übung ist gleich offen.
+- Verschieben (Griff, Pfeil) und Entfernen gehen wie bisher direkt in der Zeile; die offene Übung bleibt dabei offen.
+- Test „Hilfe: viel zu schwer“ (320 px) war etwa jedes 20. Mal rot: Der Testklick traf den Haken nur durch einen Spalt zwischen Pausen- und Tastaturleiste. Behoben im Test.
+- Englisch: „Mit Lea“ im Verlauf bleibt nicht mehr deutsch.
+
+## 3.187.0: Weniger Knöpfe, klarer beschriftet
+- Training im Verlauf: statt sechs breiter Knöpfe untereinander stehen „Posten“, „Als Bild“, „Als Text“ in einer Reihe, darunter „Bearbeiten“ und „Als Vorlage“.
+- Nach dem Training: „Posten“, „Als Bild“, „Apple Health“ in einer Reihe, „Fertig“ ist näher.
+- Statt des Uhr-Symbols neben „Starten“ steht jetzt „Kürzer?“.
+- Mein Plan: Der Knopf „Als Nächstes“ heißt „Vorziehen“ (dasselbe Wort stand schon als Markierung am Tag), die drei Knöpfe passen in eine Zeile.
+- Startseite: „Erholt sich noch“ ist kürzer (ohne „noch“, zwei Muskeln nebeneinander).
+
+## 3.186.0: Eigene Übung mit einer vorhandenen zusammenlegen
+- Auf der Seite einer eigenen Übung gibt es „Mit anderer Übung zusammenlegen“, mit Vorschlägen zum Namen und Suche. Vor dem Zusammenlegen steht da, wie viele Trainings, Sätze und Vorlagen umziehen, und ein Hinweis, wenn etwas nicht zusammenpasst (Sekunden statt Wiederholungen, Hilfsgewicht, beide in einer Vorlage).
+- Verlauf, Bestwerte, Kurve, Vorlagen, Plan-Tage, Notiz, Favorit und Ziel ziehen mit. Sofort „Rückgängig“, später jederzeit „Wieder trennen“ auf der Seite der anderen Übung. Was seitdem dort eingetragen wurde, bleibt dort.
+- Es wird nichts gelöscht: Die eigene Übung bekommt nur einen Verweis, daraus rechnet jedes Gerät selbst um. Sätze von einem zweiten Gerät mit altem Stand, aus einer alten Sicherung oder einem neuen Import ziehen so von selbst mit um.
+- Nebenbei behoben: Ein geänderter Favorit oder die Umstellung auf Pfund kam auf einem zweiten Gerät nicht an.
+
 ## 3.185.0: Fehler aus dem Training
 - Aufwärmsätze kommen wieder wie beim letzten Mal (Gewicht und Wiederholungen), solange sie unter dem Arbeitsgewicht liegen. Die Vorlage merkt sich weiter nur die Anzahl.
 - Tastatur offen: „Weiter“, „Satz fertig“ und die Pause sitzen direkt über der Tastatur, das Feld bleibt darüber sichtbar.

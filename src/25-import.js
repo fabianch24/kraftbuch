@@ -70,10 +70,12 @@ function importUebung(name, cache, eigenerExport) {
   if (cache[name]) return cache[name];
   // ab 3.170: In der eigenen Tabelle ist ein unbekannter Name eine selbst angelegte Übung. Vorher landete sie bei irgendeiner ähnlichen (bis zu „Plank“).
   if (eigenerExport) return (cache[name] = importGenau(name) || importEigen(name));
-  return (cache[name] = importSicher(name) || "?" + name);
+  const frueher = importEigenId(name); // ab 3.186: schon einmal von Hand zusammengelegt, dann nicht wieder fragen
+  return (cache[name] = importSicher(name) || (istUmgezogen(frueher) ? frueher : "?" + name));
 }
+const importEigenId = (name) => "eigen-imp-" + suchForm(name).replace(/[^a-z0-9]+/g, "-").slice(0, 40);
 function importEigen(name) {
-  const id = "eigen-imp-" + suchForm(name).replace(/[^a-z0-9]+/g, "-").slice(0, 40);
+  const id = importEigenId(name);
   if (!S.db.uebungen[id] || S.db.uebungen[id].weg) S.db.uebungen[id] = { id, name: name.slice(0, 60), gruppe: "Ganzkörper", geraet: /dumbbell|kurzhantel/i.test(name) ? "kh" : /barbell|langhantel/i.test(name) ? "lh" : /cable|kabel/i.test(name) ? "ka" : /machine|maschine/i.test(name) ? "ma" : "kg", eigen: true, t: jetzt() };
   return id;
 }

@@ -7,7 +7,7 @@ const LAUF_ARTEN = ["Dauerlauf", "Intervalle", "Tempolauf", "Langer Lauf", "Wett
 function laufListe() { return lebend(S.db.koerper || {}).filter((e) => e.lauf).sort((a, b) => b.datum - a.datum); }
 // Zeit lesen: „5:30“ = 5 min 30 s, „1:05:30“ = Stunden, „45“ oder „45,5“ = Minuten
 function zeitLesen(t) {
-  t = String(t == null ? "" : t).trim().replace(",", "."); if (!t) return NaN;
+  t = String(t == null ? "" : t).trim().replace(",", ".").replace(/\s*(min(uten|\.)?)$/i, ""); if (!t) return NaN; // ab 3.190 auch „28 min“
   const p = t.split(":").map((x) => Number(x)); if (p.some((x) => !isFinite(x) || x < 0)) return NaN;
   if (p.length === 1) return Math.round(p[0] * 60); if (p.length === 2) return Math.round(p[0] * 60 + p[1]); if (p.length === 3) return Math.round(p[0] * 3600 + p[1] * 60 + p[2]); return NaN;
 }
@@ -15,6 +15,8 @@ function laufZeitText(s) { s = Math.round(s); const hh = Math.floor(s / 3600), m
 function laufTempo(sek, km) { if (!(sek > 0) || !(km > 0)) return ""; const p = Math.round(sek / km); return Math.floor(p / 60) + ":" + String(p % 60).padStart(2, "0") + " /km"; }
 function laufKm(l) { return l.km > 0 ? l.km : (l.runden || []).filter((r) => r.typ !== "pause").reduce((a, r) => a + (r.m || 0), 0) / 1000; }
 function laufSek(l) { return l.sek > 0 ? l.sek : (l.runden || []).reduce((a, r) => a + (r.sek || 0), 0); }
+// Tempo: ohne eingetragene Strecke kommt sie aus den Runden, dann zählen auch nur deren Zeiten (ab 3.190, vorher lagen die Trabpausen im Tempo)
+function laufTempoSek(l) { if (!(l.km > 0)) { const s = (l.runden || []).filter((r) => r.typ !== "pause" && r.m > 0); if (s.length && s.every((r) => r.sek > 0)) return s.reduce((a, r) => a + r.sek, 0); } return laufSek(l); }
 function laufLeer() { const d = new Date(); return { id: null, datum: tagSchluessel(d), art: "Dauerlauf", km: "", zeit: "", puls: "", pmax: "", hm: "", gef: 0, notiz: "", runden: [], gen: { n: "6", m: "400", z: "1:45", p: "1:30" } }; }
 function laufForm() { return S.laufForm || (S.laufForm = laufLeer()); }
 function laufBearbeiten(e) {
@@ -22,8 +24,19 @@ function laufBearbeiten(e) {
     runden: (l.runden || []).map((r) => ({ typ: r.typ || "lauf", m: r.m || "", z: r.sek ? laufZeitText(r.sek) : "", puls: r.puls || "" })), gen: laufLeer().gen };
   S.laufAuf = true; render();
 }
+// ab 3.190: Was nicht lesbar ist, wird gemeldet. Vorher fiel es beim Speichern still weg (z. B. „5000“ als Kilometer).
+function laufFehler(f) {
+  const da = (x) => String(x == null ? "" : x).trim() !== "", zwischen = (x, a, b) => !da(x) || (zahl(x) >= a && zahl(x) <= b);
+  if (da(f.km) && !(zahl(f.km) > 0 && zahl(f.km) < 500)) return "Die Strecke bitte in Kilometern, zum Beispiel 5,2.";
+  if (da(f.zeit) && !(zeitLesen(f.zeit) > 0)) return "Die Zeit bitte als Minuten:Sekunden, zum Beispiel 28:30.";
+  if (!zwischen(f.puls, 30, 230) || !zwischen(f.pmax, 30, 240)) return "Der Puls passt nicht. Trag Schläge pro Minute ein, zum Beispiel 145.";
+  if (!zwischen(f.hm, 0, 8999)) return "Die Höhenmeter passen nicht.";
+  const r = f.runden.findIndex((r) => (da(r.m) && !(zahl(r.m) > 0)) || (da(r.z) && !(zeitLesen(r.z) > 0)) || !zwischen(r.puls, 30, 230));
+  return r < 0 ? null : "Runden, Zeile " + (r + 1) + ": Distanz in Metern, Zeit wie 1:45.";
+}
 function laufSpeichern() {
-  const f = laufForm(), runden = [];
+  const f = laufForm(), runden = [], fehler = laufFehler(f);
+  if (fehler) { S.hinweis = fehler; return render(); }
   for (const r of f.runden) { const m = zahl(r.m), s = zeitLesen(r.z); if (!(m > 0) && !(s > 0)) continue; const o = { typ: r.typ === "pause" ? "pause" : "lauf" }; if (m > 0) o.m = Math.round(m); if (s > 0) o.sek = s; const p = zahl(r.puls); if (p >= 30 && p <= 230) o.puls = Math.round(p); runden.push(o); }
   const km = zahl(f.km), sek = zeitLesen(f.zeit), l = { art: f.art };
   if (km > 0 && km < 500) l.km = Math.round(km * 100) / 100; if (sek > 0) l.sek = sek;
@@ -47,7 +60,7 @@ function laufFeld(t, el) { return h("label", { class: "masse-feld" }, h("span", 
 function laufFormTeil() {
   const f = laufForm(), setz = (k, w) => { f[k] = w; render(); };
   const rundeZeile = (r, i) => h("div", { class: "lauf-runde", "data-k": "lauf-runde-" + i },
-    h("button", { type: "button", class: "lauf-typ" + (r.typ === "pause" ? " pause" : ""), "data-k": "lauf-typ-" + i, "aria-label": r.typ === "pause" ? "Pause, antippen für Lauf" : "Lauf, antippen für Pause", onclick: () => { r.typ = r.typ === "pause" ? "lauf" : "pause"; render(); } }, r.typ === "pause" ? "Pause" : (i + 1) + ""),
+    h("button", { type: "button", class: "lauf-typ" + (r.typ === "pause" ? " pause" : ""), "data-k": "lauf-typ-" + i, "aria-label": r.typ === "pause" ? "Pause, antippen für Lauf" : "Lauf, antippen für Pause", onclick: () => { r.typ = r.typ === "pause" ? "lauf" : "pause"; render(); } }, r.typ === "pause" ? "Pause" : f.runden.slice(0, i + 1).filter((x) => x.typ !== "pause").length + ""),
     h("input", { class: "zahl-eingabe", inputmode: "decimal", placeholder: "m", "aria-label": "Distanz in Metern", "data-k": "lauf-rm-" + i, value: r.m, oninput: (e) => { r.m = e.target.value; } }),
     h("input", { class: "zahl-eingabe", inputmode: "text", placeholder: "Zeit", "aria-label": "Zeit", "data-k": "lauf-rz-" + i, value: r.z, oninput: (e) => { r.z = e.target.value; } }),
     h("input", { class: "zahl-eingabe", inputmode: "numeric", placeholder: "Puls", "aria-label": "Puls", "data-k": "lauf-rp-" + i, value: r.puls, oninput: (e) => { r.puls = e.target.value; } }),
@@ -88,7 +101,7 @@ function laufZusammen(liste) {
     h("div", { class: "lauf-balken", role: "img", "aria-label": "Kilometer pro Woche: " + w.map((x) => kgText(Math.round(x.km * 10) / 10)).join(", ") }, w.map((x, i) => h("div", { class: "lauf-spalte" }, h("span", { class: "mini leise" }, x.km ? kgText(Math.round(x.km)) : ""), h("i", { class: i === 7 ? "jetzt" : "", style: "height:" + Math.max(x.km ? 6 : 2, Math.round(x.km / max * 64)) + "px" })))));
 }
 function laufZeile(e) {
-  const l = e.lauf, km = laufKm(l), sek = laufSek(l), offen = S.laufOffen === e.id, tempo = laufTempo(sek, km);
+  const l = e.lauf, km = laufKm(l), sek = laufSek(l), offen = S.laufOffen === e.id, tempo = laufTempo(laufTempoSek(l), km);
   const kopf = h("button", { type: "button", class: "zeile kraft-zeile", "data-k": "lauf-" + e.id, "aria-expanded": offen ? "true" : "false", onclick: () => { S.laufOffen = offen ? null : e.id; render(); } },
     h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, (l.art || "Lauf") + (km ? ", " + kgText(Math.round(km * 100) / 100) + " km" : "")), h("span", { class: "klein leise" }, datumText(e.datum, true) + (sek ? " · " + laufZeitText(sek) : "") + (tempo ? " · " + tempo : ""))), ic(offen ? "haken" : "rechts"));
   if (!offen) return h("li", null, kopf);
@@ -102,8 +115,8 @@ function laufZeile(e) {
     h("div", { class: "zeile umbruch" }, knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: e.id }; render(); }, "lauf-posten", "klein zweit"), knopf("Bearbeiten", () => laufBearbeiten(e), "lauf-bearb", "klein zweit"), sicherKnopf("Löschen", () => laufLoeschen(e.id), "lauf-weg", "klein text-knopf rot", e.id)));
 }
 function laufStatistik(liste) {
-  const km = liste.reduce((a, e) => a + laufKm(e.lauf), 0), sek = liste.reduce((a, e) => a + (laufKm(e.lauf) > 0 ? laufSek(e.lauf) : 0), 0), kmMitZeit = liste.reduce((a, e) => a + (laufSek(e.lauf) > 0 ? laufKm(e.lauf) : 0), 0);
-  const lang = liste.reduce((a, e) => Math.max(a, laufKm(e.lauf)), 0), schnell = liste.filter((e) => laufKm(e.lauf) >= 3 && laufSek(e.lauf) > 0).reduce((a, e) => { const p = laufSek(e.lauf) / laufKm(e.lauf); return a == null || p < a ? p : a; }, null);
+  const km = liste.reduce((a, e) => a + laufKm(e.lauf), 0), sek = liste.reduce((a, e) => a + (laufKm(e.lauf) > 0 ? laufTempoSek(e.lauf) : 0), 0), kmMitZeit = liste.reduce((a, e) => a + (laufSek(e.lauf) > 0 ? laufKm(e.lauf) : 0), 0);
+  const lang = liste.reduce((a, e) => Math.max(a, laufKm(e.lauf)), 0), schnell = liste.filter((e) => laufKm(e.lauf) >= 3 && laufSek(e.lauf) > 0).reduce((a, e) => { const p = laufTempoSek(e.lauf) / laufKm(e.lauf); return a == null || p < a ? p : a; }, null);
   return h("div", { class: "werte", "data-k": "lauf-zahlen" }, h("span", null, h("strong", { class: "zahl" }, liste.length), liste.length === 1 ? " Lauf" : " Läufe"), h("span", null, h("strong", { class: "zahl" }, kgText(Math.round(km))), " km"),
     kmMitZeit > 0 && sek > 0 ? h("span", null, h("strong", { class: "zahl" }, laufTempo(sek, kmMitZeit).replace(" /km", "")), " Ø pro km") : null, lang > 0 ? h("span", null, h("strong", { class: "zahl" }, kgText(Math.round(lang * 10) / 10)), " km am längsten") : null,
     schnell ? h("span", null, h("strong", { class: "zahl" }, laufTempo(schnell, 1).replace(" /km", "")), " schnellster Lauf ab 3 km") : null);
