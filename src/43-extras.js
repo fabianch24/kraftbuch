@@ -30,10 +30,10 @@ function kraftRechner(u, r) {
 const STAG_TAGE = 56;
 // ab 3.167: je Wiederholungsbereich (sonst zählt jeder leichte Tag als „kein Maximum“). „alle“: in keinem Bereich geht es voran.
 function stagnation(uid) {
-  const ort = ortAktuell(uid), gruppen = bereiche(uid, ort, jetzt() - 2 * STAG_TAGE * 864e5), tage = gruppen ? 2 * STAG_TAGE : STAG_TAGE, funde = []; let geprueft = 0;
+  const ort = ortAktuell(uid), gruppen = bereiche(uid, ort, jetzt() - 2 * STAG_TAGE * 864e5), tage = gruppen ? 2 * STAG_TAGE : STAG_TAGE, frueh = seitPause(jetzt()), /* ab 3.195: nach einer langen Pause neu zählen */ funde = []; let geprueft = 0;
   for (const g of gruppen || [null]) {
     if (g && !(g.zuletzt >= jetzt() - 28 * 864e5)) continue; // aufgegebene Bereiche nicht anmahnen
-    const alle = verlaufUebung(uid, ort, g && g.xs), v = alle.filter((d) => d.t >= jetzt() - tage * 864e5); if (v.length < 5) continue;
+    const alle = verlaufUebung(uid, ort, g && g.xs), v = alle.filter((d) => d.t >= Math.max(frueh, jetzt() - tage * 864e5)); if (v.length < 5) continue;
     geprueft++;
     let best = -1, bi = 0; v.forEach((d, i) => { if (d.e1rm > best * 1.005) { best = d.e1rm; bi = i; } });
     let all = alle[0]; for (const d of alle) if (d.e1rm > all.e1rm) all = d;

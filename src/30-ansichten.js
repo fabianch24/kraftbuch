@@ -429,7 +429,7 @@ function fertigZeile(x, xi) {
 // ab 3.155: an der Übung sichtbar, was eingetragen wird (Regel und Rechnung: 10-kern.js)
 const zaehlHinweis = (uid, k) => { const r = zaehlRegel(uid); return r.length ? h("p", { class: "klein zaehl-regel", "data-k": k }, r.map((t, i) => [i ? " · " : null, h("span", null, t)])) : null; };
 function uebungKarte(x, xi) {
-  const u = uebung(x.u), pk = planKg(x, S.aktiv.id), emp = empfehlung(x, S.aktiv.id); /* ab 3.128 (Fabian: „Was meinst du mit laut Plan. Mach das weg“): kein Hinweis „Laut Plan heute …“ mehr */
+  const u = uebung(x.u), pk = planKg(x, S.aktiv.id), emp0 = empfehlung(x, S.aktiv.id), emp = emp0 && S.aktiv.leicht ? { text: "Leichte Woche: etwas weniger Gewicht und mit viel Luft aufhören. Danach geht es normal weiter." } : emp0; /* ab 3.195: Tipp und Feld nannten verschiedene Gewichte */ /* ab 3.128 (Fabian: „Was meinst du mit laut Plan. Mach das weg“): kein Hinweis „Laut Plan heute …“ mehr */
   const tipp = !!(emp && S.empAuf && S.empAuf[x.u]), tippUm = (auf) => { S.empAuf = { ...(S.empAuf || {}), [x.u]: auf }; render(); };
   return h("article", { class: "karte uebung" + (x.ss ? " im-supersatz" : ""), "data-k": "ue-" + xi, "data-sort": "training" },
     x.ss ? h("button", { type: "button", class: "mini ss-marke", "data-k": "ss-" + xi, title: "Zur anderen Übung springen", onclick: () => { // ab 3.6: antippen springt zum Partner

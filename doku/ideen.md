@@ -1,6 +1,6 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 25.12.2026, Version 3.191.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 25.12.2026, Version 3.195.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
 Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182, das Zusammenlegen eigener Übungen mit 3.186 erledigt.
@@ -8,6 +8,11 @@ Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom
 1. **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
 
 Nicht übernommen: Video je Satz und Erholungs-Schätzung je Muskel (viel Aufwand, wenig belegt), Apple-Watch (erst mit der Store-App).
+
+Aus der Prüfung der Steigerung (3.195, 25.12.), verändern Fabians eigenes Training, deshalb nur mit seinem Ja:
+- **Schneller hochgehen:** Heute steigt das Gewicht erst, wenn alle Sätze am oberen Ende sind (3 × 10). Der letzte Satz hinkt meist 1 bis 2 Wiederholungen hinterher, Fortgeschrittene hängen dadurch wochenlang am selben Gewicht. Vorschlag: Es reicht, wenn der erste Satz das obere Ende und die anderen mindestens die Mitte schaffen. Für den Muskelaufbau ist beides ähnlich gut (Plotkin u. a. 2022), es fühlt sich nur schneller an.
+- **Leichte Woche seltener vorschlagen:** Heute nach 6 Wochen am Stück. In einer Studie brachte eine Woche ganz ohne Training in der Mitte von 9 Wochen keinen Vorteil beim Muskel und etwas weniger Kraft (Coleman u. a. 2024). Vorschlag: nur vorschlagen, wenn mehrere Übungen stillstehen.
+- **Pyramide (40, 50, 60 kg):** Die App schlägt für alle Sätze das schwerste Gewicht vor. Vorschlag: je Satz das Gewicht vom letzten Mal, wenn es absichtlich anstieg.
 
 Aus der Prüfung des Abgleichs (3.191, 25.12.), brauchen Fabians Ja:
 - **Index-Ausnahme in Firestore (kostenlos, ein Klickweg, keine Datenänderung):** Firestore legt für jedes Feld jeder Mahlzeit Suchindizes an, höchstens 40.000 je Dokument. Bei drei Mahlzeiten am Tag mit Makros ist `gym-essen` nach rund 16 Monaten voll und lässt sich dann nicht mehr hochladen (gerechnet, nicht gemessen). Lösung: Firebase-Konsole › Firestore › Indexe › Einzelfeld › Ausnahme für die Sammlung `daten`, Felder `essen`, `koerper`, `trainings`, `vorlagen`, `uebungen`, `notizen`, `einst`, alles aus. Die App fragt diese Felder nie ab.
@@ -45,6 +50,7 @@ Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierf
 Fachleute-Zahlen dazu, warum Leute aufhören, waren in den gefundenen Artikeln ohne Beleg und stehen deshalb nicht hier.
 
 ## Quellen (abgerufen 24.12.2026)
+- Steigerung (25.12.): Plotkin 2022 https://pubmed.ncbi.nlm.nih.gov/36199287/, Schoenfeld 2021 https://pmc.ncbi.nlm.nih.gov/articles/PMC7927075/, McMaster 2013 https://pubmed.ncbi.nlm.nih.gov/23529287/, Halonen 2024 https://pubmed.ncbi.nlm.nih.gov/39364857/, Coleman 2024 https://pubmed.ncbi.nlm.nih.gov/38274324/, ACSM 2026 https://acsm.org/resistance-training-guidelines-update-2026/
 - Hevy, deutsche Bewertungen: https://apps.apple.com/de/app/hevy-gym-trainingstagebuch/id1458862350?see-all=reviews
 - Hevy-Test (Schwächen für Anfänger): https://repreturn.com/hevy-app-review/
 - Strong, App Store: https://apps.apple.com/gb/app/id464254577

@@ -1,5 +1,19 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.195.0: Steigerung über Monate geprüft
+14 erfundene Nutzer haben 12 bis 16 Wochen genau nach den Vorschlägen der App trainiert (Einsteiger, Fortgeschrittene, schwer/leicht, Urlaub, Stillstand, schlechte Tage, kleine Hanteln, Assistenzmaschine, Pfund, 5 × 5). Behoben:
+- **Kleine Hanteln:** Nach 5 kg × 15 beim Seitheben kamen sofort 7,5 kg (50 Prozent mehr, davon ging noch 1 Wiederholung), monatelang immer wieder. Ist der Schritt so groß, kommen jetzt erst mehr Wiederholungen (höchstens 30), der Tipp sagt bis wann. Bei normalen Schritten ändert sich nichts. Grundlage: Leichte Gewichte mit vielen Wiederholungen bauen ähnlich Muskeln auf wie schwere, ab etwa 30 Prozent des Maximums (Schoenfeld u. a. 2021).
+- **Folgesätze:** Nach einer Steigerung (62,5 kg × 6) stand beim zweiten Satz × 10, weil es letztes Mal 60 × 10 waren. Jetzt zählt der Satz eben, nie mehr als eben plus Reserve.
+- **„Seit 3 Trainings kein Fortschritt“** kam auch, wenn man genau nach Plan schwerer geworden war, nach dem Urlaub und bei 5 × 5. Jetzt nur noch bei echtem Stillstand.
+- **Klimmzüge und anderes ohne Gewicht:** Der Tipp sagte „eine Wiederholung mehr“, im Feld stand immer dieselbe Zahl.
+- **Nach der leichten Woche** wurde von den leichten Sätzen aus gerechnet (zu viele Wiederholungen). In der leichten Woche nannte der Tipp ein anderes Gewicht als das Feld, und „viel Luft“ machte den nächsten Satz schwerer.
+- **Lange Pause:** Nach 4 Wochen ganz ohne Training 10 Prozent leichter, nach 12 Wochen 20 Prozent, statt weiter zu steigern. Kraft hält etwa 3 Wochen, nach rund 7 Wochen fehlten in Studien im Schnitt 14,5 Prozent (McMaster u. a. 2013), danach kommt sie schnell wieder (Halonen u. a. 2024).
+- **Rückschritt:** Wer nur 2 statt 3 Sätze gemacht hatte, bekam „weniger als beim Training davor“. Bei echtem Rückschritt stehen jetzt die Wiederholungen von davor im Feld, wie es der Tipp sagt.
+- **Aufwärmsätze** wachsen mit dem Arbeitsgewicht mit (vorher nach drei Monaten noch 20 und 22,5 kg vor 60 kg). Selbst geänderte bleiben.
+- Kleineres: Drop-Sätze halten die Steigerung nicht mehr auf, ein Fehlversuch wird nicht das neue Arbeitsgewicht, bei fester Zahl (5 × 5) nie 6, nach 12 kg kommen 12,5 statt 15 kg.
+- Gespeicherte Trainings bleiben unverändert. Für gut befunden: Steigerung mit Langhantel, Maschine und Pfund, schwer/leicht getrennt, Sätze je Muskel im Plan (ab 3 Tagen mit 60 Minuten meist um 10 und mehr je Woche).
+- Neuer Test: `node tests/steigerung_test.js` (mit `lang` jedes Training ansehen), läuft in gym_test mit.
+
 ## 3.194.0: Übungen auch ohne langes Drücken verschieben
 - Mit Tastatur oder Vorlesefunktion gibt es im „…“-Menü der Übung „Nach oben“ und „Nach unten“ (beim Antippen unsichtbar, Langdruck bleibt). Ein Supersatz bleibt dabei zusammen.
 
