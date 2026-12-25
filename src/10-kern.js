@@ -126,7 +126,10 @@ function standardBereich(u) {
   return { ziel: 10, bis: 15, einheit: "wdh" };
 }
 // Machbare Gewichte (ab 3.1, Fabian: „Keine 25-kg-Scheiben, die nächste Kurzhantel ist 2,5 kg schwerer“). Einstellungen in „Mehr“.
-const gewichtsSchritt = (g) => { const E = S.db.einst, kleinste = Math.min(...((E.scheiben && E.scheiben.length) ? E.scheiben : [1.25]));
+/* ab 3.202: Stufen je Übung (einst.schrittJe[uid], immer in kg). Kabelzug und Maschinen springen oft um 5 oder 7 kg, sonst schlug die
+   App Gewichte vor, die es am Gerät nicht gibt. Ohne Angabe gilt der Sprung der Geräteart. */
+const eigenerSchritt = (uid) => (uid && +(S.db.einst.schrittJe || {})[uid]) || 0;
+const gewichtsSchritt = (g, uid) => { if (eigenerSchritt(uid)) return eigenerSchritt(uid); const E = S.db.einst, kleinste = Math.min(...((E.scheiben && E.scheiben.length) ? E.scheiben : [1.25]));
   return g === "kh" || g === "kb" ? E.khSchritt || 2.5 : g === "lh" || g === "sm" || g === "sz" ? Math.max(E.schritt || 2.5, 2 * kleinste) : E.schritt || 2.5; };
 // Gewicht der leeren Stange (ab 3.17: SZ-Stange eigenes Gewicht, Standard 10 kg, Fabian: „SZ-Stange hat keine 20 kg“)
 // ab 3.165: die Multipresse hat ein eigenes Gewicht (einst.smStange), je Gym/Gerät auch ein anderes (einst.smOrte[ort]); 0 ist erlaubt (Gegengewicht).
@@ -139,9 +142,10 @@ function stangeVon(g, uid) {
 }
 function naechstesGewicht(kg, g, stufen, uid) { // auf das nächste machbare Gewicht runden und um stufen Schritte verschieben
   const basis = stangeVon(g, uid);
-  if (uid && istLb(uid) && hatStange(g)) { const b = kgZuLb(basis); return lbZuKg(Math.max(b, Math.round((Math.round((kgZuLb(kg) - b) / 5) + stufen) * 500) / 100 + b)); } // Pfund-Scheiben: 5-lb-Schritte ab der Stange
-  if (uid && istLb(uid)) { const lb = kgZuLb(kg) / 5, n = stufen > 0 ? Math.floor(lb + 0.02) : stufen < 0 ? Math.ceil(lb - 0.02) : Math.round(lb); return lbZuKg(Math.max(0, (n + stufen) * 5)); } // ab 3.167: auch ohne Stange in 5-lb-Schritten
-  const s = gewichtsSchritt(g), r = (kg - basis) / s, n = stufen > 0 ? Math.floor(r + 0.02) : stufen < 0 ? Math.ceil(r - 0.02) : Math.round(r); // ab 3.195 wie bei Pfund: nach 12 kg kommen 12,5 kg, nicht 15
+  const lbS = eigenerSchritt(uid) ? kgZuLb(eigenerSchritt(uid)) : 5; // ab 3.202
+  if (uid && istLb(uid) && hatStange(g)) { const b = kgZuLb(basis); return lbZuKg(Math.max(b, Math.round((Math.round((kgZuLb(kg) - b) / lbS) + stufen) * lbS * 100) / 100 + b)); } // Pfund-Scheiben: 5-lb-Schritte ab der Stange
+  if (uid && istLb(uid)) { const lb = kgZuLb(kg) / lbS, n = stufen > 0 ? Math.floor(lb + 0.02) : stufen < 0 ? Math.ceil(lb - 0.02) : Math.round(lb); return lbZuKg(Math.max(0, Math.round((n + stufen) * lbS * 100) / 100)); } // ab 3.167: auch ohne Stange in 5-lb-Schritten
+  const s = gewichtsSchritt(g, uid), r = (kg - basis) / s, n = stufen > 0 ? Math.floor(r + 0.02) : stufen < 0 ? Math.ceil(r - 0.02) : Math.round(r); // ab 3.195 wie bei Pfund: nach 12 kg kommen 12,5 kg, nicht 15
   return Math.max(basis, Math.round(((n + stufen) * s + basis) * 100) / 100);
 }
 // Richtwerte Arbeitssätze pro Muskel und Woche (ab 2.3): Studien sehen meist 10 bis 20 Sätze als guten Bereich (Schoenfeld, Ogborn & Krieger 2017;

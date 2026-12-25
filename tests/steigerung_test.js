@@ -63,6 +63,14 @@ const leben = (N) => { const K = window.__kb, S = K.S, TAG = 864e5, basis = Date
   r = await fall('seitheben', 10, 15, [[3, d3(5, 12, 12, 12)]], [[5, 13, 4]]); ok(r.kg === 5 && !r.hoch, 'Viel Luft bei 5 kg: kein Sprung auf 7,5 kg mitten im Training', r);
   r = await fall('seitheben', 10, 15, [[3, [[7.5, 8, 0], [7.5, 8, 0], [7.5, 7, 0]]]]); ok(r.kg === 7.5 && r.wdh === 9, 'Knapp unter dem Bereich mit kleinen Hanteln: dranbleiben statt zurück auf 5 kg', r);
   ok(await p.evaluate(() => { const n = window.__kb.naechstesGewicht; return n(12, 'kh', 1) === 12.5 && n(13, 'kh', -1) === 12.5 && n(22.5, 'kh', 1) === 25 && n(100, 'lh', -1) === 97.5; }), 'Nächstes Gewicht nach 12 kg ist 12,5 kg, nicht 15');
+  // ab 3.202: Gewichtsschritt je Übung (Kabelzug mit 5-kg-Platten)
+  r = await fall('latziehen', 8, 12, [[3, d3(40, 12, 12, 12)]]); ok(r.kg === 42.5, 'Latziehen ohne Angabe: 40 → 42,5 kg', r);
+  await p.evaluate(() => { window.__kb.S.db.einst.schrittJe = { latziehen: 5 }; });
+  r = await fall('latziehen', 8, 12, [[3, d3(40, 12, 12, 12)]]); ok(r.kg === 45 && r.wdh === 8 && r.ekg === 45, 'Latziehen mit 5-kg-Schritt: 40 → 45 kg', r);
+  r = await fall('kabelrudern', 8, 12, [[3, d3(40, 12, 12, 12)]]); ok(r.kg === 42.5, 'Andere Übung bleibt beim alten Schritt', r);
+  ok(await p.evaluate(() => { const K = window.__kb, E = K.S.db.einst; E.schrittJe.latziehen = 7; const a = K.naechstesGewicht(35, 'ka', 1, 'latziehen'), c = K.naechstesGewicht(42, 'ka', -1, 'latziehen');
+    E.lb = { latziehen: true }; E.schrittJe.latziehen = Math.round(10 * 45.359237) / 100; const lb = Math.round(K.naechstesGewicht(Math.round(100 * 45.359237) / 100, 'ka', 1, 'latziehen') / 0.45359237);
+    delete E.lb; delete E.schrittJe; return a === 42 && c === 35 && lb === 110; }), '7-kg-Platten und 10-lb-Schritt');
   // ohne Gewicht
   r = await fall('klimmzuege', 5, 8, [[3, d3(0, 6, 6, 5)]]); ok(r.kg === 0 && r.wdh === 7, 'Klimmzüge: eine Wiederholung mehr', r);
   r = await fall('liegestuetze', 8, 12, [[3, d3(0, 15, 14, 13)]]); ok(r.wdh === 16, 'Liegestütze über dem Bereich: weiter steigern', r);

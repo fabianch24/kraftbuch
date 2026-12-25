@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.202.0: Gewichtsschritt je Übung
+
+- Im „…“-Menü der Übung: „Gewichtsschritt hier“. Für Kabelzug und Maschinen mit 5-, 7- oder 10-kg-Stufen; vorher schlug die App dort Gewichte vor, die es nicht gibt.
+- Vorschläge, Aufwärmsätze, Plus/Minus und Startgewicht richten sich danach; leer = wie bisher.
+
 ## 3.201.0: „Nur Kurzhanteln“ beim Plan
 
 - „Plan erstellen“ › „Anpassen“ › Ausstattung: Studio (wie bisher) oder Nur Kurzhanteln (mit Bank und Übungen am Boden).

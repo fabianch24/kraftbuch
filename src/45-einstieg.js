@@ -35,10 +35,10 @@ function startGewicht(x, ohne) {
   for (const y of [u, ...variantenVon(u).filter((z) => z.id !== u.id && !istHilfe(z.id))]) { const f = startUmrechnung(y.geraet, g), orte = f && m.get(y.id); if (!orte) continue;
     for (const e of orte.values()) if (e.best > 0 && (!quelle || e.nr < quelle.nr)) quelle = { nr: e.nr, kg: (e.best * f * (y.id === u.id ? 0.9 : 0.8)) / (1 + (wdh + 3) / 30), name: y.name }; }
   if (quelle) { let kg = naechstesGewicht(quelle.kg, g, 0, x.u); if (kg > quelle.kg) kg = naechstesGewicht(quelle.kg, g, -1, x.u);
-    return { kg: Math.max(kg, gewichtsSchritt(g)), art: "variante", name: quelle.name }; }
+    return { kg: Math.max(kg, gewichtsSchritt(g, x.u)), art: "variante", name: quelle.name }; }
   const k = KATALOG[x.u], verbund = k ? k.art === "v" : GRUND.has(x.u), haupt = muskelnVon(x.u).haupt;
   if ((g === "sz" || ((g === "lh" || g === "sm") && verbund)) && stangeVon(g, x.u) > 0) return { kg: stangeVon(g, x.u), art: "stange" };
-  if (g === "kh") return { kg: Math.max(gewichtsSchritt(g), naechstesGewicht(verbund ? (haupt[0] === "sv" ? 5 : 7.5) : haupt.some((h) => h === "ss" || h === "sh") ? 2.5 : 5, g, 0)), art: "hantel" };
+  if (g === "kh") return { kg: Math.max(gewichtsSchritt(g, x.u), naechstesGewicht(verbund ? (haupt[0] === "sv" ? 5 : 7.5) : haupt.some((h) => h === "ss" || h === "sh") ? 2.5 : 5, g, 0, x.u)), art: "hantel" };
   return { kg: null, art: "gefuehl" };
 }
 // Eine Zeile über den Sätzen, bis der erste Arbeitssatz abgehakt ist

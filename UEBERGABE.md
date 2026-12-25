@@ -31,6 +31,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Drei Vorschläge zum Abgleich, oben in doku/ideen.md; am wichtigsten die kostenlose Index-Ausnahme in Firestore.
 
 ## Stand
+- 25.12.: 3.202.0 = Gewichtsschritt je Übung (`einst.schrittJe[uid]` in kg, `schrittFeld` in src/30-ansichten.js). Wer Gewichte rundet, gibt `uid` an `gewichtsSchritt(g, uid)` bzw. `naechstesGewicht` mit.
 - 25.12.: 3.201.0 = „Nur Kurzhanteln“ (Koordinator, unter „Anpassen“): `passtDaheim`/`DAHEIM_BODEN` in src/37-plan.js; neue Bodenübungen dort eintragen.
 - 25.12.: 3.200.0 = Erster Eindruck mit leerem Speicher. `ganzNeu()` klappt die Start-Vorlagen ein (Tests: erst `vorlagen-auf`). Eigene Geräte ohne Bild stehen in `UEBUNGEN` (src/10-kern.js).
 - 25.12.: 3.199.0 = Einstellungen und Sicherung durchgespielt. Sicherung liegt in src/27-sicherung.js; neue Sammlung oder neues Pflichtfeld in `SICHER_PRUEFEN` mitziehen, Sätze mit Zahlen mit `zwei(de, en)`. Test: `node tests/sicherung_test.js`.
