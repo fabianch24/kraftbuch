@@ -21,9 +21,10 @@ function h(tag, attrs, ...kids) {
 const HUELLE = window.KB_HUELLE || null, SERVER = HUELLE ? HUELLE.web : location.origin, WEB_LINK = HUELLE ? HUELLE.web + "/" : location.origin + location.pathname;
 const jetzt = () => Date.now();
 const neueId = () => jetzt().toString(36) + Math.random().toString(36).slice(2, 7);
+const lsGesperrt = new Set(); // ab 3.208: beschädigter Stand, von dem es keine Kopie gibt, wird nicht überschrieben (28-pruefen.js)
 const ls = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* voll oder gesperrt */ } },
+  set: (k, v) => { if (lsGesperrt.has(k)) return false; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* voll oder gesperrt */ } },
   del: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
 };
 const zahl = (x) => { if (x == null || String(x).trim() === "") return NaN; const n = Number(String(x).trim().replace(",", ".")); return isFinite(n) ? n : NaN; };
@@ -100,7 +101,7 @@ const I18N_EN = {}; // beim Bauen eingesetzt (ab 3.4): Wörterbuch deutsch → e
 const VARIANTEN = {}; // ab 3.8: Gruppe → Kennungen, Hauptvariante zuerst (werkzeug/katalog.py, Felder v, vt, vh, vn)
 const KATALOG = {}; // ab 3.0: über 700 Übungen von RepDB (katalog.json), lädt beim Start. BILDER: 2 Start und Ende, 1 ein Bild
 // Ordner „abb“ (ab 3.1): neue Adresse, damit iPhones keine alten Fotos aus dem Zwischenspeicher zeigen. Alle Bilder im selben Zeichenstil von RepDB.
-const BILD_STAND = "?3"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
+const BILD_STAND = "?5"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
 const bildVon = (uid) => (BILDER[uid] ? ["abb/" + uid + "-0.webp" + BILD_STAND, "abb/" + uid + (BILDER[uid] === 2 ? "-1" : "-0") + ".webp" + BILD_STAND, "abb/" + uid + "-k.webp" + BILD_STAND] : null); // Start, Ende, Vorschau
 const VORLAGEN_START = [
   ["start-push", "Push", [["bankdruecken", 3, 8, 150], ["schulterdruecken", 3, 8, 120], ["kh-schraeg", 3, 10, 90], ["seitheben", 3, 12, 60], ["trizeps-kabel", 3, 12, 60]]],
@@ -267,11 +268,13 @@ function bereichPasst(y, wie) {
   const a = y.ziel, b = Math.max(a, y.bis || a), c = wie.ziel, d = Math.max(c, wie.bis || c);
   return a === b || c === d ? a <= d && c <= b : Math.max(a, c) < Math.min(b, d);
 }
+// ab 3.211: Ein Training, in dem die Übung nur aufgewärmt wurde, ist nicht „das letzte Mal“. Sonst fehlten beim nächsten Mal Vorschlag und Gewicht.
+const arbeitssatz = (s) => s.ok && s.art !== "w";
 // Das letzte fertige Training mit dieser Übung (für „Vorher“ und die Empfehlung). Mit „wie“ (ziel, bis) zuerst eines im passenden Bereich.
 function letzteMit(uid, ohne, ort, wie) {
   let sonst = null;
   for (const tr of trainingsNeu()) if (tr.id !== ohne) {
-    const alle = tr.uebungen.filter((y) => y.u === uid && (ort === undefined || ortVon(y) === ort) && y.saetze.some((s) => s.ok));
+    const alle = tr.uebungen.filter((y) => y.u === uid && (ort === undefined || ortVon(y) === ort) && y.saetze.some(arbeitssatz));
     if (!alle.length) continue;
     const x = alle.find((y) => bereichPasst(y, wie)); if (x) return { tr, x };
     sonst = sonst || { tr, x: alle[0] };
@@ -314,7 +317,7 @@ const wdhEinheit = (uid) => ({ wdh: "Wdh.", s: "s", min: "min" })[standardBereic
 // des Bereichs, dann das nächste machbare Gewicht und zurück zum unteren Ende. Mehr Wiederholungen wirken für Muskelaufbau ähnlich wie mehr Gewicht
 // (Plotkin et al. 2022). Viel Luft (im Schnitt 3 oder mehr Wiederholungen in Reserve) erlaubt einen größeren Schritt, weniger als beim Training davor
 // bei gleichem Gewicht spricht gegen eine Steigerung (Helms et al. 2016).
-function letzteZwei(uid, ohne, wie) { const aus = []; for (const tr of trainingsNeu()) { if (aus.length > 1) break; if (tr.id === ohne || tr.leicht) continue; /* ab 3.54: leichte Woche zählt nicht für die Steigerung */ const x = tr.uebungen.find((y) => y.u === uid && ortVon(y) === ortAktuell(uid) && bereichPasst(y, wie) && y.saetze.some((s) => s.ok)); if (x) aus.push({ tr, x }); } return aus; }
+function letzteZwei(uid, ohne, wie) { const aus = []; for (const tr of trainingsNeu()) { if (aus.length > 1) break; if (tr.id === ohne || tr.leicht) continue; /* ab 3.54: leichte Woche zählt nicht für die Steigerung */ const x = tr.uebungen.find((y) => y.u === uid && ortVon(y) === ortAktuell(uid) && bereichPasst(y, wie) && y.saetze.some(arbeitssatz)); if (x) aus.push({ tr, x }); } return aus; }
 // ab 3.164: Diesen Bereich noch nie trainiert, die Übung aber schon: Gewicht aus dem letzten Mal umrechnen (Epley, 2 Wiederholungen Reserve), lieber etwas zu leicht.
 function bereichWechsel(x, ohne) {
   const l = letzteZwei(x.u, ohne)[0], std = standardBereich(x.u); if (!l || !x.ziel || std.einheit !== "wdh" || istHilfe(x.u)) return null;

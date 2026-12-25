@@ -1,6 +1,6 @@
 # App Store und Google Play: alles für den Tag der Veröffentlichung
 
-Stand 25.12.2026, App-Version 3.204.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
+Stand 25.12.2026, App-Version 3.217.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
 
 ## 1. Was noch von Fabian kommt
 | Was | Wozu | Wohin |
@@ -29,7 +29,7 @@ Stand 25.12.2026, App-Version 3.204.0. Reihenfolge: erst Apple, dann Google. Nic
 | Kein nachgeladener Programmcode (Apple 2.5.2) | erfüllt, Selbst-Update ist in der Hülle aus | `updatePruefen` |
 
 ## 3. Zwei Funde
-**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen). **Ausnahme: `latziehen.mp4` und `trizeps-kabel.mp4` (24.12.) sind nur aus Text entstanden, ohne Bild-Vorlage, und dürfen bleiben.** Liste und Ablauf für weitere: doku/uebungsvideos.md.
+**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen). **Ausnahme: `latziehen.mp4`, `trizeps-kabel.mp4` (24.12.), `lh-rudern.mp4` und `facepull.mp4` (25.12.) sind nur aus Text entstanden, ohne Bild-Vorlage, und dürfen bleiben.** Bei den beiden vom 25.12. stützt sich das auf den Ablauf in Gemini, im Repo ist es nicht nachweisbar. Liste und Ablauf für weitere: doku/uebungsvideos.md.
 
 **Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026) verlangen für Apps mit Nutzern in EU, Schweiz und Großbritannien den bezahlten Zugang; außerdem darf sich die App damit nicht an Menschen unter 18 richten. Betroffen: Essensfoto immer, Studienfragen und Plan-Rückmeldung nur als Ersatz hinter Groq und Cloudflare. Wege: bezahlter Schlüssel, oder Essensfoto in der Store-App weglassen und Gemini aus der Reihenfolge in `ki/kern.mjs` nehmen.
 
@@ -44,7 +44,7 @@ Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungs
 - **Name (bis 30):** Kraftbuch: Trainingstagebuch (28 Zeichen). Vorher prüfen, ob der Name frei ist.
 - **Untertitel, nur Apple (bis 30):** Krafttraining, Plan, Studien (28)
 - **Kurzbeschreibung, nur Google (bis 80):** Sätze eintragen, Plan erstellen, Fortschritt sehen. Ohne Werbung. (65)
-- **Werbetext, nur Apple (bis 170):** Trag deine Sätze ein, und das Kraftbuch schlägt dir das nächste Gewicht vor. Mit Plan nach deinem Ziel, 700 Übungen mit Bildern und Studien, einfach erklärt. (157)
+- **Werbetext, nur Apple (bis 170):** Trag deine Sätze ein, und das Kraftbuch schlägt dir das nächste Gewicht vor. Plan nach deinen Tagen, 700 Übungen mit Bildern und Studien, einfach erklärt. (154)
 - **Schlüsselwörter, nur Apple (bis 100, Komma ohne Leerzeichen):** `gym,fitness,muskelaufbau,workout,hantel,sätze,wiederholungen,trainingsplan,tracker,bankdrücken` (94)
 - **Kategorie:** Gesundheit und Fitness. **Preis:** kostenlos. **Sprachen:** Deutsch, Englisch.
 - **Datenschutz:** https://fabians-kraftbuch.netlify.app/datenschutz.html
@@ -62,11 +62,13 @@ Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungs
 > • Pausenuhr, Aufwärmsätze und Scheibenrechner
 >
 > PLANEN
-> • Trainingsplan nach Ziel, Tagen, Zeit und Ausstattung
+> • Trainingsplan nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln
 > • Über 700 Übungen mit Bildern, Anleitung und Tipps
-> • Eigene Übungen und Vorlagen
+> • Eigene Übungen und Vorlagen, als Link an andere verschicken
+> • Wechsel von Strong oder Hevy: dein Verlauf kommt mit
 >
 > FORTSCHRITT
+> • Nach jedem Training: letztes Mal und heute im Vergleich
 > • Rekorde, Kurven und Sätze je Muskel und Woche
 > • Körpergewicht, Körpermaße und Fortschrittsfotos, die Fotos bleiben auf deinem Gerät
 >
@@ -118,7 +120,7 @@ Quellen: [Veröffentlichen mit Health Connect](https://developer.android.com/hea
 Im Fragebogen angeben: Nutzer können Inhalte teilen (Feed, Kommentare), keine freie Unterhaltung mit Fremden, keine Werbung, KI-Antworten vorhanden, Gesundheits- und Fitnessthemen ja. Sonst überall nein. Die App selbst nennt 16 Jahre; mit Gemini muss es 18 sein (dann auch auf der Datenschutzseite ändern).
 
 ### Hinweise für die Prüfer (englisch, ins Feld „Review Notes“)
-> Kraftbuch is a strength training log. Training, plans, exercises and statistics work without an account. Sign-in is only needed for backup and the friends feed.
+> Kraftbuch is a strength training log. Training, plans, exercises and statistics work without an account. Sign-in is only needed for backup, the friends feed and the AI features.
 > Demo account: [E-Mail und Passwort eines eigens angelegten Testkontos, das mit einem zweiten Testkonto befreundet ist]
 > User content: friends join only through a personal invite link. Report or block: three dots on a post, long press on a comment, or the person's profile. Reports reach us by e-mail and are handled within 24 hours. A word filter checks posts and comments.
 > AI: the app asks for permission before anything is sent and names the providers. It can be turned off in Settings.
@@ -136,11 +138,11 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
 ## 7. App-Hülle: Stand und restliche Schritte
-**Stand 25.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (zuletzt 3.204.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die laufende Pausenuhr ist nur mit nachgebautem Android geprüft (`PausenuhrTest`), wie sie auf dem Sperrbildschirm aussieht, hat noch niemand gesehen; der Emulator stürzte in der Cloud vorher ab. Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
+**Stand 25.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (Testversion zuletzt 3.217.0, Store-Datei 3.204.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die laufende Pausenuhr ist nur mit nachgebautem Android geprüft (`PausenuhrTest`), wie sie auf dem Sperrbildschirm aussieht, hat noch niemand gesehen; der Emulator stürzte in der Cloud vorher ab. Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
 
 | Was eine Web-App nicht kann | In der Hülle |
 |---|---|
-| Pausenende bei gesperrtem Handy | Mitteilung mit Ton, vom Betriebssystem geplant, nennt den nächsten Satz. Schalter unter Einstellungen › Training |
+| Pausenende bei gesperrtem Handy | Mitteilung mit Ton, vom Betriebssystem geplant, nennt den nächsten Satz, auch im Supersatz. Vor einem Dropsatz kommt keine. Schalter unter Einstellungen › Training |
 | Pause auf dem Sperrbildschirm | Android: stille Mitteilung mit herunterzählender Uhr und nächstem Satz, ab Android 16 als Live-Update. Verschwindet beim Ende, bei „Weiter“ und mit dem Training. iPhone fehlt noch |
 | Gesundheitsdaten | Android: Health Connect, zwei freiwillige Schalter unter Einstellungen (Gewicht lesen, fertige Trainings eintragen). iPhone: weiter über Kurzbefehle |
 | Start ohne Netz | alles liegt in der App, keine Offline-Hilfe nötig |
@@ -148,9 +150,10 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 | Ränder, Statusleiste | bis an den Rand, Schrift der Statusleiste passend zu Hell und Dunkel |
 | Teilen und Dateien | Teilen-Menü des Handys für Links, Bilder, Sicherung, Tabelle, Kalender |
 | Links aus Einladungen | öffnen die App, sobald die zwei Dateien unten auf der Webseite liegen |
-| Trainings sicher auf dem Gerät | zweite Kopie als Datei, falls iOS den Browser-Speicher leert |
+| Trainings sicher auf dem Gerät | zweite Kopie als Datei, falls iOS den Browser-Speicher leert oder der Stand beschädigt ist. Eine gute Kopie wird nie mit einem beschädigten Stand überschrieben |
+| Problem melden | öffnet das Mailprogramm des Handys, im Text steht „Store-App“. Ohne Mailprogramm geht „Text kopieren“ |
 | Selbst-Update (Apple 2.5.2) | abgeschaltet |
-| KI-Videos | nur die zwei storetauglichen (Latziehen, Trizepsdrücken); die 10 älteren zeigt nur die Webseite |
+| KI-Videos | nur die vier storetauglichen (Latziehen, Trizepsdrücken am Kabel, Langhantelrudern, Face Pulls); die 10 älteren zeigt nur die Webseite |
 
 ### Kann Claude (ohne Kosten, der Reihe nach)
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
@@ -194,7 +197,7 @@ Beide Dateien kommen in `bauen.py` unter `website/.well-known/`, sobald die Kont
 - `apple-app-site-association` (ohne Endung, als JSON ausliefern): `{"applinks":{"details":[{"appIDs":["<Team-ID>.de.kraftbuch.app"],"components":[{"/":"/","#":"freund-*"},{"/":"/","#":"teilen=*"},{"/":"/","#":"health=*"}]}]}}`
 
 ### Am Tag der Veröffentlichung
-1. Gemini klären. **Die 10 älteren KI-Videos aus `media/` nehmen** (nicht latziehen.mp4 und trizeps-kabel.mp4, Abschnitt 3). In der App sind sie schon jetzt nicht enthalten.
+1. Gemini klären. **Die 10 älteren KI-Videos aus `media/` nehmen** (nicht latziehen, trizeps-kabel, lh-rudern und facepull, Abschnitt 3). In der App sind sie schon jetzt nicht enthalten.
 2. Beide Store-Dateien bauen (`huelle/LIESMICH.md`). Vorgaben: Apple Xcode 26 oder neuer, Capacitor 9 braucht Xcode 27. Google Ziel Android 16 (API 36), unsere App zielt auf 37.
 3. Apple über TestFlight testen, Google über den geschlossenen Test.
 4. In der Play Console erklären: Wecker-Erlaubnis `SCHEDULE_EXACT_ALARM` („Ton am Ende der Satzpause, vom Nutzer gestartet“) und Gesundheits-Apps (Abschnitt 5).

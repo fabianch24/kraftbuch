@@ -148,7 +148,7 @@ function schutzTeil() {
   return h("section", { class: "karte stapel", "data-k": "schutz-teil" }, h("h2", null, "Datenschutz und Regeln"),
     h("label", { class: "schalter" }, h("span", { class: "dehn" }, "KI darf Fragen, Pläne und Essensfotos verarbeiten, wenn ich sie abschicke"), h("input", { type: "checkbox", "data-k": "ki-schalter", checked: !!E.kiOk, onchange: (e) => (e.target.checked ? (e.target.checked = false, kiDarf()) : kiAusschalten(false)) })),
     h("div", { class: "zeile umbruch" }, knopf("Datenschutz", () => rechtOeffnen("datenschutz"), "zu-datenschutz", "klein zweit"), knopf("Regeln und Hinweise", () => rechtOeffnen("regeln"), "zu-regeln", "klein zweit"),
-      KONTAKT ? h("a", { class: "knopf klein zweit", href: "mailto:" + KONTAKT, "data-k": "kontakt" }, "Kontakt") : null),
+      KONTAKT ? knopf("Problem melden", problemMelden, "problem-melden", "klein zweit") : null),
     block.length ? h("div", { class: "stapel eng", "data-k": "blockiert-liste" }, h("p", { class: "klein leise" }, "Blockierte Personen"), block.map(([uid, name]) => h("div", { class: "zeile" }, h("span", { class: "dehn", translate: "no" }, name), knopf("Freigeben", () => freigeben(uid), "freigeben-" + uid, "klein zweit")))) : null,
     S.nutzer && kontoWegAn() ? h("div", null, knopf("Konto löschen", kontoWegFragen, "konto-loeschen", "text-knopf rot")) : null);
 }

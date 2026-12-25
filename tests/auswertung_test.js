@@ -56,6 +56,15 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   await p.evaluate(() => { tr('2026-12-24T18:00', [['chin-ups', [[0, 5, 'w'], [0, 9], [0, 11]]]]); window.__kb.sichern(); }); await zeige('verlauf');
   t = await p.locator('.verlauf-karte').first().innerText();
   ok(/2 ×/.test(t) && !/0 kg/.test(t) && /11 Wdh/.test(t), 'Verlauf: zwei Arbeitssätze, bester Satz 11, kein „0 kg“');
+  // Abschluss nach dem Training (ab 3.211): echte Sätze „letztes Mal → heute“, Nur-Aufwärmen zählt nicht
+  await p.evaluate(() => { const K = window.__kb, v = { id: 'vf', name: 'Fertig', t: 1, uebungen: [{ u: 'kniebeugen', saetze: 1, ziel: 6, bis: 10 }] }; K.S.db.vorlagen.vf = v; K.S.db.einst.aufwaermAuto = false;
+    window.__lauf = (kg, wdh, art) => { K.starteTraining(v); K.S.aktiv.uebungen[0].saetze = [{ kg, wdh, art: art || 'n', ok: true }]; K.trainingBeenden(true); };
+    window.__lauf(60, 8); window.__lauf(20, 10, 'w'); window.__lauf(62.5, 8); });
+  t = await text(k('rueckmeldung'));
+  ok(/▲ 60 × 8 → 62,5 × 8/.test(t) && /Nächstes Mal: 62,5 kg/.test(t) && !/Erstes Mal/.test(t), 'Abschluss: Vergleich mit dem letzten Arbeitssatz, nicht mit dem Aufwärmen ' + JSON.stringify(t));
+  await p.evaluate(() => window.__lauf(20, 10, 'w'));
+  ok(!(await p.$(k('rueck-0'))), 'Abschluss: nur aufgewärmt ergibt keine Vergleichszeile');
+  await p.click(k('fertig-zu'));
   // Kalender: am selben Tag erst Krafttraining, dann Mobility
   await p.evaluate(() => { window.__m = tr('2026-12-24T20:00', [['plank', [[0, 30]]]], { mobility: true }); window.__kb.sichern(); }); await zeige('fortschritt');
   await p.click(k('kal-2026-12-24')); ok(await p.evaluate(() => !window.__kb.S.db.trainings[window.__kb.S.para.id].mobility), 'Kalender öffnet das Krafttraining');

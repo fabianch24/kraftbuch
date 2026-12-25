@@ -292,10 +292,11 @@ function naechsterSatz() {
   const A = S.aktiv; if (!A) return null; const offen = (x) => x.saetze.findIndex((s) => !s.ok);
   // ab 3.130: nach dem zuletzt abgehakten Satz weiter (vorher sprang die Leiste zurück zur ersten offenen Übung oder zum ausgelassenen Aufwärmsatz)
   const [fx, fs] = A.letzter || [], f = A.uebungen[fx];
-  const danach = f && !f.ss && f.saetze[fs] && f.saetze[fs].ok ? f.saetze.findIndex((s, i) => i > fs && !s.ok) : -1;
-  let xi = danach >= 0 ? fx : A.uebungen.findIndex((x) => x.saetze.some((s) => s.ok) && offen(x) >= 0);
+  // ab 3.217: im Supersatz dieselbe Reihenfolge wie beim Rücken zum nächsten Satz (vorher stand nach der Runde oft der falsche Partner da)
+  const dn = f && f.saetze[fs] && f.saetze[fs].ok ? satzDanach(fx, fs) : null;
+  let xi = dn ? dn.xi : A.uebungen.findIndex((x) => x.saetze.some((s) => s.ok) && offen(x) >= 0);
   if (xi < 0) xi = A.uebungen.findIndex((x) => offen(x) >= 0); if (xi < 0) return null;
-  const x = A.uebungen[xi], si = danach >= 0 ? danach : offen(x), v = vorschlag(x, si) || {}, e = standardBereich(x.u).einheit;
+  const x = A.uebungen[xi], si = dn ? dn.si : offen(x), v = vorschlag(x, si) || {}, e = standardBereich(x.u).einheit;
   const wert = e === "wdh" ? (v.kg ? (istHilfe(x.u) ? "Hilfe " : "") + gewText(x.u, v.kg) + " × " : "") + (v.wdh || "") : (v.wdh || "") + (e === "s" ? " s" : " min");
   return { name: uebung(x.u).name, wert: String(wert).trim() };
 }
@@ -425,15 +426,13 @@ function wochenRangliste() {
       h("span", { class: "rang-wert zahl" }, String(x.saetze), h("small", null, x.woche === 1 ? "1 Training" : x.woche + " Trainings")))));
 }
 
-// „Neu im Kraftbuch“ (ab 3.50): einmalige Karte oben auf der Startseite mit den Neuerungen der Nachtschicht. Weg mit „Verstanden“
+// „Neu im Kraftbuch“ (ab 3.50): einmalige Karte auf der Startseite mit Neuerungen (ab 3.212: seit 3.150). Bei neuem Stand Liste UND stand ändern, jeden Weg in der App nachprüfen. Weg mit „Verstanden“
 // (einst.neuGesehen, geht auf andere Geräte mit). Wer das Kraftbuch neu anfängt (noch kein Training), sieht sie nicht.
 function neuKarte() {
-  const E = S.db.einst, stand = "3.133"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand) return null;
+  const E = S.db.einst, stand = "3.212"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand) return null;
   if (!trainingsNeu().length) { ls.set("kb-neu-gesehen", stand); return null; } /* ab 3.159: wer gerade anfängt, sieht auch nach dem ersten Training keine alten Neuigkeiten */
-  /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */ /* ab 3.101 neuer Stand: das Neue vom 11.12. zuerst */
-  const punkte = [["haken", "„Satz fertig“ über der Tastatur", "und „Weiter“: eintragen, ohne die Tastatur zu schließen"], ["pfeil", "Fertige Übungen klappen ein", "weniger scrollen; antippen öffnet sie wieder"], ["uhr", "Zeit-Übungen mit Signal", "die Stoppuhr piepst beim Erreichen der Zielzeit"], ["notiz", "Training bearbeiten und nachtragen", "im Verlauf: Zahlen korrigieren, Satz oder Übung dazu, vergessene Trainings"], ["stern", "Favoriten und Vorlage duplizieren", "Stern bei der Übung, Kopie in der Vorlage"], ["plus", "Plus-/Minus-Knöpfe am Gewicht", "optional in den Einstellungen"], ["kamera", "Nährwerte mit KI schätzen", "Foto der Mahlzeit, die KI trägt Kalorien und Eiweiß ein"], ["liste", "Programme GZCLP und Push/Pull/Beine", "Vorlagen › Fertige, mit Tag für Tag im Plan"],
-    ["plus", "Import aus Strong und Hevy", "auch der neue Strong-Export und kopierter Text, in den Einstellungen"], ["funken", "Reserve zählt", "4+ in Reserve macht den nächsten Satz schwerer"],
-    ["notiz", "Notizen als Haftnotiz", "je Übung und fürs ganze Training"], ["funken", "Vorschlag für heute", "passend zu erholten Muskeln, hier auf der Startseite"]];
+  /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */   const punkte = [["haken", "Weniger wischen beim Training", "der abgehakte Satz bleibt stehen, der nächste kommt von selbst"], ["pfeil", "Nach dem Training auf einen Blick", "je Übung letztes Mal und heute, und was beim nächsten Mal ansteht"], ["plus", "Gewichtsschritt je Übung", "über die drei Punkte, zum Beispiel 5 kg am Latzug"], ["teilen", "Vorlage oder Plan verschicken", "als Link, unten in der Vorlage oder in „Mein Plan“"],
+    ["liste", "Neuer Plan behält deine Änderungen", "und in „Mein Plan“ holst du den alten zurück"], ["buch", "Studien sagen, was du tun sollst", "je Thema ein Satz ganz oben"], ["notiz", "Notizen, die wiederkommen", "die vom letzten Mal steht oben, dazu eine feste Notiz je Vorlage"]];
   return h("section", { class: "karte stapel neu-karte", "data-k": "neu-karte" }, h("div", { class: "zeile" }, h("span", { class: "neu-marke" }, "Neu"), h("h2", { class: "dehn" }, "Neu im Kraftbuch")),
     h("ul", { class: "neu-liste" }, (S.neuAlle ? punkte : punkte.slice(0, 3)).map(([i, t, z]) => h("li", null, h("span", { class: "neu-symbol" }, ic(i)), h("span", { class: "stapel eng" }, h("strong", null, t), h("span", { class: "klein leise" }, z))))),
     S.neuAlle ? null : h("button", { type: "button", class: "text-knopf klein links", "data-k": "neu-alle", onclick: () => { S.neuAlle = true; render(); } }, "Und " + (punkte.length - 3) + " weitere zeigen"), /* ab 3.69 kompakt */
@@ -953,7 +952,7 @@ function bestwerteTeil() {
     zeigen.map((r) => h("button", { type: "button", class: "best-zeile", "data-k": "best-" + r.u, onclick: () => zeige("uebung", { id: r.u }) },
       h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, uebung(r.u).name), h("span", { class: "mini leise" }, datumText(r.wann) + " · schwerstes " + gewText(r.u, r.kg))),
       h("strong", { class: "zahl nowrap" }, gewText(r.u, r.e1rm, true)), h("span", { class: "klein zahl" }, satzKurz(r.u, r.satz, true)))),
-    l.length > 5 && !S.bestAlle ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "best-alle", onclick: () => { S.bestAlle = true; render(); } }, "Alle " + l.length + " zeigen") : null);
+    l.length > 5 && !S.bestAlle ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "best-alle", onclick: () => { S.bestAlle = true; render(); } }, zwei("Alle " + l.length + " zeigen", "Show all " + l.length)) : null);
 }
 
 // ab 3.77 (Fabian: wie bei Strong und Hevy): Zuletzt benutzte Übungen oben in der Übungswahl
@@ -1079,8 +1078,8 @@ function satzKurz(uid, s, eng) {
 function rueckMerken(text, fn) { S.rueck = fn; S.hinweis = [text]; }
 function rueckgaengig() { const fn = S.rueck; S.rueck = null; S.hinweis = null; if (fn) fn(); render(); }
 function aktivMerken(text) {
-  if (!S.aktiv) return; const id = S.aktiv.id, vorher = JSON.parse(JSON.stringify(S.aktiv.uebungen));
-  rueckMerken(text, () => { if (S.aktiv && S.aktiv.id === id) { S.aktiv.uebungen = vorher; sichern(); } });
+  if (!S.aktiv) return; const id = S.aktiv.id, vorher = JSON.stringify({ uebungen: S.aktiv.uebungen, stoppuhr: S.aktiv.stoppuhr || null, letzter: S.aktiv.letzter });
+  rueckMerken(text, () => { if (S.aktiv && S.aktiv.id === id) { Object.assign(S.aktiv, JSON.parse(vorher)); sichern(); } }); // ab 3.217 mit Stoppuhr, sonst zeigte sie nach dem Zurücknehmen auf den falschen Satz
 }
 function trainingMerken(id) {
   const alt = S.db.trainings[id]; if (!alt) return; const kopie = JSON.parse(JSON.stringify(alt)), plan = aktiverPlan(), pid = plan && plan.id, dran = plan && plan.naechster;
@@ -1221,29 +1220,49 @@ function jeWdhTeil(uid, ort) {
     S.jeWdhAuf ? l.map((r) => h("div", { class: "zeile je-wdh-zeile", "data-k": "je-wdh-" + r.wdh }, h("span", { class: "fett dehn" }, r.wdh + (r.wdh === 1 ? " Wiederholung" : " Wiederholungen")), h("span", { class: "klein leise" }, datumText(r.wann)), h("strong", { class: "zahl" }, satzKurz(uid, r)))) : null);
 }
 
-// ab 3.104 (Screenshot-Prüfung): nach dem Abhaken lag die Pausenleiste über der Frage „Wie viele Wiederholungen wären noch gegangen?“.
-// Jetzt rückt die Seite so weit hoch, dass die Reserve-Knöpfe über Pausenleiste und Reitern stehen.
-function reserveSichtbar(xi, si) {
-  const ende = performance.now() + 1800; let finger = false, geplant = 0;
-  const abbruch = () => { finger = true; cancelAnimationFrame(geplant); aufraeumen(); };
+// ab 3.209: Abhaken und die Frage nach der Reserve zeichnen die Seite neu. Der angetippte Satz bleibt dabei unter dem Finger stehen (vorher sprang die
+// Seite um bis zu 650 Pixel: die fertige Übung klappt ein, die Frage beim Satz davor verschwindet). Danach rückt sie nur dann weiter, wenn der nächste
+// offene Satz unter den Leisten liegt, also ohne Wischen erreichbar ist.
+function satzHalten(xi, si, tun) {
+  const zeile = () => document.querySelector('[data-k="satz-' + xi + "-" + si + '"]'), vor = zeile(), oben = vor && vor.getBoundingClientRect().top;
+  tun();
+  const nach = zeile(); if (vor && nach) window.scrollBy(0, nach.getBoundingClientRect().top - oben);
+}
+// Der nächste offene Satz nach diesem: im Supersatz beim Partner, sonst in derselben Übung, dann in den Übungen darunter.
+function satzDanach(xi, si) {
+  const a = S.aktiv.uebungen, x = a[xi], offen = (j, ab = 0) => { const k = a[j] ? a[j].saetze.findIndex((s, i) => i >= ab && !s.ok) : -1; return k < 0 ? null : { xi: j, si: k }; };
+  const dann = x && x.saetze[si + 1]; if (dann && !dann.ok && dann.art === "d") return { xi, si: si + 1 }; // ab 3.217: Dropsatz sofort
+  if (x && x.saetze[si] && x.saetze[si].art === "w") { const w = offen(xi, si + 1); if (w) return w; } // Aufwärmsätze am Stück
+  if (x && x.ss) { const g = a.map((y, j) => j).filter((j) => a[j].ss === x.ss), reihe = [...g.filter((j) => j > xi), ...g.filter((j) => j <= xi)]; for (const j of reihe) { const n = offen(j); if (n) return n; } }
+  let n = offen(xi, si + 1); for (let j = xi + 1; !n && j < a.length; j++) n = offen(j); return n;
+}
+function weiterSichtbar(xi, si) {
+  let finger = false; const abbruch = () => { finger = true; aufraeumen(); };
   const eingaben = ["touchstart", "pointerdown", "wheel", "keydown"];
   function aufraeumen() { for (const art of eingaben) window.removeEventListener(art, abbruch, true); }
   for (const art of eingaben) window.addEventListener(art, abbruch, { capture: true, passive: true, once: true });
-  let scrollY = window.scrollY;
-  const pruefen = () => {
-    if (finger || performance.now() > ende) return aufraeumen();
-    const el = document.querySelector('[data-k="reserve-' + xi + '-' + si + '"]'), u = document.querySelector(".unten");
-    if (!el || !u) return aufraeumen();
-    // Nach jedem Layout-Frame erneut prüfen: Timer und untere Leiste können nach dem Rendern noch wachsen.
-    const frei = u.getBoundingClientRect().top - 12, r = el.getBoundingClientRect();
-    if (r.bottom > frei) {
-      const dy = Math.min(r.bottom - frei, Math.max(0, r.top - 80));
-      if (dy > 0) { window.scrollBy({ top: dy, behavior: "auto" }); scrollY = window.scrollY; }
+  const ruecken = () => {
+    if (finger || !S.aktiv || S.dialog || S.ansicht !== "training") return;
+    const el = (k) => document.querySelector('[data-k="' + k + '"]'), hier = el("satz-" + xi + "-" + si), unten = document.querySelector(".unten"); if (!hier || !unten) return;
+    const kopf = document.querySelector(".training-kopf"), oben = (kopf ? Math.max(0, kopf.getBoundingClientRect().bottom) : 0) + 8, frei = unten.getBoundingClientRect().top - 12;
+    const r = hier.getBoundingClientRect(), n = S.aktiv.uebungen[xi] && S.aktiv.uebungen[xi].saetze[si] && S.aktiv.uebungen[xi].saetze[si].ok ? satzDanach(xi, si) : null;
+    const ziel = n && el("satz-" + n.xi + "-" + n.si), z = ziel && ziel.getBoundingClientRect();
+    let dy = 0;
+    if (z && z.top < oben) dy = z.top - oben; // Supersatz: zurück zum Partner darüber
+    else {
+      const bis = Math.max(r.bottom, z ? z.bottom : 0);
+      if (bis > frei) {
+        // neue Übung: ihre Karte von oben zeigen, sonst nur so weit wie nötig (der nächste Haken sitzt dann immer an derselben Stelle)
+        const fertigMit = n && n.xi !== xi && !hier.querySelector(".reserve");
+        dy = fertigMit ? el("ue-" + n.xi).getBoundingClientRect().top - oben : bis - frei;
+        // der eben abgehakte Satz und die Frage dazu bleiben sichtbar; auf kleinen Bildschirmen geht zur neuen Übung der nächste Satz vor
+        const halt = Math.max(0, r.top - oben); if (dy > halt) dy = fertigMit && z.bottom - halt > frei ? Math.min(dy, z.bottom - frei) : halt;
+      }
     }
-    if (Math.abs(window.scrollY - scrollY) > 2) return aufraeumen();
-    geplant = requestAnimationFrame(pruefen);
+    if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: document.documentElement.classList.contains("bewegt") ? "smooth" : "auto" });
   };
-  geplant = requestAnimationFrame(() => requestAnimationFrame(pruefen));
+  requestAnimationFrame(() => requestAnimationFrame(ruecken));
+  setTimeout(() => { ruecken(); aufraeumen(); }, 700); // Pausenleiste und Tastatur ändern die Höhe noch
 }
 
 // ab 3.110 (Fabian: Strong-Import legte englische Übungen ohne Bilder an): beim Start und nach dem Abgleich alle „eigen-imp-…“-Übungen
@@ -1290,7 +1309,7 @@ function sortierListe(von, x0, y0, id) {
   const bew = (ev) => { y = ev.clientY; setzen(); }, halt = (ev) => ev.preventDefault();
   const ende = (ev) => { cancelAnimationFrame(lauf); document.removeEventListener("pointermove", bew); document.removeEventListener("pointerup", ende); document.removeEventListener("pointercancel", ende); document.removeEventListener("touchmove", halt);
     const klick = (c) => { c.stopPropagation(); c.preventDefault(); }; document.addEventListener("click", klick, true); setTimeout(() => document.removeEventListener("click", klick, true), 0);
-    bl.remove(); if (ev.type !== "pointercancel" && ziel !== von && S.aktiv === A && umstellen(A.uebungen, von, ziel)) { S.rirFrage = null; sichern(); render();
+    bl.remove(); if (ev.type !== "pointercancel" && ziel !== von && S.aktiv === A && mitZeigern(() => umstellen(A.uebungen, von, ziel))) { S.rirFrage = null; sichern(); render();
       setTimeout(() => { const el = document.querySelector('[data-k="ue-' + ziel + '"]'); if (el) { el.scrollIntoView({ block: "center" }); el.classList.remove("zeigen"); void el.offsetWidth; el.classList.add("zeigen"); } }); } };
   document.addEventListener("pointermove", bew); document.addEventListener("pointerup", ende); document.addEventListener("pointercancel", ende); document.addEventListener("touchmove", halt, { passive: false });
   setzen(); lauf = requestAnimationFrame(rolle);

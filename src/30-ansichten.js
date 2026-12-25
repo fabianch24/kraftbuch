@@ -64,6 +64,7 @@ S.stapel = [];
 try { history.scrollRestoration = "manual"; } catch (e) {}
 function zeige(ansicht, para, o) {
   o = o || {};
+  if (breit()) [ansicht, para, o] = breitZiel(ansicht, para || {}, o); // ab 3.206: Liste neben Einzelheiten
   S.wegFrage = null; if (ansicht !== "mehr") S.sicherung = null;
   if (ansicht === "plan" && !o.zurueck) { S.planAnpassen = S.planMehr = false; delete S.planSanft; } // ab 3.152: Plan erstellen beginnt ruhig
   if (S.trEdit && (ansicht !== "tr" || (para && para.id !== S.trEdit))) S.trEdit = null; // ab 3.115: Bearbeiten endet beim Verlassen
@@ -179,14 +180,45 @@ function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
   if (metas.length === 2) { metas[0].content = E.modus === "dunkel" ? "#0F1114" : "#F5F4F0"; metas[1].content = E.modus === "hell" ? "#F5F4F0" : "#0F1114"; }
 }
 const FARBEN = [["blau", "Blau", "#2F6BEA"], ["violett", "Violett", "#5856D6"], ["pink", "Pink", "#D11A5B"], ["orange", "Orange", "#C25400"], ["gruen", "Grün", "#1D7A3A"], ["tuerkis", "Türkis", "#00798A"], ["grafit", "Grafit", "#3A3A44"]];
-function render() {
+// ab 3.208: Ein Programmfehler kostet höchstens die eine Ansicht. Geht gar nichts mehr, kommt die Notfall-Seite (02-fehler.js) statt Weiß.
+function render() { try { zeichnen(); } catch (e) { fehlerMerken(e); notfallZeigen(); } }
+function sicher(was, sonst) { try { return was(); } catch (e) { fehlerMerken(e); return sonst && sonst(); } }
+function fehlerKarte() {
+  return [h("section", { class: "karte stapel", "data-k": "fehler-karte", role: "alert" }, h("h2", null, zwei("Diese Ansicht geht gerade nicht", "This screen is not working right now")),
+    h("p", null, zwei("Deine Daten sind gespeichert und wurden nicht verändert.", "Your data is saved and was not changed.")),
+    S.ansicht === "training" ? knopf(zwei("Neu laden", "Reload"), () => location.reload(), "fehler-neu", "haupt breit") : knopf(zwei("Zum Start", "Go to start"), () => { S.dialog = null; zeige("training"); }, "fehler-start", "haupt breit"),
+    knopf(zwei("Sicherung speichern", "Save backup"), () => sicherungSpeichern().catch((e) => { fehlerMerken(e); notfallDatei(); }), "fehler-sicherung", "zweit breit"),
+    KONTAKT ? knopf(zwei("Problem melden", "Report a problem"), problemMelden, "fehler-melden", "zweit breit") : null)];
+}
+function problemMelden() { S.dialog = { art: "problem" }; render(); }
+function problemTeil(zu) {
+  const text = meldungText();
+  return [h("h2", null, zwei("Problem melden", "Report a problem")),
+    h("p", { class: "klein" }, zwei("Das steht in der E-Mail. Sie geht erst ab, wenn du sie selbst abschickst.", "This goes into the email. Nothing is sent until you send it yourself.")),
+    h("pre", { class: "meldung-text", "data-k": "problem-text", tabindex: "0", translate: "no" }, text),
+    h("p", { class: "klein leise" }, zwei("An: ", "To: ") + KONTAKT),
+    h("a", { class: "knopf haupt breit", "data-k": "problem-mail", href: meldungAdresse(KONTAKT, text) }, zwei("E-Mail öffnen", "Open email")),
+    navigator.clipboard ? knopf(zwei("Text kopieren", "Copy text"), () => navigator.clipboard.writeText(text).then(() => { S.dialog = null; S.hinweis = zwei("Kopiert.", "Copied."); render(); }).catch(() => {}), "problem-kopieren", "zweit breit") : null,
+    knopf(zwei("Schließen", "Close"), zu, "problem-zu", "zweit breit")];
+}
+// ab 3.208: einmal sagen, wenn beim Öffnen etwas beschädigt war
+function defektKarte() {
+  if (!ls.get("kb-defekt-neu", false)) return null;
+  return h("section", { class: "karte stapel", "data-k": "defekt-karte", role: "alert" }, h("h2", null, zwei("Ein Teil deiner Daten war beschädigt", "Some of your data was damaged")),
+    h("p", { class: "klein" }, S.dbUnlesbar ? zwei("Der gespeicherte Stand ließ sich nicht lesen. Speichere ihn als Datei. Hast du eine ältere Sicherung, lade sie in den Einstellungen.", "The saved data could not be read. Save it as a file. If you have an older backup, load it in Settings.")
+      : zwei("Die betroffenen Einträge werden nicht angezeigt. Sie sind aufgehoben und stehen mit in der Sicherungsdatei.", "The affected entries are hidden. They are kept and included in the backup file.")),
+    h("div", { class: "zeile umbruch" }, knopf(zwei("Sicherung speichern", "Save backup"), () => sicherungSpeichern().catch(() => notfallDatei()), "defekt-sicherung", "klein haupt"),
+      KONTAKT ? knopf(zwei("Problem melden", "Report a problem"), problemMelden, "defekt-melden", "klein zweit") : null,
+      knopf(zwei("Verstanden", "Got it"), () => { ls.del("kb-defekt-neu"); render(); }, "defekt-ok", "klein zweit")));
+}
+function zeichnen() {
   rekFrisch = false; // ab 3.196: Rekorde neu prüfen
   aussehenSetzen(); S.aktualisieren = null; // Ziehen zum Aktualisieren setzt die Ansicht selbst (Feed, Profil)
   S.frischJetzt = S.frisch; S.frisch = null; // gerade abgehakter Satz leuchtet nur in diesem Durchgang auf (ab 3.6)
   if (S.ansicht === "fortschritt" && S.para.teil === "freunde") { S.ansicht = "feed"; } // ab 3.19 gehören Freunde zum Feed
   if (S.ansicht === "feed" && S.para.teil === "freunde") { S.ansicht = "profil"; S.para = {}; } // ab 3.26: statt „Aktivität“ das Profil
-  const a = S.ansicht, inhalt = a === "verlauf" || a === "fortschritt" ? viewFortschritt() : a === "tr" ? viewTraining() : a === "uebungen" ? viewUebungen() : a === "uebung" ? viewUebung()
-    : a === "vorlage" ? viewVorlage() : a === "mehr" ? viewMehr() : a === "studien" ? viewStudien() : a === "plan" ? viewPlan() : a === "meinplan" ? viewMeinPlan() : a === "feed" ? viewFeed() : a === "essen" ? viewEssen() : a === "profil" ? viewProfil() : a === "freund" ? viewFreundProfil() : a === "rueckblick" ? viewRueckblick() : a === "laufen" ? viewLaufen() : a === "recht" ? viewRecht() : S.aktiv ? viewAktiv() : viewStart();
+  const a = S.ansicht, inhalt = sicher(() => a === "verlauf" || a === "fortschritt" ? viewFortschritt() : a === "tr" ? viewTraining() : a === "uebungen" ? uebungenBreit() : a === "uebung" ? viewUebung()
+    : a === "vorlage" ? viewVorlage() : a === "mehr" ? viewMehr() : a === "studien" ? viewStudien() : a === "plan" ? viewPlan() : a === "meinplan" ? viewMeinPlan() : a === "feed" ? viewFeed() : a === "essen" ? viewEssen() : a === "profil" ? viewProfil() : a === "freund" ? viewFreundProfil() : a === "rueckblick" ? viewRueckblick() : a === "laufen" ? viewLaufen() : a === "recht" ? viewRecht() : S.aktiv ? viewAktiv() : viewStart(), fehlerKarte);
   // Ab 3.26 fünf Reiter wie in den großen Apps (Instagram, Strava, Hevy): Studien und Einstellungen stehen im Profil
   const tabs = [["training", "Training", "hantel"], ["fortschritt", "Fortschritt", "kurve"], ["feed", "Freunde", "leute"], ["uebungen", "Übungen", "liste"], ["profil", "Profil", "person"]];
   if (laufenAn() || a === "laufen") tabs.splice(2, 0, ["laufen", "Laufen", "laufen"]); // ab 3.125: Zusatz „Laufen“ als eigener Bereich im Menü
@@ -195,19 +227,19 @@ function render() {
   const rein = S.neuAnsicht, rueckNeu = !!S.rueck && S.rueck !== S.rueckVorher, dialogNeu = !!S.dialog && S.dialog !== S.dialogVorher, timerNeu = !!S.timer && S.timer !== S.timerVorher, hinweisNeu = !!S.hinweis && S.hinweis !== S.hinweisVorher;
   S.neuAnsicht = false; S.dialogVorher = S.dialog; S.timerVorher = S.timer; S.hinweisVorher = S.hinweis; S.rueckVorher = S.rueck;
   const dialogWar = !!$app.querySelector("[role=dialog]"), fokusWar = fokusMerken(); S.dialogZu = null;
-  const dlg = S.dialog ? dialog() : null, tl = S.timer ? timerLeiste() : null;
+  const dlg = S.dialog ? sicher(dialog, () => { S.dialog = null; return null; }) : null, tl = S.timer ? sicher(timerLeiste) : null;
   if (dlg && dialogNeu) dlg.classList.add("neu"); if (tl && timerNeu) tl.classList.add("neu");
   // Ab 3.26: Scrollstellen in Dialogen und Listen und schon geladene Bilder bleiben beim Neuzeichnen erhalten (kein Springen, kein Flackern)
-  const altScroll = new Map(); for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer")) if (el.scrollTop > 0 || el.scrollLeft > 0) altScroll.set(el.getAttribute("data-k") || el.className, [el.scrollTop, el.scrollLeft]);
+  const altScroll = new Map(); for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) if (el.scrollTop > 0 || el.scrollLeft > 0) altScroll.set(el.getAttribute("data-k") || el.className, [el.scrollTop, el.scrollLeft]);
   const altBilder = new Map(); for (const el of $app.querySelectorAll("img[src]")) if (el.complete && el.naturalWidth) altBilder.set(el.getAttribute("src"), el);
   const neu = [
-    h("main", { class: "seite" + (S.aktiv && S.ansicht === "training" ? " im-training" : "") + (rein ? " rein r-" + (S.richtung || "reiter") : "") }, inhalt),
+    h("main", { class: "seite" + (S.aktiv && S.ansicht === "training" ? " im-training" : "") + (breit() ? " s-" + a + (["fortschritt", "verlauf", "uebungen", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "studien"].includes(a) || (a === "training" && !S.aktiv && !ganzNeu()) ? " weit" : "") : "") + (rein ? " rein r-" + (S.richtung || "reiter") : "") }, a === "training" && !S.aktiv ? defektKarte() : null, inhalt),
     S.hinweis ? h("div", { class: "hinweis" + (hinweisNeu ? " neu" : "") + (S.rueck ? " mit-rueck" : ""), "data-k": "hinweis" }, S.hinweis, S.rueck ? h("button", { type: "button", class: "rueck-knopf", "data-k": "rueckgaengig", onclick: rueckgaengig }, "Rückgängig") : null) : null, /* ab 3.88 */
     h("div", { class: "unten" + (rein ? " rein" : "") },
       S.aktiv && S.ansicht !== "training" ? h("button", { type: "button", class: "laeuft", "data-k": "zum-training", onclick: () => zeige("training") }, h("span", { class: "punkt" }), h("span", { class: "dehn" }, S.aktiv.name), h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - S.aktiv.start) / 1000))) : null,
       tl,
       // KI als kleiner runder Punkt unten rechts (ab 3.19, Fabian: „wie bei der KI von Mediamarkt als Icon“), nicht während des Trainings
-      (S.ansicht === "training" && S.aktiv) || (S.ansicht === "laufen" && S.laufAuf) || S.ansicht === "plan" /* ab 3.152: dort steht unten „Plan übernehmen“ */ || (S.ansicht === "training" && ganzNeu()) /* ab 3.164: verdeckte beim ersten Öffnen „Bearbeiten“ */ ? null : h("button", { type: "button", class: "ki-punkt", "data-k": "ki-punkt", "aria-label": "Frag die Studien (KI)", onclick: () => { S.dialog = { art: "ki" }; render(); setTimeout(() => { const f = document.querySelector("[data-k=studien-frage]"); if (f && matchMedia("(pointer: fine)").matches) f.focus(); }); } }, ic("funken")),
+      (S.ansicht === "training" && S.aktiv) || (S.ansicht === "laufen" && S.laufAuf) || S.ansicht === "plan" /* ab 3.152: dort steht unten „Plan übernehmen“ */ || (S.ansicht === "vorlage" && breit()) /* ab 3.207: verdeckte die Sammlung */ || (S.ansicht === "training" && ganzNeu()) /* ab 3.164: verdeckte beim ersten Öffnen „Bearbeiten“ */ ? null : h("button", { type: "button", class: "ki-punkt", "data-k": "ki-punkt", "aria-label": "Frag die Studien (KI)", onclick: () => { S.dialog = { art: "ki" }; render(); setTimeout(() => { const f = document.querySelector("[data-k=studien-frage]"); if (f && matchMedia("(pointer: fine)").matches) f.focus(); }); } }, ic("funken")),
       h("nav", { class: "tabs", "aria-label": "Bereiche" }, tabs.map(([id, name, icon]) => h("button", { type: "button", "data-k": "tab-" + id, "aria-current": aktivTab === id ? "page" : null, onclick: () => reiterTippen(id, aktivTab) },
         id === "profil" ? profilBildKlein() : ic(icon), h("span", null, name)))),
       S.aktiv && S.ansicht === "training" ? tastLeiste() : null),
@@ -217,7 +249,7 @@ function render() {
     if (alt && alt !== img && !img.isConnected) { alt.className = img.className; alt.alt = img.alt; img.replaceWith(alt); altBilder.delete(img.getAttribute("src")); } }
   if (dlg) for (const t of neu) if (t !== dlg && t.tagName !== undefined && !t.classList.contains("hinweis")) t.inert = true; // ab 3.193: hinter dem Fenster nichts anwählbar
   $app.replaceChildren(...neu);
-  for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
+  for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
   sperreSetzen(!!S.dialog);
   if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(() => { S.hinweis = null; S.rueck = null; const el = document.querySelector("[data-k=hinweis]"); if (el) el.remove(); }, Array.isArray(S.hinweis) ? 6000 : 3500); } /* ab 3.88: mit Rückgängig länger */
   zeichneUhren(); wachHalten(); uebersetzen($app);
@@ -267,20 +299,22 @@ function viewStart() {
       h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "weiss")));
   return [
     h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training")),
-    ...(ganzNeu() ? [einstiegKarte()] : [ // ab 3.150: beim ersten Öffnen nur die Frage, womit man anfangen will
+    ...(breit() && !ganzNeu() ? [leichtKarte(true), spalten([wochenKarte(), ...(mitPlan ? [planTeil, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()] : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]), neuKarte(), laufStartKnopf(), einHinweis(speicherKarte(), leichtKarte(false), monatKarte(), sicherungKarte())],
+      [erholungKarte(), ...vorlagenTeil(vorlagen, mitPlan, false), h("div", { class: "neben" }, essenTeil(), mobilityTeil())])] : [...(ganzNeu() ? [einstiegKarte()] : [ // ab 3.150: beim ersten Öffnen nur die Frage, womit man anfangen will
     leichtKarte(true), // ab 3.54: laufende leichte Woche oben
     wochenKarte(), // ab 3.34 statt der Zeile „Diese Woche …“
     // ab 3.24: Mit Plan ist „Als Nächstes“ die Hauptaktion, ohne Plan das leere Training (vor der Plan-Karte)
     ...(mitPlan ? [planTeil, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()]
       : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]) /* ab 3.80 Vorschlag für heute direkt unter dem Start-Knopf */ ]),
     neuKarte(), // ab 3.50; ab 3.130 unter der Hauptaktion, damit „Starten“ ohne Scrollen sichtbar ist
-    laufenAn() ? knopf([ic("laufen"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "start-lauf", "zweit breit") : null, // ab 3.125
+    laufStartKnopf(), // ab 3.125
     einHinweis(speicherKarte(), leichtKarte(false), monatKarte(), sicherungKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
     erholungKarte(), // ab 3.39: nach der Hauptaktion, vor den Vorlagen
     ...vorlagenTeil(vorlagen, mitPlan, ganzNeu() && vorlagen.every((v) => v.id.startsWith("start-"))), // ab 3.24 vor „Essen heute“ (Training ist die Hauptsache der Seite), ab 3.153 mit Plan eingeklappt, ab 3.200 auch beim ersten Öffnen
-    h("div", { class: "neben" }, essenTeil(), mobilityTeil()),
+    h("div", { class: "neben" }, essenTeil(), mobilityTeil())]),
   ];
 }
+function laufStartKnopf() { return laufenAn() ? knopf([ic("laufen"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "start-lauf", "zweit breit") : null; }
 // ab 3.153 (Fabian: „was zu viel ist, was verwirrend ist“): Mit Plan steht der nächste Tag schon oben, die Vorlagen (dieselben Plan-Tage noch einmal) sind
 // deshalb eine Zeile zum Aufklappen. Ob offen oder zu, merkt sich das Gerät (kb-vorlagen-auf). Ohne Plan wie bisher.
 // ab 3.200: ebenso beim allerersten Öffnen, solange es nur die drei mitgelieferten gibt (sie standen neben „Womit willst du anfangen?“ als weitere Wahl).
@@ -413,7 +447,7 @@ function uebungSchieben(a, i, d) {
 function schiebeKnopf(xi, d) {
   const a = S.aktiv.uebungen, geht = uebungSchieben([...a], xi, d) != null;
   return h("button", { type: "button", class: "knopf zweit breit", "data-k": d < 0 ? "ue-hoch" : "ue-runter", "aria-disabled": geht ? "false" : "true", onclick: () => {
-    const x = a[xi], neu = uebungSchieben(a, xi, d); if (neu == null) return;
+    const x = a[xi], neu = mitZeigern(() => uebungSchieben(a, xi, d)); if (neu == null) return;
     S.dialog.xi = neu; S.rirFrage = null; sichern(); render(); ansage(uebung(x.u).name + " ist jetzt Nummer " + (neu + 1) + " von " + a.length); } }, d < 0 ? "Nach oben" : "Nach unten");
 }
 // ab 3.31 (Fabian: „Notizen je Übung, z. B. Sitzposition, die bei jedem Workout mitkommen, freiwillig“): eine dauerhafte Notiz je Übung (S.db.notizen[uebungsId]),
@@ -588,7 +622,7 @@ function viewTraining() {
     trainingsNotizFertig(tr), // ab 3.44
     S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name),
       h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, istRekord(x.u, s) ? h("span", { class: "gold" }, " · Rekord") : null))))),
-    h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: tr.uebungen.map((x) => ({ u: x.u, saetze: x.saetze.length, ziel: x.ziel, pause: x.pause, pausen: x.saetze.map((s) => s.pause || null) })) }), "nochmal", "haupt breit"),
+    h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: uebungenAus(tr) }), "nochmal", "haupt breit"),
       h("div", { class: "knopf-reihe", "data-k": "tr-weiter" }, // ab 3.187: Teilen nebeneinander statt drei breiter Knöpfe
         knopf([ic("leute"), "Posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "tr-posten", "zweit"),
         knopf([ic("teilen"), "Als Bild"], () => trainingTeilen(tr), "tr-teilen", "zweit"), // ab 3.36
@@ -618,7 +652,7 @@ function mitMehr(t, fn, stueck = 80) {
 // Anleitung und Tipps von RepDB (ab 3.0), je Übung eine kleine Datei
 function anleitungTeil(id) {
   S.anleitung = S.anleitung || {};
-  if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if (S.ansicht === "uebung" && S.para.id === id) render(); }).catch(() => {}); }
+  if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if ((S.ansicht === "uebung" || S.ansicht === "uebungen") && S.para.id === id) render(); }).catch(() => {}); }
   const roh = S.anleitung[id], a = roh && S.db.einst.sprache === "en" && roh[2] && roh[2].length ? [roh[2], roh[3] || []] : roh;
   return a && (a[0].length || a[1].length) ? h("section", { class: "karte stapel", "data-k": "anleitung" }, h("h2", null, "So geht's"), a[0].length ? h("ol", { class: "anleitung" }, a[0].map((t) => h("li", null, t))) : null,
     a[1].length ? h("p", { class: "fett klein" }, "Tipps") : null, a[1].length ? h("ul", { class: "anleitung klein" }, a[1].map((t) => h("li", null, t))) : null) : null;
@@ -794,7 +828,7 @@ function verlaufKurve(uid, ort, v, mass) {
 }
 // Kurve als SVG: Zeitachse waagerecht, Wert senkrecht, letzter Punkt beschriftet (bei mehreren Linien steht der Wert in der Legende)
 function kurve(daten, mass, hilfe, einheit, reihen) {
-  const B = 340, H = 160, l = 40, r = 14, o = 14, u = 26, werte = daten.map((d) => d[mass]);
+  const B = breit() ? diagrammBreite() : 340, H = breit() ? Math.round(B * 0.45) : 160, l = 40, r = 14, o = 14, u = 26, werte = daten.map((d) => d[mass]);
   const alle = reihen ? reihen.flatMap((z) => z.daten.map((d) => d[mass])) : werte, min = Math.min(...alle), max = Math.max(...alle);
   const unten = Math.max(0, Math.floor((min - (max - min) * 0.15) / 5) * 5), oben = Math.ceil((max + (max - min) * 0.15 + 1) / 5) * 5, t0 = daten[0].t, t1 = daten[daten.length - 1].t;
   const x = (t) => l + (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * (B - l - r)), y = (w) => o + (1 - (w - unten) / (oben - unten || 1)) * (H - o - u);
@@ -813,6 +847,10 @@ function kurve(daten, mass, hilfe, einheit, reihen) {
 }
 
 /* Vorlagen bearbeiten */
+function vorlageDazu(v, ids) {
+  for (const u of ids) v.uebungen.push({ u, saetze: 3, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null });
+  v.t = jetzt(); sichern(); if (S.ansicht === "vorlage") { S.para.offen = ids.length === 1 ? v.uebungen.length - 1 : null; merkeAnsicht(); }
+}
 function neueVorlage() { const id = neueId(); S.db.vorlagen[id] = { id, name: "Neue Vorlage", t: jetzt(), uebungen: [] }; sichern(); zeige("vorlage", { id }); }
 function viewVorlage() {
   const v = S.db.vorlagen[S.para.id]; if (!v || v.weg) return viewStart();
@@ -846,7 +884,7 @@ function viewVorlage() {
       if (fehlt > 0) window.scrollBy(0, Math.min(fehlt, r.top - 8)); } // unten verdeckt: so weit nachschieben, wie der Name sichtbar bleibt
     neu.focus({ preventScroll: true });
   };
-  return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck(S.para.zurueck || "training") }, ic("links"), S.para.zurueck === "meinplan" ? "Mein Plan" : "Training"),
+  const editor = [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck(S.para.zurueck || "training") }, ic("links"), S.para.zurueck === "meinplan" ? "Mein Plan" : "Training"),
       titelFeld("vorlage-name", "Name der Vorlage", v.name, (w) => { v.name = w || "Vorlage"; aend(); }),
       ordnerFeld(v, aend)), // ab 3.120
     vorlageNotizTeil(v, aend), // ab 3.182
@@ -858,7 +896,7 @@ function viewVorlage() {
             offen ? null : h("span", { class: "klein leise v-kurz", "data-k": "v-kurz-" + i }, kurz(x).map((t, j) => [j ? " · " : "", h("span", null, t)])),
             !offen && verbunden ? h("span", { class: "klein v-ss" }, "Supersatz mit der nächsten Übung") : null))),
         h("button", { type: "button", class: "text-knopf klein", "data-k": "v-hoch-" + i, "aria-label": "Nach oben", disabled: i === 0, onclick: () => offenBleibt(() => { [v.uebungen[i - 1], v.uebungen[i]] = [v.uebungen[i], v.uebungen[i - 1]]; }) }, ic("hoch")),
-        h("button", { type: "button", class: "text-knopf klein rot", "data-k": "v-weg-" + i, "aria-label": "Entfernen", onclick: () => offenBleibt(() => { v.uebungen.splice(i, 1); }) }, ic("x"))),
+        h("button", { type: "button", class: "text-knopf klein rot", "data-k": "v-weg-" + i, "aria-label": "Entfernen", onclick: () => offenBleibt(() => { v.uebungen.splice(i, 1); ssAufraeumen(v.uebungen); }) }, ic("x"))),
       offen ? [variantenAuswahl(uebung(x.u), (id) => { x.u = id; aend(); render(); }, "v-varianten-" + i),
       h("div", { class: "vorlage-werte" },
         h("div", { class: "feld" }, h("span", { class: "klein leise" }, "Sätze"), saetzeWahl(x, i)),
@@ -868,11 +906,12 @@ function viewVorlage() {
       pausenText(x) ? h("p", { class: "klein leise", "data-k": "v-satzpausen-" + i }, "Eigene Pause: " + pausenText(x)) : null, // ab 3.158
       i < v.uebungen.length - 1 ? h("button", { type: "button", class: "text-knopf klein ss-knopf", "data-k": "v-ss-" + i, "aria-pressed": verbunden ? "true" : "false",
         onclick: () => { supersatzUmschalten(v.uebungen, i); aend(); render(); } }, verbunden ? "Supersatz mit der nächsten Übung ✓" : "Supersatz mit der nächsten Übung") : null] : null); }) : leer("Noch keine Übungen in dieser Vorlage."),
-    knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"),
+    breit() ? null : knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"), // am großen Bildschirm steht die Sammlung daneben
     knopf("Fertig", () => zeige("training"), "v-fertig", "haupt breit"),
     knopf("Vorlage duplizieren", () => vorlageDuplizieren(v), "v-duplizieren", "zweit breit"), // ab 3.117
     v.uebungen.length ? knopf([ic("teilen"), "Als Link teilen"], () => teilenOeffnen("v", v.name, [v]), "v-teilen", "zweit breit") : null, // ab 3.157
     sicherKnopf("Vorlage löschen", () => { S.db.vorlagen[v.id] = { id: v.id, weg: true, t: jetzt() }; sichern(); zeige("training"); }, "v-loeschen", "text-knopf rot breit", "v-" + v.id)];
+  return breit() ? vorlageBreit(v, editor) : editor;
 }
 
 /* Einstellungen. Ab 3.148 (Fabian: „zu voll, man findet nichts“): eine kurze Übersicht, jeder Bereich ist eine eigene Seite (S.para.teil). */
@@ -928,7 +967,7 @@ function einstSeite(teil) {
   if (teil === "plan") return [
     karte("Trainingsplan", aktiverPlan() ? [h("p", null, h("strong", null, aktiverPlan().name), h("span", { class: "leise" }, ", " + aktiverPlan().tage.length + " Trainingstage im Wechsel")),
       h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), sicherKnopf("Plan beenden", () => { S.db.plan = { id: aktiverPlan().id, weg: true, t: jetzt() }; sichern(); render(); }, "plan-beenden", "klein text-knopf rot", "plan", "Wirklich beenden?"))]
-      : [h("p", { class: "leise klein" }, "Noch kein Plan. Er richtet sich nach Ziel, Zeit und Ausstattung."), h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-mehr", "klein haupt"))]),
+      : [h("p", { class: "leise klein" }, "Noch kein Plan. Er richtet sich nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln."), h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-mehr", "klein haupt"))]),
     kalenderTeil()]; // ab 3.55
   if (teil === "anzeige") return [laufenEinstellungTeil(), kartenWahlTeil()]; // ab 3.124, ab 3.67
   if (teil === "daten") return [
@@ -968,6 +1007,27 @@ function studienLaden() {
     .then((d) => { S.studien = d && Array.isArray(d.eintraege) ? d : "fehler"; }, () => { S.studien = "fehler"; })
     .then(() => { if (S.ansicht === "studien") render(); });
 }
+/* ab 3.210 (Fabians Dauerauftrag): je Thema ein Satz, was man tun soll. Von Hand geschrieben und so vorsichtig, dass er auch mit neu
+   dazukommenden Studien stimmt; passt zu den Vorschlägen der App (Pausen, Reserve, Sätze). Beim Ändern der Themenlage hier mitziehen. */
+const STUDIEN_TIPPS = {
+  volumen: "Mach je Übung mehrere Sätze. Mehr Sätze pro Woche bringen mehr, jeder weitere aber etwas weniger.",
+  frequenz: "Trainiere so oft, wie es in deinen Alltag passt. Wichtiger ist, wie viele Sätze in der Woche zusammenkommen.",
+  last: "Für Muskeln gehen leichte und schwere Gewichte, wenn du nah ans Limit gehst. Für Maximalkraft nimm schwere.",
+  versagen: "Geh nah ans Limit. Bis gar keine Wiederholung mehr geht, musst du aber nicht.",
+  pausen: "Mach zwischen den Sätzen mindestens eine Minute Pause. Länger ist in Ordnung, bringt für die Muskeln aber kaum mehr.",
+  bewegung: "Nutze den ganzen Bewegungsweg, vor allem bei Beinübungen.",
+  tempo: "Ein bestimmtes Tempo brauchst du nicht. Absichtlich sehr langsam zu heben, lohnt sich nicht.",
+  uebungen: "Nimm, was dir liegt: Freie Gewichte und Maschinen bringen ähnlich viel Kraft und Muskeln.",
+  programm: "Mach die Übung zuerst, bei der du am meisten stärker werden willst.",
+  protein: "Iss über den Tag genug Eiweiß, etwa 1,6 g je Kilogramm Körpergewicht. Die Uhrzeit ist weniger wichtig.",
+  supplemente: "Nötig ist nichts. Wenn du etwas nehmen willst: Kreatin ist am besten belegt und hilft ein wenig.",
+  ernaehrung: "Iss so, wie es zu deinem Alltag passt, auch Intervallfasten geht. Vor langen Einheiten helfen Kohlenhydrate.",
+  ausdauer: "Ausdauer und Kraft vertragen sich. Mach das Krafttraining zuerst und leg harte Läufe nicht direkt danach.",
+  erholung: "Schlaf genug, sonst bist du schwächer. Eisbäder direkt nach dem Training besser nicht regelmäßig.",
+  personen: "Krafttraining lohnt sich in jedem Alter, für Frauen und für Männer.",
+  sonstiges: "Randthemen zum Nachlesen. An deinem Training musst du hier nichts ändern.",
+};
+const studienTipp = (id) => STUDIEN_TIPPS[id] ? h("p", { class: "studien-tipp", "data-k": "tipp-" + id }, h("strong", null, "Was du tun sollst: "), h("span", null, STUDIEN_TIPPS[id])) : null;
 const istNeu = (e) => !e.kern && e.aufgenommen && jetzt() - Date.parse(e.aufgenommen) < 45 * 86400000;
 function viewStudien() {
   studienLaden();
@@ -982,10 +1042,10 @@ function viewStudien() {
     const s = (P.suche || "").trim().toLowerCase(), t = P.thema || null;
     const treffer = alle.filter((e) => (!t || e.thema === t) && (!s || [e.kurz, e.ergebnis, e.praxis, e.titel, e.autoren, namen[e.thema]].join(" ").toLowerCase().includes(s)));
     if (!treffer.length) return liste.replaceChildren(leer("Keine Studie passt zu deiner Suche."));
-    const neu = !t && !s ? treffer.filter(istNeu) : [];
-    const gruppen = t || s ? [[null, treffer]] : (D.themen || []).map(([id]) => [id, treffer.filter((e) => e.thema === id && !neu.includes(e))]).filter(([, l]) => l.length);
-    liste.replaceChildren(...[neu.length ? [h("h2", { class: "monat" }, "Neu dazugekommen"), neu.map((e) => studieKarte(e, namen))] : null,
-      gruppen.map(([id, l]) => [id ? h("h2", { class: "monat" }, namen[id] || id) : null, l.map((e) => studieKarte(e, namen))])].flat(Infinity).filter(Boolean));
+    // ab 3.210: Themen in fester Reihenfolge, je Thema erst die wichtigen Arbeiten, dann die neuesten (kein eigener Block „Neu“ mehr ganz oben)
+    const wichtig = (l) => [...l].sort((a, b) => !!b.kern - !!a.kern || b.jahr - a.jahr);
+    const gruppen = s ? [[null, treffer]] : (D.themen || []).map(([id]) => [id, wichtig(treffer.filter((e) => e.thema === id))]).filter(([, l]) => l.length);
+    liste.replaceChildren(...gruppen.map(([id, l]) => [id && !t ? h("h2", { class: "monat" }, namen[id] || id) : null, id ? studienTipp(id) : null, l.map((e) => studieKarte(e, namen))]).flat(Infinity).filter(Boolean));
   };
   fuellen();
   const themen = (D.themen || []).filter(([id]) => alle.some((e) => e.thema === id));
@@ -1086,6 +1146,18 @@ function planAendKarte(D) {
     knopf("Ansehen und übernehmen", () => { S.dialog = { art: "planaend", zurueck: D }; render(); }, "pa-ansehen", "zweit breit"));
 }
 
+// ab 3.211: eine Übung nach dem Training: letztes Mal → heute, darunter was beim nächsten Mal ansteht
+function rueckZeile(r, i) {
+  const art = r.urteil > 0 ? ["plus", "▲", "besser"] : r.urteil < 0 ? ["minus", "▼", "weniger"] : r.urteil === 0 ? ["leise", "=", "gleich"] : null;
+  return h("div", { class: "rueck-zeile stapel eng", "data-k": "rueck-" + i },
+    h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, r.name), r.rekord ? h("span", { class: "gold", role: "img", "aria-label": "Neuer Rekord", "data-k": "rueck-rekord-" + i }, ic("pokal")) : null),
+    h("p", { class: "klein rueck-satz", "data-k": "rueck-satz-" + i }, art ? h("span", { class: art[0], role: "img", "aria-label": art[2] }, art[1] + " ") : null,
+      r.vorher ? h("span", { class: "leise" }, satzKurz(r.uid, r.vorher) + " → ") : null, h("strong", { class: art ? art[0] : null }, satzKurz(r.uid, r.heute)),
+      r.vorher ? null : h("span", { class: "leise" }, " · ", h("span", null, r.neuerBereich ? "Neuer Bereich" : "Erstes Mal"))),
+    r.kurz ? h("p", { class: "klein", "data-k": "rueck-naechstes-" + i }, r.kurz) : null,
+    r.stillstand ? h("p", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt" + (r.bereich ? " bei " + r.bereich : "") + ". Tipp: eine leichtere Woche mit " + (r.hilfe ? "etwas mehr Hilfe" : "etwa 10 % weniger Gewicht") + ", danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null);
+}
+
 /* Dialoge */
 function dialog() {
   const D = S.dialog, zu = () => { S.dialog = D.zurueck || null; render(); };
@@ -1093,16 +1165,18 @@ function dialog() {
   if (D.art === "wahl") {
     const liste = h("div", { class: "wahl-liste", "data-k": "wahl-liste" });
     const zeileVon = (u, vor, unter) => { const an = D.gew.includes(u.id);
-      return h("button", { type: "button", class: "zeile ue-zeile" + (an ? " an" : ""), "data-k": "wahl-" + (vor || "") + u.id, "aria-pressed": an ? "true" : "false", onclick: () => { if (D.einzeln) { if (D.plan) planTauschen(D.tag, D.xi, bevorzugteVariante(u.id)); else tauschen(D.xi, bevorzugteVariante(u.id)); S.dialog = null; return render(); } D.gew = an ? D.gew.filter((x) => x !== u.id) : [...D.gew, u.id]; fuellen(); los.textContent = D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen"; } }, daumen(u.id),
+      return h("button", { type: "button", class: "zeile ue-zeile" + (an ? " an" : ""), "data-k": "wahl-" + (vor || "") + u.id, "aria-pressed": an ? "true" : "false", onclick: () => { if (D.einzeln) { if (D.plan) { planTauschen(D.tag, D.xi, bevorzugteVariante(u.id)); S.dialog = null; } else tauschWahl(D.xi, bevorzugteVariante(u.id)); return render(); } D.gew = an ? D.gew.filter((x) => x !== u.id) : [...D.gew, u.id]; fuellen(); los.textContent = D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen"; } }, daumen(u.id),
         h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, unter || listenUnter(u))), h("span", { class: "auswahl" }, an ? ic("haken") : null)); };
     const vorab = () => { const e = ersatzTeil(D, zeileVon) /* ab 3.163 */, z = zuletztTeil(D, zeileVon); /* ab 3.77 */ return e.length && !z.length ? [...e, h("p", { class: "wahl-titel klein leise fett" }, "Alle Übungen")] : [...e, ...z]; };
     const fuellen = () => liste.replaceChildren(...vorab(), ...mitMehr(uebungenTreffer(D.suche || "", D.gruppe), (u) => zeileVon(u)), ...uebersetzt([nichtsGefunden(D.suche || "", D.gruppe, () => { D.gruppe = null; render(); }, () => { S.dialog = { art: "neu-uebung", gruppe: D.gruppe || "Brust", geraet: "lh", name: (D.suche || "").trim(), zurueck: D }; render(); }), seltenKnopf(D.suche || "", D.gruppe, () => fuellen())].filter(Boolean)));
-    const los = knopf(D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen", () => { const ids = D.gew.map(bevorzugteVariante); if (!ids.length) return zu(); if (D.fuer === "training") uebungenDazu(ids); else if (D.fuer === "tr-edit") trEditUebungenDazu(ids); else if (D.fuer === "tr-neu") { S.dialog = null; trNachtragen(ids); return; } else if (D.fuer === "plan") planDazu(D.tag, ids); else { const v = S.db.vorlagen[D.fuer]; for (const u of ids) v.uebungen.push({ u, saetze: 3, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null }); v.t = jetzt(); sichern(); if (S.ansicht === "vorlage") { S.para.offen = ids.length === 1 ? v.uebungen.length - 1 : null; merkeAnsicht(); } } S.dialog = null; render(); }, "wahl-los", "haupt breit");
+    const los = knopf(D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen", () => { const ids = D.gew.map(bevorzugteVariante); if (!ids.length) return zu(); if (D.fuer === "training") uebungenDazu(ids); else if (D.fuer === "tr-edit") trEditUebungenDazu(ids); else if (D.fuer === "tr-neu") { S.dialog = null; trNachtragen(ids); return; } else if (D.fuer === "plan") planDazu(D.tag, ids); else vorlageDazu(S.db.vorlagen[D.fuer], ids); S.dialog = null; render(); }, "wahl-los", "haupt breit");
     fuellen();
     inhalt = [h("div", { class: "zeile" }, h("h2", { class: "dehn" }, D.einzeln ? "Übung tauschen" : "Übungen wählen"), h("button", { type: "button", class: "text-knopf", "data-k": "dialog-zu", onclick: zu }, "Abbrechen")),
       h("input", { class: "suche", type: "search", "data-k": "wahl-suche", placeholder: "Übung suchen", value: D.suche || "", oninput: (e) => { D.suche = e.target.value; fuellen(); } }),
       h("div", { class: "chips" }, ["Alle", ...sichtbareGruppen()].map((g) => h("button", { type: "button", "aria-pressed": (D.gruppe || "Alle") === g ? "true" : "false", onclick: (e) => { D.gruppe = g === "Alle" ? null : g; for (const b of e.target.parentNode.children) b.setAttribute("aria-pressed", b === e.target ? "true" : "false"); fuellen(); } }, g))),
       liste, D.einzeln ? null : los];
+  } else if (D.art === "problem") {
+    inhalt = problemTeil(zu);
   } else if (D.art === "beenden") {
     const offen = S.aktiv.uebungen.reduce((a, x) => a + x.saetze.filter((s) => !s.ok).length, 0);
     const spaet = vergessenSeit(S.aktiv), tag = spaet && new Date(spaet).toDateString() !== new Date(jetzt()).toDateString() ? datumText(spaet) + " um " : "um "; // ab 3.160
@@ -1114,6 +1188,12 @@ function dialog() {
     inhalt = [h("h2", null, "Training verwerfen?"), h("p", { class: "leise" }, "Alle Sätze dieses Trainings gehen verloren."), knopf("Verwerfen", trainingVerwerfen, "verwerfen-ja", "rot breit"), knopf("Abbrechen", zu, "verwerfen-nein", "zweit breit")];
   } else if (D.art === "loeschen") {
     inhalt = [h("h2", null, "Training löschen?"), h("p", { class: "leise" }, "Es verschwindet aus Verlauf, Kurven und Rekorden."), knopf("Löschen", () => trainingLoeschen(D.id), "loeschen-ja", "rot breit"), knopf("Abbrechen", zu, "loeschen-nein", "zweit breit")];
+  } else if (D.art === "tauschwie") { // ab 3.217
+    const x = S.aktiv.uebungen[D.xi], alt = uebung(x.u).name, n = x.saetze.filter((s) => s.ok).length;
+    inhalt = [h("h2", null, uebung(D.u).name), h("p", { class: "leise", "data-k": "tauschwie-text" }, n === 1 ? zwei("Ein Satz ist schon fertig. Wo hast du ihn gemacht?", "One set is already done. Where did you do it?") : zwei(n + " Sätze sind schon fertig. Wo hast du sie gemacht?", n + " sets are already done. Where did you do them?")),
+      knopf(zwei("Bei " + alt + ", nur den Rest tauschen", "On " + alt + ", swap only the rest"), () => { tauschTeilen(D.xi, D.u); render(); }, "tausch-rest", "haupt breit"),
+      knopf(zwei("Alles bei " + uebung(D.u).name + " eintragen", "Log everything as " + uebung(D.u).name), () => { S.dialog = null; tauschen(D.xi, D.u); render(); }, "tausch-alle", "zweit breit"),
+      knopf("Abbrechen", zu, "tausch-nein", "text-knopf breit")];
   } else if (D.art === "satzart") {
     const x = S.aktiv.uebungen[D.xi], s = x.saetze[D.si], jetztArt = s.art || "n";
     inhalt = [h("h2", null, "Satz " + (D.si + 1)),
@@ -1128,21 +1208,18 @@ function dialog() {
       knopf("Satz löschen", () => { S.dialog = null; satzWeg(D.xi, D.si); }, "satzart-loeschen", "text-knopf rot breit"),
       knopf("Schließen", zu, "satzart-zu", "zweit breit")];
   } else if (D.art === "fertig") {
-    const tr = S.db.trainings[D.id], rek = tr.uebungen.flatMap((x) => x.saetze.filter((s) => istRekord(x.u, s)).map(() => uebung(x.u).name));
-    inhalt = [h("div", { class: "fertig-kopf" }, ic("pokal"), h("h2", null, rek.length ? "Stark, neue Rekorde!" : "Stark gemacht!")),
-      h("div", { class: "werte gross-werte" }, h("span", null, h("strong", { class: "zahl" }, dauerText(tr.ende - tr.start)), "Dauer"), h("span", null, h("strong", { class: "zahl" }, kgText(volumen(tr))), "kg bewegt"),
-        h("span", null, h("strong", { class: "zahl" }, tr.uebungen.reduce((a, x) => a + x.saetze.length, 0)), "Sätze")),
-      h("div", { class: "stapel eng mitte", "data-k": "bewerten" }, h("p", { class: "klein leise" }, "Wie war dein Training?"), sterneWahl(tr)),
-      h("div", { class: "mitte" }, mitKnopf(tr, tr.id)),
-      rek.length ? h("p", { class: "gold" }, ic("pokal"), " Rekorde: " + [...new Set(rek)].join(", ")) : null,
-      h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, h("p", { class: "klein leise" }, trainingRueckmeldung(tr).every((r) => r.diff == null) ? "So geht es beim nächsten Mal weiter" : "Im Vergleich zum letzten Mal (bester Satz, geschätztes Maximum)"),
-        trainingRueckmeldung(tr).map((r, i) => h("div", { class: "rueck-zeile stapel eng", "data-k": "rueck-" + i },
-          h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, r.name), r.diff == null ? h("span", { class: "klein leise" }, r.neuerBereich ? "Neuer Bereich" : "Erstes Mal")
-            : h("span", { class: "klein fett " + (r.diff && (r.diff > 0) !== !!r.hilfe ? "plus" : r.diff ? "minus" : "leise") }, (r.diff > 0 ? "+" : r.diff < 0 ? "−" : "±") + kgText(Math.abs(r.diff)) + (r.hilfe ? " " + r.einheit + " Hilfe" : r.wdh ? " Wiederholungen" : " " + r.einheit))),
-          r.naechstes ? h("span", { class: "klein" }, r.naechstes) : null,
-          r.stillstand ? h("span", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt" + (r.bereich ? " bei " + r.bereich : "") + ". Tipp: eine leichtere Woche mit " + (r.hilfe ? "etwas mehr Hilfe" : "etwa 10 % weniger Gewicht") + ", danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null)),
-        trainingRueckmeldung(tr).some((r) => r.stillstand) && !leichteWoche() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54 */
+    const tr = S.db.trainings[D.id], rueck = trainingRueckmeldung(tr), arbeit = tr.uebungen.reduce((a, x) => a + x.saetze.filter((s) => s.art !== "w").length, 0), kg = volumen(tr);
+    const P = aktiverPlan(), dran = P && P.tage.includes(tr.vorlage) ? planNaechster(P) : null;
+    inhalt = [h("div", { class: "fertig-kopf" }, ic("pokal"), h("h2", null, rueck.some((r) => r.rekord) ? "Stark, neue Rekorde!" : "Stark gemacht!")),
+      h("div", { class: "werte gross-werte" }, h("span", null, h("strong", { class: "zahl" }, dauerText(tr.ende - tr.start)), "Dauer"), kg ? h("span", null, h("strong", { class: "zahl" }, kgText(kg)), "kg bewegt") : null,
+        h("span", null, h("strong", { class: "zahl" }, arbeit), arbeit === 1 ? "Satz" : "Sätze")), // ab 3.211: ohne Aufwärmsätze, wie im Verlauf
+      h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, rueck.length ? h("p", { class: "klein leise" }, rueck.some((r) => r.vorher) ? zwei("Bester Satz: letztes Mal → heute", "Best set: last time → today") : zwei("Dein bester Satz heute", "Your best set today")) : null,
+        rueck.map(rueckZeile),
+        rueck.some((r) => r.stillstand) && !leichteWoche() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54 */
+      dran ? h("p", { class: "fertig-dran", "data-k": "fertig-dran" }, zwei("Als Nächstes im Plan: ", "Next in your routine: "), h("strong", null, tagWort(planTage(P).indexOf(dran)) + " · " + dran.name)) : null,
       S.planAend && S.planAend.tr === tr.id ? planAendKarte(D) : null,
+      h("div", { class: "stapel eng mitte", "data-k": "bewerten" }, h("p", { class: "klein leise" }, "Wie war dein Training?"), sterneWahl(tr)), // ab 3.211: unter dem Vergleich
+      h("div", { class: "mitte" }, mitKnopf(tr, tr.id)),
       h("div", { class: "knopf-reihe" }, // ab 3.187: nebeneinander, damit „Fertig“ ohne Scrollen erreichbar bleibt
         knopf([ic("leute"), "Posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "fertig-posten", "zweit"),
         knopf([ic("teilen"), "Als Bild"], () => trainingTeilen(tr), "fertig-teilen", "zweit"), // ab 3.36

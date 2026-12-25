@@ -37,6 +37,19 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(/Tag 1 von 2/.test(await karte()), 'Gelöschter Plantag: der nächste rückt nach');
   await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'en'; }); await zeige('meinplan');
   ok(/Day 1: /.test(await p.innerText('body')) && !/Tag \d/.test(await p.innerText('body')), 'Englisch: „Day“ statt „Tag“');
+  // ab 3.213 (Regel 3): Pull-Tage mit Zug von oben und Rudern, Kreuzheben nur einmal, Waden und Bauch zum Schluss; alte Rechnung bleibt
+  const fund = await p.evaluate(() => { const K = window.__kb, f = [], zug = ['latziehen', 'klimmzuege'], rudern = ['kabelrudern', 'lh-rudern', 'kh-rudern', 'tbar', 'chest-supported-db-row'];
+    for (const geraete of ['studio', 'kurzhantel']) for (const neu of [false, true]) for (const tage of [2, 3, 4, 5, 6]) for (const dauer of [45, 60, 75, 90]) {
+      const pl = K.planErstellen({ ...K.PLAN_STANDARD, tage, dauer, geraete, neu }), wo = geraete + (neu ? ' neu ' : ' ') + tage + 'x' + dauer + ' ';
+      if (pl.tage.flatMap((t) => t.uebungen).filter((x) => x.u === 'kreuzheben').length > 1) f.push(wo + 'Kreuzheben zweimal');
+      for (const t of pl.tage) {
+        const ids = t.uebungen.map((x) => x.u), ende = ids.map((u) => /waden|crunch|beinheben|leg-raise/.test(u));
+        if (ende.indexOf(true) >= 0 && ende.slice(ende.indexOf(true)).includes(false)) f.push(wo + t.name + ' Waden/Bauch nicht am Ende: ' + ids);
+        if (/^Pull/.test(t.name) && !(geraete === 'studio' ? ids.some((u) => zug.includes(u)) && ids.some((u) => rudern.includes(u)) : ids.filter((u) => rudern.includes(u)).length === 2)) f.push(wo + t.name + ' dünn: ' + ids);
+      }
+    } return f.slice(0, 5); });
+  ok(!fund.length, 'Alle Kombinationen: Pull-Tage vollständig, Kreuzheben höchstens einmal, Waden und Bauch zum Schluss ' + fund.join(' | '));
+  ok(await p.evaluate(() => { const K = window.__kb, pl = K.planErstellen({ ...K.PLAN_STANDARD, tage: 6, dauer: 60, regel: 2 }); return pl.tage[4].uebungen.map((x) => x.u).join() === 'lh-rudern,kh-curls,beinheben'; }), 'Alte Rechnung (Regel 2) unverändert, damit nichts fälschlich als eigene Änderung gilt');
   // ab 3.201: „Nur Kurzhanteln“ unter „Anpassen“
   await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'de'; window.__kb.S.planWahl = null; window.__kb.S.planEntwurf = null; }); await zeige('plan');
   if (!(await p.$(k('pw-geraete-kurzhantel')))) await p.click(k('plan-anpassen'));

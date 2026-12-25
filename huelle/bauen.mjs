@@ -10,8 +10,8 @@ if (!fs.existsSync(path.join(WEB, "index.html"))) throw new Error("website/ fehl
 const ersetze = (text, alt, neu) => { const n = text.split(alt).length - 1; if (n !== 1) throw new Error(`„${alt}“ steht ${n}-mal in index.html, erwartet: einmal`); return text.replace(alt, () => neu); };
 
 // Nicht mit in die App: Offline-Hilfe und Kopfzeilen (alles liegt schon auf dem Handy) und KI-Videos, die nicht storetauglich sind (Lizenz von RepDB, doku/app-stores.md).
-// Neue Videos nur aus Text (doku/uebungsvideos.md) hier eintragen.
-const VIDEOS = ["latziehen", "trizeps-kabel"];
+// Neue Videos nur aus Text (doku/uebungsvideos.md) hier eintragen (nach dem Alphabet, wie der Bau).
+const VIDEOS = ["facepull", "latziehen", "lh-rudern", "trizeps-kabel"];
 const OHNE = new Set(["sw.js", "_headers", "manifest.webmanifest"]);
 fs.rmSync(ZIEL, { recursive: true, force: true });
 fs.cpSync(WEB, ZIEL, { recursive: true, filter: (q) => { const r = path.relative(WEB, q); return !OHNE.has(r) && !(path.dirname(r) === "media" && !VIDEOS.includes(path.parse(r).name)); } });

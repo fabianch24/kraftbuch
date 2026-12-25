@@ -6,6 +6,8 @@
    2. Je Eintrag gewinnt die spätere Änderungszeit t. t sinkt nie, auch wenn die Uhr falsch geht (zeitenPruefen): Wer eine Fassung gesehen hat und sie
       ändert, gewinnt gegen sie. Gleiches t mit anderem Inhalt entscheidet neuere() überall gleich. Gelöschtes bleibt als { id, weg: true, t }.
    3. Einstellungen werden Feld für Feld gemischt: S.db.abgl merkt sich den zuletzt gesehenen Stand der Cloud, alles andere ist hier geändert.
+      Geht beim Hochladen nur die Antwort verloren (Funkloch, App geschlossen), ist der eigene Stand trotzdem oben. Darum bekommt jedes Hochladen eine
+      Kennung (einstK im Stamm, die letzten 20) und steht vorher in S.db.abgl.wartet. Taucht sie oben auf, zählt dieser Stand als gesehen (ab 3.216).
    4. Beim Plan gewinnt der später angelegte, beim selben Plan das Beenden. Ein Haken auf dem alten Handy holt keinen alten Plan zurück.
    5. Was noch nicht oben ist, steht in kb-offen, bis es wirklich angekommen ist. */
 const STAMM_FELDER = ["uebungen", "vorlagen", "koerper", "notizen"];
@@ -46,11 +48,12 @@ function uebertragen(ziel, quelle) {
 function einmischen(feld, fremd) {
   const hier = (S.db[feld] = S.db[feld] || {}), raus = []; let neu = false; fremd = fremd || {};
   for (const [id, x] of Object.entries(fremd)) {
-    if (!istObjekt(x)) continue;
+    if (!istObjekt(x) || !brauchbar(feld, x)) continue; // ab 3.208: Kaputtes aus der Cloud oder vom anderen Fenster nicht übernehmen
     const a = hier[id]; if (!a) { hier[id] = x; neu = true; } else if (a !== x && neuere(a, x) === x) { fotoVeraltet(feld, a, x); uebertragen(a, x); neu = true; } else continue;
     zeitGesehen(feld, id, x.t || 0);
   }
-  for (const id of Object.keys(hier)) if (hier[id] && !(istObjekt(fremd[id]) && gleich(hier[id], fremd[id]))) raus.push(id);
+  for (const id of Object.keys(hier)) if (hier[id] && !(istObjekt(fremd[id]) && gleich(hier[id], fremd[id]))
+    && !(istObjekt(fremd[id]) && !brauchbar(feld, fremd[id]) && (fremd[id].t || 0) >= (hier[id].t || 0))) raus.push(id); // eine neuere, hier unlesbare Fassung nicht überschreiben
   if (neu) trCache = { db: null, key: "", liste: [] };
   return { raus, neu };
 }
@@ -67,16 +70,23 @@ function dreiWege(basis, hier, dort, hierNeuer) { // nur eine Seite geändert: d
   return aus;
 }
 // Einstellungen. Ohne gemerkten Stand (neues Gerät) zählen die Grundeinstellungen als Vorlage: Wer sich erst umsieht und dann anmeldet, behält seine alten.
-function einstMischen(dort, uid) {
-  const L = S.db.einst; if (!dort) { S.db.abgl = { uid, einst: {} }; return { raus: true, neu: false }; }
-  const A = S.db.abgl, B = A && A.uid === uid ? A.einst : null, ohneT = ({ t, ...x }) => x, hierNeuer = (L.t || 0) > (dort.t || 0);
+function einstMischen(dort, uid, kennungen) {
+  const L = S.db.einst, A = S.db.abgl && S.db.abgl.uid === uid ? S.db.abgl : null, wartet = (A && A.wartet) || [];
+  if (!dort) { S.db.abgl = { uid, einst: {}, wartet }; return { raus: true, neu: false }; }
+  const k = (kennungen || []).find((x) => wartet.some((w) => w.k === x)), da = k && wartet.find((w) => w.k === k); // ab 3.216: doch angekommen
+  const B = da ? da.einst : A ? A.einst : null, ohneT = ({ t, ...x }) => x, hierNeuer = (L.t || 0) > (dort.t || 0);
   dort = sauber(dort); const basis = sauber(dort);
   const veraltet = B && (dort.t || 0) < (B.t || 0); // eine ältere App-Version hat einen alten Stand hochgeladen, oder die Antwort kam verspätet
   const M = veraltet ? ohneT(L) : !B && S.mt.uid === uid ? (hierNeuer ? ohneT(L) : ohneT(dort)) // schon vor 3.191 abgeglichen: einmal wie früher, die neuere ganz
     : dreiWege(B || EINST_START, L, dort, hierNeuer);
   const wieDort = gleich(M, ohneT(dort)), neu = !gleich(M, ohneT(L)), t = Math.max(L.t || 0, wieDort ? 0 : (dort.t || 0) + 1, dort.t || 0);
-  if (neu) uebertragen(L, sauber(M)); L.t = t; zeitGesehen("einst", "", t); if (!veraltet) S.db.abgl = { uid, einst: basis };
+  if (neu) uebertragen(L, sauber(M)); L.t = t; zeitGesehen("einst", "", t); if (!veraltet) S.db.abgl = { uid, einst: basis, wartet: da ? [] : wartet };
   return { raus: !wieDort, neu };
+}
+// Vor dem Hochladen der Einstellungen: Kennung vergeben und den Stand sichern, auch falls die App vor der Antwort geschlossen wird
+function einstVormerken(x, r) {
+  const k = neueId(), A = S.db.abgl; A.wartet = [...(A.wartet || []), { k, einst: sauber(S.db.einst) }].slice(-5);
+  x.felder.push("einstK"); x.daten.einstK = [k, ...(Array.isArray(r.einstK) ? r.einstK : [])].slice(0, 20); dbSpeichern();
 }
 function planSeit(p) { // wann angelegt; steckt in der Kennung (neueId)
   const m = /^plan-([0-9a-z]{8})/.exec(p.id || ""), t = m ? parseInt(m[1], 36) : 0; return p.seit || (t > 1.6e12 && t < 2.8e12 ? t : p.t || 0);
@@ -159,7 +169,7 @@ function stammMischen(r, uid, fertigeMonate) {
   if (p !== P) { neu = true; if (P && P.id === p.id) uebertragen(P, p); else S.db.plan = p; gesehen.plan1 = { id: p.id, seit: planSeit(p) }; zeitGesehen("plan", "", p.t || 0); }
   if (!gleich(S.db.plan || null, r.plan || null)) { if (r.plan && (S.db.plan.t || 0) <= (r.plan.t || 0)) zeitGesehen("plan", "", (S.db.plan.t = (r.plan.t || 0) + 1)); // damit ihn auch ältere App-Versionen nehmen
     felder.push("plan"); daten.plan = S.db.plan; }
-  const e = einstMischen(r.einst, uid); neu = neu || e.neu; if (e.raus) { felder.push("einst"); daten.einst = S.db.einst; }
+  const e = einstMischen(r.einst, uid, Array.isArray(r.einstK) ? r.einstK : []); neu = neu || e.neu; if (e.raus) { felder.push("einst"); daten.einst = S.db.einst; }
   const monate = [...new Set([...(r.monate || []), ...monateHier()])]; if (monate.length !== (r.monate || []).length) { felder.push("monate"); daten.monate = monate; }
   const mt = { ...(r.mt || {}) }; let mtNeu = false; for (const m of fertigeMonate || []) if ((S.mt.m[m] || 0) > (mt[m] || 0)) { mt[m] = S.mt.m[m]; mtNeu = true; }
   if (mtNeu) { felder.push("mt"); daten.mt = mt; }
@@ -220,7 +230,7 @@ async function hochRunde(imAbgleich) {
     if (name.startsWith("foto-")) { const id = name.slice(5), e = S.db.essen[id]; if (!e) return;
       const weg = wegFoto(name), b = weg ? null : await fotoIdb("get", id).catch(() => null); if (!weg && !b) return fotoObenMerken(uid, id); // nur Fotos von diesem Gerät
       nochDa(uid); const ref = dok(name); await mitFrist(FB.fs.runTransaction(FB.db, async (tx) => { nochDa(uid); if (weg) tx.delete(ref); else tx.set(ref, { bild: b, t: jetzt() }); })); nochDa(uid); return fotoObenMerken(uid, id, weg); }
-    if (name === "stamm") { let oben; await austauschen(name, uid, (r) => { const x = stammMischen(r, uid, monate); oben = sauber(S.db.einst); return x; }); S.db.abgl = { uid, einst: oben }; return; }
+    if (name === "stamm") { let oben; await austauschen(name, uid, (r) => { const x = stammMischen(r, uid, monate); if (x && x.felder.includes("einst")) einstVormerken(x, r); oben = sauber(S.db.einst); return x; }); S.db.abgl = { uid, einst: oben }; return; }
     const m = name.slice(2); let t = 0;
     await austauschen(name, uid, (r) => { const raus = monatMischen(m, r); t = r.t || 0; if (!raus.length) return null; t = Math.max(jetzt(), t + 1);
       return { felder: ["t", ...raus.map((id) => feldPfad("trainings", id))], daten: { trainings: auswahl("trainings", raus), t } }; });
@@ -243,7 +253,7 @@ async function hochRunde(imAbgleich) {
 // Zwei Fenster im selben Browser teilen sich den Speicher: Was das andere speichert, hier einmischen, sonst überschreibt das nächste Speichern es.
 window.addEventListener("storage", (e) => {
   if (!e.newValue || !S.db) return; let d; try { d = JSON.parse(e.newValue); } catch (x) { return; }
-  if (e.key === "kb-aktiv") { if (S.aktiv && d && S.aktiv.id === d.id) uebertragen(S.aktiv, d); else S.aktiv = d; return renderLeise(); }
+  if (e.key === "kb-aktiv") { if (d && !(istEintrag(d) && gutesTraining(d))) return; if (S.aktiv && d && S.aktiv.id === d.id) uebertragen(S.aktiv, d); else S.aktiv = d; return renderLeise(); }
   if (e.key !== "kb-db" || !istObjekt(d)) return;
   let neu = false; for (const feld of [...STAMM_FELDER, "trainings", "essen"]) neu = einmischen(feld, d[feld]).neu || neu;
   const p = planMischen(S.db.plan, d.plan); if (p && p !== S.db.plan) { S.db.plan = p; neu = true; }

@@ -200,6 +200,8 @@ def main():
     assert html.count("const I18N_EN = {};") == 1
     html = html.replace("const I18N_EN = {};", "const I18N_EN = " + json.dumps(woerter, ensure_ascii=False, separators=(",", ":")) + ";")
     anbieter = json.load(open(os.path.join(src, "anbieter.json"), encoding="utf-8"))
+    assert html.count('const VERSION_FRUEH = "";') == 1
+    html = html.replace('const VERSION_FRUEH = "";', 'const VERSION_FRUEH = "' + re.search(r'const VERSION = "([^"]+)"', app).group(1) + '";')
     assert html.count('const KONTAKT = "", KONTO_WEG = false;') == 1
     html = html.replace('const KONTAKT = "", KONTO_WEG = false;', f'const KONTAKT = {json.dumps(anbieter["kontakt"])}, KONTO_WEG = {json.dumps(anbieter["kontoLoeschen"])};')
     open(os.path.join(ZIEL, "index.html"), "w", encoding="utf-8").write(html)
@@ -220,7 +222,7 @@ def main():
     quellen = json.load(open(os.path.join(HIER, "studien", "quellen.json"), encoding="utf-8"))
     datei = os.path.join(HIER, "studien", "studien.json")
     daten = json.load(open(datei, encoding="utf-8")) if os.path.exists(datei) else {"eintraege": []}
-    felder = ("pmid", "doi", "titel", "autoren", "jahr", "journal", "art", "thema", "kern", "kurz", "ergebnis", "praxis", "grenzen", "studien", "teilnehmer", "aufgenommen")
+    felder = ("pmid", "doi", "titel", "autoren", "jahr", "journal", "art", "thema", "kern", "kurz", "ergebnis", "praxis", "grenzen", "studien", "teilnehmer", "aufgenommen", "en")  # "en" ab 3.210: fehlte, darum standen die Studien auf Englisch halb deutsch
     json.dump({"stand": daten.get("stand"), "themen": quellen["themen"], "eintraege": [{k: e.get(k) for k in felder} for e in daten.get("eintraege", [])]},
               open(os.path.join(ZIEL, "studien.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for name, groesse in (("icon-192.png", 192), ("icon-512.png", 512), ("apple-touch-icon.png", 180), ("favicon-64.png", 64)):

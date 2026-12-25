@@ -41,11 +41,11 @@ const unterschrift = "<p style=\"margin:20px 0 0;font-size:16px;line-height:1.5;
 export function willkommen(name) {
   const text = gruss(name) + "\n\nschön, dass du im Kraftbuch dabei bist. Damit es sich wie eine richtige App anfühlt (eigenes Symbol, ohne Browserleiste, schneller Start), leg dir die Seite auf den Home-Bildschirm. Das dauert eine halbe Minute.\n\n"
     + "iPhone (Safari)\n" + liste(SCHRITTE.iphone) + "\n\nAndroid (Chrome)\n" + liste(SCHRITTE.android)
-    + "\n\nDanach startest du das Kraftbuch über das neue Symbol. Du bleibst angemeldet, und deine Trainings liegen sicher in deinem Konto.\n\nViel Erfolg beim Training!\nFabian\n\nKraftbuch · " + ADRESSE + "\n";
+    + "\n\nDanach startest du das Kraftbuch über das neue Symbol. Fragt es dort noch einmal nach der Anmeldung (am iPhone üblich), melde dich im Profil an, dann sind deine Trainings da.\n\nViel Erfolg beim Training!\nFabian\n\nKraftbuch · " + ADRESSE + "\n";
   const html = rahmen("<img src=\"" + SEITE + "/icon-192.png\" width=\"64\" height=\"64\" alt=\"Kraftbuch\" style=\"border-radius:15px;display:block\">",
     titel("Willkommen im Kraftbuch") + p(esc(gruss(name))) + p("schön, dass du dabei bist. Damit sich das Kraftbuch wie eine richtige App anfühlt (eigenes Symbol, ohne Browserleiste, schneller Start), leg es dir auf den Home-Bildschirm. Das dauert eine halbe Minute.")
     + karte("iPhone · Safari", schritteHtml(SCHRITTE.iphone)) + karte("Android · Chrome", schritteHtml(SCHRITTE.android))
-    + p("Danach startest du das Kraftbuch über das neue Symbol. Du bleibst angemeldet, und deine Trainings liegen sicher in deinem Konto.") + knopf("Kraftbuch öffnen")
+    + p("Danach startest du das Kraftbuch über das neue Symbol. Fragt es dort noch einmal nach der Anmeldung (am iPhone üblich), melde dich im Profil an, dann sind deine Trainings da.") + knopf("Kraftbuch öffnen")
     + p("Viel Erfolg beim Training!", "margin:0") + unterschrift.replace("Danke, dass du dabei bist.<br>", ""));
   return { betreff: "Willkommen im Kraftbuch: so nutzt du es als App", text, html };
 }

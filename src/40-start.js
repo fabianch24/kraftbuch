@@ -1,11 +1,12 @@
 /* ---------- Start ---------- */
-const VERSION = "3.204.0";
-S.db = ls.get("kb-db", null) || leereDb();
+const VERSION = "3.217.0";
+S.db = standLesen("kb-db", istEintrag) || leereDb();
 for (const k of ["uebungen", "vorlagen", "trainings", "koerper", "essen", "notizen"]) S.db[k] = S.db[k] || {};
 if (S.db.plan === undefined) S.db.plan = null;
 S.db.einst = { ...EINST_START, ...(S.db.einst || {}) };
+standPruefen(); // ab 3.208: Kaputtes beiseitelegen, bevor etwas damit rechnet
 zeitenPruefen(); // ab 3.191: Ausgangsstand für „was hat sich geändert“
-S.aktiv = ls.get("kb-aktiv", null); umziehen(); // ab 3.186
+S.aktiv = standLesen("kb-aktiv", (x) => istEintrag(x) && gutesTraining(x)); umziehen(); // ab 3.186
 if (!window.__kb_test && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("bewegt");
 document.documentElement.lang = S.db.einst.sprache || "de"; UEBUNGEN["sz-schraeg-skull"].name_en = "Incline EZ-Bar Skull Crusher";
 Object.assign(UEBUNGEN["kabelcurl-einarmig"], { name_en: "Single-Arm Cable Curl", v: "curl", vt: "Kabel einarmig", vte: "Cable, single-arm", vh: 0 });

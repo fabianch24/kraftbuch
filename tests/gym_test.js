@@ -59,8 +59,36 @@ async function satz(p, xi, si, kg, wdh) { if (kg != null) await p.fill(k('kg-' +
 // Erst das Feld verlassen, dann tippen: Mit Feld im Fokus steht unten auch die Tastatur-Leiste. Playwright traf den Haken dann manchmal nur durch den
 // schmalen Spalt zwischen ihr und der Pausenleiste, beim Verlassen rutschte die Pausenleiste darüber („Hilfe: viel zu schwer“, 320 px, etwa jedes 20. Mal rot).
 async function beenden(p) { await p.click(k('beenden')); await p.click(k('beenden-ja')); await p.waitForSelector(k('fertig-zu')); }
+// Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
+// Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
+const NEBENTESTS = [
+  ['eintragen_test', [], 'Sätze eintragen ohne Wischen'], // ab 3.209
+  ['sonderfaelle_test', [], 'Supersatz, Dropsatz, Stoppuhr, Tauschen'], // ab 3.217
+  ['zusammenlegen_test', [], 'Übungen zusammenlegen'], // ab 3.186, so läuft es auch vor jedem Veröffentlichen
+  ['bedienbar_test', [], 'Tastatur, Vorlesen, große Schrift'], // ab 3.193
+  ['sicherung_test', [], 'Sicherung als Datei'], // ab 3.199
+  ['koerper_test', [], 'Essen, Laufen, Körperwerte'], // ab 3.190
+  ['steigerung_test', [], 'Steigerung über Monate'], // ab 3.195
+  ['auswertung_test', [], 'Verlauf und Auswertung'], 
+  ['plan_test', [], 'Mein Plan im Alltag'], // ab 3.197
+  ['breit_test', [], 'Großer Bildschirm'], // ab 3.206
+  ['suche_test', [], 'Übungssuche'], // ab 3.198
+  ['robust_test', [], 'Störungen und „Problem melden“'], // ab 3.208
+  ['abgleich_test', ['12'], 'Abgleich zwischen drei Geräten'], // ab 3.191
+];
+const ergebnisse = [], laeuft = new Set();
+process.on('exit', () => laeuft.forEach((k) => k.kill()));
+function nebentest([name, werte]) {
+  return new Promise((fertig) => { const start = Date.now(), teile = [];
+    const kind = require('child_process').spawn(process.execPath, [path.join(__dirname, name + '.js'), ...werte]); laeuft.add(kind);
+    kind.stdout.on('data', (d) => teile.push(d)); kind.stderr.on('data', (d) => teile.push(d));
+    kind.on('close', (status) => { laeuft.delete(kind); fertig({ status, sek: Math.round((Date.now() - start) / 1000), text: Buffer.concat(teile).toString() }); });
+  });
+}
+async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async () => { while (n < NEBENTESTS.length) { const i = n++; ergebnisse[i] = await nebentest(NEBENTESTS[i]); } })); }
 (async () => {
   await new Promise((r) => server.listen(PORT, r));
+  const nebenher = alleNebentests();
   const b = await chromium.launch();
   // Ablauf auf dem Handy (390 px, hell)
   {
@@ -188,9 +216,9 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(/Brust/.test(await p.textContent(k('muskeln'))) && /Trizeps hilft mit/.test(await p.textContent(k('muskeln'))), 'Übung zeigt Haupt- und Hilfsmuskeln');
     if (await p.evaluate(() => Object.keys(window.__kb.bilder || {}).length >= 40)) {
       ok(await p.evaluate(() => { const v = document.querySelector('[data-k="clip"] video'); return !!v && /media\/bankdruecken\.mp4$/.test(v.getAttribute('src')) && v.loop && v.muted; }), 'Bankdrücken zeigt das Video in Schleife (ab 3.27)');
-      await p.click(k('tab-uebungen')); await p.click(k('uebung-lh-rudern'));
+      await p.click(k('tab-uebungen')); await p.click(k('uebung-rdl'));
       if (await p.$(k('anleitung-auf'))) await p.click(k('anleitung-auf'));
-      ok(await p.evaluate(async () => { const b = [...document.querySelectorAll('[data-k="clip"] img')]; await Promise.all(b.map((i) => i.decode().catch(() => {}))); return b.length >= 1 && b.every((i) => i.naturalWidth >= 300); }), 'Übung zeigt Fotos (Langhantelrudern)');
+      ok(await p.evaluate(async () => { const b = [...document.querySelectorAll('[data-k="clip"] img')]; await Promise.all(b.map((i) => i.decode().catch(() => {}))); return b.length >= 1 && b.every((i) => i.naturalWidth >= 300); }), 'Übung zeigt Fotos (Rumänisches Kreuzheben)');
       await p.click(k('tab-uebungen')); await p.click(k('uebung-bankdruecken'));
     } else console.log('Hinweis: ohne Übungsfotos gebaut (kein Netz?)');
     await p.click(k('mass-vol'));
@@ -203,7 +231,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(await p.evaluate(() => { const x = window.__kb.S.db.vorlagen['start-pull'].uebungen[0]; return x.ziel === 6 && x.bis === 8; }), 'Vorlage gespeichert (6 bis 8 Wiederholungen)');
     // Studien: Themen, Suche, Aufklappen mit Link zur Originalarbeit, Wege aus „Mehr“
     await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-studien')); await p.waitForSelector(k('studie-27433992'));
-    ok(await p.locator('article.studie').count() === 3 && /Neu dazugekommen/.test(await p.textContent(k('studien-liste'))), 'Studien: alle drei Karten, die neue oben');
+    ok(await p.locator('article.studie').count() === 3 && !/Neu dazugekommen/.test(await p.textContent(k('studien-liste'))) && /Was du tun sollst/.test(await p.textContent(k('studien-liste'))), 'Studien: alle drei Karten nach Thema, je Thema ein Satz (3.210)');
+    ok(JSON.parse(fs.readFileSync(path.join(WURZEL, 'studien.json'), 'utf8')).eintraege.some((e) => e.en && e.en.kurz), 'Studien: der Bau liefert die englischen Texte mit (3.210)');
     await p.click(k('thema-pausen'));
     ok(await p.locator('article.studie').count() === 1 && !!(await p.$(k('studie-39205815'))), 'Studien: Thema filtert');
     await p.click(k('thema-alle')); await p.fill(k('studien-suche'), 'kreatin');
@@ -856,9 +885,9 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.evaluate(() => { localStorage.removeItem('kb-neu-gesehen'); window.__kb.render(); }); // wie jemand, der schon länger dabei ist (3.159)
     ok(/Ziel 3×/.test(await p.textContent(k('wochenziel'))) && /0\/3/.test(await p.textContent(k('woche'))) && await p.locator('.tag-punkt').count() === 7, breite + ' px: Wochenziel-Karte mit Ring und sieben Tagen');
     ok(!!(await p.$(k('neu-karte'))) && (await layout(p)).length === 0, breite + ' px: Karte „Neu im Kraftbuch“ bei vorhandenen Trainings');
-    ok(await p.locator('.neu-liste li').count() === 3, breite + ' px: Neu-Karte zeigt erst 3 Punkte'); await p.click(k('neu-alle')); ok(await p.locator('.neu-liste li').count() === 12, breite + ' px: alle 12 Neuerungen aufklappbar');
+    ok(await p.locator('.neu-liste li').count() === 3, breite + ' px: Neu-Karte zeigt erst 3 Punkte'); await p.click(k('neu-alle')); ok(await p.locator('.neu-liste li').count() === 7, breite + ' px: alle 7 Neuerungen aufklappbar');
     await p.click(k('neu-ok'));
-    ok(!(await p.$(k('neu-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.neuGesehen) === '3.133', breite + ' px: „Verstanden“ blendet die Neuigkeiten dauerhaft aus');
+    ok(!(await p.$(k('neu-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.neuGesehen) === '3.212', breite + ' px: „Verstanden“ blendet die Neuigkeiten dauerhaft aus');
     await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' })); await p.waitForSelector(k('anleitung-auf'));
     ok(!(await p.$(k('anleitung'))) && !!(await p.$(k('clip'))) && await p.getAttribute('h1 + p .muskel-chip, .kopf .muskel-chip', 'class') !== null, breite + ' px: Übung schon trainiert: Bewegung oben, Anleitung eingeklappt, Gruppe im Akzent-Chip (ab 3.185)');
     ok(await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return y('.rekorde') < y('[data-k="anleitung-auf"]'); }), breite + ' px: Bestwerte stehen vor der Anleitung');
@@ -1445,7 +1474,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.focus(k('griff-vorlage-0')); await p.keyboard.press('ArrowDown');
     ok((await namen())[1] === 'kniebeugen' && !!(await p.$(k('v-ziel-3'))), wo + ': Verschieben am Griff geht eingeklappt');
     await p.click(k('v-auf-3')); ok(await offen() === 0, wo + ': zweites Antippen klappt zu');
-    await p.click(k('v-uebung-dazu')); await p.click(k('wahl-dips')); await p.click(k('wahl-los'));
+    if (await p.$(k('v-uebung-dazu'))) { await p.click(k('v-uebung-dazu')); await p.click(k('wahl-dips')); await p.click(k('wahl-los')); } else { await p.fill(k('sam-suche'), 'Dips'); await p.click(k('sam-dips')); await p.click(k('v-auf-6')); } // ab 3.207: am großen Bildschirm aus der Sammlung
     ok(await offen() === 1 && !!(await p.$(k('v-ziel-6'))), wo + ': neu hinzugefügte Übung ist offen');
     // offene Tastatur: wenig Höhe, Feld antippen
     if (breite < 800) { await p.setViewportSize({ width: breite, height: 420 }); await p.click(k('v-ziel-6')); await p.waitForTimeout(400);
@@ -1705,7 +1734,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(unten <= 500, 'Tastatur: „Hinzufügen“ liegt über der Tastatur (' + Math.round(unten) + ')');
     await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.click(k('dialog-zu'));
     // ab 3.189: getauschte Übung nimmt ihre Aufwärmsätze mit in die Vorlage
-    await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.fill(k('wahl-suche'), 'Langhantelrudern'); await p.click(k('wahl-lh-rudern'));
+    await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.fill(k('wahl-suche'), 'Langhantelrudern'); await p.click(k('wahl-lh-rudern')); await p.click(k('tausch-alle')); // ab 3.217: es waren schon Sätze fertig
     await p.click(k('ue-menue-1')); await p.click(k('ue-aufwaermen')); await satz(p, 1, 0, '20', '8'); // der neue Aufwärmsatz steht vorn
     await beenden(p); await p.click(k('pa-ansehen')); await p.click(k('pa-ja'));
     ok(await p.evaluate(() => window.__kb.S.db.vorlagen.vb.uebungen[0].aw === 3), 'Übernehmen schreibt die Aufwärmsätze in die Vorlage');
@@ -1715,15 +1744,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok((await warm()).split(' ').length === 3 && (await warm()).startsWith('60x12 100x10'), 'Nächstes Training hat drei Aufwärmsätze wie zuletzt (' + await warm() + ')');
     ok(!fehler.length, 'Training mit Aufwärmsätzen ohne Fehler ' + fehler.join(' | ')); await ctx.close(); }
   await b.close(); server.close();
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'zusammenlegen_test.js')], { stdio: 'inherit' }).status === 0, 'Übungen zusammenlegen (tests/zusammenlegen_test.js)'); // ab 3.186, so läuft es auch vor jedem Veröffentlichen
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'bedienbar_test.js')], { stdio: 'inherit' }).status === 0, 'Tastatur, Vorlesen, große Schrift (tests/bedienbar_test.js)'); // ab 3.193
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'sicherung_test.js')], { stdio: 'inherit' }).status === 0, 'Sicherung als Datei (tests/sicherung_test.js)'); // ab 3.199
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'koerper_test.js')], { stdio: 'inherit' }).status === 0, 'Essen, Laufen, Körperwerte (tests/koerper_test.js)'); // ab 3.190
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'steigerung_test.js')], { stdio: 'inherit' }).status === 0, 'Steigerung über Monate (tests/steigerung_test.js)'); // ab 3.195
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'auswertung_test.js')], { stdio: 'inherit' }).status === 0, 'Verlauf und Auswertung (tests/auswertung_test.js)');
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'plan_test.js')], { stdio: 'inherit' }).status === 0, 'Mein Plan im Alltag (tests/plan_test.js)'); // ab 3.197
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'suche_test.js')], { stdio: 'inherit' }).status === 0, 'Übungssuche (tests/suche_test.js)'); // ab 3.198
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'abgleich_test.js'), '12'], { stdio: 'inherit' }).status === 0, 'Abgleich zwischen drei Geräten (tests/abgleich_test.js)'); // ab 3.191
+  await nebenher; // die Nebentests liefen schon die ganze Zeit mit
+  for (const [i, t] of NEBENTESTS.entries()) { const r = ergebnisse[i]; if (r.status !== 0) console.log(r.text); ok(r.status === 0, t[2] + ' (tests/' + t[0] + '.js, ' + r.sek + ' s)'); }
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

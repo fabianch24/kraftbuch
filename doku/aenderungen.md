@@ -1,5 +1,91 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.217.0 (25.12.2026): Supersatz, Dropsatz, Stoppuhr und Tauschen im Training
+Die Sonderfälle einzeln durchgespielt (tests/sonderfaelle_test.js).
+- **Dropsatz:** schlägt leichteres Gewicht vor (wie beim letzten Mal, sonst etwa 20 Prozent weniger, mit Hilfe mehr Hilfe), keine Pause und keine Reserve-Frage dazwischen. Der normale Satz danach nimmt wieder das Arbeitsgewicht. Vorher stand beim Dropsatz dasselbe Gewicht, die Pause lief, und danach kam das leichte Gewicht.
+- **Supersatz:** Aufwärmsätze wechseln nicht zum Partner, ein fertiger Partner wird übersprungen, „Als Nächstes“ zeigt den richtigen. Bleibt eine Übung allein, ist der Supersatz aufgelöst (vorher leere Marke „Supersatz mit“). Eine dritte Übung schließt hinten an.
+- **Übung tauschen nach fertigen Sätzen:** Frage, ob die fertigen Sätze bei der alten Übung bleiben (vorher galten sie still für die neue, samt Rekorden). Tausch gegen Zeit-Übung nimmt deren Bereich (vorher „8 Sekunden“). Die Vorlage bleibt, wenn nur der Rest getauscht wurde.
+- **Stoppuhr:** bleibt bei ihrem Satz, wenn Übungen verschoben oder gelöscht werden; der Haken nimmt die laufende Zeit (vorher lief sie unsichtbar weiter und keine andere ließ sich starten).
+- **„Nochmal so trainieren“ und „Als Vorlage“:** Supersatz und Wiederholungsbereich bleiben, Aufwärmsätze werden nicht mehr zu Arbeitssätzen.
+
+## 3.216.0 (25.12.2026): Einstellungen springen nach Netzabbruch nicht mehr zurück
+Ein GitHub-Lauf war einmal rot („alte Fassung gewinnt“). Das war ein echter, seltener Fehler, kein wackliger Test.
+- Ursache: Geht beim Hochladen nur die Antwort verloren (Funkloch, App geschlossen), steht der Stand oben, das Gerät weiß es aber nicht. Beim nächsten Abgleich hielt es ihn für noch nicht gesehen und konnte eine neuere Einstellung (Zielgewicht, Favorit, Gewichtsschritt …) auf den alten Wert zurücksetzen, auch die eigene. Trainings, Vorlagen, Essen und Plan waren nicht betroffen, sie haben eine eigene Änderungszeit.
+- Behoben: Jedes Hochladen der Einstellungen bekommt eine Kennung (`einstK` in gym-stamm, die letzten 20; ältere App-Versionen lassen das Feld in Ruhe) und wird vorher in `S.db.abgl.wartet` vermerkt.
+- Vier feste Prüfungen in tests/abgleich_test.js, jeder dritte Zufallslauf mit sehr schlechtem Netz, bei Fehlern steht der Ablauf im Protokoll.
+
+## 3.215.0 (25.12.2026): Übungsvideo Face Pulls
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
+## 3.214.0 (25.12.2026): Übungsvideo Langhantelrudern
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus; ersetzt das RepDB-Bild in Liste und Training.
+
+## 3.213.0 (25.12.2026): Bessere Vorschläge bei „Plan erstellen“
+Alle 80 Auswahlen durchgerechnet. Nur neue Vorschläge ändern sich (`optionen.regel` 3), bestehende Pläne bleiben.
+- Pull-Tage haben immer Zug von oben und Rudern, daheim zwei Rudervarianten (vorher oft nur eine Rückenübung, z. B. „Rudern, Curls, Beinheben“).
+- Waden und Bauch stehen am Ende, nicht vor Beinbeuger oder Beinstrecker.
+- Kreuzheben vom Boden höchstens einmal pro Woche (vorher oft zweimal mit 4 Sätzen).
+- Rückmeldung sagt, wenn die Tage deutlich kürzer sind als gewählt und warum (6 × 90 Minuten sind etwa 35).
+
+## 3.212.0 (25.12.2026): Hilfe und Erklärungen auf Stand
+- Karte „Neu im Kraftbuch“ zeigt, was seit 3.150 dazukam (vorher Stand 3.133, 7 statt 12 Punkte).
+- Einstellungen: Der Plan richtet sich nach Trainingstagen und Zeit (nicht mehr „Ziel und Ausstattung“).
+- Willkommensmail: am iPhone muss man sich im Symbol vom Home-Bildschirm neu anmelden („Du bleibst angemeldet“ stimmte nicht).
+- Store-Texte und LIESMICH an die heutige App angeglichen.
+
+## 3.211.0 (25.12.2026): Abschluss nach dem Training auf einen Blick
+- Je Übung der beste Satz „letztes Mal → heute“ (z. B. 40 × 10 → 42,5 × 10) mit ▲ ▼ =. Vorher stand dort die Änderung des geschätzten Maximums („+3,5 kg“ bei 2,5 kg mehr).
+- Darunter kurz, was ansteht („Nächstes Mal mehr Gewicht: 45 kg × 8“). Die längere Begründung steht nur noch, wenn es leichter wird. Die Rechnung ist unverändert.
+- Mit Plan: „Als Nächstes im Plan: Tag 2 · Pull“. Rekorde sind an der Übung markiert statt in einer eigenen Zeile. Sterne und „Mit wem trainiert?“ stehen unter dem Vergleich.
+- „Sätze“ zählt wie der Verlauf ohne Aufwärmsätze, „0 kg bewegt“ entfällt.
+- Fehler behoben: Wurde eine Übung nur aufgewärmt und dann beendet, gab es beim nächsten Mal keinen Vorschlag und kein „Zuletzt“ mehr.
+
+## 3.210.0 (25.12.2026): Studien sagen, was du tun sollst
+- Je Thema oben ein kurzer Satz „Was du tun sollst“ (`STUDIEN_TIPPS` in src/30-ansichten.js), auch beim Antippen eines Themas.
+- Der Block „Neu dazugekommen“ ganz oben ist weg: Randthemen wie Sauerstoffmangel stehen jetzt unter „Sonstiges“ am Ende. Je Thema erst die wichtigen Arbeiten, dann die neuesten; neue behalten die Marke „Neu“.
+- Fehler behoben: Auf Englisch erschienen die Zusammenfassungen halb deutsch, weil der Bau die englischen Texte (`en`) wegließ (bauen.py).
+
+## 3.209.0: im Training weniger wischen
+Gemessen am Handy (390 × 664) mit 6 Übungen zu je 3 Sätzen und erfundenen Daten.
+- Nach dem Abhaken sprang die Seite um bis zu 650 Pixel (fertige Übung klappt ein, Reserve-Frage beim Satz davor verschwindet). Jetzt bleibt der angetippte Satz unter dem Finger stehen.
+- Liegt der nächste Satz unter der Pausenleiste, rückt die Seite von selbst weiter, auch zur nächsten Übung. Wischen für ein ganzes Training: vorher 12 Mal (rund 4000 Pixel), jetzt 0; wer die Reserve-Frage an lässt und nie beantwortet, noch einmal je Übung.
+- Felder für kg und Wiederholungen 44 statt 38 Pixel hoch, „…“ der Übung breiter. Zeilenhöhe unverändert.
+- Unverändert: Tipper (ein Haken je Satz, bei anderen Wiederholungen Feld, Zahl, „Satz fertig“; Tauschen 3 Tipper, ein Satz mehr 2).
+
+## 3.208.0 (25.12.2026): bei Störungen robust, „Problem melden“
+Nachgestellt im Browser mit erfundenen Daten (tests/robust_test.js).
+- Ein einzelner kaputter Eintrag (Training, Vorlage, eigene Übung, Mahlzeit, Plan, laufendes Training) machte Start oder Ansichten weiß. Jetzt wird er beiseitegelegt (`kb-defekt`, steht in der Sicherungsdatei), alles andere läuft; eine Karte sagt es.
+- Ein unlesbarer Gesamtstand wurde still durch einen leeren ersetzt. Jetzt wird er vorher aufgehoben; geht das nicht, wird nicht überschrieben. Angemeldet kommt danach alles neu aus der Cloud.
+- Programmfehler: Meldung mit „Zum Start“, „Sicherung speichern“, „Problem melden“ statt weißem Bildschirm, auch beim Start.
+- „Kontakt“ heißt jetzt „Problem melden“: E-Mail mit Version, Gerät, Browser, letzter Fehlermeldung, vorher sichtbar, ohne Trainings.
+- Uhr zurückgestellt: Pause nicht mehr stundenlang, keine negative Dauer.
+- Ohne Fund: Abbruch mitten im Satz, zwei Fenster, andere Zeitzone.
+
+## 3.207.0: Vorlagen und Mein Plan am PC und Tablet
+
+- **Vorlagen:** links alle Vorlagen (unter 1300 px als Reihe darüber), in der Mitte das Bearbeiten, rechts die Übungssammlung. Antippen oder Enter in der Suche fügt die Übung sofort hinzu, ohne die Vorlage zu verlassen.
+- **Mein Plan:** Tage über die ganze Breite, „Sätze pro Muskel“ und KI-Rückmeldung nebeneinander.
+- Handy unverändert.
+
+## 3.206.0: PC und Tablet nutzen den großen Bildschirm
+
+Gilt ab 1000 px Breite und 600 px Höhe (PC, Tablet quer). Handy (auch quer) und Tablet hoch bleiben, wie sie waren.
+
+- **Reiter links** statt unten.
+- **Zwei Spalten** auf der Startseite und in Fortschritt (Überblick, Muskeln, Kraft, Körper); Mein Plan zeigt die Tage nebeneinander, Essen und Studien als Kacheln.
+- **Verlauf und Übungen als Liste neben den Einzelheiten.** Die Liste scrollt für sich und bleibt beim Antippen stehen.
+- **Größere Kurven** mit mehr Zeichenfläche (Schrift wächst nicht mit).
+- **Nachtragen mit der Tastatur:** Enter geht ins nächste Feld (Umschalt+Enter zurück) bis „+ Satz“; im Training hakt Enter bei den Wiederholungen den Satz ab.
+- Kleinigkeit: „Show all 51“ statt „View all 51 show“.
+- Technik: src/47-breit.js, Stile am Ende von src/stil.css, Test tests/breit_test.js (läuft in gym_test mit).
+
+## 3.205.0: Studien nachgeprüft
+
+- **13 Zusammenfassungen berichtigt** (Deutsch und Englisch), u. a. Kreatin-Menge entfernt, die so nicht belegt war, Eiweiß-Zeitpunkt nicht mehr als Rat, Häufigkeit und Kraft mit der Einschränkung „bei gleicher Satzzahl kein klarer Unterschied“, kaputte Sätze („Muskeleinfluss“, „Protein … zu“, „RIR“).
+- **Plan-Bewertung widersprach der neueren Studie:** „Zweimal pro Woche bringt bei gleichem Wochenvolumen mehr“ (2016) sagt jetzt, dass bei gleicher Satzzahl die Häufigkeit fast egal ist (Schoenfeld, Grgic & Krieger 2019). Die Vorschläge selbst sind unverändert.
+- **Zurückgezogene Arbeiten** fliegen automatisch raus: die Studien-Automatik prüft bei jedem Suchlauf alle gezeigten Arbeiten bei PubMed.
+- Grenzen der Prüfung: PubMed war nicht direkt erreichbar. An der Quelle nachgelesen sind nur die festen Aussagen der App und einzelne Zusammenfassungen, nicht alle 92.
+
 ## 3.204.0: Alles nach der Nacht zusammen geprüft
 
 - **Dips und Liegestütze** waren seit 3.200 durch einen Kommentar versehentlich aus den eigenen Übungen der App gefallen: sie kamen nur noch aus dem Katalog (anderer Name, vor dem Laden „Unbekannte Übung“).

@@ -149,21 +149,24 @@ window.fetch = async (ziel, o = {}) => {
 
 /* ---------- Zweite Kopie der Trainings ---------- */
 // iOS darf den Browser-Speicher einer App leeren, wenn der Platz knapp wird. Ohne Anmeldung wären die Trainings dann weg. Deshalb liegt eine
-// Kopie als Datei in der App, sie wird nur gelesen, wenn der Browser-Speicher leer ist.
+// Kopie als Datei in der App, sie wird nur gelesen, wenn der Browser-Speicher leer oder unlesbar ist.
 const KOPIE = { path: "kraftbuch.json", directory: Directory.Library, encoding: Encoding.UTF8 };
 let kopieStand = null;
+const anfang = localStorage.getItem("kb-db"), lesbar = (t) => { try { return !!JSON.parse(t).trainings; } catch (e) { return false; } }; // JSON.parse(null) ist null
+// Unlesbares hebt die Web-App in kb-defekt auf (src/28-pruefen.js). Nur dann darf die Kopie darüber.
+const aufgehoben = () => { try { return JSON.parse(localStorage.getItem("kb-defekt")).some((d) => d.wert === anfang); } catch (e) { return false; } };
 function kopieSichern() {
-  const t = localStorage.getItem("kb-db"); if (!t || t === kopieStand) return;
+  const t = localStorage.getItem("kb-db"); if (!t || t === kopieStand || !lesbar(t)) return; // nie die gute Kopie mit Unlesbarem ersetzen
   Filesystem.writeFile({ ...KOPIE, data: t }).then(() => { kopieStand = t; }).catch(still);
 }
 async function kopieHolen() {
-  if (sessionStorage.getItem("kb-kopie")) return;
+  if (sessionStorage.getItem("kb-kopie") || (anfang !== null && !aufgehoben())) return;
   const r = await Filesystem.readFile(KOPIE).catch(() => null); if (!r) return; // erster Start
-  try { if (!JSON.parse(r.data).trainings) return; } catch (e) { return; }
+  if (!lesbar(r.data)) return;
   sessionStorage.setItem("kb-kopie", "1"); localStorage.setItem("kb-db", r.data); location.reload();
   return new Promise(() => {}); // Startbild stehen lassen, bis neu geladen ist
 }
-const leer = localStorage.getItem("kb-db") === null;
+const leer = !lesbar(anfang);
 const startbildWeg = () => { leisten(); requestAnimationFrame(() => requestAnimationFrame(() => SplashScreen.hide().catch(still))); };
 document.addEventListener("DOMContentLoaded", () => {
   const intro = document.getElementById("intro"); if (!intro) return;
