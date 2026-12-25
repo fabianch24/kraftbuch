@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.214.0 (25.12.2026): Übungsvideo Langhantelrudern
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus; ersetzt das RepDB-Bild in Liste und Training.
+
 ## 3.213.0 (25.12.2026): Bessere Vorschläge bei „Plan erstellen“
 Alle 80 Auswahlen durchgerechnet. Nur neue Vorschläge ändern sich (`optionen.regel` 3), bestehende Pläne bleiben.
 - Pull-Tage haben immer Zug von oben und Rudern, daheim zwei Rudervarianten (vorher oft nur eine Rückenübung, z. B. „Rudern, Curls, Beinheben“).

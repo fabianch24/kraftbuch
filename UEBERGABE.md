@@ -51,7 +51,7 @@ Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Impressum klären.
 - Android-App in der Firebase-Konsole anlegen (kostenlos), damit die Anmeldung in der App geht. Die App-Hülle liegt in `huelle/` auf dem Zweig `claude/project-thread-pd430k`, nicht auf main.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
-- Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4` und `trizeps-kabel.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md. Das Werkzeug `uebungsvideo` der KI-Zentrale (Veo) kostet Geld: nur nach Fabians Ja.
+- Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4`, `trizeps-kabel.mp4` und `lh-rudern.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md. Das Werkzeug `uebungsvideo` der KI-Zentrale (Veo) kostet Geld: nur nach Fabians Ja.
 
 ## Wenn Fabian „PC an“ sagt (ohne Rückfrage erledigen, 18.12.)
 Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über die Gerätewerkzeuge. Offen: dort Ideenliste, app-stores und app-huelle durch die neuen Fassungen ersetzen. Dauerregel: Dokumente im selben Ordner ablegen, vorhandene aktualisieren, nichts löschen ohne Sicherung. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon.
