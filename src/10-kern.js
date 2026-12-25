@@ -80,6 +80,9 @@ const MUSKEL_VON = {
   "enges-bank": "trizeps brust|sv", crunches: "bauch|", beinheben: "bauch|", kabelcrunch: "bauch|", abroller: "bauch|lat",
 };
 const GRUPPE_MUSKELN = { Brust: "brust|trizeps sv", "Rücken": "lat oben|bizeps", Beine: "quad po|ham", Schultern: "sv ss|trizeps", Arme: "bizeps trizeps|", Bauch: "bauch|" };
+// ab 3.198: Adduktoren und Unterarme zählen in der Auswertung nicht, stehen aber an der Übung und in der Suche (vorher stand dort kein Muskel)
+const WEITERE_MUSKELN = { add: "Adduktoren", unterarm: "Unterarme" };
+const weitereMuskeln = (uid) => (KATALOG[uid] && !MUSKEL_VON[uid] ? KATALOG[uid].haupt.split(" ").map((k) => WEITERE_MUSKELN[k]).filter(Boolean) : []);
 function muskelnVon(uid) {
   const k = !MUSKEL_VON[uid] && KATALOG[uid], m = (MUSKEL_VON[uid] || (k ? k.haupt + "|" + k.hilf : GRUPPE_MUSKELN[uebung(uid).gruppe]) || "|").split("|"), gilt = (x) => !!MUSKEL_NAME[x];
   return { haupt: m[0].split(" ").filter(gilt), hilf: (m[1] || "").split(" ").filter(gilt) };

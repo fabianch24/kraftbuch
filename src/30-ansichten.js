@@ -646,12 +646,12 @@ function viewUebungen() {
   const fuellen = () => liste.replaceChildren(...mitMehr(gemacht ? gemachtTreffer(S.para.suche || "", gemacht) : uebungenTreffer(S.para.suche || "", S.para.gruppe), (u) => { const r = rekorde(bevorzugteVariante(u.id));
     return h("button", { type: "button", class: "zeile ue-zeile", "data-k": "uebung-" + u.id, onclick: () => zeige("uebung", { id: gemacht ? bevorzugteVariante(u.id) : u.id }) }, daumen(u.id),
       h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, gemacht ? gemachtUnter(gemacht[u.id]) : listenUnter(u))),
-      r.kg ? h("span", { class: "klein zahl" }, kgText(r.kg) + (istHilfe(u.id) ? " kg Hilfe" : " kg")) : null, ic("rechts")); }), ...(gemacht ? (Object.keys(gemacht).length ? [] : [leer("Noch keine Übung trainiert.")]) : uebersetzt([seltenKnopf(S.para.suche || "", S.para.gruppe, () => fuellen())].filter(Boolean))));
+      r.kg ? h("span", { class: "klein zahl" }, kgText(r.kg) + (istHilfe(u.id) ? " kg Hilfe" : " kg")) : null, ic("rechts")); }), ...(gemacht ? (Object.keys(gemacht).length ? [] : [leer("Noch keine Übung trainiert.")]) : uebersetzt([nichtsGefunden(S.para.suche || "", S.para.gruppe, () => { S.para.gruppe = null; render(); }), seltenKnopf(S.para.suche || "", S.para.gruppe, () => fuellen())].filter(Boolean))));
   fuellen();
   return [h("header", { class: "kopf" }, h("h1", null, "Übungen")),
     h("input", { class: "suche", type: "search", "data-k": "suche", placeholder: "Übung suchen", value: S.para.suche || "", oninput: (e) => { S.para.suche = e.target.value; fuellen(); } }),
     h("div", { class: "chips", role: "group", "aria-label": "Muskelgruppe" }, ["Alle", ...(trainingsNeu().length ? ["Gemacht"] : []), ...(favoritenListe().length ? ["Favoriten"] : []), ...sichtbareGruppen()].map((g) => h("button", { type: "button", "data-k": "gruppe-" + g, "aria-pressed": (S.para.gruppe || "Alle") === g ? "true" : "false", onclick: () => { S.para.gruppe = g === "Alle" ? null : g; render(); } }, g))),
-    liste, knopf([ic("plus"), "Eigene Übung anlegen"], () => { S.dialog = { art: "neu-uebung", gruppe: S.para.gruppe || "Brust", geraet: "lh" }; render(); }, "eigene-uebung", "zweit breit")];
+    liste, knopf([ic("plus"), "Eigene Übung anlegen"], () => { const q = (S.para.suche || "").trim(); S.dialog = { art: "neu-uebung", gruppe: S.para.gruppe || "Brust", geraet: "lh", name: q && !uebungenTreffer(q, null).length ? q : undefined }; render(); }, "eigene-uebung", "zweit breit")];
 }
 // Suche (ab 3.17, Fabian: „Plank und Preacher Curls findet man nicht“, „einfacher Übungen finden, egal was oder wie man sucht“):
 // Groß- und Kleinschreibung, Umlaute, Bindestriche und Leerzeichen egal, Mehrzahl egal (Curls = Curl), Wörter in beliebiger Reihenfolge, deutsche und
@@ -660,13 +660,19 @@ const suchForm = (t) => String(t).toLowerCase().replace(/ß/g, "ss").normalize("
   .replace(/[^a-z0-9]+/g, " ").trim();
 const SYNONYME = [["plank", "unterarmstutz", "planke", "brett"], ["scott", "preacher"], ["sz", "ez"], ["kurzhantel", "dumbbell", "kh", "db"], ["langhantel", "barbell", "lh"],
   ["kabel", "cable", "seilzug", "kabelzug"], ["bizeps", "bicep", "biceps", "bizepscurl"], ["trizeps", "tricep", "triceps"], ["klimmzug", "pull up", "pullup", "chin up", "klimmzuge"],
-  ["kniebeuge", "squat", "kniebeugen"], ["kreuzheben", "deadlift"], ["bankdrucken", "bench press", "bankdruck"], ["schulterdrucken", "shoulder press", "overhead press", "military press"],
+  ["kniebeuge", "squat", "kniebeugen"], ["kreuzheben", "deadlift"], ["bankdrucken", "bench press", "bankdruck", "flachbank"], ["schulterdrucken", "shoulder press", "overhead press", "military press", "military", "ohp"],
   ["rudern", "row"], ["po", "gesass", "glutes"], ["ausfallschritt", "lunge", "ausfallschritte"], ["wadenheben", "calf raise", "waden", "calf"], ["beinpresse", "leg press"], ["seitheben", "lateral raise"],
   ["schulterheben", "shrug", "shrugs", "schulterzucken"], ["einarmig", "single arm", "one arm", "einhandig"], ["maschine", "machine", "gerat"], ["liegestutz", "push up", "pushup", "liegestutze"], ["crunch", "sit up", "situp"],
-  ["butterfly", "pec deck", "fly", "flys", "flyes"], ["latziehen", "lat pulldown", "pulldown"], ["beinstrecker", "leg extension"], ["beinbeuger", "leg curl"], ["hip thrust", "huftstossen"],
+  ["butterfly", "pec deck", "pec fly", "fly", "flys", "flyes"], ["latziehen", "lat pulldown", "pulldown"], ["beinstrecker", "leg extension"], ["beinbeuger", "leg curl", "bein curl"], ["hip thrust", "huftstossen", "beckenheben"],
   ["stirndrucken", "skull crusher", "skullcrusher"], ["frontheben", "front raise"], ["dips", "dip"], ["hammer", "hammercurl"], ["schrag", "incline", "schragbank"], ["negativ", "decline"],
+  ["rdl", "rumanisches kreuzheben", "romanian deadlift"], ["adduktoren", "adduktion", "innenschenkel"], ["abduktoren", "abduktion", "aussenschenkel"], ["barren", "dips"],
+  ["scott curl", "scott curls", "larry scott", "preacher"], ["french press", "skull crusher", "stirndrucken"], ["seildrucken", "trizeps seil", "pushdown", "trizepsdrucken"], ["sixpack", "bauch"],
+  ["stepper", "treppensteiger", "stair climber"], ["klimmzugmaschine", "assistenzmaschine"], ["flies", "fliegende", "fly"], ["eng", "enger", "enge", "enges"], ["breit", "breiter", "breite", "breites"], ["brust", "chest"], ["rucken", "back"], ["beine", "legs"], ["schulter", "shoulder"],
   ["laufband", "treadmill", "laufen", "joggen"], ["fahrrad", "bike", "cycling", "ergometer"], ["rudergerat", "rower", "rowing"], ["dehnen", "stretch"], ["bauch", "core"]];
 const SYN_VON = {}; for (const g of SYNONYME) for (const w of g) SYN_VON[w.replace(/ /g, "")] = g.map((x) => x.replace(/ /g, ""));
+// ab 3.198: Wendungen aus zwei Wörtern werden vor dem Zerlegen zu einem, sonst findet „french press“ jede Presse
+const WENDUNGEN = ["french press", "larry scott", "scott curls", "scott curl", "trizeps seil", "bein curl", "pec fly"];
+const suchWoerter = (suche) => { let t = suchForm(suche); for (const w of WENDUNGEN) t = t.replace(new RegExp("\\b" + w + "\\b"), w.replace(" ", "")); return t.split(" ").filter(Boolean); };
 const stamm = (w) => (w.length > 4 ? w.replace(/(en|es|e|n|s)$/, "") : w);
 function fastGleich(a, b) { // höchstens ein Tippfehler (Buchstabe falsch, zu viel oder fehlt), bei langen Wörtern zwei
   const grenze = a.length >= 8 ? 2 : 1; if (Math.abs(a.length - b.length) > grenze) return false;
@@ -680,17 +686,18 @@ const SUCH_CACHE = new Map();
 function suchDaten(u) { // je Übung einmal: Name (eigener Teil) und Varianten, als Text, ohne Leerzeichen und als Wörter
   const schluessel = u.id + "|" + u.name + "|" + (VARIANTEN[u.v] || []).length; let d = SUCH_CACHE.get(schluessel); if (d) return d;
   const name = suchForm([u.name, u.name_en, u.name_de, u.vn, u.vne, u.alt].filter(Boolean).join(" ")), rest = suchForm(variantenVon(u).map((x) => [x.name, x.name_en, x.name_de, x.vt, x.vte, x.alt].filter(Boolean).join(" ")).join(" ") + " " + (u.gruppe || ""));
-  const alles = name + " " + rest + " " + suchForm(muskelnVon(u.id).haupt.map((k) => MUSKEL_NAME[k]).join(" ")) /* ab 3.136: auch nach Muskel suchen, z. B. „hintere Schulter“ */; d = { name, kompakt: alles.replace(/ /g, ""), namekompakt: name.replace(/ /g, ""), woerter: [...new Set(alles.split(" ").filter((w) => w.length > 2))], namewoerter: name.split(" "), alleWoerter: alles.split(" ") };
+  const alles = name + " " + rest + " " + suchForm(muskelnVon(u.id).haupt.map((k) => MUSKEL_NAME[k]).concat(weitereMuskeln(u.id)).join(" ")) /* ab 3.136: auch nach Muskel suchen, z. B. „hintere Schulter“ */; d = { name, kompakt: alles.replace(/ /g, ""), namekompakt: name.replace(/ /g, ""), woerter: [...new Set(alles.split(" ").filter((w) => w.length > 2))], namewoerter: name.split(" "), alleWoerter: alles.split(" ") };
   SUCH_CACHE.set(schluessel, d); return d;
 }
-function suchPunkte(u, woerter) { // null = kein Treffer, sonst kleiner ist besser
+function suchPunkte(u, woerter, unscharf) { // null = kein Treffer, sonst kleiner ist besser; unscharf: Tippfehler erlaubt
   const d = suchDaten(u); let punkte = 0;
   for (const w of woerter) {
-    const s = stamm(w), formen = [...new Set([w, s, ...(SYN_VON[w] || SYN_VON[s] || [])])];
-    const da = (f, kompakt, woerter) => (f.length <= 3 ? woerter.includes(f) : kompakt.includes(f)); // kurze Formen (sz, kh, db) nur als ganzes Wort
+    const s = stamm(w), ez = w.replace(/s$/, ""), syn = SYN_VON[w] || SYN_VON[s] || SYN_VON[ez], formen = [...new Set(syn ? [w, ...syn] : [w, s])]; // bei bekannten Wörtern kein Wortstamm: „lung“ steckt in „Stellung“
+    // kurze Formen (sz, kh, db) nur als ganzes Wort; „Rücken“ steckt nicht in „Bankdrücken“
+    const da = (f, kompakt, woerter) => (f.length <= 3 ? woerter.includes(f) : f.startsWith("ruck") ? new RegExp("(?<!d)" + f).test(kompakt) : kompakt.includes(f));
     if (formen.some((f) => da(f, d.namekompakt, d.namewoerter))) continue;
     if (formen.some((f) => da(f, d.kompakt, d.alleWoerter))) { punkte += 1; continue; }
-    if (s.length >= 4 && d.woerter.some((x) => fastGleich(s, x) || fastGleich(s, stamm(x)) || (x.length > s.length && fastGleich(s, x.slice(0, s.length))))) { punkte += 2; continue; }
+    if (unscharf && s.length >= 4 && d.woerter.some((x) => fastGleich(s, x) || fastGleich(s, stamm(x)) || (x.length > s.length && fastGleich(s, x.slice(0, s.length))))) { punkte += 2; continue; }
     return null;
   }
   const ganz = woerter.map(stamm).join(" "), roh = woerter.join(" "), titel = suchForm(listenName(lokal(u))), tStamm = titel.split(" ").map(stamm).join(" ");
@@ -700,12 +707,27 @@ function suchPunkte(u, woerter) { // null = kein Treffer, sonst kleiner ist bess
 }
 // Seltene Übungen (ab 3.13: Yoga, Halteübungen, Bänder, Dehnen …) stehen nur in der Suche oder nach „Seltene Übungen zeigen“ in der Liste
 const uebungenTreffer = (suche, gruppe, mitSelten) => {
-  const woerter = suchForm(suche).split(" ").filter(Boolean), liste = alleUebungen().filter((u) => !gruppe || u.gruppe === gruppe);
+  const woerter = suchWoerter(suche), liste = alleUebungen().filter((u) => !gruppe || u.gruppe === gruppe);
   if (!woerter.length) return liste.filter((u) => mitSelten || S.seltenZeigen || !u.selten);
-  return liste.map((u, i) => [u, suchPunkte(u, woerter), i]).filter((x) => x[1] != null).sort((a, b) => (a[0].selten ? 1 : 0) - (b[0].selten ? 1 : 0) || a[1] - b[1] || a[2] - b[2]) /* ab 3.29.2 bekannte Übungen immer vor seltenen */.map((x) => x[0]);
+  // ab 3.198: Tippfehler erst, wenn es sonst nichts gibt („Barren“ fand sonst alles mit Langhantel). Bei gleichem Treffer stehen die eigenen
+  // trainierten Übungen vorn, dann die gängigen Grundübungen.
+  const suche1 = (unscharf) => liste.map((u, i) => [u, suchPunkte(u, woerter, unscharf), i]).filter((x) => x[1] != null);
+  let treffer = suche1(false); if (!treffer.length) treffer = suche1(true);
+  const gemacht = gemachtZahlen(), gaengig = (u) => (gemacht[u.id] ? 0 : UEBUNGEN[u.id] ? 1 : 2);
+  const fremd = (u) => { const g = suchForm(u.gruppe || ""); return woerter.some((w) => w.length > 3 && g.startsWith(w)) ? 0 : 1; }; // „Rücken“: die Rückenübungen zuerst
+  return treffer.sort((a, b) => (a[0].selten ? 1 : 0) - (b[0].selten ? 1 : 0) /* ab 3.29.2 bekannte Übungen immer vor seltenen */
+    || fremd(a[0]) - fremd(b[0]) || Math.floor(a[1]) - Math.floor(b[1]) || gaengig(a[0]) - gaengig(b[0]) || a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
 };
 // ab 3.28: nur Gruppen mit Übungen in der kompakten Liste (Dehnen steht unter Mobility)
 function sichtbareGruppen() { const da = new Set(alleUebungen().filter((u) => !u.selten || S.seltenZeigen).map((u) => u.gruppe)); return GRUPPEN.filter((g) => da.has(g)); }
+// ab 3.198: Ohne Treffer sagt die Liste das und bietet den nächsten Schritt an (andere Gruppe oder selbst anlegen)
+function nichtsGefunden(suche, gruppe, alleGruppen, anlegen) {
+  if (!suchForm(suche) || uebungenTreffer(suche, gruppe).length) return null;
+  const woanders = gruppe ? uebungenTreffer(suche, null).length : 0;
+  return h("div", { class: "stapel eng nichts", "data-k": "nichts" }, h("p", { class: "leise" }, woanders ? "In dieser Muskelgruppe nichts gefunden." : "Keine Übung gefunden."),
+    woanders ? h("button", { type: "button", class: "text-knopf breit", "data-k": "nichts-alle", onclick: alleGruppen }, "In allen Übungen suchen (" + woanders + ")")
+      : anlegen ? h("button", { type: "button", class: "text-knopf breit", "data-k": "nichts-anlegen", onclick: anlegen }, "Als eigene Übung anlegen") : null); // in der Übungsliste steht der Knopf schon darunter
+}
 function seltenKnopf(suche, gruppe, neu) {
   if (suchForm(suche)) return null;
   const n = uebungenTreffer("", gruppe, true).filter((u) => u.selten).length; if (!n) return null;
@@ -717,7 +739,7 @@ function viewUebung() {
   const verlauf = trainingsNeu().filter((tr) => tr.uebungen.some((x) => x.u === u.id)).slice(0, 12), geuebt = verlauf.length > 0;
   const ohne = geuebt && nurWdh(u.id), zeit = standardBereich(u.id).einheit !== "wdh"; // ab 3.196: Wiederholungen bzw. Zeit statt „0 kg“
   const zaehl = () => (zaehlRegel(u.id).length ? h("div", { class: "stapel eng" }, zaehlHinweis(u.id, "zaehl-uebung"), h("p", { class: "klein leise" }, "Trag es so ein. Beim bewegten Gewicht zählt beides mit.")) : null);
-  const muskeln = () => h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit")));
+  const muskeln = () => h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit")), weitereMuskeln(u.id).map((n) => h("span", { class: "muskel-chip haupt" }, n)));
   const bild = () => (bildVon(u.id) ? clipTeil(u) : null);
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("uebungen") }, ic("links"), "Übungen"),
       h("h1", null, u.name), h("p", { class: "zeile" }, chip(u.gruppe), favKnopf(u.id), variantenVon(u).length ? null : h("span", { class: "leise klein" }, GERAETE[u.geraet] || "")),
@@ -1087,11 +1109,11 @@ function dialog() {
       return h("button", { type: "button", class: "zeile ue-zeile" + (an ? " an" : ""), "data-k": "wahl-" + (vor || "") + u.id, "aria-pressed": an ? "true" : "false", onclick: () => { if (D.einzeln) { if (D.plan) planTauschen(D.tag, D.xi, bevorzugteVariante(u.id)); else tauschen(D.xi, bevorzugteVariante(u.id)); S.dialog = null; return render(); } D.gew = an ? D.gew.filter((x) => x !== u.id) : [...D.gew, u.id]; fuellen(); los.textContent = D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen"; } }, daumen(u.id),
         h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, unter || listenUnter(u))), h("span", { class: "auswahl" }, an ? ic("haken") : null)); };
     const vorab = () => { const e = ersatzTeil(D, zeileVon) /* ab 3.163 */, z = zuletztTeil(D, zeileVon); /* ab 3.77 */ return e.length && !z.length ? [...e, h("p", { class: "wahl-titel klein leise fett" }, "Alle Übungen")] : [...e, ...z]; };
-    const fuellen = () => liste.replaceChildren(...vorab(), ...mitMehr(uebungenTreffer(D.suche || "", D.gruppe), (u) => zeileVon(u)), ...uebersetzt([seltenKnopf(D.suche || "", D.gruppe, () => fuellen())].filter(Boolean)));
-    const los = knopf("Hinzufügen", () => { const ids = D.gew.map(bevorzugteVariante); if (!ids.length) return zu(); if (D.fuer === "training") uebungenDazu(ids); else if (D.fuer === "tr-edit") trEditUebungenDazu(ids); else if (D.fuer === "tr-neu") { S.dialog = null; trNachtragen(ids); return; } else if (D.fuer === "plan") planDazu(D.tag, ids); else { const v = S.db.vorlagen[D.fuer]; for (const u of ids) v.uebungen.push({ u, saetze: 3, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null }); v.t = jetzt(); sichern(); if (S.ansicht === "vorlage") { S.para.offen = ids.length === 1 ? v.uebungen.length - 1 : null; merkeAnsicht(); } } S.dialog = null; render(); }, "wahl-los", "haupt breit");
+    const fuellen = () => liste.replaceChildren(...vorab(), ...mitMehr(uebungenTreffer(D.suche || "", D.gruppe), (u) => zeileVon(u)), ...uebersetzt([nichtsGefunden(D.suche || "", D.gruppe, () => { D.gruppe = null; render(); }, () => { S.dialog = { art: "neu-uebung", gruppe: D.gruppe || "Brust", geraet: "lh", name: (D.suche || "").trim(), zurueck: D }; render(); }), seltenKnopf(D.suche || "", D.gruppe, () => fuellen())].filter(Boolean)));
+    const los = knopf(D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen", () => { const ids = D.gew.map(bevorzugteVariante); if (!ids.length) return zu(); if (D.fuer === "training") uebungenDazu(ids); else if (D.fuer === "tr-edit") trEditUebungenDazu(ids); else if (D.fuer === "tr-neu") { S.dialog = null; trNachtragen(ids); return; } else if (D.fuer === "plan") planDazu(D.tag, ids); else { const v = S.db.vorlagen[D.fuer]; for (const u of ids) v.uebungen.push({ u, saetze: 3, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null }); v.t = jetzt(); sichern(); if (S.ansicht === "vorlage") { S.para.offen = ids.length === 1 ? v.uebungen.length - 1 : null; merkeAnsicht(); } } S.dialog = null; render(); }, "wahl-los", "haupt breit");
     fuellen();
     inhalt = [h("div", { class: "zeile" }, h("h2", { class: "dehn" }, D.einzeln ? "Übung tauschen" : "Übungen wählen"), h("button", { type: "button", class: "text-knopf", "data-k": "dialog-zu", onclick: zu }, "Abbrechen")),
-      h("input", { class: "suche", type: "search", "data-k": "wahl-suche", placeholder: "Übung suchen", oninput: (e) => { D.suche = e.target.value; fuellen(); } }),
+      h("input", { class: "suche", type: "search", "data-k": "wahl-suche", placeholder: "Übung suchen", value: D.suche || "", oninput: (e) => { D.suche = e.target.value; fuellen(); } }),
       h("div", { class: "chips" }, ["Alle", ...sichtbareGruppen()].map((g) => h("button", { type: "button", "aria-pressed": (D.gruppe || "Alle") === g ? "true" : "false", onclick: (e) => { D.gruppe = g === "Alle" ? null : g; for (const b of e.target.parentNode.children) b.setAttribute("aria-pressed", b === e.target ? "true" : "false"); fuellen(); } }, g))),
       liste, D.einzeln ? null : los];
   } else if (D.art === "beenden") {
@@ -1215,7 +1237,7 @@ function dialog() {
     inhalt = [h("h2", null, "Eigene Übung"), h("input", { class: "suche", "data-k": "neu-name", placeholder: "Name, zum Beispiel Schrägbank-Butterfly", oninput: (e) => { D.name = e.target.value; } }),
       h("p", { class: "klein leise" }, "Muskelgruppe"), h("div", { class: "chips" }, GRUPPEN.map((g) => h("button", { type: "button", "aria-pressed": D.gruppe === g ? "true" : "false", onclick: () => { D.gruppe = g; render(); } }, g))),
       h("p", { class: "klein leise" }, "Gerät"), h("div", { class: "chips" }, Object.entries(GERAETE).map(([k, g]) => h("button", { type: "button", "aria-pressed": D.geraet === k ? "true" : "false", onclick: () => { D.geraet = k; render(); } }, g))),
-      knopf("Anlegen", () => { const name = (D.name || "").trim(); if (!name) { S.hinweis = "Gib der Übung einen Namen."; return render(); } const id = "eigen-" + neueId(); S.db.uebungen[id] = { id, name, gruppe: D.gruppe, geraet: D.geraet, eigen: true, t: jetzt() }; sichern(); S.dialog = null; render(); }, "neu-los", "haupt breit"),
+      knopf("Anlegen", () => { const name = (D.name || "").trim(); if (!name) { S.hinweis = "Gib der Übung einen Namen."; return render(); } const id = "eigen-" + neueId(); S.db.uebungen[id] = { id, name, gruppe: D.gruppe, geraet: D.geraet, eigen: true, t: jetzt() }; sichern(); const w = D.zurueck; S.dialog = w || null; if (w) { w.suche = name; if (!w.einzeln) w.gew.push(id); } render(); }, "neu-los", "haupt breit"),
       knopf("Abbrechen", zu, "neu-zu", "zweit breit")];
   }
   if (D.art !== "fertig") S.dialogZu = () => { if (!D.laeuft) zu(); }; // ab 3.193: Esc schließt

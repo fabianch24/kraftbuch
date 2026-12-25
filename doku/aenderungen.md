@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.198.0 (25.12.2026): Übungen schneller finden
+- Suche: Gym-Wörter (RDL, Flachbank, Military, Larry Scott, Seildrücken, French Press, Barren, Stepper, Innenschenkel, Beckenheben …). Tippfehler zählen nur noch, wenn es sonst nichts gibt („Barren“ fand alle Langhantel-Übungen). „Rücken“ findet kein Bankdrücken mehr. Trainierte und gängige Übungen stehen oben.
+- Ohne Treffer: Hinweis, „In allen Übungen suchen“ bei gewählter Gruppe, sonst eigene Übung mit dem gesuchten Namen anlegen (auch aus der Auswahl im Training).
+- Inhalte: Adduktoren und Unterarme stehen an der Übung (vorher kein Muskel). Nordic Curl = Körpergewicht, V-Griff-Latzug = Kabel, Step-Ups je Seite, Landmine-Drücken beidarmig. Doppelte Namen (Goblet Squat, Handgelenk-Curl) getrennt. Tippfehler in Anleitungen (katalog.py `TEXTFEHLER`).
+- Test: tests/suche_test.js (läuft in gym_test mit).
+
 ## 3.197.0: „Mein Plan“ im unruhigen Alltag durchgespielt
 Getauschte und verpasste Tage, Urlaub, neuer Plan, gelöschte Tage. Behoben:
 - **Tag getauscht:** Nach einem vorgezogenen Tag fiel der ausgelassene weg. Jetzt ist nach jedem Plantag der dran, der am längsten her ist (`planWeiter`).

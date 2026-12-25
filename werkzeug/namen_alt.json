@@ -1,4 +1,6 @@
 {
+"decline-bench-press": ["Negativbankdrücken"],
+"goblet-squat": ["Goblet Squat"],
 "assisted-pull-ups": ["Unterstützte Klimmzüge"],
 "balance-dome-crunch": ["Balance-Dome Crunch"],
 "balance-dome-glute-bridge": ["Balance-Dome Glute Bridge"],
@@ -122,7 +124,7 @@
 "dumbbell-split-squat": ["Kurzhantel Split-Kniebeuge"],
 "dumbbell-tricep-extension": ["Kurzhantel Trizepsdrücken"],
 "dumbbell-upright-row": ["Kurzhantel Hochziehen"],
-"dumbbell-wrist-curl": ["Kurzhantel Handgelenk-Curl"],
+"dumbbell-wrist-curl": ["Kurzhantel Handgelenk-Curl", "Kurzhantel-Handgelenk-Curl"],
 "ez-bar-front-raise": ["SZ-Stangen Frontheben"],
 "ez-bar-overhead-extension": ["SZ Überkopf-Trizepsdrücken"],
 "ez-bar-pullover": ["EZ-Stange Pullover"],
@@ -281,7 +283,7 @@
 "weighted-wall-crunch": ["Gewichtetes Wandcrunch"],
 "wide-grip-push-ups": ["Liegestütz weiter Griff"],
 "wide-grip-seated-cable-row": ["Sitzrudern mit breitem Griff am Kabelzug"],
-"wrist-curl": ["Kurzhantel Handgelenk-Curl"],
+"wrist-curl": ["Kurzhantel Handgelenk-Curl", "Kurzhantel-Handgelenk-Curl"],
 "wrist-roller": ["Wrist Roller"],
 "zercher-squat": ["Zercher Kniebeuge"]
 }
