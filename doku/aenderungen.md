@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.229.0 (25.12.2026): Übungsvideo Rumänisches Kreuzheben
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+Außerdem: Der Hinweis „Das Video kommt, sobald du Netz hast“ verschwand nach 2,5 Sekunden, jetzt bleibt er stehen.
+
 ## 3.228.0 (25.12.2026)
 Im Gym ohne oder mit totem Netz durchgespielt:
 - Neue Version bei schwachem Netz laden konnte die App unbrauchbar machen (Speicher zuerst geleert, dann kein Netz). Jetzt erst die neue Seite speichern, dann neu laden; reicht das Netz nicht, kommt eine Meldung.

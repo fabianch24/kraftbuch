@@ -266,6 +266,7 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 /* ab 3.175: Der Hinweis „Tippen zum Anhalten“ verdeckte auf dem Handy die Füße, er blendet nach kurzem aus */
 @media (prefers-reduced-motion: no-preference) { .clip.video figcaption { animation: hinweis-weg .4s 2.5s forwards; } }
 @keyframes hinweis-weg { to { opacity: 0; visibility: hidden; } }
+.clip.video figcaption.ohne-netz { animation: none; z-index: 1; } /* der Hinweis ohne Netz bleibt stehen */
 /* ab 3.20 (Fabian: „Animationen smoother, nicht nur Start und Endposition“): Die Bildquelle hat nur Start und Ende. Statt kurz umzuschalten
    gleitet das Bild jetzt langsam und weich hinüber und zurück (wie eine Wiederholung: hoch, kurz halten, runter). Mit dem Regler geht man die Bewegung selbst durch. */
 /* ab 3.28 (Fabian): keine weichen Übergänge und kein Regler mehr, Start und Ende wechseln hart */
