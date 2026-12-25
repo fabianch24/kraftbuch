@@ -78,13 +78,13 @@ function einstiegKarte() {
   const zeile = (k, titel, text, klick) => h("button", { type: "button", class: "zeile einst-zeile", "data-k": k, onclick: klick },
     h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, titel), h("span", { class: "klein leise" }, text)), ic("rechts"));
   return h("section", { class: "karte stapel einstieg", "data-k": "einstieg" }, h("h2", null, "Womit willst du anfangen?"),
-    h("p", { class: "leise" }, "Trag deine Sätze ein, das Kraftbuch sagt dir, wann du mehr Gewicht nehmen kannst. Den Plan dazu stellt es dir nach zwei Fragen zusammen, ohne Anmeldung."),
+    h("p", { class: "leise" }, "Trag deine Sätze ein, das Kraftbuch sagt dir, wann du steigern kannst. Ein Plan braucht nur zwei Fragen und keine Anmeldung."),
     englischKnopf(),
     knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "haupt breit"),
     h("div", { class: "einstieg-wege" },
-      zeile("start-leer", "Leeres Training starten", "Du suchst die Übungen selbst aus", () => starteTraining(null)),
+      zeile("start-leer", "Leeres Training starten", "Übungen selbst wählen", () => starteTraining(null)),
       zeile("einstieg-import", "Von Strong oder Hevy wechseln", "Deine bisherigen Trainings kommen mit", () => { zeige("mehr", { teil: "daten" }); const z = document.querySelector('[data-k="import-csv"]'); if (z) z.scrollIntoView({ block: "center" }); }),
-      zeile("einstieg-link", "Ich habe einen Link bekommen", "Plan oder Vorlage von jemandem übernehmen", teilenEinfuegen),
-      ichVorab() ? null : zeile("einstieg-anmelden", "Ich habe schon ein Konto", "Im Profil anmelden, dann sind deine Trainings wieder da", () => zeige("profil"))));
+      zeile("einstieg-link", "Ich habe einen Link bekommen", "Plan oder Vorlage übernehmen", teilenEinfuegen),
+      ichVorab() ? null : zeile("einstieg-anmelden", "Ich habe schon ein Konto", "Anmelden holt deine Trainings zurück", () => zeige("profil"))));
 }
 Object.assign(window.__kb, { startGewicht, erstesMal, passtDaheim, ersatzListe }); // für die Tests (40-start.js läuft vor dieser Datei)

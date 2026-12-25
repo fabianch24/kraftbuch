@@ -110,7 +110,7 @@ async function lauf(browser, urls, saat) {
     else if (s === 'zu') { if (z() < 0.5) g.p.evaluate(() => { window.__kb.abgleich(); }).catch(() => {}); await bereit(g); } // mitten im Abgleich geschlossen
     else if (s === 'abmelden') { if (g.drin) await aus(g); else await an(g); } };
   await geraete[0].p.evaluate(() => 0); await an(geraete[0]); await an(geraete[1]); // das dritte trägt erst etwas ein und meldet sich später an
-  C.abbruch = 0.08;
+  C.abbruch = saat % 3 ? 0.08 : 0.4; // jeder dritte Lauf mit sehr schlechtem Netz (ab 3.216)
   for (let i = 0; i < SCHRITTE; i++) { const g = geraete.slice().sort(() => z() - 0.5).slice(0, z() < 0.3 ? 2 : 1); await Promise.all(g.map(tu)); }
   // Alle wieder am Netz und angemeldet
   C.netz = {}; C.abbruch = 0; for (const g of geraete) if (!g.drin) await an(g);
@@ -142,6 +142,22 @@ async function faelle(browser, url) {
   ok(await ev(b, '!!S.db.trainings.alt && S.db.plan.name === "Mein Plan" && S.db.einst.fav.bankdruecken && S.db.einst.niveau === "w"'), 'Danach sind Training, Plan und Favoriten da, die neue Angabe bleibt');
   const st = roh('stamm'); ok(st.plan && st.plan.name === 'Mein Plan' && st.einst.fav.bankdruecken && st.einst.niveau === 'w' && st.monate.length === 1, 'In der Cloud wurde nichts überschrieben');
 
+  // ab 3.216: Beim Hochladen geht nur die Antwort verloren, der Stand ist oben. Früher hielt das Gerät ihn danach für noch nicht gesehen: Es schob seinen
+  // alten Wert über die neuere Änderung des anderen Geräts oder nahm statt der eigenen neuen Einstellung die eigene alte zurück.
+  { const setz = (p, k, v) => ev(p, `S.db.einst.ziele = { ...(S.db.einst.ziele || {}), ${k}: ${v} }, S.db.einst.t = jetzt(), sichern(), clearTimeout(S.syncUhr), 0`), echt = C.schreiben, ziele = (p) => ev(p, 'S.db.einst.ziele');
+    const verloren = async (tun) => { C.schreiben = async (...x) => { await echt(...x); throw new Error('Antwort verloren'); }; try { await tun(); } finally { C.schreiben = echt; } };
+    await setz(a, 'bank', 100); await hoch(a); await ev(b, 'abgleich()');
+    await verloren(async () => { await setz(b, 'bank', 70); ok(await hoch(b) === 'fehler' && roh('stamm').einst.ziele.bank === 70, 'Antwort verloren: Einstellung ist oben, das Gerät weiß es nicht'); });
+    await ev(a, 'abgleich()'); await setz(a, 'bank', 84); await hoch(a); await a.waitForTimeout(5); await setz(b, 'knie', 1); await ev(b, 'abgleich()'); await ev(a, 'abgleich()');
+    for (const [p, wer] of [[a, 'erstes'], [b, 'zweites']]) { const x = await ziele(p); ok(x.bank === 84 && x.knie === 1, 'Danach gewinnt die neuere Änderung des anderen Geräts: ' + wer + ' Gerät ' + JSON.stringify(x)); }
+    await verloren(async () => { await setz(b, 'bank', 71); await hoch(b); }); await setz(b, 'bank', 90); await ev(a, 'abgleich()'); await a.waitForTimeout(5); await setz(a, 'knie', 2); await hoch(a); await ev(b, 'abgleich()'); await ev(a, 'abgleich()');
+    ok((await ziele(b)).bank === 90 && (await ziele(a)).bank === 90 && (await ziele(b)).knie === 2, 'Die eigene neue Einstellung wird nicht auf die eigene alte zurückgesetzt');
+    // App zu, bevor die Antwort da ist. An und aus: Der andere stellt genau auf den Wert davor zurück.
+    await setz(b, 'an', 0); await hoch(b); await ev(a, 'abgleich()'); await setz(b, 'an', 1);
+    C.schreiben = async (...x) => { await echt(...x); return new Promise(() => {}); }; await ev(b, 'void hochladen()'); for (let i = 0; i < 100 && roh('stamm').einst.ziele.an !== 1; i++) await b.waitForTimeout(20); C.schreiben = echt;
+    await b.reload(); await b.waitForFunction(() => window.__kb && window.__ev); await ev(a, 'abgleich()'); await setz(a, 'an', 0); await hoch(a); await b.evaluate(imBrowser); await an(b); await ev(a, 'abgleich()');
+    ok((await ziele(a)).an === 0 && (await ziele(b)).an === 0, 'App vor der Antwort geschlossen: Zurückstellen auf dem anderen Gerät bleibt'); }
+
   // Vorlage offen, während die neuere Fassung vom anderen Gerät ankommt: Weiterschreiben geht nicht ins Leere
   await ev(a, `S.db.vorlagen.vv = { id: 'vv', name: 'Eins', t: jetzt(), uebungen: [{ u: 'bankdruecken', saetze: 3, ziel: 8 }] }; sichern()`); await hoch(a); await ev(b, 'abgleich()');
   await ev(b, 'zeige("vorlage", { id: "vv" }), window.__v = S.db.vorlagen.vv, 0'); await ev(a, 'S.db.vorlagen.vv.uebungen[0].ziel = 12, S.db.vorlagen.vv.t = jetzt(), sichern()'); await hoch(a); await ev(b, 'abgleich()');
@@ -150,7 +166,7 @@ async function faelle(browser, url) {
   // Foto einer Mahlzeit: ohne Netz gelöscht, später auch online weg; ersetzt, dann lädt das andere Gerät das neue
   const bild = (x) => 'data:image/jpeg;base64,' + x; await ev(a, `essenSpeichern({ id: 'm1', notiz: 'Brot', bild: '${bild('AAAA')}' }), essenSpeichern({ id: 'm2', notiz: 'Reis', bild: '${bild('CCCC')}' })`); await a.waitForFunction(() => window.__kb.S.db.essen.m1 && window.__kb.S.db.essen.m2); await hoch(a); await ev(b, 'abgleich()');
   ok(await ev(b, 'fotoDaten("m1")') === bild('AAAA') && !!roh('foto-m2'), 'Foto kommt auf dem zweiten Gerät an');
-  await ev(a, `essenSpeichern({ id: 'm1', notiz: 'Brot', bild: '${bild('BBBB')}', bildVorher: '${bild('AAAA')}' })`); C.netz[a.nr] = false; await ev(a, 'essenLoeschen("m2")'); await hoch(a); ok(!!roh('foto-m2'), 'Ohne Netz bleibt das gelöschte Foto erst einmal liegen');
+  await ev(a, `essenSpeichern({ id: 'm1', notiz: 'Brot', bild: '${bild('BBBB')}', bildVorher: '${bild('AAAA')}' })`); C.netz[a.nr] = false; await ev(a, 'essenLoeschen("m2"), hinweisWeg()'); await hoch(a); /* ab 3.220: erst wenn „Rückgängig“ weg ist */ ok(!!roh('foto-m2'), 'Ohne Netz bleibt das gelöschte Foto erst einmal liegen');
   C.netz[a.nr] = true; await hoch(a); ok(!roh('foto-m2') && roh('essen').essen.m2.weg, 'Mit Netz wird es online nachgelöscht'); await ev(b, 'abgleich()'); await b.waitForTimeout(50);
   ok(await ev(b, 'fotoDaten("m1")') === bild('BBBB'), 'Ersetztes Foto wird auf dem zweiten Gerät neu geladen');
 
@@ -177,6 +193,7 @@ const handeln_ = (0, eval)('(a) => (' + handeln.toString() + ')(...a)');
   const offen = Array.from({ length: LAEUFE }, (_, i) => START + i), arten = {};
   await Promise.all([0, 1, 2].map(async () => { while (offen.length) { const s = offen.shift(), e = await lauf(browser, urls, s); for (const m of e.meld) arten[m[0]] = (arten[m[0]] || 0) + 1;
     ok(!e.meld.length, 'Lauf ' + s + ': ' + e.eintraege + ' Einträge auf drei Geräten' + (e.meld.length ? '\n         ' + e.meld.map((m) => m.join(': ')).join('\n         ') : ', alle gleich, nichts verloren') + ' (' + (EMU ? 'Emulator' : e.C.zahl.lesen + ' gelesen, ' + e.C.zahl.schreiben + ' geschrieben') + ')');
+    if (e.meld.length) console.log('  Ablauf (mit derselben Startzahl nicht genau wiederholbar, die Geräte laufen gleichzeitig):\n    ' + e.protokoll.join('\n    '));
     if (e.meld.length && process.env.ABGLEICH_LOG) fs.writeFileSync(path.join(process.env.ABGLEICH_LOG, 'lauf-' + s + '.txt'), e.protokoll.join('\n')); } }));
   if (Object.keys(arten).length) console.log('Zusammen:', JSON.stringify(arten));
   await browser.close(); server.forEach((s) => s.close()); process.exit(schlecht ? 1 : 0);

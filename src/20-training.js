@@ -23,8 +23,10 @@ function pausenSetzen(saetze, v) {
 }
 const pausenText = (v) => [...(v.pausen || []).map((p, i) => p && "Satz " + (i + 1) + ": " + uhr(p)), ...(v.wpausen || []).map((p, i) => p && "Aufwärmsatz " + (i + 1) + ": " + uhr(p))].filter(Boolean).join(", ");
 // Pause nach einem Satz; im Supersatz zählt die längste eigene Pause dieser Runde, sonst die längste Übungspause der Gruppe
-function satzPause(gruppe, si) {
-  const eigene = gruppe.map((y) => y.saetze[si] && y.saetze[si].pause).filter(Boolean);
+function satzPause(gruppe, x, si) {
+  // ab 3.217: dieselbe Runde zählt nach Arbeitssätzen, ein Aufwärmsatz nur bei einer Übung verschob sie sonst
+  const warm = x.saetze[si].art === "w", nr = x.saetze.slice(0, si).filter((s) => (s.art === "w") === warm).length;
+  const eigene = (warm ? [x] : gruppe).map((y) => { const s = y.saetze.filter((z) => (z.art === "w") === warm)[nr]; return s && s.pause; }).filter(Boolean);
   return Math.max(...(eigene.length ? eigene : gruppe.map(pauseVon)));
 }
 function starteTraining(vorlage) {
@@ -38,17 +40,44 @@ function starteTraining(vorlage) {
   sanftAnwenden(S.aktiv); // ab 3.154: die ersten 2 Wochen höchstens 2 Sätze
   aufwaermAutomatik(S.aktiv); // ab 3.112
   for (const x of S.aktiv.uebungen) if (x.vi != null) pausenSetzen(x.saetze, vorlage.uebungen[x.vi]); // ab 3.158, nach den Aufwärmsätzen
-  sichern(); zeige("training");
+  sichern(); zeige("training"); tick(); /* ab 3.226: sonst stand die Dauer bis zum ersten Haken */
 }
 const nameNachZeit = (t) => { const h = new Date(t).getHours(); return h < 11 ? "Training am Morgen" : h < 17 ? "Training am Mittag" : "Training am Abend"; };
+/* ab 3.217: Supersatz, Dropsatz und Tausch mitten in der Übung */
+// Ein Supersatz braucht zwei Übungen. Bleibt nach Löschen, Umbauen oder Beenden nur eine übrig, ist er aufgelöst (stand als „Supersatz mit “ ohne Namen da).
+function ssAufraeumen(liste) { for (const x of liste) if (x.ss && !liste.some((y) => y !== x && y.ss === x.ss)) delete x.ss; }
+// Stoppuhr, „zuletzt abgehakt“ und die Reserve-Frage merken sich Stellen (Übung, Satz). Wird etwas eingefügt, gelöscht oder verschoben, wandern sie mit.
+function mitZeigern(tun) {
+  const A = S.aktiv; if (!A) return tun();
+  const satz = (xi, si) => A.uebungen[xi] && A.uebungen[xi].saetze[si], wo = (s) => { for (let xi = 0; xi < A.uebungen.length; xi++) { const si = A.uebungen[xi].saetze.indexOf(s); if (si >= 0) return [xi, si]; } return null; };
+  const st = A.stoppuhr && satz(A.stoppuhr.xi, A.stoppuhr.si), le = A.letzter && satz(...A.letzter), rf = S.rirFrage && satz(S.rirFrage.xi, S.rirFrage.si);
+  const r = tun();
+  if (A.stoppuhr) { const p = st && wo(st); A.stoppuhr = p ? { ...A.stoppuhr, xi: p[0], si: p[1] } : null; }
+  if (A.letzter) A.letzter = (le && wo(le)) || undefined;
+  if (S.rirFrage) { const p = rf && wo(rf); S.rirFrage = p ? { xi: p[0], si: p[1] } : null; }
+  return r;
+}
+// Dropsatz (ab 3.217): weniger Gewicht als der Satz davor. Wie beim letzten Mal, wenn das leichter war, sonst etwa 20 Prozent weniger (mit Hilfe: mehr Hilfe).
+function dropVorschlag(x, i, alt) {
+  const oben = x.saetze[i - 1]; if (!oben || oben.art === "w") return null;
+  const v = oben.ok ? oben : vorschlag(x, i - 1), basis = zahl(oben.ok || oben.kg ? oben.kg ?? v.kg : v.kg), oWdh = zahl(oben.ok || oben.wdh ? oben.wdh ?? v.wdh : v.wdh), hilfe = istHilfe(x.u), g = uebung(x.u).geraet;
+  if (!(basis > 0) || standardBereich(x.u).einheit !== "wdh") return null;
+  const leichter = (kg) => (hilfe ? kg > basis : kg < basis);
+  if (alt && leichter(zahl(alt.kg))) return { kg: alt.kg, wdh: alt.wdh };
+  let kg = naechstesGewicht(hilfe ? basis / 0.8 : basis * 0.8, g, 0, x.u); if (!leichter(kg)) kg = naechstesGewicht(basis, g, hilfe ? 1 : -1, x.u);
+  return { kg, wdh: alt ? alt.wdh : oWdh > 0 ? oWdh : x.ziel || null };
+}
 // Vorschlag für einen Satz: nach einem fertigen Arbeitssatz dessen Gewicht, sonst die Empfehlung, sonst der gleiche Satz vom letzten Mal
 function vorschlag(x, i) {
   const ohne = S.aktiv && S.aktiv.id, l = letzteMit(x.u, ohne, ortAktuell(x.u), x), warm = !!(x.saetze[i] && x.saetze[i].art === "w");
-  const nr = x.saetze.slice(0, i).filter((s) => (s.art === "w") === warm).length; // Aufwärm- und Arbeitssätze getrennt mit dem letzten Mal vergleichen
-  const alt = l ? l.x.saetze.filter((s) => s.ok && (s.art === "w") === warm)[nr] || null : null;
-  const oben = i > 0 ? x.saetze[i - 1] : null, emp = empfehlung(x, ohne), pk = planKg(x, ohne);
+  const sorte = (s) => (s && (s.art === "w" || s.art === "d") ? s.art : "n"), meine = sorte(x.saetze[i]), drop = meine === "d";
+  const nr = x.saetze.slice(0, i).filter((s) => sorte(s) === meine).length; // Aufwärm-, Drop- und normale Sätze getrennt mit dem letzten Mal vergleichen
+  const alt = l ? l.x.saetze.filter((s) => s.ok && sorte(s) === meine)[nr] || null : null;
+  if (drop) { const d = dropVorschlag(x, i, alt); if (d) return { ...d, alt, runter: false, hoch: false }; }
+  let oi = i - 1; if (!drop) while (oi >= 0 && x.saetze[oi].art === "d") oi--; // ab 3.217: nach einem Dropsatz zählt der Satz davor, nicht das leichte Drop-Gewicht
+  const oben = oi >= 0 ? x.saetze[oi] : null, emp = empfehlung(x, ohne), pk = planKg(x, ohne);
   // ab 3.195: gerechnet wird vom letzten normalen Training. „Zuletzt“ zeigt auch eine leichte Woche, daraus kam sonst danach ein zu hoher Vorschlag.
-  const normal = warm ? null : letzteZwei(x.u, ohne, x)[0], von = normal ? normal.x.saetze.filter((s) => s.ok && s.art !== "w")[nr] || null : alt, leichteW = !!(S.aktiv && S.aktiv.leicht);
+  const normal = warm ? null : letzteZwei(x.u, ohne, x)[0], von = normal ? normal.x.saetze.filter((s) => s.ok && sorte(s) === meine)[nr] || null : alt, leichteW = !!(S.aktiv && S.aktiv.leicht);
   const grenze = (emp && emp.grenze) || Math.max(x.bis || 0, x.ziel || 0) || 999; // ab 3.195: auch bei fester Zahl (5 × 5) nie über das Ziel hinaus
   // Wiederholungen beim Gewicht der Empfehlung: Ausgangspunkt ist der gleiche Satz vom letzten Mal, bei anderem Gewicht (Pyramide, Zwischenschritt) der erste Satz mit diesem Gewicht
   const mehrWdh = (kg) => { const y = von && zahl(von.kg) === zahl(kg) ? von : normal && normal.x.saetze.find((s) => s.ok && s.art !== "w" && zahl(s.kg) === zahl(kg)); if (!y) return null;
@@ -81,7 +110,7 @@ function vorschlag(x, i) {
   else if (!warm && emp && emp.kg != null) { kg = emp.kg; wdh = emp.mehr || emp.wieVor ? mehrWdh(emp.kg) : emp.wdh; wdh = wdh || x.ziel || (von ? von.wdh : null); }
   else if (!warm && emp && von) { kg = von.kg; wdh = emp.vorsicht ? Math.min(emp.wdh, von.wdh) : mehrWdh(von.kg); } // ab 3.195: ohne Gewicht (Klimmzüge) stand hier jedes Mal dieselbe Zahl
   else if (alt) { kg = alt.kg; wdh = alt.wdh; }
-  else if (oben) { const vo = vorschlag(x, i - 1); kg = zahl(oben.kg); wdh = zahl(oben.wdh); if (!(kg >= 0)) kg = vo.kg; if (!(wdh > 0)) wdh = vo.wdh; }
+  else if (oben) { const vo = vorschlag(x, oi); kg = zahl(oben.kg); wdh = zahl(oben.wdh); if (!(kg >= 0)) kg = vo.kg; if (!(wdh > 0)) wdh = vo.wdh; }
   if (wdh == null && x.ziel) wdh = x.ziel;
   if (kg == null && !warm) { const sg = startGewicht(x, ohne); if (sg && sg.kg) kg = sg.kg; } // ab 3.150: vorsichtiges Startgewicht (45-einstieg.js)
   if (S.aktiv && S.aktiv.leicht && !warm && kg > 0 && !(oben && oben.ok && oben.art !== "w")) kg = naechstesGewicht(kg * (hilfe ? 1.1 : 0.9), g, 0, x.u); // ab 3.54: leichte Woche 10 Prozent leichter
@@ -89,7 +118,8 @@ function vorschlag(x, i) {
 }
 function satzAbhaken(xi, si) {
   const x = S.aktiv.uebungen[xi], s = x.saetze[si];
-  if (s.ok) { s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; sichern(); return satzHalten(xi, si, render); }
+  if (s.ok) { s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; aktivSichern(); return satzHalten(xi, si, render); }
+  const uhrHier = S.aktiv.stoppuhr; if (uhrHier && uhrHier.xi === xi && uhrHier.si === si) return stoppuhr(xi, si); // ab 3.217: Haken bei laufender Stoppuhr nimmt die Zeit (sonst lief sie unsichtbar weiter)
   const ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer (ab 3.19): nur Minuten, kein Gewicht
   const v = vorschlag(x, si), kg = ohneKg ? 0 : s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? v.kg : brauchtGewicht(x.u) ? null : 0, wdh = s.wdh != null && s.wdh !== "" ? zahl(s.wdh) : v.wdh;
   if (kg == null) return gewichtFehlt(xi, si); // ab 3.150: vorher landete still ein Satz ohne Gewicht im Verlauf (null >= 0 ist wahr)
@@ -111,24 +141,32 @@ function satzAbhaken(xi, si) {
     if (neu.length && hatteDaten && s.kg > 0) { s.rekord = neu; ton("rekord"); konfetti(); } else delete s.rekord; // ab 3.61 Konfetti
   }
   // Supersatz (ab 3.2): nach jeder Übung außer der letzten der Gruppe direkt weiter, danach die längste Pause der Gruppe
-  const alle = S.aktiv.uebungen, gruppe = x.ss ? alle.filter((y) => y.ss === x.ss) : [x], naechste = x.ss ? alle.slice(xi + 1).find((y) => y.ss === x.ss) : null;
+  // ab 3.217: Partner ohne offenen Satz werden übersprungen, Aufwärmsätze wechseln nicht zum Partner, und vor einem Dropsatz gibt es weder Wechsel noch Pause
+  const dann = x.saetze[si + 1], dropDann = !!(dann && !dann.ok && dann.art === "d");
+  const alle = S.aktiv.uebungen, gruppe = x.ss ? alle.filter((y) => y.ss === x.ss) : [x], naechste = x.ss && s.art !== "w" && !dropDann ? alle.slice(xi + 1).find((y) => y.ss === x.ss && y.saetze.some((z) => !z.ok)) : null;
   const einheit = standardBereich(x.u).einheit;
-  if (/\(Supersatz\)$/.test(S.hinweis || "")) S.hinweis = null; /* ab 3.137: alter Supersatz-Hinweis blieb nach der Runde stehen */
-  if (naechste) { stoppeTimer(); S.hinweis = "Weiter mit " + uebung(naechste.u).name + " (Supersatz)"; } else if (einheit !== "min") starteTimer(satzPause(gruppe, si));
+  if (/\(Supersatz\)$/.test(S.hinweis || "") || S.hinweis === DROP_HINWEIS) S.hinweis = null; /* ab 3.137: alter Supersatz-Hinweis blieb nach der Runde stehen */
+  if (dropDann) { stoppeTimer(); S.hinweis = DROP_HINWEIS; } else if (naechste) { stoppeTimer(); S.hinweis = "Weiter mit " + uebung(naechste.u).name + " (Supersatz)"; } else if (einheit !== "min") starteTimer(satzPause(gruppe, x, si));
   // Reserve nur bei Wiederholungen (ab 3.17, Fabian: „bei Ausdauerübungen macht es keinen Sinn, nach Reps in Reserve zu fragen“)
-  S.rirFrage = s.art !== "w" && S.db.einst.reserve !== false && einheit === "wdh" && uebung(x.u).gruppe !== "Ausdauer" ? { xi, si } : null;
+  S.rirFrage = s.art !== "w" && s.art !== "d" && !dropDann && S.db.einst.reserve !== false && einheit === "wdh" && uebung(x.u).gruppe !== "Ausdauer" ? { xi, si } : null;
   for (const y of alle) if (y !== x) delete y.offen; /* ab 3.185 (Fabian): wieder aufgeklappte, fertige Übungen klappen ein, sobald es woanders weitergeht */
   S.frisch = xi + "-" + si; S.aktiv.letzter = [xi, si]; /* bleibt über das Neuzeichnen: für „Als Nächstes“ und das Einklappen */ if (navigator.vibrate) navigator.vibrate(12);
-  sichern(); satzHalten(xi, si, render);
+  aktivSichern(); satzHalten(xi, si, render);
   weiterSichtbar(xi, si); // ab 3.104 die Frage nach der Reserve, ab 3.209 auch der nächste Satz
 }
-function satzDazu(xi) { const x = S.aktiv.uebungen[xi]; x.saetze.push(neuerSatz()); sichern(); render(); }
-function satzWeg(xi, si) { const x = S.aktiv.uebungen[xi]; if (!x || !x.saetze[si]) return; aktivMerken("Satz gelöscht."); /* ab 3.88 Rückgängig */ x.saetze.splice(si, 1); if (!x.saetze.length) S.aktiv.uebungen.splice(xi, 1); if (S.rirFrage && S.rirFrage.xi === xi) S.rirFrage = null; sichern(); render(); }
+const DROP_HINWEIS = "Gleich weiter mit dem Dropsatz, ohne Pause.";
+function satzDazu(xi) { const x = S.aktiv.uebungen[xi]; x.saetze.push(neuerSatz()); aktivSichern(); render(); }
+function satzWeg(xi, si) { const x = S.aktiv.uebungen[xi]; if (!x || !x.saetze[si]) return; aktivMerken("Satz gelöscht."); /* ab 3.88 Rückgängig */ mitZeigern(() => { x.saetze.splice(si, 1); if (!x.saetze.length) S.aktiv.uebungen.splice(xi, 1); ssAufraeumen(S.aktiv.uebungen); }); if (S.rirFrage && S.rirFrage.xi === xi) S.rirFrage = null; sichern(); render(); }
 // Satzart in Worten wählen (ab 2.3, Fabian: „A, D, V“ war verwirrend)
-function satzArtSetzen(xi, si, art) { S.aktiv.uebungen[xi].saetze[si].art = art; S.dialog = null; sichern(); render(); }
-function artWechseln(xi, si) { const s = S.aktiv.uebungen[xi].saetze[si], f = ["n", "w", "d", "f"]; s.art = f[(f.indexOf(s.art || "n") + 1) % f.length]; sichern(); render(); }
+function satzArtSetzen(xi, si, art) {
+  const x = S.aktiv.uebungen[xi], s = x.saetze[si], davor = x.saetze[si - 1], le = S.aktiv.letzter; s.art = art; S.dialog = null;
+  if (art === "w") delete s.rekord; // ab 3.217: ein Aufwärmsatz ist kein Rekord
+  if (art === "d" && !s.ok && davor && davor.ok && le && le[0] === xi && le[1] === si - 1) { stoppeTimer(); S.rirFrage = null; S.hinweis = DROP_HINWEIS; } // ab 3.217: Pause läuft schon, jetzt doch Dropsatz
+  sichern(); render();
+}
+function artWechseln(xi, si) { const s = S.aktiv.uebungen[xi].saetze[si], f = ["n", "w", "d", "f"]; s.art = f[(f.indexOf(s.art || "n") + 1) % f.length]; aktivSichern(); render(); }
 function uebungenDazu(ids) { for (const u of ids) S.aktiv.uebungen.push({ u, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null, saetze: [neuerSatz(), neuerSatz(), neuerSatz()] }); sichern(); render(); }
-function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " entfernt."); /* ab 3.88 */ S.aktiv.uebungen.splice(xi, 1); sichern(); render(); }
+function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " entfernt."); /* ab 3.88 */ mitZeigern(() => { S.aktiv.uebungen.splice(xi, 1); ssAufraeumen(S.aktiv.uebungen); }); if (/\(Supersatz\)$/.test(S.hinweis || "")) S.hinweis = null; sichern(); render(); }
 // Rückmeldung nach dem Training (ab 2.4, Fabian: „Feedback nach jedem Training und Tipps, zum Beispiel wenn ich stagniere“).
 // Vergleich: bester Satz als geschätztes Maximum (Epley), ohne Zusatzgewicht die meisten Wiederholungen. Stillstand: die letzten 3 Trainings nicht besser als die 3 davor.
 function besterWert(saetze, uid) { const z = saetze.filter(zaehlt), mitKg = istHilfe(uid) || z.some((s) => s.kg > 0), gew = (s) => (istHilfe(uid) ? -s.kg : s.kg), last = Math.max(...z.map((s) => (s.wdh >= 3 ? gew(s) : -Infinity))); return { last, reihen: z.filter((s) => gew(s) === last), wert: Math.max(0, ...z.map((s) => mitKg ? leistung(uid, s.kg, s.wdh) : s.wdh)), wdh: !mitKg, ...(istHilfe(uid) && z.length ? { hilfe: Math.min(...z.map((s) => s.kg)) } : {}) }; }
@@ -177,10 +215,18 @@ function supersatz(xi, an) { // mit der nächsten Übung verbinden oder lösen (
 // Supersatz mit frei gewählter Übung (ab 3.6, Fabians Wunsch): der Partner rückt direkt hinter die Übung
 function supersatzMit(xi, j) {
   const a = S.aktiv.uebungen, x = a[xi], y = a[j]; if (!x || !y || x === y) return;
-  a.splice(j, 1); a.splice(a.indexOf(x) + 1, 0, y);
-  const id = x.ss || y.ss || neueId(); x.ss = id; y.ss = id; sichern(); render();
+  mitZeigern(() => {
+    if (y.ss && !x.ss) { a.splice(a.indexOf(x), 1); let ende = a.indexOf(y); while (a[ende + 1] && a[ende + 1].ss === y.ss) ende++; a.splice(ende + 1, 0, x); x.ss = y.ss; } // ab 3.217: zu einem Supersatz dazukommen, ohne ihn zu zerreißen
+    else { a.splice(a.indexOf(y), 1); a.splice(a.indexOf(x) + 1, 0, y); const id = x.ss || neueId(); x.ss = id; y.ss = id; }
+    ssAufraeumen(a);
+  });
+  sichern(); render();
 }
-function trainingVerwerfen() { S.aktiv = null; stoppeTimer(); S.dialog = null; sichern(); render(); }
+function trainingVerwerfen() {
+  const A = S.aktiv; S.aktiv = null; stoppeTimer(); S.dialog = null;
+  if (A) rueckMerken("Training verworfen.", () => { if (!S.aktiv) { S.aktiv = A; sichern(); zeige("training"); } }); // ab 3.220
+  sichern(); render();
+}
 // Vergessenes Beenden (ab 3.160): Liegt der letzte Haken über eine halbe Stunde zurück, endet das Training dort und nicht beim Tippen auf „Fertig“.
 const VERGESSEN_NACH = 30 * 60000;
 function vergessenSeit(tr) {
@@ -192,8 +238,9 @@ function trainingBeenden(bisJetzt) {
   const ende = (bisJetzt !== true && vergessenSeit(tr)) || jetzt(); // vor dem Aufräumen, danach fehlen die Haken-Zeiten
   const aend = tr.leicht || tr.kurz ? null : planAenderungen(tr); // ab 3.54: leichte Woche ändert den Plan nicht. vor dem Aufräumen: auch nicht abgehakte, aber eingestellte Sätze zählen
   delete tr.letzter; delete tr.altNotizZu; /* ab 3.133: Anzeige-Merker (auch „offen“ unten) gehören nicht in den Verlauf */
-  tr.uebungen = tr.uebungen.map(({ offen, ...x }) => ({ ...x, ...(ortAktuell(x.u) ? { ort: ortAktuell(x.u) } : {}), saetze: x.saetze.filter((s) => s.ok).map(({ kg, wdh, art, rekord, rir }) => ({ kg, wdh, art: art || "n", ok: true, ...(rekord ? { rekord } : {}), ...(rir != null ? { rir } : {}) })) })).filter((x) => x.saetze.length);
+  tr.uebungen = tr.uebungen.map(({ offen, geteilt, rest, ...x }) => ({ ...x, ...(ortAktuell(x.u) ? { ort: ortAktuell(x.u) } : {}), saetze: x.saetze.filter((s) => s.ok).map(({ kg, wdh, art, rekord, rir }) => ({ kg, wdh, art: art || "n", ok: true, ...(rekord ? { rekord } : {}), ...(rir != null ? { rir } : {}) })) })).filter((x) => x.saetze.length);
   if (!tr.uebungen.length) { S.dialog = null; S.hinweis = "Noch kein Satz abgehakt. Hake erst Sätze ab oder verwirf das Training."; return render(); }
+  ssAufraeumen(tr.uebungen);
   tr.ende = Math.max(ende, tr.start || 0); /* ab 3.208: Uhr zurückgestellt */ tr.t = jetzt();
   S.db.trainings[tr.id] = tr; S.aktiv = null; stoppeTimer(); S.rirFrage = null;
   const P = S.db.plan; if (P && !P.weg && tr.vorlage && (P.tage || []).includes(tr.vorlage)) { planWeiter(P, tr.vorlage); }
@@ -223,6 +270,7 @@ function planAenderungen(tr) {
     const arbeit = x.saetze.filter((s) => s.art !== "w").length, fertig = x.saetze.filter((s) => s.ok && s.art !== "w" && s.art !== "d" && s.kg != null);
     const kg = fertig.length ? Math.max(...fertig.map((s) => zahl(s.kg) || 0)) : null;
     if (!p) { // neu im Training
+      if (x.rest) return; // ab 3.217: nur die restlichen Sätze auf ein anderes Gerät verlegt, die Vorlage bleibt
       if (!x.saetze.some((s) => s.ok)) return;
       const vor = tr.uebungen.slice(0, xi).reverse().find((y) => y.vi != null && alt[y.vi]);
       liste.push({ typ: "dazu", text: name(x.u) + " dazu", detail: arbeit + " × " + bereich(x.ziel || standardBereich(x.u).ziel, x.bis || standardBereich(x.u).bis),
@@ -231,7 +279,7 @@ function planAenderungen(tr) {
     }
     da.add(x.vi); const vi = x.vi, getauscht = x.u !== p.u;
     if (getauscht) liste.push({ typ: "tausch", vi, text: name(x.u) + " statt " + name(p.u), neu: x.u, warm: Math.min(3, warmN(x)), pausen: pausenFelder(x.saetze), an: true }); // ab 3.189: Aufwärmsätze und Pause je Satz der neuen Übung kommen mit
-    if (arbeit && arbeit !== (p.saetze || 3) && !(tr.sanft && arbeit < (p.saetze || 3))) liste.push({ typ: "saetze", vi, text: name(x.u) + ": Sätze", alt: String(p.saetze || 3), neu: arbeit, zeigen: String(arbeit), an: true });
+    if (arbeit && !x.geteilt && arbeit !== (p.saetze || 3) && !(tr.sanft && arbeit < (p.saetze || 3))) liste.push({ typ: "saetze", vi, text: name(x.u) + ": Sätze", alt: String(p.saetze || 3), neu: arbeit, zeigen: String(arbeit), an: true });
     const pz = p.ziel || standardBereich(p.u).ziel, pb = p.ziel ? p.bis || p.ziel : standardBereich(p.u).bis, xz = x.ziel || pz, xb = x.bis || xz;
     if (!getauscht && (xz !== pz || xb !== pb)) liste.push({ typ: "bereich", vi, text: name(x.u) + ": Wiederholungen", alt: bereich(pz, pb), neu: [xz, xb], zeigen: bereich(xz, xb), an: true });
     if ((x.pause || null) !== (p.pause || null) && x.pause) liste.push({ typ: "pause", vi, text: name(x.u) + ": Pause", alt: uhr(pauseVon(p)), neu: x.pause, zeigen: uhr(x.pause), an: true });
@@ -277,9 +325,14 @@ function aenderungenUebernehmen() {
   v.uebungen = neu; v.t = t; S.planAend = { ...A, fertig: an.length };
   sichern(); S.hinweis = (A.plan ? "Plan" : "Vorlage") + " „" + v.name + "“ aktualisiert.";
 }
+// Aus einem Training die Übungen einer Vorlage, für „Als Vorlage“ und „Nochmal so trainieren“ (ab 3.217 gleich: Supersatz, Bereich, Aufwärmsätze getrennt)
+function uebungenAus(tr) {
+  const aus = tr.uebungen.map((x) => ({ u: x.u, ss: x.ss || null, saetze: x.saetze.filter((s) => s.art !== "w").length || x.saetze.length, ziel: x.ziel || Math.max(...x.saetze.map((s) => s.wdh || 0)) || 8, ...(x.ziel && x.bis ? { bis: x.bis } : {}), pause: x.pause || null, ...pausenFelder(x.saetze), ...(warmN(x) ? { aw: Math.min(3, warmN(x)) } : {}) }));
+  ssAufraeumen(aus); return aus;
+}
 function alsVorlage(tr) {
   const id = neueId();
-  S.db.vorlagen[id] = { id, name: tr.name, t: jetzt(), uebungen: tr.uebungen.map((x) => ({ u: x.u, ss: x.ss || null, saetze: x.saetze.filter((s) => s.art !== "w").length || x.saetze.length, ziel: x.ziel || Math.max(...x.saetze.map((s) => s.wdh || 0)) || 8, pause: x.pause || null, ...pausenFelder(x.saetze), ...(warmN(x) ? { aw: Math.min(3, warmN(x)) } : {}) })) };
+  S.db.vorlagen[id] = { id, name: tr.name, t: jetzt(), uebungen: uebungenAus(tr) };
   sichern(); S.hinweis = "Als Vorlage „" + tr.name + "“ gespeichert."; render();
 }
 // Arbeitsgewicht einer Übung: erster offener Arbeitssatz (eingetragen oder Vorschlag), sonst der letzte fertige
@@ -312,7 +365,7 @@ function aufwaermen(xi) {
   // ab 3.26 (Fabian: „wieso kommen gleich drei Aufwärmsätze, wenn man einen hinzufügen möchte“): je Tippen genau ein Satz, die nächste Stufe der Leiter
   const da = x.saetze.filter((s) => s.art === "w"), wie = aufwaermWieZuletzt(x, w, stufen, da.length + 1)[da.length], neu = wie || (stufen.length ? { ...stufen[stufen.length - 1] } : null);
   if (!neu) { S.hinweis = "Bei diesem Gewicht brauchst du keinen Aufwärmsatz."; return; }
-  const pos = x.saetze.findIndex((s) => s.art !== "w"); x.saetze.splice(pos < 0 ? x.saetze.length : pos, 0, neu);
+  const pos = x.saetze.findIndex((s) => s.art !== "w"); mitZeigern(() => x.saetze.splice(pos < 0 ? x.saetze.length : pos, 0, neu));
   S.hinweis = "Aufwärmsatz mit " + gewText(x.u, neu.kg) + (istHilfe(x.u) ? " Hilfe" : "") + " eingefügt."; sichern();
 }
 // ab 3.112 (Fabian: „automatische Aufwärmsätze, vor allem vor großen Mehrgelenksübungen“): große Grundübungen mit Gewicht bekommen beim Start
@@ -343,7 +396,23 @@ function scheibenFuer(kg, g = "lh", uid) {
   const seite = []; for (const p of [...da].sort((a, b) => b - a)) while (rest >= p - 0.001) { seite.push(p); rest = Math.round((rest - p) * 100) / 100; }
   return { stange, seite, rest: Math.round(rest * 200) / 100, einheit: lb ? "lb" : "kg" };
 }
-function tauschen(xi, u) { const x = S.aktiv.uebungen[xi]; x.u = u; delete x.kg; for (const s of x.saetze) if (!s.ok) { s.kg = null; s.wdh = null; } S.hinweis = "Getauscht gegen " + uebung(u).name + "."; sichern(); }
+// ab 3.217: andere Einheit (Plank statt Bankdrücken) heißt anderer Bereich, sonst stand „8 Sekunden“ da
+function neuerBereichFuer(x, u) { if (standardBereich(x.u).einheit !== standardBereich(u).einheit) { x.ziel = standardBereich(u).ziel; x.bis = standardBereich(u).bis; if (S.aktiv.stoppuhr && S.aktiv.uebungen[S.aktiv.stoppuhr.xi] === x) S.aktiv.stoppuhr = null; } }
+// Tauschen, wenn schon Sätze fertig sind (ab 3.217): sonst gälten die am alten Gerät geschafften Sätze für die neue Übung (Rekorde, Steigerung)
+function tauschWahl(xi, u) {
+  const x = S.aktiv.uebungen[xi];
+  if (x.u !== u && x.saetze.some((s) => s.ok && s.art !== "w") && x.saetze.some((s) => !s.ok)) { S.dialog = { art: "tauschwie", xi, u }; return; }
+  S.dialog = null; tauschen(xi, u);
+}
+function tauschTeilen(xi, u) {
+  const a = S.aktiv.uebungen, x = a[xi], fertig = x.saetze.filter((s) => s.ok), offen = x.saetze.filter((s) => !s.ok);
+  const neu = { u, ziel: x.ziel, bis: x.bis, pause: x.pause, ...(x.ss ? { ss: x.ss } : {}), rest: true, saetze: offen };
+  mitZeigern(() => { for (const s of offen) { s.kg = null; s.wdh = null; } x.saetze = fertig; a.splice(xi + 1, 0, neu); });
+  if (standardBereich(x.u).einheit !== standardBereich(u).einheit) { neu.ziel = standardBereich(u).ziel; neu.bis = standardBereich(u).bis; }
+  if (standardBereich(x.u).einheit !== standardBereich(u).einheit && S.aktiv.stoppuhr && S.aktiv.stoppuhr.xi === xi + 1) S.aktiv.stoppuhr = null;
+  x.geteilt = true; delete x.ss; S.dialog = null; S.rirFrage = null; S.hinweis = "Getauscht gegen " + uebung(u).name + "."; sichern();
+}
+function tauschen(xi, u) { const x = S.aktiv.uebungen[xi]; neuerBereichFuer(x, u); x.u = u; delete x.kg; for (const s of x.saetze) if (!s.ok) { s.kg = null; s.wdh = null; } S.hinweis = "Getauscht gegen " + uebung(u).name + "."; sichern(); }
 // Stoppuhr für Zeitübungen (ab 3.17, Fabian: „Ausdauerübungen mit einem Timer, den man stoppen kann, wenn man fertig ist, bzw. Stoppuhr bei Plank“).
 // Start läuft mit der Startzeit (stimmt auch nach dem Sperren), Stopp trägt die Zeit in Sekunden oder Minuten ein und hakt den Satz ab.
 function stoppuhr(xi, si) {
@@ -357,7 +426,7 @@ function stoppuhr(xi, si) {
   }
   A.stoppuhr = { xi, si, start: jetzt() }; stoppeTimer(); sichern(); render(); tick();
 }
-function reserveSetzen(xi, si, r) { const s = S.aktiv.uebungen[xi].saetze[si]; if (s) s.rir = r; S.rirFrage = null; S.hinweis = reserveHinweis(xi, si, r); sichern(); satzHalten(xi, si, render); weiterSichtbar(xi, si); } /* ab 3.91 mit Rückmeldung */
+function reserveSetzen(xi, si, r) { const s = S.aktiv.uebungen[xi].saetze[si]; if (s) s.rir = r; S.rirFrage = null; S.hinweis = reserveHinweis(xi, si, r); aktivSichern(); satzHalten(xi, si, render); weiterSichtbar(xi, si); } /* ab 3.91 mit Rückmeldung */
 function trainingLoeschen(id) { trainingMerken(id); /* ab 3.88 */ planZurueck(S.db.trainings[id]); /* ab 3.197 */ S.db.trainings[id] = { id, weg: true, t: jetzt(), start: S.db.trainings[id].start }; sichern("t-" + monatVon(S.db.trainings[id].start)); zeige("verlauf"); }
 
 /* Pausentimer: rechnet mit der Endzeit, stimmt also auch nach dem Sperren des Handys */
@@ -373,7 +442,9 @@ function tick() {
   if (S.timer && !S.timer.fertig && S.timer.ende <= jetzt()) { S.timer.fertig = true; ton("pause"); ansage("Pause vorbei, weiter geht's"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); setTimeout(() => { if (S.timer && S.timer.fertig) { stoppeTimer(); renderLeise(); } }, 4000); }
   zielSignal();
   zeichneUhren();
-  if (S.timer || S.aktiv) tickUhr = setTimeout(tick, 250);
+  // ab 3.226 (Akku): ohne Pause und Stoppuhr reicht einmal je Sekunde, genau zum Sekundenwechsel
+  if (S.timer) tickUhr = setTimeout(tick, 250);
+  else if (S.aktiv) tickUhr = setTimeout(tick, S.aktiv.stoppuhr ? 250 : 1010 - Math.max(0, jetzt() - S.aktiv.start) % 1000);
 }
 // ab 3.131 (Nachtschicht; Wunsch bei Strong: Zeit-Übungen mit Signal): hat die Stoppuhr die Zielzeit erreicht, piepst und vibriert es einmal.
 function stoppZiel(xi) { const x = S.aktiv.uebungen[xi]; if (!x) return 0; const s = standardBereich(x.u), ziel = +x.bis || +x.ziel || s.bis; return s.einheit === "min" ? ziel * 60 : ziel; }
@@ -383,10 +454,13 @@ function zielSignal() {
   if (!l.gemeldet) { l.gemeldet = true; ton("pause"); ansage("Zielzeit erreicht"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
   const b = document.querySelector('[data-k="stoppuhr-' + l.xi + '-' + l.si + '"]'); if (b) b.classList.add("ziel-da");
 }
+// ab 3.226 (Akku): Text nur schreiben, wenn er sich ändert, jedes Schreiben zeichnet neu. Der Pausenbalken springt einmal je Sekunde mit
+// transform statt weich über width (das rechnete das Seitenlayout die ganze Pause lang mit voller Bildrate neu).
+function textSetzen(el, t) { if (el.textContent !== t) el.textContent = t; }
 function zeichneUhren() {
-  const t = document.querySelector("[data-k=timer-zeit]"); if (t && S.timer) { t.textContent = S.timer.fertig ? "Weiter geht's" : uhr((S.timer.ende - jetzt()) / 1000); const b = document.querySelector(".timer-balken i"); if (b) b.style.width = Math.max(0, Math.min(100, 100 * (S.timer.ende - jetzt()) / S.timer.dauer)) + "%"; }
-  for (const el of document.querySelectorAll("[data-k=dauer]")) if (S.aktiv) el.textContent = uhr((jetzt() - S.aktiv.start) / 1000);
-  const su = document.querySelector("[data-k=stoppuhr-zeit]"); if (su && S.aktiv && S.aktiv.stoppuhr) su.textContent = uhr((jetzt() - S.aktiv.stoppuhr.start) / 1000);
+  const t = document.querySelector("[data-k=timer-zeit]"); if (t && S.timer) { textSetzen(t, S.timer.fertig ? enText("Weiter geht's") : uhr((S.timer.ende - jetzt()) / 1000)); const b = document.querySelector(".timer-balken i"), w = "scaleX(" + Math.max(0, Math.min(1, Math.ceil((S.timer.ende - jetzt()) / 1000) * 1000 / S.timer.dauer)).toFixed(3) + ")"; if (b && b.style.transform !== w) b.style.transform = w; }
+  if (S.aktiv) for (const el of document.querySelectorAll("[data-k=dauer]")) textSetzen(el, uhr((jetzt() - S.aktiv.start) / 1000));
+  const su = document.querySelector("[data-k=stoppuhr-zeit]"); if (su && S.aktiv && S.aktiv.stoppuhr) textSetzen(su, uhr((jetzt() - S.aktiv.stoppuhr.start) / 1000));
 }
 let audio = null;
 function ton(art) {

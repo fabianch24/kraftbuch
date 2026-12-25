@@ -1,4 +1,10 @@
 {
+"gerade eben": "just now",
+"Wann trainierst du?": "When do you train?",
+"Feste Tage helfen beim Dranbleiben. Dein Handy-Kalender kann dich erinnern.": "Fixed days help you stick with it. Your phone's calendar can remind you.",
+"Tage wählen": "Choose days",
+"Nicht jetzt": "Not now",
+"Gleich weiter mit dem Dropsatz, ohne Pause.": "Straight on to the drop set, no rest.",
 "besser": "better",
 "gleich": "same",
 "Neuer Rekord": "New record",
@@ -287,5 +293,20 @@
 "je Thema ein Satz ganz oben": "one sentence at the top of each topic",
 "Notizen, die wiederkommen": "Notes that come back",
 "die vom letzten Mal steht oben, dazu eine feste Notiz je Vorlage": "last time's note shows at the top, plus a fixed note per template",
-"Noch kein Plan. Er richtet sich nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln.": "No plan yet. It fits your training days and your time, also with dumbbells only."
+"Noch kein Plan. Er richtet sich nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln.": "No plan yet. It fits your training days and your time, also with dumbbells only.",
+"Trag deine Sätze ein, das Kraftbuch sagt dir, wann du steigern kannst. Ein Plan braucht nur zwei Fragen und keine Anmeldung.": "Log your sets and Kraftbuch tells you when to add weight. A plan takes two questions and no sign-up.",
+"Übungen selbst wählen": "Pick the exercises yourself",
+"Plan oder Vorlage übernehmen": "Add a plan or template",
+"Anmelden holt deine Trainings zurück": "Sign in to get your workouts back",
+"Bewertet deinen Plan mit den Studien im Kraftbuch und nennt sie.": "Rates your plan using the studies in Kraftbuch and names them.",
+"Dafür im Profil anmelden.": "Sign in under Profile to use this.",
+"Noch nichts übernommen. So geht es: Einstellungen › Apple Health.": "Nothing imported yet. How to: Settings › Apple Health.",
+"Halbe Sätze, etwas weniger Gewicht: Gelenke und Kopf erholen sich. Üblich alle 4 bis 8\u00a0Wochen.": "Half the sets, a bit less weight: joints and head recover. Commonly every 4 to 8 weeks.",
+"Maximum: geschätzt für 1 Wiederholung (Epley: Gewicht × (1 + Wiederholungen / 30)).": "Maximum: estimated for 1 rep (Epley: weight × (1 + reps / 30)).",
+"Als Nächstes": "Up next",
+"Plan beendet.": "Plan ended.",
+"Training verworfen.": "Workout discarded.",
+"Vorlage gelöscht.": "Template deleted.",
+"Übung gelöscht.": "Exercise deleted.",
+"Rückgängig ist möglich.": "You can undo this."
 }

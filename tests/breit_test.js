@@ -40,7 +40,7 @@ const k = (x) => `[data-k="${x}"]`;
   // Bearbeiten mit der Tastatur
   await p.click(k('tr-edit')); await p.click(k('edit-kg-0-0')); await p.waitForTimeout(100); await p.keyboard.type('70'); await p.keyboard.press('Enter'); await p.keyboard.type('6'); await p.keyboard.press('Enter');
   ok(await p.evaluate(() => document.activeElement.dataset.k === 'edit-satz-dazu-0'), 'Enter führt von kg über Wiederholungen zu „+ Satz“');
-  await p.keyboard.press('Enter');
+  await p.keyboard.press('Enter'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.activeElement.dataset.k === 'edit-kg-0-1'), 'Enter legt den Satz an und steht im neuen Gewicht');
   await p.keyboard.type('72,5'); await p.keyboard.press('Enter'); await p.keyboard.press('Shift+Enter');
   ok(await p.evaluate(() => document.activeElement.dataset.k === 'edit-kg-0-1'), 'Umschalt+Enter geht zurück');

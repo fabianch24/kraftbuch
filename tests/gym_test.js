@@ -62,7 +62,11 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
 const NEBENTESTS = [
+  ['ankommen_test', [], 'Ankommen über einen Link'], // ab 3.225
+  ['eigennamen_test', [], 'eigene Namen auf Englisch'], // ab 3.223
+  ['rueckgaengig_test', [], 'Gelöschtes zurückholen'], // ab 3.220
   ['eintragen_test', [], 'Sätze eintragen ohne Wischen'], // ab 3.209
+  ['sonderfaelle_test', [], 'Supersatz, Dropsatz, Stoppuhr, Tauschen'], // ab 3.217
   ['zusammenlegen_test', [], 'Übungen zusammenlegen'], // ab 3.186, so läuft es auch vor jedem Veröffentlichen
   ['bedienbar_test', [], 'Tastatur, Vorlesen, große Schrift'], // ab 3.193
   ['sicherung_test', [], 'Sicherung als Datei'], // ab 3.199
@@ -215,9 +219,9 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(/Brust/.test(await p.textContent(k('muskeln'))) && /Trizeps hilft mit/.test(await p.textContent(k('muskeln'))), 'Übung zeigt Haupt- und Hilfsmuskeln');
     if (await p.evaluate(() => Object.keys(window.__kb.bilder || {}).length >= 40)) {
       ok(await p.evaluate(() => { const v = document.querySelector('[data-k="clip"] video'); return !!v && /media\/bankdruecken\.mp4$/.test(v.getAttribute('src')) && v.loop && v.muted; }), 'Bankdrücken zeigt das Video in Schleife (ab 3.27)');
-      await p.click(k('tab-uebungen')); await p.click(k('uebung-lh-rudern'));
+      await p.click(k('tab-uebungen')); await p.click(k('uebung-rdl'));
       if (await p.$(k('anleitung-auf'))) await p.click(k('anleitung-auf'));
-      ok(await p.evaluate(async () => { const b = [...document.querySelectorAll('[data-k="clip"] img')]; await Promise.all(b.map((i) => i.decode().catch(() => {}))); return b.length >= 1 && b.every((i) => i.naturalWidth >= 300); }), 'Übung zeigt Fotos (Langhantelrudern)');
+      ok(await p.evaluate(async () => { const b = [...document.querySelectorAll('[data-k="clip"] img')]; await Promise.all(b.map((i) => i.decode().catch(() => {}))); return b.length >= 1 && b.every((i) => i.naturalWidth >= 300); }), 'Übung zeigt Fotos (Rumänisches Kreuzheben)');
       await p.click(k('tab-uebungen')); await p.click(k('uebung-bankdruecken'));
     } else console.log('Hinweis: ohne Übungsfotos gebaut (kein Netz?)');
     await p.click(k('mass-vol'));
@@ -1039,9 +1043,10 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(lauf && lauf.lauf.km === 6.5 && lauf.lauf.sek === 2100 && lauf.lauf.runden.length === 5 && lauf.lauf.runden[0].sek === 100 && lauf.lauf.runden[1].typ === 'pause' && /5:23 \/km/.test(await p.textContent(k('lauf-' + lauf.id))) && (await layout(p)).length === 0, breite + ' px: Intervall-Lauf gespeichert ' + JSON.stringify(lauf && lauf.lauf).slice(0, 160) + ' ' + JSON.stringify(await layout(p)));
     await p.evaluate(() => window.__kb.zeige('fortschritt')); ok(/6,5 km diese Woche/.test(await p.textContent(k('laufen-karte'))), breite + ' px: Laufen-Karte zeigt Wochenkilometer');
     await p.click(k('laufen-oeffnen')); await p.click(k('lauf-weg'));
-    ok(await p.evaluate((id) => !window.__kb.S.db.koerper[id].weg, lauf.id) && /Wirklich/.test(await p.textContent(k('lauf-weg'))), breite + ' px: Lauf löschen fragt erst nach');
-    await p.click(k('lauf-weg'));
     ok(await p.evaluate((id) => !!window.__kb.S.db.koerper[id].weg, lauf.id), breite + ' px: Lauf gelöscht');
+    await p.click(k('rueckgaengig'));
+    ok(await p.evaluate((id) => !window.__kb.S.db.koerper[id].weg && window.__kb.S.db.koerper[id].lauf.runden.length === 5, lauf.id), breite + ' px: Lauf samt Runden zurück');
+    await p.click(k('lauf-weg'));
     await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = false; K.zeige('fortschritt', { teil: 'koerper' }); });
     ok(masse && masse.masse.taille === 84.5 && masse.masse.arm === 36 && /84,5/.test(await p.textContent(k('mass-taille'))) && /Geglättet 80/.test(await p.textContent(k('gewicht-trend'))) && (await layout(p)).length === 0, breite + ' px: Körpermaße gespeichert und angezeigt, Gewicht unverändert ' + JSON.stringify(await layout(p)));
     // ab 3.115: Apple Health über Kurzbefehl-Link (#health=…)
@@ -1733,7 +1738,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(unten <= 500, 'Tastatur: „Hinzufügen“ liegt über der Tastatur (' + Math.round(unten) + ')');
     await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.click(k('dialog-zu'));
     // ab 3.189: getauschte Übung nimmt ihre Aufwärmsätze mit in die Vorlage
-    await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.fill(k('wahl-suche'), 'Langhantelrudern'); await p.click(k('wahl-lh-rudern'));
+    await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.fill(k('wahl-suche'), 'Langhantelrudern'); await p.click(k('wahl-lh-rudern')); await p.click(k('tausch-alle')); // ab 3.217: es waren schon Sätze fertig
     await p.click(k('ue-menue-1')); await p.click(k('ue-aufwaermen')); await satz(p, 1, 0, '20', '8'); // der neue Aufwärmsatz steht vorn
     await beenden(p); await p.click(k('pa-ansehen')); await p.click(k('pa-ja'));
     ok(await p.evaluate(() => window.__kb.S.db.vorlagen.vb.uebungen[0].aw === 3), 'Übernehmen schreibt die Aufwärmsätze in die Vorlage');
