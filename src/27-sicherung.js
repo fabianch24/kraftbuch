@@ -5,7 +5,7 @@
 const istEintrag = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const gutesTraining = (x) => Number.isFinite(x.start) && Array.isArray(x.uebungen) && x.uebungen.every((u) => istEintrag(u) && typeof u.u === "string" && Array.isArray(u.saetze) && u.saetze.every(istEintrag));
 const SICHER_PRUEFEN = { // was ein Eintrag mindestens braucht, damit die App ihn anzeigen kann; Gelöschtes ({ weg }) braucht nichts
-  trainings: gutesTraining, vorlagen: (x) => Array.isArray(x.uebungen) && x.uebungen.every((u) => istEintrag(u) && typeof u.u === "string"),
+  trainings: gutesTraining, vorlagen: (x) => typeof x.name === "string" && Array.isArray(x.uebungen) && x.uebungen.every((u) => istEintrag(u) && typeof u.u === "string"),
   uebungen: (x) => typeof x.name === "string", essen: (x) => Number.isFinite(x.zeit), koerper: () => true, notizen: () => true };
 const zwei = (de, en) => (englisch() ? en : de); // ab 3.199: Sätze mit Zahlen gleich in beiden Sprachen
 const anzahlText = (n, eins, viele) => n + " " + (n === 1 ? eins : viele);
@@ -19,7 +19,7 @@ function datenZeile(db) {
 async function sicherungSpeichern() {
   const bilder = await koerperBilderSammeln(); // ab 3.64: Fortschrittsfotos liegen nur im Browser, deshalb mit in die Datei
   const essen = await essenBilderSammeln(); // ab 3.170: Essensfotos auch
-  const blob = new Blob([JSON.stringify({ ...S.db, abgl: undefined, ...(bilder ? { koerperbilder: bilder } : {}), ...(essen ? { essenbilder: essen } : {}) }, null, 1)], { type: "application/json" }), a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Sicherung " + new Date().toISOString().slice(0, 10) + ".json" });
+  const blob = new Blob([JSON.stringify({ ...S.db, abgl: undefined, defekt: ls.get("kb-defekt", undefined), /* ab 3.208 */ ...(bilder ? { koerperbilder: bilder } : {}), ...(essen ? { essenbilder: essen } : {}) }, null, 1)], { type: "application/json" }), a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Sicherung " + new Date().toISOString().slice(0, 10) + ".json" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   ls.set("kb-gesichert", jetzt()); // ab 3.63: für die Erinnerung ohne Anmeldung
   S.sicherung = { titel: zwei("Datei erstellt", "File created"), zeilen: [datenZeile(S.db), S.aktiv ? zwei("Das laufende Training ist noch nicht dabei. Beende es und speichere dann noch einmal.", "The workout in progress is not included yet. Finish it and save again.") : null] };

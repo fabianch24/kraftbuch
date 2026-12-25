@@ -31,6 +31,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Drei Vorschläge zum Abgleich, oben in doku/ideen.md; am wichtigsten die kostenlose Index-Ausnahme in Firestore.
 
 ## Stand
+- 25.12.: 3.208.0 = Störungen: kaputte Einträge legt `standPruefen` beiseite (src/28-pruefen.js, `kb-defekt`), Programmfehler fängt `render()` ab (Notfall-Seite in src/02-fehler.js, dort auch „Problem melden“). Neue Sammlung oder neues Pflichtfeld: `SICHER_PRUEFEN` (gilt auch beim Start und Abgleich, nicht zu streng machen). Test: `node tests/robust_test.js` (läuft in gym_test mit).
 - 25.12.: 3.207.0 = am PC Vorlagen als Liste, Bearbeiten und Sammlung (`vorlageBreit`, `sammlungTeil` in src/47-breit.js); „Übung hinzufügen“ gibt es dort nicht. Das laufende Training bleibt bewusst einspaltig (Ziehen).
 - 25.12.: 3.206.0 = PC und Tablet quer (ab 1000×600): Reiter links, zwei Spalten, Verlauf und Übungen als Liste neben Einzelheiten, Enter beim Nachtragen (src/47-breit.js). Neue Ansichten: Spalten mit `spalten()`, breite Ansichten in die `weit`-Liste in `render()` eintragen, Stile nur im Media-Block am Ende von stil.css. Ansicht „tr“/„uebung“ aus der Liste wird am PC zu „verlauf“/„uebungen“ mit `para.id`. Tests bei 1280 px sehen diese Fassung. Test: `node tests/breit_test.js`.
 - 25.12.: 3.205.0 = Studien nachgeprüft: 13 Zusammenfassungen und die Häufigkeits-Aussage der Plan-Bewertung berichtigt, Studien-Automatik entfernt zurückgezogene Arbeiten. Nur ein Teil an der Quelle belegt (PubMed aus der Cloud gesperrt, nicht umgehen; Rest in doku/ideen.md).

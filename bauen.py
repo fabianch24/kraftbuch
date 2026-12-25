@@ -200,6 +200,8 @@ def main():
     assert html.count("const I18N_EN = {};") == 1
     html = html.replace("const I18N_EN = {};", "const I18N_EN = " + json.dumps(woerter, ensure_ascii=False, separators=(",", ":")) + ";")
     anbieter = json.load(open(os.path.join(src, "anbieter.json"), encoding="utf-8"))
+    assert html.count('const VERSION_FRUEH = "";') == 1
+    html = html.replace('const VERSION_FRUEH = "";', 'const VERSION_FRUEH = "' + re.search(r'const VERSION = "([^"]+)"', app).group(1) + '";')
     assert html.count('const KONTAKT = "", KONTO_WEG = false;') == 1
     html = html.replace('const KONTAKT = "", KONTO_WEG = false;', f'const KONTAKT = {json.dumps(anbieter["kontakt"])}, KONTO_WEG = {json.dumps(anbieter["kontoLoeschen"])};')
     open(os.path.join(ZIEL, "index.html"), "w", encoding="utf-8").write(html)

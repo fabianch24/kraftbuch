@@ -18,9 +18,10 @@ function h(tag, attrs, ...kids) {
 }
 const jetzt = () => Date.now();
 const neueId = () => jetzt().toString(36) + Math.random().toString(36).slice(2, 7);
+const lsGesperrt = new Set(); // ab 3.208: beschädigter Stand, von dem es keine Kopie gibt, wird nicht überschrieben (28-pruefen.js)
 const ls = {
   get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* voll oder gesperrt */ } },
+  set: (k, v) => { if (lsGesperrt.has(k)) return false; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; /* voll oder gesperrt */ } },
   del: (k) => { try { localStorage.removeItem(k); } catch (e) {} },
 };
 const zahl = (x) => { if (x == null || String(x).trim() === "") return NaN; const n = Number(String(x).trim().replace(",", ".")); return isFinite(n) ? n : NaN; };

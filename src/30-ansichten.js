@@ -180,14 +180,45 @@ function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
   if (metas.length === 2) { metas[0].content = E.modus === "dunkel" ? "#0F1114" : "#F5F4F0"; metas[1].content = E.modus === "hell" ? "#F5F4F0" : "#0F1114"; }
 }
 const FARBEN = [["blau", "Blau", "#2F6BEA"], ["violett", "Violett", "#5856D6"], ["pink", "Pink", "#D11A5B"], ["orange", "Orange", "#C25400"], ["gruen", "Grün", "#1D7A3A"], ["tuerkis", "Türkis", "#00798A"], ["grafit", "Grafit", "#3A3A44"]];
-function render() {
+// ab 3.208: Ein Programmfehler kostet höchstens die eine Ansicht. Geht gar nichts mehr, kommt die Notfall-Seite (02-fehler.js) statt Weiß.
+function render() { try { zeichnen(); } catch (e) { fehlerMerken(e); notfallZeigen(); } }
+function sicher(was, sonst) { try { return was(); } catch (e) { fehlerMerken(e); return sonst && sonst(); } }
+function fehlerKarte() {
+  return [h("section", { class: "karte stapel", "data-k": "fehler-karte", role: "alert" }, h("h2", null, zwei("Diese Ansicht geht gerade nicht", "This screen is not working right now")),
+    h("p", null, zwei("Deine Daten sind gespeichert und wurden nicht verändert.", "Your data is saved and was not changed.")),
+    S.ansicht === "training" ? knopf(zwei("Neu laden", "Reload"), () => location.reload(), "fehler-neu", "haupt breit") : knopf(zwei("Zum Start", "Go to start"), () => { S.dialog = null; zeige("training"); }, "fehler-start", "haupt breit"),
+    knopf(zwei("Sicherung speichern", "Save backup"), () => sicherungSpeichern().catch((e) => { fehlerMerken(e); notfallDatei(); }), "fehler-sicherung", "zweit breit"),
+    KONTAKT ? knopf(zwei("Problem melden", "Report a problem"), problemMelden, "fehler-melden", "zweit breit") : null)];
+}
+function problemMelden() { S.dialog = { art: "problem" }; render(); }
+function problemTeil(zu) {
+  const text = meldungText();
+  return [h("h2", null, zwei("Problem melden", "Report a problem")),
+    h("p", { class: "klein" }, zwei("Das steht in der E-Mail. Sie geht erst ab, wenn du sie selbst abschickst.", "This goes into the email. Nothing is sent until you send it yourself.")),
+    h("pre", { class: "meldung-text", "data-k": "problem-text", tabindex: "0", translate: "no" }, text),
+    h("p", { class: "klein leise" }, zwei("An: ", "To: ") + KONTAKT),
+    h("a", { class: "knopf haupt breit", "data-k": "problem-mail", href: meldungAdresse(KONTAKT, text) }, zwei("E-Mail öffnen", "Open email")),
+    navigator.clipboard ? knopf(zwei("Text kopieren", "Copy text"), () => navigator.clipboard.writeText(text).then(() => { S.dialog = null; S.hinweis = zwei("Kopiert.", "Copied."); render(); }).catch(() => {}), "problem-kopieren", "zweit breit") : null,
+    knopf(zwei("Schließen", "Close"), zu, "problem-zu", "zweit breit")];
+}
+// ab 3.208: einmal sagen, wenn beim Öffnen etwas beschädigt war
+function defektKarte() {
+  if (!ls.get("kb-defekt-neu", false)) return null;
+  return h("section", { class: "karte stapel", "data-k": "defekt-karte", role: "alert" }, h("h2", null, zwei("Ein Teil deiner Daten war beschädigt", "Some of your data was damaged")),
+    h("p", { class: "klein" }, S.dbUnlesbar ? zwei("Der gespeicherte Stand ließ sich nicht lesen. Speichere ihn als Datei. Hast du eine ältere Sicherung, lade sie in den Einstellungen.", "The saved data could not be read. Save it as a file. If you have an older backup, load it in Settings.")
+      : zwei("Die betroffenen Einträge werden nicht angezeigt. Sie sind aufgehoben und stehen mit in der Sicherungsdatei.", "The affected entries are hidden. They are kept and included in the backup file.")),
+    h("div", { class: "zeile umbruch" }, knopf(zwei("Sicherung speichern", "Save backup"), () => sicherungSpeichern().catch(() => notfallDatei()), "defekt-sicherung", "klein haupt"),
+      KONTAKT ? knopf(zwei("Problem melden", "Report a problem"), problemMelden, "defekt-melden", "klein zweit") : null,
+      knopf(zwei("Verstanden", "Got it"), () => { ls.del("kb-defekt-neu"); render(); }, "defekt-ok", "klein zweit")));
+}
+function zeichnen() {
   rekFrisch = false; // ab 3.196: Rekorde neu prüfen
   aussehenSetzen(); S.aktualisieren = null; // Ziehen zum Aktualisieren setzt die Ansicht selbst (Feed, Profil)
   S.frischJetzt = S.frisch; S.frisch = null; // gerade abgehakter Satz leuchtet nur in diesem Durchgang auf (ab 3.6)
   if (S.ansicht === "fortschritt" && S.para.teil === "freunde") { S.ansicht = "feed"; } // ab 3.19 gehören Freunde zum Feed
   if (S.ansicht === "feed" && S.para.teil === "freunde") { S.ansicht = "profil"; S.para = {}; } // ab 3.26: statt „Aktivität“ das Profil
-  const a = S.ansicht, inhalt = a === "verlauf" || a === "fortschritt" ? viewFortschritt() : a === "tr" ? viewTraining() : a === "uebungen" ? uebungenBreit() : a === "uebung" ? viewUebung()
-    : a === "vorlage" ? viewVorlage() : a === "mehr" ? viewMehr() : a === "studien" ? viewStudien() : a === "plan" ? viewPlan() : a === "meinplan" ? viewMeinPlan() : a === "feed" ? viewFeed() : a === "essen" ? viewEssen() : a === "profil" ? viewProfil() : a === "freund" ? viewFreundProfil() : a === "rueckblick" ? viewRueckblick() : a === "laufen" ? viewLaufen() : a === "recht" ? viewRecht() : S.aktiv ? viewAktiv() : viewStart();
+  const a = S.ansicht, inhalt = sicher(() => a === "verlauf" || a === "fortschritt" ? viewFortschritt() : a === "tr" ? viewTraining() : a === "uebungen" ? uebungenBreit() : a === "uebung" ? viewUebung()
+    : a === "vorlage" ? viewVorlage() : a === "mehr" ? viewMehr() : a === "studien" ? viewStudien() : a === "plan" ? viewPlan() : a === "meinplan" ? viewMeinPlan() : a === "feed" ? viewFeed() : a === "essen" ? viewEssen() : a === "profil" ? viewProfil() : a === "freund" ? viewFreundProfil() : a === "rueckblick" ? viewRueckblick() : a === "laufen" ? viewLaufen() : a === "recht" ? viewRecht() : S.aktiv ? viewAktiv() : viewStart(), fehlerKarte);
   // Ab 3.26 fünf Reiter wie in den großen Apps (Instagram, Strava, Hevy): Studien und Einstellungen stehen im Profil
   const tabs = [["training", "Training", "hantel"], ["fortschritt", "Fortschritt", "kurve"], ["feed", "Freunde", "leute"], ["uebungen", "Übungen", "liste"], ["profil", "Profil", "person"]];
   if (laufenAn() || a === "laufen") tabs.splice(2, 0, ["laufen", "Laufen", "laufen"]); // ab 3.125: Zusatz „Laufen“ als eigener Bereich im Menü
@@ -196,13 +227,13 @@ function render() {
   const rein = S.neuAnsicht, rueckNeu = !!S.rueck && S.rueck !== S.rueckVorher, dialogNeu = !!S.dialog && S.dialog !== S.dialogVorher, timerNeu = !!S.timer && S.timer !== S.timerVorher, hinweisNeu = !!S.hinweis && S.hinweis !== S.hinweisVorher;
   S.neuAnsicht = false; S.dialogVorher = S.dialog; S.timerVorher = S.timer; S.hinweisVorher = S.hinweis; S.rueckVorher = S.rueck;
   const dialogWar = !!$app.querySelector("[role=dialog]"), fokusWar = fokusMerken(); S.dialogZu = null;
-  const dlg = S.dialog ? dialog() : null, tl = S.timer ? timerLeiste() : null;
+  const dlg = S.dialog ? sicher(dialog, () => { S.dialog = null; return null; }) : null, tl = S.timer ? sicher(timerLeiste) : null;
   if (dlg && dialogNeu) dlg.classList.add("neu"); if (tl && timerNeu) tl.classList.add("neu");
   // Ab 3.26: Scrollstellen in Dialogen und Listen und schon geladene Bilder bleiben beim Neuzeichnen erhalten (kein Springen, kein Flackern)
   const altScroll = new Map(); for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) if (el.scrollTop > 0 || el.scrollLeft > 0) altScroll.set(el.getAttribute("data-k") || el.className, [el.scrollTop, el.scrollLeft]);
   const altBilder = new Map(); for (const el of $app.querySelectorAll("img[src]")) if (el.complete && el.naturalWidth) altBilder.set(el.getAttribute("src"), el);
   const neu = [
-    h("main", { class: "seite" + (S.aktiv && S.ansicht === "training" ? " im-training" : "") + (breit() ? " s-" + a + (["fortschritt", "verlauf", "uebungen", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "studien"].includes(a) || (a === "training" && !S.aktiv && !ganzNeu()) ? " weit" : "") : "") + (rein ? " rein r-" + (S.richtung || "reiter") : "") }, inhalt),
+    h("main", { class: "seite" + (S.aktiv && S.ansicht === "training" ? " im-training" : "") + (breit() ? " s-" + a + (["fortschritt", "verlauf", "uebungen", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "studien"].includes(a) || (a === "training" && !S.aktiv && !ganzNeu()) ? " weit" : "") : "") + (rein ? " rein r-" + (S.richtung || "reiter") : "") }, a === "training" && !S.aktiv ? defektKarte() : null, inhalt),
     S.hinweis ? h("div", { class: "hinweis" + (hinweisNeu ? " neu" : "") + (S.rueck ? " mit-rueck" : ""), "data-k": "hinweis" }, S.hinweis, S.rueck ? h("button", { type: "button", class: "rueck-knopf", "data-k": "rueckgaengig", onclick: rueckgaengig }, "Rückgängig") : null) : null, /* ab 3.88 */
     h("div", { class: "unten" + (rein ? " rein" : "") },
       S.aktiv && S.ansicht !== "training" ? h("button", { type: "button", class: "laeuft", "data-k": "zum-training", onclick: () => zeige("training") }, h("span", { class: "punkt" }), h("span", { class: "dehn" }, S.aktiv.name), h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - S.aktiv.start) / 1000))) : null,
@@ -1110,6 +1141,8 @@ function dialog() {
       h("input", { class: "suche", type: "search", "data-k": "wahl-suche", placeholder: "Übung suchen", value: D.suche || "", oninput: (e) => { D.suche = e.target.value; fuellen(); } }),
       h("div", { class: "chips" }, ["Alle", ...sichtbareGruppen()].map((g) => h("button", { type: "button", "aria-pressed": (D.gruppe || "Alle") === g ? "true" : "false", onclick: (e) => { D.gruppe = g === "Alle" ? null : g; for (const b of e.target.parentNode.children) b.setAttribute("aria-pressed", b === e.target ? "true" : "false"); fuellen(); } }, g))),
       liste, D.einzeln ? null : los];
+  } else if (D.art === "problem") {
+    inhalt = problemTeil(zu);
   } else if (D.art === "beenden") {
     const offen = S.aktiv.uebungen.reduce((a, x) => a + x.saetze.filter((s) => !s.ok).length, 0);
     const spaet = vergessenSeit(S.aktiv), tag = spaet && new Date(spaet).toDateString() !== new Date(jetzt()).toDateString() ? datumText(spaet) + " um " : "um "; // ab 3.160

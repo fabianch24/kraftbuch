@@ -1,5 +1,14 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.208.0 (25.12.2026): bei Störungen robust, „Problem melden“
+Nachgestellt im Browser mit erfundenen Daten (tests/robust_test.js).
+- Ein einzelner kaputter Eintrag (Training, Vorlage, eigene Übung, Mahlzeit, Plan, laufendes Training) machte Start oder Ansichten weiß. Jetzt wird er beiseitegelegt (`kb-defekt`, steht in der Sicherungsdatei), alles andere läuft; eine Karte sagt es.
+- Ein unlesbarer Gesamtstand wurde still durch einen leeren ersetzt. Jetzt wird er vorher aufgehoben; geht das nicht, wird nicht überschrieben. Angemeldet kommt danach alles neu aus der Cloud.
+- Programmfehler: Meldung mit „Zum Start“, „Sicherung speichern“, „Problem melden“ statt weißem Bildschirm, auch beim Start.
+- „Kontakt“ heißt jetzt „Problem melden“: E-Mail mit Version, Gerät, Browser, letzter Fehlermeldung, vorher sichtbar, ohne Trainings.
+- Uhr zurückgestellt: Pause nicht mehr stundenlang, keine negative Dauer.
+- Ohne Fund: Abbruch mitten im Satz, zwei Fenster, andere Zeitzone.
+
 ## 3.207.0: Vorlagen und Mein Plan am PC und Tablet
 
 - **Vorlagen:** links alle Vorlagen (unter 1300 px als Reihe darüber), in der Mitte das Bearbeiten, rechts die Übungssammlung. Antippen oder Enter in der Suche fügt die Übung sofort hinzu, ohne die Vorlage zu verlassen.

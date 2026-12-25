@@ -51,7 +51,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   // Größere Schrift im Browser wirkt
   const gr = () => p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.uebung h3')).fontSize));
   const vorher = await gr(); await p.evaluate(() => { document.documentElement.style.fontSize = '24px'; });
-  await p.waitForTimeout(100);
+  await p.waitForTimeout(500);
   ok(await gr() > vorher * 1.4, 'Schrift wächst mit der Schriftgröße des Browsers (' + vorher + ' → ' + await gr() + ' px)');
 
   // Sehr schmal (stark vergrößerte Anzeige)

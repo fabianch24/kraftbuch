@@ -46,11 +46,12 @@ function uebertragen(ziel, quelle) {
 function einmischen(feld, fremd) {
   const hier = (S.db[feld] = S.db[feld] || {}), raus = []; let neu = false; fremd = fremd || {};
   for (const [id, x] of Object.entries(fremd)) {
-    if (!istObjekt(x)) continue;
+    if (!istObjekt(x) || !brauchbar(feld, x)) continue; // ab 3.208: Kaputtes aus der Cloud oder vom anderen Fenster nicht übernehmen
     const a = hier[id]; if (!a) { hier[id] = x; neu = true; } else if (a !== x && neuere(a, x) === x) { fotoVeraltet(feld, a, x); uebertragen(a, x); neu = true; } else continue;
     zeitGesehen(feld, id, x.t || 0);
   }
-  for (const id of Object.keys(hier)) if (hier[id] && !(istObjekt(fremd[id]) && gleich(hier[id], fremd[id]))) raus.push(id);
+  for (const id of Object.keys(hier)) if (hier[id] && !(istObjekt(fremd[id]) && gleich(hier[id], fremd[id]))
+    && !(istObjekt(fremd[id]) && !brauchbar(feld, fremd[id]) && (fremd[id].t || 0) >= (hier[id].t || 0))) raus.push(id); // eine neuere, hier unlesbare Fassung nicht überschreiben
   if (neu) trCache = { db: null, key: "", liste: [] };
   return { raus, neu };
 }
@@ -243,7 +244,7 @@ async function hochRunde(imAbgleich) {
 // Zwei Fenster im selben Browser teilen sich den Speicher: Was das andere speichert, hier einmischen, sonst überschreibt das nächste Speichern es.
 window.addEventListener("storage", (e) => {
   if (!e.newValue || !S.db) return; let d; try { d = JSON.parse(e.newValue); } catch (x) { return; }
-  if (e.key === "kb-aktiv") { if (S.aktiv && d && S.aktiv.id === d.id) uebertragen(S.aktiv, d); else S.aktiv = d; return renderLeise(); }
+  if (e.key === "kb-aktiv") { if (d && !(istEintrag(d) && gutesTraining(d))) return; if (S.aktiv && d && S.aktiv.id === d.id) uebertragen(S.aktiv, d); else S.aktiv = d; return renderLeise(); }
   if (e.key !== "kb-db" || !istObjekt(d)) return;
   let neu = false; for (const feld of [...STAMM_FELDER, "trainings", "essen"]) neu = einmischen(feld, d[feld]).neu || neu;
   const p = planMischen(S.db.plan, d.plan); if (p && p !== S.db.plan) { S.db.plan = p; neu = true; }

@@ -178,7 +178,7 @@ function trainingBeenden(bisJetzt) {
   delete tr.letzter; delete tr.altNotizZu; /* ab 3.133: Anzeige-Merker (auch „offen“ unten) gehören nicht in den Verlauf */
   tr.uebungen = tr.uebungen.map(({ offen, ...x }) => ({ ...x, ...(ortAktuell(x.u) ? { ort: ortAktuell(x.u) } : {}), saetze: x.saetze.filter((s) => s.ok).map(({ kg, wdh, art, rekord, rir }) => ({ kg, wdh, art: art || "n", ok: true, ...(rekord ? { rekord } : {}), ...(rir != null ? { rir } : {}) })) })).filter((x) => x.saetze.length);
   if (!tr.uebungen.length) { S.dialog = null; S.hinweis = "Noch kein Satz abgehakt. Hake erst Sätze ab oder verwirf das Training."; return render(); }
-  tr.ende = ende; tr.t = jetzt();
+  tr.ende = Math.max(ende, tr.start || 0); /* ab 3.208: Uhr zurückgestellt */ tr.t = jetzt();
   S.db.trainings[tr.id] = tr; S.aktiv = null; stoppeTimer(); S.rirFrage = null;
   const P = S.db.plan; if (P && !P.weg && tr.vorlage && (P.tage || []).includes(tr.vorlage)) { planWeiter(P, tr.vorlage); }
   S.planAend = aend && aend.liste.length ? { ...aend, tr: tr.id } : null;
@@ -353,6 +353,7 @@ function timerPlus(sek) { if (!S.timer) return; S.timer.ende += sek * 1000; S.ti
 let tickUhr = null;
 function tick() {
   clearTimeout(tickUhr);
+  if (S.timer && S.timer.ende - jetzt() > (S.timer.dauer || 6e5) + 2000) { S.timer.ende = jetzt() + (S.timer.dauer || 0); timerMerken(); } // ab 3.208: Uhr zurückgestellt, sonst lief die Pause stundenlang
   if (S.timer && !S.timer.fertig && S.timer.ende <= jetzt()) { S.timer.fertig = true; ton("pause"); ansage("Pause vorbei, weiter geht's"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); setTimeout(() => { if (S.timer && S.timer.fertig) { stoppeTimer(); renderLeise(); } }, 4000); }
   zielSignal();
   zeichneUhren();
