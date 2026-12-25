@@ -25,7 +25,7 @@ for (const f of fs.readdirSync(path.join(HIER, 'src')).filter((f) => /^\d\d-.*\.
 }
 for (const v of Object.values(dict)) woerter(v).forEach((w) => englisch.add(w.toLowerCase()));
 // Gleich in beiden Sprachen oder Eigennamen
-for (const w of 'kraftbuch training google apple health netlify strong hevy gym kg lb km min sek kcal deutsch english ok app pdf csv txt ki ai pro plank dips push pull belt pendulum fabian iphone ipad android pc qr link foto video push tutorial rpe rir hiit trx sz mo sag quad problem'.split(' ')) englisch.add(w);
+for (const w of 'kraftbuch training google apple health netlify strong hevy gym kg lb km min sek kcal deutsch english ok app pdf csv txt ki ai pro plank dips push pull belt pendulum fabian iphone ipad android pc qr link foto video push tutorial rpe rir hiit trx sz mo sag quad problem square improves'.split(' ')) englisch.add(w);
 const istDeutsch = (w) => /[äöüÄÖÜß]/.test(w) || (deutsch.has(w.toLowerCase()) && !englisch.has(w.toLowerCase()));
 
 const funde = new Map(); // Text -> wo
@@ -45,7 +45,7 @@ async function crawl(p, name, gehe) {
     };
     const sammeln = () => {
       const app = document.body, g = document.createTreeWalker(app, NodeFilter.SHOW_TEXT);
-      for (let n = g.nextNode(); n; n = g.nextNode()) if (n.parentElement && !n.parentElement.closest('[translate=no],script,style')) texte.add(n.nodeValue);
+      for (let n = g.nextNode(); n; n = g.nextNode()) if (n.parentElement && !n.parentElement.closest('[translate=no],script,style,noscript')) texte.add(n.nodeValue);
       for (const el of app.querySelectorAll('[placeholder],[aria-label],[title],img[alt]')) if (!el.closest('[translate=no]')) for (const a of ['placeholder', 'aria-label', 'title', 'alt']) if (el.getAttribute(a)) texte.add(el.getAttribute(a));
       for (const t of window.__meldungen.splice(0)) texte.add(t);
     };

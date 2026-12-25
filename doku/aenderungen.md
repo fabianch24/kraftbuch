@@ -1,5 +1,124 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.236.0: Gewicht geht früher hoch
+- Mehr Gewicht kommt, sobald ein Satz das obere Ende des Bereichs und die anderen mindestens die Mitte schaffen, bei 6 bis 10 also etwa 10, 9, 8 (Fabian: ja). Vorher mussten alle Sätze oben sein. Der Tipp nennt die Zahlen und die Regel.
+- Unverändert bleiben: feste Zahlen wie 5 × 5, Übungen ohne Gewicht und große Schritte mit kleinen Hanteln, solange das neue Gewicht noch zu schwer wäre.
+- Geprüft mit 14 erfundenen Nutzern über 12 bis 16 Wochen: Fortgeschrittene steigern etwa dreimal so oft (11 statt 3 Mal), müssen danach aber nicht öfter wieder zurück.
+
+## 3.235.0 (25.12.2026): Übungsvideo Beinpresse
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
+## 3.234.0 Laufen im Alltag
+- Wochenkarte und Trainingskalender zeigen Läufe als Punkt (mit Anzahl und Kilometern). Tag nur mit Lauf antippen öffnet den Lauf.
+- „Lauf eintragen“ ist kurz: Datum, Strecke, Zeit, Puls, Speichern. Runden, Gefühl, Notiz, Puls max und Höhenmeter klappen auf.
+- Laufen: eine Zeile „Dauerlauf, letzte 4 Wochen: Tempo, schneller/langsamer als davor“.
+
+## 3.233.0 (25.12.2026): Funde aus der Prüfung 3.220 bis 3.232
+- Update von einer Version vor 3.228 (Herunterziehen oder „Nach Update suchen“): Die App ging danach ohne Netz nicht auf, bis sie noch einmal mit Netz geöffnet war. Der Speicher wird jetzt nachgefüllt.
+- Auf Englisch gespeicherte Tabelle wieder laden: Aus jeder Übung wurde eine zweite, eigene. Jetzt bleiben es dieselben.
+- Schmales Handy (320 Pixel) auf Englisch: „Finished“ lag über „Templates“.
+
+## 3.232.0 (25.12.2026): Dropsätze und Supersätze bleiben erhalten
+- Vorlage und Plan merken sich, welcher Satz ein Dropsatz war; das nächste Training beginnt damit. Kommt einer dazu, heißt der Vorschlag „Dropsatz“ (2 + 1 Drop) statt „1 Satz mehr“.
+- Im Verlauf steht leise „Supersatz mit …“. Die Tabelle (CSV) hat hinten die Spalte „Supersatz“, der Import liest sie wieder; alte Tabellen gehen weiter.
+- Eine andere Variante nach fertigen Sätzen fragt wie der Übungstausch, statt die fertigen Sätze mit umzubenennen.
+- Englisch-Prüfung: „improves“ war ein Fehlalarm des Tests, der Übungstext stimmt.
+
+## 3.231.0 (25.12.2026): Aussehen überall gleich
+Alle Ansichten, Fenster und leeren Zustände hell, dunkel, am Tablet und PC nebeneinander angesehen. Das Bild passt weitgehend zusammen, geändert sind nur Ausreißer:
+- „Abbrechen“ und „Schließen“ unten in Fenstern sind überall derselbe Knopf (vorher teils blaue Schrift).
+- „Ohne Foto“ ist so groß wie „Mahlzeit fotografieren“, „Mit Google anmelden“ bei Freunde so breit wie auf den anderen Seiten.
+- Abgeschnittene Platzhalter in Feldern gekürzt; der rote Hinweis bei „Plan erstellen“ steht nicht mehr in einer verformten Pille.
+
+## 3.230.0 (25.12.2026): Mahlzeiten schneller eintragen
+Das Essen-Tagebuch eine Woche wie ein Nutzer durchgespielt. Wer oft dasselbe isst, musste Text und Eiweiß jedes Mal neu tippen; Kalorien gingen ohne Foto gar nicht.
+- „Nochmal essen“: bis zu drei häufige Mahlzeiten (mindestens zweimal in 60 Tagen, passend zur Tageszeit), ein Tipp trägt Text und Werte ein, mit „Rückgängig“. Kein Foto wird kopiert.
+- Portion ½, 1, 1½, 2 rechnet alle Werte um.
+- „Gestern“ im Blatt statt Datumsrad.
+- Kalorien, Kohlenhydrate und Fett lassen sich auch ohne Foto ändern.
+
+## 3.229.0 (25.12.2026): Übungsvideo Rumänisches Kreuzheben
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+Außerdem: Der Hinweis „Das Video kommt, sobald du Netz hast“ verschwand nach 2,5 Sekunden, jetzt bleibt er stehen.
+
+## 3.228.0 (25.12.2026)
+Im Gym ohne oder mit totem Netz durchgespielt:
+- Neue Version bei schwachem Netz laden konnte die App unbrauchbar machen (Speicher zuerst geleert, dann kein Netz). Jetzt erst die neue Seite speichern, dann neu laden; reicht das Netz nicht, kommt eine Meldung.
+- Totes WLAN kurz nach Einrichten oder Update: Die App blieb weiß, bis alle kleinen Übungsbilder geladen waren. Die laden jetzt nebenher.
+- Ohne Netz geöffnet lud die Anmeldung nicht (KI, Feed, Abgleich), obwohl alles gespeichert war.
+- Netz wieder da: sofort abgleichen statt erst nach bis zu zehn Minuten.
+- Herunterziehen lädt mitten im Training nicht mehr neu.
+- Video und großes Übungsbild ohne Netz: kleines Bild mit Hinweis statt leerer Fläche; Anleitungen werden später erneut geholt.
+
+## 3.227.0 (25.12.2026): Freunde und Feed bei schlechtem Netz
+Mit drei Testpersonen durchgespielt.
+- Bei schlechtem Netz hing „Wird gepostet …“, die Löschfrage blieb stehen, Kommentar und Blockieren zeigten nichts. Jetzt kommt nach wenigen Sekunden ein Satz: Es geht raus, sobald das Netz reicht, das Kraftbuch so lange offen lassen.
+- Training oder Lauf löschen: Die App sagt, dass der Beitrag im Feed bleibt (bei Mahlzeiten verschwindet er wie bisher mit).
+- Englisch: „gerade eben“, „Du“ in der Wochenliste, „Mit dir“, Blockieren sowie Titel von Mahlzeit und Lauf und mitgelieferte Übungsnamen im Beitrag sind übersetzt.
+- „1 Satz“ statt „1 Sätze“ im Beitrag.
+
+## 3.226.0: Weniger Akku und flotter im Training
+- **Pausenuhr:** Der blaue Balken hat die ganze Pause lang das Seitenlayout mit voller Bildrate neu gerechnet. Er springt jetzt einmal je Sekunde. Prozessorzeit in der Pause rund 16-mal kleiner.
+- **Satz abhaken:** schreibt nur noch das laufende Training statt den ganzen Verlauf und ist etwa doppelt so schnell, auf Englisch etwa viermal.
+- **Englisch:** Übersetzen merkt sich, was es schon übersetzt hat.
+- **Übungsvideo** hält an, wenn es aus dem Bild gescrollt ist.
+- Die Dauer oben im Training läuft jetzt ab dem Start, nicht erst ab dem ersten Haken.
+
+## 3.225.0 (25.12.2026): Ankommen über einen Link
+- Geteilte Links zeigen in WhatsApp und iMessage eine Vorschau mit Bild: Einladung (`einladung.html`) und Vorlage oder Plan (`teilen.html`) mit eigenem Text. Code und Plan bleiben hinter dem `#`. Alte Links gehen weiter.
+- Suchmaschinen: Titel, Beschreibung, `robots.txt`, `sitemap.xml`, Infoseiten `ueber.html` und `ueber-en.html`. Einladungs- und Teilseiten sind `noindex`.
+- Im Browser von Instagram, Facebook, TikTok oder anderen Android-Apps steht ein Hinweis, das Kraftbuch in Safari oder Chrome zu öffnen, mit „Link kopieren“.
+- Am Handy im Browser: Karte „Kraftbuch als App aufs Handy“ (einmal wegtippbar) und Anleitung in den Einstellungen; am iPhone mit Warnung zum getrennten Speicher.
+
+## 3.224.0 (25.12.2026): Übungsvideo Kurzhantelcurls
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
+## 3.223.0 (25.12.2026): Eigene Namen bleiben auf Englisch, wie sie sind
+- Vorher wurde Selbstgetipptes in Listen und zusammengesetzten Zeilen teils mitübersetzt („Testzug am Turm“ → „Testzug on Turm“).
+- Jetzt bleiben eigene Übungen, Vorlagen, Ordner, Trainingsnamen, Notizen, Mahlzeiten, Personen und Beiträge und Kommentare von Freunden unverändert, auch beim Vorlesen, in Rückfragen und auf Bildern. Eingebautes ist weiter englisch.
+- Grenze: Wer etwas genau so nennt, wie die App selbst (z. B. „Beine“), sieht es auf Englisch übersetzt.
+
+## 3.222.0 (25.12.2026): KI-Fragen verbrauchen ein Drittel weniger
+- Studienfragen schicken statt rund 7.500 nur rund 5.000 Tokens: dieselbe Zahl Studien (etwa 30), aber nur die 12 passendsten mit Ergebnis und Praxis, die übrigen als Kurzfassung.
+- Grund: Groq nimmt kostenlos höchstens 8.000 Tokens je Minute (Anfrage und erlaubte Antwort). Die alte Größe (rund 9.600) lag darüber, darum lief jede Frage über die knapperen Ersatz-Kontingente.
+- Verglichen (kostenloses Gemini-Modell, deutsch, englisch, Schmerzen, Dropsätze): Antworten gleichwertig. Rückmeldung zum Plan unverändert (gekürzt war sie blasser, darum verworfen). Essensfoto unverändert (wird schon auf 640 Pixel verkleinert).
+
+## 3.221.0 (25.12.2026): Trainingszeiten werden gefunden
+- Mit Plan fragt die Startseite einmal „Wann trainierst du?“ (erste 12 Trainings oder nach 14 Tagen Pause) und bietet die Kalenderdatei mit Erinnerung an. Die Funktion lag bisher nur in den Einstellungen. „Nicht jetzt“ oder Speichern, dann nie wieder.
+- Vorgewählt sind so viele Tage, wie der Plan hat.
+
+## 3.220.0 (25.12.2026): Gelöschtes mit einem Tipp zurückholen
+- „Rückgängig“ gibt es jetzt nach jedem Löschen: auch Mahlzeit (mit Foto), Lauf, Körperwert, Fortschrittsfoto, Vorlage, Übung in der Vorlage, eigene Übung, „Plan beenden“ und „Training verwerfen“. Am PC auch mit Strg/Cmd+Z. Die Meldung sitzt jetzt unten über der Leiste (oben lag sie auf „Beenden“).
+- Mahlzeit, Lauf und Körperwert löschen ohne Rückfrage (Mahlzeit fragt noch, wenn ein Beitrag im Feed mit verschwindet; der kommt nicht zurück).
+- Das Online-Foto einer Mahlzeit wird erst gelöscht, wenn „Rückgängig“ verschwunden ist.
+- Zurückgeholtes gewinnt auch gegen das Löschen auf anderen Geräten. Speicherformat unverändert.
+
+## 3.219.0 (25.12.2026): zwei kleine Fehler aus der Gesamtprüfung
+- **Mahlzeit löschen:** „Wirklich löschen?“ blieb auch nach dem Verlassen der Seite scharf, ein späterer Tipp löschte sofort. Jetzt fragt „Löschen“ danach wieder neu.
+- **Plan erstellen:** Eine eigene Übung ohne obere Wiederholungszahl stand als „3 × 8–undefined“ da.
+
+## 3.218.0 (25.12.2026): wieder ruhiger
+Nur gekürzt, eingeklappt oder einmalig gezeigt, nichts entfernt.
+- Studien: unter „Alle“ je Thema zwei Arbeiten, der Rest hinter „Alle N zeigen“.
+- Start: ohne „noch 2 bis zum Ziel“ (sagt der Ring), „noch nicht gemacht“ und „alles andere ist bereit“; Übungen des nächsten Tags höchstens zwei Zeilen; kürzere Texte zur leichten Woche und beim ersten Öffnen; „Essen heute“ ohne leere Kamera-Kästchen.
+- Training: dieselbe Zählregel („je Hantel“) nur einmal, „Aufwärmsatz“ nur am ersten von mehreren.
+- Essen: Einleitung nur bis zur ersten Mahlzeit, „Löschen“ neben „Bearbeiten“.
+- „Tippen zum Anhalten“ nur bis zum ersten Antippen; kürzere Texte bei Maximum, Apple Health und KI-Rückmeldung.
+
+## 3.217.0 (25.12.2026): Supersatz, Dropsatz, Stoppuhr und Tauschen im Training
+Die Sonderfälle einzeln durchgespielt (tests/sonderfaelle_test.js).
+- **Dropsatz:** schlägt leichteres Gewicht vor (wie beim letzten Mal, sonst etwa 20 Prozent weniger, mit Hilfe mehr Hilfe), keine Pause und keine Reserve-Frage dazwischen. Der normale Satz danach nimmt wieder das Arbeitsgewicht. Vorher stand beim Dropsatz dasselbe Gewicht, die Pause lief, und danach kam das leichte Gewicht.
+- **Supersatz:** Aufwärmsätze wechseln nicht zum Partner, ein fertiger Partner wird übersprungen, „Als Nächstes“ zeigt den richtigen. Bleibt eine Übung allein, ist der Supersatz aufgelöst (vorher leere Marke „Supersatz mit“). Eine dritte Übung schließt hinten an.
+- **Übung tauschen nach fertigen Sätzen:** Frage, ob die fertigen Sätze bei der alten Übung bleiben (vorher galten sie still für die neue, samt Rekorden). Tausch gegen Zeit-Übung nimmt deren Bereich (vorher „8 Sekunden“). Die Vorlage bleibt, wenn nur der Rest getauscht wurde.
+- **Stoppuhr:** bleibt bei ihrem Satz, wenn Übungen verschoben oder gelöscht werden; der Haken nimmt die laufende Zeit (vorher lief sie unsichtbar weiter und keine andere ließ sich starten).
+- **„Nochmal so trainieren“ und „Als Vorlage“:** Supersatz und Wiederholungsbereich bleiben, Aufwärmsätze werden nicht mehr zu Arbeitssätzen.
+
+## 3.216.0 (25.12.2026): Einstellungen springen nach Netzabbruch nicht mehr zurück
+Ein GitHub-Lauf war einmal rot („alte Fassung gewinnt“). Das war ein echter, seltener Fehler, kein wackliger Test.
+- Ursache: Geht beim Hochladen nur die Antwort verloren (Funkloch, App geschlossen), steht der Stand oben, das Gerät weiß es aber nicht. Beim nächsten Abgleich hielt es ihn für noch nicht gesehen und konnte eine neuere Einstellung (Zielgewicht, Favorit, Gewichtsschritt …) auf den alten Wert zurücksetzen, auch die eigene. Trainings, Vorlagen, Essen und Plan waren nicht betroffen, sie haben eine eigene Änderungszeit.
+- Behoben: Jedes Hochladen der Einstellungen bekommt eine Kennung (`einstK` in gym-stamm, die letzten 20; ältere App-Versionen lassen das Feld in Ruhe) und wird vorher in `S.db.abgl.wartet` vermerkt.
+- Vier feste Prüfungen in tests/abgleich_test.js, jeder dritte Zufallslauf mit sehr schlechtem Netz, bei Fehlern steht der Ablauf im Protokoll.
+
 ## 3.215.0 (25.12.2026): Übungsvideo Face Pulls
 Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
 

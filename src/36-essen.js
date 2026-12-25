@@ -92,12 +92,24 @@ async function essenSpeichern(D) {
 function fotoWeg(id) {
   FOTOS.delete(id); fotoIdb("del", id).catch(() => {}); S.offen.add("foto-" + id); // ab 3.191: hochladen löscht es online, auch wenn gerade kein Netz da ist
 }
+// ab 3.220: Vor dem Löschen eines Fotos die Daten festhalten, damit „Rückgängig“ es wieder hinlegen kann
+function fotoRetten(k) { const d = FOTOS.get(k); return d && d.startsWith("data:") ? Promise.resolve(d) : fotoIdb("get", k).catch(() => null); }
+function fotoZurueck(k, bild) {
+  FOTOS.set(k, "laedt"); // sonst lädt die Anzeige, bevor das Foto wieder liegt, und meldet „fehlt“
+  bild.then((d) => { if (!d) { FOTOS.delete(k); return; } FOTOS.set(k, d); return fotoIdb("put", k, d); }).catch(() => {}).then(() => { render(); if (S.nutzer && S.offen.size) hochladen(); });
+}
 function essenLoeschen(id) {
   const e = S.db.essen[id]; if (!e) return;
+  const bild = e.foto ? fotoRetten(id) : null, mitPost = !!(e.gepostet && S.nutzer && FB.fs);
   if (e.foto) fotoWeg(id);
-  if (e.gepostet && S.nutzer && FB.fs) FB.fs.deleteDoc(feedDok(S.nutzer.uid + "_essen-" + id)).then(() => { if (S.feed) S.feed.posts = S.feed.posts.filter((p) => p.id !== S.nutzer.uid + "_essen-" + id); }).catch(() => {});
-  S.db.essen[id] = { id, weg: true, t: jetzt(), zeit: e.zeit };
-  sichern("essen"); S.essenLoeschFrage = null; S.hinweis = "Mahlzeit gelöscht."; render();
+  if (mitPost) FB.fs.deleteDoc(feedDok(S.nutzer.uid + "_essen-" + id)).then(() => { if (S.feed) S.feed.posts = S.feed.posts.filter((p) => p.id !== S.nutzer.uid + "_essen-" + id); }).catch(() => {});
+  wegMitRueck("essen", id, { zeit: e.zeit }, "Mahlzeit gelöscht.", (x) => {
+    if (mitPost) delete x.gepostet; // der Beitrag bleibt gelöscht, die Mahlzeit lässt sich neu posten
+    if (x.foto) { S.offen.add("foto-" + id); fotoZurueck(id, bild); }
+  });
+  // Das Online-Foto erst löschen, wenn „Rückgängig“ verschwunden ist: Liegt es nur dort (anderes Gerät), wäre es sonst nicht mehr zurückzuholen.
+  if (e.foto) S.fotoHalt = { name: "foto-" + id, rueck: S.rueck };
+  sichern("essen"); S.essenLoeschFrage = null; render();
 }
 // Post für den Feed: gleiche Felder wie ein Training (Regel feedOk), erkennbar an tr = "essen-<id>"
 function essenPostVon(e, bild) {
@@ -117,15 +129,58 @@ async function essenPosten(id) {
   S.essenPostet = id; render();
   try {
     let bild = e.foto ? await fotoDaten(id) : null; // ab 3.26 auch ohne Foto
-    const post = essenPostVon(e, bild); if (bild && post.mak) post.bild = await makrosAufBild(bild, post.mak); /* ab 3.111: Makros auf dem Foto */ post.sicht = await sichtListe();
-    await feedSchreiben(S.nutzer.uid + "_essen-" + id, post);
+    const post = essenPostVon(e, bild); if (bild && post.mak) post.bild = await makrosAufBild(bild, post.mak); /* ab 3.111: Makros auf dem Foto */
+    const beitrag = S.nutzer.uid + "_essen-" + id;
+    const da = await baldDa((async () => { post.sicht = await sichtListe(); await feedSchreiben(beitrag, post); })());
     e.gepostet = jetzt(); e.t = jetzt(); sichern("essen");
-    S.feedRegeln = true; S.feed = null; S.hinweis = "Gepostet. Deine Freunde sehen es jetzt im Feed.";
+    S.feedRegeln = true; S.feed = null; S.hinweis = da ? "Gepostet. Deine Freunde sehen es jetzt im Feed." : spaeterText("Dein Beitrag geht raus, sobald es wieder reicht.", "Your post will be sent as soon as it improves.");
   } catch (x) {
     if (verweigert(x)) { S.feedRegeln = false; S.hinweis = "Der Feed ist noch nicht freigeschaltet. Die Mahlzeit ist gespeichert."; }
     else S.hinweis = "Posten hat nicht geklappt. Die Mahlzeit ist gespeichert.";
   }
   S.essenPostet = null; render();
+}
+// ab 3.230 (Dauerauftrag): Was man oft isst, mit einem Tipp noch einmal eintragen (vorher Text und Eiweiß neu tippen, Kalorien ohne Foto gar nicht).
+// Häufig = derselbe Text mindestens zweimal in 60 Tagen. Zuerst, was zur Tageszeit passt. Übernommen werden Text und Werte der letzten Mahlzeit, kein Foto.
+function essenHaeufig(alle) {
+  const t = jetzt(), art = essenArtZuZeit(t), g = new Map();
+  for (const e of alle) { // neueste zuerst
+    const k = String(e.notiz || "").toLowerCase().replace(/\s+/g, " ").trim(); if (!k || e.zeit < t - 60 * TAG || e.zeit > t + 3600000) continue;
+    const x = g.get(k); if (!x) g.set(k, { e, n: 1, passt: e.art === art ? 1 : 0 }); else { x.n++; if (e.art === art) x.passt++; }
+  }
+  return [...g.values()].filter((x) => x.n > 1 && t - x.e.zeit > 2 * 3600000).sort((a, b) => b.passt - a.passt || b.n - a.n || b.e.zeit - a.e.zeit).slice(0, 3).map((x) => x.e);
+}
+function essenNochmal(v) {
+  const t = jetzt(), id = neueId(), e = { id, t, zeit: t, art: essenArtZuZeit(t), notiz: v.notiz };
+  if (v.makros) e.makros = { ...v.makros, t };
+  S.db.essen[id] = e; sichern("essen");
+  rueckMerken(ESSEN_ART_NAME[e.art] + " eingetragen.", () => { S.db.essen[id] = { id, zeit: t, t: Math.max(jetzt(), e.t + 1), weg: true }; sichern("essen"); });
+  render();
+}
+function essenNochmalTeil(alle) {
+  const liste = essenHaeufig(alle); if (!liste.length) return null;
+  return h("div", { class: "stapel eng", "data-k": "essen-nochmal" }, h("span", { class: "klein leise" }, "Nochmal essen"),
+    liste.map((e, i) => { const m = e.makros || {}, werte = [m.kcal != null ? m.kcal + " kcal" : null, m.eiweiss != null ? m.eiweiss + " g Eiweiß" : null].filter(Boolean).join(" · ");
+      return h("button", { type: "button", class: "essen-nochmal", "data-k": "essen-nochmal-" + i, onclick: () => essenNochmal(e) }, ic("plus"),
+        h("span", { class: "dehn stapel" }, h("span", { class: "essen-nochmal-text", translate: "no" }, e.notiz), werte ? h("span", { class: "mini leise" }, werte) : null)); }));
+}
+// ab 3.230: Portion ändern, ohne die Zahlen neu zu tippen (halbe Portion, doppelte). Gerechnet immer von den Werten vor der ersten Wahl.
+const ESSEN_PORTION_FELDER = ["eiweiss", "kcal", "kh", "fett"];
+function essenPortionTeil(D) {
+  if (!D.basis && !ESSEN_PORTION_FELDER.some((k) => zahl(D[k] || "") > 0)) return null;
+  const setze = (f) => { if (!D.basis) D.basis = Object.fromEntries(ESSEN_PORTION_FELDER.map((k) => [k, D[k]]));
+    for (const k of ESSEN_PORTION_FELDER) { const n = zahl(D.basis[k] || ""); if (n > 0) D[k] = String(Math.round(n * f)); } D.portion = f; render(); };
+  return h("div", { class: "stapel eng" }, h("span", { class: "klein leise" }, "Portion"),
+    h("div", { class: "segment", role: "group", "aria-label": "Portion" }, [[0.5, "½"], [1, "1"], [1.5, "1½"], [2, "2"]].map(([f, t]) =>
+      h("button", { type: "button", "data-k": "essen-portion-" + f, "aria-pressed": (D.portion || 1) === f ? "true" : "false", onclick: () => setze(f) }, t))));
+}
+const essenPortionVergessen = (D) => { D.basis = null; D.portion = 1; }; // nach eigenem Ändern gilt die neue Zahl als eine Portion
+// ab 3.230: Gestern nachtragen mit einem Tipp statt über das Datumsrad
+function essenTagWahl(D) {
+  const tag = (t) => new Date(t).setHours(0, 0, 0, 0), heute = tag(jetzt()), gestern = tag(heute - 1);
+  const setze = (ziel) => { const d = new Date(D.zeit || jetzt()), z = new Date(ziel); z.setHours(d.getHours(), d.getMinutes(), 0, 0); D.zeit = Math.min(z.getTime(), jetzt() + 3600000); render(); };
+  return h("div", { class: "chips essen-tag-wahl" }, [["heute", "Heute", heute], ["gestern", "Gestern", gestern]].map(([k, t, ziel]) =>
+    h("button", { type: "button", "data-k": "essen-tag-wahl-" + k, "aria-pressed": tag(D.zeit || jetzt()) === ziel ? "true" : "false", onclick: () => setze(ziel) }, t)));
 }
 // Vorbereitet für die spätere KI-Schätzung (noch nicht benutzt): Makros übernehmen und abgleichen
 function essenMakrosSetzen(id, m) {
@@ -157,12 +212,11 @@ function essenKarte(e) {
     e.foto ? (bild ? h("img", { class: "essen-bild", src: bild, alt: (ESSEN_ART_NAME[e.art] || "Mahlzeit") + " am " + datumText(e.zeit), loading: "lazy", decoding: "async" })
       : h("div", { class: "essen-bild leer-bild klein leise" }, FOTOS.get(e.id) === "fehlt" ? "Foto nicht verfügbar" : "Foto lädt …")) : null,
     h("div", { class: "zeile" }, h("div", { class: "dehn stapel eng" }, h("strong", null, ESSEN_ART_NAME[e.art] || "Mahlzeit"), h("span", { class: "klein leise" }, uhrzeitText(e.zeit) + ((e.mit || []).length ? " · mit " + e.mit.map((m) => m.n).join(", ") : "") + (e.gepostet ? " · im Feed" : ""))),
-      h("button", { type: "button", class: "text-knopf klein", "data-k": "essen-bearbeiten-" + e.id, onclick: () => { S.dialog = { art: "essen", id: e.id, zeit: e.zeit, art2: e.art, notiz: e.notiz || "", bild: e.foto ? bild : null, bildVorher: e.foto ? bild : null, eiweiss: e.makros && e.makros.eiweiss != null ? String(e.makros.eiweiss) : "" }; render(); } }, "Bearbeiten")),
+      h("button", { type: "button", class: "text-knopf klein", "data-k": "essen-bearbeiten-" + e.id, onclick: () => { S.dialog = { art: "essen", id: e.id, zeit: e.zeit, art2: e.art, notiz: e.notiz || "", bild: e.foto ? bild : null, bildVorher: e.foto ? bild : null, eiweiss: e.makros && e.makros.eiweiss != null ? String(e.makros.eiweiss) : "" }; render(); } }, "Bearbeiten"),
+      h("button", { type: "button", class: "text-knopf klein" + (frage ? " fehler" : ""), "data-k": "essen-loeschen-" + e.id, onclick: () => { if (frage || !e.gepostet) essenLoeschen(e.id); else { S.essenLoeschFrage = e.id; render(); } } }, frage ? "Wirklich löschen?" : "Löschen")), // ab 3.218 Löschen in derselben Zeile; ab 3.220 nur noch Rückfrage, wenn ein Beitrag mit verschwindet
     e.notiz ? h("p", { class: "post-text", translate: "no" }, e.notiz) : null,
     makroTeil(e),
-    h("div", { class: "zeile umbruch" },
-      e.foto && S.nutzer && !e.gepostet ? knopf(S.essenPostet === e.id ? "Wird gepostet …" : [ic("leute"), "Im Feed posten"], () => essenPosten(e.id), "essen-posten-" + e.id, "klein zweit") : null,
-      h("button", { type: "button", class: "text-knopf klein" + (frage ? " fehler" : ""), "data-k": "essen-loeschen-" + e.id, onclick: () => { if (frage) essenLoeschen(e.id); else { S.essenLoeschFrage = e.id; render(); } } }, frage ? "Wirklich löschen?" : "Löschen")));
+    e.foto && S.nutzer && !e.gepostet ? h("div", { class: "zeile umbruch" }, knopf(S.essenPostet === e.id ? "Wird gepostet …" : [ic("leute"), "Im Feed posten"], () => essenPosten(e.id), "essen-posten-" + e.id, "klein zweit")) : null);
 }
 // Karte auf der Trainingsseite: heute gegessen, schnell ein Foto machen
 // ab 3.28 (Fabian: „Mobility und Essen heute sollen versteckter sein, die App ist vor allem fürs Training“): eine schlichte Zeile unten auf der Trainingsseite
@@ -174,7 +228,7 @@ function essenTeil() {
     h("button", { type: "button", class: "neben-haupt", "data-k": "essen-tagebuch", onclick: () => zeige("essen") },
       h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Essen heute"),
         h("span", { class: "klein leise" }, (liste.length ? liste.length + (liste.length === 1 ? " Mahlzeit" : " Mahlzeiten") : "Noch nichts eingetragen") + eiweissKurz(liste))),
-      liste.length ? h("span", { class: "essen-leiste klein-leiste" }, liste.slice(-3).reverse().map((e) => { const b = e.foto ? fotoFuer(e.id) : null;
+      liste.some((e) => e.foto) ? h("span", { class: "essen-leiste klein-leiste" }, liste.filter((e) => e.foto).slice(-3).reverse().map((e) => { const b = fotoFuer(e.id); // ab 3.218 nur echte Fotos, leere Kästchen sahen wie Knöpfe aus
         return h("span", { class: "essen-mini", "data-k": "essen-mini-" + e.id }, b ? h("img", { src: b, alt: "" }) : h("span", { class: "essen-mini-leer" }, ic("kamera"))); })) : null),
     ...kamera);
 }
@@ -184,10 +238,11 @@ function viewEssen() {
   for (const e of sichtbar) { const d = new Date(e.zeit); d.setHours(0, 0, 0, 0); const g = gruppen[gruppen.length - 1]; if (g && g.tag === d.getTime()) g.liste.push(e); else gruppen.push({ tag: d.getTime(), liste: [e] }); }
   const tagName = (t) => t === grenze.getTime() ? "Heute" : t === grenze.getTime() - TAG ? "Gestern" : datumText(t, true);
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("training") }, ic("links"), "Training"),
-      h("h1", null, "Essen"), h("p", { class: "leise" }, "Dein Essens-Tagebuch mit Fotos. Posten kannst du einzelne Mahlzeiten für deine Freunde.")),
+      h("h1", null, "Essen"), alle.length ? null : h("p", { class: "leise" }, "Dein Essens-Tagebuch mit Fotos. Posten kannst du einzelne Mahlzeiten für deine Freunde.")), // ab 3.218 nur bis zur ersten Mahlzeit
     eiweissKarte(alle), /* ab 3.53 */
-    h("div", { class: "zeile umbruch" }, ...essenFotoWahl(null, [ic("kamera"), "Mahlzeit fotografieren"], "essen-neu"),
-      knopf("Ohne Foto", () => { S.dialog = { art: "essen", zeit: jetzt() }; render(); }, "essen-neu-ohne", "klein text-knopf")),
+    h("div", { class: "zeile umbruch essen-wahl" }, ...essenFotoWahl(null, [ic("kamera"), "Mahlzeit fotografieren"], "essen-neu"),
+      knopf("Ohne Foto", () => { S.dialog = { art: "essen", zeit: jetzt() }; render(); }, "essen-neu-ohne", "zweit")),
+    essenNochmalTeil(alle), /* ab 3.230 */
     !alle.length ? leer("Noch keine Mahlzeiten. Fotografier dein nächstes Essen.") : null,
     gruppen.map((g) => h("section", { class: "stapel", "data-k": "essen-tag-" + g.tag }, h("div", { class: "stapel eng" }, h("h2", null, tagName(g.tag)), tagSummeTeil(g.liste, g.tag)) /* ab 3.96 */, h("div", { class: "stapel" }, g.liste.map(essenKarte)))),
     alle.length > sichtbar.length ? knopf("Ältere zeigen", () => { S.para = { ...S.para, tage: tage + ESSEN_TAGE }; merkeAnsicht(); render(); }, "essen-mehr", "zweit breit") : null];
@@ -202,19 +257,24 @@ function essenDialog(D, zu) {
     D.bild ? h("div", { class: "stapel eng" }, h("img", { class: "post-bild", src: D.bild, alt: "Foto der Mahlzeit", "data-k": "essen-vorschau" }),
       knopf("Foto entfernen", () => { D.bild = null; D.bildWeg = true; D.posten = false; render(); }, "essen-foto-weg", "text-knopf rot"), essenKiTeil(D)) /* ab 3.94 KI schätzt Nährwerte */
       : essenFotoWahl(D, [ic("kamera"), D.bildLaedt ? "Foto wird vorbereitet …" : "Foto hinzufügen"], "essen-dlg-foto").map((x) => (x.tagName === "BUTTON" ? (x.classList.add("zweit", "breit"), x) : x)),
+    D.bild ? null : essenKiTeil(D), /* ab 3.230 */
     h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Mahlzeit" }, ESSEN_ARTEN.map(([w, t]) => h("button", { type: "button", "data-k": "essen-art-" + w, "aria-pressed": D.art2 === w ? "true" : "false", onclick: () => { D.art2 = w; D.artGewaehlt = true; render(); } }, t))),
+    essenTagWahl(D), /* ab 3.230 */
     h("label", { class: "stapel eng" }, h("span", { class: "klein leise" }, "Wann"), h("input", { type: "datetime-local", class: "suche", "data-k": "essen-zeit", value: zeitWert, max: (() => { const d = new Date(jetzt() + 3600000); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); })(),
       onchange: (e) => { const t = new Date(e.target.value).getTime(); if (!Number.isFinite(t)) return; D.zeit = Math.min(t, jetzt() + 3600000);
+        const tag = (x) => new Date(x).setHours(0, 0, 0, 0); // Heute/Gestern mitziehen, ebenfalls ohne Neuzeichnen
+        for (const [k, z] of [["heute", tag(jetzt())], ["gestern", tag(tag(jetzt()) - 1)]]) { const b = document.querySelector("[data-k=essen-tag-wahl-" + k + "]"); if (b) b.setAttribute("aria-pressed", tag(D.zeit) === z ? "true" : "false"); }
         if (D.id || D.artGewaehlt) return; D.art2 = essenArtZuZeit(D.zeit); // ab 3.190: Mahlzeit passt zur Zeit; ohne Neuzeichnen, sonst schließt sich das Zeitrad am iPhone
         e.target.closest("label").parentNode.querySelectorAll('[data-k^="essen-art-"]').forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-k") === "essen-art-" + D.art2 ? "true" : "false")); } })),
     feld,
+    essenPortionTeil(D), /* ab 3.230 */
     eiweissFeld(D), /* ab 3.53 */
     mitWemTeil(D),
     S.nutzer && !(D.id && S.db.essen[D.id] && S.db.essen[D.id].gepostet) ? h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Auch im Feed posten (nur deine Freunde sehen es)"),
       h("input", { type: "checkbox", "data-k": "essen-posten", checked: !!D.posten, onchange: (e) => { D.posten = e.target.checked; } })) : null,
     D.fehler ? h("p", { class: "klein fehler", "data-k": "essen-fehler" }, D.fehler) : null,
     knopf(D.laeuft ? "Wird gespeichert …" : "Speichern", () => essenSpeichern(D).catch(() => { D.laeuft = false; S.hinweis = "Speichern hat nicht geklappt."; render(); }), "essen-speichern", "haupt breit"),
-    knopf("Abbrechen", zu, "essen-zu", "text-knopf breit")];
+    knopf("Abbrechen", zu, "essen-zu", "zweit breit")];
 }
 
 // Mit wem gegessen (ab 3.26, Fabian: „eintragen können, mit wem man essen war“): Freunde antippen oder einen Namen eintippen

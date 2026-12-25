@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 25.12.2026, Version 3.213.0)
+# Übergabe Kraftbuch (Stand 25.12.2026, Version 3.236.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -48,14 +48,27 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 
 ## Offen
 Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand (Einzelheiten in doku/app-stores.md):
+- Ohne Netz (3.228) mit nachgebautem Funkloch geprüft, nicht im Gym am iPhone.
+- Akku/Tempo (3.226) nur in der Cloud gemessen (doku/code.md, „Tempo und Akku“), nicht am iPhone.
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Impressum klären.
+- Geld verdienen: Vergleich in doku/geld-verdienen.md (25.12.). Empfehlung: kostenlos starten, später einmalig „Plus“ für KI; wartet auf Fabians Ja, nichts bauen.
 - Android-App in der Firebase-Konsole anlegen (kostenlos), damit die Anmeldung in der App geht. Die App-Hülle liegt in `huelle/` auf dem Zweig `claude/project-thread-pd430k`, nicht auf main.
+- Am echten iPhone ansehen (ab 3.225): Vorschau eines geschickten Links in WhatsApp/iMessage, Hinweis im Instagram-Browser.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
-- Technisch offen (25.12.): `tests/abgleich_test.js` fiel im GitHub-Lauf einmal durch (Lauf 4: „alte Fassung gewinnt“ bei `ziele/u3`), lokal 6-mal grün. Kann ein seltener Fehler beim Abgleich sein: mit `ABGLEICH_LOG=<Ordner>` nachstellen.
-- Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4`, `trizeps-kabel.mp4`, `lh-rudern.mp4` und `facepull.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md. Das Werkzeug `uebungsvideo` der KI-Zentrale (Veo) kostet Geld: nur nach Fabians Ja.
+- Ab 3.222 passen Studienfragen in Groqs Gratis-Grenze (gerechnet, nicht live gesehen). Prüfen, sobald Fragen gestellt wurden: im Netlify-Funktionslog von `ki` sollte `"von":"groq-gpt"` stehen.
+- Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4`, `trizeps-kabel.mp4`, `lh-rudern.mp4`, `facepull.mp4`, `kh-curls.mp4`, `rdl.mp4` und `beinpresse.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md. Das Werkzeug `uebungsvideo` der KI-Zentrale (Veo) kostet Geld: nur nach Fabians Ja.
 
 ## Wenn Fabian „PC an“ sagt (ohne Rückfrage erledigen, 18.12.)
-Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über die Gerätewerkzeuge. Offen: dort Ideenliste, app-stores und app-huelle durch die neuen Fassungen ersetzen. Dauerregel: Dokumente im selben Ordner ablegen, vorhandene aktualisieren, nichts löschen ohne Sicherung. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon.
+Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über die Gerätewerkzeuge. Offen: dort Ideenliste, app-stores, app-huelle und geld-verdienen durch die neuen Fassungen ersetzen. Dauerregel: Dokumente im selben Ordner ablegen, vorhandene aktualisieren, nichts löschen ohne Sicherung. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon.
+
+**Index-Ausnahme in Firestore** (Fabian am 25.12.: „ja, machen wir“; PC ab 29. oder 30.12.). Kostenlos, ändert keine Daten, lässt sich zurücknehmen. Grund: Firestore legt für jedes Feld jeder Mahlzeit Suchindizes an, höchstens 40.000 je Dokument. Bei drei Mahlzeiten am Tag wäre `gym-essen` nach rund 16 Monaten voll und ginge nicht mehr hoch (gerechnet, nicht gemessen). Die App sucht nie nach diesen Feldern.
+1. console.cloud.google.com mit Fabians Google-Konto öffnen, oben das Projekt `fabians-kraftbuch` wählen (nicht `prufungstrainer`).
+2. Firestore › Datenbank `(default)` › links „Indexe“ (Indexes) › Reiter „Automatisch“ (Automatic) › „Ausnahme hinzufügen“ (Add Exemption).
+3. Sammlungs-ID (Collection ID): `daten`. Feldpfad (Field path): `essen`. Alle Arten ausschalten: aufsteigend, absteigend, Array, für Sammlung und Sammlungsgruppe. „Ausnahme speichern“ (Save Exemption).
+4. Schritt 3 wiederholen für `koerper`, `trainings`, `vorlagen`, `uebungen`, `notizen`, `einst`, `plan`. Unterfelder erben die Einstellung. Nicht `*` nehmen, keine anderen Sammlungen (`feed`, `kommentare`, `freundschaften`) anfassen: Dort sucht die App.
+5. Prüfen: In der Liste stehen acht Ausnahmen für `daten`. Danach in der App abgleichen, unter Einstellungen steht „Gesichert“. Zurücknehmen: in derselben Liste ⋮ › Löschen.
+6. Hier streichen und ins Gedächtnisnetz als erledigt eintragen.
+
 Bericht für Fabian: Claude Doc „Kraftbuch – Stand & Aufgaben“ https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo
 
 ## Regeln für alle Projekte (Kurzfassung)

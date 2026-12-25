@@ -76,14 +76,17 @@ function schutzAnwenden() { // Beiträge, Kommentare und Freunde sofort neu filt
   kommMerken();
 }
 function blockierenFragen(uid, name) {
-  S.dialog = { art: "aktion", titel: (name || "Diese Person") + " blockieren? Ihr seid dann nicht mehr verbunden und seht nichts mehr voneinander.", aktionen: [["Blockieren", () => blockieren(uid, name), "blockieren-ja", true]] }; render();
+  S.dialog = { art: "aktion", titel: zwei((name || "Diese Person") + " blockieren? Ihr seid dann nicht mehr verbunden und seht nichts mehr voneinander.", "Block " + (name || "this person") + "? You will no longer be connected and will not see each other's content."), aktionen: [["Blockieren", () => blockieren(uid, name), "blockieren-ja", true]] }; render();
 }
 async function blockieren(uid, name) {
   S.dialog = null; render();
   try {
-    await schutzAendern((d) => { d.blockiert[uid] = String(name || "Jemand").slice(0, 24); d.code = neuerCode(); });
-    await gymEntfreunden(uid, true); schutzAnwenden(); S.hinweis = "Blockiert. Aufheben kannst du das in den Einstellungen.";
-    if (S.ansicht === "freund") return zurueck("feed");
+    const da = await baldDa((async () => {
+      await schutzAendern((d) => { d.blockiert[uid] = String(name || "Jemand").slice(0, 24); d.code = neuerCode(); });
+      await gymEntfreunden(uid, true); schutzAnwenden();
+    })());
+    S.hinweis = da ? "Blockiert. Aufheben kannst du das in den Einstellungen." : spaeterText("Blockiert wird, sobald es wieder reicht.", "Blocking happens as soon as it improves.");
+    if (da && S.ansicht === "freund") return zurueck("feed");
   } catch (e) { S.hinweis = "Blockieren hat nicht geklappt. Bist du online?"; }
   render();
 }
@@ -108,7 +111,7 @@ async function melden(was, grund) {
   S.hinweis = ok ? "Danke, die Meldung ist angekommen." + (was.id ? " Du siehst den Inhalt nicht mehr." : "") : "Melden hat nicht geklappt. Versuch es später noch einmal" + (KONTAKT ? " oder schreib an " + KONTAKT + "." : ".");
   if (S.dialog || S.ansicht !== "feed") renderLeise(); else render();
 }
-function fremdAktionen(was) { return [["Melden", () => meldenFragen(was), "melden"], [(was.name || "Person") + " blockieren", () => blockierenFragen(was.uid, was.name), "blockieren", true]]; }
+function fremdAktionen(was) { return [["Melden", () => meldenFragen(was), "melden"], [zwei((was.name || "Person") + " blockieren", "Block " + (was.name || "person")), () => blockierenFragen(was.uid, was.name), "blockieren", true]]; }
 
 /* Konto löschen: Google fragt die Anmeldung noch einmal ab (Firebase verlangt das), erst danach wird gelöscht. */
 function kontoWegFragen() { S.wegFrage = null; S.dialog = { art: "konto-weg", lokal: true }; render(); }

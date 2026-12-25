@@ -108,7 +108,7 @@ function zusammenDialog(D, zu) {
     doppelt ? h("p", { class: "klein zusammen-achtung", "data-k": "zus-doppelt" }, doppelt === 1 ? "In einer Vorlage stehen beide. Dort kommt die Übung danach zweimal vor." : "In " + doppelt + " Vorlagen stehen beide. Dort kommt die Übung danach zweimal vor.") : null,
     knopf("Zusammenlegen", () => { const id = u.id, ziel = z.id; S.dialog = null;
       if (uebungZusammenlegen(id, ziel)) { rueckMerken("Zusammengelegt.", () => { uebungTrennen(id); zeige("uebung", { id }); }); zeige("uebung", { id: ziel }); } else render(); }, "zus-ja", "haupt breit"),
-    knopf("Andere wählen", () => { D.ziel = null; render(); }, "zus-andere", "zweit breit"), knopf("Abbrechen", zu, "zus-nein", "text-knopf breit")];
+    knopf("Andere wählen", () => { D.ziel = null; render(); }, "zus-andere", "zweit breit"), knopf("Abbrechen", zu, "zus-nein", "zweit breit")];
 }
 function zusammengelegtTeil(uid) {
   const l = zusammengelegtMit(uid); if (!l.length) return null;

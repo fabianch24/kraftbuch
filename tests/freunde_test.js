@@ -68,5 +68,14 @@ await tr(a,'handy1');await a.waitForTimeout(3000);await tr(c,'tablet1');await c.
 const nutzer=await a.evaluate(()=>__kb.S.nutzer.uid),monate=await L.admin('nutzer/'+nutzer+'/daten');
 const inWolke=(monate.documents||[]).filter(d=>/gym-t-/.test(d.name)).flatMap(d=>Object.keys(d.fields.trainings.mapValue.fields||{}));
 ok(inWolke.includes('handy1')&&inWolke.includes('tablet1'),'zweites Gerät überschreibt kein Training ('+inWolke.join(',')+')');
+// ab 3.227: ohne Netz bleibt nichts hängen, nachgeholt wird, sobald wieder Netz da ist
+const zahl=async()=>((await L.admin('feed')).documents||[]).length, vorher=await zahl();
+await a.context().setOffline(true);await teilen(a,'Funkloch');await a.click(k('posten-los'));await a.waitForTimeout(3500);
+ok(!(await a.locator(k('posten-los')).count())&&/kein gutes Netz/.test(await txt(a,5000)),'ohne Netz posten: Blatt zu, Hinweis statt „Wird gepostet …“');
+await a.context().setOffline(false);await a.waitForTimeout(8000);ok((await zahl())===vorher+1,'der Beitrag kommt nach, sobald wieder Netz da ist');
+await a.evaluate(()=>{__kb.zeige('feed');return __kb.feedLaden(false,true)});await a.waitForTimeout(3000);
+await a.context().setOffline(true);const vor=await a.locator('article.post').count();await a.locator('[data-k^="post-menue-"]').first().click();await a.locator('[data-k^="post-loeschen-"]').first().click();await a.click(k('post-loeschen-ja'));await a.waitForTimeout(11000);
+ok(!(await a.locator(k('post-loeschen-ja')).count())&&(await a.locator('article.post').count())===vor-1,'ohne Netz löschen: Frage zu, Beitrag weg');
+await a.context().setOffline(false);await a.waitForTimeout(8000);ok((await zahl())===vorher,'gelöscht, sobald wieder Netz da ist');
 console.log([...a.fehler,...b.fehler].filter(x=>!/Service Worker|404/.test(x)));
 await br.close();s.close();fs.rmSync(W,{recursive:true,force:true});console.log(fehler?fehler+' Fehler':'Freunde: alles ok');process.exit(fehler?1:0);})();
