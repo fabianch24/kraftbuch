@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.224.0 (25.12.2026): Übungsvideo Kurzhantelcurls
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
 ## 3.223.0 (25.12.2026): Eigene Namen bleiben auf Englisch, wie sie sind
 - Vorher wurde Selbstgetipptes in Listen und zusammengesetzten Zeilen teils mitübersetzt („Testzug am Turm“ → „Testzug on Turm“).
 - Jetzt bleiben eigene Übungen, Vorlagen, Ordner, Trainingsnamen, Notizen, Mahlzeiten, Personen und Beiträge und Kommentare von Freunden unverändert, auch beim Vorlesen, in Rückfragen und auf Bildern. Eingebautes ist weiter englisch.

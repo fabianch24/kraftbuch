@@ -14,5 +14,6 @@ Store-tauglich ist nur ein Video, das **allein aus Text** entsteht: nie ein RepD
 - trizeps-kabel (24.12.2026)
 - lh-rudern (25.12.2026, aus Fabians Gemini-Text-Ablauf über „Koordinator“; im Repo nicht nachweisbar)
 - facepull (25.12.2026, ebenso)
+- kh-curls (25.12.2026, ebenso)
 
 Alle anderen Dateien in `media/` sind aus RepDB-Bildern entstanden und müssen vor dem Einreichen heraus.
