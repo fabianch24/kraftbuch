@@ -35,6 +35,8 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - Teilen per Link (`src/46-teilen.js`, `#teilen=…`): fremde Eingabe nur über `teilPruefen`, Übernehmen legt immer Neues an; neue mitzuteilende Felder in `teilPaket` und `teilPruefen`. Am echten iPhone noch nicht geprüft.
 - Abschluss nach dem Training (ab 3.211): Daten aus `trainingRueckmeldung`/`naechstesKurz` (`20-training.js`), Zeile in `rueckZeile` (`30-ansichten.js`). „Das letzte Mal“ heißt mindestens ein Arbeitssatz (`arbeitssatz` in `10-kern.js`), nur Aufwärmen zählt nicht.
 
+- Sonderfälle (ab 3.217, Test `tests/sonderfaelle_test.js`): Wer Sätze oder Übungen im laufenden Training einfügt, löscht oder verschiebt, tut das in `mitZeigern` (Stoppuhr, „Als Nächstes“, Reserve-Frage merken sich Stellen). Nach Entfernen `ssAufraeumen`. Vorschlag und „Zuletzt“ vergleichen Aufwärm-, Drop- und normale Sätze getrennt. Vorlage aus Training nur über `uebungenAus`. Tauschen über `tauschWahl` (fragt, wenn schon Sätze fertig sind).
+
 ## Plan (`src/37-plan.js`)
 - Welcher Plantag dran ist: nur über `planNaechster(P)`/`planTage(P)` lesen, über `planWeiter` setzen (`30-ansichten.js`); gelöschte Tage bleiben in `P.tage`. „Tag N“ mit `tagWort(i)`.
 - Neuer Plan behält eigene Änderungen (`planEigenes`, `eigenesAnwenden`, `planZurueckholen`). `v.basis` merkt den Vorschlag der App; neue Felder an Vorlagen-Übungen in `EIGEN_FELDER`. Alter Plan in `S.db.plan.vorher` (eine Stufe).

@@ -1,5 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.217.0 (25.12.2026): Supersatz, Dropsatz, Stoppuhr und Tauschen im Training
+Die Sonderfälle einzeln durchgespielt (tests/sonderfaelle_test.js).
+- **Dropsatz:** schlägt leichteres Gewicht vor (wie beim letzten Mal, sonst etwa 20 Prozent weniger, mit Hilfe mehr Hilfe), keine Pause und keine Reserve-Frage dazwischen. Der normale Satz danach nimmt wieder das Arbeitsgewicht. Vorher stand beim Dropsatz dasselbe Gewicht, die Pause lief, und danach kam das leichte Gewicht.
+- **Supersatz:** Aufwärmsätze wechseln nicht zum Partner, ein fertiger Partner wird übersprungen, „Als Nächstes“ zeigt den richtigen. Bleibt eine Übung allein, ist der Supersatz aufgelöst (vorher leere Marke „Supersatz mit“). Eine dritte Übung schließt hinten an.
+- **Übung tauschen nach fertigen Sätzen:** Frage, ob die fertigen Sätze bei der alten Übung bleiben (vorher galten sie still für die neue, samt Rekorden). Tausch gegen Zeit-Übung nimmt deren Bereich (vorher „8 Sekunden“). Die Vorlage bleibt, wenn nur der Rest getauscht wurde.
+- **Stoppuhr:** bleibt bei ihrem Satz, wenn Übungen verschoben oder gelöscht werden; der Haken nimmt die laufende Zeit (vorher lief sie unsichtbar weiter und keine andere ließ sich starten).
+- **„Nochmal so trainieren“ und „Als Vorlage“:** Supersatz und Wiederholungsbereich bleiben, Aufwärmsätze werden nicht mehr zu Arbeitssätzen.
+
 ## 3.216.0 (25.12.2026): Einstellungen springen nach Netzabbruch nicht mehr zurück
 Ein GitHub-Lauf war einmal rot („alte Fassung gewinnt“). Das war ein echter, seltener Fehler, kein wackliger Test.
 - Ursache: Geht beim Hochladen nur die Antwort verloren (Funkloch, App geschlossen), steht der Stand oben, das Gerät weiß es aber nicht. Beim nächsten Abgleich hielt es ihn für noch nicht gesehen und konnte eine neuere Einstellung (Zielgewicht, Favorit, Gewichtsschritt …) auf den alten Wert zurücksetzen, auch die eigene. Trainings, Vorlagen, Essen und Plan waren nicht betroffen, sie haben eine eigene Änderungszeit.

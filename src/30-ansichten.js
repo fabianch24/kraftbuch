@@ -447,7 +447,7 @@ function uebungSchieben(a, i, d) {
 function schiebeKnopf(xi, d) {
   const a = S.aktiv.uebungen, geht = uebungSchieben([...a], xi, d) != null;
   return h("button", { type: "button", class: "knopf zweit breit", "data-k": d < 0 ? "ue-hoch" : "ue-runter", "aria-disabled": geht ? "false" : "true", onclick: () => {
-    const x = a[xi], neu = uebungSchieben(a, xi, d); if (neu == null) return;
+    const x = a[xi], neu = mitZeigern(() => uebungSchieben(a, xi, d)); if (neu == null) return;
     S.dialog.xi = neu; S.rirFrage = null; sichern(); render(); ansage(uebung(x.u).name + " ist jetzt Nummer " + (neu + 1) + " von " + a.length); } }, d < 0 ? "Nach oben" : "Nach unten");
 }
 // ab 3.31 (Fabian: „Notizen je Übung, z. B. Sitzposition, die bei jedem Workout mitkommen, freiwillig“): eine dauerhafte Notiz je Übung (S.db.notizen[uebungsId]),
@@ -622,7 +622,7 @@ function viewTraining() {
     trainingsNotizFertig(tr), // ab 3.44
     S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name),
       h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, istRekord(x.u, s) ? h("span", { class: "gold" }, " · Rekord") : null))))),
-    h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: tr.uebungen.map((x) => ({ u: x.u, saetze: x.saetze.length, ziel: x.ziel, pause: x.pause, pausen: x.saetze.map((s) => s.pause || null) })) }), "nochmal", "haupt breit"),
+    h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: uebungenAus(tr) }), "nochmal", "haupt breit"),
       h("div", { class: "knopf-reihe", "data-k": "tr-weiter" }, // ab 3.187: Teilen nebeneinander statt drei breiter Knöpfe
         knopf([ic("leute"), "Posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "tr-posten", "zweit"),
         knopf([ic("teilen"), "Als Bild"], () => trainingTeilen(tr), "tr-teilen", "zweit"), // ab 3.36
@@ -896,7 +896,7 @@ function viewVorlage() {
             offen ? null : h("span", { class: "klein leise v-kurz", "data-k": "v-kurz-" + i }, kurz(x).map((t, j) => [j ? " · " : "", h("span", null, t)])),
             !offen && verbunden ? h("span", { class: "klein v-ss" }, "Supersatz mit der nächsten Übung") : null))),
         h("button", { type: "button", class: "text-knopf klein", "data-k": "v-hoch-" + i, "aria-label": "Nach oben", disabled: i === 0, onclick: () => offenBleibt(() => { [v.uebungen[i - 1], v.uebungen[i]] = [v.uebungen[i], v.uebungen[i - 1]]; }) }, ic("hoch")),
-        h("button", { type: "button", class: "text-knopf klein rot", "data-k": "v-weg-" + i, "aria-label": "Entfernen", onclick: () => offenBleibt(() => { v.uebungen.splice(i, 1); }) }, ic("x"))),
+        h("button", { type: "button", class: "text-knopf klein rot", "data-k": "v-weg-" + i, "aria-label": "Entfernen", onclick: () => offenBleibt(() => { v.uebungen.splice(i, 1); ssAufraeumen(v.uebungen); }) }, ic("x"))),
       offen ? [variantenAuswahl(uebung(x.u), (id) => { x.u = id; aend(); render(); }, "v-varianten-" + i),
       h("div", { class: "vorlage-werte" },
         h("div", { class: "feld" }, h("span", { class: "klein leise" }, "Sätze"), saetzeWahl(x, i)),
@@ -1164,7 +1164,7 @@ function dialog() {
   if (D.art === "wahl") {
     const liste = h("div", { class: "wahl-liste", "data-k": "wahl-liste" });
     const zeileVon = (u, vor, unter) => { const an = D.gew.includes(u.id);
-      return h("button", { type: "button", class: "zeile ue-zeile" + (an ? " an" : ""), "data-k": "wahl-" + (vor || "") + u.id, "aria-pressed": an ? "true" : "false", onclick: () => { if (D.einzeln) { if (D.plan) planTauschen(D.tag, D.xi, bevorzugteVariante(u.id)); else tauschen(D.xi, bevorzugteVariante(u.id)); S.dialog = null; return render(); } D.gew = an ? D.gew.filter((x) => x !== u.id) : [...D.gew, u.id]; fuellen(); los.textContent = D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen"; } }, daumen(u.id),
+      return h("button", { type: "button", class: "zeile ue-zeile" + (an ? " an" : ""), "data-k": "wahl-" + (vor || "") + u.id, "aria-pressed": an ? "true" : "false", onclick: () => { if (D.einzeln) { if (D.plan) { planTauschen(D.tag, D.xi, bevorzugteVariante(u.id)); S.dialog = null; } else tauschWahl(D.xi, bevorzugteVariante(u.id)); return render(); } D.gew = an ? D.gew.filter((x) => x !== u.id) : [...D.gew, u.id]; fuellen(); los.textContent = D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen"; } }, daumen(u.id),
         h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, unter || listenUnter(u))), h("span", { class: "auswahl" }, an ? ic("haken") : null)); };
     const vorab = () => { const e = ersatzTeil(D, zeileVon) /* ab 3.163 */, z = zuletztTeil(D, zeileVon); /* ab 3.77 */ return e.length && !z.length ? [...e, h("p", { class: "wahl-titel klein leise fett" }, "Alle Übungen")] : [...e, ...z]; };
     const fuellen = () => liste.replaceChildren(...vorab(), ...mitMehr(uebungenTreffer(D.suche || "", D.gruppe), (u) => zeileVon(u)), ...uebersetzt([nichtsGefunden(D.suche || "", D.gruppe, () => { D.gruppe = null; render(); }, () => { S.dialog = { art: "neu-uebung", gruppe: D.gruppe || "Brust", geraet: "lh", name: (D.suche || "").trim(), zurueck: D }; render(); }), seltenKnopf(D.suche || "", D.gruppe, () => fuellen())].filter(Boolean)));
@@ -1187,6 +1187,12 @@ function dialog() {
     inhalt = [h("h2", null, "Training verwerfen?"), h("p", { class: "leise" }, "Alle Sätze dieses Trainings gehen verloren."), knopf("Verwerfen", trainingVerwerfen, "verwerfen-ja", "rot breit"), knopf("Abbrechen", zu, "verwerfen-nein", "zweit breit")];
   } else if (D.art === "loeschen") {
     inhalt = [h("h2", null, "Training löschen?"), h("p", { class: "leise" }, "Es verschwindet aus Verlauf, Kurven und Rekorden."), knopf("Löschen", () => trainingLoeschen(D.id), "loeschen-ja", "rot breit"), knopf("Abbrechen", zu, "loeschen-nein", "zweit breit")];
+  } else if (D.art === "tauschwie") { // ab 3.217
+    const x = S.aktiv.uebungen[D.xi], alt = uebung(x.u).name, n = x.saetze.filter((s) => s.ok).length;
+    inhalt = [h("h2", null, uebung(D.u).name), h("p", { class: "leise", "data-k": "tauschwie-text" }, n === 1 ? zwei("Ein Satz ist schon fertig. Wo hast du ihn gemacht?", "One set is already done. Where did you do it?") : zwei(n + " Sätze sind schon fertig. Wo hast du sie gemacht?", n + " sets are already done. Where did you do them?")),
+      knopf(zwei("Bei " + alt + ", nur den Rest tauschen", "On " + alt + ", swap only the rest"), () => { tauschTeilen(D.xi, D.u); render(); }, "tausch-rest", "haupt breit"),
+      knopf(zwei("Alles bei " + uebung(D.u).name + " eintragen", "Log everything as " + uebung(D.u).name), () => { S.dialog = null; tauschen(D.xi, D.u); render(); }, "tausch-alle", "zweit breit"),
+      knopf("Abbrechen", zu, "tausch-nein", "text-knopf breit")];
   } else if (D.art === "satzart") {
     const x = S.aktiv.uebungen[D.xi], s = x.saetze[D.si], jetztArt = s.art || "n";
     inhalt = [h("h2", null, "Satz " + (D.si + 1)),

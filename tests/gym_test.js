@@ -63,6 +63,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
 const NEBENTESTS = [
   ['eintragen_test', [], 'Sätze eintragen ohne Wischen'], // ab 3.209
+  ['sonderfaelle_test', [], 'Supersatz, Dropsatz, Stoppuhr, Tauschen'], // ab 3.217
   ['zusammenlegen_test', [], 'Übungen zusammenlegen'], // ab 3.186, so läuft es auch vor jedem Veröffentlichen
   ['bedienbar_test', [], 'Tastatur, Vorlesen, große Schrift'], // ab 3.193
   ['sicherung_test', [], 'Sicherung als Datei'], // ab 3.199
@@ -1733,7 +1734,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(unten <= 500, 'Tastatur: „Hinzufügen“ liegt über der Tastatur (' + Math.round(unten) + ')');
     await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.click(k('dialog-zu'));
     // ab 3.189: getauschte Übung nimmt ihre Aufwärmsätze mit in die Vorlage
-    await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.fill(k('wahl-suche'), 'Langhantelrudern'); await p.click(k('wahl-lh-rudern'));
+    await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.fill(k('wahl-suche'), 'Langhantelrudern'); await p.click(k('wahl-lh-rudern')); await p.click(k('tausch-alle')); // ab 3.217: es waren schon Sätze fertig
     await p.click(k('ue-menue-1')); await p.click(k('ue-aufwaermen')); await satz(p, 1, 0, '20', '8'); // der neue Aufwärmsatz steht vorn
     await beenden(p); await p.click(k('pa-ansehen')); await p.click(k('pa-ja'));
     ok(await p.evaluate(() => window.__kb.S.db.vorlagen.vb.uebungen[0].aw === 3), 'Übernehmen schreibt die Aufwärmsätze in die Vorlage');

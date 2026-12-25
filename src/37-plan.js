@@ -315,7 +315,7 @@ function planAktuell(o) {
   return S.planEntwurf.plan;
 }
 function planTauschen(ti, xi, u) { const x = S.planEntwurf.plan.tage[ti].uebungen[xi], von = x.vorschlag || x.u; S.planTausch = S.planTausch || {}; S.planTausch[von] = u; if (u !== von) x.vorschlag = von; else delete x.vorschlag; x.u = u; S.planEntwurf.geaendert = true; }
-function planWeg(ti, xi) { const x = S.planEntwurf.plan.tage[ti].uebungen.splice(xi, 1)[0]; if (x && !S.planEntwurf.plan.tage.some((t) => t.uebungen.some((y) => (y.vorschlag || y.u) === (x.vorschlag || x.u)))) { S.planTausch = S.planTausch || {}; S.planTausch[x.vorschlag || x.u] = null; } S.planEntwurf.geaendert = true; render(); }
+function planWeg(ti, xi) { const x = S.planEntwurf.plan.tage[ti].uebungen.splice(xi, 1)[0]; ssAufraeumen(S.planEntwurf.plan.tage[ti].uebungen); if (x && !S.planEntwurf.plan.tage.some((t) => t.uebungen.some((y) => (y.vorschlag || y.u) === (x.vorschlag || x.u)))) { S.planTausch = S.planTausch || {}; S.planTausch[x.vorschlag || x.u] = null; } S.planEntwurf.geaendert = true; render(); }
 // Plan besser bearbeiten (ab 3.9, Fabians Wunsch): verschieben, Sätze ändern, Supersatz mit der nächsten Übung
 function planVerschieben(ti, xi, d) { if (umstellen(S.planEntwurf.plan.tage[ti].uebungen, xi, xi + d)) { S.planEntwurf.geaendert = true; render(); } }
 function planSaetze(ti, xi, d) { const x = S.planEntwurf.plan.tage[ti].uebungen[xi]; x.saetze = Math.min(12, Math.max(1, (x.saetze || 3) + d)); S.planEntwurf.geaendert = true; render(); }

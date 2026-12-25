@@ -292,10 +292,11 @@ function naechsterSatz() {
   const A = S.aktiv; if (!A) return null; const offen = (x) => x.saetze.findIndex((s) => !s.ok);
   // ab 3.130: nach dem zuletzt abgehakten Satz weiter (vorher sprang die Leiste zurück zur ersten offenen Übung oder zum ausgelassenen Aufwärmsatz)
   const [fx, fs] = A.letzter || [], f = A.uebungen[fx];
-  const danach = f && !f.ss && f.saetze[fs] && f.saetze[fs].ok ? f.saetze.findIndex((s, i) => i > fs && !s.ok) : -1;
-  let xi = danach >= 0 ? fx : A.uebungen.findIndex((x) => x.saetze.some((s) => s.ok) && offen(x) >= 0);
+  // ab 3.217: im Supersatz dieselbe Reihenfolge wie beim Rücken zum nächsten Satz (vorher stand nach der Runde oft der falsche Partner da)
+  const dn = f && f.saetze[fs] && f.saetze[fs].ok ? satzDanach(fx, fs) : null;
+  let xi = dn ? dn.xi : A.uebungen.findIndex((x) => x.saetze.some((s) => s.ok) && offen(x) >= 0);
   if (xi < 0) xi = A.uebungen.findIndex((x) => offen(x) >= 0); if (xi < 0) return null;
-  const x = A.uebungen[xi], si = danach >= 0 ? danach : offen(x), v = vorschlag(x, si) || {}, e = standardBereich(x.u).einheit;
+  const x = A.uebungen[xi], si = dn ? dn.si : offen(x), v = vorschlag(x, si) || {}, e = standardBereich(x.u).einheit;
   const wert = e === "wdh" ? (v.kg ? (istHilfe(x.u) ? "Hilfe " : "") + gewText(x.u, v.kg) + " × " : "") + (v.wdh || "") : (v.wdh || "") + (e === "s" ? " s" : " min");
   return { name: uebung(x.u).name, wert: String(wert).trim() };
 }
@@ -1077,8 +1078,8 @@ function satzKurz(uid, s, eng) {
 function rueckMerken(text, fn) { S.rueck = fn; S.hinweis = [text]; }
 function rueckgaengig() { const fn = S.rueck; S.rueck = null; S.hinweis = null; if (fn) fn(); render(); }
 function aktivMerken(text) {
-  if (!S.aktiv) return; const id = S.aktiv.id, vorher = JSON.parse(JSON.stringify(S.aktiv.uebungen));
-  rueckMerken(text, () => { if (S.aktiv && S.aktiv.id === id) { S.aktiv.uebungen = vorher; sichern(); } });
+  if (!S.aktiv) return; const id = S.aktiv.id, vorher = JSON.stringify({ uebungen: S.aktiv.uebungen, stoppuhr: S.aktiv.stoppuhr || null, letzter: S.aktiv.letzter });
+  rueckMerken(text, () => { if (S.aktiv && S.aktiv.id === id) { Object.assign(S.aktiv, JSON.parse(vorher)); sichern(); } }); // ab 3.217 mit Stoppuhr, sonst zeigte sie nach dem Zurücknehmen auf den falschen Satz
 }
 function trainingMerken(id) {
   const alt = S.db.trainings[id]; if (!alt) return; const kopie = JSON.parse(JSON.stringify(alt)), plan = aktiverPlan(), pid = plan && plan.id, dran = plan && plan.naechster;
@@ -1230,6 +1231,8 @@ function satzHalten(xi, si, tun) {
 // Der nächste offene Satz nach diesem: im Supersatz beim Partner, sonst in derselben Übung, dann in den Übungen darunter.
 function satzDanach(xi, si) {
   const a = S.aktiv.uebungen, x = a[xi], offen = (j, ab = 0) => { const k = a[j] ? a[j].saetze.findIndex((s, i) => i >= ab && !s.ok) : -1; return k < 0 ? null : { xi: j, si: k }; };
+  const dann = x && x.saetze[si + 1]; if (dann && !dann.ok && dann.art === "d") return { xi, si: si + 1 }; // ab 3.217: Dropsatz sofort
+  if (x && x.saetze[si] && x.saetze[si].art === "w") { const w = offen(xi, si + 1); if (w) return w; } // Aufwärmsätze am Stück
   if (x && x.ss) { const g = a.map((y, j) => j).filter((j) => a[j].ss === x.ss), reihe = [...g.filter((j) => j > xi), ...g.filter((j) => j <= xi)]; for (const j of reihe) { const n = offen(j); if (n) return n; } }
   let n = offen(xi, si + 1); for (let j = xi + 1; !n && j < a.length; j++) n = offen(j); return n;
 }
@@ -1306,7 +1309,7 @@ function sortierListe(von, x0, y0, id) {
   const bew = (ev) => { y = ev.clientY; setzen(); }, halt = (ev) => ev.preventDefault();
   const ende = (ev) => { cancelAnimationFrame(lauf); document.removeEventListener("pointermove", bew); document.removeEventListener("pointerup", ende); document.removeEventListener("pointercancel", ende); document.removeEventListener("touchmove", halt);
     const klick = (c) => { c.stopPropagation(); c.preventDefault(); }; document.addEventListener("click", klick, true); setTimeout(() => document.removeEventListener("click", klick, true), 0);
-    bl.remove(); if (ev.type !== "pointercancel" && ziel !== von && S.aktiv === A && umstellen(A.uebungen, von, ziel)) { S.rirFrage = null; sichern(); render();
+    bl.remove(); if (ev.type !== "pointercancel" && ziel !== von && S.aktiv === A && mitZeigern(() => umstellen(A.uebungen, von, ziel))) { S.rirFrage = null; sichern(); render();
       setTimeout(() => { const el = document.querySelector('[data-k="ue-' + ziel + '"]'); if (el) { el.scrollIntoView({ block: "center" }); el.classList.remove("zeigen"); void el.offsetWidth; el.classList.add("zeigen"); } }); } };
   document.addEventListener("pointermove", bew); document.addEventListener("pointerup", ende); document.addEventListener("pointercancel", ende); document.addEventListener("touchmove", halt, { passive: false });
   setzen(); lauf = requestAnimationFrame(rolle);
