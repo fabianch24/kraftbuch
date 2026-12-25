@@ -69,6 +69,13 @@ Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über d
 5. Prüfen: In der Liste stehen acht Ausnahmen für `daten`. Danach in der App abgleichen, unter Einstellungen steht „Gesichert“. Zurücknehmen: in derselben Liste ⋮ › Löschen.
 6. Hier streichen und ins Gedächtnisnetz als erledigt eintragen.
 
+**Neue Firestore-Regeln einsetzen** (Fabian am 25.12.: Ja; kostenlos, ändert keine Daten). Die App ab 3.237 ist darauf vorbereitet, ältere Versionen gehen damit weiter (beides im Emulator geprüft).
+1. Datei `firestore-regeln-neu-2026-12-25.txt` nehmen: Drive Claude/Kraftbuch oder Projektdateien unter `kraftbuch/`.
+2. console.firebase.google.com › Projekt `fabians-kraftbuch` (nicht `prufungstrainer`) › Firestore Database › Regeln. Den jetzigen Text zuerst sichern und mit `firestore.rules` im Repo vergleichen. Weicht er ab, nicht ersetzen, sondern die Abweichung klären.
+3. Alles durch den Inhalt der Datei ersetzen, „Veröffentlichen“.
+4. Prüfen: Kraftbuch öffnen, Feed und Freunde laden. Zurück geht es mit dem gesicherten Text.
+5. Danach `firestore.rules` im Repo durch die Datei ersetzen, `node tests/regeln_test.mjs` laufen lassen, den Punkt „Stark“ in doku/ideen.md und diesen Abschnitt streichen, im Gedächtnisnetz als erledigt eintragen.
+
 Bericht für Fabian: Claude Doc „Kraftbuch – Stand & Aufgaben“ https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo
 
 ## Regeln für alle Projekte (Kurzfassung)
