@@ -141,6 +141,9 @@ document.addEventListener("click", (e) => {
   e.preventDefault(); const name = a.download;
   fetch(a.href).then((r) => r.blob()).then((b) => alsDatei(b, name)).then((uri) => Share.share({ title: name, files: [uri] })).catch((x) => { if (abbruch(x).name !== "AbortError") still(x); });
 }, true);
+// Sicherung und Tabelle laden: Android graut Dateien aus, deren Art das Handy nicht kennt (aus Mail oder Messenger oft „octet-stream“, .json vor Android 10).
+// Darum dort alle Dateien wählbar machen; ob die Datei passt, prüft die Web-App beim Lesen.
+if (ANDROID) document.addEventListener("click", (e) => { const f = e.target; if (f.type === "file" && !/image/.test(f.accept)) f.accept = ""; }, true);
 // Die Netlify-Funktionen erlauben nur die eigene Webseite. Über das Betriebssystem gestellt, gilt diese Browser-Sperre nicht; der Ausweis der Person bleibt Pflicht.
 const webFetch = window.fetch.bind(window);
 window.fetch = async (ziel, o = {}) => {

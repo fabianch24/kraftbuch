@@ -1,6 +1,6 @@
 # App Store und Google Play: alles für den Tag der Veröffentlichung
 
-Stand 25.12.2026, App-Version 3.226.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
+Stand 25.12.2026, App-Version 3.234.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
 
 ## 1. Was noch von Fabian kommt
 | Was | Wozu | Wohin |
@@ -29,7 +29,7 @@ Stand 25.12.2026, App-Version 3.226.0. Reihenfolge: erst Apple, dann Google. Nic
 | Kein nachgeladener Programmcode (Apple 2.5.2) | erfüllt, Selbst-Update ist in der Hülle aus | `updatePruefen` |
 
 ## 3. Zwei Funde
-**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen). **Ausnahme: `latziehen.mp4`, `trizeps-kabel.mp4` (24.12.), `lh-rudern.mp4`, `facepull.mp4` und `kh-curls.mp4` (25.12.) sind nur aus Text entstanden, ohne Bild-Vorlage, und dürfen bleiben.** Bei den dreien vom 25.12. stützt sich das auf den Ablauf in Gemini, im Repo ist es nicht nachweisbar. Liste und Ablauf für weitere: doku/uebungsvideos.md.
+**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen). **Ausnahme: `latziehen.mp4`, `trizeps-kabel.mp4` (24.12.), `lh-rudern.mp4`, `facepull.mp4`, `kh-curls.mp4` und `rdl.mp4` (25.12.) sind nur aus Text entstanden, ohne Bild-Vorlage, und dürfen bleiben.** Bei den vieren vom 25.12. stützt sich das auf den Ablauf in Gemini, im Repo ist es nicht nachweisbar. Liste und Ablauf für weitere: doku/uebungsvideos.md.
 
 **Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026) verlangen für Apps mit Nutzern in EU, Schweiz und Großbritannien den bezahlten Zugang; außerdem darf sich die App damit nicht an Menschen unter 18 richten. Betroffen: Essensfoto immer, Studienfragen und Plan-Rückmeldung nur als Ersatz hinter Groq und Cloudflare. Wege: bezahlter Schlüssel, oder Essensfoto in der Store-App weglassen und Gemini aus der Reihenfolge in `ki/kern.mjs` nehmen.
 
@@ -138,24 +138,24 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
 ## 7. App-Hülle: Stand und restliche Schritte
-**Stand 25.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (Testversion zuletzt 3.226.0, Store-Datei 3.204.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die laufende Pausenuhr ist nur mit nachgebautem Android geprüft (`PausenuhrTest`), wie sie auf dem Sperrbildschirm aussieht, hat noch niemand gesehen; der Emulator stürzte in der Cloud vorher ab. Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
+**Stand 25.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (Testversion zuletzt 3.234.0, Store-Datei 3.204.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die laufende Pausenuhr ist nur mit nachgebautem Android geprüft (`PausenuhrTest`), wie sie auf dem Sperrbildschirm aussieht, hat noch niemand gesehen; der Emulator stürzte in der Cloud vorher ab. Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
 
 | Was eine Web-App nicht kann | In der Hülle |
 |---|---|
 | Pausenende bei gesperrtem Handy | Mitteilung mit Ton, vom Betriebssystem geplant, nennt den nächsten Satz, auch im Supersatz. Vor einem Dropsatz kommt keine. Schalter unter Einstellungen › Training |
 | Pause auf dem Sperrbildschirm | Android: stille Mitteilung mit herunterzählender Uhr und nächstem Satz, ab Android 16 als Live-Update. Verschwindet beim Ende, bei „Weiter“ und mit dem Training. iPhone fehlt noch |
 | Gesundheitsdaten | Android: Health Connect, zwei freiwillige Schalter unter Einstellungen (Gewicht lesen, fertige Trainings eintragen). iPhone: weiter über Kurzbefehle |
-| Start ohne Netz | alles liegt in der App, keine Offline-Hilfe nötig |
+| Start ohne Netz | alles liegt in der App, auch Bilder, Videos und Firebase. Kein Service Worker, damit kommt er der App-Version nie in die Quere |
 | Zurück | Android-Geste und -Taste: Dialog zu, Seite zurück, Startseite, Hintergrund. iPhone: Wischen vom Rand |
 | Ränder, Statusleiste | bis an den Rand, Schrift der Statusleiste passend zu Hell und Dunkel |
-| Teilen und Dateien | Teilen-Menü des Handys für Links, Bilder, Sicherung, Tabelle |
+| Teilen und Dateien | Teilen-Menü des Handys für Links, Bilder, Sicherung, Tabelle. Beim Laden sind auf Android alle Dateien wählbar, sonst wären manche aus Mail oder Messenger grau |
 | Trainingszeiten im Kalender | Android: öffnet die Kalender-App mit einem ausgefüllten wöchentlichen Termin, ohne Erlaubnis. Erinnerung stellt man dort ein. iPhone: Kalenderdatei über das Teilen-Menü; ob iOS dort den Kalender anbietet, muss am Mac oder iPhone geprüft werden |
 | Hinweise zu Safari, Chrome und Home-Bildschirm | erscheinen in der App nicht |
 | Links aus Einladungen | öffnen die App, sobald die zwei Dateien unten auf der Webseite liegen |
 | Trainings sicher auf dem Gerät | zweite Kopie als Datei, falls iOS den Browser-Speicher leert oder der Stand beschädigt ist. Eine gute Kopie wird nie mit einem beschädigten Stand überschrieben |
 | Problem melden | öffnet das Mailprogramm des Handys, im Text steht „Store-App“. Ohne Mailprogramm geht „Text kopieren“ |
-| Selbst-Update (Apple 2.5.2) | abgeschaltet |
-| KI-Videos | nur die fünf storetauglichen (Latziehen, Trizepsdrücken am Kabel, Langhantelrudern, Face Pulls, Kurzhantelcurls); die 10 älteren zeigt nur die Webseite |
+| Selbst-Update (Apple 2.5.2) | abgeschaltet, Neues kommt nur mit einer neuen App-Version. Sie lässt sich über die alte installieren; im Nachbau blieben von 3.204, 3.217 und 3.226 alle Trainings, Einstellungen und eine laufende Pause erhalten |
+| KI-Videos | nur die sechs storetauglichen (Latziehen, Trizepsdrücken am Kabel, Langhantelrudern, Face Pulls, Kurzhantelcurls, Rumänisches Kreuzheben); die 10 älteren zeigt nur die Webseite |
 
 ### Kann Claude (ohne Kosten, der Reihe nach)
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
@@ -199,7 +199,7 @@ Beide Dateien kommen in `bauen.py` unter `website/.well-known/`, sobald die Kont
 - `apple-app-site-association` (ohne Endung, als JSON ausliefern): `{"applinks":{"details":[{"appIDs":["<Team-ID>.de.kraftbuch.app"],"components":[{"/":"/","#":"freund-*"},{"/":"/einladung.html","#":"freund-*"},{"/":"/","#":"teilen=*"},{"/":"/teilen.html","#":"teilen=*"},{"/":"/","#":"health=*"}]}]}}`
 
 ### Am Tag der Veröffentlichung
-1. Gemini klären. **Die 10 älteren KI-Videos aus `media/` nehmen** (nicht latziehen, trizeps-kabel, lh-rudern, facepull und kh-curls, Abschnitt 3). In der App sind sie schon jetzt nicht enthalten.
+1. Gemini klären. **Die 10 älteren KI-Videos aus `media/` nehmen** (nicht latziehen, trizeps-kabel, lh-rudern, facepull, kh-curls und rdl, Abschnitt 3). In der App sind sie schon jetzt nicht enthalten.
 2. Beide Store-Dateien bauen (`huelle/LIESMICH.md`). Vorgaben: Apple Xcode 26 oder neuer, Capacitor 9 braucht Xcode 27. Google Ziel Android 16 (API 36), unsere App zielt auf 37.
 3. Apple über TestFlight testen, Google über den geschlossenen Test.
 4. In der Play Console erklären: Wecker-Erlaubnis `SCHEDULE_EXACT_ALARM` („Ton am Ende der Satzpause, vom Nutzer gestartet“) und Gesundheits-Apps (Abschnitt 5).

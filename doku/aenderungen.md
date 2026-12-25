@@ -1,5 +1,54 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.234.0 Laufen im Alltag
+- Wochenkarte und Trainingskalender zeigen Läufe als Punkt (mit Anzahl und Kilometern). Tag nur mit Lauf antippen öffnet den Lauf.
+- „Lauf eintragen“ ist kurz: Datum, Strecke, Zeit, Puls, Speichern. Runden, Gefühl, Notiz, Puls max und Höhenmeter klappen auf.
+- Laufen: eine Zeile „Dauerlauf, letzte 4 Wochen: Tempo, schneller/langsamer als davor“.
+
+## 3.233.0 (25.12.2026): Funde aus der Prüfung 3.220 bis 3.232
+- Update von einer Version vor 3.228 (Herunterziehen oder „Nach Update suchen“): Die App ging danach ohne Netz nicht auf, bis sie noch einmal mit Netz geöffnet war. Der Speicher wird jetzt nachgefüllt.
+- Auf Englisch gespeicherte Tabelle wieder laden: Aus jeder Übung wurde eine zweite, eigene. Jetzt bleiben es dieselben.
+- Schmales Handy (320 Pixel) auf Englisch: „Finished“ lag über „Templates“.
+
+## 3.232.0 (25.12.2026): Dropsätze und Supersätze bleiben erhalten
+- Vorlage und Plan merken sich, welcher Satz ein Dropsatz war; das nächste Training beginnt damit. Kommt einer dazu, heißt der Vorschlag „Dropsatz“ (2 + 1 Drop) statt „1 Satz mehr“.
+- Im Verlauf steht leise „Supersatz mit …“. Die Tabelle (CSV) hat hinten die Spalte „Supersatz“, der Import liest sie wieder; alte Tabellen gehen weiter.
+- Eine andere Variante nach fertigen Sätzen fragt wie der Übungstausch, statt die fertigen Sätze mit umzubenennen.
+- Englisch-Prüfung: „improves“ war ein Fehlalarm des Tests, der Übungstext stimmt.
+
+## 3.231.0 (25.12.2026): Aussehen überall gleich
+Alle Ansichten, Fenster und leeren Zustände hell, dunkel, am Tablet und PC nebeneinander angesehen. Das Bild passt weitgehend zusammen, geändert sind nur Ausreißer:
+- „Abbrechen“ und „Schließen“ unten in Fenstern sind überall derselbe Knopf (vorher teils blaue Schrift).
+- „Ohne Foto“ ist so groß wie „Mahlzeit fotografieren“, „Mit Google anmelden“ bei Freunde so breit wie auf den anderen Seiten.
+- Abgeschnittene Platzhalter in Feldern gekürzt; der rote Hinweis bei „Plan erstellen“ steht nicht mehr in einer verformten Pille.
+
+## 3.230.0 (25.12.2026): Mahlzeiten schneller eintragen
+Das Essen-Tagebuch eine Woche wie ein Nutzer durchgespielt. Wer oft dasselbe isst, musste Text und Eiweiß jedes Mal neu tippen; Kalorien gingen ohne Foto gar nicht.
+- „Nochmal essen“: bis zu drei häufige Mahlzeiten (mindestens zweimal in 60 Tagen, passend zur Tageszeit), ein Tipp trägt Text und Werte ein, mit „Rückgängig“. Kein Foto wird kopiert.
+- Portion ½, 1, 1½, 2 rechnet alle Werte um.
+- „Gestern“ im Blatt statt Datumsrad.
+- Kalorien, Kohlenhydrate und Fett lassen sich auch ohne Foto ändern.
+
+## 3.229.0 (25.12.2026): Übungsvideo Rumänisches Kreuzheben
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+Außerdem: Der Hinweis „Das Video kommt, sobald du Netz hast“ verschwand nach 2,5 Sekunden, jetzt bleibt er stehen.
+
+## 3.228.0 (25.12.2026)
+Im Gym ohne oder mit totem Netz durchgespielt:
+- Neue Version bei schwachem Netz laden konnte die App unbrauchbar machen (Speicher zuerst geleert, dann kein Netz). Jetzt erst die neue Seite speichern, dann neu laden; reicht das Netz nicht, kommt eine Meldung.
+- Totes WLAN kurz nach Einrichten oder Update: Die App blieb weiß, bis alle kleinen Übungsbilder geladen waren. Die laden jetzt nebenher.
+- Ohne Netz geöffnet lud die Anmeldung nicht (KI, Feed, Abgleich), obwohl alles gespeichert war.
+- Netz wieder da: sofort abgleichen statt erst nach bis zu zehn Minuten.
+- Herunterziehen lädt mitten im Training nicht mehr neu.
+- Video und großes Übungsbild ohne Netz: kleines Bild mit Hinweis statt leerer Fläche; Anleitungen werden später erneut geholt.
+
+## 3.227.0 (25.12.2026): Freunde und Feed bei schlechtem Netz
+Mit drei Testpersonen durchgespielt.
+- Bei schlechtem Netz hing „Wird gepostet …“, die Löschfrage blieb stehen, Kommentar und Blockieren zeigten nichts. Jetzt kommt nach wenigen Sekunden ein Satz: Es geht raus, sobald das Netz reicht, das Kraftbuch so lange offen lassen.
+- Training oder Lauf löschen: Die App sagt, dass der Beitrag im Feed bleibt (bei Mahlzeiten verschwindet er wie bisher mit).
+- Englisch: „gerade eben“, „Du“ in der Wochenliste, „Mit dir“, Blockieren sowie Titel von Mahlzeit und Lauf und mitgelieferte Übungsnamen im Beitrag sind übersetzt.
+- „1 Satz“ statt „1 Sätze“ im Beitrag.
+
 ## 3.226.0: Weniger Akku und flotter im Training
 - **Pausenuhr:** Der blaue Balken hat die ganze Pause lang das Seitenlayout mit voller Bildrate neu gerechnet. Er springt jetzt einmal je Sekunde. Prozessorzeit in der Pause rund 16-mal kleiner.
 - **Satz abhaken:** schreibt nur noch das laufende Training statt den ganzen Verlauf und ist etwa doppelt so schnell, auf Englisch etwa viermal.

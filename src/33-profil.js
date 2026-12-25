@@ -101,7 +101,7 @@ function postRaster(posts, leerText) {
   return h("div", { class: "post-raster", "data-k": "post-raster" }, posts.map((p) => {
     const bild = typeof p.bild === "string" && p.bild.startsWith("data:image/") ? p.bild : null;
     return h("button", { type: "button", class: "raster-feld", "data-k": "raster-" + p.id, "aria-label": p.titel || "Post", onclick: () => { S.dialog = { art: "post", id: p.id }; render(); } },
-      bild ? h("img", { src: bild, alt: "" }) : p.bildIdb ? h("span", { class: "raster-tafel platzhalter" }) : h("span", { class: "raster-tafel", translate: "no" }, h("strong", null, p.titel || "Training"), h("span", { class: "mini" }, feedZeit(p.t || 0))));
+      bild ? h("img", { src: bild, alt: "" }) : p.bildIdb ? h("span", { class: "raster-tafel platzhalter" }) : h("span", { class: "raster-tafel" }, h("strong", { translate: /^(essen|lauf)-/.test(p.tr || "") ? null : "no" }, p.titel || "Training"), h("span", { class: "mini" }, feedZeit(p.t || 0))));
   }));
 }
 function postDialog(D, zu) {
@@ -128,7 +128,7 @@ function viewProfil() {
           [freunde.length, freunde.length === 1 ? "Freund" : "Freunde", "profil-freunde", ich ? () => zeige("feed") : null]])),
       h("p", { class: "klein leise", "data-k": "profil-woche" }, st.woche ? "Diese Woche " + st.woche + (st.woche === 1 ? " Training" : " Trainings") + ", " + (st.saetze || 0) + ((st.saetze || 0) === 1 ? " Satz" : " Sätze") : "Diese Woche noch kein Training"),
       ich ? h("div", { class: "zeile" }, knopf("Profil bearbeiten", () => { S.dialog = { art: "profil" }; render(); }, "profil-bearbeiten", "klein zweit dehn"), knopf("Freund einladen", einladen, "profil-einladen", "klein zweit dehn"))
-        : h("div", { class: "stapel eng" }, h("p", { class: "klein leise" }, "Melde dich an, dann sind deine Trainings auf allen Geräten gesichert und du kannst mit Freunden posten."), anmeldeKnoepfe("anmelden", "haupt"), anmeldeHinweis(),
+        : h("div", { class: "stapel" }, h("p", { class: "klein leise" }, "Melde dich an, dann sind deine Trainings auf allen Geräten gesichert und du kannst mit Freunden posten."), anmeldeKnoepfe("anmelden", "haupt"), anmeldeHinweis(),
           S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null)),
     uebernahmeKarte(),
     ich ? h("section", { class: "stapel eng" }, h("h2", { class: "abschnitt" }, "Beiträge"), postRaster(meine, "Noch keine Posts. Teile dein nächstes Training im Feed.")) : null];
@@ -148,7 +148,7 @@ function viewFreundProfil() {
   const posts = ((S.feed || {}).posts || []).filter((p) => p.uid === uid || postBegleitet(p, uid)), z = zusammenZahl(x); // ab 3.111: auch Beiträge, in denen die Person markiert ist
   return [h("header", { class: "kopf profil-kopf" },
       h("div", { class: "zeile" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("feed") }, ic("links"), "Freunde"), h("span", { class: "dehn" }),
-        h("button", { type: "button", class: "symbol-knopf", "data-k": "freund-menue", "aria-label": "Mehr", onclick: () => { S.dialog = { art: "aktion", aktionen: [...fremdAktionen({ art: "person", uid, name: x.name }), ["Als Freund entfernen", () => { S.dialog = null; gymEntfreunden(uid); zurueck("feed"); }, "entfernen-" + uid, true]] }; render(); } }, ic("punkte"))),
+        h("button", { type: "button", class: "symbol-knopf", "data-k": "freund-menue", "aria-label": "Mehr", onclick: () => { S.dialog = { art: "aktion", aktionen: [...fremdAktionen({ art: "person", uid, name: x.name }), ["Als Freund entfernen", async () => { S.dialog = null; const weg = gymEntfreunden(uid); zurueck("feed"); if (!(await baldDa(weg))) { S.hinweis = spaeterText("Entfernt wird, sobald es wieder reicht.", "Removal happens as soon as it improves."); render(); } }, "entfernen-" + uid, true]] }; render(); } }, ic("punkte"))),
       h("div", { class: "profil-oben" }, h("span", { class: "freund-blase gross" + freundeRing(x) }, h("span", { class: "blase-bild" }, avatarVon(x.name, "gross", uid))),
         profilZahlen([[x.woche || 0, (x.woche || 0) === 1 ? "Training" : "Trainings", "freund-woche"], [x.saetze || 0, "Sätze", "freund-saetze"], [x.serie || 0, (x.serie || 0) === 1 ? "Woche in Folge" : "Wochen in Folge", "freund-serie"]])),
       h("h1", { class: "titel-klein", translate: "no" }, x.name || "Freund"),

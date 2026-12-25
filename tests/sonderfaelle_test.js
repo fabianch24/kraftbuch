@@ -83,6 +83,39 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(arbeit(a.uebungen[0]) === 2 && a.uebungen[0].saetze.length === 3, 'Nochmal: Aufwärmsatz wird nicht zum Arbeitssatz (' + a.uebungen[0].saetze.map((s) => s.art).join() + ')');
   ok(a.uebungen[0].ziel === 8 && a.uebungen[0].bis === 12, 'Nochmal: Wiederholungsbereich bleibt');
 
+  // ab 3.232: Vorlagen merken sich den Dropsatz, der Plan zählt ihn nicht als „1 Satz mehr“
+  await S(() => { const K = window.__kb; K.S.db.vorlagen.dv = { id: 'dv', name: 'Drop', t: Date.now(), uebungen: [{ u: 'bankdruecken', saetze: 2, ziel: 8, bis: 12, aw: 0 }, { u: 'latziehen', saetze: 2, ziel: 8, bis: 12, aw: 0 }] }; });
+  const start = () => S(() => { const K = window.__kb; K.S.aktiv = null; K.S.dialog = null; K.S.planAend = null; K.starteTraining(K.S.db.vorlagen.dv); for (const x of K.S.aktiv.uebungen) x.saetze = x.saetze.filter((s) => s.art !== 'w'); K.zeige('training'); });
+  const fertig = () => S(() => { const K = window.__kb; for (const x of K.S.aktiv.uebungen) for (const s of x.saetze) Object.assign(s, { kg: s.art === 'd' ? 40 : 60, wdh: 10, ok: true }); K.trainingBeenden(true); return JSON.parse(JSON.stringify(K.S.planAend)); });
+  await start(); await S(() => window.__kb.S.aktiv.uebungen[0].saetze.push({ kg: null, wdh: null, art: 'd', ok: false }));
+  let pa = await fertig(); const z = pa.liste.filter((l) => l.typ === 'saetze');
+  ok(z.length === 1 && /Dropsatz/.test(z[0].text) && z[0].zeigen === '2 + 1 Drop', 'Dropsatz dazu heißt „Dropsatz“, nicht „Sätze 3“: ' + JSON.stringify(z.map((l) => [l.text, l.alt, l.zeigen])));
+  await tipp('pa-ansehen'); await tipp('pa-ja');
+  let v = await S(() => window.__kb.S.db.vorlagen.dv.uebungen[0]); ok(v.saetze === 3 && String(v.drop) === '2', 'Vorlage merkt sich Satz 3 als Dropsatz: ' + JSON.stringify(v));
+  await start(); a = await A(); ok(a.uebungen[0].saetze.map((s) => s.art).join() === 'n,n,d', 'Nächstes Training hat den Dropsatz: ' + a.uebungen[0].saetze.map((s) => s.art).join());
+  pa = await fertig(); ok(!pa || !pa.liste.some((l) => l.typ === 'saetze'), 'Unverändert trainiert: kein Vorschlag zu den Sätzen');
+  // Editor: neuer Satz kommt vor den Dropsatz, weniger nimmt ihn weg
+  await S(() => { const K = window.__kb; K.S.dialog = null; K.zeige('vorlage', { id: 'dv' }); });
+  await tipp('v-auf-0'); await tipp('v-saetze-plus-0'); v = await S(() => window.__kb.S.db.vorlagen.dv.uebungen[0]); ok(v.saetze === 4 && String(v.drop) === '3', 'Plus: Dropsatz bleibt am Ende: ' + JSON.stringify(v));
+  await tipp('v-saetze-minus-0'); v = await S(() => window.__kb.S.db.vorlagen.dv.uebungen[0]); ok(v.saetze === 3 && !v.drop, 'Minus nimmt den Dropsatz weg: ' + JSON.stringify(v));
+
+  // Variante nach fertigen Sätzen: fragt wie beim Tausch
+  await neu([UE('bankdruecken', 3)]); await tipp('ok-0-0');
+  await p.selectOption(k('varianten-0'), 'kh-bank'); await p.waitForTimeout(120);
+  ok(!!(await p.$(k('tausch-rest'))), 'Variante nach fertigem Satz fragt nach'); if (await p.$(k('tausch-rest'))) await tipp('tausch-rest'); a = await A();
+  ok(a.uebungen.length === 2 && a.uebungen[0].u === 'bankdruecken' && a.uebungen[1].u === 'kh-bank', 'Fertiger Satz bleibt bei der alten Übung: ' + a.uebungen.map((x) => x.u).join());
+
+  // Verlauf und Tabelle zeigen den Supersatz, die eigene Tabelle lässt sich wieder laden
+  await S(() => { window.__kb.S.aktiv = null; window.__kb.zeige('tr', { id: 'ss' }); });
+  ok(/Supersatz mit Latziehen/.test(await p.textContent('body')), 'Verlauf nennt den Supersatz-Partner');
+  await S(() => { window.__csv = null; const alt = URL.createObjectURL; URL.createObjectURL = (b) => { b.text().then((t) => { window.__csv = t; }); return alt.call(URL, b); }; window.__kb.tabelleSpeichern(); });
+  await p.waitForFunction(() => window.__csv);
+  const csv = await S(() => window.__csv); ok(/;Supersatz\r/.test(csv) && /"?Super"?;.*;Bankdrücken[^\r]*;1\r/.test(csv), 'Tabelle hat die Spalte Supersatz');
+  const zur = await S(() => window.__kb.importLesen(window.__csv).trainings.find((t) => t.name === 'Super').uebungen.map((x) => x.ss || null));
+  ok(zur.length === 2 && zur[0] && zur[0] === zur[1], 'Eigene Tabelle bringt den Supersatz zurück: ' + zur);
+  const altCsv = await S(() => window.__kb.importLesen(window.__csv.replace(/;(Supersatz|1)?(?=\r|$)/gm, '')).trainings.length);
+  ok(altCsv > 0, 'Alte Tabelle ohne die Spalte geht weiter');
+
   ok(!fehler.length, 'keine Programmfehler ' + fehler.slice(0, 2).join(' '));
   await b.close(); server.close(); console.log(schlecht ? schlecht + ' Fehler' : 'Alle Prüfungen bestanden'); process.exit(schlecht ? 1 : 0);
 })();

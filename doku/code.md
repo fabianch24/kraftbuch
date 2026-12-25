@@ -37,7 +37,8 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - Teilen per Link (`src/46-teilen.js`, `#teilen=…`): fremde Eingabe nur über `teilPruefen`, Übernehmen legt immer Neues an; neue mitzuteilende Felder in `teilPaket` und `teilPruefen`. Am echten iPhone noch nicht geprüft.
 - Abschluss nach dem Training (ab 3.211): Daten aus `trainingRueckmeldung`/`naechstesKurz` (`20-training.js`), Zeile in `rueckZeile` (`30-ansichten.js`). „Das letzte Mal“ heißt mindestens ein Arbeitssatz (`arbeitssatz` in `10-kern.js`), nur Aufwärmen zählt nicht.
 
-- Sonderfälle (ab 3.217, Test `tests/sonderfaelle_test.js`): Wer Sätze oder Übungen im laufenden Training einfügt, löscht oder verschiebt, tut das in `mitZeigern` (Stoppuhr, „Als Nächstes“, Reserve-Frage merken sich Stellen). Nach Entfernen `ssAufraeumen`. Vorschlag und „Zuletzt“ vergleichen Aufwärm-, Drop- und normale Sätze getrennt. Vorlage aus Training nur über `uebungenAus`. Tauschen über `tauschWahl` (fragt, wenn schon Sätze fertig sind).
+- Sonderfälle (ab 3.217, Test `tests/sonderfaelle_test.js`): Wer Sätze oder Übungen im laufenden Training einfügt, löscht oder verschiebt, tut das in `mitZeigern` (Stoppuhr, „Als Nächstes“, Reserve-Frage merken sich Stellen). Nach Entfernen `ssAufraeumen`. Vorschlag und „Zuletzt“ vergleichen Aufwärm-, Drop- und normale Sätze getrennt. Vorlage aus Training nur über `uebungenAus`. Tauschen und Variante im Training über `tauschWahl` (fragt, wenn schon Sätze fertig sind).
+- Dropsätze in Vorlagen (ab 3.232): `drop` = Stellen unter den Arbeitssätzen, `saetze` zählt sie mit (ältere Versionen überlesen das Feld). Lesen über `dropVon`, setzen über `dropSetzen`; neue Kopierwege müssen es mitnehmen.
 
 ## Plan (`src/37-plan.js`)
 - Welcher Plantag dran ist: nur über `planNaechster(P)`/`planTage(P)` lesen, über `planWeiter` setzen (`30-ansichten.js`); gelöschte Tage bleiben in `P.tage`. „Tag N“ mit `tagWort(i)`.
@@ -61,11 +62,14 @@ Vor Arbeit daran huelle/LIESMICH.md lesen. Für jede Änderung in src/ gilt:
 - Die Datenschutzseite auf dem App-Zweig beschreibt schon die Android-App: nicht vor der App auf main bringen.
 - Neues Übungsvideo nur aus Text: Kennung auch in `VIDEOS` in `huelle/bauen.mjs`.
 - Hinweise, die nur im Browser stimmen (Safari, Chrome, Home-Bildschirm, „in diesem Browser“), mit `!HUELLE` abfragen. Neue Seiten, auf die geteilte Links zeigen, auch in AndroidManifest.xml und app-stores.md („Links in der App öffnen“) eintragen.
+- Die App hat keinen Service Worker und keine Update-Suche: Bilder und Videos liegen darin, Hinweise wie „sobald du Netz hast“ gelten dort nicht.
 - Test: `node tests/huelle_test.js` nach Änderungen an Pause, Zurück, Teilen, Speichern, Links.
 
 ## Ansichten
+- **Feed bei schlechtem Netz** (ab 3.227, `39-feed.js`): Firestore meldet ein Schreiben erst mit Netz zurück und hat keinen Speicher auf dem Gerät. Jede Aktion mit `await` auf ein Schreiben über `baldDa()` führen (nach 8 s, ohne Netz 1 s, weiter mit Hinweis `spaeterText`). Test am Ende von `tests/freunde_test.js`.
 - **Ankommen über Links** (ab 3.225, `src/48-ankommen.js`): Links nach außen immer mit `teilAdresse()` (über `einladung.html`/`teilen.html`, die `bauen.py` in `ankommen()` schreibt), sonst fehlt die Vorschau. Geheimes nur hinter `#`. Vorschaubild `vorschau.jpg` (1200×630, unter 300 KB).
 - **Englisch und eigene Texte** (ab 3.223): `eigeneTexte()` in `30-ansichten.js` schützt Selbstgetipptes vor dem Wörterbuch. Jedes neue Freitext-Feld dort eintragen. Test: `tests/eigennamen_test.js`.
+- **Einheitlich** (ab 3.231): „Abbrechen“/„Schließen“ unten in Fenstern immer `zweit breit`; `text-knopf` nur für Nebenlinks und rote Löschaktionen. Allein stehende Hauptaktion `haupt breit`.
 - Einstellungen mit Unterseiten (`zeige("mehr", { teil })`), Fortschritt in Reitern (`{ teil: "muskeln" | "kraft" | "koerper" }`): Neues in den passenden Bereich, nicht unten anhängen.
 - Übungsseite: Bestwerte und Kurve oben, Seltenes mit `klappTeil` (`S.para.auf`).
 - Ruhig halten (ab 3.218): Hinweise und Einleitungen nur beim ersten Mal (Zählregel je Text einmal pro Training, Essen-Einleitung nur ohne Mahlzeit, `kb-video-tipp`); Studien unter „Alle“ je Thema zwei (`P.auf`, `P.zeig` für „Ansehen“ aus der KI).
@@ -73,6 +77,7 @@ Vor Arbeit daran huelle/LIESMICH.md lesen. Für jede Änderung in src/ gilt:
 - **PC und Tablet quer** (ab 1000×600, `src/47-breit.js`): Spalten mit `spalten()`, breite Ansichten in die `weit`-Liste in `render()`, Stile nur im Media-Block am Ende von `stil.css`. „tr“/„uebung“ wird dort zu „verlauf“/„uebungen“ mit `para.id`. Am PC: `vorlageBreit`, `sammlungTeil`; „Übung hinzufügen“ gibt es dort nicht; laufendes Training bleibt einspaltig. Test: `tests/breit_test.js`.
 - Startanimation (`src/01-startbild.js`): Einzelbilder prüfen mit `window.__kb_intro = "halt"`. Einfarbige Silhouette, keine Gesichter, Haut, Kleidung oder Umrisse.
 - Update-Suche fragt nur `version.json` (schreibt `bauen.py`); Abfragen mit `cache: "no-store"` lässt der Service Worker durch.
+- **Laufen** (`src/44-laufen.js`, Einträge `lauf-…` in `db.koerper`): Wochenkarte und Kalender holen Läufe über `laufTage()` (leer ohne den Zusatz). Formular: Alltagsfelder offen, Rest hinter „lauf-alles“. Apple Health bringt keine Läufe.
 
 ## KI (`ki/kern.mjs`)
 - Studienfragen antworten immer, ohne Studie aus Trainingswissen (`wissen`), nie erfundene Quellen (`ohneErfundenes`). Studienauswahl über `THEMA_WORT` (neues Studienthema dort eintragen). Neue Server-Meldungen in `src/i18n_fix.json`.
@@ -87,6 +92,11 @@ Vor Arbeit daran huelle/LIESMICH.md lesen. Für jede Änderung in src/ gilt:
 - Ändert eine Aktion nur `S.aktiv`, `aktivSichern()` statt `sichern()`. Alles, was `S.db` ändert, braucht weiter `sichern()`.
 - Beim Zeichnen prüft `trainingsNeu()` nur einmal (`trFest`): in `zeichnen()` keine Trainings ändern.
 - Stand 3.226 (ms, 1200 Trainings, 4-fach gedrosselt, de / en): Satz abhaken 150 / 170 (3.179: 290 / 700), Training öffnen 250 / 300 (460 / 800), Übungen 240 / 380 (280 / 670), Start bis zum ersten Bild 0,4 s wie 3.179. Pause: 26 ms Prozessorzeit je Sekunde (vorher 429), 2 statt 120 Neuzeichnen.
+
+## Ohne Netz (ab 3.228)
+- Service Worker (Ende von `bauen.py`): nie Langes in `activate`-`waitUntil`, solange wartet jeder Seitenaufruf. Den Seitenspeicher nie leeren, bevor die neue Seite sicher darin liegt (`neueSeiteHolen`, `40-start.js`).
+- Fehlendes aus `VORAB` holt `vorrat()` beim Aktivieren und bei jedem Öffnen nach (3.233): alte Versionen leeren beim Update den gerade gefüllten Speicher.
+- `cloud.json`: erst 3 s Netz, dann Speicher (`cloudLesen`). Test mit echtem Service Worker: `tests/empfang_test.js` (ohne Netz, totes WLAN, Update).
 
 ## Tests
 - `node tests/gym_test.js` (~3 Minuten) lässt alle Themen-Tests mitlaufen (Liste `NEBENTESTS`; dort neue eintragen). `schutz`, `studien`, `ki` und `mail` laufen einzeln bzw. im GitHub-Ablauf. Nicht automatisch: `englisch_test.js` (~6 Min.), `freunde_test.js` (Firebase-Emulator, Java 21, firebase-tools@14), `regeln_test.mjs` (Firestore-Emulator).

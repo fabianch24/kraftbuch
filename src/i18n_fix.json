@@ -1,4 +1,12 @@
 {
+"Runden, Gefühl, Notiz": "Laps, feeling, note",
+"gerade eben": "just now",
+"Nochmal essen": "Eat again",
+"Portion": "Portion",
+"Frühstück eingetragen.": "Breakfast added.",
+"Mittagessen eingetragen.": "Lunch added.",
+"Abendessen eingetragen.": "Dinner added.",
+"Snack eingetragen.": "Snack added.",
 "Wann trainierst du?": "When do you train?",
 "Feste Tage helfen beim Dranbleiben. Dein Handy-Kalender kann dich erinnern.": "Fixed days help you stick with it. Your phone's calendar can remind you.",
 "Tage wählen": "Choose days",
@@ -357,5 +365,16 @@
 "Training verworfen.": "Workout discarded.",
 "Vorlage gelöscht.": "Template deleted.",
 "Übung gelöscht.": "Exercise deleted.",
-"Rückgängig ist möglich.": "You can undo this."
+"Rückgängig ist möglich.": "You can undo this.",
+ "Update wird geladen …": "Loading the update …",
+ "Das Netz reicht gerade nicht für das Update. Die App läuft so weiter.": "The signal is too weak for the update. The app keeps running as it is.",
+ "Das Video kommt, sobald du Netz hast.": "The video appears once you have signal.",
+ "Das große Bild kommt, sobald du Netz hast.": "The large picture appears once you have signal.",
+ "Studien durchsuchen": "Search studies",
+ "Suchen, z. B. Kreatin": "Search, e.g. creatine",
+ "Name der Übung": "Exercise name",
+ "z. B. Push-Pull-Beine": "e.g. Push-Pull-Legs",
+"mit Dropsatz": "with drop set",
+"Dropsatz: ": "Drop set: ",
+": Dropsatz": ": drop set"
 }

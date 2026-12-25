@@ -29,7 +29,7 @@ cd android && ./gradlew assembleDebug # Testversion: app/build/outputs/apk/debug
 npx cap open ios                      # auf dem Mac: Xcode
 ```
 Prüfen ohne Handy:
-- `node tests/huelle_test.js`: Browser mit nachgebautem Handy, prüft alles aus `bruecke.js`.
+- `node tests/huelle_test.js`: Browser mit nachgebautem Handy, prüft alles aus `bruecke.js`, dazu Start ganz ohne Netz. Mit `ALT=<Ordner>:<Ordner>` (jeweils `assets/public` aus einer älteren APK) auch das Update von dieser Version.
 - `StartTest` (ohne Handy und Emulator, 10 Sekunden): startet die App mit allen Zusatzmodulen. `cd android && ./gradlew :app:testDebugUnitTest`. Mit `google-services.json` muss die Anmeldung da sein, ohne fehlt nur sie.
 - `PausenuhrTest` (läuft mit): Angaben der laufenden Uhr, verlängern, überspringen, wegwischen, Vorgaben für Live-Updates.
 - `HealthConnectTest` (läuft mit): lesen und schreiben gegen Googles nachgebautes Health Connect, nichts doppelt, nur die zwei Rechte, Datenschutzseite verlinkt.

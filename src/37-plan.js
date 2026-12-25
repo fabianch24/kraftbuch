@@ -180,7 +180,7 @@ function planMuskeln(plan) {
 // ab 3.203 (Verbesserung, beim Durchspielen 3.197 gesehen): Wer einen neuen Plan erstellt, behält seine eigenen Änderungen, nicht nur getauschte Übungen.
 // Verglichen wird mit dem, was die App damals vorgeschlagen hat (v.basis am Plantag, bei älteren Plänen neu ausgerechnet). Eindeutiges (gleichnamiger
 // Tag, gleiche Übung) kommt von selbst mit, der Rest steht vor dem Übernehmen unter „Nicht im neuen Plan“; der alte Plan lässt sich zurückholen.
-const EIGEN_FELDER = ["saetze", "ziel", "bis", "pause", "pausen", "wpausen", "aw", "kg", "kgT"];
+const EIGEN_FELDER = ["saetze", "ziel", "bis", "pause", "pausen", "wpausen", "drop", "aw", "kg", "kgT"];
 const kopieVon = (x) => JSON.parse(JSON.stringify(x));
 function planEigenes(P) {
   const aus = { tage: [], tausch: {} }; if (!P || !P.optionen) return aus;
