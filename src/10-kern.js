@@ -98,7 +98,7 @@ const I18N_EN = {}; // beim Bauen eingesetzt (ab 3.4): Wörterbuch deutsch → e
 const VARIANTEN = {}; // ab 3.8: Gruppe → Kennungen, Hauptvariante zuerst (werkzeug/katalog.py, Felder v, vt, vh, vn)
 const KATALOG = {}; // ab 3.0: über 700 Übungen von RepDB (katalog.json), lädt beim Start. BILDER: 2 Start und Ende, 1 ein Bild
 // Ordner „abb“ (ab 3.1): neue Adresse, damit iPhones keine alten Fotos aus dem Zwischenspeicher zeigen. Alle Bilder im selben Zeichenstil von RepDB.
-const BILD_STAND = "?7"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
+const BILD_STAND = "?8"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
 const bildVon = (uid) => (BILDER[uid] ? ["abb/" + uid + "-0.webp" + BILD_STAND, "abb/" + uid + (BILDER[uid] === 2 ? "-1" : "-0") + ".webp" + BILD_STAND, "abb/" + uid + "-k.webp" + BILD_STAND] : null); // Start, Ende, Vorschau
 const VORLAGEN_START = [
   ["start-push", "Push", [["bankdruecken", 3, 8, 150], ["schulterdruecken", 3, 8, 120], ["kh-schraeg", 3, 10, 90], ["seitheben", 3, 12, 60], ["trizeps-kabel", 3, 12, 60]]],

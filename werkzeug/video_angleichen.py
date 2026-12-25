@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Übungsvideo an die anderen angleichen: Blau und Bodenschatten heller, Schleife ohne Zucken, klein fürs Netz.
-Aufruf: python3 werkzeug/video_angleichen.py roh.mp4 media/<Kennung>.mp4   (braucht ffmpeg und numpy)"""
+Aufruf: python3 werkzeug/video_angleichen.py roh.mp4 media/<Kennung>.mp4 [Schattenbeginn]   (braucht ffmpeg und numpy)
+Schattenbeginn (Anteil der Höhe, sonst 0.75): kleiner wählen, wenn der Bodenschatten höher anfängt und oben dunkel bleibt."""
 import subprocess, sys
 import numpy as np
 
 GRUND, SCHATTEN = (209, 235, 248), (172, 196, 208)  # Zielfarben, passend zu .clip.video in src/stil.css
 ein, aus = sys.argv[1], sys.argv[2]
+AB = float(sys.argv[3]) if len(sys.argv) > 3 else .75
 B, H = map(int, subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height", "-of", "csv=p=0", ein], text=True).strip().split(","))
 roh = subprocess.run(["ffmpeg", "-v", "error", "-i", ein, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
 a = np.frombuffer(roh, np.uint8).reshape(-1, H, B, 3)
@@ -34,7 +36,7 @@ for i in range(len(a)):
         f += (a[0] - f) * (k / (UEBER + 1))
     # Alles auf der Farblinie Grund–Schatten wandert mit (auch die weiche Kante dazwischen), Figur und Gerät bleiben
     t = np.clip(((f - alt0) @ v) / (v @ v), 0, 1)
-    t[:H * 3 // 4] = 0
+    t[:int(H * AB)] = 0
     linie = alt0 + t[..., None] * v
     w = np.clip((30 - np.abs(f - linie).max(axis=2)) / 16, 0, 1)
     w *= np.where(t > .05, np.clip((f[..., 2] - f[..., 0] - 20) / 10, 0, 1), 1)  # graues Gerät bleibt grau

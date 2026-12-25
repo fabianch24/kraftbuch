@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.235.0 (25.12.2026): Übungsvideo Beinpresse
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
 ## 3.234.0 Laufen im Alltag
 - Wochenkarte und Trainingskalender zeigen Läufe als Punkt (mit Anzahl und Kilometern). Tag nur mit Lauf antippen öffnet den Lauf.
 - „Lauf eintragen“ ist kurz: Datum, Strecke, Zeit, Puls, Speichern. Runden, Gefühl, Notiz, Puls max und Höhenmeter klappen auf.
