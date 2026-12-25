@@ -1109,7 +1109,7 @@ async function essenKiSchaetzen(D) {
   D.kiLaeuft = true; D.kiFehler = null; render();
   try {
     const bild = await kiBildKlein(D.bild), token = await S.nutzer.getIdToken();
-    const r = await fetch(KI_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    const r = await fetch(KI_URL, { signal: kiFrist(), method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ was: "essen", bild, notiz: String(D.notiz || "").slice(0, 300), sprache: S.db.einst.sprache === "en" ? "en" : "de" }) });
     const j = await r.json().catch(() => null);
     if (!j || !j.ok) throw { meldung: (j && j.meldung) || "Die KI ist gerade nicht erreichbar." };

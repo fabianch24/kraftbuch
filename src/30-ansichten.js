@@ -937,7 +937,7 @@ async function studienFragen(frage) {
   S.kiFrageLaeuft = frage; S.kiFrageText = ""; S.kiFrageFehler = null; render();
   try {
     const token = await S.nutzer.getIdToken();
-    const r = await fetch(KI_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    const r = await fetch(KI_URL, { signal: kiFrist(), method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ was: "studienfrage", frage, verlauf: S.kiFragen.slice(-3).map((x) => ({ frage: x.frage, antwort: x.erg.antwort })), sprache: S.db.einst.sprache === "en" ? "en" : "de" }) });
     const j = await r.json().catch(() => null);
     if (!j || !j.ok) throw { meldung: (j && j.meldung) || "Die KI ist gerade nicht erreichbar." };

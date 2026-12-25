@@ -1,5 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.192.0: KI-Antworten durchgeprüft und verbessert
+- Bei Schmerzen gibt es jetzt Tipps fürs Training statt nur „geh zum Arzt“; bei „8 kg in 2 Wochen“ ein vernünftiges Tempo.
+- Passende Studien werden auch bei deutschen Wörtern gefunden („Kardio“, „Bizeps“, „Muskelkater“ bekamen vorher teils keine).
+- Die KI weiß, dass sie die eigenen Trainings nicht sieht, und sagt, wo die Zahlen in der App stehen.
+- Englische App: Antworten und Essensnamen kamen auf Deutsch, jetzt englisch. Fehlermeldungen übersetzt.
+- Listen bleiben Listen; abgebrochene Antworten zeigen keinen Code mehr.
+- Grenze je Stunde sagt „in einer Stunde“ statt „morgen“; bei hängendem Netz bricht die App nach 45 Sekunden ab.
+
 ## 3.191.0: Abgleich zwischen Geräten von Grund auf geprüft und neu geordnet
 
 Ein neuer Zufallstest (drei Geräte, falsche Uhr, ohne Netz, abgebrochenes Hochladen, Abmelden, alte Sicherung) fand im alten Stand in 54 von 60 Läufen einen Verlust. Jetzt keinen mehr, auch mit dem echten Firebase-Paket im Emulator. Der Aufbau der gespeicherten Daten ist gleich geblieben.

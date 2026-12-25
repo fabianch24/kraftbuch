@@ -316,6 +316,8 @@ function viewMeinPlan() {
 // des Kraftbuchs und nennt sie mit [S…]. Ab 3.18 die eigene KI des Kraftbuchs auf der eigenen Seite (ki/kern.mjs, Funktion /.netlify/functions/ki),
 // nicht mehr die KI-Zentrale des Klausurtrainers. Braucht die Anmeldung. Ändert sich der Plan, gilt die alte Rückmeldung nicht mehr (Schlüssel aus den Plandaten).
 const KI_URL = location.origin + "/.netlify/functions/ki";
+// ab 3.192: bei hängendem Netz nicht ewig drehen. Die Funktion selbst braucht höchstens 25 Sekunden.
+function kiFrist() { return AbortSignal.timeout ? AbortSignal.timeout(45000) : undefined; }
 S.kiPlan = null; // { key, laeuft, erg, fehler }
 function planFuerKi(name, tage, optionen) {
   const mus = planMuskeln({ tage: tage.map((t) => ({ uebungen: t.uebungen })) });
@@ -330,7 +332,7 @@ async function kiPlanFragen(daten, key) {
   S.kiPlan = { key, laeuft: true }; render();
   try {
     const token = await S.nutzer.getIdToken();
-    const r = await fetch(KI_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify({ was: "trainingsplan", ...daten }) });
+    const r = await fetch(KI_URL, { signal: kiFrist(), method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify({ was: "trainingsplan", ...daten }) });
     const j = await r.json().catch(() => null);
     if (!j || !j.ok) throw { meldung: (j && j.meldung) || "Die KI ist gerade nicht erreichbar." };
     S.kiPlan = { key, erg: j };

@@ -160,5 +160,13 @@
 "Die Höhenmeter passen nicht.": "That elevation gain is off.",
 "Runden, Zeile ": "Rounds, row ",
 ": Distanz in Metern, Zeit wie 1:45.": ": distance in meters, time like 1:45.",
-": bitte 10 bis 250 cm eintragen.": ": please enter 10 to 250 cm."
+": bitte 10 bis 250 cm eintragen.": ": please enter 10 to 250 cm.",
+"Bitte melde dich neu an (Mehr › Anmelden).": "Please sign in again (More › Sign in).",
+"Für heute sind genug Fragen gestellt. Morgen geht es weiter.": "That's enough questions for today. Come back tomorrow.",
+"Das waren viele Fragen auf einmal. In einer Stunde geht es weiter.": "That was a lot of questions at once. Try again in an hour.",
+"Die Studien sind gerade nicht erreichbar.": "The studies can't be reached right now.",
+"Gerade antwortet kein Modell. Versuch es in ein paar Minuten noch einmal.": "No model is answering right now. Try again in a few minutes.",
+"Die KI ist gerade nicht erreichbar.": "The AI can't be reached right now.",
+"Keine Verbindung zur KI. Bist du online?": "No connection to the AI. Are you online?",
+"Auf dem Foto erkennt die KI kein Essen.": "The AI can't see any food in the photo."
 }
