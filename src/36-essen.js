@@ -82,16 +82,15 @@ async function essenSpeichern(D) {
   if (D.bild) {
     e.foto = true; FOTOS.set(id, D.bild);
     await fotoIdb("put", id, D.bild).catch(() => {});
-    if (D.bild !== D.bildVorher && S.nutzer) { fotoObenMerken(S.nutzer.uid, id, true); S.offen.add("foto-" + id); }
+    const ich = ichVorab(); if (D.bild !== D.bildVorher) { if (alt.foto) e.fotoT = jetzt(); /* ab 3.191: andere Geräte laden das neue Foto */ if (ich) { fotoObenMerken(ich.uid, id, true); S.offen.add("foto-" + id); } } else if (alt.fotoT) e.fotoT = alt.fotoT;
   } else if (alt.foto && (D.bildVorher || D.bildWeg)) fotoWeg(id); // Foto entfernt
-  else if (alt.foto) e.foto = true; // ab 3.190: Foto noch nicht geladen (zweites Gerät, ohne Netz), Bearbeiten darf es nicht verlieren
+  else if (alt.foto) { e.foto = true; if (alt.fotoT) e.fotoT = alt.fotoT; } // ab 3.190: Foto noch nicht geladen (zweites Gerät, ohne Netz), Bearbeiten darf es nicht verlieren
   S.db.essen[id] = e; sichern("essen");
   S.dialog = null;
   if (D.posten && S.nutzer) { await essenPosten(id); if (S.ansicht !== "feed") zeige("feed"); } else { S.hinweis = D.id ? "Mahlzeit geändert." : "Mahlzeit gespeichert."; render(); }
 }
 function fotoWeg(id) {
-  FOTOS.delete(id); fotoIdb("del", id).catch(() => {}); S.offen.delete("foto-" + id);
-  if (S.nutzer && FB.fs) FB.fs.deleteDoc(dok("foto-" + id)).catch(() => {});
+  FOTOS.delete(id); fotoIdb("del", id).catch(() => {}); S.offen.add("foto-" + id); // ab 3.191: hochladen löscht es online, auch wenn gerade kein Netz da ist
 }
 function essenLoeschen(id) {
   const e = S.db.essen[id]; if (!e) return;

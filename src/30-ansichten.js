@@ -878,7 +878,7 @@ function viewMehr() {
 async function sicherungSpeichern() {
   const bilder = await koerperBilderSammeln(); // ab 3.64: Fortschrittsfotos liegen nur im Browser, deshalb mit in die Datei
   const essen = await essenBilderSammeln(); // ab 3.170: Essensfotos auch
-  const blob = new Blob([JSON.stringify({ ...S.db, ...(bilder ? { koerperbilder: bilder } : {}), ...(essen ? { essenbilder: essen } : {}) }, null, 1)], { type: "application/json" }), a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Sicherung " + new Date().toISOString().slice(0, 10) + ".json" });
+  const blob = new Blob([JSON.stringify({ ...S.db, abgl: undefined, ...(bilder ? { koerperbilder: bilder } : {}), ...(essen ? { essenbilder: essen } : {}) }, null, 1)], { type: "application/json" }), a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Sicherung " + new Date().toISOString().slice(0, 10) + ".json" });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   ls.set("kb-gesichert", jetzt()); // ab 3.63: für die Erinnerung ohne Anmeldung
 }

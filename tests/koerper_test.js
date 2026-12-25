@@ -15,12 +15,12 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
     for (const f of felder) { const [a, c] = f.split('.'); if (c === undefined) d[a] = v[a]; else (d[a] || (d[a] = {}))[c] = v[a][c]; } };
   const geraet = async (zeit) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'de-DE', timezoneId: 'Europe/Berlin', serviceWorkers: 'block' });
-    await ctx.addInitScript(() => { window.__kb_test = true; });
+    await ctx.addInitScript(() => { window.__kb_test = true; }); await ctx.addInitScript(require('./wolke.js'));
     await ctx.route(/\/firebase\//, (r) => r.abort()); // sonst überschreibt das echte SDK die nachgebaute Wolke
     if (zeit) await ctx.clock.install({ time: new Date(zeit) });
     await ctx.exposeFunction('cloudLesen', (p) => cloud[p] || null); await ctx.exposeFunction('cloudSchreiben', (p, v, f) => schreiben(p, JSON.parse(v), f));
     const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => fehler.push(e.message)); await p.goto(URL_); await p.waitForFunction(() => window.__kb && window.__kb.zeige);
-    await p.evaluate(() => { const K = window.__kb; K.FB.db = {}; K.FB.fs = { doc: (db, ...t) => ({ pfad: t.join('/') }), getDoc: async (r) => { const d = await window.cloudLesen(r.pfad); return { exists: () => !!d, data: () => d }; }, setDoc: async (r, v, o) => { await window.cloudSchreiben(r.pfad, JSON.stringify(v), (o && o.mergeFields) || null); }, deleteDoc: async () => {}, collection: () => ({}), query: () => ({}), where: () => ({}), getDocs: async () => ({ docs: [], forEach() {} }), limit: () => ({}), orderBy: () => ({}) };
+    await p.evaluate(() => { const K = window.__kb; K.FB.db = {}; K.FB.fs = { doc: (db, ...t) => ({ pfad: t.join('/') }), getDoc: async (r) => { const d = await window.cloudLesen(r.pfad); return { exists: () => !!d, data: () => d }; }, setDoc: async (r, v, o) => { await window.cloudSchreiben(r.pfad, JSON.stringify(v), (o && o.mergeFields) || null); }, deleteDoc: async () => {}, collection: () => ({}), query: () => ({}), where: () => ({}), getDocs: async () => ({ docs: [], forEach() {} }), limit: () => ({}), orderBy: () => ({}) }; window.__wolke(K.FB.fs);
       window.sync = async () => { K.S.nutzer = { uid: 'test', displayName: 'Test' }; await K.abgleich(); const s = K.S.sync; K.S.nutzer = null; return s; }; });
     return p; };
   const p = await geraet('2026-12-20T23:50:00+01:00'), text = (s) => p.innerText(s);

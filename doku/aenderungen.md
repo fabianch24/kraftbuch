@@ -1,5 +1,18 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.191.0: Abgleich zwischen Geräten von Grund auf geprüft und neu geordnet
+
+Ein neuer Zufallstest (drei Geräte, falsche Uhr, ohne Netz, abgebrochenes Hochladen, Abmelden, alte Sicherung) fand im alten Stand in 54 von 60 Läufen einen Verlust. Jetzt keinen mehr, auch mit dem echten Firebase-Paket im Emulator. Der Aufbau der gespeicherten Daten ist gleich geblieben.
+
+- Hochladen liest immer zuerst und mischt ein, in einer Transaktion. Vorher schrieb ein Gerät mit altem Stand seine alten Fassungen über neuere, bis das andere wieder geöffnet wurde.
+- Neues Handy: Brach der erste Abgleich ab, überschrieb der nächste Eintrag Plan, Einstellungen und die Liste der Monate in der Cloud. Jetzt wird erst alles geholt.
+- Einstellungen, Favoriten und Ziele werden einzeln gemischt. Vorher gewann das Gerät mit der letzten Änderung ganz, auch ein frisch eingerichtetes.
+- Falsche Uhr: Wer eine Fassung gesehen hat und ändert oder löscht, gewinnt gegen sie, auch wenn die eigene Uhr nachgeht.
+- Plan: Der später angelegte gewinnt, ein beendeter kommt nicht zurück, nur weil auf einem anderen Gerät noch ein Training damit fertig wurde.
+- Ohne Netz: Vorgemerktes geht nicht mehr verloren, die App versucht es von selbst wieder, und „Gesichert“ steht nur da, wenn es stimmt. Ein Dokument, das nicht geht, hält die anderen nicht mehr auf.
+- Fotos von Mahlzeiten: Ohne Netz gelöschte verschwinden später auch online, ersetzte lädt das andere Gerät neu.
+- Zwei offene Fenster im selben Browser überschreiben sich nicht mehr.
+
 ## 3.190.0: Essen, Laufen und Körperwerte durchgespielt
 
 - Zwei Geräte: Essen, Gewicht, Maße, Läufe, Vorlagen und eigene Übungen ersetzen in der Wolke nur noch einzelne Einträge. Vorher schrieb ein Gerät mit altem Stand alles neu.

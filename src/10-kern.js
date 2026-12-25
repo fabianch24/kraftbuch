@@ -1,4 +1,4 @@
-/* ---------- Kraftbuch: Kern (Daten, Übungen, Rechnen, Speichern, Abgleich) ----------
+/* ---------- Kraftbuch: Kern (Daten, Übungen, Rechnen, Anmeldung; Speichern und Abgleich in 11-abgleich.js) ----------
    Daten: S.db = { uebungen (eigene), vorlagen, trainings, einst }, jedes Element mit id und t (Zeit der letzten Änderung).
    Gelöschtes bleibt als { id, weg: true, t }, damit das Löschen auf andere Geräte kommt. Das laufende Training liegt in S.aktiv. */
 function h(tag, attrs, ...kids) {
@@ -307,35 +307,14 @@ function empfehlungRoh(x, ohne) {
   return { text: "Ziel noch nicht ganz erreicht. Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr, bis alle Sätze " + bereich + " haben.", kg: top, mehr: true };
 }
 
-/* Speichern: im Browser sofort, online (wenn angemeldet) kurz danach */
-function sichern(monat) {
-  umziehen(); // ab 3.186: zusammengelegte Übungen, egal woher der Eintrag kommt
-  // ab 3.170: voller Speicher blieb vorher unbemerkt. Erst den Feed-Zwischenspeicher opfern, sonst auf der Startseite warnen.
-  let gut = ls.set("kb-db", S.db);
-  if (!gut) { ls.del("kb-feed"); ls.del("kb-komm"); gut = ls.set("kb-db", S.db); }
-  S.speicherVoll = !gut; ls.set("kb-aktiv", S.aktiv);
-  if (S.nutzer) { S.offen.add("stamm"); if (monat) S.offen.add(monat); offenMerken(); clearTimeout(S.syncUhr); S.syncUhr = setTimeout(hochladen, 1500); }
-}
-// Weniger neu laden (ab 3.20, Fabian: „nicht immer alles neu laden, vieles lokal im Browser speichern“): Noch nicht hochgeladene Teile überstehen
-// das Schließen der App (kb-offen). Der Stamm führt je Monat die Zeit der letzten Änderung (mt), der Browser merkt sich, welchen Stand er schon hat
-// (kb-mt). Beim Abgleich lädt das Kraftbuch nur Monate, die sich woanders geändert haben, statt jedes Mal alle.
-S.offen = new Set(ls.get("kb-offen", []));
-S.mt = ls.get("kb-mt", {});
-function offenMerken() { ls.set("kb-offen", [...S.offen]); }
 // Feed und Freunde (ab 3.20) je Konto im Browser, damit die Reiter sofort etwas zeigen und im Hintergrund aktualisieren
 function cacheSetzen(k, daten) { if (S.nutzer) ls.set(k, { uid: S.nutzer.uid, daten }); }
 function cacheHolen(k) { const c = ls.get(k, null), ich = ichVorab(); return c && ich && c.uid === ich.uid ? c.daten : null; }
 // Ab 3.26 (Fabian: „soll sich wie eine echte App anfühlen, auch offline“): Beim Start ist die Anmeldung erst nach einem Moment bekannt.
 // Bis dahin gilt die zuletzt angemeldete Person (uid und Name aus kb-angemeldet), damit Feed, Freunde und Profil sofort aus dem Speicher erscheinen.
 function ichVorab() { if (S.nutzer) return S.nutzer; const a = ls.get("kb-angemeldet", false); return a && a.uid ? a : null; }
-const monatVon = (t) => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
-function mische(a, b) { // je Kennung gewinnt die neuere Angabe
-  const out = { ...a };
-  for (const [id, x] of Object.entries(b || {})) if (x && (!out[id] || (x.t || 0) > (out[id].t || 0))) out[id] = x;
-  return out;
-}
 
-/* Abgleich über Firebase (ab 3.30 eigenes Projekt „fabians-kraftbuch“, Dokumente nutzer/<uid>/daten/gym-…; vorher gemeinsam mit dem Klausurtrainer) */
+/* Anmeldung über Firebase, der Abgleich selbst steht in 11-abgleich.js (ab 3.30 eigenes Projekt „fabians-kraftbuch“, Dokumente nutzer/<uid>/daten/gym-…; vorher gemeinsam mit dem Klausurtrainer) */
 const FB = { laden: null };
 function fbLaden() {
   if (FB.laden) return FB.laden;
@@ -348,7 +327,7 @@ function fbLaden() {
     Object.assign(FB, { a, au, fs, app: a.initializeApp(cfg) });
     FB.auth = au.getAuth(FB.app); FB.db = fs.getFirestore(FB.app);
     au.getRedirectResult(FB.auth).catch((e) => { S.fehler = "Anmeldung hat nicht geklappt (" + (e && e.code || "Fehler") + ")."; render(); });
-    au.onAuthStateChanged(FB.auth, (u) => { S.nutzer = u || null; ls.set("kb-angemeldet", u ? { uid: u.uid, displayName: u.displayName || "" } : false); if (u) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; S.sync = "aus"; for (const k of ["kb-feed", "kb-freunde", "kb-mt", "kb-offen", "kb-schutz"]) ls.del(k); S.schutz = null; FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; } render(); });
+    au.onAuthStateChanged(FB.auth, (u) => { S.nutzer = u || null; ls.set("kb-angemeldet", u ? { uid: u.uid, displayName: u.displayName || "" } : false); if (u) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; abgemeldet(); } render(); });
     return FB;
   })();
   FB.laden.catch(() => { FB.laden = null; FB.fehl = (FB.fehl || 0) + 1; });
@@ -378,10 +357,6 @@ function anmelden() {
   });
 }
 function abmelden() { if (FB.auth) FB.au.signOut(FB.auth); }
-const dok = (name) => FB.fs.doc(FB.db, "nutzer", S.nutzer.uid, "daten", "gym-" + name);
-const sauber = (x) => JSON.parse(JSON.stringify(x));
-// Ein Eintrag als Feld für mergeFields. Mit FieldPath, weil Kennungen aus Sicherungen auch Punkte oder Schrägstriche haben können.
-const feldPfad = (feld, id) => (FB.fs.FieldPath ? new FB.fs.FieldPath(feld, id) : feld + "." + id);
 // Ab 3.20 (Fabian: „Manchmal bugged die App beim Eintragen, die Tastatur geht nach einem Moment wieder zu“): render() baut alles neu,
 // ein Neuzeichnen im Hintergrund (Abgleich fertig, Pause vorbei) nahm dem Eingabefeld den Fokus. Solange getippt wird, wartet es bis zum Verlassen des Felds.
 function tipptGerade() { const el = document.activeElement; return !!(el && el.closest && el.closest("#app") && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/.test(el.type)))); }
@@ -423,57 +398,3 @@ function renderLeise() {
 // ab 3.28 ein fester Zuhörer für focusout statt einer je Aufruf (ein früher Aufruf konnte sonst den späteren um bis zu 0,4 s verzögern)
 function leiseFertig() { if (!S.renderWartet) return true; if (tipptGerade()) return false; S.renderWartet = false; render(); return true; }
 if (typeof document !== "undefined") document.addEventListener("focusout", () => setTimeout(leiseFertig, 0));
-async function abgleich() {
-  if (!S.nutzer || S.kontoWeg || S.sync === "laeuft") return;
-  S.sync = "laeuft"; renderLeise();
-  try {
-    const stamm = await FB.fs.getDoc(dok("stamm")), r = stamm.exists() ? stamm.data() : {};
-    S.db.uebungen = mische(S.db.uebungen, r.uebungen); S.db.vorlagen = mische(S.db.vorlagen, r.vorlagen); S.db.koerper = mische(S.db.koerper || {}, r.koerper); S.db.notizen = mische(S.db.notizen || {}, r.notizen);
-    if (r.plan && (r.plan.t || 0) > ((S.db.plan || {}).t || 0)) S.db.plan = r.plan;
-    if (r.einst && (r.einst.t || 0) > (S.db.einst.t || 0)) S.db.einst = r.einst;
-    const monate = new Set([...(r.monate || []), ...Object.values(S.db.trainings).map((x) => monatVon(x.start))]);
-    // Einmal am Tag und für den aktuellen Monat immer alles holen (falls ein Gerät noch eine ältere Version ohne mt hat)
-    const mt = r.mt || {}, uid = S.nutzer.uid, bekannt = S.mt.uid === uid ? S.mt.m || {} : {}, voll = !(S.mt.uid === uid && jetzt() - (S.mt.voll || 0) < 86400000), heute = monatVon(jetzt());
-    for (const m of monate) {
-      if (!voll && m !== heute && mt[m] && bekannt[m] === mt[m] && !S.offen.has("t-" + m)) continue; // unverändert seit dem letzten Abgleich
-      const d = await FB.fs.getDoc(dok("t-" + m)), rt = d.exists() ? d.data().trainings || {} : {};
-      bekannt[m] = mt[m] || (d.exists() && d.data().t) || 1;
-      const vorher = JSON.stringify(Object.values(S.db.trainings).filter((x) => monatVon(x.start) === m));
-      S.db.trainings = mische(S.db.trainings, rt);
-      if (JSON.stringify(Object.values(rt)) !== vorher || Object.values(S.db.trainings).some((x) => monatVon(x.start) === m && !rt[x.id])) S.offen.add("t-" + m);
-    }
-    S.mt = { uid, m: bekannt, voll: voll ? jetzt() : S.mt.voll }; ls.set("kb-mt", S.mt);
-    // Essen (ab 3.23): Einträge ohne Fotos in gym-essen, Fotos einzeln in gym-foto-<id> (lädt erst beim Anzeigen)
-    const es = await FB.fs.getDoc(dok("essen")), re = es.exists() ? es.data().essen || {} : {};
-    S.db.essen = mische(S.db.essen || {}, re); if (JSON.stringify(re) !== JSON.stringify(S.db.essen)) S.offen.add("essen");
-    for (const e of lebend(S.db.essen)) if (e.foto && !fotoOben(uid).has(e.id)) S.offen.add("foto-" + e.id); // z. B. ohne Anmeldung fotografiert
-    umziehen(); // ab 3.186: auch Sätze von einem Gerät mit altem Stand
-    if (typeof importReparatur === "function") importReparatur(); /* ab 3.110: englische Import-Übungen auch nach dem Abgleich umziehen */
-    S.offen.add("stamm"); ls.set("kb-db", S.db);
-    await hochladen(true); S.sync = "ok"; gymVeroeffentlichen(); // Wochenstand für Freunde (ab 3.7)
-    if (!S.freunde || jetzt() - S.freunde.t > 600000) freundeLaden(); // ab 3.178: neue Freunde sehen ältere Posts, auch wenn man den Reiter nie öffnet (feedSichtAbgleich)
-  } catch (e) { S.sync = "fehler"; }
-  renderLeise();
-}
-async function hochladen(imAbgleich) {
-  if (!S.nutzer || S.kontoWeg || !FB.fs) return;
-  const offen = [...S.offen].sort((a, b) => (a === "stamm") - (b === "stamm")); S.offen.clear(); // Monate vor dem Stamm, damit mt stimmt
-  const uid = S.nutzer.uid; if (S.mt.uid !== uid) S.mt = { uid, m: {} };
-  try {
-    for (const name of offen) {
-      // ab 3.190: auch Essen, Gewicht, Maße, Läufe, Vorlagen und eigene Übungen nur Eintrag für Eintrag ersetzen (wie die Monate seit 3.189).
-      if (name === "essen") { const essen = S.db.essen || {}; await FB.fs.setDoc(dok("essen"), sauber({ essen, t: jetzt() }), { mergeFields: ["t", ...Object.keys(essen).map((id) => feldPfad("essen", id))] }); continue; }
-      if (name.startsWith("foto-")) { const id = name.slice(5), e = S.db.essen[id], b = await fotoIdb("get", id).catch(() => null); // nur Fotos von diesem Gerät
-        if (b && e && !e.weg) await FB.fs.setDoc(dok(name), { bild: b, t: jetzt() }); fotoObenMerken(uid, id); continue; }
-      if (name === "stamm") { const sammlungen = { uebungen: S.db.uebungen, vorlagen: S.db.vorlagen, koerper: S.db.koerper || {}, notizen: S.db.notizen || {} };
-        await FB.fs.setDoc(dok("stamm"), sauber({ ...sammlungen, einst: S.db.einst, plan: S.db.plan || null, monate: [...new Set(Object.values(S.db.trainings).map((x) => monatVon(x.start)))], mt: S.mt.m || {}, t: jetzt() }),
-          { mergeFields: ["einst", "plan", "monate", "mt", "t", ...Object.entries(sammlungen).flatMap(([feld, x]) => Object.keys(x).map((id) => feldPfad(feld, id)))] }); }
-      else { const m = name.slice(2), t = jetzt(), trainings = Object.fromEntries(Object.entries(S.db.trainings).filter(([, x]) => monatVon(x.start) === m));
-        // ab 3.189: nur die eigenen Einträge ersetzen. Vorher schrieb ein Gerät mit altem Stand den ganzen Monat neu und nahm die Trainings des anderen Geräts aus der Wolke.
-        await FB.fs.setDoc(dok(name), sauber({ trainings, t }), { mergeFields: ["t", ...Object.keys(trainings).map((id) => feldPfad("trainings", id))] });
-        if (imAbgleich) S.mt.m[m] = t; else delete S.mt.m[m]; } // ohne Abgleich kann in der Wolke mehr stehen: beim nächsten Mal nachladen
-    }
-    ls.set("kb-mt", S.mt); offenMerken();
-    if (!imAbgleich) { S.sync = "ok"; renderLeise(); gymVeroeffentlichen(); }
-  } catch (e) { for (const n of offen) S.offen.add(n); offenMerken(); S.sync = "fehler"; if (!imAbgleich) renderLeise(); }
-}

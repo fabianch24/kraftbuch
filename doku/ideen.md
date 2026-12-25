@@ -1,6 +1,6 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 24.12.2026, Version 3.187.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 25.12.2026, Version 3.191.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
 Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182, das Zusammenlegen eigener Übungen mit 3.186 erledigt.
@@ -8,6 +8,11 @@ Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom
 1. **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
 
 Nicht übernommen: Video je Satz und Erholungs-Schätzung je Muskel (viel Aufwand, wenig belegt), Apple-Watch (erst mit der Store-App).
+
+Aus der Prüfung des Abgleichs (3.191, 25.12.), brauchen Fabians Ja:
+- **Index-Ausnahme in Firestore (kostenlos, ein Klickweg, keine Datenänderung):** Firestore legt für jedes Feld jeder Mahlzeit Suchindizes an, höchstens 40.000 je Dokument. Bei drei Mahlzeiten am Tag mit Makros ist `gym-essen` nach rund 16 Monaten voll und lässt sich dann nicht mehr hochladen (gerechnet, nicht gemessen). Lösung: Firebase-Konsole › Firestore › Indexe › Einzelfeld › Ausnahme für die Sammlung `daten`, Felder `essen`, `koerper`, `trainings`, `vorlagen`, `uebungen`, `notizen`, `einst`, alles aus. Die App fragt diese Felder nie ab.
+- **Anderes Konto auf demselben Gerät:** Meldet sich jemand mit einem zweiten Google-Konto an, wandern die Trainings auf dem Gerät mit in dieses Konto. Vorschlag: vorher fragen „Trainings dieses Geräts übernehmen?“ (betrifft die Anmeldung).
+- **Konto löschen mit zweitem Gerät:** Ist ein zweites Gerät noch angemeldet, kann es bis zu eine Stunde lang seine Daten wieder hochladen. Vorschlag: beim Löschen eine Sperrmarke setzen (betrifft Anmeldung und Datenlöschung).
 
 Klein, braucht Fabians Ja (Firestore-Regeln): Wer sein Konto löscht, nachdem eine Freundschaft schon beendet war, hinterlässt bei alten Beiträgen sein „Stark“ (nur eine zufällige Kennung, kein Name).
 

@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 24.12.2026)
+# Übergabe Kraftbuch (Stand 25.12.2026)
 
 Diese Datei sichert das Wissen aus dem alten Claude-Projekt „Assistent“. Neue Sitzungen lesen sie zuerst, Details stehen in LIESMICH.md (was die App kann, Technik), der Versionsverlauf in doku/aenderungen.md.
 
@@ -28,10 +28,12 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4` und `trizeps-kabel.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md.
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
+- Drei Vorschläge zum Abgleich, oben in doku/ideen.md; am wichtigsten die kostenlose Index-Ausnahme in Firestore.
 
 ## Stand
-- 24.12.: 3.190.0 = Essen, Laufen, Körperwerte durchgespielt. Auch gym-stamm und gym-essen nur mit `mergeFields` je Eintrag schreiben (`feldPfad` in src/10-kern.js); gelöscht wird nur mit `weg: true`, nie mit `delete`. Test: `node tests/koerper_test.js` (läuft in gym_test mit).
-- 24.12.: 3.189.0 = ganzes Training und zwei Geräte durchgespielt, vier Fehler behoben (doku/aenderungen.md). Monats-Dokumente werden nur mit `mergeFields` geschrieben (`hochladen` in src/10-kern.js), nie wieder als Ganzes ersetzen. Fenster mit Eingabe: bei offener Tastatur gilt `--vv-h` (stil.css).
+- 25.12.: 3.191.0 = Abgleich neu geordnet, Regeln oben in src/11-abgleich.js. Eigene Dokumente (gym-stamm, gym-t-…, gym-essen, gym-foto-…) nur über `austauschen` bzw. eine Transaktion schreiben, nie direkt mit setDoc; löschen nur mit `weg: true`. Jede Änderung an einem Eintrag, am Plan oder an `einst` braucht `t = jetzt()`, daran erkennt `sichern()`, was hochmuss. Neue Sammlung: in `STAMM_FELDER` eintragen. Prüfen: `node tests/abgleich_test.js 45` (läuft kurz in gym_test mit, auch gegen ältere Fassung oder Emulator). Nachgebaute Clouds in Tests brauchen `tests/wolke.js`.
+- 24.12.: 3.190.0 = Essen, Laufen, Körperwerte durchgespielt. Test: `node tests/koerper_test.js`.
+- 24.12.: 3.189.0 = ganzes Training und zwei Geräte durchgespielt. Fenster mit Eingabe: bei offener Tastatur gilt `--vv-h` (stil.css).
 - 24.12.: 3.188.0 = Vorlagen-Editor eingeklappt (`S.para.offen` = offene Übung, `viewVorlage`). Tests, die dort Felder anfassen, erst `v-auf-N` antippen. Test-Falle: Haken erst nach `blur()` antippen (`satz()`), sonst trifft Playwright ihn durch den Spalt zwischen Pausen- und Tastaturleiste.
 - 24.12.: 3.187.0 = aufgeräumt: Nebenaktionen nach dem Training und im Verlauf in Reihen (`.knopf-reihe`), „Kürzer?“ statt Uhr-Symbol, „Vorziehen“ in Mein Plan, „Erholt sich noch“ kürzer. Offene Punkte dazu in doku/ideen.md.
 - 24.12.: 3.186.0 = eigene Übung mit einer anderen zusammenlegen (src/26-zusammenlegen.js). Die eigene bekommt `zu`, `umziehen()` rechnet bei jedem Speichern, Start und Abgleich um und merkt sich die Herkunft in `x.von`. Dabei `t` der Trainings nie ändern, sonst verliert ein zweites Gerät ungesicherte Sätze. Eigene Übungen auflisten: `!istUmgezogen(id)` mitprüfen. Wer `x.u` aus einem Eintrag ausliest, bekommt immer schon die richtige. Test: `node tests/zusammenlegen_test.js` (läuft in gym_test mit).
