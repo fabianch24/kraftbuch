@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-24T02:43:47.905Z",
+ "stand": "2026-12-25T00:42:56.404Z",
  "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
@@ -2244,6 +2244,33 @@
    }
   },
   {
+   "pmid": "37361170",
+   "doi": "10.3389/fpubh.2023.1126126",
+   "titel": "Effects of aquatic exercises on physical fitness and quality of life in postmenopausal women: an updated systematic review and meta-analysis.",
+   "autoren": "Zhou WS, Mao SJ, Zhang SK u. a.",
+   "jahr": 2023,
+   "journal": "Front Public Health",
+   "art": "Metaanalyse",
+   "thema": "personen",
+   "kern": false,
+   "kurz": "Wassertraining verbessert die Muskelkraft und Lebensqualität bei Frauen nach den Wechseljahren.",
+   "ergebnis": "Untersucht wurden die Wirkungen von Wassertraining auf die körperliche Fitness und Lebensqualität von Frauen nach den Wechseljahren. Die Metaanalyse umfasste 16 Studien mit insgesamt 594 Teilnehmenden. Das Training im Wasser verbesserte die Kraft der Beine und Arme sowie die Beweglichkeit deutlich, zeigte aber keinen klaren Effekt auf die Ausdauer.",
+   "praxis": "Training im Wasser ist eine wirksame Methode für Frauen nach den Wechseljahren, um die Muskelkraft der Arme und Beine zu steigern.",
+   "grenzen": "",
+   "studien": 16,
+   "teilnehmer": 594,
+   "aufgenommen": "2026-12-25",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Water-based training improves muscle strength and quality of life in postmenopausal women.",
+    "ergebnis": "The effects of water-based training on physical fitness and quality of life in postmenopausal women were examined. The meta-analysis included 16 studies with a total of 594 participants. Training in the water significantly improved leg and arm strength as well as flexibility, but showed no clear effect on endurance.",
+    "praxis": "Training in the water is an effective method for postmenopausal women to increase muscle strength in your arms and legs.",
+    "grenzen": ""
+   }
+  },
+  {
    "pmid": "29471456",
    "doi": "10.1093/ageing/afy009",
    "titel": "Effects of resistance training, endurance training and whole-body vibration on lean body mass, muscle strength and physical performance in older people: a systematic review and network meta-analysis.",
@@ -2505,6 +2532,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Formulierung 'nach den Ergebnissen dieser Studie' impliziert eine einzelne Studie, obwohl im Abstract von einer Meta-Analyse mehrerer Studien die Rede ist."
   },
+  "28445226": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Praxis-Abschnitt gibt einen Tipp („Für deinen Kraftaufbau reicht ein hohes Gewicht aus …“) der im Abstract nicht erwähnt wird"
+  },
   "28755103": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts \"Set\" bzw. \"Sätze\"; Verwendung von Statistikbegriffen (p-Wert, Effektstärke, Konfidenzintervall etc. sind zwar nicht wörtlich als Formel drin, aber \"Sätze\" und \"Effekte\" grenzen daran - hier aber primär: \"Set\" / \"Sätze\" als englischer …"
@@ -2544,6 +2575,10 @@
   "32911822": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe der Teilnehmendenzahl (0) fehlt im Abstract und ist wahrscheinlich falsch"
+  },
+  "33312275": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Angabe \"teilnehmer\": 0 – im Abstract wird keine Teilnehmerzahl genannt; die Angabe ist falsch bzw. erfunden.; Praxis-Tipp („Du kannst ... sowohl leichte als auch schwere Gewichte nutzen …“) – ein konkreter Handlungshinweis, der im Abstract nicht vorkommt.; \"studien\": 10 – im Abstract steht von …"
   },
   "33442864": {
    "versuche": 1,
@@ -2709,6 +2744,10 @@
    "versuche": 2,
    "grund": "Prüfung nicht bestanden: Praxis-Hinweis („Solange du genug Eiweiß und Kalorien zu dir nimmst…“) ist ein Tipp, der nicht aus dem Abstract folgt und damit über die dortige Aussage hinausgeht."
   },
+  "41718208": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Die Angabe \"teilnehmer\": 0 ist nicht im Abstract enthalten und offensichtlich falsch, da die Gesamtzahl der Studienteilnehmer nicht mit 0 angegeben werden kann.; Der Hinweis im Abschnitt \"praxis\", dass spezielle Trainingssysteme Zeit sparen, ist ein Tipp, der nicht aus dem Abstract hervorgeht."
+  },
   "41857158": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Der Praxis-Abschnitt gibt eine Handlungsempfehlung („könnte ... einen mittleren Reiz … bieten“), die im Abstract nicht vorkommt."
@@ -2768,12 +2807,14 @@
  },
  "abgelehnt": {
   "11753768": "KI: Die Arbeit untersucht Patienten mit chronischen Rückenschmerzen und Maßnahmen zur Rehabilitation statt gesunde Trainierende.",
+  "16093845": "Patienten, Kinder oder Tiere",
   "19821388": "Patienten, Kinder oder Tiere",
   "20974785": "Patienten, Kinder oder Tiere",
   "22765281": "KI: Die Arbeit untersucht Atemmuskeltraining zur Steigerung der Ausdauerleistung und nicht klassisches Krafttraining oder Muskelaufbau.",
   "23562413": "KI: Die Übersichtsarbeit untersucht auch ältere Menschen mit Krankheiten und gesundheitlichen Störungen.",
   "24362925": "KI: Die Arbeit untersucht Personen mit der Krankheit Fibromyalgle und nicht gesunde Erwachsene.",
   "24696049": "Patienten, Kinder oder Tiere",
+  "24719508": "Patienten, Kinder oder Tiere",
   "25691582": "Patienten, Kinder oder Tiere",
   "25936252": "Patienten, Kinder oder Tiere",
   "26015595": "Patienten, Kinder oder Tiere",
@@ -2790,6 +2831,7 @@
   "29023317": "KI: Die Studie untersucht ältere Menschen mit bereits eingeschränkter körperlicher Leistungsfähigkeit und erhöhtem Pflegebedürftigkeitsrisiko.",
   "29508691": "KI: Die Übersichtsarbeit untersucht ältere Menschen mit akuten oder chronischen Erkrankungen, Mangelernährung oder Gebrechlichkeit und keine gesunden Erwachsenen.",
   "29626334": "Patienten, Kinder oder Tiere",
+  "29665262": "Patienten, Kinder oder Tiere",
   "30128805": "Patienten, Kinder oder Tiere",
   "30192317": "Patienten, Kinder oder Tiere",
   "30475963": "Patienten, Kinder oder Tiere",
@@ -2818,7 +2860,9 @@
   "34385687": "KI: Die Arbeit untersucht ältere Menschen mit Bluthochdruck (einer Krankheit) und konzentriert sich auf die Senkung des Blutdrucks.",
   "34407619": "Patienten, Kinder oder Tiere",
   "34758045": "Patienten, Kinder oder Tiere",
+  "34766567": "Patienten, Kinder oder Tiere",
   "34911483": "Patienten, Kinder oder Tiere",
+  "34935706": "Patienten, Kinder oder Tiere",
   "34993651": "Patienten, Kinder oder Tiere",
   "34997759": "Patienten, Kinder oder Tiere",
   "35023448": "Patienten, Kinder oder Tiere",
@@ -2828,6 +2872,7 @@
   "35273011": "Patienten, Kinder oder Tiere",
   "35409505": "Patienten, Kinder oder Tiere",
   "35411694": "Patienten, Kinder oder Tiere",
+  "35514534": "Patienten, Kinder oder Tiere",
   "35577407": "Patienten, Kinder oder Tiere",
   "35619569": "Patienten, Kinder oder Tiere",
   "35687555": "Patienten, Kinder oder Tiere",
@@ -2856,6 +2901,7 @@
   "37924459": "KI: Es handelt sich laut Methodenteil um eine narrative Übersichtsarbeit und nicht um eine Metaanalyse oder ein systematisches Review.",
   "37964288": "Patienten, Kinder oder Tiere",
   "38018392": "Patienten, Kinder oder Tiere",
+  "38030985": "Patienten, Kinder oder Tiere",
   "38332806": "Patienten, Kinder oder Tiere",
   "38428290": "Patienten, Kinder oder Tiere",
   "38592200": "Patienten, Kinder oder Tiere",
@@ -2868,6 +2914,7 @@
   "39153023": "KI: Die Studie untersucht Krebspatienten während einer Chemotherapie und keine gesunden Erwachsenen.",
   "39267026": "Patienten, Kinder oder Tiere",
   "39291293": "Patienten, Kinder oder Tiere",
+  "39308824": "Patienten, Kinder oder Tiere",
   "39368450": "Patienten, Kinder oder Tiere",
   "39567607": "Patienten, Kinder oder Tiere",
   "39572015": "Patienten, Kinder oder Tiere",
@@ -2876,6 +2923,7 @@
   "39924923": "KI: Studie untersucht krankenhauskritisch Kranke, nicht gesunde Erwachsene.",
   "39946864": "Patienten, Kinder oder Tiere",
   "40090422": "Patienten, Kinder oder Tiere",
+  "40148080": "Patienten, Kinder oder Tiere",
   "40166718": "Patienten, Kinder oder Tiere",
   "40455786": "Patienten, Kinder oder Tiere",
   "40456518": "Patienten, Kinder oder Tiere",
@@ -2888,6 +2936,7 @@
   "40944241": "Patienten, Kinder oder Tiere",
   "40972257": "KI: Die Arbeit untersucht Intensivpatienten auf der Intensivstation unter beatmeten Bedingungen und keine gesunden Erwachsenen.",
   "41004414": "Patienten, Kinder oder Tiere",
+  "41125410": "Patienten, Kinder oder Tiere",
   "41126135": "Patienten, Kinder oder Tiere",
   "41163292": "Patienten, Kinder oder Tiere",
   "41194011": "Patienten, Kinder oder Tiere",
@@ -2902,6 +2951,7 @@
   "41663490": "KI: Die Studie untersucht das Rumpftraining bei Rückschlagsportlern für sportartspezifische Leistungen und nicht die allgemeinen Effekte von Krafttraining für …",
   "41669221": "KI: Die Arbeit untersucht Rehabilitation nach ACL-Operation, also Patient*innen mit Verletzung, nicht gesunde Erwachsene.",
   "41877354": "KI: Die Studie untersucht Behandlungen mit Medikamenten gegen Übergewicht oder Adipositas und ist daher nicht für gesundes Krafttraining relevant.",
+  "41879915": "Patienten, Kinder oder Tiere",
   "41936385": "KI: Die Arbeit untersucht den Einsatz eines anabolen Medikaments (Nandrolondecanoat) im klinischen Kontext von Muskelschwund und Kachexie statt sportlichem …",
   "41963558": "KI: Die Studie untersucht Erwachsene mit einer Muskelerkrankung (Myotone Dystrophie Typ 1) und keine gesunden Erwachsenen.",
   "42030701": "Patienten, Kinder oder Tiere",
@@ -2928,7 +2978,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-24",
-  "start": 560
+  "tag": "2026-12-25",
+  "start": 640
  }
 }
