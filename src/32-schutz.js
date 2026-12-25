@@ -140,7 +140,7 @@ async function kontoLoeschen(D) {
     try { const db = await fotoDb(); await new Promise((ok, nein) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").clear(); tx.oncomplete = ok; tx.onerror = nein; }); } catch (e) { /* keine Fotos */ }
     for (const sp of [localStorage, sessionStorage]) for (const k of Object.keys(sp)) if (k.startsWith("kb-")) sp.removeItem(k);
     S.db = leereDb(); S.aktiv = null; FOTOS.clear();
-  } else for (const k of ["kb-schutz", "kb-komm", "kb-feedsicht", "kb-fotos-oben", "kb-gesichert"]) ls.del(k);
+  } else for (const k of ["kb-schutz", "kb-komm", "kb-feedsicht", "kb-stark", "kb-fotos-oben", "kb-gesichert"]) ls.del(k);
   S.nutzer = S.schutz = S.feed = S.freunde = null; S.komm = {}; S.offen = new Set(); S.mt = {}; S.gymLetzter = null; S.kontoWeg = false; S.dialog = null;
   S.hinweis = "Dein Konto ist gelöscht." + (D.lokal ? "" : " Deine Trainings auf diesem Gerät sind noch da."); zeige("training");
 }

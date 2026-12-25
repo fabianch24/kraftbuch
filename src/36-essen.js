@@ -102,7 +102,7 @@ function essenLoeschen(id) {
   const e = S.db.essen[id]; if (!e) return;
   const bild = e.foto ? fotoRetten(id) : null, mitPost = !!(e.gepostet && S.nutzer && FB.fs);
   if (e.foto) fotoWeg(id);
-  if (mitPost) FB.fs.deleteDoc(feedDok(S.nutzer.uid + "_essen-" + id)).then(() => { if (S.feed) S.feed.posts = S.feed.posts.filter((p) => p.id !== S.nutzer.uid + "_essen-" + id); }).catch(() => {});
+  if (mitPost) beitragLoeschen(S.nutzer.uid + "_essen-" + id).then(() => { if (S.feed) S.feed.posts = S.feed.posts.filter((p) => p.id !== S.nutzer.uid + "_essen-" + id); }).catch(() => {});
   wegMitRueck("essen", id, { zeit: e.zeit }, "Mahlzeit gelöscht.", (x) => {
     if (mitPost) delete x.gepostet; // der Beitrag bleibt gelöscht, die Mahlzeit lässt sich neu posten
     if (x.foto) { S.offen.add("foto-" + id); fotoZurueck(id, bild); }
