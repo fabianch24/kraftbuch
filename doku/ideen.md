@@ -24,7 +24,6 @@ Stand 25.12.2026, Version 3.208.0. Grundlage: Vergleich mit Hevy, Strong, Alpha 
 - **App-Hülle, gelöschte Trainings:** Im Kraftbuch gelöschte Trainings würden auch in Health Connect (Android) gelöscht.
 
 ## Offen ohne Rückfrage
-- **Studien:** je Thema oben ein Satz „Was du tun sollst“, statt der neuesten Randthemen (Sauerstoffmangel) zuerst.
 - **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
 - Adduktoren und Unterarme zählen nicht in „Sätze pro Muskel“; zwei weitere Zeilen dort würden es voller machen.
 - Auf Englisch werden eigene Übungs- und Tagesnamen in Listen teilweise mitübersetzt („Testzug am Turm“ → „Testzug on Turm“). Nur Kosmetik, betrifft nur die englische Ansicht (aus der Gesamtprüfung 3.204).

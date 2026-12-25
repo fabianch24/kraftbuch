@@ -1006,6 +1006,27 @@ function studienLaden() {
     .then((d) => { S.studien = d && Array.isArray(d.eintraege) ? d : "fehler"; }, () => { S.studien = "fehler"; })
     .then(() => { if (S.ansicht === "studien") render(); });
 }
+/* ab 3.210 (Fabians Dauerauftrag): je Thema ein Satz, was man tun soll. Von Hand geschrieben und so vorsichtig, dass er auch mit neu
+   dazukommenden Studien stimmt; passt zu den Vorschlägen der App (Pausen, Reserve, Sätze). Beim Ändern der Themenlage hier mitziehen. */
+const STUDIEN_TIPPS = {
+  volumen: "Mach je Übung mehrere Sätze. Mehr Sätze pro Woche bringen mehr, jeder weitere aber etwas weniger.",
+  frequenz: "Trainiere so oft, wie es in deinen Alltag passt. Wichtiger ist, wie viele Sätze in der Woche zusammenkommen.",
+  last: "Für Muskeln gehen leichte und schwere Gewichte, wenn du nah ans Limit gehst. Für Maximalkraft nimm schwere.",
+  versagen: "Geh nah ans Limit. Bis gar keine Wiederholung mehr geht, musst du aber nicht.",
+  pausen: "Mach zwischen den Sätzen mindestens eine Minute Pause. Länger ist in Ordnung, bringt für die Muskeln aber kaum mehr.",
+  bewegung: "Nutze den ganzen Bewegungsweg, vor allem bei Beinübungen.",
+  tempo: "Ein bestimmtes Tempo brauchst du nicht. Absichtlich sehr langsam zu heben, lohnt sich nicht.",
+  uebungen: "Nimm, was dir liegt: Freie Gewichte und Maschinen bringen ähnlich viel Kraft und Muskeln.",
+  programm: "Mach die Übung zuerst, bei der du am meisten stärker werden willst.",
+  protein: "Iss über den Tag genug Eiweiß, etwa 1,6 g je Kilogramm Körpergewicht. Die Uhrzeit ist weniger wichtig.",
+  supplemente: "Nötig ist nichts. Wenn du etwas nehmen willst: Kreatin ist am besten belegt und hilft ein wenig.",
+  ernaehrung: "Iss so, wie es zu deinem Alltag passt, auch Intervallfasten geht. Vor langen Einheiten helfen Kohlenhydrate.",
+  ausdauer: "Ausdauer und Kraft vertragen sich. Mach das Krafttraining zuerst und leg harte Läufe nicht direkt danach.",
+  erholung: "Schlaf genug, sonst bist du schwächer. Eisbäder direkt nach dem Training besser nicht regelmäßig.",
+  personen: "Krafttraining lohnt sich in jedem Alter, für Frauen und für Männer.",
+  sonstiges: "Randthemen zum Nachlesen. An deinem Training musst du hier nichts ändern.",
+};
+const studienTipp = (id) => STUDIEN_TIPPS[id] ? h("p", { class: "studien-tipp", "data-k": "tipp-" + id }, h("strong", null, "Was du tun sollst: "), h("span", null, STUDIEN_TIPPS[id])) : null;
 const istNeu = (e) => !e.kern && e.aufgenommen && jetzt() - Date.parse(e.aufgenommen) < 45 * 86400000;
 function viewStudien() {
   studienLaden();
@@ -1020,10 +1041,10 @@ function viewStudien() {
     const s = (P.suche || "").trim().toLowerCase(), t = P.thema || null;
     const treffer = alle.filter((e) => (!t || e.thema === t) && (!s || [e.kurz, e.ergebnis, e.praxis, e.titel, e.autoren, namen[e.thema]].join(" ").toLowerCase().includes(s)));
     if (!treffer.length) return liste.replaceChildren(leer("Keine Studie passt zu deiner Suche."));
-    const neu = !t && !s ? treffer.filter(istNeu) : [];
-    const gruppen = t || s ? [[null, treffer]] : (D.themen || []).map(([id]) => [id, treffer.filter((e) => e.thema === id && !neu.includes(e))]).filter(([, l]) => l.length);
-    liste.replaceChildren(...[neu.length ? [h("h2", { class: "monat" }, "Neu dazugekommen"), neu.map((e) => studieKarte(e, namen))] : null,
-      gruppen.map(([id, l]) => [id ? h("h2", { class: "monat" }, namen[id] || id) : null, l.map((e) => studieKarte(e, namen))])].flat(Infinity).filter(Boolean));
+    // ab 3.210: Themen in fester Reihenfolge, je Thema erst die wichtigen Arbeiten, dann die neuesten (kein eigener Block „Neu“ mehr ganz oben)
+    const wichtig = (l) => [...l].sort((a, b) => !!b.kern - !!a.kern || b.jahr - a.jahr);
+    const gruppen = s ? [[null, treffer]] : (D.themen || []).map(([id]) => [id, wichtig(treffer.filter((e) => e.thema === id))]).filter(([, l]) => l.length);
+    liste.replaceChildren(...gruppen.map(([id, l]) => [id && !t ? h("h2", { class: "monat" }, namen[id] || id) : null, id ? studienTipp(id) : null, l.map((e) => studieKarte(e, namen))]).flat(Infinity).filter(Boolean));
   };
   fuellen();
   const themen = (D.themen || []).filter(([id]) => alle.some((e) => e.thema === id));

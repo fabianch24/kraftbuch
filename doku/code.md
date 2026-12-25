@@ -60,6 +60,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - Studienfragen antworten immer, ohne Studie aus Trainingswissen (`wissen`), nie erfundene Quellen (`ohneErfundenes`). Studienauswahl über `THEMA_WORT` (neues Studienthema dort eintragen). Neue Server-Meldungen in `src/i18n_fix.json`.
 - Essensfoto: Schritt `essen`. Testfragen ohne App-Schlüssel: `ki_frage` der KI-Zentrale mit demselben System-Text, Fotos mit `bild_ansehen`.
 - Studien: `werkzeug/studien.mjs` (entfernt zurückgezogene Arbeiten). PubMed ist aus der Cloud gesperrt, nicht umgehen.
+- Je Thema steht ein von Hand geschriebener Satz (`STUDIEN_TIPPS`, src/30-ansichten.js): neues Thema dort eintragen, Sätze müssen zu den Vorschlägen der App passen und mit neuen Studien stimmen bleiben. Neue Felder an Studien auch in `felder` (bauen.py) aufnehmen, sonst fehlen sie in der App (so bei `en` passiert).
 
 ## Tests
 - `node tests/gym_test.js` (~3 Minuten) lässt alle Themen-Tests mitlaufen (Liste `NEBENTESTS`; dort neue eintragen). `schutz`, `studien`, `ki` und `mail` laufen einzeln bzw. im GitHub-Ablauf. Nicht automatisch: `englisch_test.js` (~6 Min.), `freunde_test.js` (Firebase-Emulator, Java 21, firebase-tools@14), `regeln_test.mjs` (Firestore-Emulator).

@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.210.0 (25.12.2026): Studien sagen, was du tun sollst
+- Je Thema oben ein kurzer Satz „Was du tun sollst“ (`STUDIEN_TIPPS` in src/30-ansichten.js), auch beim Antippen eines Themas.
+- Der Block „Neu dazugekommen“ ganz oben ist weg: Randthemen wie Sauerstoffmangel stehen jetzt unter „Sonstiges“ am Ende. Je Thema erst die wichtigen Arbeiten, dann die neuesten; neue behalten die Marke „Neu“.
+- Fehler behoben: Auf Englisch erschienen die Zusammenfassungen halb deutsch, weil der Bau die englischen Texte (`en`) wegließ (bauen.py).
+
 ## 3.209.0: im Training weniger wischen
 Gemessen am Handy (390 × 664) mit 6 Übungen zu je 3 Sätzen und erfundenen Daten.
 - Nach dem Abhaken sprang die Seite um bis zu 650 Pixel (fertige Übung klappt ein, Reserve-Frage beim Satz davor verschwindet). Jetzt bleibt der angetippte Satz unter dem Finger stehen.

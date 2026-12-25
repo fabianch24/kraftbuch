@@ -230,7 +230,8 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.evaluate(() => { const x = window.__kb.S.db.vorlagen['start-pull'].uebungen[0]; return x.ziel === 6 && x.bis === 8; }), 'Vorlage gespeichert (6 bis 8 Wiederholungen)');
     // Studien: Themen, Suche, Aufklappen mit Link zur Originalarbeit, Wege aus „Mehr“
     await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-studien')); await p.waitForSelector(k('studie-27433992'));
-    ok(await p.locator('article.studie').count() === 3 && /Neu dazugekommen/.test(await p.textContent(k('studien-liste'))), 'Studien: alle drei Karten, die neue oben');
+    ok(await p.locator('article.studie').count() === 3 && !/Neu dazugekommen/.test(await p.textContent(k('studien-liste'))) && /Was du tun sollst/.test(await p.textContent(k('studien-liste'))), 'Studien: alle drei Karten nach Thema, je Thema ein Satz (3.210)');
+    ok(JSON.parse(fs.readFileSync(path.join(WURZEL, 'studien.json'), 'utf8')).eintraege.some((e) => e.en && e.en.kurz), 'Studien: der Bau liefert die englischen Texte mit (3.210)');
     await p.click(k('thema-pausen'));
     ok(await p.locator('article.studie').count() === 1 && !!(await p.$(k('studie-39205815'))), 'Studien: Thema filtert');
     await p.click(k('thema-alle')); await p.fill(k('studien-suche'), 'kreatin');
