@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.227.0 (25.12.2026): Freunde und Feed bei schlechtem Netz
+Mit drei Testpersonen durchgespielt.
+- Bei schlechtem Netz hing „Wird gepostet …“, die Löschfrage blieb stehen, Kommentar und Blockieren zeigten nichts. Jetzt kommt nach wenigen Sekunden ein Satz: Es geht raus, sobald das Netz reicht, das Kraftbuch so lange offen lassen.
+- Training oder Lauf löschen: Die App sagt, dass der Beitrag im Feed bleibt (bei Mahlzeiten verschwindet er wie bisher mit).
+- Englisch: „gerade eben“, „Du“ in der Wochenliste, „Mit dir“, Blockieren sowie Titel von Mahlzeit und Lauf und mitgelieferte Übungsnamen im Beitrag sind übersetzt.
+- „1 Satz“ statt „1 Sätze“ im Beitrag.
+
 ## 3.226.0: Weniger Akku und flotter im Training
 - **Pausenuhr:** Der blaue Balken hat die ganze Pause lang das Seitenlayout mit voller Bildrate neu gerechnet. Er springt jetzt einmal je Sekunde. Prozessorzeit in der Pause rund 16-mal kleiner.
 - **Satz abhaken:** schreibt nur noch das laufende Training statt den ganzen Verlauf und ist etwa doppelt so schnell, auf Englisch etwa viermal.

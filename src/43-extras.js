@@ -422,7 +422,7 @@ function wochenRangliste() {
   return h("section", { class: "karte stapel rangliste", "data-k": "rangliste" }, h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Diese Woche"), h("span", { class: "klein leise" }, "Arbeitssätze")),
     alle.slice(0, 8).map((x, i) => h("div", { class: "rang-zeile" + (x.ich ? " ich" : ""), "data-k": "rang-" + (x.ich ? "ich" : i) },
       h("span", { class: "rang-platz zahl" + (i < 3 && x.saetze ? " p" + (i + 1) : "") }, String(i + 1)), avatarVon(x.name, "", x.uid),
-      h("span", { class: "stapel eng dehn rang-mitte" }, h("span", { class: "fett", translate: "no" }, x.ich ? "Du" : x.name), h("span", { class: "rang-balken" }, h("i", { style: "width:" + Math.round((x.saetze / max) * 100) + "%" }))),
+      h("span", { class: "stapel eng dehn rang-mitte" }, h("span", { class: "fett", translate: "no" }, x.ich ? zwei("Du", "You") : x.name), h("span", { class: "rang-balken" }, h("i", { style: "width:" + Math.round((x.saetze / max) * 100) + "%" }))),
       h("span", { class: "rang-wert zahl" }, String(x.saetze), h("small", null, x.woche === 1 ? "1 Training" : x.woche + " Trainings")))));
 }
 

@@ -129,10 +129,11 @@ async function essenPosten(id) {
   S.essenPostet = id; render();
   try {
     let bild = e.foto ? await fotoDaten(id) : null; // ab 3.26 auch ohne Foto
-    const post = essenPostVon(e, bild); if (bild && post.mak) post.bild = await makrosAufBild(bild, post.mak); /* ab 3.111: Makros auf dem Foto */ post.sicht = await sichtListe();
-    await feedSchreiben(S.nutzer.uid + "_essen-" + id, post);
+    const post = essenPostVon(e, bild); if (bild && post.mak) post.bild = await makrosAufBild(bild, post.mak); /* ab 3.111: Makros auf dem Foto */
+    const beitrag = S.nutzer.uid + "_essen-" + id;
+    const da = await baldDa((async () => { post.sicht = await sichtListe(); await feedSchreiben(beitrag, post); })());
     e.gepostet = jetzt(); e.t = jetzt(); sichern("essen");
-    S.feedRegeln = true; S.feed = null; S.hinweis = "Gepostet. Deine Freunde sehen es jetzt im Feed.";
+    S.feedRegeln = true; S.feed = null; S.hinweis = da ? "Gepostet. Deine Freunde sehen es jetzt im Feed." : spaeterText("Dein Beitrag geht raus, sobald es wieder reicht.", "Your post will be sent as soon as it improves.");
   } catch (x) {
     if (verweigert(x)) { S.feedRegeln = false; S.hinweis = "Der Feed ist noch nicht freigeschaltet. Die Mahlzeit ist gespeichert."; }
     else S.hinweis = "Posten hat nicht geklappt. Die Mahlzeit ist gespeichert.";

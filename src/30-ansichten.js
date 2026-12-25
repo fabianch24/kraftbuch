@@ -137,6 +137,7 @@ function englischeNamen() {
 // Gesammelt wird aus den Daten, nicht je Ansicht. Was die App selbst so nennt (Wörterbuch, eingebaute Übungen, Plantage), wird weiter übersetzt.
 // Die Menge wächst nur, damit „… gelöscht“ den Namen auch danach noch kennt. Neue Freitext-Felder hier eintragen.
 const EIGENE = new Set(); let EIGENE_LISTE = [], EIGENE_FRISCH = false, APP_NAMEN = null;
+const appName = (t) => { eigeneTexte(); return APP_NAMEN.has(t); }; // ab 3.227: Name einer mitgelieferten Übung
 function eigeneTexte() {
   if (EIGENE_FRISCH) return EIGENE_LISTE;
   if (!APP_NAMEN) APP_NAMEN = new Set([...Object.values(UEBUNGEN), ...Object.values(KATALOG)].map((e) => e.name));
@@ -292,7 +293,7 @@ function zeichnen() {
   $app.replaceChildren(...neu);
   for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
   sperreSetzen(!!S.dialog);
-  if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(hinweisWeg, Array.isArray(S.hinweis) ? 6000 : 3500); } /* ab 3.88: mit Rückgängig länger */
+  if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(hinweisWeg, Array.isArray(S.hinweis) || String(S.hinweis).length > 70 ? 6000 : 3500) /* ab 3.227 lange Sätze länger */; } /* ab 3.88: mit Rückgängig länger */
   zeichneUhren(); wachHalten(); uebersetzen($app);
   fokusSetzen($app, fokusWar, !!rein, dialogWar);
   if (hinweisNeu) { const el = $app.querySelector("[data-k=hinweis]"); if (el) { const t = [...el.childNodes].filter((n) => !(n.classList && n.classList.contains("rueck-knopf"))).map((n) => n.textContent).join(" "); ansage(mitRueck ? enText(t) + " " + enText("Rückgängig ist möglich.") : t); } }
@@ -1246,7 +1247,7 @@ function dialog() {
   } else if (D.art === "verwerfen") {
     inhalt = [h("h2", null, "Training verwerfen?"), h("p", { class: "leise" }, "Alle Sätze dieses Trainings gehen verloren."), knopf("Verwerfen", trainingVerwerfen, "verwerfen-ja", "rot breit"), knopf("Abbrechen", zu, "verwerfen-nein", "zweit breit")];
   } else if (D.art === "loeschen") {
-    inhalt = [h("h2", null, "Training löschen?"), h("p", { class: "leise" }, "Es verschwindet aus Verlauf, Kurven und Rekorden."), knopf("Löschen", () => trainingLoeschen(D.id), "loeschen-ja", "rot breit"), knopf("Abbrechen", zu, "loeschen-nein", "zweit breit")];
+    inhalt = [h("h2", null, "Training löschen?"), h("p", { class: "leise" }, "Es verschwindet aus Verlauf, Kurven und Rekorden."), beitragDa(D.id) ? h("p", { class: "klein", "data-k": "loeschen-beitrag" }, zwei("Dein Beitrag im Feed bleibt. Löschen kannst du ihn dort über die drei Punkte.", "Your post stays in the feed. You can delete it there using the three dots.")) : null, knopf("Löschen", () => trainingLoeschen(D.id), "loeschen-ja", "rot breit"), knopf("Abbrechen", zu, "loeschen-nein", "zweit breit")];
   } else if (D.art === "tauschwie") { // ab 3.217
     const x = S.aktiv.uebungen[D.xi], alt = uebung(x.u).name, n = x.saetze.filter((s) => s.ok).length;
     inhalt = [h("h2", null, uebung(D.u).name), h("p", { class: "leise", "data-k": "tauschwie-text" }, n === 1 ? zwei("Ein Satz ist schon fertig. Wo hast du ihn gemacht?", "One set is already done. Where did you do it?") : zwei(n + " Sätze sind schon fertig. Wo hast du sie gemacht?", n + " sets are already done. Where did you do them?")),

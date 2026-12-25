@@ -47,7 +47,7 @@ function laufSpeichern() {
   const id = f.id || "lauf-" + Date.now(); S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), lauf: l };
   S.laufForm = null; S.laufAuf = false; S.laufOffen = id; sichern(); S.hinweis = "Lauf gespeichert."; render();
 }
-function laufLoeschen(id) { wegMitRueck("koerper", id, {}, "Lauf gelöscht.", () => { S.laufOffen = id; }); S.laufOffen = null; sichern(); render(); }
+function laufLoeschen(id) { wegMitRueck("koerper", id, {}, beitragDa(id) ? zwei("Lauf gelöscht. Der Beitrag im Feed bleibt.", "Run deleted. The feed post stays.") : "Lauf gelöscht.", () => { S.laufOffen = id; }); S.laufOffen = null; sichern(); render(); }
 // Intervalle erzeugen: n × (Belastung, Pause), wie bei der Uhr eingestellt; die Zeiten lassen sich danach einzeln anpassen
 function laufIntervalleErzeugen() {
   const f = laufForm(), g = f.gen, n = Math.round(zahl(g.n)), m = zahl(g.m), z = zeitLesen(g.z), p = zeitLesen(g.p);
