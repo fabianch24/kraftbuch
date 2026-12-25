@@ -25,21 +25,25 @@ public class StartTest {
 
     @Test
     public void startetMitUndOhneFirebaseDatei() {
-        PackageInfo webview = new PackageInfo();
-        webview.packageName = "com.google.android.webview";
-        webview.versionName = "140.0.0.0";
-        ShadowWebView.setCurrentWebViewPackage(webview);
+        webviewVorgeben();
 
         // Macht auf dem Handy der FirebaseInitProvider; Robolectric startet ihn nicht. Ohne Datei passiert nichts.
         FirebaseApp.initializeApp(RuntimeEnvironment.getApplication());
 
         MainActivity app = Robolectric.buildActivity(MainActivity.class).create().get();
-        for (String modul : new String[] { "App", "Clipboard", "Filesystem", "Haptics", "KeepAwake", "LocalNotifications", "Share", "SplashScreen" }) {
+        for (String modul : new String[] { "App", "Clipboard", "Filesystem", "Haptics", "KeepAwake", "LocalNotifications", "Pausenuhr", "Share", "SplashScreen" }) {
             assertNotNull(modul + " fehlt", app.getBridge().getPlugin(modul));
         }
         boolean firebase = app.getResources().getIdentifier("google_app_id", "string", app.getPackageName()) != 0;
         System.out.println("Firebase-Datei: " + firebase);
         assertEquals("Anmeldung nur mit Firebase-Datei", firebase, app.getBridge().getPlugin("FirebaseAuthentication") != null);
+    }
+
+    static void webviewVorgeben() {
+        PackageInfo webview = new PackageInfo();
+        webview.packageName = "com.google.android.webview";
+        webview.versionName = "140.0.0.0";
+        ShadowWebView.setCurrentWebViewPackage(webview);
     }
 
     /** Robolectric kennt keine Service Worker; Capacitor fragt beim Start danach. */

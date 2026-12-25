@@ -17,7 +17,8 @@ const handy = ({ plattform, rechte, kopie }) => {
   const M = {
     LocalNotifications: { checkPermissions: () => ({ display: H.rechte.m }), requestPermissions: () => { if (H.rechte.m === 'prompt') H.rechte.m = H.rechte.antwort || 'granted'; return { display: H.rechte.m }; }, checkExactNotificationSetting: () => ({ exact_alarm: H.rechte.e }),
       changeExactNotificationSetting: () => { H.rechte.e = 'granted'; return { exact_alarm: 'granted' }; }, createChannel: () => {}, schedule: (o) => { for (const n of o.notifications) H.plan[n.id] = n; return { notifications: o.notifications.map((n) => ({ id: n.id })) }; },
-      cancel: (o) => { for (const n of o.notifications) delete H.plan[n.id]; }, removeAllDeliveredNotifications: () => {} },
+      cancel: (o) => { for (const n of o.notifications) delete H.plan[n.id]; }, removeAllDeliveredNotifications: () => { H.uhr = null; }, removeDeliveredNotificationsById: () => {} }, // „alle“ räumt auf Android auch die Pausenuhr weg
+    Pausenuhr: { zeigen: (o) => { H.uhr = o; }, weg: () => { H.uhr = null; } },
     Filesystem: { writeFile: (o) => { H.dateien[o.path] = o.data; merken(); return { uri: 'file:///' + o.path }; }, readFile: (o) => { if (!(o.path in H.dateien)) throw new Error('File does not exist'); return { data: H.dateien[o.path] }; } },
     Share: { share: () => { if (H.teilenAbbruch) throw new Error('Share canceled'); return { activityType: '' }; } }, Clipboard: { write: (o) => { H.ablage = o.string; }, read: () => ({ type: 'text/plain', value: H.ablage || '' }) },
     Haptics: { impact: () => {}, vibrate: () => {} }, KeepAwake: { keepAwake: () => { H.wach = true; }, allowSleep: () => { H.wach = false; } }, SplashScreen: { hide: () => {} }, SystemBars: { setStyle: () => {} },
@@ -61,8 +62,23 @@ const teile = {
     const { p } = await seite(b, {}); await p.evaluate(() => { window.__kb.S.db.einst.pauseAuto = false; }); await pauseStarten(p); await planDa(p); const t0 = await p.evaluate(() => { const H = window.__handy; H.versteckt(true); return H.toene; });
     await p.evaluate(() => { const D = Date.now; const weiter = window.__kb.S.timer.ende - D() + 50; Date.now = () => D() + weiter; }); await p.waitForTimeout(5000);
     const r = await p.evaluate(() => [window.__handy.toene, !!window.__handy.plan[1], window.__kb.S.timer]); ok(r[0] === t0, 'gesperrt: die App klingelt nicht zusätzlich'); ok(r[1], 'gesperrt: Mitteilung bleibt stehen'); ok(r[2] === null, 'gesperrt: Pause ist zu Ende');
-    ok(!(await p.evaluate(() => window.__handy.zahl('LocalNotifications.removeAllDeliveredNotifications'))), 'gesperrt: nichts wird weggeräumt'); await p.evaluate(() => window.__handy.versteckt(false)); await p.waitForTimeout(100);
-    ok((await p.evaluate(() => window.__handy.zahl('LocalNotifications.removeAllDeliveredNotifications'))) > 0, 'Zurück in der App: Mitteilung wird weggeräumt');
+    ok(!(await p.evaluate(() => window.__handy.zahl('LocalNotifications.removeDeliveredNotificationsById'))), 'gesperrt: nichts wird weggeräumt'); await p.evaluate(() => window.__handy.versteckt(false)); await p.waitForTimeout(100);
+    ok((await p.evaluate(() => window.__handy.zahl('LocalNotifications.removeDeliveredNotificationsById'))) > 0, 'Zurück in der App: Mitteilung wird weggeräumt');
+  },
+  async pausenuhr(b, ok) { // laufende Uhr auf dem Android-Sperrbildschirm (Pausenuhr.java)
+    const { p, fehler } = await seite(b, {}); await p.evaluate(() => { window.__kb.S.db.einst.pauseAuto = false; }); const uhr = (f, a) => p.waitForFunction(f, a, { timeout: 3000 }), jetzt = () => p.evaluate(() => [window.__handy.uhr, window.__kb.S.timer]);
+    await pauseStarten(p); await uhr(() => window.__handy.uhr); let [u, t] = await jetzt(); const beginn = u.pause;
+    ok(u.ende === t.ende && u.titel === 'Pause läuft' && /Als Nächstes: .*Bankdrücken.*60/.test(u.text), 'Pausenuhr: läuft bis zum Pausenende und nennt den nächsten Satz: ' + u.text);
+    await p.click(k('timer-plus')); await p.click(k('timer-plus')); await uhr((e) => window.__handy.uhr && window.__handy.uhr.ende === e + 30000, t.ende); ok((await jetzt())[0].pause === beginn, 'Verlängert: Uhr stimmt sofort, es bleibt dieselbe Pause');
+    await p.click(k('timer-minus')); await uhr((e) => window.__handy.uhr && window.__handy.uhr.ende === e + 15000, t.ende); ok(true, 'Verkürzt: Uhr stimmt sofort');
+    await p.evaluate(() => { window.__kb.S.aktiv.uebungen[0].u = 'kniebeugen'; window.__handy.versteckt(true); }); await uhr(() => /Kniebeuge/i.test((window.__handy.uhr || {}).text)); ok(true, 'Beim Sperren wird der nächste Satz aufgefrischt');
+    await p.evaluate(() => window.__handy.versteckt(false)); await p.waitForTimeout(150); ok((await jetzt())[0], 'Zurück in der App: die laufende Uhr bleibt stehen');
+    await p.click(k('timer-weg')); await uhr(() => !window.__handy.uhr); ok(true, 'Übersprungen: Uhr ist weg');
+    const wieder = async () => { await p.evaluate(() => { const S = window.__kb.S; S.aktiv.uebungen[0].saetze.push({ kg: 60, wdh: 8, art: 'n', ok: false }); window.__kb.render(); }); const n = await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.length - 2); await p.click(k('ok-0-' + n)); await uhr(() => window.__handy.uhr); };
+    await wieder(); ok((await jetzt())[0].pause !== beginn, 'Neue Pause: neue Uhr'); await p.evaluate(() => { window.__kb.S.timer.ende = Date.now() - 100; }); await uhr(() => !window.__handy.uhr); ok(true, 'Pause vorbei bei offener App: Uhr ist weg');
+    await p.waitForSelector(k('timer'), { state: 'detached', timeout: 7000 }); await wieder(); await p.evaluate(() => window.__kb.trainingBeenden()); await uhr(() => !window.__handy.uhr && !window.__handy.plan[1]); ok(true, 'Training beendet: Uhr und Mitteilung sind weg');
+    ok(!fehler.length, 'keine Fehler ' + fehler.slice(0, 3)); const i = (await seite(b, { plattform: 'ios' })).p; await pauseStarten(i); await planDa(i); ok(!(await i.evaluate(() => window.__handy.zahl('Pausenuhr.zeigen'))), 'iPhone: keine Pausenuhr');
+    const o = (await seite(b, { rechte: { m: 'denied', e: 'granted' } })).p; await pauseStarten(o); await o.waitForTimeout(300); ok(!(await o.evaluate(() => window.__handy.uhr)), 'Ohne Erlaubnis keine Uhr');
   },
   async fragen(b, ok) {
     const { p } = await seite(b, { rechte: { m: 'prompt', e: 'denied' } }); await pauseStarten(p); await p.waitForSelector(k('huelle-ja')); await bild(p, 'huelle-frage'); ok((await p.evaluate(() => window.__handy.zahl('LocalNotifications.requestPermissions'))) === 0, 'Erst eigene Frage, noch keine vom Handy');

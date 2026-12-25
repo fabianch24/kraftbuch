@@ -13,6 +13,7 @@ Macht aus der fertigen Web-App (`website/`) eine Android- und eine iPhone-App. T
 | `bruecke.js` | Verbindung zum Handy: stellt `window.KB_HUELLE` bereit und ersetzt Browser-Funktionen (Teilen, Zwischenablage, Vibration, Bildschirm anlassen, Speichern, Netlify-Funktionen) |
 | `../src/47-huelle.js` | der Teil in der Web-App: Frage nach der Mitteilung, Einstellung, Zurück. Läuft nur, wenn es `KB_HUELLE` gibt |
 | `bauen.mjs` | macht `www/` aus `website/` (ohne KI-Videos, ohne Offline-Hilfe), erzeugt den Pausenton, setzt die iPhone-Version |
+| `android/app/src/main/java/…/Pausenuhr.java` | laufende Pause als stille Mitteilung mit Uhr (nur Android). Ohne Vordergrunddienst: Uhr und Ende übernimmt das Betriebssystem |
 | `symbole.py` | Symbole und Startbilder aus `symbol.png`, nur bei neuem Logo |
 | `android/`, `ios/` | die beiden Projekte. Von Hand angepasst: Manifest, `build.gradle`, `Info.plist`, `App.entitlements`, `PrivacyInfo.xcprivacy` |
 
@@ -28,6 +29,8 @@ npx cap open ios                      # auf dem Mac: Xcode
 Prüfen ohne Handy:
 - `node tests/huelle_test.js`: Browser mit nachgebautem Handy, prüft alles aus `bruecke.js`.
 - `StartTest` (ohne Handy und Emulator, 10 Sekunden): startet die App mit allen Zusatzmodulen. `cd android && ./gradlew :app:testDebugUnitTest`. Mit `google-services.json` muss die Anmeldung da sein, ohne fehlt nur sie.
+- `PausenuhrTest` (läuft mit): Angaben der laufenden Uhr, verlängern, überspringen, wegwischen, Vorgaben für Live-Updates.
+- `PausenuhrHandyTest` (Handy oder Emulator nötig, wie der nächste): verschwindet die Uhr bei 0 von selbst, auch bei ausgeschaltetem Bildschirm? Legt ein Bild vom Sperrbildschirm unter `/data/local/tmp/pausenuhr.png` ab.
 - `PauseMitteilungTest` (Android, Handy oder Emulator nötig): schaltet den Bildschirm aus und wartet auf die Mitteilung mit Ton. `./gradlew assembleDebug assembleDebugAndroidTest`, beide APKs mit `adb install -r -g` laden, dann `adb shell am instrument -w de.kraftbuch.app.test/androidx.test.runner.AndroidJUnitRunner`.
 
 In der Claude-Cloud: Der Host `dl.google.com` muss erlaubt sein. Maven Central drosselt dort, deshalb in `~/.gradle/init.d/` Googles Spiegel `https://maven-central.storage-download.googleapis.com/maven2` eintragen (nur dort, nicht im Repo), für den `StartTest` denselben Spiegel als `robolectric.dependency.repo.url`. Der Emulator läuft nur ohne KVM (`ANDROID_I_WANT_MY_TCG=yes`, `-accel off`), braucht 10 Minuten zum Starten, stürzt oft ab und zeigt keine WebView an, auch keine leere Testseite. Für Bilder der App also ein echtes Handy nehmen.

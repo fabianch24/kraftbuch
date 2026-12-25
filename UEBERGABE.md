@@ -33,6 +33,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 ## App-Hülle (24.12.)
 Android- und iPhone-App liegen in `huelle/` (Capacitor 9). Vor Arbeit daran [huelle/LIESMICH.md](huelle/LIESMICH.md) lesen. Für jede Änderung in src/ gilt:
 - Nie `location.origin` für Server oder geteilte Links, sondern `SERVER` und `WEB_LINK` (src/10-kern.js). Was nur in der App läuft, hängt an `HUELLE` (src/47-huelle.js).
+- Jede Änderung an `S.timer` geht über `timerMerken()`, daran hängen Mitteilung und Pausenuhr auf dem Sperrbildschirm.
 - Nach Änderungen an Pause, Zurück, Teilen oder Speichern auch `node tests/huelle_test.js` laufen lassen.
 
 ## Stand

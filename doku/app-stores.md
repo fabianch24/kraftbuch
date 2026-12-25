@@ -1,6 +1,6 @@
 # App Store und Google Play: alles für den Tag der Veröffentlichung
 
-Stand 24.12.2026, App-Version 3.169.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
+Stand 25.12.2026, App-Version 3.201.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
 
 ## 1. Was noch von Fabian kommt
 | Was | Wozu | Wohin |
@@ -118,11 +118,12 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
 ## 7. App-Hülle: Stand und restliche Schritte
-**Stand 24.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (zuletzt 3.185.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
+**Stand 25.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (zuletzt 3.201.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
 
 | Was eine Web-App nicht kann | In der Hülle |
 |---|---|
 | Pausenende bei gesperrtem Handy | Mitteilung mit Ton, vom Betriebssystem geplant, nennt den nächsten Satz. Schalter unter Einstellungen › Training |
+| Pause auf dem Sperrbildschirm | Android: stille Mitteilung mit herunterzählender Uhr und nächstem Satz, ab Android 16 als Live-Update. Verschwindet beim Ende, bei „Weiter“ und mit dem Training. iPhone fehlt noch |
 | Start ohne Netz | alles liegt in der App, keine Offline-Hilfe nötig |
 | Zurück | Android-Geste und -Taste: Dialog zu, Seite zurück, Startseite, Hintergrund. iPhone: Wischen vom Rand |
 | Ränder, Statusleiste | bis an den Rand, Schrift der Statusleiste passend zu Hell und Dunkel |
@@ -134,7 +135,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 
 ### Kann Claude (ohne Kosten, der Reihe nach)
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
-2. **Pause auf dem Sperrbildschirm mitlaufen lassen:** Android als laufende Mitteilung mit Uhr, iPhone als Live-Aktivität (Swift, braucht den Mac zum Prüfen).
+2. **Pausenuhr auf dem iPhone-Sperrbildschirm** als Live-Aktivität (Swift). Nicht vorbereitet, weil sie sich ohne Mac nicht einmal bauen lässt. Android ist seit dem 25.12. fertig.
 3. **Gesundheitsdaten direkt** statt über Kurzbefehle: Apple Health und Health Connect, zuerst Gewicht lesen und Trainings schreiben. Hilft gegen „nur eine verpackte Webseite“ (Apple 4.2). Google verlangt dafür eine eigene Erklärung. Datenschutzseite mitziehen.
 4. **Willkommensmail:** erklärt bisher, wie man die Webseite auf den Home-Bildschirm legt. Für neue Leute aus dem Store anpassen, sobald die Anmeldung da ist.
 5. **Datenschutzseite ergänzen,** bevor die App erscheint: Mitteilungen bleiben auf dem Gerät; Android sichert die Kopie der Trainings verschlüsselt im Google-Konto der Person, iOS in iCloud, wenn die Person das eingeschaltet hat.

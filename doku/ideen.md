@@ -33,7 +33,7 @@ Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.
 
 ## Erst mit der Store-App
-- **Pause auf dem Sperrbildschirm** und Ton bei gesperrtem Handy: Wunsch bei Alpha Progression und Hevy, in einer Web-App nicht zuverlässig möglich. Der Ton bei gesperrtem Handy ist in der App-Hülle fertig (`huelle/`), eine mitlaufende Uhr auf dem Sperrbildschirm fehlt noch.
+- **Pause auf dem Sperrbildschirm** und Ton bei gesperrtem Handy: Wunsch bei Alpha Progression und Hevy, in einer Web-App nicht zuverlässig möglich. Der Ton bei gesperrtem Handy ist in der App-Hülle fertig (`huelle/`), die mitlaufende Uhr auf dem Sperrbildschirm gibt es dort für Android, fürs iPhone fehlt sie (braucht einen Mac).
 - **Apple-Watch-App:** der häufigste Wunsch bei Alpha Progression. Bei Strong zugleich ein häufiger Ärger, wenn sie nicht zuverlässig ist. Also später und dann richtig.
 
 ## Nicht tun

@@ -14,6 +14,7 @@ import { KeepAwake } from "@capacitor-community/keep-awake";
 const WEB = "https://fabians-kraftbuch.netlify.app", ANDROID = Capacitor.getPlatform() === "android";
 const PAUSE_ID = 1, KANAL = "pause", TON = "pause.wav";
 const Anmeldung = registerPlugin("FirebaseAuthentication"); // ohne den Web-Teil des Zusatzmoduls, der noch ein Firebase mitbrächte
+const Uhr = registerPlugin("Pausenuhr"); // android/…/Pausenuhr.java, gibt es auf dem iPhone nicht
 const still = (e) => console.warn("Hülle:", (e && e.message) || e);
 const ersetze = (ziel, name, wert) => Object.defineProperty(ziel, name, { value: wert, configurable: true, writable: true });
 
@@ -21,6 +22,7 @@ const ersetze = (ziel, name, wert) => Object.defineProperty(ziel, name, { value:
 // Die Mitteilung plant das Betriebssystem, sie kommt also auch, wenn iOS die App im Hintergrund anhält. Ist die App offen, meldet die Web-App
 // selbst (Ton und Vibration): iOS zeigt die Mitteilung dann nicht (foreground: false). Android kennt das nicht, dort liegt sie eine Sekunde
 // später und ist bis dahin abbestellt.
+// Auf Android läuft während der Pause zusätzlich eine stille Mitteilung mit Uhr und nächstem Satz mit. Sie endet bei 0 von selbst.
 const rechte = { mitteilung: null, puenktlich: null }; // granted | denied | prompt | null = noch nicht bekannt
 const NACH = ANDROID ? 1000 : 0;
 let geplant = null, reihe = Promise.resolve(), wunsch = 0;
@@ -33,11 +35,14 @@ async function rechtePruefen() {
 // Nacheinander, und nur der letzte Wunsch zählt: „+15“ zweimal schnell getippt darf keine alte Zeit stehen lassen.
 function anstellen(f) { const nr = ++wunsch; reihe = reihe.then(() => (nr === wunsch ? f() : null)).catch(still); return reihe; }
 const abbestellen = () => LocalNotifications.cancel({ notifications: [{ id: PAUSE_ID }] });
-function pause({ ende, titel, text }) {
+const uhrWeg = () => (ANDROID ? Uhr.weg().catch(still) : null);
+const allesWeg = async () => { await uhrWeg(); await abbestellen(); };
+function pause({ ende, beginn, titel, text, uhr }) {
   geplant = null;
   return anstellen(async () => {
-    await bereit; await abbestellen();
-    if (rechte.mitteilung !== "granted" || ende <= Date.now()) return;
+    await bereit; if (rechte.mitteilung !== "granted" || ende <= Date.now()) return allesWeg();
+    if (ANDROID) await Uhr.zeigen({ ende, pause: beginn, ...uhr }).catch(still);
+    await abbestellen();
     await LocalNotifications.schedule({ notifications: [{ id: PAUSE_ID, title: titel, body: text, sound: TON, channelId: KANAL, foreground: false, interruptionLevel: "timeSensitive",
       schedule: { at: new Date(ende + NACH), allowWhileIdle: true }, isExactNotification: rechte.puenktlich === "granted" /* ohne Erlaubnis würde das Zusatzmodul bei jeder Pause die Einstellungen öffnen */ }] });
     if (rechte.puenktlich === "granted") geplant = ende; // sonst kommt sie irgendwann, dann klingelt die Web-App, solange sie kann
@@ -46,12 +51,12 @@ function pause({ ende, titel, text }) {
 function pauseWeg() {
   // Gerade gemeldet und das Handy ist noch gesperrt: stehen lassen. Weggeräumt wird sie, wenn man zurückkommt.
   if (document.hidden && geplant && geplant <= Date.now()) return reihe;
-  geplant = null; return anstellen(abbestellen);
+  geplant = null; return anstellen(allesWeg);
 }
 // Soll die Web-App am Pausenende selbst klingeln? Nur wenn sie zu sehen ist, dann braucht es die Mitteilung nicht mehr. Sonst klingelt das Handy.
 function selbstMelden(ende) {
   if (geplant && (document.hidden || Date.now() - ende >= 1500)) return false;
-  geplant = null; anstellen(abbestellen); return true;
+  geplant = null; anstellen(allesWeg); return true;
 }
 
 const huelle = window.KB_HUELLE = {
@@ -74,7 +79,9 @@ const bereit = (async () => {
 })().catch(still);
 function wechsel() {
   if (document.hidden) return kopieSichern();
-  rechtePruefen().catch(still); LocalNotifications.removeAllDeliveredNotifications().catch(still);
+  rechtePruefen().catch(still); 
+  // Android: nur „Pause vorbei“ wegräumen, die laufende Pausenuhr bleibt stehen
+  (ANDROID ? LocalNotifications.removeDeliveredNotificationsById({ ids: [PAUSE_ID] }) : LocalNotifications.removeAllDeliveredNotifications()).catch(still);
 }
 document.addEventListener("visibilitychange", wechsel);
 App.addListener("resume", wechsel); // aus den Handy-Einstellungen zurück
