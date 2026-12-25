@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.223.0 (25.12.2026): Eigene Namen bleiben auf Englisch, wie sie sind
+- Vorher wurde Selbstgetipptes in Listen und zusammengesetzten Zeilen teils mitübersetzt („Testzug am Turm“ → „Testzug on Turm“).
+- Jetzt bleiben eigene Übungen, Vorlagen, Ordner, Trainingsnamen, Notizen, Mahlzeiten, Personen und Beiträge und Kommentare von Freunden unverändert, auch beim Vorlesen, in Rückfragen und auf Bildern. Eingebautes ist weiter englisch.
+- Grenze: Wer etwas genau so nennt, wie die App selbst (z. B. „Beine“), sieht es auf Englisch übersetzt.
+
 ## 3.222.0 (25.12.2026): KI-Fragen verbrauchen ein Drittel weniger
 - Studienfragen schicken statt rund 7.500 nur rund 5.000 Tokens: dieselbe Zahl Studien (etwa 30), aber nur die 12 passendsten mit Ergebnis und Praxis, die übrigen als Kurzfassung.
 - Grund: Groq nimmt kostenlos höchstens 8.000 Tokens je Minute (Anfrage und erlaubte Antwort). Die alte Größe (rund 9.600) lag darüber, darum lief jede Frage über die knapperen Ersatz-Kontingente.

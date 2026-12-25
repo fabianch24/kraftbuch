@@ -130,6 +130,31 @@ function englischeNamen() {
   const m = new Set(); for (const e of alle) for (const n of [e && e.name_en, e && e.vne]) if (n && n.length > 2) m.add(n);
   EN_NAMEN_ZAHL = alle.length; return (EN_NAMEN = [...m].sort((a, b) => b.length - a.length));
 }
+// ab 3.223: Was jemand selbst eingegeben hat, bleibt stehen, auch mitten in zusammengesetzten Zeilen („Testzug am Turm“ wurde „Testzug on Turm“).
+// Gesammelt wird aus den Daten, nicht je Ansicht. Was die App selbst so nennt (Wörterbuch, eingebaute Übungen, Plantage), wird weiter übersetzt.
+// Die Menge wächst nur, damit „… gelöscht“ den Namen auch danach noch kennt. Neue Freitext-Felder hier eintragen.
+const EIGENE = new Set(); let EIGENE_LISTE = [], EIGENE_FRISCH = false, APP_NAMEN = null;
+function eigeneTexte() {
+  if (EIGENE_FRISCH) return EIGENE_LISTE;
+  if (!APP_NAMEN) APP_NAMEN = new Set([...Object.values(UEBUNGEN), ...Object.values(KATALOG)].map((e) => e.name));
+  const vorher = EIGENE.size;
+  const dazu = (t) => { if (typeof t !== "string") return; for (let z of t.split("\n")) { z = z.trim().replace(/( \(Kopie\))+$/, ""); if (z.length > 2 && BUCHSTABE.test(z) && I18N_EN[z] == null && !APP_NAMEN.has(z)) EIGENE.add(z); } };
+  const alle = (o) => Object.values(o || {}), mit = (x) => (x.mit || []).forEach((m) => dazu(m && (m.n || (typeof m === "string" ? m : ""))));
+  const db = S.db, A = S.aktiv;
+  for (const e of alle(db.uebungen)) dazu(e.name);
+  for (const v of alle(db.vorlagen)) { if (!(v.basis && v.basis.name === v.name)) dazu(v.name); dazu(v.ordner); dazu(v.notiz); }
+  for (const x of alle(db.trainings)) { dazu(x.name); dazu(x.notiz); mit(x); }
+  for (const x of alle(db.essen)) { dazu(x.notiz); mit(x); }
+  for (const x of alle(db.koerper)) dazu(x.notiz);
+  for (const x of alle(db.notizen)) dazu(x.text);
+  if (A) { dazu(A.name); dazu(A.notiz); }
+  dazu(db.einst.profilName);
+  for (const f of (S.freunde || {}).liste || []) dazu(f.name);
+  for (const p of (S.feed || {}).posts || []) { dazu(p.name); dazu(p.text); mit(p); if (!/^(essen|lauf)-/.test(p.tr || "")) dazu(p.titel); for (const u of p.uebungen || []) dazu(u && u.name); }
+  for (const K of alle(S.komm)) for (const c of K.liste || []) { dazu(c.name); dazu(c.text); }
+  if (EIGENE.size !== vorher) EIGENE_LISTE = [...EIGENE].sort((a, b) => b.length - a.length);
+  EIGENE_FRISCH = true; return EIGENE_LISTE;
+}
 // ab 3.169: enText übersetzt auch, was nicht in der Seite steht (Rückfragen, Teilen, Bilder). Ein Beobachter übersetzt, was ohne
 // render() neu in die Seite kommt (Suchlisten, Dialoge), dort standen deutsche Reste. EN_FERTIG: schon Übersetztes nicht noch einmal.
 const EN_KURZ = /^(Wdh|Uhr| von)$/, EN_FERTIG = new WeakMap();
@@ -138,11 +163,15 @@ function enText(t) {
   if (!t || !S.db || S.db.einst.sprache !== "en" || !BUCHSTABE.test(t)) return t;
   if (!I18N_TEILE) I18N_TEILE = Object.keys(I18N_EN).filter((k) => k.trim().length > 3 || /^\s\S+\s$/.test(k) || EN_KURZ.test(k)).sort((a, b) => b.length - a.length);
   const s = t.trim(); if (I18N_EN[s] != null) return t.replace(s, I18N_EN[s]);
-  const namen = englischeNamen(), geschuetzt = []; let r = t;
-  for (const n of namen) if (r.indexOf(n) >= 0) r = ganzeWoerter(r, n, "\u0001" + (geschuetzt.push(n) - 1) + "\u0002");
-  for (const k of I18N_TEILE) if (r.indexOf(k) >= 0) r = ganzeWoerter(r, k, I18N_EN[k]);
-  r = r.replace(/\u0001(\d+)\u0002/g, (_, i) => geschuetzt[+i]);
-  return r.replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2"); // Dezimalkomma, nicht das Tausenderzeichen
+  const namen = englischeNamen(), eigene = eigeneTexte(), geschuetzt = []; let r = t;
+  const schuetzen = (n) => { if (r.indexOf(n) >= 0) r = ganzeWoerter(r, n, "\u0001" + (geschuetzt.push(n) - 1) + "\u0002"); };
+  for (const n of eigene) if (r.indexOf(n) >= 0 && namen.some((x) => n.indexOf(x) >= 0)) schuetzen(n); // eigener Name, in dem ein englischer steckt
+  namen.forEach(schuetzen);
+  let i = 0; // Bausteine und eigene Texte zusammen, die längsten zuerst: ein langer Satz der App geht vor einem kurzen eigenen Wort darin
+  for (const k of I18N_TEILE) { while (i < eigene.length && eigene[i].length >= k.length) schuetzen(eigene[i++]); if (r.indexOf(k) >= 0) r = ganzeWoerter(r, k, I18N_EN[k]); }
+  while (i < eigene.length) schuetzen(eigene[i++]);
+  r = r.replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2"); // Dezimalkomma, nicht das Tausenderzeichen
+  return r.replace(/\u0001(\d+)\u0002/g, (_, i) => geschuetzt[+i]);
 }
 function textUebersetzen(n) {
   if ((n.parentElement && n.parentElement.closest("[translate=no]")) || EN_FERTIG.get(n) === n.nodeValue) return;
@@ -165,11 +194,12 @@ function uebersetzen(wurzel) {
   if (!EN_BEOBACHTER) {
     EN_BEOBACHTER = new MutationObserver((liste) => {
       if (S.db.einst.sprache !== "en") return;
+      EIGENE_FRISCH = false;
       for (const m of liste) if (m.type === "childList") m.addedNodes.forEach(teilUebersetzen); else textUebersetzen(m.target);
     });
     EN_BEOBACHTER.observe(wurzel, { childList: true, characterData: true, subtree: true });
   }
-  teilUebersetzen(wurzel);
+  EIGENE_FRISCH = false; teilUebersetzen(wurzel);
 }
 function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
   const E = (S.db && S.db.einst) || {}, r = document.documentElement;

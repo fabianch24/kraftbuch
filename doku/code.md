@@ -54,6 +54,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - Zusammenlegen (`src/26-zusammenlegen.js`): eigene Übung bekommt `zu`, `umziehen()` rechnet bei Speichern, Start und Abgleich um (Herkunft in `x.von`). `t` der Trainings dabei nie ändern. Eigene Übungen auflisten: `!istUmgezogen(id)` mitprüfen. Test: `tests/zusammenlegen_test.js`.
 
 ## Ansichten
+- **Englisch und eigene Texte** (ab 3.223): `eigeneTexte()` in `30-ansichten.js` schützt Selbstgetipptes vor dem Wörterbuch. Jedes neue Freitext-Feld dort eintragen. Test: `tests/eigennamen_test.js`.
 - Einstellungen mit Unterseiten (`zeige("mehr", { teil })`), Fortschritt in Reitern (`{ teil: "muskeln" | "kraft" | "koerper" }`): Neues in den passenden Bereich, nicht unten anhängen.
 - Übungsseite: Bestwerte und Kurve oben, Seltenes mit `klappTeil` (`S.para.auf`).
 - Ruhig halten (ab 3.218): Hinweise und Einleitungen nur beim ersten Mal (Zählregel je Text einmal pro Training, Essen-Einleitung nur ohne Mahlzeit, `kb-video-tipp`); Studien unter „Alle“ je Thema zwei (`P.auf`, `P.zeig` für „Ansehen“ aus der KI).
