@@ -324,6 +324,7 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 .art-marke.art-w, .wahl-art .art-w { color: var(--g-gelb); } .art-marke.art-d, .wahl-art .art-d { color: var(--g-lila); } .art-marke.art-f, .wahl-art .art-f { color: var(--rot); }
 .wahl-art { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); }
 .rueck-zeile { border-top: 1px solid var(--linie); padding-top: 8px; }
+.sicherung-ergebnis { border-top: 1px solid var(--linie); padding-top: 10px; }
 .rueck-zeile .plus { color: var(--g-gruen); } .rueck-zeile .minus { color: var(--rot); }
 .tipp { background: var(--gold-hell); border-radius: 8px; padding: 6px 8px; }
 .wahl-art.an { border-color: var(--blau); box-shadow: inset 0 0 0 1px var(--blau); }

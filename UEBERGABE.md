@@ -31,6 +31,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Drei Vorschläge zum Abgleich, oben in doku/ideen.md; am wichtigsten die kostenlose Index-Ausnahme in Firestore.
 
 ## Stand
+- 25.12.: 3.199.0 = Einstellungen und Sicherung durchgespielt. Sicherung liegt in src/27-sicherung.js; neue Sammlung oder neues Pflichtfeld in `SICHER_PRUEFEN` mitziehen, Sätze mit Zahlen mit `zwei(de, en)`. Test: `node tests/sicherung_test.js`.
 - 25.12.: 3.198.0 = Übungssuche und Katalog geprüft. Neue Gym-Wörter in `SYNONYME`/`WENDUNGEN` (src/30-ansichten.js), Datenfehler des Datensatzes in `KORREKTUR` (werkzeug/katalog.py). Test: `node tests/suche_test.js`.
 - 25.12.: 3.197.0 = „Mein Plan“ im Alltag durchgespielt. Welcher Plantag dran ist, nur über `planNaechster(P)`/`planTage(P)` lesen und über `planWeiter` setzen (src/30-ansichten.js), gelöschte Tage bleiben in `P.tage` stehen. „Tag N“ mit `tagWort(i)` schreiben. Test: `node tests/plan_test.js` (läuft in gym_test mit).
 - 25.12.: 3.196.0 = Verlauf und Auswertung durchgespielt. Rekorde gespeicherter Trainings kommen aus `rekordMarken()` (src/10-kern.js), nur über `istRekord(uid, s)` lesen; `s.rekord` gilt nur im laufenden Training. Ohne Gewicht/Zeit-Übungen: `nurWdh(uid)`. Test: `node tests/auswertung_test.js` (läuft in gym_test mit). CSS-Klassennamen vor neuem Stil mit `grep` prüfen (`.kal-tag` war doppelt).

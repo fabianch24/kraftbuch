@@ -1,5 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.199.0 (25.12.2026): Sicherung verliert nichts mehr still
+- Laden: Einstellungen gingen ganz verloren, wenn auf dem neuen Gerät schon etwas umgestellt war (z. B. nur die Farbe). Jetzt Feld für Feld.
+- Falsche Dateien schrieben Müll in die App. Jetzt wird zuerst alles geprüft; bei unbrauchbarer Datei ändert sich nichts, kaputte Einträge werden gezählt und ausgelassen.
+- Ergebnis steht als Karte unter Daten: was dazukam, ob Fotos oder Speicher fehlschlugen. Selbst Gelöschtes bleibt gelöscht und lässt sich mit einem Knopf zurückholen.
+- Speichern sagt, was in der Datei ist, und dass ein laufendes Training fehlt.
+- Einstellungen › Training: Hinweis, dass eigene Pausen aus Vorlage oder Plan Vorrang haben.
+- Code in src/27-sicherung.js, Test tests/sicherung_test.js (läuft in gym_test mit).
+
 ## 3.198.0 (25.12.2026): Übungen schneller finden
 - Suche: Gym-Wörter (RDL, Flachbank, Military, Larry Scott, Seildrücken, French Press, Barren, Stepper, Innenschenkel, Beckenheben …). Tippfehler zählen nur noch, wenn es sonst nichts gibt („Barren“ fand alle Langhantel-Übungen). „Rücken“ findet kein Bankdrücken mehr. Trainierte und gängige Übungen stehen oben.
 - Ohne Treffer: Hinweis, „In allen Übungen suchen“ bei gewählter Gruppe, sonst eigene Übung mit dem gesuchten Namen anlegen (auch aus der Auswahl im Training).

@@ -64,7 +64,7 @@ S.stapel = [];
 try { history.scrollRestoration = "manual"; } catch (e) {}
 function zeige(ansicht, para, o) {
   o = o || {};
-  S.wegFrage = null;
+  S.wegFrage = null; if (ansicht !== "mehr") S.sicherung = null;
   if (ansicht === "plan" && !o.zurueck) { S.planAnpassen = S.planMehr = false; delete S.planSanft; } // ab 3.152: Plan erstellen beginnt ruhig
   if (S.trEdit && (ansicht !== "tr" || (para && para.id !== S.trEdit))) S.trEdit = null; // ab 3.115: Bearbeiten endet beim Verlassen
   posMerken();
@@ -898,6 +898,7 @@ function einstSeite(teil) {
   if (teil === "training") return [
     karte("Pause", schalter("pause-auto", "Je Übung automatisch", "1:15 bis 2:30, je nach Übung", E.pauseAuto !== false, (x) => setz("pauseAuto", x)),
       wahl(E.pauseAuto !== false ? "Pause für eigene Übungen" : "Pause nach jedem Satz", "pause", [60, 90, 120, 180], E.pause, (w) => setz("pause", w), uhr),
+      h("p", { class: "mini leise" }, "Hat eine Übung in deiner Vorlage oder deinem Plan eine eigene Pause, gilt diese."), // ab 3.199
       h("button", { type: "button", class: "text-knopf links", "data-k": "zu-pausen", onclick: () => zeige("studien", { thema: "pausen" }) }, ic("buch"), "Was Studien zu Satzpausen sagen")),
     karte("Beim Training",
       schalter("aufwaerm-auto", "Aufwärmsätze automatisch", "Vor großen Grundübungen wie Bankdrücken", E.aufwaermAuto !== false, (x) => setz("aufwaermAuto", x)),
@@ -929,9 +930,10 @@ function einstSeite(teil) {
     kalenderTeil()]; // ab 3.55
   if (teil === "anzeige") return [laufenEinstellungTeil(), kartenWahlTeil()]; // ab 3.124, ab 3.67
   if (teil === "daten") return [
-    karte("Sicherung als Datei", h("p", { class: "klein leise" }, "Alles in einer Datei. Laden führt sie mit dem Stand hier zusammen."),
+    karte("Sicherung als Datei", h("p", { class: "klein leise" }, "Alles in einer Datei. Laden fügt sie zu dem hinzu, was hier schon ist, und löscht nichts."),
       h("div", { class: "zeile" }, knopf("Sicherung speichern", sicherungSpeichern, "export", "klein zweit"),
-        h("label", { class: "knopf klein zweit", "data-k": "import" }, "Sicherung laden", h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: (e) => sicherungLaden(e.target.files[0]) })))),
+        h("label", { class: "knopf klein zweit", "data-k": "import" }, "Sicherung laden", h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: (e) => sicherungLaden(e.target.files[0]) }))),
+      sicherungErgebnis()),
     importTeil(), // ab 3.74
     karte("Als Tabelle exportieren", h("p", { class: "klein leise" }, "Alle Sätze als CSV für Excel, Numbers oder Google Tabellen."), // ab 3.40
       h("div", { class: "zeile" }, knopf("Tabelle speichern", tabelleSpeichern, "export-csv", "klein zweit"))),
@@ -956,23 +958,6 @@ function viewMehr() {
     knopf(S.neueVersion ? "Version " + S.neueVersion + " laden" : "Nach Update suchen", () => (S.neueVersion ? updateLaden() : updatePruefen("knopf")), "update-knopf", (S.neueVersion ? "haupt" : "zweit") + " breit"),
     h("p", { class: "klein leise mitte" }, "Kraftbuch · Version " + VERSION + " · Exercise data by ", h("a", { href: "https://repdb.co", target: "_blank", rel: "noopener", "data-k": "repdb" }, "RepDB (repdb.co)"))];
 }
-async function sicherungSpeichern() {
-  const bilder = await koerperBilderSammeln(); // ab 3.64: Fortschrittsfotos liegen nur im Browser, deshalb mit in die Datei
-  const essen = await essenBilderSammeln(); // ab 3.170: Essensfotos auch
-  const blob = new Blob([JSON.stringify({ ...S.db, abgl: undefined, ...(bilder ? { koerperbilder: bilder } : {}), ...(essen ? { essenbilder: essen } : {}) }, null, 1)], { type: "application/json" }), a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Sicherung " + new Date().toISOString().slice(0, 10) + ".json" });
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  ls.set("kb-gesichert", jetzt()); // ab 3.63: für die Erinnerung ohne Anmeldung
-}
-function sicherungLaden(datei) {
-  if (!datei) return;
-  datei.text().then((t) => { const d = JSON.parse(t); if (!d || !d.trainings) throw new Error();
-    S.db.trainings = mische(S.db.trainings, d.trainings); if (d.essen) { S.db.essen = mische(S.db.essen || {}, d.essen); S.offen.add("essen"); } S.db.vorlagen = mische(S.db.vorlagen, d.vorlagen || {}); S.db.uebungen = mische(S.db.uebungen, d.uebungen || {});
-    S.db.koerper = mische(S.db.koerper || {}, d.koerper || {}); S.db.notizen = mische(S.db.notizen || {}, d.notizen || {}); koerperBilderLaden(d.koerperbilder); essenBilderLaden(d.essenbilder); // ab 3.64: Körperwerte, Notizen, Fotos
-    if (d.plan && typeof d.plan === "object" && (!S.db.plan || (d.plan.t || 0) > (S.db.plan.t || 0))) S.db.plan = d.plan; if (d.einst && (d.einst.t || 0) > (S.db.einst.t || 0)) S.db.einst = { ...S.db.einst, ...d.einst }; // ab 3.64.1: Plan und Einstellungen, wenn neuer
-    for (const tr of Object.values(d.trainings)) if (tr && tr.start) S.offen.add("t-" + monatVon(tr.start));
-    sichern(); S.hinweis = "Sicherung geladen."; render(); }).catch(() => { S.hinweis = "Diese Datei ist keine Kraftbuch-Sicherung."; render(); });
-}
-
 /* Studien: Metaanalysen zu Kraft und Muskelaufbau (studien/studien.json, wöchentlich ergänzt) */
 function studienLaden() {
   if (S.studien) return;

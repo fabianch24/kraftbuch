@@ -763,10 +763,10 @@ async function koerperBilderSammeln() {
   const aus = {}; for (const e of bildListe()) { const d = await fotoIdb("get", "koerperbild-" + e.id).catch(() => null); if (d) aus[e.id] = d; }
   return Object.keys(aus).length ? aus : null;
 }
-function koerperBilderLaden(b) {
-  if (!b || typeof b !== "object") return;
-  for (const [id, d] of Object.entries(b)) if (/^bild-\d{4}-\d\d-\d\d$/.test(id) && typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6)
-    fotoIdb("get", "koerperbild-" + id).then((da) => { if (!da) return fotoIdb("put", "koerperbild-" + id, d).then(() => { FOTOS.delete("koerperbild-" + id); renderLeise(); }); }).catch(() => {});
+function koerperBilderLaden(b) { // gibt zurück, wie viele Fotos sich nicht speichern ließen
+  if (!b || typeof b !== "object") return Promise.resolve(0);
+  return Promise.all(Object.entries(b).filter(([id, d]) => /^bild-\d{4}-\d\d-\d\d$/.test(id) && typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6).map(([id, d]) =>
+    fotoIdb("get", "koerperbild-" + id).then((da) => { if (!da) return fotoIdb("put", "koerperbild-" + id, d).then(() => { FOTOS.delete("koerperbild-" + id); renderLeise(); }); }).then(() => 0, () => 1))).then((n) => n.reduce((a, x) => a + x, 0));
 }
 
 // Essensfotos in der Sicherungsdatei (ab 3.170): { Kennung der Mahlzeit: data:-Adresse }
@@ -775,9 +775,9 @@ async function essenBilderSammeln() {
   return Object.keys(aus).length ? aus : null;
 }
 function essenBilderLaden(b) {
-  if (!b || typeof b !== "object") return;
-  for (const [id, d] of Object.entries(b)) if (typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6 && S.db.essen[id] && S.db.essen[id].foto)
-    fotoIdb("get", id).then((da) => { if (da) return; return fotoIdb("put", id, d).then(() => { FOTOS.delete(id); if (S.nutzer && !fotoOben(S.nutzer.uid).has(id)) { S.offen.add("foto-" + id); sichern(); } renderLeise(); }); }).catch(() => {});
+  if (!b || typeof b !== "object") return Promise.resolve(0);
+  return Promise.all(Object.entries(b).filter(([id, d]) => typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6 && S.db.essen[id] && S.db.essen[id].foto).map(([id, d]) =>
+    fotoIdb("get", id).then((da) => { if (da) return; return fotoIdb("put", id, d).then(() => { FOTOS.delete(id); if (S.nutzer && !fotoOben(S.nutzer.uid).has(id)) { S.offen.add("foto-" + id); sichern(); } renderLeise(); }); }).then(() => 0, () => 1))).then((n) => n.reduce((a, x) => a + x, 0));
 }
 
 // Übungen für einen Muskel (ab 3.66): unter dem Raster „Muskeln über 12 Wochen“ nach Antippen eines Muskels. Eingebaute und eigene Übungen,
