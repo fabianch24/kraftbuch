@@ -234,5 +234,7 @@
 "Bester Satz der letzten ": "Best set of the last ",
 "keinen Satz bis ganz ans Ende": "no set all the way to failure",
 "Alles in einer Datei. Laden fügt sie zu dem hinzu, was hier schon ist, und löscht nichts.": "Everything in one file. Loading adds it to what is already here and deletes nothing.",
-"Hat eine Übung in deiner Vorlage oder deinem Plan eine eigene Pause, gilt diese.": "If an exercise in your template or plan has its own rest time, that one applies."
+"Hat eine Übung in deiner Vorlage oder deinem Plan eine eigene Pause, gilt diese.": "If an exercise in your template or plan has its own rest time, that one applies.",
+"Übungen hinzufügen": "Add exercises",
+"Steht schon in der Vorlage.": "Already in the template."
 }

@@ -54,6 +54,14 @@ const k = (x) => `[data-k="${x}"]`;
   const u = await p.evaluate(() => ({ h1: document.querySelector('.md-detail h1').textContent, suche: document.querySelector('[data-k=suche]').value, kurve: !!document.querySelector('.md-detail .kurve'), zurueck: [...document.querySelectorAll('.md-detail .zurueck')].some((e) => e.offsetParent) }));
   ok(u.h1 === 'Bankdrücken' && u.suche === 'Bankdrücken' && u.kurve && !u.zurueck, 'Übung mit Kurve daneben, Suche bleibt ' + JSON.stringify(u));
 
+  // Vorlagen: Liste, Bearbeiten und Sammlung nebeneinander
+  await p.evaluate(() => { const S = window.__kb.S; S.db.vorlagen.a = { id: 'a', name: 'Alpha', t: 1, uebungen: [{ u: 'bankdruecken', saetze: 3 }] }; S.db.vorlagen.b = { id: 'b', name: 'Beta', t: 1, uebungen: [] }; window.__kb.zeige('vorlage', { id: 'a' }); });
+  ok(!!(await p.$(k('sammlung'))) && !(await p.$(k('v-uebung-dazu'))) && (await p.getAttribute(k('vl-a'), 'aria-current')) === 'true', 'Vorlage: Liste, Bearbeiten und Sammlung nebeneinander');
+  await p.click(k('vl-b')); await p.fill(k('sam-suche'), 'Kniebeuge'); await p.press(k('sam-suche'), 'Enter'); await p.click(k('sam-bankdruecken')).catch(() => {});
+  await p.fill(k('sam-suche'), 'Bankdrücken'); await p.click(k('sam-bankdruecken')); await p.click(k('sam-bankdruecken'));
+  const vb = await p.evaluate(() => ({ u: window.__kb.S.db.vorlagen.b.uebungen.map((x) => x.u), suche: document.querySelector('[data-k=sam-suche]').value, a: window.__kb.S.db.vorlagen.a.uebungen.length }));
+  ok(vb.u.join() === 'kniebeugen,bankdruecken' && vb.suche === 'Bankdrücken' && vb.a === 1, 'Enter und Antippen fügen hinzu, nichts doppelt, Suche bleibt ' + JSON.stringify(vb));
+
   // Laufendes Training: Enter hakt ab
   await p.click(k('tab-training')); await p.click(k('start-leer'));
   await p.evaluate(() => { const S = window.__kb.S; S.aktiv.uebungen.push({ u: 'bankdruecken', ziel: 8, saetze: [{ kg: '', wdh: '' }, { kg: '', wdh: '' }] }); window.__kb.render(); });

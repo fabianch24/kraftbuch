@@ -1445,7 +1445,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     await p.focus(k('griff-vorlage-0')); await p.keyboard.press('ArrowDown');
     ok((await namen())[1] === 'kniebeugen' && !!(await p.$(k('v-ziel-3'))), wo + ': Verschieben am Griff geht eingeklappt');
     await p.click(k('v-auf-3')); ok(await offen() === 0, wo + ': zweites Antippen klappt zu');
-    await p.click(k('v-uebung-dazu')); await p.click(k('wahl-dips')); await p.click(k('wahl-los'));
+    if (await p.$(k('v-uebung-dazu'))) { await p.click(k('v-uebung-dazu')); await p.click(k('wahl-dips')); await p.click(k('wahl-los')); } else { await p.fill(k('sam-suche'), 'Dips'); await p.click(k('sam-dips')); await p.click(k('v-auf-6')); } // ab 3.207: am großen Bildschirm aus der Sammlung
     ok(await offen() === 1 && !!(await p.$(k('v-ziel-6'))), wo + ': neu hinzugefügte Übung ist offen');
     // offene Tastatur: wenig Höhe, Feld antippen
     if (breite < 800) { await p.setViewportSize({ width: breite, height: 420 }); await p.click(k('v-ziel-6')); await p.waitForTimeout(400);

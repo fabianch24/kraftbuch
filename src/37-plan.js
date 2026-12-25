@@ -423,11 +423,11 @@ function viewMeinPlan() {
         knopf("Bearbeiten", () => zeige("vorlage", { id: v.id, zurueck: "meinplan" }), "mp-bearbeiten-" + i, "klein zweit"),
         v.id !== naechsteId ? knopf("Vorziehen", () => { P.naechster = P.tage.indexOf(v.id); P.t = jetzt(); sichern(); render(); }, "mp-naechster-" + i, "klein zweit") : null,
         knopf("Starten", () => starteTraining(v), "mp-start-" + i, "klein")))),
-    h("section", { class: "karte stapel" }, h("h2", null, "Sätze pro Muskel und Woche"), muskelBalken(planMuskeln({ tage: tage.map((v) => ({ uebungen: v.uebungen })) }), {})),
-    kiPlanTeil(planFuerKi(P.name, tage, P.optionen)),
+    spalten(h("section", { class: "karte stapel" }, h("h2", null, "Sätze pro Muskel und Woche"), muskelBalken(planMuskeln({ tage: tage.map((v) => ({ uebungen: v.uebungen })) }), {})),
+    [kiPlanTeil(planFuerKi(P.name, tage, P.optionen)),
     knopf([ic("teilen"), "Plan als Link teilen"], () => teilenOeffnen("p", P.name, tage), "mp-teilen", "zweit breit"), // ab 3.157
     knopf("Neuen Plan erstellen", () => zeige("plan"), "mp-neu", "zweit breit"),
-    P.vorher ? sicherKnopf("Alten Plan zurückholen", planZurueckholen, "mp-alt", "text-knopf breit", "mp-alt", "Wirklich? Ersetzt diesen Plan.") : null];
+    P.vorher ? sicherKnopf("Alten Plan zurückholen", planZurueckholen, "mp-alt", "text-knopf breit", "mp-alt", "Wirklich? Ersetzt diesen Plan.") : null])];
 }
 
 // KI-Rückmeldung zum Plan (ab 3.10, Fabians Wunsch „KI-Feedback für den Plan, wissenschaftlich fundiert“): bewertet den Plan nur mit den Studien

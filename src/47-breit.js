@@ -33,6 +33,38 @@ function uebungenBreit() {
   if (auswahl) auswahl.setAttribute("aria-current", "true");
   return nebeneinander(liste, detail);
 }
+// Vorlagen am großen Bildschirm (ab 3.207): links alle Vorlagen, in der Mitte das Bearbeiten, rechts die Übungen zum Antippen.
+function vorlageBreit(v, editor) {
+  const alle = lebend(S.db.vorlagen).sort((a, b) => (a.ordner || "").localeCompare(b.ordner || "", "de") || (a.plan ? 0 : 1) - (b.plan ? 0 : 1) || a.name.localeCompare(b.name, "de"));
+  const zeilen = []; let ordner = "";
+  for (const x of alle) {
+    if ((x.ordner || "") !== ordner) { ordner = x.ordner || ""; zeilen.push(h("h3", { class: "klein leise" }, ordner)); }
+    zeilen.push(h("button", { type: "button", class: "vl-zeile", "data-k": "vl-" + x.id, "aria-current": x.id === v.id ? "true" : null, onclick: () => { if (x.id !== v.id) zeige("vorlage", { id: x.id, zurueck: S.para.zurueck }); } },
+      h("span", { class: "fett" }, x.name), h("span", { class: "klein leise" }, x.uebungen.length + (x.uebungen.length === 1 ? " Übung" : " Übungen"))));
+  }
+  return h("div", { class: "vl" },
+    h("nav", { class: "vl-liste md-liste", "data-k": "vl-liste", "aria-label": "Vorlagen" }, h("h2", null, "Vorlagen"), zeilen, knopf([ic("plus"), "Neue Vorlage"], neueVorlage, "vl-neu", "zweit breit")),
+    h("div", { class: "vl-editor" }, editor),
+    sammlungTeil(v));
+}
+// Die Sammlung neben der Vorlage: Antippen oder Enter in der Suche fügt die Übung sofort hinzu.
+function sammlungTeil(v) {
+  const F = S.sammlung || (S.sammlung = { suche: "", gruppe: null });
+  const dazu = (u) => { const id = bevorzugteVariante(u.id);
+    if (v.uebungen.some((x) => x.u === id)) { S.hinweis = "Steht schon in der Vorlage."; return render(); }
+    vorlageDazu(v, [id]); S.para.offen = null; merkeAnsicht(); render(); };
+  const zeile = (u) => { const drin = v.uebungen.some((x) => x.u === bevorzugteVariante(u.id));
+    return h("button", { type: "button", class: "zeile ue-zeile" + (drin ? " an" : ""), "data-k": "sam-" + u.id, onclick: () => dazu(u) }, daumen(u.id),
+      h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, listenUnter(u))), h("span", { class: "auswahl" }, drin ? ic("haken") : ic("plus"))); };
+  const liste = h("div", { class: "wahl-liste sam-liste", "data-k": "sam-liste" });
+  const fuellen = () => liste.replaceChildren(...mitMehr(uebungenTreffer(F.suche, F.gruppe), zeile, 40), ...uebersetzt([nichtsGefunden(F.suche, F.gruppe, () => { F.gruppe = null; render(); })].filter(Boolean)));
+  fuellen();
+  return h("section", { class: "vl-sammlung", "data-k": "sammlung" }, h("h2", null, "Übungen hinzufügen"),
+    h("input", { class: "suche", type: "search", "data-k": "sam-suche", placeholder: "Übung suchen", value: F.suche, oninput: (e) => { F.suche = e.target.value; fuellen(); },
+      onkeydown: (e) => { if (e.key !== "Enter") return; e.preventDefault(); const u = F.suche.trim() && uebungenTreffer(F.suche, F.gruppe)[0]; if (u) dazu(u); } }),
+    h("div", { class: "chips", role: "group", "aria-label": "Muskelgruppe" }, ["Alle", ...sichtbareGruppen()].map((g) => h("button", { type: "button", "data-k": "sam-gruppe-" + g, "aria-pressed": (F.gruppe || "Alle") === g ? "true" : "false", onclick: () => { F.gruppe = g === "Alle" ? null : g; render(); } }, g))),
+    liste);
+}
 // Tastatur am PC: Enter geht ins nächste Feld (Umschalt+Enter zurück). Beim Nachtragen führt es bis „+ Satz“, dort legt Enter den Satz an.
 // Im laufenden Training hakt Enter bei den Wiederholungen den Satz ab.
 if (typeof document !== "undefined") document.addEventListener("keydown", (e) => {

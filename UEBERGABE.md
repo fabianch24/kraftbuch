@@ -31,6 +31,7 @@ Wartet auf Fabian (Einzelheiten in doku/app-stores.md, Abschnitt 1):
 - Drei Vorschläge zum Abgleich, oben in doku/ideen.md; am wichtigsten die kostenlose Index-Ausnahme in Firestore.
 
 ## Stand
+- 25.12.: 3.207.0 = am PC Vorlagen als Liste, Bearbeiten und Sammlung (`vorlageBreit`, `sammlungTeil` in src/47-breit.js); „Übung hinzufügen“ gibt es dort nicht. Das laufende Training bleibt bewusst einspaltig (Ziehen).
 - 25.12.: 3.206.0 = PC und Tablet quer (ab 1000×600): Reiter links, zwei Spalten, Verlauf und Übungen als Liste neben Einzelheiten, Enter beim Nachtragen (src/47-breit.js). Neue Ansichten: Spalten mit `spalten()`, breite Ansichten in die `weit`-Liste in `render()` eintragen, Stile nur im Media-Block am Ende von stil.css. Ansicht „tr“/„uebung“ aus der Liste wird am PC zu „verlauf“/„uebungen“ mit `para.id`. Tests bei 1280 px sehen diese Fassung. Test: `node tests/breit_test.js`.
 - 25.12.: 3.205.0 = Studien nachgeprüft: 13 Zusammenfassungen und die Häufigkeits-Aussage der Plan-Bewertung berichtigt, Studien-Automatik entfernt zurückgezogene Arbeiten. Nur ein Teil an der Quelle belegt (PubMed aus der Cloud gesperrt, nicht umgehen; Rest in doku/ideen.md).
 - 25.12.: 3.204.0 = Gesamtprüfung nach der Nacht (Update von 3.150/3.185, Zusammenspiel, Geräte, Safari-Engine): behoben Dips/Liegestütze auskommentiert (nie //-Kommentar vor Code in dieselbe Zeile), Gewichtsschritt beim Zusammenlegen, Umbruch bei Bestwerten, „Profil“ auf Englisch. Sonst nichts gefunden.

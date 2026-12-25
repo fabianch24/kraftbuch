@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.207.0: Vorlagen und Mein Plan am PC und Tablet
+
+- **Vorlagen:** links alle Vorlagen (unter 1300 px als Reihe darüber), in der Mitte das Bearbeiten, rechts die Übungssammlung. Antippen oder Enter in der Suche fügt die Übung sofort hinzu, ohne die Vorlage zu verlassen.
+- **Mein Plan:** Tage über die ganze Breite, „Sätze pro Muskel“ und KI-Rückmeldung nebeneinander.
+- Handy unverändert.
+
 ## 3.206.0: PC und Tablet nutzen den großen Bildschirm
 
 Gilt ab 1000 px Breite und 600 px Höhe (PC, Tablet quer). Handy (auch quer) und Tablet hoch bleiben, wie sie waren.
