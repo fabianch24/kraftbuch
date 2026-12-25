@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.211.0 (25.12.2026): Abschluss nach dem Training auf einen Blick
+- Je Übung der beste Satz „letztes Mal → heute“ (z. B. 40 × 10 → 42,5 × 10) mit ▲ ▼ =. Vorher stand dort die Änderung des geschätzten Maximums („+3,5 kg“ bei 2,5 kg mehr).
+- Darunter kurz, was ansteht („Nächstes Mal mehr Gewicht: 45 kg × 8“). Die längere Begründung steht nur noch, wenn es leichter wird. Die Rechnung ist unverändert.
+- Mit Plan: „Als Nächstes im Plan: Tag 2 · Pull“. Rekorde sind an der Übung markiert statt in einer eigenen Zeile. Sterne und „Mit wem trainiert?“ stehen unter dem Vergleich.
+- „Sätze“ zählt wie der Verlauf ohne Aufwärmsätze, „0 kg bewegt“ entfällt.
+- Fehler behoben: Wurde eine Übung nur aufgewärmt und dann beendet, gab es beim nächsten Mal keinen Vorschlag und kein „Zuletzt“ mehr.
+
 ## 3.210.0 (25.12.2026): Studien sagen, was du tun sollst
 - Je Thema oben ein kurzer Satz „Was du tun sollst“ (`STUDIEN_TIPPS` in src/30-ansichten.js), auch beim Antippen eines Themas.
 - Der Block „Neu dazugekommen“ ganz oben ist weg: Randthemen wie Sauerstoffmangel stehen jetzt unter „Sonstiges“ am Ende. Je Thema erst die wichtigen Arbeiten, dann die neuesten; neue behalten die Marke „Neu“.

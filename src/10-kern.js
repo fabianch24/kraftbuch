@@ -265,11 +265,13 @@ function bereichPasst(y, wie) {
   const a = y.ziel, b = Math.max(a, y.bis || a), c = wie.ziel, d = Math.max(c, wie.bis || c);
   return a === b || c === d ? a <= d && c <= b : Math.max(a, c) < Math.min(b, d);
 }
+// ab 3.211: Ein Training, in dem die Übung nur aufgewärmt wurde, ist nicht „das letzte Mal“. Sonst fehlten beim nächsten Mal Vorschlag und Gewicht.
+const arbeitssatz = (s) => s.ok && s.art !== "w";
 // Das letzte fertige Training mit dieser Übung (für „Vorher“ und die Empfehlung). Mit „wie“ (ziel, bis) zuerst eines im passenden Bereich.
 function letzteMit(uid, ohne, ort, wie) {
   let sonst = null;
   for (const tr of trainingsNeu()) if (tr.id !== ohne) {
-    const alle = tr.uebungen.filter((y) => y.u === uid && (ort === undefined || ortVon(y) === ort) && y.saetze.some((s) => s.ok));
+    const alle = tr.uebungen.filter((y) => y.u === uid && (ort === undefined || ortVon(y) === ort) && y.saetze.some(arbeitssatz));
     if (!alle.length) continue;
     const x = alle.find((y) => bereichPasst(y, wie)); if (x) return { tr, x };
     sonst = sonst || { tr, x: alle[0] };
@@ -312,7 +314,7 @@ const wdhEinheit = (uid) => ({ wdh: "Wdh.", s: "s", min: "min" })[standardBereic
 // des Bereichs, dann das nächste machbare Gewicht und zurück zum unteren Ende. Mehr Wiederholungen wirken für Muskelaufbau ähnlich wie mehr Gewicht
 // (Plotkin et al. 2022). Viel Luft (im Schnitt 3 oder mehr Wiederholungen in Reserve) erlaubt einen größeren Schritt, weniger als beim Training davor
 // bei gleichem Gewicht spricht gegen eine Steigerung (Helms et al. 2016).
-function letzteZwei(uid, ohne, wie) { const aus = []; for (const tr of trainingsNeu()) { if (aus.length > 1) break; if (tr.id === ohne || tr.leicht) continue; /* ab 3.54: leichte Woche zählt nicht für die Steigerung */ const x = tr.uebungen.find((y) => y.u === uid && ortVon(y) === ortAktuell(uid) && bereichPasst(y, wie) && y.saetze.some((s) => s.ok)); if (x) aus.push({ tr, x }); } return aus; }
+function letzteZwei(uid, ohne, wie) { const aus = []; for (const tr of trainingsNeu()) { if (aus.length > 1) break; if (tr.id === ohne || tr.leicht) continue; /* ab 3.54: leichte Woche zählt nicht für die Steigerung */ const x = tr.uebungen.find((y) => y.u === uid && ortVon(y) === ortAktuell(uid) && bereichPasst(y, wie) && y.saetze.some(arbeitssatz)); if (x) aus.push({ tr, x }); } return aus; }
 // ab 3.164: Diesen Bereich noch nie trainiert, die Übung aber schon: Gewicht aus dem letzten Mal umrechnen (Epley, 2 Wiederholungen Reserve), lieber etwas zu leicht.
 function bereichWechsel(x, ohne) {
   const l = letzteZwei(x.u, ohne)[0], std = standardBereich(x.u); if (!l || !x.ziel || std.einheit !== "wdh" || istHilfe(x.u)) return null;

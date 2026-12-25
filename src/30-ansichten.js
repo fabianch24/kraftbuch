@@ -1145,6 +1145,18 @@ function planAendKarte(D) {
     knopf("Ansehen und übernehmen", () => { S.dialog = { art: "planaend", zurueck: D }; render(); }, "pa-ansehen", "zweit breit"));
 }
 
+// ab 3.211: eine Übung nach dem Training: letztes Mal → heute, darunter was beim nächsten Mal ansteht
+function rueckZeile(r, i) {
+  const art = r.urteil > 0 ? ["plus", "▲", "besser"] : r.urteil < 0 ? ["minus", "▼", "weniger"] : r.urteil === 0 ? ["leise", "=", "gleich"] : null;
+  return h("div", { class: "rueck-zeile stapel eng", "data-k": "rueck-" + i },
+    h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, r.name), r.rekord ? h("span", { class: "gold", role: "img", "aria-label": "Neuer Rekord", "data-k": "rueck-rekord-" + i }, ic("pokal")) : null),
+    h("p", { class: "klein rueck-satz", "data-k": "rueck-satz-" + i }, art ? h("span", { class: art[0], role: "img", "aria-label": art[2] }, art[1] + " ") : null,
+      r.vorher ? h("span", { class: "leise" }, satzKurz(r.uid, r.vorher) + " → ") : null, h("strong", { class: art ? art[0] : null }, satzKurz(r.uid, r.heute)),
+      r.vorher ? null : h("span", { class: "leise" }, " · ", h("span", null, r.neuerBereich ? "Neuer Bereich" : "Erstes Mal"))),
+    r.kurz ? h("p", { class: "klein", "data-k": "rueck-naechstes-" + i }, r.kurz) : null,
+    r.stillstand ? h("p", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt" + (r.bereich ? " bei " + r.bereich : "") + ". Tipp: eine leichtere Woche mit " + (r.hilfe ? "etwas mehr Hilfe" : "etwa 10 % weniger Gewicht") + ", danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null);
+}
+
 /* Dialoge */
 function dialog() {
   const D = S.dialog, zu = () => { S.dialog = D.zurueck || null; render(); };
@@ -1189,21 +1201,18 @@ function dialog() {
       knopf("Satz löschen", () => { S.dialog = null; satzWeg(D.xi, D.si); }, "satzart-loeschen", "text-knopf rot breit"),
       knopf("Schließen", zu, "satzart-zu", "zweit breit")];
   } else if (D.art === "fertig") {
-    const tr = S.db.trainings[D.id], rek = tr.uebungen.flatMap((x) => x.saetze.filter((s) => istRekord(x.u, s)).map(() => uebung(x.u).name));
-    inhalt = [h("div", { class: "fertig-kopf" }, ic("pokal"), h("h2", null, rek.length ? "Stark, neue Rekorde!" : "Stark gemacht!")),
-      h("div", { class: "werte gross-werte" }, h("span", null, h("strong", { class: "zahl" }, dauerText(tr.ende - tr.start)), "Dauer"), h("span", null, h("strong", { class: "zahl" }, kgText(volumen(tr))), "kg bewegt"),
-        h("span", null, h("strong", { class: "zahl" }, tr.uebungen.reduce((a, x) => a + x.saetze.length, 0)), "Sätze")),
-      h("div", { class: "stapel eng mitte", "data-k": "bewerten" }, h("p", { class: "klein leise" }, "Wie war dein Training?"), sterneWahl(tr)),
-      h("div", { class: "mitte" }, mitKnopf(tr, tr.id)),
-      rek.length ? h("p", { class: "gold" }, ic("pokal"), " Rekorde: " + [...new Set(rek)].join(", ")) : null,
-      h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, h("p", { class: "klein leise" }, trainingRueckmeldung(tr).every((r) => r.diff == null) ? "So geht es beim nächsten Mal weiter" : "Im Vergleich zum letzten Mal (bester Satz, geschätztes Maximum)"),
-        trainingRueckmeldung(tr).map((r, i) => h("div", { class: "rueck-zeile stapel eng", "data-k": "rueck-" + i },
-          h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, r.name), r.diff == null ? h("span", { class: "klein leise" }, r.neuerBereich ? "Neuer Bereich" : "Erstes Mal")
-            : h("span", { class: "klein fett " + (r.diff && (r.diff > 0) !== !!r.hilfe ? "plus" : r.diff ? "minus" : "leise") }, (r.diff > 0 ? "+" : r.diff < 0 ? "−" : "±") + kgText(Math.abs(r.diff)) + (r.hilfe ? " " + r.einheit + " Hilfe" : r.wdh ? " Wiederholungen" : " " + r.einheit))),
-          r.naechstes ? h("span", { class: "klein" }, r.naechstes) : null,
-          r.stillstand ? h("span", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt" + (r.bereich ? " bei " + r.bereich : "") + ". Tipp: eine leichtere Woche mit " + (r.hilfe ? "etwas mehr Hilfe" : "etwa 10 % weniger Gewicht") + ", danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null)),
-        trainingRueckmeldung(tr).some((r) => r.stillstand) && !leichteWoche() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54 */
+    const tr = S.db.trainings[D.id], rueck = trainingRueckmeldung(tr), arbeit = tr.uebungen.reduce((a, x) => a + x.saetze.filter((s) => s.art !== "w").length, 0), kg = volumen(tr);
+    const P = aktiverPlan(), dran = P && P.tage.includes(tr.vorlage) ? planNaechster(P) : null;
+    inhalt = [h("div", { class: "fertig-kopf" }, ic("pokal"), h("h2", null, rueck.some((r) => r.rekord) ? "Stark, neue Rekorde!" : "Stark gemacht!")),
+      h("div", { class: "werte gross-werte" }, h("span", null, h("strong", { class: "zahl" }, dauerText(tr.ende - tr.start)), "Dauer"), kg ? h("span", null, h("strong", { class: "zahl" }, kgText(kg)), "kg bewegt") : null,
+        h("span", null, h("strong", { class: "zahl" }, arbeit), arbeit === 1 ? "Satz" : "Sätze")), // ab 3.211: ohne Aufwärmsätze, wie im Verlauf
+      h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, rueck.length ? h("p", { class: "klein leise" }, rueck.some((r) => r.vorher) ? zwei("Bester Satz: letztes Mal → heute", "Best set: last time → today") : zwei("Dein bester Satz heute", "Your best set today")) : null,
+        rueck.map(rueckZeile),
+        rueck.some((r) => r.stillstand) && !leichteWoche() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54 */
+      dran ? h("p", { class: "fertig-dran", "data-k": "fertig-dran" }, zwei("Als Nächstes im Plan: ", "Next in your routine: "), h("strong", null, tagWort(planTage(P).indexOf(dran)) + " · " + dran.name)) : null,
       S.planAend && S.planAend.tr === tr.id ? planAendKarte(D) : null,
+      h("div", { class: "stapel eng mitte", "data-k": "bewerten" }, h("p", { class: "klein leise" }, "Wie war dein Training?"), sterneWahl(tr)), // ab 3.211: unter dem Vergleich
+      h("div", { class: "mitte" }, mitKnopf(tr, tr.id)),
       h("div", { class: "knopf-reihe" }, // ab 3.187: nebeneinander, damit „Fertig“ ohne Scrollen erreichbar bleibt
         knopf([ic("leute"), "Posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "fertig-posten", "zweit"),
         knopf([ic("teilen"), "Als Bild"], () => trainingTeilen(tr), "fertig-teilen", "zweit"), // ab 3.36

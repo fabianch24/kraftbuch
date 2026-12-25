@@ -133,7 +133,7 @@ function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " ent
 // Vergleich: bester Satz als geschätztes Maximum (Epley), ohne Zusatzgewicht die meisten Wiederholungen. Stillstand: die letzten 3 Trainings nicht besser als die 3 davor.
 function besterWert(saetze, uid) { const z = saetze.filter(zaehlt), mitKg = istHilfe(uid) || z.some((s) => s.kg > 0), gew = (s) => (istHilfe(uid) ? -s.kg : s.kg), last = Math.max(...z.map((s) => (s.wdh >= 3 ? gew(s) : -Infinity))); return { last, reihen: z.filter((s) => gew(s) === last), wert: Math.max(0, ...z.map((s) => mitKg ? leistung(uid, s.kg, s.wdh) : s.wdh)), wdh: !mitKg, ...(istHilfe(uid) && z.length ? { hilfe: Math.min(...z.map((s) => s.kg)) } : {}) }; }
 function trainingRueckmeldung(tr) {
-  return tr.uebungen.map((x) => {
+  return tr.uebungen.filter((x) => x.saetze.some(zaehlt)).map((x) => { // ab 3.211: nur aufgewärmt ist kein Vergleich (stand als „Erstes Mal“ da)
     const ort = ortVon(x), jetzt1 = besterWert(x.saetze, x.u), vor = letzteMit(x.u, tr.id, ort, x), neuerBereich = !!vor && !bereichPasst(vor.x, x), alt = vor && !neuerBereich ? besterWert(vor.x.saetze, x.u) : null;
     // ab 3.167: Stillstand je Wiederholungsbereich. Wer wechselt, kommt je Bereich seltener dran, darum dann 16 statt 8 Wochen.
     const gruppen = bereiche(x.u, ort, tr.start - 112 * 864e5), tage = gruppen ? 112 : 56, frueh = seitPause(tr.start);
@@ -147,10 +147,26 @@ function trainingRueckmeldung(tr) {
     const diff = hilfe ? (alt && jetzt1.hilfe != null && alt.hilfe != null ? rund(gewZahl(x.u, jetzt1.hilfe) - gewZahl(x.u, alt.hilfe)) : null)
       : alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? rund(jetzt1.wdh ? jetzt1.wert - alt.wert : gewZahl(x.u, jetzt1.wert) - gewZahl(x.u, alt.wert)) : null;
     const gruppe = gruppen && gruppen.find((g) => g.xs.has(x));
-    return { name: uebung(x.u).name, wdh: jetzt1.wdh, hilfe, diff, neuerBereich, einheit: gewEinheit(x.u), bereich: gruppe ? gruppe.name : null,
+    // ab 3.211: gezeigt werden die echten Sätze (letztes Mal → heute). Die Zahl aus dem geschätzten Maximum („+3,5 kg“ bei 2,5 kg mehr) verwirrte; sie entscheidet nur noch die Farbe.
+    const urteil = alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? Math.sign(rund(jetzt1.wert - alt.wert)) : null;
+    return { uid: x.u, heute: besterSatz(x), vorher: alt ? besterSatz(vor.x) : null, urteil, rekord: x.saetze.some((s) => istRekord(x.u, s)), kurz: e ? naechstesKurz(x, e) : null,
+      name: uebung(x.u).name, wdh: jetzt1.wdh, hilfe, diff, neuerBereich, einheit: gewEinheit(x.u), bereich: gruppe ? gruppe.name : null,
       stillstand: !tr.leicht && reihe.length >= 6 && wert(reihe.slice(3)) <= wert(reihe.slice(0, 3)) * 1.005 && !reihe.slice(3).some((n) => reihe.slice(0, 3).every((a) => weiter(n, a))),
       naechstes: e ? e.text.replace(/^Letztes Mal/, "Heute").replace(/\. Heute /, ". Nächstes Mal ") : null };
   });
+}
+// ab 3.211: Nach dem Training je Übung ein kurzer Satz, was beim nächsten Mal ansteht. Die lange Begründung bleibt, wenn es leichter wird.
+function naechstesKurz(x, e) {
+  const uid = x.u, hilfe = istHilfe(uid), einheit = standardBereich(uid).einheit, kg = e.kg > 0 ? gewText(uid, e.kg) + (hilfe ? zwei(" Hilfe", " assistance") : "") : "";
+  const werte = x.saetze.filter(zaehlt).map((s) => s.kg || 0), top = (hilfe ? Math.min : Math.max)(...werte), vor = zwei("Nächstes Mal: ", "Next time: ");
+  const lang = () => e.text.replace(/^Letztes Mal/, "Heute").replace(/\. Heute /, ". Nächstes Mal ");
+  if (e.vorsicht) return lang();
+  if (e.wieVor) return vor + (kg ? kg + ", " : "") + zwei("die Wiederholungen von davor holen", "get back your earlier reps");
+  if (e.mehr) return vor + (kg ? kg + ", " : "") + (einheit === "wdh" ? zwei("je Satz 1 Wiederholung mehr", "1 more rep per set") : zwei("je Satz etwas länger", "a bit longer per set"));
+  if (einheit !== "wdh" || e.kg == null || !e.wdh || !(e.kg > 0) || (hilfe ? e.kg > top : e.kg < top)) return lang();
+  const satz = kg + " × " + e.wdh;
+  if (e.kg === top) return vor + satz;
+  return hilfe ? zwei("Nächstes Mal weniger Hilfe: ", "Next time less assistance: ") + satz : zwei("Nächstes Mal mehr Gewicht: ", "Next time more weight: ") + satz;
 }
 function supersatz(xi, an) { // mit der nächsten Übung verbinden oder lösen (ab 3.2)
   const a = S.aktiv.uebungen, x = a[xi];

@@ -329,7 +329,7 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 .wahl-art { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); }
 .rueck-zeile { border-top: 1px solid var(--linie); padding-top: 8px; }
 .sicherung-ergebnis { border-top: 1px solid var(--linie); padding-top: 10px; }
-.rueck-zeile .plus { color: var(--g-gruen); } .rueck-zeile .minus { color: var(--rot); }
+.rueck-zeile .plus { color: var(--gruen); } .rueck-zeile .minus { color: var(--rot); } .rueck-zeile p, .fertig-dran { margin: 0; }
 .tipp { background: var(--gold-hell); border-radius: 8px; padding: 6px 8px; }
 .wahl-art.an { border-color: var(--blau); box-shadow: inset 0 0 0 1px var(--blau); }
 .muskel-zeile > .zahl { text-align: right; }
