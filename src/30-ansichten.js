@@ -65,7 +65,7 @@ try { history.scrollRestoration = "manual"; } catch (e) {}
 function zeige(ansicht, para, o) {
   o = o || {};
   if (breit()) [ansicht, para, o] = breitZiel(ansicht, para || {}, o); // ab 3.206: Liste neben Einzelheiten
-  S.wegFrage = null; if (ansicht !== "mehr") S.sicherung = null;
+  S.wegFrage = null; S.essenLoeschFrage = null; if (ansicht !== "mehr") S.sicherung = null; // ab 3.219: „Wirklich löschen?“ bei Mahlzeiten blieb sonst scharf, ein späterer Tipp löschte sofort
   if (ansicht === "plan" && !o.zurueck) { S.planAnpassen = S.planMehr = false; delete S.planSanft; } // ab 3.152: Plan erstellen beginnt ruhig
   if (S.trEdit && (ansicht !== "tr" || (para && para.id !== S.trEdit))) S.trEdit = null; // ab 3.115: Bearbeiten endet beim Verlassen
   posMerken();

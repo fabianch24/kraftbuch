@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.219.0 (25.12.2026): zwei kleine Fehler aus der Gesamtprüfung
+- **Mahlzeit löschen:** „Wirklich löschen?“ blieb auch nach dem Verlassen der Seite scharf, ein späterer Tipp löschte sofort. Jetzt fragt „Löschen“ danach wieder neu.
+- **Plan erstellen:** Eine eigene Übung ohne obere Wiederholungszahl stand als „3 × 8–undefined“ da.
+
 ## 3.218.0 (25.12.2026): wieder ruhiger
 Nur gekürzt, eingeklappt oder einmalig gezeigt, nichts entfernt.
 - Studien: unter „Alle“ je Thema zwei Arbeiten, der Rest hinter „Alle N zeigen“.

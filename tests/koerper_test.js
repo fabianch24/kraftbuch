@@ -29,6 +29,9 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   await p.evaluate(() => { const K = window.__kb; K.S.db.essen.x = { id: 'x', t: 1, zeit: Date.now() - 36e5, art: 'abend', notiz: 'Pizza', foto: true }; K.zeige('essen'); });
   await p.click(k('essen-bearbeiten-x')); await p.fill(k('essen-notiz'), 'Pizza Salami'); await p.click(k('essen-speichern'));
   ok(await p.evaluate(() => { const e = window.__kb.S.db.essen.x; return e.notiz === 'Pizza Salami' && e.foto === true; }), 'Bearbeiten ohne geladenes Foto behält das Foto');
+  // ab 3.219: „Wirklich löschen?“ gilt nur, solange man auf der Seite bleibt
+  await p.click(k('essen-loeschen-x')); await p.evaluate(() => window.__kb.zeige('training')); await p.waitForTimeout(200); await p.evaluate(() => window.__kb.zeige('essen')); await p.waitForTimeout(100);
+  ok((await text(k('essen-loeschen-x'))) === 'Löschen', 'Nach dem Verlassen fragt Löschen wieder neu');
   // unmögliche Zahl, Mahlzeit folgt der Zeit
   await p.click(k('essen-neu-ohne')); await p.fill(k('essen-zeit'), '2026-12-20T07:30'); await p.dispatchEvent(k('essen-zeit'), 'change');
   ok(await p.getAttribute(k('essen-art-fruehstueck'), 'aria-pressed') === 'true', 'Nachgetragen um 7:30 ist Frühstück');

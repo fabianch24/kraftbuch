@@ -387,7 +387,7 @@ function viewPlan() {
     h("div", { class: "raster" }, plan.tage.map((t, i) => h("article", { class: "kachel farbe-" + t.farbe, "data-k": "plan-tag-" + i }, h("h3", null, tagWort(i) + ": " + t.name),
       h("ul", { class: "plan-liste" }, t.uebungen.map((x, xi) => { const ss = !!(x.ss && t.uebungen[xi + 1] && t.uebungen[xi + 1].ss === x.ss), name = uebung(x.u).name;
         return h("li", { class: "plan-ue stapel eng" + (an ? "" : " lesen") + (x.ss ? " im-supersatz" : "") },
-          h("div", { class: "zeile" }, h("span", { class: "zahl" }, x.saetze + " × " + x.ziel + "–" + x.bis),
+          h("div", { class: "zeile" }, h("span", { class: "zahl" }, x.saetze + " × " + [...new Set([x.ziel, x.bis].filter((n) => n != null))].join("–")), // ab 3.219: eigene Übungen ohne „bis“ standen als „8–undefined“ da
             h("button", { type: "button", class: "text-knopf dehn links plan-ue-name", "data-k": "plan-tausch-" + i + "-" + xi, title: "Tippen zum Tauschen", onclick: () => { S.dialog = { art: "wahl", fuer: "plan", plan: true, tag: i, xi, gew: [], gruppe: uebung(x.u).gruppe, einzeln: true }; render(); } }, name),
             an ? h("button", { type: "button", class: "text-knopf", "data-k": "plan-weg-" + i + "-" + xi, "aria-label": name + " entfernen", onclick: () => planWeg(i, xi) }, "×") : null),
           !an ? null :

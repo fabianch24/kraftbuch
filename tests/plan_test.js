@@ -93,6 +93,10 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   const en = await p.innerText(k('plan-fehlt'));
   ok(/Not in the new plan/.test(en) && !/dazu|Sätze|zurückholen|entfernt/.test(en), 'Englisch: ' + en.replace(/\n/g, ' | '));
   await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'de'; });
+  // ab 3.219: eine eigene Übung ohne „bis“ (ältere Vorlagen) stand als „8–undefined“ im neuen Plan
+  await p.evaluate(() => { const K = window.__kb; K.S.db.vorlagen[K.S.db.plan.tage[0]].uebungen.push({ u: 'plank', saetze: 3, ziel: 8, pause: 90 }); Object.assign(K.S, { planWahl: null, planEntwurf: null, planTausch: null }); });
+  await zeige('plan'); const ohneBis = await p.innerText('body');
+  ok(/3 × 8(?!–)/.test(ohneBis) && !/undefined|null/.test(ohneBis), 'Übung ohne „bis“: nur die Zahl');
   ok(!fehler.length, 'keine Seitenfehler ' + fehler.join(' | '));
   await b.close(); server.close(); console.log(schlecht ? schlecht + ' FEHLER' : 'alles ok'); process.exit(schlecht ? 1 : 0);
 })();
