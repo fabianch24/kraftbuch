@@ -59,8 +59,34 @@ async function satz(p, xi, si, kg, wdh) { if (kg != null) await p.fill(k('kg-' +
 // Erst das Feld verlassen, dann tippen: Mit Feld im Fokus steht unten auch die Tastatur-Leiste. Playwright traf den Haken dann manchmal nur durch den
 // schmalen Spalt zwischen ihr und der Pausenleiste, beim Verlassen rutschte die Pausenleiste darüber („Hilfe: viel zu schwer“, 320 px, etwa jedes 20. Mal rot).
 async function beenden(p) { await p.click(k('beenden')); await p.click(k('beenden-ja')); await p.waitForSelector(k('fertig-zu')); }
+// Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
+// Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
+const NEBENTESTS = [
+  ['zusammenlegen_test', [], 'Übungen zusammenlegen'], // ab 3.186, so läuft es auch vor jedem Veröffentlichen
+  ['bedienbar_test', [], 'Tastatur, Vorlesen, große Schrift'], // ab 3.193
+  ['sicherung_test', [], 'Sicherung als Datei'], // ab 3.199
+  ['koerper_test', [], 'Essen, Laufen, Körperwerte'], // ab 3.190
+  ['steigerung_test', [], 'Steigerung über Monate'], // ab 3.195
+  ['auswertung_test', [], 'Verlauf und Auswertung'], 
+  ['plan_test', [], 'Mein Plan im Alltag'], // ab 3.197
+  ['breit_test', [], 'Großer Bildschirm'], // ab 3.206
+  ['suche_test', [], 'Übungssuche'], // ab 3.198
+  ['robust_test', [], 'Störungen und „Problem melden“'], // ab 3.208
+  ['abgleich_test', ['12'], 'Abgleich zwischen drei Geräten'], // ab 3.191
+];
+const ergebnisse = [], laeuft = new Set();
+process.on('exit', () => laeuft.forEach((k) => k.kill()));
+function nebentest([name, werte]) {
+  return new Promise((fertig) => { const start = Date.now(), teile = [];
+    const kind = require('child_process').spawn(process.execPath, [path.join(__dirname, name + '.js'), ...werte]); laeuft.add(kind);
+    kind.stdout.on('data', (d) => teile.push(d)); kind.stderr.on('data', (d) => teile.push(d));
+    kind.on('close', (status) => { laeuft.delete(kind); fertig({ status, sek: Math.round((Date.now() - start) / 1000), text: Buffer.concat(teile).toString() }); });
+  });
+}
+async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async () => { while (n < NEBENTESTS.length) { const i = n++; ergebnisse[i] = await nebentest(NEBENTESTS[i]); } })); }
 (async () => {
   await new Promise((r) => server.listen(PORT, r));
+  const nebenher = alleNebentests();
   const b = await chromium.launch();
   // Ablauf auf dem Handy (390 px, hell)
   {
@@ -1715,17 +1741,8 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok((await warm()).split(' ').length === 3 && (await warm()).startsWith('60x12 100x10'), 'Nächstes Training hat drei Aufwärmsätze wie zuletzt (' + await warm() + ')');
     ok(!fehler.length, 'Training mit Aufwärmsätzen ohne Fehler ' + fehler.join(' | ')); await ctx.close(); }
   await b.close(); server.close();
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'zusammenlegen_test.js')], { stdio: 'inherit' }).status === 0, 'Übungen zusammenlegen (tests/zusammenlegen_test.js)'); // ab 3.186, so läuft es auch vor jedem Veröffentlichen
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'bedienbar_test.js')], { stdio: 'inherit' }).status === 0, 'Tastatur, Vorlesen, große Schrift (tests/bedienbar_test.js)'); // ab 3.193
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'sicherung_test.js')], { stdio: 'inherit' }).status === 0, 'Sicherung als Datei (tests/sicherung_test.js)'); // ab 3.199
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'koerper_test.js')], { stdio: 'inherit' }).status === 0, 'Essen, Laufen, Körperwerte (tests/koerper_test.js)'); // ab 3.190
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'steigerung_test.js')], { stdio: 'inherit' }).status === 0, 'Steigerung über Monate (tests/steigerung_test.js)'); // ab 3.195
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'auswertung_test.js')], { stdio: 'inherit' }).status === 0, 'Verlauf und Auswertung (tests/auswertung_test.js)');
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'plan_test.js')], { stdio: 'inherit' }).status === 0, 'Mein Plan im Alltag (tests/plan_test.js)'); // ab 3.197
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'breit_test.js')], { stdio: 'inherit' }).status === 0, 'Großer Bildschirm (tests/breit_test.js)'); // ab 3.206
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'suche_test.js')], { stdio: 'inherit' }).status === 0, 'Übungssuche (tests/suche_test.js)'); // ab 3.198
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'robust_test.js')], { stdio: 'inherit' }).status === 0, 'Störungen und „Problem melden“ (tests/robust_test.js)'); // ab 3.208
-  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'abgleich_test.js'), '12'], { stdio: 'inherit' }).status === 0, 'Abgleich zwischen drei Geräten (tests/abgleich_test.js)'); // ab 3.191
+  await nebenher; // die Nebentests liefen schon die ganze Zeit mit
+  for (const [i, t] of NEBENTESTS.entries()) { const r = ergebnisse[i]; if (r.status !== 0) console.log(r.text); ok(r.status === 0, t[2] + ' (tests/' + t[0] + '.js, ' + r.sek + ' s)'); }
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

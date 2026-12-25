@@ -1,19 +1,33 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 25.12.2026, Version 3.204.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 25.12.2026, Version 3.208.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
-## Studien (25.12., 3.205)
-- **Alle 92 Zusammenfassungen an der Quelle nachprüfen:** die Cloud erreicht PubMed nicht. Dafür müsste Fabian `eutils.ncbi.nlm.nih.gov` in den Netzeinstellungen der Umgebung freigeben.
-- **Beintraining und Ausdauer, Schlaf usw. neben „Neu dazugekommen“:** unter „Alle“ stehen oben die neuesten Arbeiten (auch Randthemen wie Sauerstoffmangel) vor den wichtigen. Besser wäre je Thema ein Satz „Was du tun sollst“ ganz oben.
+## Wartet auf Fabians Ja
 
-## Als Nächstes
-Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182, das Zusammenlegen eigener Übungen mit 3.186 erledigt.
+### Dein Training
+- **Schneller hochgehen:** Heute steigt das Gewicht erst, wenn alle Sätze am oberen Ende sind (3 × 10). Der letzte Satz hinkt meist 1 bis 2 Wiederholungen hinterher, Fortgeschrittene hängen dadurch wochenlang am selben Gewicht. Vorschlag: Es reicht, wenn der erste Satz das obere Ende und die anderen mindestens die Mitte schaffen. Für den Muskelaufbau ist beides ähnlich gut (Plotkin u. a. 2022), es fühlt sich nur schneller an.
+- **Leichte Woche seltener vorschlagen:** Heute nach 6 Wochen am Stück. In einer Studie brachte eine Woche ganz ohne Training in der Mitte von 9 Wochen keinen Vorteil beim Muskel und etwas weniger Kraft (Coleman u. a. 2024). Vorschlag: nur vorschlagen, wenn mehrere Übungen stillstehen.
+- **Pyramide (40, 50, 60 kg):** Die App schlägt für alle Sätze das schwerste Gewicht vor. Vorschlag: je Satz das Gewicht vom letzten Mal, wenn es absichtlich anstieg.
 
-1. **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
+### Abgleich, Konto, Regeln
+- **Index-Ausnahme in Firestore (kostenlos, ein Klickweg, keine Datenänderung):** Firestore legt für jedes Feld jeder Mahlzeit Suchindizes an, höchstens 40.000 je Dokument. Bei drei Mahlzeiten am Tag mit Makros ist `gym-essen` nach rund 16 Monaten voll und lässt sich dann nicht mehr hochladen (gerechnet, nicht gemessen). Lösung: Firebase-Konsole › Firestore › Indexe › Einzelfeld › Ausnahme für die Sammlung `daten`, Felder `essen`, `koerper`, `trainings`, `vorlagen`, `uebungen`, `notizen`, `einst`, alles aus. Die App fragt diese Felder nie ab.
+- **Anderes Konto auf demselben Gerät:** Meldet sich jemand mit einem zweiten Google-Konto an, wandern die Trainings auf dem Gerät mit in dieses Konto. Vorschlag: vorher fragen „Trainings dieses Geräts übernehmen?“ (betrifft die Anmeldung).
+- **Konto löschen mit zweitem Gerät:** Ist ein zweites Gerät noch angemeldet, kann es bis zu eine Stunde lang seine Daten wieder hochladen. Vorschlag: beim Löschen eine Sperrmarke setzen (betrifft Anmeldung und Datenlöschung).
+- **„Stark“ nach Konto-Löschen (klein, Firestore-Regeln):** Wer nach einer beendeten Freundschaft sein Konto löscht, hinterlässt bei alten Beiträgen sein „Stark“ (nur eine zufällige Kennung, kein Name).
+
+### Oberfläche
+- **„Vorschlag für heute“:** Mit Plan stünde er nur noch unter „Vorlagen“, die Startseite zeigt dann nur einen Vorschlag.
+- **Variante ins „…“-Menü:** Jede Übung im Training wird eine Zeile kürzer, die Variante braucht dafür einen Tipp mehr (du hast die sichtbare Auswahl gewollt).
+
+### Sonstiges
+- **Studien ganz nachprüfen:** Gibst du `eutils.ncbi.nlm.nih.gov` in den Netzeinstellungen der Umgebung frei, werden alle 92 Zusammenfassungen an der Quelle belegt statt nur ein Teil.
+- **App-Hülle, gelöschte Trainings:** Im Kraftbuch gelöschte Trainings würden auch in Health Connect (Android) gelöscht.
+
+## Offen ohne Rückfrage
+- **Studien:** je Thema oben ein Satz „Was du tun sollst“, statt der neuesten Randthemen (Sauerstoffmangel) zuerst.
+- **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
 - Adduktoren und Unterarme zählen nicht in „Sätze pro Muskel“; zwei weitere Zeilen dort würden es voller machen.
 - Auf Englisch werden eigene Übungs- und Tagesnamen in Listen teilweise mitübersetzt („Testzug am Turm“ → „Testzug on Turm“). Nur Kosmetik, betrifft nur die englische Ansicht (aus der Gesamtprüfung 3.204).
-
-Dritte Runde (25.12., Videos und Foren): **Gewichtsschritt je Übung** ist mit 3.202 erledigt (Kabelzug und Maschinen mit 5- oder 7-kg-Stufen). Klein und offen:
 - **Gewicht ans Gerät anpassen, ohne dass man suchen muss:** Der Schritt steht im „…“-Menü. Falls ihn keiner findet: einmaliger Hinweis, wenn jemand ein vorgeschlagenes Gewicht an Kabelzug oder Maschine überschreibt (Vermutung, nicht belegt).
 - **Grundgewicht eines Geräts** (z. B. Schlitten der Beinpresse): ein Forenwunsch, ändert die Zahlen in Verlauf und Kurven, Nutzen klein.
 
@@ -21,26 +35,11 @@ Runde 3 bewusst nicht: Effort je Übung statt je Satz („zu schwer / ok / zu le
 
 Nicht übernommen: Video je Satz und Erholungs-Schätzung je Muskel (viel Aufwand, wenig belegt), Apple-Watch (erst mit der Store-App).
 
-Aus der Prüfung der Steigerung (3.195, 25.12.), verändern Fabians eigenes Training, deshalb nur mit seinem Ja:
-- **Schneller hochgehen:** Heute steigt das Gewicht erst, wenn alle Sätze am oberen Ende sind (3 × 10). Der letzte Satz hinkt meist 1 bis 2 Wiederholungen hinterher, Fortgeschrittene hängen dadurch wochenlang am selben Gewicht. Vorschlag: Es reicht, wenn der erste Satz das obere Ende und die anderen mindestens die Mitte schaffen. Für den Muskelaufbau ist beides ähnlich gut (Plotkin u. a. 2022), es fühlt sich nur schneller an.
-- **Leichte Woche seltener vorschlagen:** Heute nach 6 Wochen am Stück. In einer Studie brachte eine Woche ganz ohne Training in der Mitte von 9 Wochen keinen Vorteil beim Muskel und etwas weniger Kraft (Coleman u. a. 2024). Vorschlag: nur vorschlagen, wenn mehrere Übungen stillstehen.
-- **Pyramide (40, 50, 60 kg):** Die App schlägt für alle Sätze das schwerste Gewicht vor. Vorschlag: je Satz das Gewicht vom letzten Mal, wenn es absichtlich anstieg.
-
-Aus der Prüfung des Abgleichs (3.191, 25.12.), brauchen Fabians Ja:
-- **Index-Ausnahme in Firestore (kostenlos, ein Klickweg, keine Datenänderung):** Firestore legt für jedes Feld jeder Mahlzeit Suchindizes an, höchstens 40.000 je Dokument. Bei drei Mahlzeiten am Tag mit Makros ist `gym-essen` nach rund 16 Monaten voll und lässt sich dann nicht mehr hochladen (gerechnet, nicht gemessen). Lösung: Firebase-Konsole › Firestore › Indexe › Einzelfeld › Ausnahme für die Sammlung `daten`, Felder `essen`, `koerper`, `trainings`, `vorlagen`, `uebungen`, `notizen`, `einst`, alles aus. Die App fragt diese Felder nie ab.
-- **Anderes Konto auf demselben Gerät:** Meldet sich jemand mit einem zweiten Google-Konto an, wandern die Trainings auf dem Gerät mit in dieses Konto. Vorschlag: vorher fragen „Trainings dieses Geräts übernehmen?“ (betrifft die Anmeldung).
-- **Konto löschen mit zweitem Gerät:** Ist ein zweites Gerät noch angemeldet, kann es bis zu eine Stunde lang seine Daten wieder hochladen. Vorschlag: beim Löschen eine Sperrmarke setzen (betrifft Anmeldung und Datenlöschung).
-
-Klein, braucht Fabians Ja (Firestore-Regeln): Wer sein Konto löscht, nachdem eine Freundschaft schon beendet war, hinterlässt bei alten Beiträgen sein „Stark“ (nur eine zufällige Kennung, kein Name).
-
 Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierfach gedrosselter Prozessor, keine Ansicht über 0,4 s), Dunkelmodus, Kontrast (axe, WCAG AA, 16 Ansichten), Sicherung speichern und laden. Freunde und Feed am 24.12. im Emulator durchgespielt (3.178), Vorlesen nur mit axe, KI-Funktionen nur über die vorhandenen Tests.
-
-## Aufgeräumt-Durchgang (3.187, 24.12.): noch offen
-- Startseite mit Plan: „Vorschlag für heute“ steht neben dem Plan als zweiter Vorschlag. Vorschlag an Fabian: mit Plan nur noch unter „Vorlagen“ zeigen (nicht entfernen).
-- Training: je Übung eine eigene Zeile für Variante und Notiz; bei nur selten gewechselter Variante könnte sie ins „…“-Menü (Fabian hat die Auswahl gewollt, erst fragen).
 
 ## Nur bei Bedarf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.
+- Trainingsdauer anhalten (Wunsch bei Strong).
 
 ## Erst mit der Store-App
 - **Pause auf dem Sperrbildschirm** und Ton bei gesperrtem Handy: Wunsch bei Alpha Progression und Hevy, in einer Web-App nicht zuverlässig möglich.

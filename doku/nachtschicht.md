@@ -1,5 +1,7 @@
 # Nachtschicht 21./22.12.2026
 
+Alter Bericht, nur zum Nachschlagen. Offene Ideen stehen allein in ideen.md.
+
 Ausgang: 3.129.0 (Zweig p87ykj). Ende: Dienstag 22.12., 10:00 Uhr.
 
 ## Aufgaben (nach Nutzen sortiert)
