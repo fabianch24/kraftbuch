@@ -45,4 +45,9 @@ const alt = JSON.parse(fs.readFileSync(path.join(dir, "studien", "studien.json")
 fs.writeFileSync(path.join(dir, "studien", "studien.json"), JSON.stringify(alt)); geschrieben = null; await lauf(K);
 const neu = geschrieben && geschrieben.eintraege.find((x) => x.pmid === alt.eintraege[0].pmid);
 ok(neu && neu.kurz !== "Alt" && neu.fassung === 2 && neu.aufgenommen === "2025-01-01" && geschrieben.eintraege.length === 2, "Alte Fassung neu geschrieben, Datum der Aufnahme bleibt");
+// zurückgezogene Arbeit: beim nächsten Suchlauf entfernt und nicht wieder aufgenommen
+const z = JSON.parse(fs.readFileSync(path.join(dir, "studien", "studien.json"), "utf8")); Object.assign(z, geschrieben, { gesucht: null }); fs.writeFileSync(path.join(dir, "studien", "studien.json"), JSON.stringify(z));
+const holen = K.holen; geschrieben = null;
+const r3 = await lauf({ ...K, holen: async (url, opt) => url.includes("efetch") ? { ok: true, text: async () => XML.replace("<PMID Version=\"1\">333</PMID>", "<PMID Version=\"1\">333</PMID><CommentsCorrectionsList><CommentsCorrections RefType=\"RetractionIn\"></CommentsCorrections></CommentsCorrectionsList>") } : holen(url, opt) });
+ok(geschrieben && !geschrieben.eintraege.some((x) => x.pmid === "333") && geschrieben.abgelehnt["333"] === "zurückgezogen" && r3.neu >= 1, "Zurückgezogene Arbeit wird entfernt und gilt als Änderung (3.205)");
 console.log(fehler ? fehler + " Fehler" : "Studien: alles ok"); process.exit(fehler ? 1 : 0);

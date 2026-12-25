@@ -29,7 +29,7 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 | Kein nachgeladener Programmcode (Apple 2.5.2) | offen, Selbst-Update in der Store-App abschalten | Abschnitt 7 |
 
 ## 3. Zwei Funde
-**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen).
+**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen). **Ausnahme: `latziehen.mp4` und `trizeps-kabel.mp4` (24.12.) sind nur aus Text entstanden, ohne Bild-Vorlage, und dürfen bleiben.** Liste und Ablauf für weitere: doku/uebungsvideos.md.
 
 **Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026) verlangen für Apps mit Nutzern in EU, Schweiz und Großbritannien den bezahlten Zugang; außerdem darf sich die App damit nicht an Menschen unter 18 richten. Betroffen: Essensfoto immer, Studienfragen und Plan-Rückmeldung nur als Ersatz hinter Groq und Cloudflare. Wege: bezahlter Schlüssel, oder Essensfoto in der Store-App weglassen und Gemini aus der Reihenfolge in `ki/kern.mjs` nehmen.
 
@@ -44,7 +44,7 @@ Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungs
 - **Name (bis 30):** Kraftbuch: Trainingstagebuch (28 Zeichen). Vorher prüfen, ob der Name frei ist.
 - **Untertitel, nur Apple (bis 30):** Krafttraining, Plan, Studien (28)
 - **Kurzbeschreibung, nur Google (bis 80):** Sätze eintragen, Plan erstellen, Fortschritt sehen. Ohne Werbung. (65)
-- **Werbetext, nur Apple (bis 170):** Trag deine Sätze ein, und das Kraftbuch schlägt dir das nächste Gewicht vor. Mit Plan nach deinem Ziel, 700 Übungen mit Bildern und Studien, einfach erklärt. (157)
+- **Werbetext, nur Apple (bis 170):** Trag deine Sätze ein, und das Kraftbuch schlägt dir das nächste Gewicht vor. Plan nach deinen Tagen, 700 Übungen mit Bildern und Studien, einfach erklärt. (154)
 - **Schlüsselwörter, nur Apple (bis 100, Komma ohne Leerzeichen):** `gym,fitness,muskelaufbau,workout,hantel,sätze,wiederholungen,trainingsplan,tracker,bankdrücken` (94)
 - **Kategorie:** Gesundheit und Fitness. **Preis:** kostenlos. **Sprachen:** Deutsch, Englisch.
 - **Datenschutz:** https://fabians-kraftbuch.netlify.app/datenschutz.html
@@ -62,11 +62,13 @@ Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungs
 > • Pausenuhr, Aufwärmsätze und Scheibenrechner
 >
 > PLANEN
-> • Trainingsplan nach Ziel, Tagen, Zeit und Ausstattung
+> • Trainingsplan nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln
 > • Über 700 Übungen mit Bildern, Anleitung und Tipps
-> • Eigene Übungen und Vorlagen
+> • Eigene Übungen und Vorlagen, als Link an andere verschicken
+> • Wechsel von Strong oder Hevy: dein Verlauf kommt mit
 >
 > FORTSCHRITT
+> • Nach jedem Training: letztes Mal und heute im Vergleich
 > • Rekorde, Kurven und Sätze je Muskel und Woche
 > • Körpergewicht, Körpermaße und Fortschrittsfotos, die Fotos bleiben auf deinem Gerät
 >
@@ -100,7 +102,7 @@ Kein Tracking. Alles Folgende ist mit der Person verknüpft und dient nur der Ap
 Im Fragebogen angeben: Nutzer können Inhalte teilen (Feed, Kommentare), keine freie Unterhaltung mit Fremden, keine Werbung, KI-Antworten vorhanden, Gesundheits- und Fitnessthemen ja. Sonst überall nein. Die App selbst nennt 16 Jahre; mit Gemini muss es 18 sein (dann auch auf der Datenschutzseite ändern).
 
 ### Hinweise für die Prüfer (englisch, ins Feld „Review Notes“)
-> Kraftbuch is a strength training log. Training, plans, exercises and statistics work without an account. Sign-in is only needed for backup and the friends feed.
+> Kraftbuch is a strength training log. Training, plans, exercises and statistics work without an account. Sign-in is only needed for backup, the friends feed and the AI features.
 > Demo account: [E-Mail und Passwort eines eigens angelegten Testkontos, das mit einem zweiten Testkonto befreundet ist]
 > User content: friends join only through a personal invite link. Report or block: three dots on a post, long press on a comment, or the person's profile. Reports reach us by e-mail and are handled within 24 hours. A word filter checks posts and comments.
 > AI: the app asks for permission before anything is sent and names the providers. It can be turned off in Settings.
@@ -118,7 +120,7 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
 ## 7. Am Tag der Veröffentlichung
-0. **Zuerst die 10 KI-Videos aus `media/` nehmen** (Abschnitt 3) und Gemini klären.
+0. **Zuerst die 10 älteren KI-Videos aus `media/` nehmen** (nicht latziehen.mp4 und trizeps-kabel.mp4) (Abschnitt 3) und Gemini klären.
 1. **Konten:** Apple Developer Program und Google Play Console anlegen (Ausweis nötig). In der EU muss man angeben, ob man Händler ist; als Händler werden Anschrift, Telefon und Mail öffentlich. Kostenlose Hobby-App ohne Einnahmen spricht für „kein Händler“, sobald Geld verdient wird für „Händler“.
 2. **App-Hülle mit Capacitor** (die Web-Dateien liegen in der App). Anpassen:
    - `location.origin` ist dort nicht die Webseite: feste Adresse für `KI_URL` (`src/37-plan.js`), `MAIL_URL` (`src/42-willkommen.js`), Melden (`src/32-schutz.js`) und Einladungslink (`src/38-freunde.js`); die Netlify-Funktionen müssen die App als Absender zulassen.

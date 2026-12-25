@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-24T02:43:47.905Z",
+ "stand": "2026-12-25T00:42:56.404Z",
  "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
@@ -174,9 +174,9 @@
    "art": "Metaanalyse",
    "thema": "frequenz",
    "kern": true,
-   "kurz": "Höhere Trainingshäufigkeit führt im Schnitt zu größeren Kraftzuwächsen.",
+   "kurz": "Häufiger trainieren bringt mehr Kraft, vor allem weil dabei insgesamt mehr Sätze zusammenkommen.",
    "ergebnis": "Untersucht wurden 22 Studien, die unterschiedliche Trainingshäufigkeiten (1-, 2-, 3- oder ≥4-mal pro Woche) verglichen. Die Kraftzunahme war bei 1-mal-pro-Woche am geringsten und nahm bei 2-, 3- und ≥4-mal-pro-Woche stetig zu. Wenn das Trainingsvolumen gleich gehalten wurde, zeigte sich kein klarer Unterschied zwischen den Häufigkeiten. Der Nutzen war besonders bei Mehrgelenks-Übungen für den Oberkörper und bei Frauen ausgeprägt, sowie bei jüngeren Erwachsenen.",
-   "praxis": "Wenn du mehr Kraft gewinnen willst, kannst du die Trainingshäufigkeit erhöhen, solange du insgesamt mehr Trainingsvolumen erreichst. Achte dabei besonders auf Oberkörper-Mehrgelenks-Übungen, wenn du häufig trainierst.",
+   "praxis": "Bei gleicher Satzzahl macht es für die Kraft keinen klaren Unterschied, wie oft du trainierst. Ein Tag mehr hilft vor allem, wenn du damit mehr Sätze schaffst.",
    "grenzen": "Die meisten Studien wurden mit unerfahrenen Trainierenden durchgeführt, sodass die Übertragbarkeit auf bereits trainierte Personen unklar ist.",
    "studien": 22,
    "teilnehmer": null,
@@ -185,9 +185,9 @@
    "pruefer": "gemini-3.5-flash-lite",
    "fassung": 2,
    "en": {
-    "kurz": "On average, a higher training frequency leads to greater strength gains.",
+    "kurz": "Training more often builds more strength, mainly because you end up doing more sets in total.",
     "ergebnis": "A total of 22 studies comparing different training frequencies (1, 2, 3, or ≥4 times per week) were examined. Strength gains were lowest at 1 time per week and steadily increased at 2, 3, and ≥4 times per week. When training volume was kept the same, there was no clear difference between frequencies. The benefit was particularly pronounced for upper-body multi-joint exercises, in women, and in younger adults.",
-    "praxis": "If you want to gain more strength, you can increase your training frequency as long as you achieve more total training volume. Pay special attention to upper-body multi-joint exercises when you train frequently.",
+    "praxis": "With the same number of sets, how often you train makes no clear difference for strength. An extra day mainly helps if it lets you do more sets.",
     "grenzen": "Most studies were conducted with untrained individuals, so the transferability to already trained people is unclear."
    }
   },
@@ -473,7 +473,7 @@
    "kern": false,
    "kurz": "Schwere Gewichte bringen mehr Maximalkraft, aber für das Muskelwachstum ist das Gewicht bei gleichem Gesamtvolumen egal.",
    "ergebnis": "Die Übersichtsarbeit verglich sehr leichte, leichte, mittlere und schwere Trainingsgewichte bei jeweils gleichem Gesamttrainingsvolumen (Sätze mal Wiederholungen mal Gewicht). Schwere Gewichte steigerten die Maximalkraft (das höchste Gewicht für genau eine Wiederholung) deutlich mehr als mittlere oder leichte Gewichte. Für das Muskelwachstum gab es hingegen keinen Unterschied zwischen den verschiedenen Gewichtsbereichen.",
-   "praxis": "Wenn du vor allem stärker werden willst, solltest du mit schweren Gewichten trainieren. Geht es dir nur um Muskelwachstum, kannst du den Wiederholungsbereich frei wählen, solange dein gesamtes Bewegungsvolumen stimmt.",
+   "praxis": "Wenn du vor allem stärker werden willst, solltest du mit schweren Gewichten trainieren. Geht es dir nur um Muskelwachstum, kannst du den Wiederholungsbereich frei wählen, solange dein gesamtes Trainingsumfang (Sätze mal Wiederholungen mal Gewicht) stimmt.",
    "grenzen": "",
    "studien": null,
    "teilnehmer": null,
@@ -484,7 +484,7 @@
    "en": {
     "kurz": "Heavy weights build more maximum strength, but for muscle growth, the weight does not matter as long as the total volume is the same.",
     "ergebnis": "The review compared very light, light, moderate, and heavy training weights with the same total training volume (sets times reps times weight). Heavy weights increased maximum strength (the highest weight for exactly one rep) significantly more than moderate or light weights. For muscle growth, however, there was no difference between the different weight ranges.",
-    "praxis": "If you mainly want to get stronger, you should train with heavy weights. If you are only interested in muscle growth, you can freely choose the rep range as long as your total volume of movement is right.",
+    "praxis": "If you mainly want to get stronger, you should train with heavy weights. If you are only interested in muscle growth, you can freely choose the rep range as long as your total volume (sets times reps times weight) stays the same.",
     "grenzen": ""
    }
   },
@@ -498,7 +498,7 @@
    "art": "Metaanalyse",
    "thema": "last",
    "kern": false,
-   "kurz": "Leichtes Krafttraining mit abgeklemmtem Blutfluss steigert Kraft und Muskeleinfluss bei älteren Menschen deutlich.",
+   "kurz": "Leichtes Training mit abgebundenem Blutfluss steigert bei Älteren die Beinkraft mehr als leichtes Training ohne.",
    "ergebnis": "Die Studie untersuchte die Wirkung von leichtem Training mit Blutflussrestriktion (Abklemmen des Blutflusses) auf die Beinkraft älterer Menschen. Insgesamt wurden 18 Studien mit 419 Personen ausgewertet. Das leichte Training mit Blutflussrestriktion steigerte die Beinkraft und die Muskelfunktion stärker als normales leichtes Training, war aber schwächer als schweres Training.",
    "praxis": "Wenn du mit leichten Gewichten und Blutflussrestriktion trainierst, kannst du deine Kraft besser steigern als mit normalem leichten Training. Es erreicht aber nicht ganz die Erfolge von schwerem Training.",
    "grenzen": "Mangelhafte Studienqualität, kleine Teilnahmezahlen sowie Unsicherheiten beim genauen Druck und dem Trainingsrisiko schränken die Ergebnisse ein.",
@@ -509,7 +509,7 @@
    "pruefer": "cloudflare/gpt-oss-120b",
    "fassung": 2,
    "en": {
-    "kurz": "Light strength training with restricted blood flow significantly increases strength and muscle influence in older adults.",
+    "kurz": "Light training with restricted blood flow raises leg strength in older adults more than light training without it.",
     "ergebnis": "The study examined the effect of light training with blood flow restriction (restricting blood flow) on leg strength in older adults. A total of 18 studies with 419 people were evaluated. Light training with blood flow restriction increased leg strength and muscle function more than normal light training, but was weaker than heavy training.",
     "praxis": "If you train with light weights and blood flow restriction, you can improve your strength better than with normal light training. However, it does not quite achieve the results of heavy training.",
     "grenzen": "Poor study quality, small numbers of participants, as well as uncertainties regarding the exact pressure and the training risk limit the results."
@@ -609,7 +609,7 @@
    "kurz": "Muskelwachstum steigt, je näher die Sätze dem Muskelversagen beendet werden, während Kraftzuwächse kaum davon abhängen.",
    "ergebnis": "Die Studie hat in einer Reihe von Meta-Regressionen die Nähe zum Muskelversagen (gemessen als Wiederholungen im Reserve, RIR) und deren Einfluss auf Kraft und Muskelgröße untersucht. Es wurden zahlreiche Studien ausgewertet, wobei das Trainingsvolumen, die Belastung, die Interventionsdauer und der Trainingsstatus berücksichtigt wurden. Für Kraftgewinne zeigte sich kein klarer Zusammenhang mit dem RIR, während für das Muskelwachstum ein negativer Zusammenhang bestand – je weniger Wiederholungen im Reserve, desto mehr Muskelzuwachs.",
    "praxis": "Willst du mehr Muskelmasse, solltest du Sätze fast bis zum Muskelversagen trainieren; für reine Kraftsteigerung ist das nicht nötig.",
-   "grenzen": "Die Analyse ist explorativ und beruht auf Schätzungen des RIR, sodass die genaue Beziehung unklar bleibt.",
+   "grenzen": "Die Analyse ist explorativ und beruht auf Schätzungen, wie viele Wiederholungen noch möglich gewesen wären, sodass die genaue Beziehung unklar bleibt.",
    "studien": null,
    "teilnehmer": null,
    "aufgenommen": "2026-11-26",
@@ -620,7 +620,7 @@
     "kurz": "Muscle growth increases the closer sets are finished to muscle failure, while strength gains hardly depend on it.",
     "ergebnis": "In a series of meta-regressions, the study examined proximity to muscle failure (measured as repetitions in reserve, RIR) and its influence on strength and muscle size. Numerous studies were evaluated, taking into account training volume, load, intervention duration, and training status. For strength gains, no clear relationship with RIR was shown, whereas for muscle growth, a negative relationship existed – the fewer repetitions in reserve, the more muscle growth.",
     "praxis": "If you want more muscle mass, you should train sets almost to muscle failure; for pure strength gains, this is not necessary.",
-    "grenzen": "The analysis is exploratory and based on estimates of RIR, so the exact relationship remains unclear."
+    "grenzen": "The analysis is exploratory and based on estimates of how many reps were still left, so the exact relationship remains unclear."
    }
   },
   {
@@ -743,7 +743,7 @@
    "kern": true,
    "kurz": "Längere Pausen zwischen den Sätzen (>60 s) können das Muskelwachstum leicht verbessern, Unterschiede >90 s sind kaum spürbar.",
    "ergebnis": "Die Übersicht untersuchte randomisierte Studien, die verschiedene Pausenlängen zwischen den Sätzen verglichen haben. Es wurden 9 Studien mit insgesamt 19 Messungen (Beine, Arme, ganzer Körper) einbezogen. Im Schnitt zeigte sich ein leichter Vorteil für Pausen von mehr als einer Minute, während Pausen über 90 s keinen klaren zusätzlichen Nutzen brachten. Das Training bis zum Muskelversagen beeinflusste den Zusammenhang zwischen Pausenlänge und Muskelwachstum nicht wesentlich.",
-   "praxis": "Lege zwischen den Sätzen mindestens eine Minute Pause ein, wenn du Muskelmasse aufbauen willst; längere Pausen bringen kaum mehr.\"",
+   "praxis": "Lege zwischen den Sätzen mindestens eine Minute Pause ein, wenn du Muskelmasse aufbauen willst; längere Pausen bringen kaum mehr.",
    "grenzen": "Die Studienergebnisse variierten stark, was die Aussagekraft einschränkt.",
    "studien": 9,
    "teilnehmer": null,
@@ -768,7 +768,7 @@
    "art": "Systematisches Review",
    "thema": "bewegung",
    "kern": true,
-   "kurz": "Volle Bewegungsamplitude im Krafttraining steigert Muskelkraft und Unterkörper‑Hypertrophie stärker als Teilbewegungen.",
+   "kurz": "Volle Bewegungsamplitude im Krafttraining steigert Muskelkraft und Muskelwachstum der Beine stärker als Teilbewegungen.",
    "ergebnis": "Untersucht wurden 16 Studien, die Voll‑ROM‑ (volle Bewegungsamplitude) und Teil‑ROM‑Training verglichen. Voll‑ROM führte zu deutlich größeren Zuwächsen bei Maximalkraft (Effektgröße = 0,56, p = 0,004) und bei Unterkörper‑Hypertrophie (Effektgröße = 0,88, p = 0,027). Funktionelle Leistung war ebenfalls besser, jedoch nicht signifikant (Effektgröße = 0,44, p = 0,186). Keine signifikanten Unterschiede bei Muskelarchitektur (Dicke, Pennationswinkel, Faszikellänge).",
    "praxis": "Für mehr Kraft und Muskelaufbau im Unterkörper solltest du Übungen mit voller Bewegungsamplitude ausführen. Teilbewegungen zeigen keinen klaren Vorteil.",
    "grenzen": "",
@@ -779,7 +779,7 @@
    "pruefer": "gemini-3.5-flash-lite",
    "neuVersuche": 3,
    "en": {
-    "kurz": "Full range of motion in strength training increases muscle strength and lower-body hypertrophy more than partial range of motion.",
+    "kurz": "Full range of motion in strength training increases muscle strength and leg muscle growth more than partial range of motion.",
     "ergebnis": "16 studies comparing full-ROM (full range of motion) and partial-ROM training were examined. Full-ROM led to significantly greater gains in maximum strength (effect size = 0.56, p = 0.004) and in lower-body hypertrophy (effect size = 0.88, p = 0.027). Functional performance was also better, but not significantly (effect size = 0.44, p = 0.186). No significant differences were found in muscle architecture (thickness, pennation angle, fascicle length).",
     "praxis": "For more strength and muscle growth in the lower body, you should perform exercises through a full range of motion. Partial movements show no clear advantage.",
     "grenzen": ""
@@ -795,7 +795,7 @@
    "art": "Systematisches Review",
    "thema": "tempo",
    "kern": true,
-   "kurz": "Exzentrische Bewegungen führen zu etwas mehr Muskelwachstum als konzentrische, jedoch kein klarer Unterschied.",
+   "kurz": "Das Absenken (exzentrisch) baut vielleicht etwas mehr Muskeln auf als das Anheben, klar belegt ist das nicht.",
    "ergebnis": "Untersucht wurden randomisierte kontrollierte Studien, die konventionelles Krafttraining mit rein konzentrischen bzw. rein exzentrischen Muskelaktionen verglichen haben. 15 Studien erfüllten die Einschlusskriterien. Der durchschnittliche Zuwachs an Muskelmasse lag bei exzentrischen Aktionen bei etwa 10,0 % und bei konzentrischen bei etwa 6,8 %. Der Unterschied war nicht eindeutig größer.",
    "praxis": "Baue in deinem Training sowohl die exzentrische als auch die konzentrische Phase ein, weil beide das Muskelwachstum unterstützen.",
    "grenzen": "",
@@ -806,7 +806,7 @@
    "pruefer": "gemini-3.5-flash-lite",
    "fassung": 2,
    "en": {
-    "kurz": "Eccentric movements lead to slightly more muscle growth than concentric ones, but there is no clear difference.",
+    "kurz": "Lowering (eccentric) may build slightly more muscle than lifting, but this is not clearly proven.",
     "ergebnis": "Randomized controlled trials comparing conventional resistance training with purely concentric or purely eccentric muscle actions were examined. 15 studies met the inclusion criteria. The average gain in muscle mass was around 10.0% for eccentric actions and around 6.8% for concentric ones. The difference was not clearly larger.",
     "praxis": "Include both the eccentric and concentric phases in your training, because both support muscle growth.",
     "grenzen": ""
@@ -822,7 +822,7 @@
    "art": "Metaanalyse",
    "thema": "tempo",
    "kern": true,
-   "kurz": "Repetitionstempo von 0,5–8 s führt zu ähnlichem Muskelwachstum; sehr langsame >10 s sind vermutlich weniger effektiv.",
+   "kurz": "Wiederholungstempo von 0,5–8 s führt zu ähnlichem Muskelwachstum; sehr langsame >10 s sind vermutlich weniger effektiv.",
    "ergebnis": "Untersucht wurde, wie unterschiedliche Wiederholungsdauern das Muskelwachstum beeinflussen. Eingeschlossen wurden acht experimentelle Studien mit gesunden Erwachsenen, die mindestens sechs Wochen bis zum Muskelversagen trainierten. Die Analyse zeigte, dass Hypertrophie‑Ergebnisse bei Tempi von 0,5 bis 8 Sekunden vergleichbar sind. Sehr langsame Wiederholungen über 10 Sekunden scheinen weniger wirksam zu sein, wobei die Evidenz hierfür begrenzt ist.",
    "praxis": "Du kannst das Tempo deiner Wiederholungen zwischen 0,5 s und 8 s wählen – das liefert ähnlichen Muskelaufbau. Sehr langsame Wiederholungen über 10 s könnten weniger effektiv sein.",
    "grenzen": "Wenig kontrollierte Studien zu sehr langsamen Tempi (>10 s) limitieren die Aussagekraft.",
@@ -1110,6 +1110,33 @@
    }
   },
   {
+   "pmid": "37523092",
+   "doi": "10.1186/s40798-023-00620-5",
+   "titel": "Effects of Drop Sets on Skeletal Muscle Hypertrophy: A Systematic Review and Meta-analysis.",
+   "autoren": "Sødal LK, Kristiansen E, Larsen S u. a.",
+   "jahr": 2023,
+   "journal": "Sports Med Open",
+   "art": "Metaanalyse",
+   "thema": "programm",
+   "kern": true,
+   "kurz": "Dropsätze bauen etwa gleich viel Muskeln auf wie normale Sätze und sparen Zeit.",
+   "ergebnis": "Beim Dropsatz wird nach dem Muskelversagen das Gewicht gesenkt und sofort weitergemacht. Fünf Studien wurden gemeinsam ausgewertet: Die Muskeln wuchsen mit Dropsätzen und mit normalen Sätzen, ohne klaren Unterschied. Manche Varianten brauchten nur die Hälfte bis ein Drittel der Zeit.",
+   "praxis": "Dropsätze lohnen sich, wenn du wenig Zeit hast, zum Beispiel beim letzten Satz einer Übung. Mehr Muskeln als mit normalen Sätzen bringen sie nicht sicher.",
+   "grenzen": "Nur wenige, kurze Studien (6 bis 12 Wochen) mit jungen, meist schon aktiven Menschen; die Ergebnisse sind vorläufig.",
+   "studien": 6,
+   "teilnehmer": 142,
+   "aufgenommen": "2026-12-24",
+   "ki": "claude",
+   "pruefer": "gegen den Volltext geprüft",
+   "fassung": 2,
+   "en": {
+    "kurz": "Drop sets build about as much muscle as normal sets and save time.",
+    "ergebnis": "In a drop set you reduce the weight after reaching muscle failure and keep going right away. Five studies were pooled: muscles grew with drop sets and with normal sets, with no clear difference. Some versions took only half to a third of the time.",
+    "praxis": "Drop sets are worth it when you are short on time, for example on the last set of an exercise. They do not reliably build more muscle than normal sets.",
+    "grenzen": "Only a few short studies (6 to 12 weeks) with young, mostly active people; the results are preliminary."
+   }
+  },
+  {
    "pmid": "35044672",
    "doi": "10.1007/s40279-021-01636-1",
    "titel": "Effects of Periodization on Strength and Muscle Hypertrophy in Volume-Equated Resistance Training Programs: A Systematic Review and Meta-analysis.",
@@ -1283,7 +1310,7 @@
    "kern": true,
    "kurz": "Protein-Supplemente steigern Kraft- und Muskelzuwachs beim Krafttraining gesunder Erwachsener.",
    "ergebnis": "In der Analyse wurden 49 randomisierte Studien mit insgesamt 1 863 Teilnehmenden ausgewertet, die mindestens sechs Wochen Krafttraining mit oder ohne zusätzliche Eiweißgabe verglichen. Die Ergänzung mit Protein führte im Schnitt zu einem zusätzlichen Kraftzuwachs von etwa 2,5 kg beim Höchstgewicht, zu einem Muskelmassezuwachs von 0,3 kg fettfreier Masse und zu vergrößerten Muskelfasern (ca. 310 µm²) sowie einem größeren Oberschenkelquerschnitt (7,2 mm²). Der Nutzen war bei älteren Personen etwas geringer, dafür bei bereits trainierten Sportlern stärker, und ein Gesamteiweiß von mehr als 1,62 g pro Kilogramm Körpergewicht brachte keinen weiteren Muskelzuwachs.",
-   "praxis": "Nimm täglich etwa 1,6 g Protein pro Kilogramm Körpergewicht zu, besonders wenn du regelmäßig Krafttraining machst. Ältere Trainierende profitieren zwar etwas weniger, erfahrene Sportler können den Effekt stärker spüren.",
+   "praxis": "Etwa 1,6 g Eiweiß pro Kilogramm Körpergewicht am Tag (Essen und Pulver zusammen) reichen im Schnitt; mehr brachte keinen weiteren Muskelzuwachs.",
    "grenzen": "",
    "studien": 49,
    "teilnehmer": 1863,
@@ -1294,7 +1321,7 @@
    "en": {
     "kurz": "Protein supplements increase strength and muscle gains during resistance training in healthy adults.",
     "ergebnis": "The analysis evaluated 49 randomized studies with a total of 1 863 participants, comparing at least six weeks of resistance training with or without additional protein intake. On average, protein supplementation led to an additional strength gain of about 2.5 kg in maximum weight, a muscle mass gain of 0.3 kg of fat-free mass, as well as enlarged muscle fibers (approx. 310 µm²) and a larger thigh cross-sectional area (7.2 mm²). The benefit was slightly lower in older individuals, but stronger in already trained athletes, and a total protein intake of more than 1.62 g per kilogram of body weight brought no further muscle gains.",
-    "praxis": "Consume about 1.6 g of protein per kilogram of body weight daily, especially if you do regular resistance training. Although older exercisers benefit slightly less, experienced athletes can feel the effect more strongly.",
+    "praxis": "About 1.6 g of protein per kilogram of body weight a day (food and powder together) is enough on average; more added no further muscle.",
     "grenzen": ""
    }
   },
@@ -1335,10 +1362,10 @@
    "art": "Metaanalyse",
    "thema": "protein",
    "kern": false,
-   "kurz": "Protein-Supplementierung erhöht die Kraft beim Bankdrücken und Kniebeugen zusätzlich zum reinen Krafttraining bei jungen Erwachsenen.",
+   "kurz": "Eiweißpulver zusätzlich zum Krafttraining brachte jungen Erwachsenen im Schnitt mehr Kraft bei Bankdrücken und Kniebeuge.",
    "ergebnis": "Untersucht wurden 23 randomisierte kontrollierte Studien mit insgesamt 611 gesunden jungen Erwachsenen. Im Vergleich zum reinen Krafttraining erzielte die Kombination aus Krafttraining und Protein-Supplementierung im Schnitt +2,63 kg mehr beim Bankdrücken und +7,40 kg mehr beim Kniebeugen. Der Nutzen war besonders ausgeprägt bei Interventionen von höchstens 12 Wochen und wenn das Protein rund ums Training und vor dem Schlafen eingenommen wurde.",
-   "praxis": "Nimm nach dem Training und vor dem Schlafengehen Protein zu dir, um im Schnitt etwas mehr Bankdrück- und deutlich mehr Kniebeugen-Kraft zu gewinnen, vor allem wenn dein Trainingszyklus nicht länger als drei Monate dauert.",
-   "grenzen": "Die Studien wiesen unterschiedliche Proteinmengen und -quellen auf, sodass weitere gut konzipierte Untersuchungen nötig sind.",
+   "praxis": "Zusätzliches Eiweiß brachte im Schnitt etwa 2,5 kg mehr beim Bankdrücken und 7 kg mehr bei der Kniebeuge. Ob die Uhrzeit dabei zählt, ist noch nicht belegt.",
+   "grenzen": "Die Studien fielen sehr unterschiedlich aus und untersuchten meist Männer; wie viel Eiweiß sie ohnehin aßen, wurde selten gemessen.",
    "studien": 23,
    "teilnehmer": 611,
    "aufgenommen": "2026-12-02",
@@ -1346,10 +1373,10 @@
    "pruefer": "gemini-3.5-flash-lite",
    "fassung": 2,
    "en": {
-    "kurz": "Protein supplementation increases bench press and squat strength in addition to resistance training alone in young adults.",
+    "kurz": "Protein supplements on top of strength training gave young adults more bench press and squat strength on average.",
     "ergebnis": "Twenty-three randomized controlled trials with a total of 611 healthy young adults were examined. Compared to resistance training alone, the combination of resistance training and protein supplementation achieved an average of +2.63 kg more on the bench press and +7.40 kg more on the squat. The benefit was especially pronounced in interventions of at most 12 weeks and when the protein was consumed around training and before sleeping.",
-    "praxis": "Take in protein after training and before going to sleep to gain slightly more bench press and noticeably more squat strength on average, especially if your training cycle lasts no longer than three months.",
-    "grenzen": "The studies featured varying amounts and sources of protein, meaning further well-designed investigations are needed."
+    "praxis": "Extra protein added about 2.5 kg on the bench press and 7 kg on the squat on average. Whether timing matters is not yet proven.",
+    "grenzen": "The studies differed widely and mostly tested men; how much protein people already ate was rarely measured."
    }
   },
   {
@@ -1499,7 +1526,7 @@
    "kern": false,
    "kurz": "Kreatin verbessert Muskelkraft, Schnellkraft und fettfreie Masse, besonders in Verbindung mit Krafttraining.",
    "ergebnis": "Die Übersichtsarbeit fasste 45 systematische Übersichtsarbeiten mit Daten aus 395 Einzelstudien zusammen, meist an gesunden und aktiven Personen. Die Einnahme von Kreatin zeigte positive Effekte auf Muskelkraft, Schnellkraft, fettfreie Masse und die körperliche Funktion. Diese Effekte waren besonders beständig, wenn Kreatin mit Krafttraining kombiniert wurde. Für Ausdauer, Erholung und Entzündungen waren die Ergebnisse uneinheitlich.",
-   "praxis": "Wenn Du Deine Kraft und Muskelmasse steigern möchtest, kann Kreatin Dein Training sinnvoll unterstützen. Kombiniere die Einnahme am besten direkt mit Deinem Krafttraining, um die besten Ergebnisse zu erzielen.",
+   "praxis": "Wenn du Kraft und Muskelmasse steigern möchtest, kann Kreatin dein Training sinnvoll unterstützen, besonders zusammen mit Krafttraining.",
    "grenzen": "Die methodische Qualität der vorhandenen Übersichtsarbeiten war oft niedrig und viele Arbeiten griffen auf dieselben Einzelstudien zurück.",
    "studien": 395,
    "teilnehmer": null,
@@ -1510,7 +1537,7 @@
    "en": {
     "kurz": "Creatine improves muscle strength, power, and lean mass, especially when combined with resistance training.",
     "ergebnis": "The review synthesized 45 systematic reviews with data from 395 individual studies, mostly in healthy and active individuals. Taking creatine showed positive effects on muscle strength, power, lean mass, and physical function. These effects were particularly consistent when creatine was combined with resistance training. Results were inconsistent for endurance, recovery, and inflammation.",
-    "praxis": "If you want to increase your strength and muscle mass, creatine can meaningfully support your training. It is best to combine taking it directly with your resistance training to achieve the best results.",
+    "praxis": "If you want to increase strength and muscle mass, creatine can support your training, especially when combined with strength training.",
     "grenzen": "The methodological quality of the available reviews was often low, and many reviews relied on the same individual studies."
    }
   },
@@ -1659,9 +1686,9 @@
    "art": "Metaanalyse",
    "thema": "supplemente",
    "kern": false,
-   "kurz": "Kreatin zusätzlich zum Krafttraining baut im Schnitt gut 1 kg mehr fettfreie Masse auf und reduziert Körperfett.",
+   "kurz": "Kreatin zusätzlich zum Krafttraining bringt im Schnitt gut 1 kg mehr fettfreie Masse und etwas weniger Fett.",
    "ergebnis": "Untersucht wurde der zusätzliche Effekt von Kreatin beim Krafttraining auf die Körperzusammensetzung bei Erwachsenen unter 50 Jahren anhand von 12 Studien. Im Vergleich zu reinem Krafttraining steigerte Kreatin die fettfreie Masse um 1,14 kg. Zudem sanken der Körperfettanteil um 0,88 Prozent und die reine Fettmasse um 0,73 kg.",
-   "praxis": "Wenn du Kreatin nimmst (etwa 7 g oder 0,3 g pro Kilogramm Körpergewicht am Tag), kannst du mehr Muskeln aufbauen und Fett abbauen. Zusätzliche Kohlenhydrate im Shake bringen dabei laut den Daten keinen Extra-Vorteil für den Muskelaufbau.",
+   "praxis": "Kreatin kann dir beim Krafttraining zu etwas mehr fettfreier Masse (Muskeln samt Wasser) verhelfen. Zusätzliche Kohlenhydrate dazu brachten keinen Extra-Vorteil.",
    "grenzen": "",
    "studien": 12,
    "teilnehmer": null,
@@ -1670,9 +1697,9 @@
    "pruefer": "cloudflare/gpt-oss-120b",
    "fassung": 2,
    "en": {
-    "kurz": "Creatine in addition to resistance training builds on average a good 1 kg more fat-free mass and reduces body fat.",
+    "kurz": "Creatine on top of strength training adds a good 1 kg more fat-free mass on average and slightly less fat.",
     "ergebnis": "The additional effect of creatine during resistance training on body composition in adults under 50 years of age was examined based on 12 studies. Compared to resistance training alone, creatine increased fat-free mass by 1.14 kg. In addition, body fat percentage decreased by 0.88 percent and pure fat mass by 0.73 kg.",
-    "praxis": "If you take creatine (about 7 g or 0.3 g per kilogram of body weight per day), you can build more muscle and lose fat. According to the data, additional carbohydrates in your shake do not provide an extra benefit for muscle building.",
+    "praxis": "Creatine can help you gain a bit more fat-free mass (muscle including water) from strength training. Adding carbohydrates brought no extra benefit.",
     "grenzen": ""
    }
   },
@@ -1686,7 +1713,7 @@
    "art": "Systematisches Review",
    "thema": "supplemente",
    "kern": false,
-   "kurz": "Kreatin erhöht sicher Muskelmasse und Kraft; andere PEDs zeigen wenig Nutzen und erhebliche Risiken.",
+   "kurz": "Kreatin steigert Muskelmasse und Kraft; andere Leistungsmittel bringen wenig Nutzen oder sind riskant.",
    "ergebnis": "Die Übersicht fasst 27 systematische Reviews und Metaanalysen zu fünf Substanzen zusammen. Sie prüfte Auswirkungen auf Körpermasse, Muskelkraft, sportliche Leistung und Erholung. Kreatin zeigte klare Verbesserungen von Muskelmasse, Kraft und Kurzzeit-Leistung, während anabole Steroide die Kraft um 5-52 % steigerten, aber Nebenwirkungen verursachten. Wachstumshormon, rekombinantes Erythropoetin und Cannabis lieferten keinen klaren Leistungszuwachs und waren mit gesundheitlichen Risiken verbunden.",
    "praxis": "Wenn du deine Kraft und Muskelmasse steigern willst, kann eine kontrollierte Kreatin-Supplementierung sinnvoll sein; andere Substanzen wie Steroide oder Wachstumshormon bringen zwar Kraft- oder Gewichts-Zunahmen, sind aber riskant und nicht empfehlenswert. Cannabis solltest du meiden, da es die Leistung eher mindert.",
    "grenzen": "Die Analyse beruht nur auf vorhandene Reviews und enthält keine eigenen Langzeitstudien; für einige Substanzen fehlen Daten.",
@@ -1697,7 +1724,7 @@
    "pruefer": "gemini-3.5-flash-lite",
    "fassung": 2,
    "en": {
-    "kurz": "Creatine definitely increases muscle mass and strength; other PEDs show little benefit and significant risks.",
+    "kurz": "Creatine increases muscle mass and strength; other performance drugs bring little benefit or are risky.",
     "ergebnis": "The overview summarizes 27 systematic reviews and meta-analyses on five substances. It examined effects on body mass, muscle strength, athletic performance and recovery. Creatine showed clear improvements in muscle mass, strength and short-term performance, while anabolic steroids increased strength by 5-52 % but caused side effects. Growth hormone, recombinant erythropoietin and cannabis did not provide clear performance gains and were linked to health risks.",
     "praxis": "If you want to increase your strength and muscle mass, a controlled creatine supplement can be sensible; other substances like steroids or growth hormone may bring strength or weight gains, but they are risky and not recommended. You should avoid cannabis, as it tends to reduce performance.",
     "grenzen": "The analysis is based only on existing reviews and contains no original long-term studies; data are missing for some substances."
@@ -2037,9 +2064,9 @@
    "art": "Metaanalyse",
    "thema": "erholung",
    "kern": true,
-   "kurz": "Schlafmangel reduziert die körperliche Leistungsfähigkeit um etwa 7 % im Schnitt.",
+   "kurz": "Wenig Schlaf (höchstens 6 Stunden) senkt die Leistung im Schnitt um etwa 7,5 Prozent.",
    "ergebnis": "Die Analyse verglich Leistungen unter normalem Schlaf (> 6 h) und bei Schlafmangel (≤ 6 h) in verschiedenen Sportarten. Sie umfasste 69 Studien mit insgesamt ca. 959 Teilnehmenden, überwiegend Männer. Schlafmangel führte im Durchschnitt zu einem Leistungsabfall von etwa 7,6 %, wobei jede wache Stunde vor dem Training die Leistung um rund 0,4 % weiter minderte. Besonders stark wirkte sich kompletter Schlafentzug und späte Schlafrestriktion aus, während morgendliche Trainingseinheiten weniger betroffen waren.",
-   "praxis": "Wenn du weniger als sechs Stunden schläfst, kannst du mit einem merklichen Leistungsabfall rechnen – plane deshalb intensive Einheiten lieber für den Morgen und vermeide späte Schlafrestriktionen.",
+   "praxis": "Nach einer kurzen Nacht bist du vor allem nachmittags und abends schwächer. Wenn es geht, trainiere dann eher morgens.",
    "grenzen": "",
    "studien": 69,
    "teilnehmer": 959,
@@ -2048,9 +2075,9 @@
    "pruefer": "gemini-3.5-flash-lite",
    "fassung": 2,
    "en": {
-    "kurz": "Sleep deprivation reduces physical performance by about 7% on average.",
+    "kurz": "Little sleep (6 hours or less) lowers performance by about 7.5 percent on average.",
     "ergebnis": "The analysis compared performance under normal sleep (> 6 h) and with sleep deprivation (≤ 6 h) across various sports. It included 69 studies with a total of about 959 participants, predominantly men. On average, sleep deprivation led to a performance drop of about 7.6%, with every awake hour before training further reducing performance by around 0.4%. Complete sleep deprivation and late sleep restriction had a particularly strong effect, while morning training sessions were less affected.",
-    "praxis": "If you sleep less than six hours, you can expect a noticeable drop in performance – therefore, rather schedule intense sessions for the morning and avoid late sleep restrictions.",
+    "praxis": "After a short night you are weaker mainly in the afternoon and evening. If you can, train in the morning then.",
     "grenzen": ""
    }
   },
@@ -2213,6 +2240,33 @@
     "kurz": "Experienced women build lower-body strength faster than upper-body strength, while beginners do not show this difference.",
     "ergebnis": "The review of 31 studies with 621 women analyzed the effect of repetitions per set and training frequency on maximum strength (the heaviest weight for exactly one repetition). In the lower body, 1 to 6 repetitions produced the highest strength gain of 17.4 percent. The lower body should be trained twice per week, and the upper body two to three times per week.",
     "praxis": "If you want to increase your strength as an advanced female lifter, you will make faster progress in your lower body than in your upper body. Schedule two sessions per week for your lower body and two to three for your upper body.",
+    "grenzen": ""
+   }
+  },
+  {
+   "pmid": "37361170",
+   "doi": "10.3389/fpubh.2023.1126126",
+   "titel": "Effects of aquatic exercises on physical fitness and quality of life in postmenopausal women: an updated systematic review and meta-analysis.",
+   "autoren": "Zhou WS, Mao SJ, Zhang SK u. a.",
+   "jahr": 2023,
+   "journal": "Front Public Health",
+   "art": "Metaanalyse",
+   "thema": "personen",
+   "kern": false,
+   "kurz": "Wassertraining verbessert die Muskelkraft und Lebensqualität bei Frauen nach den Wechseljahren.",
+   "ergebnis": "Untersucht wurden die Wirkungen von Wassertraining auf die körperliche Fitness und Lebensqualität von Frauen nach den Wechseljahren. Die Metaanalyse umfasste 16 Studien mit insgesamt 594 Teilnehmenden. Das Training im Wasser verbesserte die Kraft der Beine und Arme sowie die Beweglichkeit deutlich, zeigte aber keinen klaren Effekt auf die Ausdauer.",
+   "praxis": "Training im Wasser ist eine wirksame Methode für Frauen nach den Wechseljahren, um die Muskelkraft der Arme und Beine zu steigern.",
+   "grenzen": "",
+   "studien": 16,
+   "teilnehmer": 594,
+   "aufgenommen": "2026-12-25",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Water-based training improves muscle strength and quality of life in postmenopausal women.",
+    "ergebnis": "The effects of water-based training on physical fitness and quality of life in postmenopausal women were examined. The meta-analysis included 16 studies with a total of 594 participants. Training in the water significantly improved leg and arm strength as well as flexibility, but showed no clear effect on endurance.",
+    "praxis": "Training in the water is an effective method for postmenopausal women to increase muscle strength in your arms and legs.",
     "grenzen": ""
    }
   },
@@ -2478,6 +2532,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Formulierung 'nach den Ergebnissen dieser Studie' impliziert eine einzelne Studie, obwohl im Abstract von einer Meta-Analyse mehrerer Studien die Rede ist."
   },
+  "28445226": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Praxis-Abschnitt gibt einen Tipp („Für deinen Kraftaufbau reicht ein hohes Gewicht aus …“) der im Abstract nicht erwähnt wird"
+  },
   "28755103": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts \"Set\" bzw. \"Sätze\"; Verwendung von Statistikbegriffen (p-Wert, Effektstärke, Konfidenzintervall etc. sind zwar nicht wörtlich als Formel drin, aber \"Sätze\" und \"Effekte\" grenzen daran - hier aber primär: \"Set\" / \"Sätze\" als englischer …"
@@ -2517,6 +2575,10 @@
   "32911822": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe der Teilnehmendenzahl (0) fehlt im Abstract und ist wahrscheinlich falsch"
+  },
+  "33312275": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Angabe \"teilnehmer\": 0 – im Abstract wird keine Teilnehmerzahl genannt; die Angabe ist falsch bzw. erfunden.; Praxis-Tipp („Du kannst ... sowohl leichte als auch schwere Gewichte nutzen …“) – ein konkreter Handlungshinweis, der im Abstract nicht vorkommt.; \"studien\": 10 – im Abstract steht von …"
   },
   "33442864": {
    "versuche": 1,
@@ -2597,10 +2659,6 @@
   "37293426": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter / Übersetzung von Fachbegriffen (Verwendung von 'nachgiebiges' statt exzentrisches Training)"
-  },
-  "37523092": {
-   "versuche": 3,
-   "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts „Set“ in der Zusammenfassung; Statistikbegriffe oder verbotene Wörter (wobei „Set“ explizit genannt wurde)"
   },
   "38028795": {
    "versuche": 1,
@@ -2686,6 +2744,10 @@
    "versuche": 2,
    "grund": "Prüfung nicht bestanden: Praxis-Hinweis („Solange du genug Eiweiß und Kalorien zu dir nimmst…“) ist ein Tipp, der nicht aus dem Abstract folgt und damit über die dortige Aussage hinausgeht."
   },
+  "41718208": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Die Angabe \"teilnehmer\": 0 ist nicht im Abstract enthalten und offensichtlich falsch, da die Gesamtzahl der Studienteilnehmer nicht mit 0 angegeben werden kann.; Der Hinweis im Abschnitt \"praxis\", dass spezielle Trainingssysteme Zeit sparen, ist ein Tipp, der nicht aus dem Abstract hervorgeht."
+  },
   "41857158": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Der Praxis-Abschnitt gibt eine Handlungsempfehlung („könnte ... einen mittleren Reiz … bieten“), die im Abstract nicht vorkommt."
@@ -2745,12 +2807,14 @@
  },
  "abgelehnt": {
   "11753768": "KI: Die Arbeit untersucht Patienten mit chronischen Rückenschmerzen und Maßnahmen zur Rehabilitation statt gesunde Trainierende.",
+  "16093845": "Patienten, Kinder oder Tiere",
   "19821388": "Patienten, Kinder oder Tiere",
   "20974785": "Patienten, Kinder oder Tiere",
   "22765281": "KI: Die Arbeit untersucht Atemmuskeltraining zur Steigerung der Ausdauerleistung und nicht klassisches Krafttraining oder Muskelaufbau.",
   "23562413": "KI: Die Übersichtsarbeit untersucht auch ältere Menschen mit Krankheiten und gesundheitlichen Störungen.",
   "24362925": "KI: Die Arbeit untersucht Personen mit der Krankheit Fibromyalgle und nicht gesunde Erwachsene.",
   "24696049": "Patienten, Kinder oder Tiere",
+  "24719508": "Patienten, Kinder oder Tiere",
   "25691582": "Patienten, Kinder oder Tiere",
   "25936252": "Patienten, Kinder oder Tiere",
   "26015595": "Patienten, Kinder oder Tiere",
@@ -2767,6 +2831,7 @@
   "29023317": "KI: Die Studie untersucht ältere Menschen mit bereits eingeschränkter körperlicher Leistungsfähigkeit und erhöhtem Pflegebedürftigkeitsrisiko.",
   "29508691": "KI: Die Übersichtsarbeit untersucht ältere Menschen mit akuten oder chronischen Erkrankungen, Mangelernährung oder Gebrechlichkeit und keine gesunden Erwachsenen.",
   "29626334": "Patienten, Kinder oder Tiere",
+  "29665262": "Patienten, Kinder oder Tiere",
   "30128805": "Patienten, Kinder oder Tiere",
   "30192317": "Patienten, Kinder oder Tiere",
   "30475963": "Patienten, Kinder oder Tiere",
@@ -2795,7 +2860,9 @@
   "34385687": "KI: Die Arbeit untersucht ältere Menschen mit Bluthochdruck (einer Krankheit) und konzentriert sich auf die Senkung des Blutdrucks.",
   "34407619": "Patienten, Kinder oder Tiere",
   "34758045": "Patienten, Kinder oder Tiere",
+  "34766567": "Patienten, Kinder oder Tiere",
   "34911483": "Patienten, Kinder oder Tiere",
+  "34935706": "Patienten, Kinder oder Tiere",
   "34993651": "Patienten, Kinder oder Tiere",
   "34997759": "Patienten, Kinder oder Tiere",
   "35023448": "Patienten, Kinder oder Tiere",
@@ -2805,6 +2872,7 @@
   "35273011": "Patienten, Kinder oder Tiere",
   "35409505": "Patienten, Kinder oder Tiere",
   "35411694": "Patienten, Kinder oder Tiere",
+  "35514534": "Patienten, Kinder oder Tiere",
   "35577407": "Patienten, Kinder oder Tiere",
   "35619569": "Patienten, Kinder oder Tiere",
   "35687555": "Patienten, Kinder oder Tiere",
@@ -2833,6 +2901,7 @@
   "37924459": "KI: Es handelt sich laut Methodenteil um eine narrative Übersichtsarbeit und nicht um eine Metaanalyse oder ein systematisches Review.",
   "37964288": "Patienten, Kinder oder Tiere",
   "38018392": "Patienten, Kinder oder Tiere",
+  "38030985": "Patienten, Kinder oder Tiere",
   "38332806": "Patienten, Kinder oder Tiere",
   "38428290": "Patienten, Kinder oder Tiere",
   "38592200": "Patienten, Kinder oder Tiere",
@@ -2845,6 +2914,7 @@
   "39153023": "KI: Die Studie untersucht Krebspatienten während einer Chemotherapie und keine gesunden Erwachsenen.",
   "39267026": "Patienten, Kinder oder Tiere",
   "39291293": "Patienten, Kinder oder Tiere",
+  "39308824": "Patienten, Kinder oder Tiere",
   "39368450": "Patienten, Kinder oder Tiere",
   "39567607": "Patienten, Kinder oder Tiere",
   "39572015": "Patienten, Kinder oder Tiere",
@@ -2853,6 +2923,7 @@
   "39924923": "KI: Studie untersucht krankenhauskritisch Kranke, nicht gesunde Erwachsene.",
   "39946864": "Patienten, Kinder oder Tiere",
   "40090422": "Patienten, Kinder oder Tiere",
+  "40148080": "Patienten, Kinder oder Tiere",
   "40166718": "Patienten, Kinder oder Tiere",
   "40455786": "Patienten, Kinder oder Tiere",
   "40456518": "Patienten, Kinder oder Tiere",
@@ -2865,6 +2936,7 @@
   "40944241": "Patienten, Kinder oder Tiere",
   "40972257": "KI: Die Arbeit untersucht Intensivpatienten auf der Intensivstation unter beatmeten Bedingungen und keine gesunden Erwachsenen.",
   "41004414": "Patienten, Kinder oder Tiere",
+  "41125410": "Patienten, Kinder oder Tiere",
   "41126135": "Patienten, Kinder oder Tiere",
   "41163292": "Patienten, Kinder oder Tiere",
   "41194011": "Patienten, Kinder oder Tiere",
@@ -2879,6 +2951,7 @@
   "41663490": "KI: Die Studie untersucht das Rumpftraining bei Rückschlagsportlern für sportartspezifische Leistungen und nicht die allgemeinen Effekte von Krafttraining für …",
   "41669221": "KI: Die Arbeit untersucht Rehabilitation nach ACL-Operation, also Patient*innen mit Verletzung, nicht gesunde Erwachsene.",
   "41877354": "KI: Die Studie untersucht Behandlungen mit Medikamenten gegen Übergewicht oder Adipositas und ist daher nicht für gesundes Krafttraining relevant.",
+  "41879915": "Patienten, Kinder oder Tiere",
   "41936385": "KI: Die Arbeit untersucht den Einsatz eines anabolen Medikaments (Nandrolondecanoat) im klinischen Kontext von Muskelschwund und Kachexie statt sportlichem …",
   "41963558": "KI: Die Studie untersucht Erwachsene mit einer Muskelerkrankung (Myotone Dystrophie Typ 1) und keine gesunden Erwachsenen.",
   "42030701": "Patienten, Kinder oder Tiere",
@@ -2905,7 +2978,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-24",
-  "start": 560
+  "tag": "2026-12-25",
+  "start": 640
  }
 }

@@ -1,6 +1,6 @@
 # Baut das Kraftbuch (eigene Website, Gym-Tagebuch) nach website.
 # Aufruf: python3 bauen.py    (braucht Pillow für die App-Symbole)
-# Öffentlich sind nur: index.html, datenschutz.html, regeln.html, konto-loeschen.html (wenn freigeschaltet), manifest.webmanifest, sw.js, cloud.json, studien.json, katalog.json, anleitung/, _headers, Symbole, Übungsbilder und die Firebase-Bausteine.
+# Öffentlich sind nur: index.html, datenschutz.html, regeln.html, konto-loeschen.html (wenn freigeschaltet), manifest.webmanifest, sw.js, cloud.json, studien.json, katalog.json, version.json, anleitung/, _headers, Symbole, Übungsbilder und die Firebase-Bausteine.
 import glob, hashlib, json, os, pathlib, re, shutil, sys, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageDraw, ImageOps
@@ -131,6 +131,12 @@ def repdb():
         reihe = [teile[n] for n in sorted(teile)]
         vereinheitlichen(reihe, uid, aus)
         da[uid] = len(reihe)
+    # ab 3.185 (Fabian: „beim Latziehen ist noch das falsche Vorschaubild“): Übungen mit eigenem Video bekommen Standbilder daraus (Start, Ende)
+    eigene = os.path.join(HIER, "werkzeug", "vorschau")
+    for n in sorted(os.listdir(eigene)):
+        if n.endswith("-0.webp"):
+            uid = n[:-7]; reihe = [os.path.join(eigene, f"{uid}-{i}.webp") for i in (0, 1)]
+            vereinheitlichen(reihe, uid, aus); da[uid] = 2
     # Eigene Übungen ohne RepDB-Eintrag: Bild der ähnlichsten RepDB-Übung (gleicher Zeichenstil) und eine kurze Anleitung
     for uid, (rid, schritte, tipps, *en) in EXTRA.items():
         vereinheitlichen([laden(REPDB + "images/flat/" + rid + "-" + teil + ".webp", os.path.join(cache, "bilder", rid + "-" + teil + ".webp")) for teil in ("start", "peak")], uid, aus)
@@ -194,6 +200,8 @@ def main():
     assert html.count("const I18N_EN = {};") == 1
     html = html.replace("const I18N_EN = {};", "const I18N_EN = " + json.dumps(woerter, ensure_ascii=False, separators=(",", ":")) + ";")
     anbieter = json.load(open(os.path.join(src, "anbieter.json"), encoding="utf-8"))
+    assert html.count('const VERSION_FRUEH = "";') == 1
+    html = html.replace('const VERSION_FRUEH = "";', 'const VERSION_FRUEH = "' + re.search(r'const VERSION = "([^"]+)"', app).group(1) + '";')
     assert html.count('const KONTAKT = "", KONTO_WEG = false;') == 1
     html = html.replace('const KONTAKT = "", KONTO_WEG = false;', f'const KONTAKT = {json.dumps(anbieter["kontakt"])}, KONTO_WEG = {json.dumps(anbieter["kontoLoeschen"])};')
     open(os.path.join(ZIEL, "index.html"), "w", encoding="utf-8").write(html)
@@ -214,7 +222,7 @@ def main():
     quellen = json.load(open(os.path.join(HIER, "studien", "quellen.json"), encoding="utf-8"))
     datei = os.path.join(HIER, "studien", "studien.json")
     daten = json.load(open(datei, encoding="utf-8")) if os.path.exists(datei) else {"eintraege": []}
-    felder = ("pmid", "doi", "titel", "autoren", "jahr", "journal", "art", "thema", "kern", "kurz", "ergebnis", "praxis", "grenzen", "studien", "teilnehmer", "aufgenommen")
+    felder = ("pmid", "doi", "titel", "autoren", "jahr", "journal", "art", "thema", "kern", "kurz", "ergebnis", "praxis", "grenzen", "studien", "teilnehmer", "aufgenommen", "en")  # "en" ab 3.210: fehlte, darum standen die Studien auf Englisch halb deutsch
     json.dump({"stand": daten.get("stand"), "themen": quellen["themen"], "eintraege": [{k: e.get(k) for k in felder} for e in daten.get("eintraege", [])]},
               open(os.path.join(ZIEL, "studien.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for name, groesse in (("icon-192.png", 192), ("icon-512.png", 512), ("apple-touch-icon.png", 180), ("favicon-64.png", 64)):
@@ -241,6 +249,7 @@ const holen = (req, c) => fetch(req).then((r) => {{ if (r.ok) c.put(req, r.clone
 self.addEventListener("fetch", (e) => {{
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || /\\.mp4$/.test(u.pathname)) return; // Videos (Bereichsanfragen) lädt der Browser selbst
+  if (e.request.cache === "no-store") return; // ab 3.179: Update-Suche geht am Speicher vorbei (jede Abfrage blieb sonst als eigene Kopie liegen)
   if (/\\.(webp|png)$/.test(u.pathname) || u.pathname.includes("/anleitung/")) {{ // Bilder und Anleitungen: aus dem Speicher, sonst laden und merken
     e.respondWith(caches.match(e.request).then((r) => r || caches.open(DAUER).then((c) => holen(e.request, c)))); return; }}
   if (u.pathname.includes("/firebase/")) {{ e.respondWith(caches.match(e.request, {{ ignoreSearch: true }}).then((r) => r || fetch(e.request))); return; }}
@@ -254,6 +263,8 @@ self.addEventListener("fetch", (e) => {{
 }});
 """
     open(os.path.join(ZIEL, "sw.js"), "w", encoding="utf-8").write(sw)
+    nummer = _re.search(r'const VERSION = "([^"]+)"', app).group(1)  # ab 3.179: die App fragt nur diese kleine Datei nach Updates
+    json.dump({"version": nummer}, open(os.path.join(ZIEL, "version.json"), "w", encoding="utf-8"))
     open(os.path.join(ZIEL, "_headers"), "w", encoding="utf-8").write("""/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -266,6 +277,8 @@ self.addEventListener("fetch", (e) => {{
 /sw.js
   Cache-Control: no-cache
 /cloud.json
+  Cache-Control: no-cache
+/version.json
   Cache-Control: no-cache
 /studien.json
   Cache-Control: no-cache

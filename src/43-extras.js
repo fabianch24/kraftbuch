@@ -30,24 +30,26 @@ function kraftRechner(u, r) {
 const STAG_TAGE = 56;
 // ab 3.167: je Wiederholungsbereich (sonst zählt jeder leichte Tag als „kein Maximum“). „alle“: in keinem Bereich geht es voran.
 function stagnation(uid) {
-  const ort = ortAktuell(uid), gruppen = bereiche(uid, ort, jetzt() - 2 * STAG_TAGE * 864e5), tage = gruppen ? 2 * STAG_TAGE : STAG_TAGE, funde = []; let geprueft = 0;
+  const ort = ortAktuell(uid), gruppen = bereiche(uid, ort, jetzt() - 2 * STAG_TAGE * 864e5), tage = gruppen ? 2 * STAG_TAGE : STAG_TAGE, frueh = seitPause(jetzt()), /* ab 3.195: nach einer langen Pause neu zählen */ funde = []; let geprueft = 0;
   for (const g of gruppen || [null]) {
     if (g && !(g.zuletzt >= jetzt() - 28 * 864e5)) continue; // aufgegebene Bereiche nicht anmahnen
-    const alle = verlaufUebung(uid, ort, g && g.xs), v = alle.filter((d) => d.t >= jetzt() - tage * 864e5); if (v.length < 5) continue;
+    const alle = verlaufUebung(uid, ort, g && g.xs), v = alle.filter((d) => d.t >= Math.max(frueh, jetzt() - tage * 864e5)); if (v.length < 5) continue;
     geprueft++;
-    let best = -1, bi = 0; v.forEach((d, i) => { if (d.e1rm > best * 1.005) { best = d.e1rm; bi = i; } });
-    let all = alle[0]; for (const d of alle) if (d.e1rm > all.e1rm) all = d;
-    const seit = v.length - 1 - bi; if (seit >= 4) funde.push({ seit, best, wann: v[bi].t, allzeit: all.e1rm, allzeitWann: all.t, ort, tage, bereich: g ? g.name : null });
+    const w = nurWdh(uid) ? "wdh" : "e1rm"; // ab 3.196: ohne Gewicht zählen die Wiederholungen, sonst hieß es trotz Fortschritt „kein neues Maximum“
+    let best = -1, bi = 0; v.forEach((d, i) => { if (d[w] > best * 1.005) { best = d[w]; bi = i; } });
+    let all = alle[0]; for (const d of alle) if (d[w] > all[w]) all = d;
+    const seit = v.length - 1 - bi; if (seit >= 4) funde.push({ seit, best, wann: v[bi].t, allzeit: all[w], allzeitWann: all.t, ort, tage, bereich: g ? g.name : null });
   }
   return funde.length ? { ...funde[0], alle: funde.length === geprueft } : null;
 }
 function stagnationTeil(uid) {
   const s = stagnation(uid); if (!s) return null;
-  return klappTeil("stagnation", "Seit " + s.seit + " Trainings " + (istHilfe(uid) ? "kein Fortschritt" : "kein neues Maximum") + (s.bereich ? " bei " + s.bereich : ""), "Was jetzt oft hilft", () => h("section", { class: "karte stapel hinweis-karte", "data-k": "stagnation" },
-    h("p", { class: "klein" }, istHilfe(uid) ? "Dein bestes Training der letzten " + s.tage / 7 + " Wochen war am " + datumText(s.wann) + "." + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:" : "Bestes geschätztes Maximum der letzten " + s.tage / 7 + " Wochen: " + gewText(uid, s.best, true) + " (" + datumText(s.wann) + ")."
-      + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + gewText(uid, s.allzeit, true) + " (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
+  const ohne = nurWdh(uid), wert = (w) => (ohne ? kgText(w) + " " + wdhEinheit(uid) : gewText(uid, w, true));
+  return klappTeil("stagnation", "Seit " + s.seit + " Trainings " + (istHilfe(uid) ? "kein Fortschritt" : ohne ? "kein neuer Bestwert" : "kein neues Maximum") + (s.bereich ? " bei " + s.bereich : ""), "Was jetzt oft hilft", () => h("section", { class: "karte stapel hinweis-karte", "data-k": "stagnation" },
+    h("p", { class: "klein" }, istHilfe(uid) ? "Dein bestes Training der letzten " + s.tage / 7 + " Wochen war am " + datumText(s.wann) + "." + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:" : (ohne ? "Bester Satz der letzten " : "Bestes geschätztes Maximum der letzten ") + s.tage / 7 + " Wochen: " + wert(s.best) + " (" + datumText(s.wann) + ")."
+      + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + wert(s.allzeit) + " (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
     h("ul", { class: "tipp-liste klein" },
-      h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, " + (istHilfe(uid) ? "10 Prozent mehr Hilfe" : "Gewicht 10 Prozent runter") + ". Danach geht es meist weiter."),
+      h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, " + (istHilfe(uid) ? "10 Prozent mehr Hilfe" : ohne ? "keinen Satz bis ganz ans Ende" : "Gewicht 10 Prozent runter") + ". Danach geht es meist weiter."),
       h("li", null, h("strong", null, "Anderer Wiederholungsbereich: "), "zum Beispiel 4 Wochen 5 bis 8 statt 8 bis 12. Für Muskelaufbau wirkt das ähnlich."),
       h("li", null, h("strong", null, "Eine Variante: "), "etwa Kurzhantel statt Langhantel, oben bei den Varianten."),
       h("li", null, h("strong", null, "Schlaf und Essen: "), "genug Eiweiß (etwa 1,6 g pro kg Körpergewicht) und 7 bis 9 Stunden Schlaf.")),
@@ -58,7 +60,7 @@ function stagnationTeil(uid) {
 // darunter die sieben Tage (Punkt = trainiert) und die Wochen in Folge. Vorbild: Apple Fitness (Ringe) und Strava (Wochenziel), hier mit der Zahl
 // der Trainingstage. Ziel: eigene Wahl (einst.wochenziel), sonst die Tage des Plans, sonst 3. Antippen von „Ziel“ schaltet 1 bis 7 durch.
 function tagKurz() { return englisch() ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]; }
-function wochenziel() { const E = S.db.einst, P = aktiverPlan(); return E.wochenziel || (P && P.tage && P.tage.length) || 3; }
+function wochenziel() { const E = S.db.einst, P = aktiverPlan(); return E.wochenziel || (P && planTage(P).length) || 3; }
 function wocheStand() {
   const m = montag(jetzt()), ab = new Date(m); ab.setHours(0, 0, 0, 0);
   const tage = tagKurz().map((_, i) => { const d = new Date(ab); d.setDate(d.getDate() + i); return tagSchluessel(d); });
@@ -211,15 +213,25 @@ function kraftNiveauTeil() {
 function masseFelder() { return [["brust", "Brust"], ["taille", "Taille"], ["huefte", "Hüfte"], ["arm", "Oberarm"], ["bein", "Oberschenkel"], ["wade", "Wade"]]; }
 function masseListe() { return lebend(S.db.koerper || {}).filter((e) => e.masse).sort((a, b) => a.datum - b.datum); }
 function masseSpeichern(werte) {
+  const falsch = masseFelder().find(([k]) => String(werte[k] || "").trim() && !(zahl(werte[k]) >= 10 && zahl(werte[k]) <= 250)); // ab 3.190: vorher still weggelassen
+  if (falsch) { S.hinweis = falsch[1] + ": bitte 10 bis 250 cm eintragen."; return render(); }
   const masse = {}; for (const [k] of masseFelder()) { const z = zahl(werte[k]); if (z >= 10 && z <= 250) masse[k] = Math.round(z * 10) / 10; }
   if (!Object.keys(masse).length) { S.hinweis = "Trag mindestens ein Maß zwischen 10 und 250 cm ein."; return render(); }
   const d = new Date(); d.setHours(12, 0, 0, 0); const id = "mass-" + tagSchluessel(d), alt = S.db.koerper[id];
   S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), masse: { ...((alt && !alt.weg && alt.masse) || {}), ...masse } };
-  S.masseAuf = false; sichern(); S.hinweis = "Maße für heute gespeichert."; render();
+  S.masseAuf = false; S.masseWerte = null; sichern(); S.hinweis = "Maße für heute gespeichert."; render();
+}
+// Einzelne Messungen ansehen und löschen (ab 3.190: ein Tippfehler von gestern verfälschte Kurve und Vergleich für immer)
+function koerperWeg(id) { const e = S.db.koerper[id]; if (!e) return; S.db.koerper[id] = { id, t: jetzt(), datum: e.datum, weg: true }; sichern(); S.hinweis = "Eintrag gelöscht."; render(); }
+function koerperEintraege(art, liste, text) {
+  if (!liste.length) return null; const auf = S.eintraegeAuf === art;
+  return h("div", { class: "stapel eng" }, h("button", { type: "button", class: "text-knopf klein links", "data-k": art + "-eintraege", "aria-expanded": auf ? "true" : "false", onclick: () => { S.eintraegeAuf = auf ? null : art; render(); } }, auf ? "Einträge ausblenden" : "Einträge ansehen"),
+    auf ? h("ul", { class: "verlauf-liste" }, liste.slice(-20).reverse().map((e) => h("li", { class: "zeile", "data-k": "eintrag-" + e.id }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, text(e)), h("span", { class: "klein leise" }, datumText(e.datum, true))),
+      sicherKnopf("Löschen", () => koerperWeg(e.id), "eintrag-weg-" + e.id, "klein text-knopf rot", e.id)))) : null);
 }
 function masseTeil() {
   if (karteAus("masse")) return null; // ab 3.67 ausblendbar
-  const liste = masseListe(), werte = {}, letzt = {}, erst = {};
+  const liste = masseListe(), werte = (S.masseWerte = S.masseWerte || {}), letzt = {}, erst = {};
   for (const e of liste) for (const [k, v] of Object.entries(e.masse)) { if (!(k in erst)) erst[k] = { v, datum: e.datum }; letzt[k] = { v, datum: e.datum }; }
   const zeilen = masseFelder().filter(([k]) => letzt[k]);
   return h("section", { class: "karte stapel", "data-k": "masse" }, h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Körpermaße"),
@@ -231,9 +243,10 @@ function masseTeil() {
     liste.length > 1 ? h("p", { class: "klein leise" }, "Veränderung seit der ersten Messung am " + datumText(liste[0].datum) + ", zuletzt gemessen am " + datumText(liste[liste.length - 1].datum) + ".") : null,
     S.masseAuf ? h("div", { class: "stapel", "data-k": "masse-form" },
       h("div", { class: "masse-raster" }, masseFelder().map(([k, t]) => h("label", { class: "masse-feld" }, h("span", { class: "klein leise" }, t),
-        h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "masse-" + k, placeholder: letzt[k] ? kgText(letzt[k].v) : "cm", "aria-label": t + " in cm", oninput: (e) => { werte[k] = e.target.value; } })))),
+        h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "masse-" + k, value: werte[k] || "", placeholder: letzt[k] ? kgText(letzt[k].v) : "cm", "aria-label": t + " in cm", oninput: (e) => { werte[k] = e.target.value; } })))),
       h("p", { class: "klein leise" }, "Am besten morgens, entspannt und immer an derselben Stelle messen. Taille auf Höhe des Bauchnabels, Oberarm und Oberschenkel an der dicksten Stelle."),
-      h("div", { class: "zeile" }, knopf("Speichern", () => masseSpeichern(werte), "masse-speichern", "haupt dehn"), knopf("Abbrechen", () => { S.masseAuf = false; render(); }, "masse-zu", "zweit"))) : null);
+      h("div", { class: "zeile" }, knopf("Speichern", () => masseSpeichern(werte), "masse-speichern", "haupt dehn"), knopf("Abbrechen", () => { S.masseAuf = false; S.masseWerte = null; render(); }, "masse-zu", "zweit"))) : null,
+    koerperEintraege("masse", liste, (e) => masseFelder().filter(([k]) => e.masse[k]).map(([k, t]) => t + " " + kgText(e.masse[k])).join(" · ")));
 }
 
 // Erholung je Muskel (ab 3.39, Vorbild: Fitbod zeigt „Muscle Recovery“). Faustregel: Ein Muskel braucht nach harten Sätzen etwa 48 bis 72
@@ -251,7 +264,7 @@ function erholung() {
 function erholungKarte() {
   if (karteAus("erholung")) return null; // ab 3.67 ausblendbar
   const liste = erholung(); if (!liste.length) return null;
-  const rest = (h) => h >= 30 ? "noch " + kgText(Math.round(h / 12) / 2) + " Tage" : "noch " + h + " h";
+  const rest = (h) => h >= 30 ? kgText(Math.round(h / 12) / 2) + " Tage" : h + " h"; // ab 3.187 ohne „noch“ (steht in der Überschrift), so passen zwei nebeneinander
   return h("section", { class: "karte stapel eng erholung-karte", "data-k": "erholung" },
     h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Erholt sich noch"), h("span", { class: "klein leise" }, "alles andere ist bereit")),
     h("div", { class: "erholung-liste" }, liste.map((e) => h("span", { class: "erholung-chip", "data-k": "erholt-" + e.k, title: e.prozent + " % erholt" },
@@ -289,16 +302,39 @@ function naechsterSatz() {
 
 // Notiz zum ganzen Training (ab 3.44, wie in Strong und Hevy): gleiche Haftnotiz wie je Übung, im laufenden Training unter „Mit wem trainiert?“,
 // danach in der Trainingsansicht. Gespeichert als tr.notiz (höchstens 500 Zeichen), geht mit dem Training auf andere Geräte.
-function trainingsZettel(k, wert, setzen, zu) {
+function trainingsZettel(k, wert, setzen, zu, wozu = "Notiz zum Training", beispiel = "Notiz zum Training …", max = 500) {
   return h("div", { class: "notiz-zettel", "data-k": k + "-zettel" },
     zu ? h("button", { type: "button", class: "notiz-zu", "data-k": k + "-zu", "aria-label": "Notiz schließen", onclick: zu }, ic("x")) : null,
-    h("textarea", { class: "notiz-feld", rows: "3", maxlength: "500", "data-k": k, "aria-label": "Notiz zum Training", placeholder: "Notiz zum Training …", value: wert || "", oninput: (e) => setzen(e.target.value) }));
+    h("textarea", { class: "notiz-feld", rows: "3", maxlength: String(max), "data-k": k, "aria-label": wozu, placeholder: beispiel, value: wert || "", oninput: (e) => setzen(e.target.value) }));
 }
 function trainingsNotizAktiv(A) {
   const offen = S.trNotizAuf != null ? S.trNotizAuf : !!(A.notiz || "").trim();
   const knopfEl = h("button", { type: "button", class: "text-knopf klein notiz-knopf" + ((A.notiz || "").trim() ? " hat" : "") + (offen ? " an" : ""), "data-k": "tr-notiz-knopf", "aria-pressed": offen ? "true" : "false",
     onclick: () => { S.trNotizAuf = !offen; render(); if (!offen) setTimeout(() => { const f = document.querySelector('[data-k="tr-notiz"]'); if (f) f.focus(); }); } }, ic("notiz"), h("span", null, "Notiz"));
   return [knopfEl, offen ? trainingsZettel("tr-notiz", A.notiz, (v) => { A.notiz = v; ls.set("kb-aktiv", A); }, () => { S.trNotizAuf = false; render(); }) : null];
+}
+// ab 3.182 (Wunsch bei Strong und Hevy): feste Notiz je Vorlage (v.notiz, höchstens 300 Zeichen), steht in jedem Training mit ihr oben.
+const vorlageNotiz = (id) => { const v = id && S.db.vorlagen[id]; return v && !v.weg ? (v.notiz || "").trim() : ""; };
+function notizZurVorlage(A) {
+  const text = vorlageNotiz(A.vorlage);
+  if (!text) return null;
+  return h("div", { class: "notiz-streifen notiz-fest", "data-k": "notiz-vorlage" }, ic("notiz"), h("p", null, h("strong", null, "Jedes Mal: "), h("span", { translate: "no" }, text)));
+}
+function vorlageNotizTeil(v, aend) {
+  if (!(v.notiz || "").trim() && S.vNotizAuf !== v.id)
+    return h("button", { type: "button", class: "text-knopf links notiz-knopf-fertig", "data-k": "v-notiz-knopf", onclick: () => { S.vNotizAuf = v.id; render(); setTimeout(() => { const f = document.querySelector('[data-k="v-notiz"]'); if (f) f.focus(); }); } }, ic("notiz"), "Notiz für jedes Training");
+  return h("div", { class: "stapel eng" }, trainingsZettel("v-notiz", v.notiz, (w) => { v.notiz = w.slice(0, 300); aend(); }, null, "Notiz für jedes Training", "z. B. erst Schultern aufwärmen", 300),
+    h("p", { class: "klein leise" }, "Steht in jedem Training mit dieser Vorlage oben."));
+}
+// ab 3.180 (Wunsch bei Strong und Hevy): die Notiz vom letzten Training derselben Vorlage steht beim nächsten Mal oben, bis man sie wegtippt.
+// Nur vom letzten Mal: hatte das keine Notiz, kommt keine ältere zurück.
+function notizVomLetzten(A) {
+  if (!A.vorlage || A.altNotizZu) return null;
+  const tr = trainingsNeu().find((x) => x.vorlage === A.vorlage && x.id !== A.id), text = tr && (tr.notiz || "").trim();
+  if (!text || text === vorlageNotiz(A.vorlage)) return null;
+  return h("div", { class: "notiz-streifen notiz-alt", "data-k": "notiz-alt" }, ic("notiz"),
+    h("p", null, h("strong", null, "Notiz vom " + datumText(tr.start) + ": "), h("span", { translate: "no" }, text)),
+    h("button", { type: "button", class: "notiz-zu", "data-k": "notiz-alt-zu", "aria-label": "Notiz schließen", onclick: () => { A.altNotizZu = true; ls.set("kb-aktiv", A); render(); } }, ic("x")));
 }
 function trainingsNotizFertig(tr) {
   if (!(tr.notiz || "").trim() && S.trFertigAuf !== tr.id) /* ab 3.85 (Fabian: Notiz hinter einem Knopf): leer nur als Knopf */
@@ -346,7 +382,7 @@ function zielTeil(u, r) {
     h("p", { class: "klein", "data-k": "ziel-prognose" }, da ? "Geschafft! Zeit für ein neues Ziel." : p.text));
 }
 function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öffnet die Übung
-  const ziele = Object.entries(S.db.einst.ziele || {}).filter(([u, z]) => z > 0 && !istHilfe(u)); if (!ziele.length) return null;
+  const ziele = Object.entries(S.db.einst.ziele || {}).filter(([u, z]) => z > 0 && !istHilfe(u) && !istUmgezogen(u)); if (!ziele.length) return null;
   return h("section", { class: "karte stapel", "data-k": "ziele" }, h("h2", null, "Deine Ziele"),
     ziele.map(([u, z]) => { const r = rekorde(u), v = verlaufUebung(u), start = v.length ? v[0].e1rm : 0, a = Math.max(0, Math.min(1, z > start ? (r.e1rm - start) / (z - start) : r.e1rm >= z ? 1 : 0));
       return h("button", { type: "button", class: "ziel-zeile", "data-k": "ziel-" + u, onclick: () => zeige("uebung", { id: u }) },
@@ -357,13 +393,13 @@ function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öf
 // Woche im Vergleich (ab 3.48, wie der Wochenbericht bei Strava): diese Woche bis jetzt gegen die letzte Woche bis zum gleichen Zeitpunkt.
 function wochenZahlen(von, bis) {
   const z = { n: 0, saetze: 0, vol: 0, rek: 0 };
-  for (const tr of trainingsNeu()) { if (tr.start < von || tr.start >= bis || tr.mobility) continue; z.n++;
+  for (const tr of trainingsNeu()) { if (tr.start < von || tr.start >= bis) continue; z.n++; if (tr.mobility) continue; /* ab 3.196: Trainings zählen wie oben in den Kennzahlen */
     for (const x of tr.uebungen) for (const s of x.saetze) if (zaehlt(s)) { z.saetze++; if (!istHilfe(x.u)) z.vol += satzVolumen(tr, x.u, s); if (istRekord(x.u, s)) z.rek++; } }
   return z;
 }
 function wochenVergleich() {
   if (karteAus("wochenvergleich")) return null; // ab 3.67 ausblendbar
-  const ab = new Date(montag(jetzt())); ab.setHours(0, 0, 0, 0); const jetztT = jetzt(), w = 7 * 864e5, a = wochenZahlen(ab.getTime(), jetztT + 1), b = wochenZahlen(ab.getTime() - w, jetztT - w + 1);
+  const ab = new Date(montag(jetzt())); ab.setHours(0, 0, 0, 0); const jetztT = jetzt(), woche = (t) => { const d = new Date(t); d.setDate(d.getDate() - 7); return d.getTime(); }, /* ab 3.196: Kalendertage, auch über die Zeitumstellung */ a = wochenZahlen(ab.getTime(), jetztT + 1), b = wochenZahlen(woche(ab), woche(jetztT) + 1);
   if (!a.n && !b.n) return null;
   const tag = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"][new Date().getDay()];
   const zeile = (k, t, x, y, fmt) => { const d = x - y; return h("div", { class: "vergleich-zeile", "data-k": "wv-" + k }, h("span", { class: "leise dehn" }, t), h("strong", { class: "zahl" }, fmt(x)),
@@ -389,15 +425,13 @@ function wochenRangliste() {
       h("span", { class: "rang-wert zahl" }, String(x.saetze), h("small", null, x.woche === 1 ? "1 Training" : x.woche + " Trainings")))));
 }
 
-// „Neu im Kraftbuch“ (ab 3.50): einmalige Karte oben auf der Startseite mit den Neuerungen der Nachtschicht. Weg mit „Verstanden“
+// „Neu im Kraftbuch“ (ab 3.50): einmalige Karte auf der Startseite mit Neuerungen (ab 3.212: seit 3.150). Bei neuem Stand Liste UND stand ändern, jeden Weg in der App nachprüfen. Weg mit „Verstanden“
 // (einst.neuGesehen, geht auf andere Geräte mit). Wer das Kraftbuch neu anfängt (noch kein Training), sieht sie nicht.
 function neuKarte() {
-  const E = S.db.einst, stand = "3.133"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand) return null;
+  const E = S.db.einst, stand = "3.212"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand) return null;
   if (!trainingsNeu().length) { ls.set("kb-neu-gesehen", stand); return null; } /* ab 3.159: wer gerade anfängt, sieht auch nach dem ersten Training keine alten Neuigkeiten */
-  /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */ /* ab 3.101 neuer Stand: das Neue vom 11.12. zuerst */
-  const punkte = [["haken", "„Satz fertig“ über der Tastatur", "und „Weiter“: eintragen, ohne die Tastatur zu schließen"], ["pfeil", "Fertige Übungen klappen ein", "weniger scrollen; antippen öffnet sie wieder"], ["uhr", "Zeit-Übungen mit Signal", "die Stoppuhr piepst beim Erreichen der Zielzeit"], ["notiz", "Training bearbeiten und nachtragen", "im Verlauf: Zahlen korrigieren, Satz oder Übung dazu, vergessene Trainings"], ["stern", "Favoriten und Vorlage duplizieren", "Stern bei der Übung, Kopie in der Vorlage"], ["plus", "Plus-/Minus-Knöpfe am Gewicht", "optional in den Einstellungen"], ["kamera", "Nährwerte mit KI schätzen", "Foto der Mahlzeit, die KI trägt Kalorien und Eiweiß ein"], ["liste", "Programme GZCLP und Push/Pull/Beine", "Vorlagen › Fertige, mit Tag für Tag im Plan"],
-    ["plus", "Import aus Strong und Hevy", "auch der neue Strong-Export und kopierter Text, in den Einstellungen"], ["funken", "Reserve zählt", "4+ in Reserve macht den nächsten Satz schwerer"],
-    ["notiz", "Notizen als Haftnotiz", "je Übung und fürs ganze Training"], ["funken", "Vorschlag für heute", "passend zu erholten Muskeln, hier auf der Startseite"]];
+  /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */   const punkte = [["haken", "Weniger wischen beim Training", "der abgehakte Satz bleibt stehen, der nächste kommt von selbst"], ["pfeil", "Nach dem Training auf einen Blick", "je Übung letztes Mal und heute, und was beim nächsten Mal ansteht"], ["plus", "Gewichtsschritt je Übung", "über die drei Punkte, zum Beispiel 5 kg am Latzug"], ["teilen", "Vorlage oder Plan verschicken", "als Link, unten in der Vorlage oder in „Mein Plan“"],
+    ["liste", "Neuer Plan behält deine Änderungen", "und in „Mein Plan“ holst du den alten zurück"], ["buch", "Studien sagen, was du tun sollst", "je Thema ein Satz ganz oben"], ["notiz", "Notizen, die wiederkommen", "die vom letzten Mal steht oben, dazu eine feste Notiz je Vorlage"]];
   return h("section", { class: "karte stapel neu-karte", "data-k": "neu-karte" }, h("div", { class: "zeile" }, h("span", { class: "neu-marke" }, "Neu"), h("h2", { class: "dehn" }, "Neu im Kraftbuch")),
     h("ul", { class: "neu-liste" }, (S.neuAlle ? punkte : punkte.slice(0, 3)).map(([i, t, z]) => h("li", null, h("span", { class: "neu-symbol" }, ic(i)), h("span", { class: "stapel eng" }, h("strong", null, t), h("span", { class: "klein leise" }, z))))),
     S.neuAlle ? null : h("button", { type: "button", class: "text-knopf klein links", "data-k": "neu-alle", onclick: () => { S.neuAlle = true; render(); } }, "Und " + (punkte.length - 3) + " weitere zeigen"), /* ab 3.69 kompakt */
@@ -628,7 +662,7 @@ function kalenderTeil() {
     h("p", { class: "mini leise" }, "Dauer der Termine: " + kalenderDauer() + " Minuten (Schnitt deiner letzten Trainings)." + (aktiverPlan() ? " Wählst du so viele Tage wie dein Plan hat (" + aktiverPlan().tage.length + "), heißt jeder Termin wie sein Plantag." : "") + " Ändern sich die Zeiten, die alten Termine im Kalender löschen."));
 }
 
-function kopfKnoepfe(A) { const [notizK, zettel] = trainingsNotizAktiv(A); return [h("div", { class: "kopf-knoepfe" }, mitKnopf(A, "aktiv"), notizK), zettel]; } /* ab 3.108 ohne „Satz sagen“ (Fabian will es nicht) */
+function kopfKnoepfe(A) { const [notizK, zettel] = trainingsNotizAktiv(A); return [h("div", { class: "kopf-knoepfe" }, mitKnopf(A, "aktiv"), notizK), zettel, notizZurVorlage(A), notizVomLetzten(A)]; } /* ab 3.108 ohne „Satz sagen“ (Fabian will es nicht) */
 
 // Gewichtstempo und Zielgewicht (ab 3.59, Vorbild: MacroFactor zeigt das Tempo des geglätteten Gewichts). Tempo = Änderung des Trends über
 // die letzten bis zu 4 Wochen, umgerechnet auf eine Woche (mindestens 14 Tage Abstand). Einordnung nach gängigen Empfehlungen (Helms u. a. 2014:
@@ -727,10 +761,10 @@ async function koerperBilderSammeln() {
   const aus = {}; for (const e of bildListe()) { const d = await fotoIdb("get", "koerperbild-" + e.id).catch(() => null); if (d) aus[e.id] = d; }
   return Object.keys(aus).length ? aus : null;
 }
-function koerperBilderLaden(b) {
-  if (!b || typeof b !== "object") return;
-  for (const [id, d] of Object.entries(b)) if (/^bild-\d{4}-\d\d-\d\d$/.test(id) && typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6)
-    fotoIdb("get", "koerperbild-" + id).then((da) => { if (!da) return fotoIdb("put", "koerperbild-" + id, d).then(() => { FOTOS.delete("koerperbild-" + id); renderLeise(); }); }).catch(() => {});
+function koerperBilderLaden(b) { // gibt zurück, wie viele Fotos sich nicht speichern ließen
+  if (!b || typeof b !== "object") return Promise.resolve(0);
+  return Promise.all(Object.entries(b).filter(([id, d]) => /^bild-\d{4}-\d\d-\d\d$/.test(id) && typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6).map(([id, d]) =>
+    fotoIdb("get", "koerperbild-" + id).then((da) => { if (!da) return fotoIdb("put", "koerperbild-" + id, d).then(() => { FOTOS.delete("koerperbild-" + id); renderLeise(); }); }).then(() => 0, () => 1))).then((n) => n.reduce((a, x) => a + x, 0));
 }
 
 // Essensfotos in der Sicherungsdatei (ab 3.170): { Kennung der Mahlzeit: data:-Adresse }
@@ -739,16 +773,16 @@ async function essenBilderSammeln() {
   return Object.keys(aus).length ? aus : null;
 }
 function essenBilderLaden(b) {
-  if (!b || typeof b !== "object") return;
-  for (const [id, d] of Object.entries(b)) if (typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6 && S.db.essen[id] && S.db.essen[id].foto)
-    fotoIdb("get", id).then((da) => { if (da) return; return fotoIdb("put", id, d).then(() => { FOTOS.delete(id); if (S.nutzer && !fotoOben(S.nutzer.uid).has(id)) { S.offen.add("foto-" + id); sichern(); } renderLeise(); }); }).catch(() => {});
+  if (!b || typeof b !== "object") return Promise.resolve(0);
+  return Promise.all(Object.entries(b).filter(([id, d]) => typeof d === "string" && d.startsWith("data:image/") && d.length < 2e6 && S.db.essen[id] && S.db.essen[id].foto).map(([id, d]) =>
+    fotoIdb("get", id).then((da) => { if (da) return; return fotoIdb("put", id, d).then(() => { FOTOS.delete(id); if (S.nutzer && !fotoOben(S.nutzer.uid).has(id)) { S.offen.add("foto-" + id); sichern(); } renderLeise(); }); }).then(() => 0, () => 1))).then((n) => n.reduce((a, x) => a + x, 0));
 }
 
 // Übungen für einen Muskel (ab 3.66): unter dem Raster „Muskeln über 12 Wochen“ nach Antippen eines Muskels. Eingebaute und eigene Übungen,
 // bei denen der Muskel Hauptmuskel ist; zuerst die, die du schon machst (nach Häufigkeit), dann die übrigen nach Namen. Höchstens 6.
 function muskelUebungen(k) {
   const oft = {}; for (const tr of trainingsNeu().slice(0, 60)) for (const x of tr.uebungen) oft[x.u] = (oft[x.u] || 0) + 1;
-  const ids = [...new Set([...Object.keys(UEBUNGEN), ...Object.keys(S.db.uebungen || {}).filter((id) => !S.db.uebungen[id].weg), ...Object.keys(oft)])]
+  const ids = [...new Set([...Object.keys(UEBUNGEN), ...Object.keys(S.db.uebungen || {}).filter((id) => !S.db.uebungen[id].weg && !istUmgezogen(id)), ...Object.keys(oft)])]
     .filter((id) => muskelnVon(id).haupt.includes(k)).sort((a, b) => (oft[b] || 0) - (oft[a] || 0) || uebung(a).name.localeCompare(uebung(b).name, "de")).slice(0, 6);
   return h("div", { class: "stapel eng mv-uebungen", "data-k": "mv-uebungen" }, h("strong", { class: "klein" }, "Übungen für " + MUSKEL_NAME[k]),
     ids.length ? ids.map((id) => h("button", { type: "button", class: "zeile mv-ue", "data-k": "mv-ue-" + id, onclick: () => zeige("uebung", { id }) },
@@ -784,7 +818,7 @@ function kurzStarten(v, min) { S.kurzFuer = null; starteTraining(kurzVorlage(v, 
 function kurzKnopf(v) {
   if (!v || v.mobility || kurzSek(v.uebungen) <= 35 * 60) return null;
   return h("button", { type: "button", class: "text-knopf hell klein kurz-knopf", "data-k": "kurz-" + v.id, "aria-label": "Wenig Zeit: kürzer trainieren", "aria-expanded": S.kurzFuer === v.id ? "true" : "false",
-    onclick: () => { S.kurzFuer = S.kurzFuer === v.id ? null : v.id; render(); } }, ic("uhr"));
+    onclick: () => { S.kurzFuer = S.kurzFuer === v.id ? null : v.id; render(); } }, "Kürzer?"); // ab 3.187: Wort statt Uhr-Symbol, das verstand man nicht
 }
 function kurzWahl(v) {
   if (!v || S.kurzFuer !== v.id) return null; const voll = kurzSek(v.uebungen) / 60;
@@ -838,138 +872,6 @@ function kiTextTeil() {
   return h("section", { class: "karte stapel", "data-k": "ki-text" }, h("h2", null, "Für eine KI kopieren"),
     h("p", { class: "klein leise" }, "Die letzten 4 Wochen als Text, zum Einfügen in ChatGPT, Claude oder Gemini."),
     h("div", { class: "zeile" }, knopf("Text kopieren", () => textKopieren(kiText(), "Kopiert. Jetzt in einen KI-Chat einfügen."), "ki-text-kopieren", "klein zweit")));
-}
-
-// Import aus Strong, Hevy und dem eigenen CSV-Export (ab 3.74, Vorbild: Hevy importiert Strong-Dateien). Wer von einer anderen App kommt,
-// nimmt seinen Verlauf mit. Erkannt an den Spaltennamen: Strong („Exercise Name“, „Set Order“), Hevy („exercise_title“, „set_index“),
-// Kraftbuch („Übung“, „Satz“). Übungen werden über die Suche zugeordnet (auch englische Namen), unbekannte als eigene Übung angelegt.
-// Trainings bekommen eine feste id aus Start und Name: zweimal importieren legt nichts doppelt an; ein Training mit gleichem Start bleibt.
-function csvLesen(text) {
-  text = String(text || "").replace(/^﻿/, ""); const erste = text.split(/\r?\n/)[0] || "", nT = (erste.match(/\t/g) || []).length, nS = (erste.match(/;/g) || []).length, nK = (erste.match(/,/g) || []).length, trenn = nT > nS && nT > nK ? "\t" : nS > nK ? ";" : ","; /* ab 3.90 auch Tabulator */
-  const zeilen = []; let z = [], f = "", q = false;
-  for (let i = 0; i < text.length; i++) { const c = text[i];
-    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
-    else if (c === '"') q = true; else if (c === trenn) { z.push(f); f = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; z.push(f); f = ""; if (z.some((x) => x !== "")) zeilen.push(z); z = []; } else f += c; }
-  z.push(f); if (z.some((x) => x !== "")) zeilen.push(z);
-  const kopf = (zeilen.shift() || []).map((x) => x.trim()); return zeilen.map((r) => Object.fromEntries(kopf.map((k, i) => [k, (r[i] || "").trim()])));
-}
-function importDatum(s) {
-  const M = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
-  let m = String(s).match(/^(\d{4})-(\d\d)-(\d\d)[ T]?(\d\d)?:?(\d\d)?/); if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 12), +(m[5] || 0)).getTime();
-  m = String(s).match(/^(\d{1,2}) ([A-Za-z]{3})\w* (\d{4}),? (\d{1,2}):(\d\d)/); if (m && M[m[2].toLowerCase()] != null) return new Date(+m[3], M[m[2].toLowerCase()], +m[1], +m[4], +m[5]).getTime();
-  const t = Date.parse(s); return Number.isFinite(t) ? t : null;
-}
-// ab 3.107 (Fabians Strong-Export, 54 Übungen geprüft): feste Zuordnung der Strong-Namen, bei denen die Suche das Gerät übersah
-// (zum Beispiel „Bicep Curl (Dumbbell)“ landete bei Langhantelcurls). null = als eigene Übung anlegen statt falsch zuordnen.
-function strongName(name) {
-  const T = { "bicep curl (dumbbell)": "kh-curls", "bicep curl (cable)": "kabelcurls", "bicep curl (machine)": "machine-bicep-curl", "bench press (dumbbell)": "kh-bank",
-    "incline bench press (dumbbell)": "kh-schraeg", "incline bench press (smith machine)": "smith-machine-incline-bench-press", "incline curl (dumbbell)": "incline-db-curl",
-    "preacher curl (dumbbell)": "db-preacher-curl", "preacher curl (barbell)": "barbell-preacher-curl", "seated overhead press (dumbbell)": "seated-db-press", "arnold press (dumbbell)": "arnold",
-    "squat (smith machine)": "smith-machine-squat", "incline chest fly (dumbbell)": "incline-dumbbell-fly", "chest fly (dumbbell)": "db-fly", "chest fly": "butterfly", "chest fly (machine)": "machine-chest-fly",
-    "reverse fly (machine)": "reverse-fly", "reverse fly (cable)": "cable-reverse-fly", "lateral raise (cable)": "seitheben-kabel", "lateral raise (machine)": "plate-loaded-lateral-raise",
-    "seated row (machine)": "chest-supported-machine-row", "crunch (machine)": "machine-seated-crunch", "triceps dip": "dips", "triceps extension (cable)": "cable-overhead-tricep-extension",
-    "lat pulldown (single arm)": "one-arm-lat-pulldown", "incline row (dumbbell)": "chest-supported-db-row", "bent over one arm row (dumbbell)": "kh-rudern",
-    "knee raise (captain's chair)": "captains-chair-knee-raise", "hanging knee raise": "hanging-knee-raise", "seated wide-grip row (cable)": "wide-grip-seated-cable-row",
-    "standing calf raise (machine)": "machine-calf-raise", "pullover (machine)": "db-pullover", "chest fly (band)": "cable-fly", "incline chest press (machine)": "brustpresse" }; /* ab 3.110 (Fabian: keine englischen Übungen ohne Bilder): auch diese drei auf die nächstliegende deutsche Übung */
-  const k = String(name).trim().toLowerCase(); if (!(k in T)) return undefined; const id = T[k]; return id && (KATALOG[id] || UEBUNGEN[id]) ? id : id === null ? null : undefined;
-}
-function importGenau(name) { // Übung mit genau diesem deutschen Namen, heute oder früher
-  const n = suchForm(name).trim(), alle = [...Object.values(UEBUNGEN), ...Object.values(S.db.uebungen).filter((u) => !u.weg), ...Object.values(KATALOG).filter((u) => !u.aus)];
-  const t = alle.find((u) => suchForm(u.name).trim() === n) || alle.find((u) => String(u.alt || "").split("|").some((a) => a && suchForm(a).trim() === n));
-  return t ? t.id : null;
-}
-function importUebung(name, cache, eigenerExport) {
-  if (cache[name]) return cache[name];
-  // ab 3.170: In der eigenen Tabelle ist ein unbekannter Name eine selbst angelegte Übung. Vorher landete sie bei irgendeiner ähnlichen (bis zu „Plank“).
-  if (eigenerExport) return (cache[name] = importGenau(name) || importEigen(name));
-  const fest = strongName(name); if (fest) return (cache[name] = fest);
-  if (fest === null) return (cache[name] = importEigen(name));
-  const genau = importGenau(name); if (genau) return (cache[name] = genau); // ab 3.162: eigene Exporte, auch mit früheren Namen und Varianten
-  const ohne = name.replace(/\s*\(.*?\)\s*/g, " ").trim(), klammer = (name.match(/\((.*?)\)/) || [])[1] || "";
-  for (const q of [name, (klammer + " " + ohne).trim(), ohne]) { const t = uebungenTreffer(q, null, true)[0]; if (t && suchPunkte(t, suchForm(q).split(" ").filter(Boolean)) != null) return (cache[name] = t.id); }
-  // ab 3.110 (Fabian: „auf Englisch, keine Bilder, einfach scheiße“): nie mehr eigene Übungen anlegen, sondern die nächstliegende vorhandene nehmen
-  const woerter = suchForm(ohne).split(" ").filter((w) => w.length > 2);
-  for (let n = woerter.length; n > 0; n--) for (let i = 0; i + n <= woerter.length; i++) { const t = uebungenTreffer(woerter.slice(i, i + n).join(" "), null, true)[0]; if (t) return (cache[name] = t.id); }
-  return (cache[name] = importEigen(name));
-}
-function importEigen(name) {
-  const id = "eigen-imp-" + suchForm(name).replace(/[^a-z0-9]+/g, "-").slice(0, 40);
-  if (!S.db.uebungen[id]) S.db.uebungen[id] = { id, name: name.slice(0, 60), gruppe: "Ganzkörper", geraet: /dumbbell|kurzhantel/i.test(name) ? "kh" : /barbell|langhantel/i.test(name) ? "lh" : /cable|kabel/i.test(name) ? "ka" : /machine|maschine/i.test(name) ? "ma" : "kg", eigen: true, t: jetzt() };
-  return id;
-}
-function importLesen(text) {
-  const rows = csvLesen(text); if (!rows.length) return textLesen(text); const h0 = Object.keys(rows[0]);
-  const sp = (re) => h0.find((k) => re.test(k)); /* ab 3.90 (Fabian: Strong exportiert als Textdatei): Spalten tolerant finden, alte und neue Strong-Fassung, Deutsch und Englisch */
-  // ab 3.98 (Fabians echter Export vom 11.12.: Spalten „Workout“, „Exercise“, „Set“, „Workout Duration (s)“ und „Duration (s)“ je Satz)
-  const trDauer = sp(/workout.?duration|trainingsdauer/i);
-  const SP = { datum: sp(/^(date|datum)\b/i), name: sp(/^workout(.?name)?$|^training$/i), ue: sp(/^exercise(.?name)?$|name der übung|^übung$/i), reihe: sp(/^set(.?order)?$|satz.?(reihenfolge|nr)|^satz$/i), kg: sp(/^(weight|gewicht)/i), wdh: sp(/^(reps|wiederh)/i), rpe: sp(/^rpe$/i),
-    dauer: trDauer || sp(/^(duration|dauer)/i), sek: sp(/^(seconds|sekunden)$/i) || (trDauer ? sp(/^(duration|dauer)\s*\((s|sec|sek)/i) : null) };
-  const art = h0.includes("exercise_title") ? "hevy" : h0.includes("Übung") && h0.includes("Satz") && h0.includes("Gewicht (kg)") ? "kraftbuch" : SP.ue && SP.datum && SP.wdh ? "strong" : null; if (!art) return textLesen(text);
-  const lb = SP.kg && /lb/i.test(SP.kg);
-  const num = (x) => { const n = zahl(String(x || "").replace(/[^\d,.-]/g, "")); return Number.isFinite(n) ? n : null; }, trs = {}, cache = {};
-  for (const r of rows) {
-    let start, name, dauer = null, ue, typ = "n", kg, wdh, rir = null;
-    if (art === "strong") { start = importDatum(r[SP.datum]); name = SP.name ? r[SP.name] : ""; ue = r[SP.ue]; const d = String(SP.dauer ? r[SP.dauer] : "");
-      if (/^\d+$/.test(d.trim())) dauer = /sec|sek|\(s\)/i.test(SP.dauer) ? Math.round(+d / 60) : +d; else { const hh = +(d.match(/(\d+)\s*h/) || [0, 0])[1], mm = +(d.match(/(\d+)\s*m/) || [0, 0])[1]; dauer = (hh * 60 + mm) || null; }
-      const so = String(SP.reihe ? r[SP.reihe] : ""); typ = /^w/i.test(so) ? "w" : /^d/i.test(so) ? "d" : /^f/i.test(so) ? "f" : "n"; if (/^rest/i.test(so)) continue;
-      kg = num(r[SP.kg]); if (kg != null && lb) kg = Math.round(kg * 0.4536 * 4) / 4; wdh = num(r[SP.wdh]); if (!(wdh > 0) && SP.sek && num(r[SP.sek])) wdh = num(r[SP.sek]); const rpe = SP.rpe ? num(r[SP.rpe]) : null; if (rpe) rir = Math.max(0, Math.round(10 - rpe)); }
-    else if (art === "hevy") { start = importDatum(r["start_time"]); name = r["title"]; ue = r["exercise_title"]; const e = importDatum(r["end_time"]); dauer = e && start && e > start ? Math.round((e - start) / 60000) : null;
-      typ = { warmup: "w", dropset: "d", failure: "f" }[String(r["set_type"]).toLowerCase()] || "n"; kg = num(r["weight_kg"]); wdh = num(r["reps"]); if (wdh == null && num(r["duration_seconds"])) wdh = num(r["duration_seconds"]); const rpe = num(r["rpe"]); if (rpe) rir = Math.max(0, Math.round(10 - rpe)); }
-    else { start = importDatum(r["Datum"] + " " + (r["Uhrzeit"] || "12:00")); name = r["Training"]; ue = r["Übung"]; dauer = num(r["Dauer (min)"]);
-      typ = Object.entries(ART_NAME).find(([, t]) => t === r["Art"]) ? Object.entries(ART_NAME).find(([, t]) => t === r["Art"])[0] : "n"; kg = num(r["Gewicht (kg)"]); wdh = num(r["Wiederholungen"]); rir = num(r["Reserve"]); }
-    if (!start || !ue || !(wdh > 0)) continue;
-    const key = start + "|" + (name || ""), tr = trs[key] || (trs[key] = { id: "imp-" + start.toString(36) + "-" + suchForm(name || "t").replace(/[^a-z0-9]/g, "").slice(0, 12), t: jetzt(), start, ende: start + (dauer || 60) * 60000, name: (name || "Training").slice(0, 60), uebungen: [], importiert: art });
-    const uid = importUebung(ue, cache, art === "kraftbuch"); let x = tr.uebungen[tr.uebungen.length - 1]; if (!x || x.u !== uid) { x = { u: uid, saetze: [] }; tr.uebungen.push(x); }
-    x.saetze.push({ kg: kg || 0, wdh, art: typ, ok: true, ...(rir != null ? { rir } : {}) });
-  }
-  return { art, trainings: Object.values(trs) };
-}
-function importieren(datei) {
-  if (!datei) return; datei.text().then((text) => importText(text)).catch(() => { S.hinweis = "Diese Datei kann das Kraftbuch nicht lesen."; render(); });
-}
-function importText(text) {
-  { const r = importLesen(text);
-    if (!r || !r.trainings.length) { S.hinweis = "Darin hat das Kraftbuch keine Trainings gefunden. Nimm die Exportdatei aus Strong oder Hevy oder kopierten Trainingstext."; return render(); }
-    const starts = new Set(trainingsNeu().map((tr) => Math.round(tr.start / 60000))); let neu = 0;
-    for (const tr of r.trainings) { if (S.db.trainings[tr.id] || starts.has(Math.round(tr.start / 60000))) continue; S.db.trainings[tr.id] = tr; S.offen.add("t-" + monatVon(tr.start)); neu++; }
-    sichern(); S.hinweis = neu + (neu === 1 ? " Training" : " Trainings") + " aus " + ({ strong: "Strong", hevy: "Hevy", kraftbuch: "der Tabelle", text: "dem Text" }[r.art]) + " übernommen" + (r.trainings.length > neu ? ", " + (r.trainings.length - neu) + " waren schon da" : "") + "."; S.importAuf = false; render();
-  }
-}
-// ab 3.90: Trainings als Text, so wie Strong sie beim Teilen schreibt („Satz 1: 80 kg × 8“ oder „Set 1: 80 kg × 8“), auch eingefügt.
-// Aufbau: Name, Datumszeile, dann je Übung eine Zeile mit dem Namen und darunter die Sätze; Leerzeilen trennen. Mehrere Trainings hintereinander gehen auch.
-function textDatum(z) {
-  const M = { jan: 0, feb: 1, mär: 2, mar: 2, apr: 3, mai: 4, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, okt: 9, oct: 9, nov: 10, dez: 11, dec: 11 };
-  let m = z.match(/(\d{1,2})\.\s*([A-Za-zÄäÖöÜü]{3})[a-zäöü]*\.?\s+(\d{4})(?:\D+(\d{1,2}):(\d\d))?/); if (m && M[m[2].toLowerCase()] != null) return new Date(+m[3], M[m[2].toLowerCase()], +m[1], +(m[4] || 12), +(m[5] || 0)).getTime();
-  m = z.match(/([A-Za-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})(?:\D+(\d{1,2}):(\d\d)\s*(AM|PM)?)?/i); if (m && M[m[1].toLowerCase()] != null) { let hh = +(m[4] || 12); if (m[6] && /pm/i.test(m[6]) && hh < 12) hh += 12; if (m[6] && /am/i.test(m[6]) && hh === 12) hh = 0; return new Date(+m[3], M[m[1].toLowerCase()], +m[2], hh, +(m[5] || 0)).getTime(); }
-  m = z.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\D+(\d{1,2}):(\d\d))?/); if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 12), +(m[5] || 0)).getTime();
-  m = z.match(/(\d{4})-(\d\d)-(\d\d)/); if (m) return new Date(+m[1], +m[2] - 1, +m[3], 12).getTime();
-  return null;
-}
-function textLesen(text) {
-  const zeilen = String(text || "").replace(/\r/g, "").split("\n").map((z) => z.trim()), trs = [], cache = {};
-  const satzRe = /^(?:(?:satz|set|w|d|f)\s*\d*\s*[:.)-]?\s*)?([+]?\d+(?:[.,]\d+)?)\s*(kg|lbs?)?\s*[×x*]\s*(\d+)(?:\s*(?:@|rpe)\s*(\d+(?:[.,]\d)?))?/i, nurWdh = /^(?:(?:satz|set)\s*\d+\s*[:.]?\s*)?(\d+)\s*(?:wdh|wiederholungen|reps)\b/i;
-  let tr = null, x = null, name = "", vorher = "";
-  for (const z of zeilen) {
-    if (!z) { x = null; continue; }
-    const d = textDatum(z);
-    if (d && !satzRe.test(z)) { tr = { id: "imp-" + d.toString(36) + "-" + suchForm(vorher || "t").replace(/[^a-z0-9]/g, "").slice(0, 12), t: jetzt(), start: d, ende: d + 3600e3, name: (vorher || "Training").slice(0, 60), uebungen: [], importiert: "text" }; trs.push(tr); x = null; vorher = ""; continue; }
-    const s1 = z.match(satzRe), s2 = s1 ? null : z.match(nurWdh);
-    if ((s1 || s2) && tr && x) { const typ = /^w/i.test(z) || /aufwärm|warm/i.test(z) ? "w" : /^d\b|drop/i.test(z) ? "d" : /^f\b|versagen|failure/i.test(z) ? "f" : "n";
-      let kg = s1 ? zahl(s1[1].replace("+", "")) : 0; if (s1 && /lb/i.test(s1[2] || "")) kg = Math.round(kg * 0.4536 * 4) / 4; const rpe = s1 && s1[4] ? zahl(s1[4]) : null;
-      x.saetze.push({ kg: kg || 0, wdh: +(s1 ? s1[3] : s2[1]), art: typ, ok: true, ...(rpe ? { rir: Math.max(0, Math.round(10 - rpe)) } : {}) }); continue; }
-    if (tr && !(s1 || s2) && !/^(https?:|@|#)/.test(z) && z.length < 80) { const uid = importUebung(z.replace(/^\d+\s*[×x]\s*/, ""), cache); x = { u: uid, saetze: [] }; tr.uebungen.push(x); vorher = z; continue; }
-    vorher = z;
-  }
-  const gut = trs.map((t) => ({ ...t, uebungen: t.uebungen.filter((y) => y.saetze.length) })).filter((t) => t.uebungen.length);
-  return gut.length ? { art: "text", trainings: gut } : null;
-}
-function importTeil() {
-  return h("section", { class: "karte stapel", "data-k": "import-csv" }, h("h2", null, "Aus Strong oder Hevy übernehmen"),
-    h("p", { class: "klein leise" }, "Dort in den Einstellungen „Daten exportieren“, dann die Datei hier laden."),
-    h("div", { class: "zeile umbruch" }, h("label", { class: "knopf klein zweit", "data-k": "import-csv-knopf" }, "Datei laden", h("input", { type: "file", accept: ".csv,.txt,text/csv,text/plain,text/*", hidden: true, "data-k": "import-csv-datei", "aria-label": "Exportdatei wählen", onchange: (e) => importieren(e.target.files[0]) })),
-      h("button", { type: "button", class: "knopf klein zweit", "data-k": "import-text-auf", "aria-expanded": S.importAuf ? "true" : "false", onclick: () => { S.importAuf = !S.importAuf; render(); } }, "Text einfügen")),
-    S.importAuf ? h("div", { class: "stapel eng" }, h("textarea", { class: "suche import-feld", rows: "6", "data-k": "import-text", "aria-label": "Trainingstext", placeholder: "Push\nDonnerstag, 3. Dezember 2026 um 18:02\n\nBankdrücken (Langhantel)\nSatz 1: 80 kg × 8\nSatz 2: 80 kg × 8", oninput: (e) => { S.importTextWert = e.target.value; }, value: S.importTextWert || "" }),
-      knopf("Übernehmen", () => importText(S.importTextWert || ""), "import-text-los", "haupt klein")) : null);
 }
 
 // Fertige Vorlagen (ab 3.75, Vorbild: Hevy hat 26 fertige Programme, Strong Beispiel-Routinen). Neben „Neue Vorlage“ klappt „Fertige“ eine
@@ -1047,9 +949,9 @@ function bestwerteTeil() {
   return h("section", { class: "karte stapel", "data-k": "bestwerte" }, h("h2", null, "Alle Bestwerte"),
     h("div", { class: "best-kopf mini leise" }, h("span", { class: "dehn" }, "Übung"), h("span", null, "Maximum"), h("span", null, "Bester Satz")),
     zeigen.map((r) => h("button", { type: "button", class: "best-zeile", "data-k": "best-" + r.u, onclick: () => zeige("uebung", { id: r.u }) },
-      h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, uebung(r.u).name), h("span", { class: "mini leise" }, datumText(r.wann) + " · schwerstes " + kgText(gewZahl(r.u, r.kg)) + " kg")),
-      h("strong", { class: "zahl" }, kgText(Math.round(gewZahl(r.u, r.e1rm) * 2) / 2)), h("span", { class: "klein zahl" }, satzKurz(r.u, r.satz, true)))),
-    l.length > 5 && !S.bestAlle ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "best-alle", onclick: () => { S.bestAlle = true; render(); } }, "Alle " + l.length + " zeigen") : null);
+      h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, uebung(r.u).name), h("span", { class: "mini leise" }, datumText(r.wann) + " · schwerstes " + gewText(r.u, r.kg))),
+      h("strong", { class: "zahl nowrap" }, gewText(r.u, r.e1rm, true)), h("span", { class: "klein zahl" }, satzKurz(r.u, r.satz, true)))),
+    l.length > 5 && !S.bestAlle ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "best-alle", onclick: () => { S.bestAlle = true; render(); } }, zwei("Alle " + l.length + " zeigen", "Show all " + l.length)) : null);
 }
 
 // ab 3.77 (Fabian: wie bei Strong und Hevy): Zuletzt benutzte Übungen oben in der Übungswahl
@@ -1068,24 +970,26 @@ function zuletztUebungen(gruppe, n) {
 }
 // ab 3.163 (als neuer Nutzer durchgespielt: Gerät besetzt, „Übung tauschen“ zeigte nur die ganze Gruppe nach Alphabet): zuerst, was dieselben
 // Muskeln trifft. Gleiches Bewegungsmuster aus dem Plan vor gleichen Muskeln, bekannte Übungen vor seltenen; nichts, was schon im Training steht.
-function ersatzListe(uid, belegt, anzahl = 5) {
+function ersatzListe(uid, belegt, anzahl = 5, heim = false) {
   const von = uebung(uid), m = muskelnVon(uid);
   if (!m.haupt.length || von.gruppe === "Ausdauer" || von.gruppe === "Dehnen") return [];
   const familie = (id) => { const u = uebung(id); return variantenVon(u).length ? u.v : id; }, weg = new Set([uid, ...belegt].map(familie));
   const imMuster = (liste) => liste.some((id) => familie(id) === familie(uid));
   const gleich = new Set(Object.values(MUSTER).map((x) => x.flat()).filter(imMuster).flat().map(familie));
-  return alleUebungen().filter((u) => !u.selten && u.gruppe !== "Ausdauer" && u.gruppe !== "Dehnen" && !weg.has(familie(u.id))).map((u) => {
+  // ab 3.201 daheim: auch Kurzhantel-Varianten, die sich in der Liste hinter einer Kabel- oder Stangenübung verstecken (Fliegende, Curls), je Familie eine
+  const da = new Set(), pool = heim ? [...Object.values(UEBUNGEN), ...Object.values(KATALOG).filter((u) => !u.aus)].filter((u) => passtDaheim(u.id)).map(lokal) : alleUebungen();
+  return pool.filter((u) => !u.selten && u.gruppe !== "Ausdauer" && u.gruppe !== "Dehnen" && !weg.has(familie(u.id))).map((u) => {
     const c = muskelnVon(u.id), beide = c.haupt.filter((k) => m.haupt.includes(k));
     if (!beide.length || (!gleich.has(familie(u.id)) && !beide.includes(m.haupt[0]))) return null; // ohne gleiches Muster muss der erste Zielmuskel passen (sonst Schulterdrücken für Schrägbankdrücken)
     const punkte = (gleich.has(familie(u.id)) ? 10 : 0) + 6 * beide.length / new Set([...c.haupt, ...m.haupt]).size + c.hilf.filter((k) => m.hilf.includes(k)).length + (UEBUNGEN[u.id] ? 3 : 0);
     return { u, punkte, beide };
-  }).filter(Boolean).sort((a, b) => b.punkte - a.punkte).slice(0, anzahl);
+  }).filter(Boolean).sort((a, b) => b.punkte - a.punkte).filter((e) => !heim || (!da.has(familie(e.u.id)) && !!da.add(familie(e.u.id)))).slice(0, anzahl);
 }
 function ersatzTeil(D, zeileVon) {
   if (!D.einzeln || suchForm(D.suche || "")) return [];
   const uebungen = D.plan ? S.planEntwurf && S.planEntwurf.plan.tage[D.tag].uebungen : S.aktiv && S.aktiv.uebungen, x = uebungen && uebungen[D.xi];
   if (!x || (D.gruppe && D.gruppe !== uebung(x.u).gruppe)) return [];
-  const liste = ersatzListe(x.u, uebungen.map((y) => y.u));
+  const liste = ersatzListe(x.u, uebungen.map((y) => y.u), 5, nurKurzhanteln(D.plan ? S.planEntwurf.plan.optionen : (aktiverPlan() || {}).optionen)); // ab 3.201
   // ab 3.164: ohne andere Übung (z. B. Wadenheben) sagen, wo das andere Gerät steckt
   if (!liste.length) return variantenVon(uebung(x.u)).length ? [h("p", { class: "klein leise wahl-hinweis", "data-k": "wahl-ersatz-variante" }, "Nur ein anderes Gerät? Wähl es direkt an der Übung bei „Variante“.")] : [];
   return [h("p", { class: "wahl-titel klein leise fett", "data-k": "wahl-ersatz" }, "Passt als Ersatz"),
@@ -1115,7 +1019,7 @@ function heuteVorschlag() {
   if (!muskeln.length) return { muskeln: [], ids: [] };
   const oft = {}; for (const tr of trainingsNeu().slice(0, 60)) if (!tr.mobility) for (const x of tr.uebungen) oft[x.u] = (oft[x.u] || 0) + 1;
   const pool = [...new Set([...Object.keys(oft), ...Object.keys(UEBUNGEN)])].filter((id) => { const u = uebung(id), m = muskelnVon(id);
-    return u.name !== "Unbekannte Übung" && !u.selten && !["Dehnen", "Ausdauer"].includes(u.gruppe) && standardBereich(id).einheit === "wdh" && m.haupt.length && !m.haupt.some((k) => muede.has(k)); });
+    return u.name !== "Unbekannte Übung" && (!nurKurzhanteln((aktiverPlan() || {}).optionen) || passtDaheim(id)) && !u.selten && !["Dehnen", "Ausdauer"].includes(u.gruppe) && standardBereich(id).einheit === "wdh" && m.haupt.length && !m.haupt.some((k) => muede.has(k)); });
   const ids = [], gedeckt = {}, je = {};
   for (let runde = 0; runde < 2 && ids.length < 5; runde++) for (const k of muskeln) {
     if (ids.length >= 5 || (runde && (gedeckt[k] || 0) >= 2)) continue; if (!runde && gedeckt[k]) continue;
@@ -1177,8 +1081,8 @@ function aktivMerken(text) {
   rueckMerken(text, () => { if (S.aktiv && S.aktiv.id === id) { S.aktiv.uebungen = vorher; sichern(); } });
 }
 function trainingMerken(id) {
-  const alt = S.db.trainings[id]; if (!alt) return; const kopie = JSON.parse(JSON.stringify(alt));
-  rueckMerken("Training gelöscht.", () => { S.db.trainings[id] = { ...kopie, t: jetzt() }; sichern("t-" + monatVon(kopie.start)); zeige("tr", { id }); });
+  const alt = S.db.trainings[id]; if (!alt) return; const kopie = JSON.parse(JSON.stringify(alt)), plan = aktiverPlan(), pid = plan && plan.id, dran = plan && plan.naechster;
+  rueckMerken("Training gelöscht.", () => { S.db.trainings[id] = { ...kopie, t: jetzt() }; const P = aktiverPlan(); if (P && P.id === pid && P.naechster !== dran) { P.naechster = dran; P.t = jetzt(); } sichern("t-" + monatVon(kopie.start)); zeige("tr", { id }); });
 }
 
 // ab 3.91 (Fabian: „bringt das anklicken von RiR etwas?“): sofortige Rückmeldung, was die Angabe bewirkt
@@ -1207,7 +1111,7 @@ async function essenKiSchaetzen(D) {
   D.kiLaeuft = true; D.kiFehler = null; render();
   try {
     const bild = await kiBildKlein(D.bild), token = await S.nutzer.getIdToken();
-    const r = await fetch(KI_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    const r = await fetch(KI_URL, { signal: kiFrist(), method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ was: "essen", bild, notiz: String(D.notiz || "").slice(0, 300), sprache: S.db.einst.sprache === "en" ? "en" : "de" }) });
     const j = await r.json().catch(() => null);
     if (!j || !j.ok) throw { meldung: (j && j.meldung) || "Die KI ist gerade nicht erreichbar." };
@@ -1315,36 +1219,54 @@ function jeWdhTeil(uid, ort) {
     S.jeWdhAuf ? l.map((r) => h("div", { class: "zeile je-wdh-zeile", "data-k": "je-wdh-" + r.wdh }, h("span", { class: "fett dehn" }, r.wdh + (r.wdh === 1 ? " Wiederholung" : " Wiederholungen")), h("span", { class: "klein leise" }, datumText(r.wann)), h("strong", { class: "zahl" }, satzKurz(uid, r)))) : null);
 }
 
-// ab 3.104 (Screenshot-Prüfung): nach dem Abhaken lag die Pausenleiste über der Frage „Wie viele Wiederholungen wären noch gegangen?“.
-// Jetzt rückt die Seite so weit hoch, dass die Reserve-Knöpfe über Pausenleiste und Reitern stehen.
-function reserveSichtbar(xi, si) {
-  const ende = performance.now() + 1800; let finger = false, geplant = 0;
-  const abbruch = () => { finger = true; cancelAnimationFrame(geplant); aufraeumen(); };
+// ab 3.209: Abhaken und die Frage nach der Reserve zeichnen die Seite neu. Der angetippte Satz bleibt dabei unter dem Finger stehen (vorher sprang die
+// Seite um bis zu 650 Pixel: die fertige Übung klappt ein, die Frage beim Satz davor verschwindet). Danach rückt sie nur dann weiter, wenn der nächste
+// offene Satz unter den Leisten liegt, also ohne Wischen erreichbar ist.
+function satzHalten(xi, si, tun) {
+  const zeile = () => document.querySelector('[data-k="satz-' + xi + "-" + si + '"]'), vor = zeile(), oben = vor && vor.getBoundingClientRect().top;
+  tun();
+  const nach = zeile(); if (vor && nach) window.scrollBy(0, nach.getBoundingClientRect().top - oben);
+}
+// Der nächste offene Satz nach diesem: im Supersatz beim Partner, sonst in derselben Übung, dann in den Übungen darunter.
+function satzDanach(xi, si) {
+  const a = S.aktiv.uebungen, x = a[xi], offen = (j, ab = 0) => { const k = a[j] ? a[j].saetze.findIndex((s, i) => i >= ab && !s.ok) : -1; return k < 0 ? null : { xi: j, si: k }; };
+  if (x && x.ss) { const g = a.map((y, j) => j).filter((j) => a[j].ss === x.ss), reihe = [...g.filter((j) => j > xi), ...g.filter((j) => j <= xi)]; for (const j of reihe) { const n = offen(j); if (n) return n; } }
+  let n = offen(xi, si + 1); for (let j = xi + 1; !n && j < a.length; j++) n = offen(j); return n;
+}
+function weiterSichtbar(xi, si) {
+  let finger = false; const abbruch = () => { finger = true; aufraeumen(); };
   const eingaben = ["touchstart", "pointerdown", "wheel", "keydown"];
   function aufraeumen() { for (const art of eingaben) window.removeEventListener(art, abbruch, true); }
   for (const art of eingaben) window.addEventListener(art, abbruch, { capture: true, passive: true, once: true });
-  let scrollY = window.scrollY;
-  const pruefen = () => {
-    if (finger || performance.now() > ende) return aufraeumen();
-    const el = document.querySelector('[data-k="reserve-' + xi + '-' + si + '"]'), u = document.querySelector(".unten");
-    if (!el || !u) return aufraeumen();
-    // Nach jedem Layout-Frame erneut prüfen: Timer und untere Leiste können nach dem Rendern noch wachsen.
-    const frei = u.getBoundingClientRect().top - 12, r = el.getBoundingClientRect();
-    if (r.bottom > frei) {
-      const dy = Math.min(r.bottom - frei, Math.max(0, r.top - 80));
-      if (dy > 0) { window.scrollBy({ top: dy, behavior: "auto" }); scrollY = window.scrollY; }
+  const ruecken = () => {
+    if (finger || !S.aktiv || S.dialog || S.ansicht !== "training") return;
+    const el = (k) => document.querySelector('[data-k="' + k + '"]'), hier = el("satz-" + xi + "-" + si), unten = document.querySelector(".unten"); if (!hier || !unten) return;
+    const kopf = document.querySelector(".training-kopf"), oben = (kopf ? Math.max(0, kopf.getBoundingClientRect().bottom) : 0) + 8, frei = unten.getBoundingClientRect().top - 12;
+    const r = hier.getBoundingClientRect(), n = S.aktiv.uebungen[xi] && S.aktiv.uebungen[xi].saetze[si] && S.aktiv.uebungen[xi].saetze[si].ok ? satzDanach(xi, si) : null;
+    const ziel = n && el("satz-" + n.xi + "-" + n.si), z = ziel && ziel.getBoundingClientRect();
+    let dy = 0;
+    if (z && z.top < oben) dy = z.top - oben; // Supersatz: zurück zum Partner darüber
+    else {
+      const bis = Math.max(r.bottom, z ? z.bottom : 0);
+      if (bis > frei) {
+        // neue Übung: ihre Karte von oben zeigen, sonst nur so weit wie nötig (der nächste Haken sitzt dann immer an derselben Stelle)
+        const fertigMit = n && n.xi !== xi && !hier.querySelector(".reserve");
+        dy = fertigMit ? el("ue-" + n.xi).getBoundingClientRect().top - oben : bis - frei;
+        // der eben abgehakte Satz und die Frage dazu bleiben sichtbar; auf kleinen Bildschirmen geht zur neuen Übung der nächste Satz vor
+        const halt = Math.max(0, r.top - oben); if (dy > halt) dy = fertigMit && z.bottom - halt > frei ? Math.min(dy, z.bottom - frei) : halt;
+      }
     }
-    if (Math.abs(window.scrollY - scrollY) > 2) return aufraeumen();
-    geplant = requestAnimationFrame(pruefen);
+    if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: document.documentElement.classList.contains("bewegt") ? "smooth" : "auto" });
   };
-  geplant = requestAnimationFrame(() => requestAnimationFrame(pruefen));
+  requestAnimationFrame(() => requestAnimationFrame(ruecken));
+  setTimeout(() => { ruecken(); aufraeumen(); }, 700); // Pausenleiste und Tastatur ändern die Höhe noch
 }
 
 // ab 3.110 (Fabian: Strong-Import legte englische Übungen ohne Bilder an): beim Start und nach dem Abgleich alle „eigen-imp-…“-Übungen
 // auf die passende deutsche Übung umziehen. Sätze und Verlauf bleiben, nur die Kennung in Trainings, Vorlagen, Plan, Notizen und im laufenden Training wechselt.
 function importReparatur() {
-  if (!Object.keys(KATALOG).length) return 0; const weg = {}, cache = {};
-  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && /^eigen-imp-/.test(e.id)) { delete cache[e.name]; const neu = importUebung(e.name, cache); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; }
+  if (!Object.keys(KATALOG).length) return 0; const weg = {};
+  for (const e of Object.values(S.db.uebungen)) if (e && !e.weg && !e.bleibt && !e.zu && /^eigen-imp-/.test(e.id)) { const neu = strongName(e.name) || importSicher(e.name); if (neu && !/^eigen-/.test(neu)) weg[e.id] = neu; } /* ab 3.177: nur sichere Treffer */
   if (!Object.keys(weg).length) return 0;
   const tausch = (o) => { let n = 0; if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) { if (typeof o[i] === "string" && weg[o[i]]) { o[i] = weg[o[i]]; n++; } else if (o[i] && typeof o[i] === "object") n += tausch(o[i]); } return n; }
     for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === "string" && weg[v]) { o[k] = weg[v]; n++; } else if (v && typeof v === "object") n += tausch(v);
@@ -1352,6 +1274,7 @@ function importReparatur() {
   for (const tr of Object.values(S.db.trainings)) if (tr && tausch(tr)) { tr.t = jetzt(); S.offen.add("t-" + monatVon(tr.start)); }
   for (const k of ["vorlagen", "notizen"]) for (const x of Object.values(S.db[k] || {})) if (x && tausch(x)) x.t = jetzt();
   if (S.db.plan && tausch(S.db.plan)) S.db.plan.t = jetzt(); if (S.aktiv) tausch(S.aktiv); if (S.db.notizen) tausch(S.db.notizen);
+  for (const e of Object.values(S.db.uebungen)) if (e && weg[e.zu]) { e.zu = weg[e.zu]; e.t = jetzt(); } // ab 3.186
   for (const id in weg) S.db.uebungen[id] = { id, weg: true, t: jetzt() };
   S.offen.add("stamm"); sichern(); return Object.keys(weg).length;
 }
@@ -1456,7 +1379,7 @@ function trNachtragen(ids) {
 
 // ab 3.115 (Nachtschicht): Favoriten. Stern neben der Muskelgruppe in der Übungsansicht (`einst.fav = { übungId: true }`, geht per Konto mit),
 // in der Übungsliste der Filter „Favoriten“ (nur sichtbar, wenn es welche gibt) und in der Übungswahl stehen Favoriten oben bei „Zuletzt benutzt“.
-function favoritenListe() { const f = (S.db && S.db.einst && S.db.einst.fav) || {}; return Object.keys(f).filter((id) => f[id] && uebung(id).name !== "Unbekannte Übung"); }
+function favoritenListe() { const f = (S.db && S.db.einst && S.db.einst.fav) || {}; return Object.keys(f).filter((id) => f[id] && !istUmgezogen(id) && uebung(id).name !== "Unbekannte Übung"); }
 function favoritenZahlen() {
   const z = {}, g = gemachtZahlen(); for (const id of favoritenListe()) { const k = (uebung(id).v && VARIANTEN[uebung(id).v] && VARIANTEN[uebung(id).v].length > 1 ? VARIANTEN[uebung(id).v][0] : id); z[id] = { fav: true, n: (g[k] || g[id] || {}).n || 0, zuletzt: (g[k] || g[id] || {}).zuletzt || 0 }; }
   return z;
@@ -1464,19 +1387,19 @@ function favoritenZahlen() {
 function favKnopf(id) {
   const an = !!((S.db.einst.fav || {})[id]);
   return h("button", { type: "button", class: "fav-knopf" + (an ? " an" : ""), "data-k": "fav-" + id, "aria-pressed": an ? "true" : "false", title: an ? "Aus Favoriten entfernen" : "Zu Favoriten",
-    onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; sichern(); render(); } }, ic("stern"), an ? "Favorit" : "Favorit?");
+    onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; S.db.einst.t = jetzt(); sichern(); render(); } }, ic("stern"), an ? "Favorit" : "Favorit?");
 }
 
 // ab 3.117: Vorlage duplizieren (zum Abwandeln, z. B. Push A → Push B). Kopie ohne Planzugehörigkeit, Name + „(Kopie)“.
 function vorlageDuplizieren(v) {
-  const id = neueId(), kopie = JSON.parse(JSON.stringify(v)); kopie.id = id; kopie.name = (v.name + " (Kopie)").slice(0, 40); kopie.t = jetzt(); delete kopie.plan; delete kopie.weg;
+  const id = neueId(), kopie = JSON.parse(JSON.stringify(v)); kopie.id = id; kopie.name = (v.name + " (Kopie)").slice(0, 40); kopie.t = jetzt(); delete kopie.plan; delete kopie.basis; delete kopie.weg;
   S.db.vorlagen[id] = kopie; sichern(); S.hinweis = "Kopie angelegt."; zeige("vorlage", { id });
 }
 
 // ab 3.119 (Nachtschicht, Vorbild JEFIT): optionale Plus-/Minus-Knöpfe unter dem Gewicht (Einstellungen › „Plus- und Minus-Knöpfe“, `einst.plusMinus`).
 // Schritt = Gewichtssprung der Übung (`gewichtsSchritt`); Ausgangswert ist das Feld, sonst der Vorschlag. In Pfund-Übungen ändert er das Pfundfeld um 5 lb.
 function gewichtSchritte(x, xi, s, si, v) {
-  const lb = istLb(x.u), u = uebung(x.u), schritt = lb ? 5 : gewichtsSchritt(u.geraet) || 2.5;
+  const lb = istLb(x.u), u = uebung(x.u), schritt = lb ? (eigenerSchritt(x.u) ? kgZuLb(eigenerSchritt(x.u)) : 5) : gewichtsSchritt(u.geraet, x.u) || 2.5;
   const aendern = (r) => {
     const kg0 = s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? zahl(v.kg) : 0, anz0 = lb ? kgZuLb(isFinite(kg0) ? kg0 : 0) : (isFinite(kg0) ? kg0 : 0);
     const neu = Math.max(0, Math.round((anz0 + r * schritt) * 100) / 100); s.kg = lb ? String(lbZuKg(neu)) : String(neu);

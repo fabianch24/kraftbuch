@@ -28,6 +28,7 @@ export function pubmedAus(xml) {
     const datum = (a.match(/<PubDate>([\s\S]*?)<\/PubDate>/) || [])[1] || "", jahr = +((datum.match(/(19|20)\d\d/) || [])[0] || 0);
     return { pmid: eins(a, /<PMID[^>]*>(\d+)<\/PMID>/), titel: eins(a, /<ArticleTitle>([\s\S]*?)<\/ArticleTitle>/), abstract,
       journal: eins(a, /<ISOAbbreviation>([\s\S]*?)<\/ISOAbbreviation>/) || eins(a, /<Title>([\s\S]*?)<\/Title>/), jahr,
+      zurueck: /RefType="RetractionIn"|>Retracted Publication</.test(a),
       autoren: autoren.length > 3 ? autoren.slice(0, 3).join(", ") + " u. a." : autoren.join(", "),
       doi: eins(a, /<ArticleId IdType="doi">([\s\S]*?)<\/ArticleId>/) || eins(a, /<ELocationID EIdType="doi"[^>]*>([\s\S]*?)<\/ELocationID>/),
       typen: [...a.matchAll(/<PublicationType[^>]*>([\s\S]*?)<\/PublicationType>/g)].map((m) => entity(m[1])) };
@@ -36,6 +37,7 @@ export function pubmedAus(xml) {
 // Vorauswahl ohne KI: nur Übersichtsarbeiten mit Abstract, keine Patienten, Kinder oder Tierversuche (spart Anfragen)
 const NICHT = /cancer|tumou?r|stroke|cardiac|heart failure|coronary|copd|pulmonary|kidney|renal|dialysis|diabet|hiv|parkinson|sclerosis|dementia|osteoarthritis|arthroplasty|fracture|surgery|injur|patient|rehabilitat|children|child|adolescen|paediatric|pediatric|youth|school|rats?\b|mice|mouse|pregnan|postpartum|sarcopeni|frail|obes|depress|schizophren|autism|cerebral palsy|spinal cord/i;
 export function vorfilter(a) {
+  if (a.zurueck) return "zurückgezogen";
   if (!a.abstract || a.abstract.length < 400) return "kein Abstract";
   if (!a.typen.some((t) => /meta-analysis|systematic review/i.test(t)) && !/meta-?analy|meta-?regression/i.test(a.titel)) return "keine Übersichtsarbeit";
   if (NICHT.test(a.titel)) return "Patienten, Kinder oder Tiere";
@@ -146,8 +148,23 @@ export async function lauf(K) {
       K.log("Rückschau ab " + (R.start || 0) + ": " + ids.length + " Treffer, " + neu.length + " neu");
     } catch (e) { K.log("Rückschau fehlgeschlagen: " + e.message); }
   }
+  // ab 3.205: einmal pro Suchlauf prüfen, ob eine gezeigte Arbeit inzwischen zurückgezogen wurde
+  let weg = 0;
+  if (gesucht) {
+    const alle = D.eintraege.map((e) => e.pmid);
+    for (let i = 0; i < alle.length; i += 50) {
+      try {
+        const r = await K.holen(EUTILS + "efetch.fcgi?db=pubmed&retmode=xml&rettype=abstract&id=" + alle.slice(i, i + 50).join(","));
+        for (const a of pubmedAus(await r.text())) {
+          const n = a.zurueck ? D.eintraege.findIndex((e) => e.pmid === a.pmid) : -1;
+          if (n >= 0) { D.eintraege.splice(n, 1); D.abgelehnt[a.pmid] = "zurückgezogen"; da.delete(a.pmid); weg++; bericht.push("Zurückgezogen und entfernt: " + a.pmid); }
+        }
+      } catch (e) { K.log("Rückzugsprüfung fehlgeschlagen: " + e.message); }
+      await K.warte(400);
+    }
+  }
   const ohneEnglisch = () => D.eintraege.filter((e) => !e.en && (e.enVersuche || 0) < MAX_VERSUCHE);
-  if (!aufgaben.length && !ohneEnglisch().length) { K.log("Nichts zu tun."); if (gesucht || rueckschau) { if (gesucht) D.gesucht = new Date(K.jetzt()).toISOString(); K.schreibe(zielDatei, D); } return { neu: 0, bericht }; }
+  if (!aufgaben.length && !ohneEnglisch().length) { K.log("Nichts zu tun."); if (gesucht || rueckschau) { if (gesucht) D.gesucht = new Date(K.jetzt()).toISOString(); K.schreibe(zielDatei, D); } return { neu: weg, bericht }; }
   // Titel und Abstracts in Blöcken holen (PubMed erlaubt 3 Anfragen pro Sekunde ohne Schlüssel)
   const artikel = new Map();
   for (let i = 0; i < aufgaben.length; i += 20) {
@@ -184,7 +201,7 @@ export async function lauf(K) {
   D.stand = new Date(K.jetzt()).toISOString(); if (gesucht) D.gesucht = D.stand;
   K.schreibe(zielDatei, D);
   K.log("Fertig: " + neu + " neu, " + D.eintraege.length + " insgesamt, " + Object.keys(D.offen).length + " offen.");
-  return { neu: neu + englische, bericht };
+  return { neu: neu + englische + weg, bericht };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {

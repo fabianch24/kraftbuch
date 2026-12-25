@@ -60,9 +60,17 @@ function fotoOben(uid) { const o = ls.get("kb-fotos-oben", null); return new Set
 function fotoObenMerken(uid, id, weg) { const s = fotoOben(uid); if (weg) s.delete(id); else s.add(id); ls.set("kb-fotos-oben", { uid, ids: [...s] }); }
 
 /* Speichern, Löschen, Posten */
+function essenWerteFehler(D) {
+  for (const [key, name, max] of [["eiweiss", "Eiweiß", 400], ["kcal", "Kalorien", 5000], ["kh", "Kohlenhydrate", 600], ["fett", "Fett", 400]]) {
+    const roh = String(D[key] == null ? "" : D[key]).trim(), n = Math.round(zahl(roh));
+    if (roh && !(n >= 0 && n <= max)) return name + ": bitte eine Zahl bis " + max + " eintragen.";
+  }
+  return null;
+}
 async function essenSpeichern(D) {
   if (D.laeuft || D.bildLaedt) return;
   if (D.posten && S.nutzer) { if (!feedDarf(() => essenSpeichern(D))) return; if (unzulaessig(D.notiz)) { D.fehler = FILTER_TEXT; return render(); } } // ab 3.147
+  const zuViel = essenWerteFehler(D); if (zuViel) { D.fehler = zuViel; return render(); } // ab 3.190: vorher verschwand eine unmögliche Zahl still
   const id = D.id || neueId(), alt = S.db.essen[id] || {}, zeit = D.zeit || jetzt();
   const e = { id, t: jetzt(), zeit, art: ESSEN_ART_NAME[D.art2] ? D.art2 : essenArtZuZeit(zeit) };
   const notiz = String(D.notiz || "").trim().slice(0, 500); if (notiz) e.notiz = notiz;
@@ -74,15 +82,15 @@ async function essenSpeichern(D) {
   if (D.bild) {
     e.foto = true; FOTOS.set(id, D.bild);
     await fotoIdb("put", id, D.bild).catch(() => {});
-    if (D.bild !== D.bildVorher && S.nutzer) { fotoObenMerken(S.nutzer.uid, id, true); S.offen.add("foto-" + id); }
-  } else if (alt.foto && D.bildVorher) fotoWeg(id); // Foto entfernt
+    const ich = ichVorab(); if (D.bild !== D.bildVorher) { if (alt.foto) e.fotoT = jetzt(); /* ab 3.191: andere Geräte laden das neue Foto */ if (ich) { fotoObenMerken(ich.uid, id, true); S.offen.add("foto-" + id); } } else if (alt.fotoT) e.fotoT = alt.fotoT;
+  } else if (alt.foto && (D.bildVorher || D.bildWeg)) fotoWeg(id); // Foto entfernt
+  else if (alt.foto) { e.foto = true; if (alt.fotoT) e.fotoT = alt.fotoT; } // ab 3.190: Foto noch nicht geladen (zweites Gerät, ohne Netz), Bearbeiten darf es nicht verlieren
   S.db.essen[id] = e; sichern("essen");
   S.dialog = null;
   if (D.posten && S.nutzer) { await essenPosten(id); if (S.ansicht !== "feed") zeige("feed"); } else { S.hinweis = D.id ? "Mahlzeit geändert." : "Mahlzeit gespeichert."; render(); }
 }
 function fotoWeg(id) {
-  FOTOS.delete(id); fotoIdb("del", id).catch(() => {}); S.offen.delete("foto-" + id);
-  if (S.nutzer && FB.fs) FB.fs.deleteDoc(dok("foto-" + id)).catch(() => {});
+  FOTOS.delete(id); fotoIdb("del", id).catch(() => {}); S.offen.add("foto-" + id); // ab 3.191: hochladen löscht es online, auch wenn gerade kein Netz da ist
 }
 function essenLoeschen(id) {
   const e = S.db.essen[id]; if (!e) return;
@@ -192,11 +200,13 @@ function essenDialog(D, zu) {
   feld.value = D.notiz || "";
   return [h("h2", null, D.id ? "Mahlzeit bearbeiten" : "Mahlzeit eintragen"),
     D.bild ? h("div", { class: "stapel eng" }, h("img", { class: "post-bild", src: D.bild, alt: "Foto der Mahlzeit", "data-k": "essen-vorschau" }),
-      knopf("Foto entfernen", () => { D.bild = null; D.posten = false; render(); }, "essen-foto-weg", "text-knopf rot"), essenKiTeil(D)) /* ab 3.94 KI schätzt Nährwerte */
+      knopf("Foto entfernen", () => { D.bild = null; D.bildWeg = true; D.posten = false; render(); }, "essen-foto-weg", "text-knopf rot"), essenKiTeil(D)) /* ab 3.94 KI schätzt Nährwerte */
       : essenFotoWahl(D, [ic("kamera"), D.bildLaedt ? "Foto wird vorbereitet …" : "Foto hinzufügen"], "essen-dlg-foto").map((x) => (x.tagName === "BUTTON" ? (x.classList.add("zweit", "breit"), x) : x)),
-    h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Mahlzeit" }, ESSEN_ARTEN.map(([w, t]) => h("button", { type: "button", "data-k": "essen-art-" + w, "aria-pressed": D.art2 === w ? "true" : "false", onclick: () => { D.art2 = w; render(); } }, t))),
+    h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Mahlzeit" }, ESSEN_ARTEN.map(([w, t]) => h("button", { type: "button", "data-k": "essen-art-" + w, "aria-pressed": D.art2 === w ? "true" : "false", onclick: () => { D.art2 = w; D.artGewaehlt = true; render(); } }, t))),
     h("label", { class: "stapel eng" }, h("span", { class: "klein leise" }, "Wann"), h("input", { type: "datetime-local", class: "suche", "data-k": "essen-zeit", value: zeitWert, max: (() => { const d = new Date(jetzt() + 3600000); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); })(),
-      onchange: (e) => { const t = new Date(e.target.value).getTime(); if (Number.isFinite(t)) D.zeit = Math.min(t, jetzt() + 3600000); } })),
+      onchange: (e) => { const t = new Date(e.target.value).getTime(); if (!Number.isFinite(t)) return; D.zeit = Math.min(t, jetzt() + 3600000);
+        if (D.id || D.artGewaehlt) return; D.art2 = essenArtZuZeit(D.zeit); // ab 3.190: Mahlzeit passt zur Zeit; ohne Neuzeichnen, sonst schließt sich das Zeitrad am iPhone
+        e.target.closest("label").parentNode.querySelectorAll('[data-k^="essen-art-"]').forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-k") === "essen-art-" + D.art2 ? "true" : "false")); } })),
     feld,
     eiweissFeld(D), /* ab 3.53 */
     mitWemTeil(D),

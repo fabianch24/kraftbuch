@@ -19,13 +19,13 @@ const lese = (f) => JSON.parse(fs.readFileSync(path.join(HIER, f), 'utf8'));
 const dict = { ...lese('src/i18n_en.json'), ...lese('src/i18n_fix.json') };
 const deutsch = new Set(), englisch = new Set();
 for (const k of Object.keys(dict)) woerter(k).forEach((w) => deutsch.add(w.toLowerCase()));
-for (const f of fs.readdirSync(path.join(HIER, 'src')).filter((f) => /^\d\d-.*\.js$/.test(f))) {
+for (const f of fs.readdirSync(path.join(HIER, 'src')).filter((f) => /^\d\d-.*\.js$/.test(f) && !/import-namen/.test(f)) /* Namensliste für den Import enthält englische Namen */) {
   const s = fs.readFileSync(path.join(HIER, 'src', f), 'utf8');
   for (const m of s.matchAll(/"((?:[^"\\\n]|\\.)*)"/g)) if (/[ äöüÄÖÜß]/.test(m[1]) && !/^[a-z0-9\- .#_]+$/.test(m[1])) woerter(m[1]).forEach((w) => deutsch.add(w.toLowerCase()));
 }
 for (const v of Object.values(dict)) woerter(v).forEach((w) => englisch.add(w.toLowerCase()));
 // Gleich in beiden Sprachen oder Eigennamen
-for (const w of 'kraftbuch training google apple health netlify strong hevy gym kg lb km min sek kcal deutsch english ok app pdf csv txt ki ai pro plank dips push pull fabian iphone ipad android pc qr link foto video push tutorial rpe rir hiit trx sz mo sag quad'.split(' ')) englisch.add(w);
+for (const w of 'kraftbuch training google apple health netlify strong hevy gym kg lb km min sek kcal deutsch english ok app pdf csv txt ki ai pro plank dips push pull belt pendulum fabian iphone ipad android pc qr link foto video push tutorial rpe rir hiit trx sz mo sag quad problem'.split(' ')) englisch.add(w);
 const istDeutsch = (w) => /[äöüÄÖÜß]/.test(w) || (deutsch.has(w.toLowerCase()) && !englisch.has(w.toLowerCase()));
 
 const funde = new Map(); // Text -> wo

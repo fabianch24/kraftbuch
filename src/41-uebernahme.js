@@ -101,7 +101,7 @@ async function uebernehmen() {
     }
     schritt = "Fotos";
     for (const [name, d] of Object.entries(D)) if (name.startsWith("foto-")) { const z = dok(name); if (!(await FB.fs.getDoc(z)).exists()) await FB.fs.setDoc(z, d); }
-    ls.set("kb-db", S.db); S.offen.add("stamm"); offenMerken();
+    umziehen(); ls.set("kb-db", S.db); S.offen.add("stamm"); offenMerken();
     // 2. Zuordnung alt -> neu ablegen (Freunde schlagen hier nach), dann eigene Posts
     schritt = "Zuordnung";
     const zu = FB.fs.doc(FB.db, "uebernahme", altUid);

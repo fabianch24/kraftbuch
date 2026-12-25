@@ -1,5 +1,11 @@
 /* ---------- Ansichten ---------- */
 const $app = document.getElementById("app");
+// ab 3.177: lange Namen brechen um, statt am schmalen Handy abgeschnitten zu sein. Die Höhe folgt dem Text (field-sizing kennt iOS erst ab 26).
+function titelFeld(k, label, wert, fn) {
+  const hoch = (t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
+  const t = h("textarea", { class: "titel-eingabe", rows: "1", "data-k": k, "aria-label": label, value: wert, onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } }, oninput: (e) => { hoch(e.target); fn(e.target.value.replace(/\s*\n\s*/g, " ")); } });
+  requestAnimationFrame(() => hoch(t)); return t;
+}
 const knopf = (text, onclick, k, cls) => h("button", { type: "button", class: "knopf " + (cls || ""), "data-k": k, onclick }, text);
 const leer = (text) => h("p", { class: "leer" }, text);
 // ab 3.142 (Nachtschicht): Löschen erst beim zweiten Tippen, wie bei Mahlzeiten und Fotos. id sagt, was gefragt wird.
@@ -58,7 +64,8 @@ S.stapel = [];
 try { history.scrollRestoration = "manual"; } catch (e) {}
 function zeige(ansicht, para, o) {
   o = o || {};
-  S.wegFrage = null;
+  if (breit()) [ansicht, para, o] = breitZiel(ansicht, para || {}, o); // ab 3.206: Liste neben Einzelheiten
+  S.wegFrage = null; if (ansicht !== "mehr") S.sicherung = null;
   if (ansicht === "plan" && !o.zurueck) { S.planAnpassen = S.planMehr = false; delete S.planSanft; } // ab 3.152: Plan erstellen beginnt ruhig
   if (S.trEdit && (ansicht !== "tr" || (para && para.id !== S.trEdit))) S.trEdit = null; // ab 3.115: Bearbeiten endet beim Verlassen
   posMerken();
@@ -173,13 +180,45 @@ function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
   if (metas.length === 2) { metas[0].content = E.modus === "dunkel" ? "#0F1114" : "#F5F4F0"; metas[1].content = E.modus === "hell" ? "#F5F4F0" : "#0F1114"; }
 }
 const FARBEN = [["blau", "Blau", "#2F6BEA"], ["violett", "Violett", "#5856D6"], ["pink", "Pink", "#D11A5B"], ["orange", "Orange", "#C25400"], ["gruen", "Grün", "#1D7A3A"], ["tuerkis", "Türkis", "#00798A"], ["grafit", "Grafit", "#3A3A44"]];
-function render() {
+// ab 3.208: Ein Programmfehler kostet höchstens die eine Ansicht. Geht gar nichts mehr, kommt die Notfall-Seite (02-fehler.js) statt Weiß.
+function render() { try { zeichnen(); } catch (e) { fehlerMerken(e); notfallZeigen(); } }
+function sicher(was, sonst) { try { return was(); } catch (e) { fehlerMerken(e); return sonst && sonst(); } }
+function fehlerKarte() {
+  return [h("section", { class: "karte stapel", "data-k": "fehler-karte", role: "alert" }, h("h2", null, zwei("Diese Ansicht geht gerade nicht", "This screen is not working right now")),
+    h("p", null, zwei("Deine Daten sind gespeichert und wurden nicht verändert.", "Your data is saved and was not changed.")),
+    S.ansicht === "training" ? knopf(zwei("Neu laden", "Reload"), () => location.reload(), "fehler-neu", "haupt breit") : knopf(zwei("Zum Start", "Go to start"), () => { S.dialog = null; zeige("training"); }, "fehler-start", "haupt breit"),
+    knopf(zwei("Sicherung speichern", "Save backup"), () => sicherungSpeichern().catch((e) => { fehlerMerken(e); notfallDatei(); }), "fehler-sicherung", "zweit breit"),
+    KONTAKT ? knopf(zwei("Problem melden", "Report a problem"), problemMelden, "fehler-melden", "zweit breit") : null)];
+}
+function problemMelden() { S.dialog = { art: "problem" }; render(); }
+function problemTeil(zu) {
+  const text = meldungText();
+  return [h("h2", null, zwei("Problem melden", "Report a problem")),
+    h("p", { class: "klein" }, zwei("Das steht in der E-Mail. Sie geht erst ab, wenn du sie selbst abschickst.", "This goes into the email. Nothing is sent until you send it yourself.")),
+    h("pre", { class: "meldung-text", "data-k": "problem-text", tabindex: "0", translate: "no" }, text),
+    h("p", { class: "klein leise" }, zwei("An: ", "To: ") + KONTAKT),
+    h("a", { class: "knopf haupt breit", "data-k": "problem-mail", href: meldungAdresse(KONTAKT, text) }, zwei("E-Mail öffnen", "Open email")),
+    navigator.clipboard ? knopf(zwei("Text kopieren", "Copy text"), () => navigator.clipboard.writeText(text).then(() => { S.dialog = null; S.hinweis = zwei("Kopiert.", "Copied."); render(); }).catch(() => {}), "problem-kopieren", "zweit breit") : null,
+    knopf(zwei("Schließen", "Close"), zu, "problem-zu", "zweit breit")];
+}
+// ab 3.208: einmal sagen, wenn beim Öffnen etwas beschädigt war
+function defektKarte() {
+  if (!ls.get("kb-defekt-neu", false)) return null;
+  return h("section", { class: "karte stapel", "data-k": "defekt-karte", role: "alert" }, h("h2", null, zwei("Ein Teil deiner Daten war beschädigt", "Some of your data was damaged")),
+    h("p", { class: "klein" }, S.dbUnlesbar ? zwei("Der gespeicherte Stand ließ sich nicht lesen. Speichere ihn als Datei. Hast du eine ältere Sicherung, lade sie in den Einstellungen.", "The saved data could not be read. Save it as a file. If you have an older backup, load it in Settings.")
+      : zwei("Die betroffenen Einträge werden nicht angezeigt. Sie sind aufgehoben und stehen mit in der Sicherungsdatei.", "The affected entries are hidden. They are kept and included in the backup file.")),
+    h("div", { class: "zeile umbruch" }, knopf(zwei("Sicherung speichern", "Save backup"), () => sicherungSpeichern().catch(() => notfallDatei()), "defekt-sicherung", "klein haupt"),
+      KONTAKT ? knopf(zwei("Problem melden", "Report a problem"), problemMelden, "defekt-melden", "klein zweit") : null,
+      knopf(zwei("Verstanden", "Got it"), () => { ls.del("kb-defekt-neu"); render(); }, "defekt-ok", "klein zweit")));
+}
+function zeichnen() {
+  rekFrisch = false; // ab 3.196: Rekorde neu prüfen
   aussehenSetzen(); S.aktualisieren = null; // Ziehen zum Aktualisieren setzt die Ansicht selbst (Feed, Profil)
   S.frischJetzt = S.frisch; S.frisch = null; // gerade abgehakter Satz leuchtet nur in diesem Durchgang auf (ab 3.6)
   if (S.ansicht === "fortschritt" && S.para.teil === "freunde") { S.ansicht = "feed"; } // ab 3.19 gehören Freunde zum Feed
   if (S.ansicht === "feed" && S.para.teil === "freunde") { S.ansicht = "profil"; S.para = {}; } // ab 3.26: statt „Aktivität“ das Profil
-  const a = S.ansicht, inhalt = a === "verlauf" || a === "fortschritt" ? viewFortschritt() : a === "tr" ? viewTraining() : a === "uebungen" ? viewUebungen() : a === "uebung" ? viewUebung()
-    : a === "vorlage" ? viewVorlage() : a === "mehr" ? viewMehr() : a === "studien" ? viewStudien() : a === "plan" ? viewPlan() : a === "meinplan" ? viewMeinPlan() : a === "feed" ? viewFeed() : a === "essen" ? viewEssen() : a === "profil" ? viewProfil() : a === "freund" ? viewFreundProfil() : a === "rueckblick" ? viewRueckblick() : a === "laufen" ? viewLaufen() : a === "recht" ? viewRecht() : S.aktiv ? viewAktiv() : viewStart();
+  const a = S.ansicht, inhalt = sicher(() => a === "verlauf" || a === "fortschritt" ? viewFortschritt() : a === "tr" ? viewTraining() : a === "uebungen" ? uebungenBreit() : a === "uebung" ? viewUebung()
+    : a === "vorlage" ? viewVorlage() : a === "mehr" ? viewMehr() : a === "studien" ? viewStudien() : a === "plan" ? viewPlan() : a === "meinplan" ? viewMeinPlan() : a === "feed" ? viewFeed() : a === "essen" ? viewEssen() : a === "profil" ? viewProfil() : a === "freund" ? viewFreundProfil() : a === "rueckblick" ? viewRueckblick() : a === "laufen" ? viewLaufen() : a === "recht" ? viewRecht() : S.aktiv ? viewAktiv() : viewStart(), fehlerKarte);
   // Ab 3.26 fünf Reiter wie in den großen Apps (Instagram, Strava, Hevy): Studien und Einstellungen stehen im Profil
   const tabs = [["training", "Training", "hantel"], ["fortschritt", "Fortschritt", "kurve"], ["feed", "Freunde", "leute"], ["uebungen", "Übungen", "liste"], ["profil", "Profil", "person"]];
   if (laufenAn() || a === "laufen") tabs.splice(2, 0, ["laufen", "Laufen", "laufen"]); // ab 3.125: Zusatz „Laufen“ als eigener Bereich im Menü
@@ -187,19 +226,20 @@ function render() {
   // Bewegung (ab 3.6): Auftritte nur beim Wechsel, nicht bei jedem Neuzeichnen (render baut alles neu)
   const rein = S.neuAnsicht, rueckNeu = !!S.rueck && S.rueck !== S.rueckVorher, dialogNeu = !!S.dialog && S.dialog !== S.dialogVorher, timerNeu = !!S.timer && S.timer !== S.timerVorher, hinweisNeu = !!S.hinweis && S.hinweis !== S.hinweisVorher;
   S.neuAnsicht = false; S.dialogVorher = S.dialog; S.timerVorher = S.timer; S.hinweisVorher = S.hinweis; S.rueckVorher = S.rueck;
-  const dlg = S.dialog ? dialog() : null, tl = S.timer ? timerLeiste() : null;
+  const dialogWar = !!$app.querySelector("[role=dialog]"), fokusWar = fokusMerken(); S.dialogZu = null;
+  const dlg = S.dialog ? sicher(dialog, () => { S.dialog = null; return null; }) : null, tl = S.timer ? sicher(timerLeiste) : null;
   if (dlg && dialogNeu) dlg.classList.add("neu"); if (tl && timerNeu) tl.classList.add("neu");
   // Ab 3.26: Scrollstellen in Dialogen und Listen und schon geladene Bilder bleiben beim Neuzeichnen erhalten (kein Springen, kein Flackern)
-  const altScroll = new Map(); for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer")) if (el.scrollTop > 0 || el.scrollLeft > 0) altScroll.set(el.getAttribute("data-k") || el.className, [el.scrollTop, el.scrollLeft]);
+  const altScroll = new Map(); for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) if (el.scrollTop > 0 || el.scrollLeft > 0) altScroll.set(el.getAttribute("data-k") || el.className, [el.scrollTop, el.scrollLeft]);
   const altBilder = new Map(); for (const el of $app.querySelectorAll("img[src]")) if (el.complete && el.naturalWidth) altBilder.set(el.getAttribute("src"), el);
   const neu = [
-    h("main", { class: "seite" + (S.aktiv && S.ansicht === "training" ? " im-training" : "") + (rein ? " rein r-" + (S.richtung || "reiter") : "") }, inhalt),
-    S.hinweis ? h("div", { class: "hinweis" + (hinweisNeu ? " neu" : "") + (S.rueck ? " mit-rueck" : ""), role: "status", "data-k": "hinweis" }, S.hinweis, S.rueck ? h("button", { type: "button", class: "rueck-knopf", "data-k": "rueckgaengig", onclick: rueckgaengig }, "Rückgängig") : null) : null, /* ab 3.88 */
+    h("main", { class: "seite" + (S.aktiv && S.ansicht === "training" ? " im-training" : "") + (breit() ? " s-" + a + (["fortschritt", "verlauf", "uebungen", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "studien"].includes(a) || (a === "training" && !S.aktiv && !ganzNeu()) ? " weit" : "") : "") + (rein ? " rein r-" + (S.richtung || "reiter") : "") }, a === "training" && !S.aktiv ? defektKarte() : null, inhalt),
+    S.hinweis ? h("div", { class: "hinweis" + (hinweisNeu ? " neu" : "") + (S.rueck ? " mit-rueck" : ""), "data-k": "hinweis" }, S.hinweis, S.rueck ? h("button", { type: "button", class: "rueck-knopf", "data-k": "rueckgaengig", onclick: rueckgaengig }, "Rückgängig") : null) : null, /* ab 3.88 */
     h("div", { class: "unten" + (rein ? " rein" : "") },
       S.aktiv && S.ansicht !== "training" ? h("button", { type: "button", class: "laeuft", "data-k": "zum-training", onclick: () => zeige("training") }, h("span", { class: "punkt" }), h("span", { class: "dehn" }, S.aktiv.name), h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - S.aktiv.start) / 1000))) : null,
       tl,
       // KI als kleiner runder Punkt unten rechts (ab 3.19, Fabian: „wie bei der KI von Mediamarkt als Icon“), nicht während des Trainings
-      (S.ansicht === "training" && S.aktiv) || (S.ansicht === "laufen" && S.laufAuf) || S.ansicht === "plan" /* ab 3.152: dort steht unten „Plan übernehmen“ */ || (S.ansicht === "training" && ganzNeu()) /* ab 3.164: verdeckte beim ersten Öffnen „Bearbeiten“ */ ? null : h("button", { type: "button", class: "ki-punkt", "data-k": "ki-punkt", "aria-label": "Frag die Studien (KI)", onclick: () => { S.dialog = { art: "ki" }; render(); setTimeout(() => { const f = document.querySelector("[data-k=studien-frage]"); if (f && matchMedia("(pointer: fine)").matches) f.focus(); }); } }, ic("funken")),
+      (S.ansicht === "training" && S.aktiv) || (S.ansicht === "laufen" && S.laufAuf) || S.ansicht === "plan" /* ab 3.152: dort steht unten „Plan übernehmen“ */ || (S.ansicht === "vorlage" && breit()) /* ab 3.207: verdeckte die Sammlung */ || (S.ansicht === "training" && ganzNeu()) /* ab 3.164: verdeckte beim ersten Öffnen „Bearbeiten“ */ ? null : h("button", { type: "button", class: "ki-punkt", "data-k": "ki-punkt", "aria-label": "Frag die Studien (KI)", onclick: () => { S.dialog = { art: "ki" }; render(); setTimeout(() => { const f = document.querySelector("[data-k=studien-frage]"); if (f && matchMedia("(pointer: fine)").matches) f.focus(); }); } }, ic("funken")),
       h("nav", { class: "tabs", "aria-label": "Bereiche" }, tabs.map(([id, name, icon]) => h("button", { type: "button", "data-k": "tab-" + id, "aria-current": aktivTab === id ? "page" : null, onclick: () => reiterTippen(id, aktivTab) },
         id === "profil" ? profilBildKlein() : ic(icon), h("span", null, name)))),
       S.aktiv && S.ansicht === "training" ? tastLeiste() : null),
@@ -207,11 +247,14 @@ function render() {
   requestAnimationFrame(() => { const u = $app.querySelector(".unten"); if (u) { document.documentElement.style.setProperty("--unten-h", u.offsetHeight + "px"); if (window.ResizeObserver && !window.__kbUntenRO) { window.__kbUntenRO = new ResizeObserver(() => { const x = document.querySelector(".unten"); if (x) document.documentElement.style.setProperty("--unten-h", x.offsetHeight + "px"); }); } if (window.__kbUntenRO) { window.__kbUntenRO.disconnect(); window.__kbUntenRO.observe(u); } } }); // ab 3.110.1: Platz unter dem Inhalt = Höhe der schwebenden Leisten
   for (const t of neu) for (const img of t.querySelectorAll ? t.querySelectorAll("img[src]") : []) { const alt = altBilder.get(img.getAttribute("src"));
     if (alt && alt !== img && !img.isConnected) { alt.className = img.className; alt.alt = img.alt; img.replaceWith(alt); altBilder.delete(img.getAttribute("src")); } }
+  if (dlg) for (const t of neu) if (t !== dlg && t.tagName !== undefined && !t.classList.contains("hinweis")) t.inert = true; // ab 3.193: hinter dem Fenster nichts anwählbar
   $app.replaceChildren(...neu);
-  for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
+  for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
   sperreSetzen(!!S.dialog);
   if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(() => { S.hinweis = null; S.rueck = null; const el = document.querySelector("[data-k=hinweis]"); if (el) el.remove(); }, Array.isArray(S.hinweis) ? 6000 : 3500); } /* ab 3.88: mit Rückgängig länger */
   zeichneUhren(); wachHalten(); uebersetzen($app);
+  fokusSetzen($app, fokusWar, !!rein, dialogWar);
+  if (hinweisNeu) { const el = $app.querySelector("[data-k=hinweis]"); if (el) ansage([...el.childNodes].filter((n) => !(n.classList && n.classList.contains("rueck-knopf"))).map((n) => n.textContent).join(" ")); }
   if (S.startY != null) { const y = S.startY; S.startY = null; scrollZu(y); } // nach dem Neuladen an dieselbe Stelle
   S.posKeyAktuell = posKey();
 }
@@ -243,11 +286,12 @@ function timerLeiste() {
 /* Start: Vorlagen und leeres Training */
 function viewStart() {
   const vorlagen = lebend(S.db.vorlagen).sort((a, b) => (a.plan ? 0 : 1) - (b.plan ? 0 : 1) || a.name.localeCompare(b.name, "de"));
-  const P = aktiverPlan(), naechste = P ? S.db.vorlagen[P.tage[(P.naechster || 0) % P.tage.length]] : null;
+  const P = aktiverPlan(), naechste = P ? planNaechster(P) : null;
   const mitPlan = !!(naechste && !naechste.weg);
   const planTeil = naechste && !naechste.weg ? h("article", { class: "kachel held farbe-" + farbeVon(naechste), "data-k": "naechstes" },
-    h("div", { class: "zeile" }, h("span", { class: "klein fett leise dehn" }, "Als Nächstes in deinem Plan"),
+    h("div", { class: "zeile" }, h("span", { class: "klein fett leise dehn" }, heuteTrainiert() ? "Nächstes Mal (heute schon trainiert)" : "Als Nächstes in deinem Plan"),
       h("button", { type: "button", class: "text-knopf hell", "data-k": "plan-ansehen", onclick: () => zeige("meinplan") }, "Ganzer Plan")), h("h2", { class: "gross-titel" }, naechste.name),
+    h("p", { class: "klein leise", "data-k": "naechstes-wann" }, planStelle(P, naechste)), pausenZeile(),
     h("p", { class: "klein leise" }, naechste.uebungen.map((x) => uebung(x.u).name).join(" · ")),
     h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, dauerSchaetzung(sanftVorlage(naechste)) + (sanftFuer(naechste) ? " · sanfter Anfang" : "")), kurzKnopf(sanftVorlage(naechste)), knopf("Starten", () => starteTraining(naechste), "naechstes-start", "weiss")), kurzWahl(sanftVorlage(naechste)))
     : h("article", { class: "kachel held farbe-2", "data-k": "plan-cta" }, h("h2", { class: "gross-titel" }, "Dein Trainingsplan"),
@@ -255,28 +299,31 @@ function viewStart() {
       h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "weiss")));
   return [
     h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training")),
-    ...(ganzNeu() ? [einstiegKarte()] : [ // ab 3.150: beim ersten Öffnen nur die Frage, womit man anfangen will
+    ...(breit() && !ganzNeu() ? [leichtKarte(true), spalten([wochenKarte(), ...(mitPlan ? [planTeil, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()] : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]), neuKarte(), laufStartKnopf(), einHinweis(speicherKarte(), leichtKarte(false), monatKarte(), sicherungKarte())],
+      [erholungKarte(), ...vorlagenTeil(vorlagen, mitPlan, false), h("div", { class: "neben" }, essenTeil(), mobilityTeil())])] : [...(ganzNeu() ? [einstiegKarte()] : [ // ab 3.150: beim ersten Öffnen nur die Frage, womit man anfangen will
     leichtKarte(true), // ab 3.54: laufende leichte Woche oben
     wochenKarte(), // ab 3.34 statt der Zeile „Diese Woche …“
     // ab 3.24: Mit Plan ist „Als Nächstes“ die Hauptaktion, ohne Plan das leere Training (vor der Plan-Karte)
     ...(mitPlan ? [planTeil, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()]
       : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]) /* ab 3.80 Vorschlag für heute direkt unter dem Start-Knopf */ ]),
     neuKarte(), // ab 3.50; ab 3.130 unter der Hauptaktion, damit „Starten“ ohne Scrollen sichtbar ist
-    laufenAn() ? knopf([ic("laufen"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "start-lauf", "zweit breit") : null, // ab 3.125
+    laufStartKnopf(), // ab 3.125
     einHinweis(speicherKarte(), leichtKarte(false), monatKarte(), sicherungKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
     erholungKarte(), // ab 3.39: nach der Hauptaktion, vor den Vorlagen
-    ...vorlagenTeil(vorlagen, mitPlan), // ab 3.24 vor „Essen heute“ (Training ist die Hauptsache der Seite), ab 3.153 mit Plan eingeklappt
-    h("div", { class: "neben" }, essenTeil(), mobilityTeil()),
+    ...vorlagenTeil(vorlagen, mitPlan, ganzNeu() && vorlagen.every((v) => v.id.startsWith("start-"))), // ab 3.24 vor „Essen heute“ (Training ist die Hauptsache der Seite), ab 3.153 mit Plan eingeklappt, ab 3.200 auch beim ersten Öffnen
+    h("div", { class: "neben" }, essenTeil(), mobilityTeil())]),
   ];
 }
+function laufStartKnopf() { return laufenAn() ? knopf([ic("laufen"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "start-lauf", "zweit breit") : null; }
 // ab 3.153 (Fabian: „was zu viel ist, was verwirrend ist“): Mit Plan steht der nächste Tag schon oben, die Vorlagen (dieselben Plan-Tage noch einmal) sind
 // deshalb eine Zeile zum Aufklappen. Ob offen oder zu, merkt sich das Gerät (kb-vorlagen-auf). Ohne Plan wie bisher.
-function vorlagenTeil(vorlagen, mitPlan) {
-  const auf = !mitPlan || ls.get("kb-vorlagen-auf", false), um = () => { ls.set("kb-vorlagen-auf", !auf); if (auf) S.bibAuf = false; render(); };
+// ab 3.200: ebenso beim allerersten Öffnen, solange es nur die drei mitgelieferten gibt (sie standen neben „Womit willst du anfangen?“ als weitere Wahl).
+function vorlagenTeil(vorlagen, mitPlan, neu) {
+  const auf = !(mitPlan || neu) || ls.get("kb-vorlagen-auf", false), um = () => { ls.set("kb-vorlagen-auf", !auf); if (auf) S.bibAuf = false; render(); };
   if (!auf) return [h("div", { class: "neben" }, h("section", { class: "neben-zeile" }, h("button", { type: "button", class: "neben-haupt", "data-k": "vorlagen-auf", "aria-expanded": "false", onclick: um },
-    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Vorlagen"), h("span", { class: "klein leise" }, "Deine Trainingstage, eigene und fertige Vorlagen")), ic("rechts"))))];
+    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Vorlagen"), h("span", { class: "klein leise" }, neu ? "Eigene anlegen oder fertige nehmen" : "Deine Trainingstage, eigene und fertige Vorlagen")), ic("rechts"))))];
   return [h("div", { class: "zeile abstand" },
-    mitPlan ? h("h2", { class: "dehn" }, h("button", { type: "button", class: "titel-klapp", "data-k": "vorlagen-auf", "aria-expanded": "true", onclick: um }, h("span", null, "Vorlagen"), ic("hoch"))) : h("h2", { class: "dehn" }, "Vorlagen"),
+    mitPlan || neu ? h("h2", { class: "dehn" }, h("button", { type: "button", class: "titel-klapp", "data-k": "vorlagen-auf", "aria-expanded": "true", onclick: um }, h("span", null, "Vorlagen"), ic("hoch"))) : h("h2", { class: "dehn" }, "Vorlagen"),
     h("button", { type: "button", class: "text-knopf", "data-k": "vorlagen-bib", onclick: () => { S.bibAuf = !S.bibAuf; render(); } }, "Fertige"), h("button", { type: "button", class: "text-knopf", "data-k": "vorlage-neu", onclick: () => neueVorlage() }, "Neue Vorlage")),
     bibliothekTeil(), // ab 3.75
     vorlagen.length ? vorlagenGruppiert(vorlagen) : leer("Noch keine Vorlagen. Erstell einen Plan, leg eine Vorlage an oder speichere ein Training als Vorlage.")];
@@ -319,6 +366,34 @@ function dauerSchnitt(v) {
 const dauerSchaetzung = (v) => { const s = dauerSchnitt(v); if (s) return "im Schnitt " + dauerText(s.ms); return dauerGrob(v); };
 const dauerGrob = (v) => { const sek = v.uebungen.reduce((a, x) => a + (x.saetze || 3) * (45 + pauseVon(x)), 0); return "etwa " + Math.max(10, Math.round(sek / 300) * 5) + " Minuten"; };
 const aktiverPlan = () => (S.db.plan && !S.db.plan.weg && S.db.plan.tage && S.db.plan.tage.length ? S.db.plan : null);
+// ab 3.197 (beim Durchspielen gefunden): Ein gelöschter Plantag zählt nicht mehr mit. Vorher verschwand dann die ganze Karte „Als Nächstes“.
+const planTage = (P) => P.tage.map((id) => S.db.vorlagen[id]).filter((v) => v && !v.weg);
+function planNaechster(P) {
+  for (let i = 0; i < P.tage.length; i++) { const v = S.db.vorlagen[P.tage[((P.naechster || 0) + i) % P.tage.length]]; if (v && !v.weg) return v; }
+  return null;
+}
+// Nach einem Plantag ist der dran, der am längsten her ist (noch nie gemachte zuerst, der Reihe nach). Bei normaler Reihenfolge ist das der nächste;
+// wer Tage tauscht, bekommt den ausgelassenen nachgeholt. Vorher ging es stur beim Tag danach weiter und der ausgelassene fiel weg.
+function planWeiter(P, fertig) {
+  const n = P.tage.length, k = P.tage.indexOf(fertig), trs = trainingsNeu(), zuletzt = (id) => { const t = trs.find((x) => x.vorlage === id); return t ? t.start : 0; };
+  let beste = null;
+  for (let i = 1; i < n; i++) { const j = (k + i) % n, v = S.db.vorlagen[P.tage[j]]; if (!v || v.weg) continue; const t = zuletzt(v.id); if (!beste || t < beste.t) beste = { j, t }; }
+  P.naechster = beste ? beste.j : k; P.t = jetzt();
+}
+// Ein gelöschtes Training war der letzte Plantag (zum Beispiel aus Versehen gestartet): dieser Tag ist wieder dran
+function planZurueck(tr) {
+  const P = aktiverPlan(); if (!P || !tr || !P.tage.includes(tr.vorlage)) return;
+  if (!trainingsNeu().some((x) => x.id !== tr.id && P.tage.includes(x.vorlage) && x.start > tr.start)) { P.naechster = P.tage.indexOf(tr.vorlage); P.t = jetzt(); }
+}
+const heuteTrainiert = () => trainingsNeu().some((tr) => !tr.mobility && new Date(tr.start).toDateString() === new Date(jetzt()).toDateString());
+function planStelle(P, v) {
+  const tage = planTage(P), tr = trainingsNeu().find((x) => x.vorlage === v.id);
+  return tagWort(tage.indexOf(v)) + " von " + tage.length + " · " + (tr ? "zuletzt " + datumText(tr.start) : "noch nicht gemacht");
+}
+function pausenZeile() { // ab 3.197: nach 4 Wochen ohne Training gleich sagen, warum die Vorschläge leichter sind (Rechnung in empfehlung, ab 3.195)
+  const l = trainingsNeu().find((tr) => !tr.mobility), tage = l ? (jetzt() - l.start) / TAG : 0;
+  return tage >= 28 ? h("p", { class: "klein", "data-k": "pause-hinweis" }, "Pause seit " + Math.floor(tage / 7) + " Wochen. Beim ersten Mal sind die Vorschläge etwas leichter.") : null;
+}
 const daumen = (uid) => { const b = bildVon(uid); return b ? h("img", { class: "daumen", src: b[2], alt: "", loading: "lazy" }) : h("span", { class: "daumen ohne", "aria-hidden": "true" }, ic("hantel")); };
 const zielText = (x) => [x.ziel ? (x.bis > x.ziel ? x.ziel + " bis " + x.bis : x.ziel) + " " + EINHEIT_NAME[standardBereich(x.u).einheit] : null, "Pause\u00a0" + uhr(pauseVon(x))].filter(Boolean).join(" · "); // ab 3.92: „Pause 2:30“ bricht nicht mehr auseinander
 function wochenText() {
@@ -359,11 +434,27 @@ function ziehenStart(e, liste, von, verschieben) {
   knopfEl.addEventListener("pointermove", bewegen); knopfEl.addEventListener("pointerup", ende); knopfEl.addEventListener("pointercancel", ende);
 }
 const umstellen = (a, von, zu) => { if (zu < 0 || zu >= a.length || zu === von) return false; a.splice(zu, 0, a.splice(von, 1)[0]); return true; };
+// ab 3.194: Verschieben ohne Langdruck (Tastatur, Vorlesefunktion). d = -1 hoch, 1 runter. Ein Supersatz bleibt zusammen:
+// innerhalb tauschen die beiden den Platz, über den Rand hinaus wandert der ganze Block. Gibt die neue Stelle zurück oder null.
+function uebungSchieben(a, i, d) {
+  const x = a[i], gleich = (p, q) => p && q && p.ss && p.ss === q.ss; if (!x) return null;
+  if (gleich(x, a[i + d])) { umstellen(a, i, i + d); return i + d; }
+  let von = i, bis = i; while (gleich(a[von - 1], x)) von--; while (gleich(a[bis + 1], x)) bis++;
+  let j = d < 0 ? von - 1 : bis + 1; if (!a[j]) return null;
+  while (gleich(a[j + d], a[j])) j += d;
+  const block = a.splice(von, bis - von + 1); a.splice(d < 0 ? j : j - block.length + 1, 0, ...block); return a.indexOf(x);
+}
+function schiebeKnopf(xi, d) {
+  const a = S.aktiv.uebungen, geht = uebungSchieben([...a], xi, d) != null;
+  return h("button", { type: "button", class: "knopf zweit breit", "data-k": d < 0 ? "ue-hoch" : "ue-runter", "aria-disabled": geht ? "false" : "true", onclick: () => {
+    const x = a[xi], neu = uebungSchieben(a, xi, d); if (neu == null) return;
+    S.dialog.xi = neu; S.rirFrage = null; sichern(); render(); ansage(uebung(x.u).name + " ist jetzt Nummer " + (neu + 1) + " von " + a.length); } }, d < 0 ? "Nach oben" : "Nach unten");
+}
 // ab 3.31 (Fabian: „Notizen je Übung, z. B. Sitzposition, die bei jedem Workout mitkommen, freiwillig“): eine dauerhafte Notiz je Übung (S.db.notizen[uebungsId]),
 // gehört zur Übung und nicht zum Training, erscheint in jedem Training und in der Übungsansicht, leer lassen ist erlaubt
 // ab 3.32 (Fabian: „ein Icon drücken, dann taucht es als Sticky Note auf“): im Training ein Notiz-Symbol neben dem Menü, das eine gelbe Haftnotiz auf- und zuklappt.
 // Hat die Übung schon eine Notiz, ist der Zettel von selbst offen (sie soll ja in jedem Training mitkommen) und das Symbol gelb. Kein Beispiel mehr im Platzhalter.
-const notizVon = (uid) => { const n = (S.db.notizen || {})[uid]; return n && n.text ? n.text : ""; };
+const notizVon = (uid) => notizTexte(uid); // ab 3.186 mit den Notizen zusammengelegter Übungen
 // ab 3.161 (kompakte Übungskarte): im Training steht eine vorhandene Notiz als schmaler gelber Streifen da (1 bis 2 Zeilen, fällt weiter auf),
 // antippen öffnet den Zettel zum Ändern. S.notizAuf[uid] = Zettel ist offen.
 const notizOffen = (uid) => !!(S.notizAuf || {})[uid];
@@ -373,7 +464,7 @@ function notizUm(uid, k) {
 }
 function notizFeld(uid, k, immer) {
   const feld = h("textarea", { class: "notiz-feld", rows: "3", maxlength: "300", "data-k": k, "aria-label": "Notiz zur Übung", placeholder: "Notiz zur Übung …", value: notizVon(uid),
-    oninput: (e) => { S.db.notizen = S.db.notizen || {}; S.db.notizen[uid] = { id: uid, t: jetzt(), text: e.target.value }; sichern(); } });
+    oninput: (e) => notizSetzen(uid, e.target.value) });
   return h("div", { class: "notiz-zettel", "data-k": k + "-zettel" },
     immer ? null : h("button", { type: "button", class: "notiz-zu", "data-k": k + "-zu", "aria-label": "Notiz schließen", onclick: () => { S.notizAuf = { ...(S.notizAuf || {}), [uid]: false }; render(); } }, ic("x")),
     feld);
@@ -386,15 +477,6 @@ function notizKnopf(uid, k) {
 function notizStreifen(uid, k) {
   return h("button", { type: "button", class: "notiz-streifen notiz-knopf hat", "data-k": k, "aria-label": "Notiz öffnen: " + notizVon(uid).trim(), onclick: () => notizUm(uid, k) },
     ic("notiz"), h("span", { translate: "no" }, notizVon(uid).trim()));
-}
-// ab 3.123 (Fabian: anderes Gym oder andere Maschine, andere Gewichte): kleines Feld „Gym/Gerät“ je Übung. Leer = wie bisher. Rekorde, Vorher und Empfehlung gelten je Ort.
-function orteVon(uid) { const s = new Set(); for (const tr of Object.values(S.db.trainings)) for (const x of tr.uebungen || []) if (x.u === uid && ortVon(x)) s.add(ortVon(x)); return [...s]; }
-function ortFeld(uid, k) {
-  const an = ortAktuell(uid), liste = orteVon(uid), id = k + "-liste";
-  return h("div", { class: "zeile ort-zeile klein" }, h("span", { class: "leise" }, "Gym/Gerät"),
-    h("input", { class: "ort-feld dehn", type: "text", maxlength: "40", "data-k": k, "aria-label": "Gym oder Gerät für diese Übung", placeholder: "wie bisher", list: id, value: an,
-      onchange: (e) => { const E = S.db.einst, o = { ...(E.ort || {}) }, w = e.target.value.trim(); if (w) o[uid] = w; else delete o[uid]; E.ort = o; E.t = jetzt(); sichern(); render(); } }),
-    h("datalist", { id }, liste.map((o) => h("option", { value: o }))));
 }
 // ab 3.132 (Nachtschicht; Wunsch bei Hevy: Übungen einklappen): Ist eine Übung fertig und du hakst schon bei einer anderen ab, schrumpft sie auf eine
 // Zeile. Antippen klappt sie wieder auf. So muss man im Training weniger scrollen.
@@ -412,7 +494,7 @@ function fertigZeile(x, xi) {
 // ab 3.155: an der Übung sichtbar, was eingetragen wird (Regel und Rechnung: 10-kern.js)
 const zaehlHinweis = (uid, k) => { const r = zaehlRegel(uid); return r.length ? h("p", { class: "klein zaehl-regel", "data-k": k }, r.map((t, i) => [i ? " · " : null, h("span", null, t)])) : null; };
 function uebungKarte(x, xi) {
-  const u = uebung(x.u), pk = planKg(x, S.aktiv.id), emp = empfehlung(x, S.aktiv.id); /* ab 3.128 (Fabian: „Was meinst du mit laut Plan. Mach das weg“): kein Hinweis „Laut Plan heute …“ mehr */
+  const u = uebung(x.u), pk = planKg(x, S.aktiv.id), emp0 = empfehlung(x, S.aktiv.id), emp = emp0 && S.aktiv.leicht ? { text: "Leichte Woche: etwas weniger Gewicht und mit viel Luft aufhören. Danach geht es normal weiter." } : emp0; /* ab 3.195: Tipp und Feld nannten verschiedene Gewichte */ /* ab 3.128 (Fabian: „Was meinst du mit laut Plan. Mach das weg“): kein Hinweis „Laut Plan heute …“ mehr */
   const tipp = !!(emp && S.empAuf && S.empAuf[x.u]), tippUm = (auf) => { S.empAuf = { ...(S.empAuf || {}), [x.u]: auf }; render(); };
   return h("article", { class: "karte uebung" + (x.ss ? " im-supersatz" : ""), "data-k": "ue-" + xi, "data-sort": "training" },
     x.ss ? h("button", { type: "button", class: "mini ss-marke", "data-k": "ss-" + xi, title: "Zur anderen Übung springen", onclick: () => { // ab 3.6: antippen springt zum Partner
@@ -438,7 +520,7 @@ function uebungKarte(x, xi) {
 }
 // ab 3.111: Spaltenkopf „kg“ ist zugleich der Umschalter kg/lb dieser Übung (dezent, nur wer es braucht tippt darauf)
 function lbKnopf(u, plus) {
-  return h("button", { type: "button", class: "einheit-wahl", "data-k": "lb-" + u, title: "Einheit dieser Übung: tippen für " + (istLb(u) ? "kg" : "Pfund (lb)"), onclick: () => { const l = { ...(S.db.einst.lb || {}) }; if (l[u]) delete l[u]; else l[u] = true; S.db.einst.lb = l; sichern(); render(); } }, plus + (istLb(u) ? "lb" : "kg"));
+  return h("button", { type: "button", class: "einheit-wahl", "data-k": "lb-" + u, title: "Einheit dieser Übung: tippen für " + (istLb(u) ? "kg" : "Pfund (lb)"), onclick: () => { const l = { ...(S.db.einst.lb || {}) }; if (l[u]) delete l[u]; else l[u] = true; S.db.einst.lb = l; S.db.einst.t = jetzt(); sichern(); render(); } }, plus + (istLb(u) ? "lb" : "kg"));
 }
 function satzMarken(x, xi, s, si) {
   const art = s.art && s.art !== "n", pause = s.pause && !s.ok && s.pause !== pauseVon(x); // ab 3.158: Pause nur, wenn sie von der Übung abweicht
@@ -469,7 +551,7 @@ function satzZeile(x, xi, s, si) {
     !s.ok && standardBereich(x.u).einheit !== "wdh" ? stoppuhrKnopf(xi, si) : null,
     S.db.einst.plusMinus && !s.ok && !ohneKg && standardBereich(x.u).einheit === "wdh" ? gewichtSchritte(x, xi, s, si, v) : null, /* ab 3.119 */
     S.rirFrage && S.rirFrage.xi === xi && S.rirFrage.si === si && s.ok ? h("div", { class: "reserve", "data-k": "reserve-" + xi + "-" + si }, h("span", { class: "dehn stapel eng" }, h("span", null, "Wie viele Wiederholungen wären noch gegangen?"), trainingsNeu().length < 3 ? h("span", { class: "mini leise" }, "Steuert das Gewicht für den nächsten Satz und das nächste Training.") : null), /* ab 3.91; ab 3.159 Erklärung nur am Anfang */
-      h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : String(r), onclick: () => reserveSetzen(xi, si, r) }, r === 0 ? [h("span", null, "0"), h("small", null, "Versagen")] : r === 4 ? "4+" : String(r))))) : null);
+      h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : r === 1 ? "1 Wiederholung übrig" : r + " Wiederholungen übrig", onclick: () => reserveSetzen(xi, si, r) }, r === 0 ? [h("span", null, "0"), h("small", null, "Versagen")] : r === 4 ? "4+" : String(r))))) : null);
 }
 
 function stoppuhrKnopf(xi, si) {
@@ -487,7 +569,7 @@ const mitText = (mit) => { const n = mit.map((m) => m.n); return n.length > 2 ? 
 function mitKnopf(tr, id) {
   const mit = mitListe(tr);
   return h("button", { type: "button", class: "text-knopf mit-knopf", "data-k": "mit", onclick: () => { S.dialog = { art: "mit", id, zurueck: S.dialog || undefined }; if (S.nutzer && (!S.freunde || jetzt() - S.freunde.t > 60000)) freundeLaden().then(() => { if (S.dialog && S.dialog.art === "mit") render(); }); render(); } },
-    ic("leute"), " ", mit.length ? "Mit " + mitText(mit) : "Mit wem trainiert?");
+    ic("leute"), " ", mit.length ? ["Mit ", mitText(mit)] : "Mit wem trainiert?");
 }
 // Frühere Partner ohne Kraftbuch-Konto als Vorschlag (häufigste zuerst)
 function mitVorschlaege() {
@@ -516,8 +598,8 @@ function viewVerlauf() {
   const karte = (tr) => { const rek = tr.uebungen.reduce((a, x) => a + x.saetze.filter((s) => istRekord(x.u, s)).length, 0);
     return h("button", { type: "button", class: "karte verlauf-karte", "data-k": "tr-" + tr.id, onclick: () => zeige("tr", { id: tr.id }) },
         h("div", { class: "zeile verlauf-kopf" }, h("h3", { class: "dehn" }, tr.name), h("span", { class: "verlauf-meta" }, h("span", { class: "klein leise" }, datumText(tr.start, true)), sterneText(tr))), /* ab 3.138 (Fabian: „gerade Zeile oder untereinander“): Name oben, darunter links Datum und Sterne */ /* ab 3.122 (Fabian: Name „Ganzkörper B“ überlappte die Sterne): Sterne und Datum als eine Gruppe, die bei Platzmangel unter den Namen rutscht */
-        h("div", { class: "werte klein leise" }, h("span", null, ic("uhr"), " ", dauerText(tr.ende - tr.start)), h("span", null, ic("hantel"), " ", kgText(volumen(tr)) + " kg"), mitListe(tr).length ? h("span", { "data-k": "mit-" + tr.id }, ic("leute"), " mit " + mitText(mitListe(tr))) : null, rek ? h("span", { class: "gold" }, ic("pokal"), " " + rek) : null),
-        h("ul", { class: "uebungsliste" }, tr.uebungen.map((x) => { const b = besterSatz(x); return h("li", null, h("span", { class: "zahl leise" }, x.saetze.length + " ×"), " ", h("span", null, uebung(x.u).name, b ? h("span", { class: "leise nowrap" }, " · " + satzKurz(x.u, b)) /* ab 3.84 */ : null)); }))); };
+        h("div", { class: "werte klein leise" }, h("span", null, ic("uhr"), " ", dauerText(tr.ende - tr.start)), volumen(tr) ? h("span", null, ic("hantel"), " ", kgText(volumen(tr)) + " kg") : null, /* ab 3.196: nicht „0 kg“ */ mitListe(tr).length ? h("span", { "data-k": "mit-" + tr.id }, ic("leute"), " mit " + mitText(mitListe(tr))) : null, rek ? h("span", { class: "gold" }, ic("pokal"), " " + rek) : null),
+        h("ul", { class: "uebungsliste" }, tr.uebungen.map((x) => { const b = besterSatz(x); return h("li", null, h("span", { class: "zahl leise" }, (x.saetze.filter(zaehlt).length || x.saetze.length) + " ×"), " ", /* ab 3.196: Arbeitssätze, ohne Aufwärmen */ h("span", null, uebung(x.u).name, b ? h("span", { class: "leise nowrap" }, " · " + satzKurz(x.u, b)) /* ab 3.84 */ : null)); }))); };
   const mitKopf = []; let monat = "";
   for (const tr of alle) { const m = new Date(tr.start).toLocaleDateString(gebiet(), { month: "long", year: "numeric" }); mitKopf.push(m !== monat ? { m, tr } : { tr }); monat = m; }
   liste.replaceChildren(h("p", { class: "leise", "data-k": "verlauf-zahl" }, alle.length + (alle.length === 1 ? " Training" : " Trainings") + " insgesamt"),
@@ -532,20 +614,22 @@ function sterneWahl(tr) {
     h("button", { type: "button", class: "stern" + (k <= n ? " an" : ""), "data-k": "stern-" + k, "aria-label": k + (k === 1 ? " Stern" : " Sterne"), "aria-pressed": k <= n ? "true" : "false", onclick: () => setzen(k) }, ic("stern"))));
 }
 const sterneText = (tr) => (tr.sterne ? h("span", { class: "sterne-klein", "aria-label": tr.sterne + " von 5 Sternen", "data-k": "sterne-text-" + tr.id }, "★".repeat(tr.sterne) + "☆".repeat(5 - tr.sterne)) : null);
-const besterSatz = (x) => x.saetze.filter(zaehlt).sort((a, b) => leistung(x.u, b.kg, b.wdh) - leistung(x.u, a.kg, a.wdh))[0] || null;
+const besterSatz = (x) => x.saetze.filter(zaehlt).sort((a, b) => leistung(x.u, b.kg, b.wdh) - leistung(x.u, a.kg, a.wdh) || b.wdh - a.wdh)[0] || null;
 function viewTraining() {
   const tr = S.db.trainings[S.para.id]; if (!tr || tr.weg) return viewVerlauf();
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("verlauf") }, ic("links"), "Verlauf"),
-      h("h1", null, tr.name), h("p", { class: "leise" }, datumText(tr.start, true) + " · " + dauerText(tr.ende - tr.start) + " · " + kgText(volumen(tr)) + " kg bewegt"), sterneWahl(tr), mitKnopf(tr, tr.id)),
+      h("h1", null, tr.name), h("p", { class: "leise" }, datumText(tr.start, true) + " · " + dauerText(tr.ende - tr.start) + (volumen(tr) ? " · " + kgText(volumen(tr)) + " kg bewegt" : "")), sterneWahl(tr), mitKnopf(tr, tr.id)),
     trainingsNotizFertig(tr), // ab 3.44
     S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name),
       h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, istRekord(x.u, s) ? h("span", { class: "gold" }, " · Rekord") : null))))),
     h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: tr.uebungen.map((x) => ({ u: x.u, saetze: x.saetze.length, ziel: x.ziel, pause: x.pause, pausen: x.saetze.map((s) => s.pause || null) })) }), "nochmal", "haupt breit"),
-      knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "tr-posten", "zweit breit"),
-      knopf([ic("teilen"), "Als Bild teilen"], () => trainingTeilen(tr), "tr-teilen", "zweit breit"), // ab 3.36
-      knopf([ic("notiz"), "Als Text kopieren"], () => textKopieren(trainingText([tr]), "Training als Text kopiert."), "tr-text", "zweit breit"), // ab 3.73
-      S.trEdit === tr.id ? knopf("Bearbeiten beenden", () => { S.trEdit = null; render(); }, "edit-fertig", "haupt breit") : knopf("Training bearbeiten", () => { S.trEdit = tr.id; render(); }, "tr-edit", "zweit breit"), // ab 3.115
-      knopf("Als Vorlage speichern", () => alsVorlage(tr), "als-vorlage", "zweit breit"),
+      h("div", { class: "knopf-reihe", "data-k": "tr-weiter" }, // ab 3.187: Teilen nebeneinander statt drei breiter Knöpfe
+        knopf([ic("leute"), "Posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "tr-posten", "zweit"),
+        knopf([ic("teilen"), "Als Bild"], () => trainingTeilen(tr), "tr-teilen", "zweit"), // ab 3.36
+        knopf([ic("notiz"), "Als Text"], () => textKopieren(trainingText([tr]), "Training als Text kopiert."), "tr-text", "zweit")), // ab 3.73
+      h("div", { class: "knopf-reihe" },
+        S.trEdit === tr.id ? knopf("Bearbeiten beenden", () => { S.trEdit = null; render(); }, "edit-fertig", "haupt") : knopf("Bearbeiten", () => { S.trEdit = tr.id; render(); }, "tr-edit", "zweit"), // ab 3.115
+        knopf("Als Vorlage", () => alsVorlage(tr), "als-vorlage", "zweit")),
       knopf("Training löschen", () => { S.dialog = { art: "loeschen", id: tr.id }; render(); }, "tr-loeschen", "text-knopf rot breit"))];
 }
 
@@ -568,7 +652,7 @@ function mitMehr(t, fn, stueck = 80) {
 // Anleitung und Tipps von RepDB (ab 3.0), je Übung eine kleine Datei
 function anleitungTeil(id) {
   S.anleitung = S.anleitung || {};
-  if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if (S.ansicht === "uebung" && S.para.id === id) render(); }).catch(() => {}); }
+  if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if ((S.ansicht === "uebung" || S.ansicht === "uebungen") && S.para.id === id) render(); }).catch(() => {}); }
   const roh = S.anleitung[id], a = roh && S.db.einst.sprache === "en" && roh[2] && roh[2].length ? [roh[2], roh[3] || []] : roh;
   return a && (a[0].length || a[1].length) ? h("section", { class: "karte stapel", "data-k": "anleitung" }, h("h2", null, "So geht's"), a[0].length ? h("ol", { class: "anleitung" }, a[0].map((t) => h("li", null, t))) : null,
     a[1].length ? h("p", { class: "fett klein" }, "Tipps") : null, a[1].length ? h("ul", { class: "anleitung klein" }, a[1].map((t) => h("li", null, t))) : null) : null;
@@ -582,16 +666,8 @@ function klappTeil(key, titel, unter, inhalt, klasse, bild) {
     h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, titel), unter ? h("span", { class: "klein leise" }, unter) : null), ic("rechts")),
     auf ? inhalt() : null];
 }
-// Variante wählen (ab 3.8): Geräte-Knöpfe, wenn die Übung Varianten hat
-function variantenWahl(u, wahl, k) {
-  // ab 3.101: bei vielen Varianten (Bankdrücken hat 14) erst 6: die gewählte, dann die schon trainierten, dann der Rest; „+ N weitere“ klappt auf
-  const alle = variantenVon(u), gemacht = new Set(trainingsNeu().flatMap((tr) => tr.uebungen.map((x) => x.u)));
-  const vs = alle.length <= 7 || S.varAlle === u.id ? alle : alle.map((v, i) => ({ v, i, p: v.id === u.id ? 0 : gemacht.has(v.id) ? 1 : 2 })).sort((a, b) => a.p - b.p || a.i - b.i).slice(0, 6).sort((a, b) => a.i - b.i).map((x) => x.v);
-  return vs.length ? h("div", { class: "chips varianten", role: "group", "aria-label": "Variante", "data-k": k || "varianten" },
-    alle.length > vs.length ? h("button", { type: "button", class: "var-mehr", "data-k": "varianten-mehr", onclick: () => { S.varAlle = u.id; render(); } }, "+ " + (alle.length - vs.length) + " weitere") : null,
-    vs.map((v) => h("button", { type: "button", "data-k": "variante-" + v.id, "aria-pressed": v.id === u.id ? "true" : "false", onclick: () => { if (v.id !== u.id) wahl(v.id); } }, v.vt || v.name))) : null;
-}
-// Im Training kompakt (ab 3.17, Fabian: „keine lange Liste während dem Workout, welche Variante man macht“): eine Auswahl statt vieler Knöpfe
+// Variante wählen (ab 3.8), als Auswahl (ab 3.17 im Training, ab 3.185 auch auf der Übungsseite; Fabian)
+// eine Auswahl statt vieler Knöpfe (Fabian: „keine lange Liste während dem Workout, welche Variante man macht“)
 function variantenAuswahl(u, wahl, k) {
   const vs = variantenVon(u);
   return vs.length ? h("label", { class: "varianten-auswahl", "data-k": k + "-feld" }, h("span", { class: "klein leise" }, "Variante"),
@@ -605,12 +681,12 @@ function viewUebungen() {
   const fuellen = () => liste.replaceChildren(...mitMehr(gemacht ? gemachtTreffer(S.para.suche || "", gemacht) : uebungenTreffer(S.para.suche || "", S.para.gruppe), (u) => { const r = rekorde(bevorzugteVariante(u.id));
     return h("button", { type: "button", class: "zeile ue-zeile", "data-k": "uebung-" + u.id, onclick: () => zeige("uebung", { id: gemacht ? bevorzugteVariante(u.id) : u.id }) }, daumen(u.id),
       h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, gemacht ? gemachtUnter(gemacht[u.id]) : listenUnter(u))),
-      r.kg ? h("span", { class: "klein zahl" }, kgText(r.kg) + (istHilfe(u.id) ? " kg Hilfe" : " kg")) : null, ic("rechts")); }), ...(gemacht ? (Object.keys(gemacht).length ? [] : [leer("Noch keine Übung trainiert.")]) : uebersetzt([seltenKnopf(S.para.suche || "", S.para.gruppe, () => fuellen())].filter(Boolean))));
+      r.kg ? h("span", { class: "klein zahl" }, kgText(r.kg) + (istHilfe(u.id) ? " kg Hilfe" : " kg")) : null, ic("rechts")); }), ...(gemacht ? (Object.keys(gemacht).length ? [] : [leer("Noch keine Übung trainiert.")]) : uebersetzt([nichtsGefunden(S.para.suche || "", S.para.gruppe, () => { S.para.gruppe = null; render(); }), seltenKnopf(S.para.suche || "", S.para.gruppe, () => fuellen())].filter(Boolean))));
   fuellen();
   return [h("header", { class: "kopf" }, h("h1", null, "Übungen")),
     h("input", { class: "suche", type: "search", "data-k": "suche", placeholder: "Übung suchen", value: S.para.suche || "", oninput: (e) => { S.para.suche = e.target.value; fuellen(); } }),
     h("div", { class: "chips", role: "group", "aria-label": "Muskelgruppe" }, ["Alle", ...(trainingsNeu().length ? ["Gemacht"] : []), ...(favoritenListe().length ? ["Favoriten"] : []), ...sichtbareGruppen()].map((g) => h("button", { type: "button", "data-k": "gruppe-" + g, "aria-pressed": (S.para.gruppe || "Alle") === g ? "true" : "false", onclick: () => { S.para.gruppe = g === "Alle" ? null : g; render(); } }, g))),
-    liste, knopf([ic("plus"), "Eigene Übung anlegen"], () => { S.dialog = { art: "neu-uebung", gruppe: S.para.gruppe || "Brust", geraet: "lh" }; render(); }, "eigene-uebung", "zweit breit")];
+    liste, knopf([ic("plus"), "Eigene Übung anlegen"], () => { const q = (S.para.suche || "").trim(); S.dialog = { art: "neu-uebung", gruppe: S.para.gruppe || "Brust", geraet: "lh", name: q && !uebungenTreffer(q, null).length ? q : undefined }; render(); }, "eigene-uebung", "zweit breit")];
 }
 // Suche (ab 3.17, Fabian: „Plank und Preacher Curls findet man nicht“, „einfacher Übungen finden, egal was oder wie man sucht“):
 // Groß- und Kleinschreibung, Umlaute, Bindestriche und Leerzeichen egal, Mehrzahl egal (Curls = Curl), Wörter in beliebiger Reihenfolge, deutsche und
@@ -619,13 +695,19 @@ const suchForm = (t) => String(t).toLowerCase().replace(/ß/g, "ss").normalize("
   .replace(/[^a-z0-9]+/g, " ").trim();
 const SYNONYME = [["plank", "unterarmstutz", "planke", "brett"], ["scott", "preacher"], ["sz", "ez"], ["kurzhantel", "dumbbell", "kh", "db"], ["langhantel", "barbell", "lh"],
   ["kabel", "cable", "seilzug", "kabelzug"], ["bizeps", "bicep", "biceps", "bizepscurl"], ["trizeps", "tricep", "triceps"], ["klimmzug", "pull up", "pullup", "chin up", "klimmzuge"],
-  ["kniebeuge", "squat", "kniebeugen"], ["kreuzheben", "deadlift"], ["bankdrucken", "bench press", "bankdruck"], ["schulterdrucken", "shoulder press", "overhead press", "military press"],
+  ["kniebeuge", "squat", "kniebeugen"], ["kreuzheben", "deadlift"], ["bankdrucken", "bench press", "bankdruck", "flachbank"], ["schulterdrucken", "shoulder press", "overhead press", "military press", "military", "ohp"],
   ["rudern", "row"], ["po", "gesass", "glutes"], ["ausfallschritt", "lunge", "ausfallschritte"], ["wadenheben", "calf raise", "waden", "calf"], ["beinpresse", "leg press"], ["seitheben", "lateral raise"],
   ["schulterheben", "shrug", "shrugs", "schulterzucken"], ["einarmig", "single arm", "one arm", "einhandig"], ["maschine", "machine", "gerat"], ["liegestutz", "push up", "pushup", "liegestutze"], ["crunch", "sit up", "situp"],
-  ["butterfly", "pec deck", "fly", "flys", "flyes"], ["latziehen", "lat pulldown", "pulldown"], ["beinstrecker", "leg extension"], ["beinbeuger", "leg curl"], ["hip thrust", "huftstossen"],
+  ["butterfly", "pec deck", "pec fly", "fly", "flys", "flyes"], ["latziehen", "lat pulldown", "pulldown"], ["beinstrecker", "leg extension"], ["beinbeuger", "leg curl", "bein curl"], ["hip thrust", "huftstossen", "beckenheben"],
   ["stirndrucken", "skull crusher", "skullcrusher"], ["frontheben", "front raise"], ["dips", "dip"], ["hammer", "hammercurl"], ["schrag", "incline", "schragbank"], ["negativ", "decline"],
+  ["rdl", "rumanisches kreuzheben", "romanian deadlift"], ["adduktoren", "adduktion", "innenschenkel"], ["abduktoren", "abduktion", "aussenschenkel"], ["barren", "dips"],
+  ["scott curl", "scott curls", "larry scott", "preacher"], ["french press", "skull crusher", "stirndrucken"], ["seildrucken", "trizeps seil", "pushdown", "trizepsdrucken"], ["sixpack", "bauch"],
+  ["stepper", "treppensteiger", "stair climber"], ["klimmzugmaschine", "assistenzmaschine"], ["flies", "fliegende", "fly"], ["eng", "enger", "enge", "enges"], ["breit", "breiter", "breite", "breites"], ["brust", "chest"], ["rucken", "back"], ["beine", "legs"], ["schulter", "shoulder"],
   ["laufband", "treadmill", "laufen", "joggen"], ["fahrrad", "bike", "cycling", "ergometer"], ["rudergerat", "rower", "rowing"], ["dehnen", "stretch"], ["bauch", "core"]];
 const SYN_VON = {}; for (const g of SYNONYME) for (const w of g) SYN_VON[w.replace(/ /g, "")] = g.map((x) => x.replace(/ /g, ""));
+// ab 3.198: Wendungen aus zwei Wörtern werden vor dem Zerlegen zu einem, sonst findet „french press“ jede Presse
+const WENDUNGEN = ["french press", "larry scott", "scott curls", "scott curl", "trizeps seil", "bein curl", "pec fly"];
+const suchWoerter = (suche) => { let t = suchForm(suche); for (const w of WENDUNGEN) t = t.replace(new RegExp("\\b" + w + "\\b"), w.replace(" ", "")); return t.split(" ").filter(Boolean); };
 const stamm = (w) => (w.length > 4 ? w.replace(/(en|es|e|n|s)$/, "") : w);
 function fastGleich(a, b) { // höchstens ein Tippfehler (Buchstabe falsch, zu viel oder fehlt), bei langen Wörtern zwei
   const grenze = a.length >= 8 ? 2 : 1; if (Math.abs(a.length - b.length) > grenze) return false;
@@ -639,17 +721,18 @@ const SUCH_CACHE = new Map();
 function suchDaten(u) { // je Übung einmal: Name (eigener Teil) und Varianten, als Text, ohne Leerzeichen und als Wörter
   const schluessel = u.id + "|" + u.name + "|" + (VARIANTEN[u.v] || []).length; let d = SUCH_CACHE.get(schluessel); if (d) return d;
   const name = suchForm([u.name, u.name_en, u.name_de, u.vn, u.vne, u.alt].filter(Boolean).join(" ")), rest = suchForm(variantenVon(u).map((x) => [x.name, x.name_en, x.name_de, x.vt, x.vte, x.alt].filter(Boolean).join(" ")).join(" ") + " " + (u.gruppe || ""));
-  const alles = name + " " + rest + " " + suchForm(muskelnVon(u.id).haupt.map((k) => MUSKEL_NAME[k]).join(" ")) /* ab 3.136: auch nach Muskel suchen, z. B. „hintere Schulter“ */; d = { name, kompakt: alles.replace(/ /g, ""), namekompakt: name.replace(/ /g, ""), woerter: [...new Set(alles.split(" ").filter((w) => w.length > 2))], namewoerter: name.split(" "), alleWoerter: alles.split(" ") };
+  const alles = name + " " + rest + " " + suchForm(muskelnVon(u.id).haupt.map((k) => MUSKEL_NAME[k]).concat(weitereMuskeln(u.id)).join(" ")) /* ab 3.136: auch nach Muskel suchen, z. B. „hintere Schulter“ */; d = { name, kompakt: alles.replace(/ /g, ""), namekompakt: name.replace(/ /g, ""), woerter: [...new Set(alles.split(" ").filter((w) => w.length > 2))], namewoerter: name.split(" "), alleWoerter: alles.split(" ") };
   SUCH_CACHE.set(schluessel, d); return d;
 }
-function suchPunkte(u, woerter) { // null = kein Treffer, sonst kleiner ist besser
+function suchPunkte(u, woerter, unscharf) { // null = kein Treffer, sonst kleiner ist besser; unscharf: Tippfehler erlaubt
   const d = suchDaten(u); let punkte = 0;
   for (const w of woerter) {
-    const s = stamm(w), formen = [...new Set([w, s, ...(SYN_VON[w] || SYN_VON[s] || [])])];
-    const da = (f, kompakt, woerter) => (f.length <= 3 ? woerter.includes(f) : kompakt.includes(f)); // kurze Formen (sz, kh, db) nur als ganzes Wort
+    const s = stamm(w), ez = w.replace(/s$/, ""), syn = SYN_VON[w] || SYN_VON[s] || SYN_VON[ez], formen = [...new Set(syn ? [w, ...syn] : [w, s])]; // bei bekannten Wörtern kein Wortstamm: „lung“ steckt in „Stellung“
+    // kurze Formen (sz, kh, db) nur als ganzes Wort; „Rücken“ steckt nicht in „Bankdrücken“
+    const da = (f, kompakt, woerter) => (f.length <= 3 ? woerter.includes(f) : f.startsWith("ruck") ? new RegExp("(?<!d)" + f).test(kompakt) : kompakt.includes(f));
     if (formen.some((f) => da(f, d.namekompakt, d.namewoerter))) continue;
     if (formen.some((f) => da(f, d.kompakt, d.alleWoerter))) { punkte += 1; continue; }
-    if (s.length >= 4 && d.woerter.some((x) => fastGleich(s, x) || fastGleich(s, stamm(x)) || (x.length > s.length && fastGleich(s, x.slice(0, s.length))))) { punkte += 2; continue; }
+    if (unscharf && s.length >= 4 && d.woerter.some((x) => fastGleich(s, x) || fastGleich(s, stamm(x)) || (x.length > s.length && fastGleich(s, x.slice(0, s.length))))) { punkte += 2; continue; }
     return null;
   }
   const ganz = woerter.map(stamm).join(" "), roh = woerter.join(" "), titel = suchForm(listenName(lokal(u))), tStamm = titel.split(" ").map(stamm).join(" ");
@@ -659,35 +742,57 @@ function suchPunkte(u, woerter) { // null = kein Treffer, sonst kleiner ist bess
 }
 // Seltene Übungen (ab 3.13: Yoga, Halteübungen, Bänder, Dehnen …) stehen nur in der Suche oder nach „Seltene Übungen zeigen“ in der Liste
 const uebungenTreffer = (suche, gruppe, mitSelten) => {
-  const woerter = suchForm(suche).split(" ").filter(Boolean), liste = alleUebungen().filter((u) => !gruppe || u.gruppe === gruppe);
+  const woerter = suchWoerter(suche), liste = alleUebungen().filter((u) => !gruppe || u.gruppe === gruppe);
   if (!woerter.length) return liste.filter((u) => mitSelten || S.seltenZeigen || !u.selten);
-  return liste.map((u, i) => [u, suchPunkte(u, woerter), i]).filter((x) => x[1] != null).sort((a, b) => (a[0].selten ? 1 : 0) - (b[0].selten ? 1 : 0) || a[1] - b[1] || a[2] - b[2]) /* ab 3.29.2 bekannte Übungen immer vor seltenen */.map((x) => x[0]);
+  // ab 3.198: Tippfehler erst, wenn es sonst nichts gibt („Barren“ fand sonst alles mit Langhantel). Bei gleichem Treffer stehen die eigenen
+  // trainierten Übungen vorn, dann die gängigen Grundübungen.
+  const suche1 = (unscharf) => liste.map((u, i) => [u, suchPunkte(u, woerter, unscharf), i]).filter((x) => x[1] != null);
+  let treffer = suche1(false); if (!treffer.length) treffer = suche1(true);
+  const gemacht = gemachtZahlen(), gaengig = (u) => (gemacht[u.id] ? 0 : UEBUNGEN[u.id] ? 1 : 2);
+  const fremd = (u) => { const g = suchForm(u.gruppe || ""); return woerter.some((w) => w.length > 3 && g.startsWith(w)) ? 0 : 1; }; // „Rücken“: die Rückenübungen zuerst
+  return treffer.sort((a, b) => (a[0].selten ? 1 : 0) - (b[0].selten ? 1 : 0) /* ab 3.29.2 bekannte Übungen immer vor seltenen */
+    || fremd(a[0]) - fremd(b[0]) || Math.floor(a[1]) - Math.floor(b[1]) || gaengig(a[0]) - gaengig(b[0]) || a[1] - b[1] || a[2] - b[2]).map((x) => x[0]);
 };
 // ab 3.28: nur Gruppen mit Übungen in der kompakten Liste (Dehnen steht unter Mobility)
 function sichtbareGruppen() { const da = new Set(alleUebungen().filter((u) => !u.selten || S.seltenZeigen).map((u) => u.gruppe)); return GRUPPEN.filter((g) => da.has(g)); }
+// ab 3.198: Ohne Treffer sagt die Liste das und bietet den nächsten Schritt an (andere Gruppe oder selbst anlegen)
+function nichtsGefunden(suche, gruppe, alleGruppen, anlegen) {
+  if (!suchForm(suche) || uebungenTreffer(suche, gruppe).length) return null;
+  const woanders = gruppe ? uebungenTreffer(suche, null).length : 0;
+  return h("div", { class: "stapel eng nichts", "data-k": "nichts" }, h("p", { class: "leise" }, woanders ? "In dieser Muskelgruppe nichts gefunden." : "Keine Übung gefunden."),
+    woanders ? h("button", { type: "button", class: "text-knopf breit", "data-k": "nichts-alle", onclick: alleGruppen }, "In allen Übungen suchen (" + woanders + ")")
+      : anlegen ? h("button", { type: "button", class: "text-knopf breit", "data-k": "nichts-anlegen", onclick: anlegen }, "Als eigene Übung anlegen") : null); // in der Übungsliste steht der Knopf schon darunter
+}
 function seltenKnopf(suche, gruppe, neu) {
   if (suchForm(suche)) return null;
   const n = uebungenTreffer("", gruppe, true).filter((u) => u.selten).length; if (!n) return null;
   return h("button", { type: "button", class: "text-knopf breit", "data-k": "selten-zeigen", onclick: () => { S.seltenZeigen = !S.seltenZeigen; neu(); } }, S.seltenZeigen ? "Weitere Übungen ausblenden" : "Weitere Übungen zeigen (" + n + ")");
 }
 function viewUebung() {
+  S.para.id = zielVon(S.para.id); // ab 3.186: zusammengelegt
   const u = uebung(S.para.id), ort = ortAktuell(u.id), r = rekorde(u.id, undefined, ort), v = verlaufUebung(u.id, ort), mass = istHilfe(u.id) ? "kg" : S.para.mass || "e1rm";
   const verlauf = trainingsNeu().filter((tr) => tr.uebungen.some((x) => x.u === u.id)).slice(0, 12), geuebt = verlauf.length > 0;
+  const ohne = geuebt && nurWdh(u.id), zeit = standardBereich(u.id).einheit !== "wdh"; // ab 3.196: Wiederholungen bzw. Zeit statt „0 kg“
   const zaehl = () => (zaehlRegel(u.id).length ? h("div", { class: "stapel eng" }, zaehlHinweis(u.id, "zaehl-uebung"), h("p", { class: "klein leise" }, "Trag es so ein. Beim bewegten Gewicht zählt beides mit.")) : null);
-  const muskeln = () => h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit")));
+  const muskeln = () => h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit")), weitereMuskeln(u.id).map((n) => h("span", { class: "muskel-chip haupt" }, n)));
   const bild = () => (bildVon(u.id) ? clipTeil(u) : null);
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("uebungen") }, ic("links"), "Übungen"),
       h("h1", null, u.name), h("p", { class: "zeile" }, chip(u.gruppe), favKnopf(u.id), variantenVon(u).length ? null : h("span", { class: "leise klein" }, GERAETE[u.geraet] || "")),
-      variantenWahl(u, (id) => zeige("uebung", { id }))),
+    ),
+    // ab 3.185 (Fabian): Bewegung immer ganz oben, Variante als Auswahl wie im Training, kein Feld „Gym/Gerät“ mehr
+    bild(),
+    variantenAuswahl(u, (id) => zeige("uebung", { id }), "variante-uebung"),
     // Vor dem ersten Training steht die Anleitung offen oben. Danach zählen Bestwerte und Kurve, der Rest ist eine Zeile zum Aufklappen.
-    geuebt ? null : [zaehl(), bild(), anleitungTeil(u.id), muskeln()],
-    ortFeld(u.id, "ort-uebung"),
-    !verlauf.length ? null : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
+    geuebt ? null : [zaehl(), anleitungTeil(u.id), muskeln()],
+    !verlauf.length ? null : ohne ? wdhRekorde(u.id, v, r) : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
       h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : e ? kgText(Math.round(gewZahl(u.id, w) * 2) / 2) : kgText(w), w != null && (w || r.satz) && e ? h("small", null, " " + gewEinheit(u.id)) : null)))),
     !verlauf.length ? h("p", { class: "leise", "data-k": "noch-nie" }, "Noch keine Sätze mit dieser Übung. Nach dem ersten Training stehen hier Bestwerte und Kurve.") : h("section", { class: "karte" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
-      istHilfe(u.id) ? null : h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
-      v.length >= 2 ? verlaufKurve(u.id, ort, v, mass) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
-      h("p", { class: "klein leise" }, istHilfe(u.id) ? "Wenigste Hilfe je Training. Weniger ist besser: Die Kurve geht nach unten, wenn du stärker wirst." : "Maximum: geschätztes Höchstgewicht für eine Wiederholung nach der Epley-Formel (Gewicht × (1 + Wiederholungen / 30)).")),
+      istHilfe(u.id) || ohne ? null : h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
+      v.length >= 2 ? (ohne ? kurve(v, "wdh", false, wdhEinheit(u.id)) : verlaufKurve(u.id, ort, v, mass)) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
+      h("p", { class: "klein leise", "data-k": "kurve-erklaerung" }, istHilfe(u.id) ? "Wenigste Hilfe je Training. Weniger ist besser: Die Kurve geht nach unten, wenn du stärker wirst."
+        : ohne ? (zeit ? "Die längste Zeit in einem Satz, je Training." : "Die meisten Wiederholungen in einem Satz, je Training.") // ab 3.196: die Zeile erklärt die gewählte Kurve
+        : mass === "kg" ? "Das schwerste Gewicht je Training." : mass === "vol" ? "Gewicht × Wiederholungen, alle Arbeitssätze je Training zusammen." + (zaehlRegel(u.id).length ? " So wie eingetragen, also ohne zu verdoppeln." : "")
+        : "Maximum: geschätztes Höchstgewicht für eine Wiederholung nach der Epley-Formel (Gewicht × (1 + Wiederholungen / 30)).")),
     stagnationTeil(u.id),
     geuebt ? letzteTeil(u.id, verlauf) : null,
     notizVon(u.id).trim() || (S.notizAuf || {})[u.id] ? h("section", { class: "stapel" }, h("h2", null, "Notiz"), notizFeld(u.id, "notiz-uebung"), h("p", { class: "klein leise" }, "Gilt für diese Übung in jedem Training.")) /* ab 3.92: leer nur als Knopf (Fabians Haftnotiz-Wunsch) */
@@ -695,8 +800,15 @@ function viewUebung() {
     geuebt || (S.db.einst.ziele || {})[u.id] ? zielTeil(u, r) : null, // ab 3.46
     jeWdhTeil(u.id, ort), // ab 3.135
     kraftRechner(u, r),
-    geuebt ? klappTeil("anleitung", "So geht's", "Bewegung, Anleitung, Tipps und Muskeln", () => [bild(), anleitungTeil(u.id), muskeln(), zaehl()], "", daumen(u.id)) : null,
+    geuebt ? klappTeil("anleitung", "So geht's", "Anleitung, Tipps und Muskeln", () => [anleitungTeil(u.id), muskeln(), zaehl()], "", daumen(u.id)) : null,
+    zusammengelegtTeil(u.id), // ab 3.186
+    S.db.uebungen[u.id] ? zusammenKnopf(u) : null,
     S.db.uebungen[u.id] ? sicherKnopf("Eigene Übung löschen", () => { S.db.uebungen[u.id] = { id: u.id, weg: true, t: jetzt() }; sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit", "ue-" + u.id) : null];
+}
+function wdhRekorde(uid, v, r) {
+  const e = " " + wdhEinheit(uid), zeit = standardBereich(uid).einheit !== "wdh", summe = Math.max(0, ...trainingsNeu().map((tr) => tr.uebungen.reduce((a, x) => a + (x.u === uid ? x.saetze.filter(zaehlt).reduce((b, s) => b + s.wdh, 0) : 0), 0)));
+  return h("div", { class: "rekorde" }, [[zeit ? "Längste Zeit" : "Bester Satz", r.wdh ? kgText(r.wdh) + e : "–"], ["Bestes Training", summe ? kgText(summe) + e : "–"], r.kg ? ["Höchstgewicht", gewText(uid, r.kg)] : ["Trainings", String(v.length)]]
+    .map(([t, w]) => h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w))));
 }
 // Die letzten vier Trainings, die älteren (bis zwölf) auf Wunsch
 function letzteTeil(uid, verlauf) {
@@ -716,11 +828,11 @@ function verlaufKurve(uid, ort, v, mass) {
 }
 // Kurve als SVG: Zeitachse waagerecht, Wert senkrecht, letzter Punkt beschriftet (bei mehreren Linien steht der Wert in der Legende)
 function kurve(daten, mass, hilfe, einheit, reihen) {
-  const B = 340, H = 160, l = 40, r = 14, o = 14, u = 26, werte = daten.map((d) => d[mass]);
+  const B = breit() ? diagrammBreite() : 340, H = breit() ? Math.round(B * 0.45) : 160, l = 40, r = 14, o = 14, u = 26, werte = daten.map((d) => d[mass]);
   const alle = reihen ? reihen.flatMap((z) => z.daten.map((d) => d[mass])) : werte, min = Math.min(...alle), max = Math.max(...alle);
   const unten = Math.max(0, Math.floor((min - (max - min) * 0.15) / 5) * 5), oben = Math.ceil((max + (max - min) * 0.15 + 1) / 5) * 5, t0 = daten[0].t, t1 = daten[daten.length - 1].t;
   const x = (t) => l + (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * (B - l - r)), y = (w) => o + (1 - (w - unten) / (oben - unten || 1)) * (H - o - u);
-  const letzt = daten[daten.length - 1], art = { e1rm: "geschätztes Maximum", kg: hilfe ? "Hilfe" : "Höchstgewicht", vol: "Volumen" }[mass];
+  const letzt = daten[daten.length - 1], art = { e1rm: "geschätztes Maximum", kg: hilfe ? "Hilfe" : "Höchstgewicht", vol: "Volumen", wdh: "bester Satz" }[mass];
   const NS = "http://www.w3.org/2000/svg", el = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; };
   const svg = el("svg", { viewBox: "0 0 " + B + " " + H, class: "kurve", role: "img", "aria-label": "Verlauf " + art + (reihen ? ", getrennt nach " + reihen.map((z) => z.name).join(" und ") : " von " + kgText(werte[0]) + " auf " + kgText(letzt[mass]) + " " + einheit) });
   for (const w of [unten, (unten + oben) / 2, oben]) { svg.append(el("line", { x1: l, x2: B - r, y1: y(w), y2: y(w), class: "gitter" }), el("text", { x: l - 6, y: y(w) + 4, "text-anchor": "end", class: "achse" }, kgText(Math.round(w)))); }
@@ -735,6 +847,10 @@ function kurve(daten, mass, hilfe, einheit, reihen) {
 }
 
 /* Vorlagen bearbeiten */
+function vorlageDazu(v, ids) {
+  for (const u of ids) v.uebungen.push({ u, saetze: 3, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null });
+  v.t = jetzt(); sichern(); if (S.ansicht === "vorlage") { S.para.offen = ids.length === 1 ? v.uebungen.length - 1 : null; merkeAnsicht(); }
+}
 function neueVorlage() { const id = neueId(); S.db.vorlagen[id] = { id, name: "Neue Vorlage", t: jetzt(), uebungen: [] }; sichern(); zeige("vorlage", { id }); }
 function viewVorlage() {
   const v = S.db.vorlagen[S.para.id]; if (!v || v.weg) return viewStart();
@@ -753,27 +869,49 @@ function viewVorlage() {
   const aufwaermWahl = (x, i) => h("select", { class: "pause-wahl", "data-k": "v-aw-" + i, "aria-label": "Aufwärmsätze", onchange: (e) => { const w = e.target.value; if (w === "") delete x.aw; else x.aw = +w; aend(); } },
     [["", "Automatisch"], ["0", "Keine"], ["1", "1 Satz"], ["2", "2 Sätze"], ["3", "3 Sätze"]].map(([w, t]) => { const o = h("option", { value: w }, t); if (w === (x.aw == null ? "" : String(x.aw))) o.selected = true; return o; }));
   const einheitKurz = (x) => ({ wdh: "Wiederholungen", s: "Sekunden", min: "Minuten" })[standardBereich(x.u).einheit];
-  return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck(S.para.zurueck || "training") }, ic("links"), S.para.zurueck === "meinplan" ? "Mein Plan" : "Training"),
-      h("input", { class: "titel-eingabe", "data-k": "vorlage-name", value: v.name, "aria-label": "Name der Vorlage", oninput: (e) => { v.name = e.target.value || "Vorlage"; aend(); } }),
+  // ab 3.188 (7 Übungen waren vier Bildschirme): eingeklappt mit kurzer Zeile, nur die angetippte zeigt alles. S.para.offen = Nummer der offenen Übung.
+  const offenBleibt = (tun) => { const o = v.uebungen[S.para.offen]; tun(); const j = v.uebungen.indexOf(o); S.para.offen = j < 0 ? null : j; merkeAnsicht(); aend(); render(); };
+  const kurz = (x) => { const e = standardBereich(x.u).einheit, ber = [...new Set([x.ziel, x.bis].filter((n) => n != null))].join("–"), n = x.saetze || 3;
+    return [ber ? n + " × " + ber + (e === "s" ? " s" : e === "min" ? " min" : "") : n + (n === 1 ? " Satz" : " Sätze"),
+      e === "min" ? null : pausenText(x) ? "Pause je Satz" : "Pause " + uhr(pauseVon(x)),
+      x.aw == null ? null : x.aw ? "Aufwärmen " + x.aw : "ohne Aufwärmen"].filter(Boolean); };
+  const klappen = (knopfEl, i) => {
+    const vor = knopfEl.getBoundingClientRect().top;
+    S.para.offen = S.para.offen === i ? null : i; merkeAnsicht(); render();
+    const neu = document.querySelector('[data-k="v-auf-' + i + '"]'), karte = neu.closest(".vorlage-karte");
+    window.scrollBy(0, neu.getBoundingClientRect().top - vor); // die angetippte Zeile bleibt, wo sie war, auch wenn darüber eine zuklappt
+    if (S.para.offen === i) { const u = document.querySelector(".unten"), r = karte.getBoundingClientRect(), fehlt = r.bottom + 8 - (u ? u.getBoundingClientRect().top : innerHeight);
+      if (fehlt > 0) window.scrollBy(0, Math.min(fehlt, r.top - 8)); } // unten verdeckt: so weit nachschieben, wie der Name sichtbar bleibt
+    neu.focus({ preventScroll: true });
+  };
+  const editor = [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck(S.para.zurueck || "training") }, ic("links"), S.para.zurueck === "meinplan" ? "Mein Plan" : "Training"),
+      titelFeld("vorlage-name", "Name der Vorlage", v.name, (w) => { v.name = w || "Vorlage"; aend(); }),
       ordnerFeld(v, aend)), // ab 3.120
-    v.uebungen.length ? v.uebungen.map((x, i) => h("article", { class: "karte stapel eng vorlage-karte", "data-sort": "vorlage" },
-      h("div", { class: "zeile" }, griff("vorlage", i, (von, zu) => { if (umstellen(v.uebungen, von, zu)) { aend(); render(); } }, uebung(x.u).name), h("h3", { class: "dehn" }, uebung(x.u).vn && variantenVon(uebung(x.u)).length ? uebung(x.u).vn : uebung(x.u).name),
-        h("button", { type: "button", class: "text-knopf klein", "data-k": "v-hoch-" + i, "aria-label": "Nach oben", disabled: i === 0, onclick: () => { [v.uebungen[i - 1], v.uebungen[i]] = [v.uebungen[i], v.uebungen[i - 1]]; aend(); render(); } }, ic("hoch")),
-        h("button", { type: "button", class: "text-knopf klein rot", "data-k": "v-weg-" + i, "aria-label": "Entfernen", onclick: () => { v.uebungen.splice(i, 1); aend(); render(); } }, ic("x"))),
-      variantenAuswahl(uebung(x.u), (id) => { x.u = id; aend(); render(); }, "v-varianten-" + i),
+    vorlageNotizTeil(v, aend), // ab 3.182
+    v.uebungen.length ? v.uebungen.map((x, i) => { const offen = S.para.offen === i, verbunden = i < v.uebungen.length - 1 && x.ss && v.uebungen[i + 1].ss === x.ss, name = uebung(x.u).name;
+      return h("article", { class: "karte stapel eng vorlage-karte" + (offen ? " offen" : ""), "data-sort": "vorlage" },
+      h("div", { class: "zeile" }, griff("vorlage", i, (von, zu) => offenBleibt(() => umstellen(v.uebungen, von, zu)), name),
+        h("h3", { class: "dehn" }, h("button", { type: "button", class: "v-auf", "data-k": "v-auf-" + i, "aria-expanded": offen ? "true" : "false", onclick: (e) => klappen(e.currentTarget, i) },
+          h("span", { class: "dehn stapel eng" }, h("span", { class: "v-name" }, name, ic("rechts")),
+            offen ? null : h("span", { class: "klein leise v-kurz", "data-k": "v-kurz-" + i }, kurz(x).map((t, j) => [j ? " · " : "", h("span", null, t)])),
+            !offen && verbunden ? h("span", { class: "klein v-ss" }, "Supersatz mit der nächsten Übung") : null))),
+        h("button", { type: "button", class: "text-knopf klein", "data-k": "v-hoch-" + i, "aria-label": "Nach oben", disabled: i === 0, onclick: () => offenBleibt(() => { [v.uebungen[i - 1], v.uebungen[i]] = [v.uebungen[i], v.uebungen[i - 1]]; }) }, ic("hoch")),
+        h("button", { type: "button", class: "text-knopf klein rot", "data-k": "v-weg-" + i, "aria-label": "Entfernen", onclick: () => offenBleibt(() => { v.uebungen.splice(i, 1); }) }, ic("x"))),
+      offen ? [variantenAuswahl(uebung(x.u), (id) => { x.u = id; aend(); render(); }, "v-varianten-" + i),
       h("div", { class: "vorlage-werte" },
         h("div", { class: "feld" }, h("span", { class: "klein leise" }, "Sätze"), saetzeWahl(x, i)),
         h("div", { class: "feld" }, h("span", { class: "klein leise" }, einheitKurz(x)), h("div", { class: "bereich" }, zahlFeld(x, "ziel", einheitKurz(x) + " von", 1, 300), h("span", { class: "leise" }, "–"), zahlFeld(x, "bis", "bis", 1, 300))),
         h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Pause"), pauseWahl(x, i)),
         h("label", { class: "feld" }, h("span", { class: "klein leise" }, "Aufwärmen"), aufwaermWahl(x, i))), // ab 3.112
       pausenText(x) ? h("p", { class: "klein leise", "data-k": "v-satzpausen-" + i }, "Eigene Pause: " + pausenText(x)) : null, // ab 3.158
-      i < v.uebungen.length - 1 ? h("button", { type: "button", class: "text-knopf klein ss-knopf", "data-k": "v-ss-" + i, "aria-pressed": x.ss && v.uebungen[i + 1].ss === x.ss ? "true" : "false",
-        onclick: () => { supersatzUmschalten(v.uebungen, i); aend(); render(); } }, x.ss && v.uebungen[i + 1].ss === x.ss ? "Supersatz mit der nächsten Übung ✓" : "Supersatz mit der nächsten Übung") : null)) : leer("Noch keine Übungen in dieser Vorlage."),
-    knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"),
+      i < v.uebungen.length - 1 ? h("button", { type: "button", class: "text-knopf klein ss-knopf", "data-k": "v-ss-" + i, "aria-pressed": verbunden ? "true" : "false",
+        onclick: () => { supersatzUmschalten(v.uebungen, i); aend(); render(); } }, verbunden ? "Supersatz mit der nächsten Übung ✓" : "Supersatz mit der nächsten Übung") : null] : null); }) : leer("Noch keine Übungen in dieser Vorlage."),
+    breit() ? null : knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: v.id, gew: [] }; render(); }, "v-uebung-dazu", "zweit breit"), // am großen Bildschirm steht die Sammlung daneben
     knopf("Fertig", () => zeige("training"), "v-fertig", "haupt breit"),
     knopf("Vorlage duplizieren", () => vorlageDuplizieren(v), "v-duplizieren", "zweit breit"), // ab 3.117
     v.uebungen.length ? knopf([ic("teilen"), "Als Link teilen"], () => teilenOeffnen("v", v.name, [v]), "v-teilen", "zweit breit") : null, // ab 3.157
     sicherKnopf("Vorlage löschen", () => { S.db.vorlagen[v.id] = { id: v.id, weg: true, t: jetzt() }; sichern(); zeige("training"); }, "v-loeschen", "text-knopf rot breit", "v-" + v.id)];
+  return breit() ? vorlageBreit(v, editor) : editor;
 }
 
 /* Einstellungen. Ab 3.148 (Fabian: „zu voll, man findet nichts“): eine kurze Übersicht, jeder Bereich ist eine eigene Seite (S.para.teil). */
@@ -800,6 +938,7 @@ function einstSeite(teil) {
   if (teil === "training") return [
     karte("Pause", schalter("pause-auto", "Je Übung automatisch", "1:15 bis 2:30, je nach Übung", E.pauseAuto !== false, (x) => setz("pauseAuto", x)),
       wahl(E.pauseAuto !== false ? "Pause für eigene Übungen" : "Pause nach jedem Satz", "pause", [60, 90, 120, 180], E.pause, (w) => setz("pause", w), uhr),
+      h("p", { class: "mini leise" }, "Hat eine Übung in deiner Vorlage oder deinem Plan eine eigene Pause, gilt diese."), // ab 3.199
       h("button", { type: "button", class: "text-knopf links", "data-k": "zu-pausen", onclick: () => zeige("studien", { thema: "pausen" }) }, ic("buch"), "Was Studien zu Satzpausen sagen")),
     karte("Beim Training",
       schalter("aufwaerm-auto", "Aufwärmsätze automatisch", "Vor großen Grundübungen wie Bankdrücken", E.aufwaermAuto !== false, (x) => setz("aufwaermAuto", x)),
@@ -827,13 +966,14 @@ function einstSeite(teil) {
   if (teil === "plan") return [
     karte("Trainingsplan", aktiverPlan() ? [h("p", null, h("strong", null, aktiverPlan().name), h("span", { class: "leise" }, ", " + aktiverPlan().tage.length + " Trainingstage im Wechsel")),
       h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), sicherKnopf("Plan beenden", () => { S.db.plan = { id: aktiverPlan().id, weg: true, t: jetzt() }; sichern(); render(); }, "plan-beenden", "klein text-knopf rot", "plan", "Wirklich beenden?"))]
-      : [h("p", { class: "leise klein" }, "Noch kein Plan. Er richtet sich nach Ziel, Zeit und Ausstattung."), h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-mehr", "klein haupt"))]),
+      : [h("p", { class: "leise klein" }, "Noch kein Plan. Er richtet sich nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln."), h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-mehr", "klein haupt"))]),
     kalenderTeil()]; // ab 3.55
   if (teil === "anzeige") return [laufenEinstellungTeil(), kartenWahlTeil()]; // ab 3.124, ab 3.67
   if (teil === "daten") return [
-    karte("Sicherung als Datei", h("p", { class: "klein leise" }, "Alles in einer Datei. Laden führt sie mit dem Stand hier zusammen."),
+    karte("Sicherung als Datei", h("p", { class: "klein leise" }, "Alles in einer Datei. Laden fügt sie zu dem hinzu, was hier schon ist, und löscht nichts."),
       h("div", { class: "zeile" }, knopf("Sicherung speichern", sicherungSpeichern, "export", "klein zweit"),
-        h("label", { class: "knopf klein zweit", "data-k": "import" }, "Sicherung laden", h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: (e) => sicherungLaden(e.target.files[0]) })))),
+        h("label", { class: "knopf klein zweit", "data-k": "import" }, "Sicherung laden", h("input", { type: "file", accept: "application/json,.json", hidden: true, onchange: (e) => sicherungLaden(e.target.files[0]) }))),
+      sicherungErgebnis()),
     importTeil(), // ab 3.74
     karte("Als Tabelle exportieren", h("p", { class: "klein leise" }, "Alle Sätze als CSV für Excel, Numbers oder Google Tabellen."), // ab 3.40
       h("div", { class: "zeile" }, knopf("Tabelle speichern", tabelleSpeichern, "export-csv", "klein zweit"))),
@@ -858,23 +998,6 @@ function viewMehr() {
     knopf(S.neueVersion ? "Version " + S.neueVersion + " laden" : "Nach Update suchen", () => (S.neueVersion ? updateLaden() : updatePruefen("knopf")), "update-knopf", (S.neueVersion ? "haupt" : "zweit") + " breit"),
     h("p", { class: "klein leise mitte" }, "Kraftbuch · Version " + VERSION + " · Exercise data by ", h("a", { href: "https://repdb.co", target: "_blank", rel: "noopener", "data-k": "repdb" }, "RepDB (repdb.co)"))];
 }
-async function sicherungSpeichern() {
-  const bilder = await koerperBilderSammeln(); // ab 3.64: Fortschrittsfotos liegen nur im Browser, deshalb mit in die Datei
-  const essen = await essenBilderSammeln(); // ab 3.170: Essensfotos auch
-  const blob = new Blob([JSON.stringify({ ...S.db, ...(bilder ? { koerperbilder: bilder } : {}), ...(essen ? { essenbilder: essen } : {}) }, null, 1)], { type: "application/json" }), a = h("a", { href: URL.createObjectURL(blob), download: "Kraftbuch-Sicherung " + new Date().toISOString().slice(0, 10) + ".json" });
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  ls.set("kb-gesichert", jetzt()); // ab 3.63: für die Erinnerung ohne Anmeldung
-}
-function sicherungLaden(datei) {
-  if (!datei) return;
-  datei.text().then((t) => { const d = JSON.parse(t); if (!d || !d.trainings) throw new Error();
-    S.db.trainings = mische(S.db.trainings, d.trainings); if (d.essen) { S.db.essen = mische(S.db.essen || {}, d.essen); S.offen.add("essen"); } S.db.vorlagen = mische(S.db.vorlagen, d.vorlagen || {}); S.db.uebungen = mische(S.db.uebungen, d.uebungen || {});
-    S.db.koerper = mische(S.db.koerper || {}, d.koerper || {}); S.db.notizen = mische(S.db.notizen || {}, d.notizen || {}); koerperBilderLaden(d.koerperbilder); essenBilderLaden(d.essenbilder); // ab 3.64: Körperwerte, Notizen, Fotos
-    if (d.plan && typeof d.plan === "object" && (!S.db.plan || (d.plan.t || 0) > (S.db.plan.t || 0))) S.db.plan = d.plan; if (d.einst && (d.einst.t || 0) > (S.db.einst.t || 0)) S.db.einst = { ...S.db.einst, ...d.einst }; // ab 3.64.1: Plan und Einstellungen, wenn neuer
-    for (const tr of Object.values(d.trainings)) if (tr && tr.start) S.offen.add("t-" + monatVon(tr.start));
-    sichern(); S.hinweis = "Sicherung geladen."; render(); }).catch(() => { S.hinweis = "Diese Datei ist keine Kraftbuch-Sicherung."; render(); });
-}
-
 /* Studien: Metaanalysen zu Kraft und Muskelaufbau (studien/studien.json, wöchentlich ergänzt) */
 function studienLaden() {
   if (S.studien) return;
@@ -883,6 +1006,27 @@ function studienLaden() {
     .then((d) => { S.studien = d && Array.isArray(d.eintraege) ? d : "fehler"; }, () => { S.studien = "fehler"; })
     .then(() => { if (S.ansicht === "studien") render(); });
 }
+/* ab 3.210 (Fabians Dauerauftrag): je Thema ein Satz, was man tun soll. Von Hand geschrieben und so vorsichtig, dass er auch mit neu
+   dazukommenden Studien stimmt; passt zu den Vorschlägen der App (Pausen, Reserve, Sätze). Beim Ändern der Themenlage hier mitziehen. */
+const STUDIEN_TIPPS = {
+  volumen: "Mach je Übung mehrere Sätze. Mehr Sätze pro Woche bringen mehr, jeder weitere aber etwas weniger.",
+  frequenz: "Trainiere so oft, wie es in deinen Alltag passt. Wichtiger ist, wie viele Sätze in der Woche zusammenkommen.",
+  last: "Für Muskeln gehen leichte und schwere Gewichte, wenn du nah ans Limit gehst. Für Maximalkraft nimm schwere.",
+  versagen: "Geh nah ans Limit. Bis gar keine Wiederholung mehr geht, musst du aber nicht.",
+  pausen: "Mach zwischen den Sätzen mindestens eine Minute Pause. Länger ist in Ordnung, bringt für die Muskeln aber kaum mehr.",
+  bewegung: "Nutze den ganzen Bewegungsweg, vor allem bei Beinübungen.",
+  tempo: "Ein bestimmtes Tempo brauchst du nicht. Absichtlich sehr langsam zu heben, lohnt sich nicht.",
+  uebungen: "Nimm, was dir liegt: Freie Gewichte und Maschinen bringen ähnlich viel Kraft und Muskeln.",
+  programm: "Mach die Übung zuerst, bei der du am meisten stärker werden willst.",
+  protein: "Iss über den Tag genug Eiweiß, etwa 1,6 g je Kilogramm Körpergewicht. Die Uhrzeit ist weniger wichtig.",
+  supplemente: "Nötig ist nichts. Wenn du etwas nehmen willst: Kreatin ist am besten belegt und hilft ein wenig.",
+  ernaehrung: "Iss so, wie es zu deinem Alltag passt, auch Intervallfasten geht. Vor langen Einheiten helfen Kohlenhydrate.",
+  ausdauer: "Ausdauer und Kraft vertragen sich. Mach das Krafttraining zuerst und leg harte Läufe nicht direkt danach.",
+  erholung: "Schlaf genug, sonst bist du schwächer. Eisbäder direkt nach dem Training besser nicht regelmäßig.",
+  personen: "Krafttraining lohnt sich in jedem Alter, für Frauen und für Männer.",
+  sonstiges: "Randthemen zum Nachlesen. An deinem Training musst du hier nichts ändern.",
+};
+const studienTipp = (id) => STUDIEN_TIPPS[id] ? h("p", { class: "studien-tipp", "data-k": "tipp-" + id }, h("strong", null, "Was du tun sollst: "), h("span", null, STUDIEN_TIPPS[id])) : null;
 const istNeu = (e) => !e.kern && e.aufgenommen && jetzt() - Date.parse(e.aufgenommen) < 45 * 86400000;
 function viewStudien() {
   studienLaden();
@@ -897,10 +1041,10 @@ function viewStudien() {
     const s = (P.suche || "").trim().toLowerCase(), t = P.thema || null;
     const treffer = alle.filter((e) => (!t || e.thema === t) && (!s || [e.kurz, e.ergebnis, e.praxis, e.titel, e.autoren, namen[e.thema]].join(" ").toLowerCase().includes(s)));
     if (!treffer.length) return liste.replaceChildren(leer("Keine Studie passt zu deiner Suche."));
-    const neu = !t && !s ? treffer.filter(istNeu) : [];
-    const gruppen = t || s ? [[null, treffer]] : (D.themen || []).map(([id]) => [id, treffer.filter((e) => e.thema === id && !neu.includes(e))]).filter(([, l]) => l.length);
-    liste.replaceChildren(...[neu.length ? [h("h2", { class: "monat" }, "Neu dazugekommen"), neu.map((e) => studieKarte(e, namen))] : null,
-      gruppen.map(([id, l]) => [id ? h("h2", { class: "monat" }, namen[id] || id) : null, l.map((e) => studieKarte(e, namen))])].flat(Infinity).filter(Boolean));
+    // ab 3.210: Themen in fester Reihenfolge, je Thema erst die wichtigen Arbeiten, dann die neuesten (kein eigener Block „Neu“ mehr ganz oben)
+    const wichtig = (l) => [...l].sort((a, b) => !!b.kern - !!a.kern || b.jahr - a.jahr);
+    const gruppen = s ? [[null, treffer]] : (D.themen || []).map(([id]) => [id, wichtig(treffer.filter((e) => e.thema === id))]).filter(([, l]) => l.length);
+    liste.replaceChildren(...gruppen.map(([id, l]) => [id && !t ? h("h2", { class: "monat" }, namen[id] || id) : null, id ? studienTipp(id) : null, l.map((e) => studieKarte(e, namen))]).flat(Infinity).filter(Boolean));
   };
   fuellen();
   const themen = (D.themen || []).filter(([id]) => alle.some((e) => e.thema === id));
@@ -912,7 +1056,7 @@ function viewStudien() {
     h("p", { class: "klein leise mitte" }, alle.length + " Übersichtsarbeiten. Zusammengefasst von einer kostenlosen KI, jede Zahl von einer zweiten KI gegen den Abstract geprüft. Im Zweifel gilt die Originalarbeit.")];
 }
 // Frag die Studien (ab 3.17, Fabian: „eine KI bei Studien, die man Sachen für sein Workout fragen kann, zum Beispiel was ist optimaler“).
-// Die eigene KI des Kraftbuchs (ab 3.18, ki/kern.mjs) antwortet nur mit den Studien des Kraftbuchs und nennt sie ab 3.19 beim Namen („Schoenfeld u. a. 2019“). Die letzten Fragen gehen als Verlauf mit.
+// Die eigene KI des Kraftbuchs (ab 3.18, ki/kern.mjs) stützt sich auf die Studien (ab 3.174 sonst auf allgemeines Trainingswissen, unter der Antwort gesagt) und nennt sie ab 3.19 beim Namen („Schoenfeld u. a. 2019“). Die letzten Fragen gehen als Verlauf mit.
 S.kiFragen = [];
 async function studienFragen(frage) {
   frage = String(frage || "").trim(); if (!S.nutzer || frage.length < 3 || S.kiFrageLaeuft) return;
@@ -920,7 +1064,7 @@ async function studienFragen(frage) {
   S.kiFrageLaeuft = frage; S.kiFrageText = ""; S.kiFrageFehler = null; render();
   try {
     const token = await S.nutzer.getIdToken();
-    const r = await fetch(KI_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
+    const r = await fetch(KI_URL, { signal: kiFrist(), method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ was: "studienfrage", frage, verlauf: S.kiFragen.slice(-3).map((x) => ({ frage: x.frage, antwort: x.erg.antwort })), sprache: S.db.einst.sprache === "en" ? "en" : "de" }) });
     const j = await r.json().catch(() => null);
     if (!j || !j.ok) throw { meldung: (j && j.meldung) || "Die KI ist gerade nicht erreichbar." };
@@ -941,11 +1085,13 @@ function studienFrageTeil() {
       : s.doi ? h("a", { class: "text-knopf klein", href: "https://doi.org/" + s.doi, target: "_blank", rel: "noopener" }, "Öffnen") : null);
   const verlauf = h("div", { class: "ki-verlauf", "data-k": "ki-verlauf" },
     !S.kiFragen.length ? h("div", { class: "ki-leer" }, h("div", { class: "ki-leer-symbol" }, ic("funken")), h("p", { class: "fett" }, "Frag die Studien"),
-      h("p", { class: "klein leise" }, "Die KI antwortet mit den Studien im Kraftbuch und nennt sie beim Namen. Gibt es dazu keine, sucht sie in PubMed."),
+      h("p", { class: "klein leise" }, "Die KI antwortet mit den Studien im Kraftbuch und nennt sie beim Namen. Gibt es dazu keine, sucht sie in PubMed oder antwortet aus allgemeinem Trainingswissen und sagt das dazu."),
       h("div", { class: "ki-vorschlaege" }, ["8 oder 15 Wiederholungen?", "Wie lange Pause zwischen Sätzen?", "Bringt Kreatin etwas?"].map((t) => h("button", { type: "button", class: "ki-chip", onclick: () => { S.kiFrageText = t; studienFragen(t); } }, t)))) : null,
     S.kiFragen.map((x, i) => [h("div", { class: "ki-blase ich", translate: "no" }, x.frage),
       h("div", { class: "ki-blase ki", "data-k": "studien-antwort-" + i }, h("p", { translate: "no" }, x.erg.antwort),
-        (x.erg.studien || []).length ? h("div", { class: "ki-belege" }, x.erg.studien.map(beleg)) : null)]),
+        (x.erg.studien || []).length ? h("div", { class: "ki-belege" }, x.erg.studien.map(beleg)) : null,
+        x.erg.wissen || x.erg.nichts ? h("p", { class: "ki-herkunft mini leise", "data-k": "ki-herkunft" }, [x.erg.nichts ? "In PubMed nichts Passendes gefunden." : null,
+          x.erg.wissen ? ((x.erg.studien || []).length ? "Zum Teil allgemeines Trainingswissen, nicht aus einer Studie." : "Allgemeines Trainingswissen, keine Studie.") : null].filter(Boolean).join(" ")) : null)]),
     S.kiFrageLaeuft ? h("div", { class: "ki-blase ich", translate: "no" }, S.kiFrageLaeuft) : null,
     S.kiFrageLaeuft ? h("div", { class: "ki-blase ki laedt-punkte", "aria-label": "Die KI liest die Studien" }, h("i"), h("i"), h("i")) : null,
     S.kiFrageFehler ? h("p", { class: "fehler klein", role: "status", "data-k": "studien-ki-fehler" }, S.kiFrageFehler) : null,
@@ -999,6 +1145,18 @@ function planAendKarte(D) {
     knopf("Ansehen und übernehmen", () => { S.dialog = { art: "planaend", zurueck: D }; render(); }, "pa-ansehen", "zweit breit"));
 }
 
+// ab 3.211: eine Übung nach dem Training: letztes Mal → heute, darunter was beim nächsten Mal ansteht
+function rueckZeile(r, i) {
+  const art = r.urteil > 0 ? ["plus", "▲", "besser"] : r.urteil < 0 ? ["minus", "▼", "weniger"] : r.urteil === 0 ? ["leise", "=", "gleich"] : null;
+  return h("div", { class: "rueck-zeile stapel eng", "data-k": "rueck-" + i },
+    h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, r.name), r.rekord ? h("span", { class: "gold", role: "img", "aria-label": "Neuer Rekord", "data-k": "rueck-rekord-" + i }, ic("pokal")) : null),
+    h("p", { class: "klein rueck-satz", "data-k": "rueck-satz-" + i }, art ? h("span", { class: art[0], role: "img", "aria-label": art[2] }, art[1] + " ") : null,
+      r.vorher ? h("span", { class: "leise" }, satzKurz(r.uid, r.vorher) + " → ") : null, h("strong", { class: art ? art[0] : null }, satzKurz(r.uid, r.heute)),
+      r.vorher ? null : h("span", { class: "leise" }, " · ", h("span", null, r.neuerBereich ? "Neuer Bereich" : "Erstes Mal"))),
+    r.kurz ? h("p", { class: "klein", "data-k": "rueck-naechstes-" + i }, r.kurz) : null,
+    r.stillstand ? h("p", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt" + (r.bereich ? " bei " + r.bereich : "") + ". Tipp: eine leichtere Woche mit " + (r.hilfe ? "etwas mehr Hilfe" : "etwa 10 % weniger Gewicht") + ", danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null);
+}
+
 /* Dialoge */
 function dialog() {
   const D = S.dialog, zu = () => { S.dialog = D.zurueck || null; render(); };
@@ -1009,13 +1167,15 @@ function dialog() {
       return h("button", { type: "button", class: "zeile ue-zeile" + (an ? " an" : ""), "data-k": "wahl-" + (vor || "") + u.id, "aria-pressed": an ? "true" : "false", onclick: () => { if (D.einzeln) { if (D.plan) planTauschen(D.tag, D.xi, bevorzugteVariante(u.id)); else tauschen(D.xi, bevorzugteVariante(u.id)); S.dialog = null; return render(); } D.gew = an ? D.gew.filter((x) => x !== u.id) : [...D.gew, u.id]; fuellen(); los.textContent = D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen"; } }, daumen(u.id),
         h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, unter || listenUnter(u))), h("span", { class: "auswahl" }, an ? ic("haken") : null)); };
     const vorab = () => { const e = ersatzTeil(D, zeileVon) /* ab 3.163 */, z = zuletztTeil(D, zeileVon); /* ab 3.77 */ return e.length && !z.length ? [...e, h("p", { class: "wahl-titel klein leise fett" }, "Alle Übungen")] : [...e, ...z]; };
-    const fuellen = () => liste.replaceChildren(...vorab(), ...mitMehr(uebungenTreffer(D.suche || "", D.gruppe), (u) => zeileVon(u)), ...uebersetzt([seltenKnopf(D.suche || "", D.gruppe, () => fuellen())].filter(Boolean)));
-    const los = knopf("Hinzufügen", () => { const ids = D.gew.map(bevorzugteVariante); if (!ids.length) return zu(); if (D.fuer === "training") uebungenDazu(ids); else if (D.fuer === "tr-edit") trEditUebungenDazu(ids); else if (D.fuer === "tr-neu") { S.dialog = null; trNachtragen(ids); return; } else if (D.fuer === "plan") planDazu(D.tag, ids); else { const v = S.db.vorlagen[D.fuer]; for (const u of ids) v.uebungen.push({ u, saetze: 3, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null }); v.t = jetzt(); sichern(); } S.dialog = null; render(); }, "wahl-los", "haupt breit");
+    const fuellen = () => liste.replaceChildren(...vorab(), ...mitMehr(uebungenTreffer(D.suche || "", D.gruppe), (u) => zeileVon(u)), ...uebersetzt([nichtsGefunden(D.suche || "", D.gruppe, () => { D.gruppe = null; render(); }, () => { S.dialog = { art: "neu-uebung", gruppe: D.gruppe || "Brust", geraet: "lh", name: (D.suche || "").trim(), zurueck: D }; render(); }), seltenKnopf(D.suche || "", D.gruppe, () => fuellen())].filter(Boolean)));
+    const los = knopf(D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen", () => { const ids = D.gew.map(bevorzugteVariante); if (!ids.length) return zu(); if (D.fuer === "training") uebungenDazu(ids); else if (D.fuer === "tr-edit") trEditUebungenDazu(ids); else if (D.fuer === "tr-neu") { S.dialog = null; trNachtragen(ids); return; } else if (D.fuer === "plan") planDazu(D.tag, ids); else vorlageDazu(S.db.vorlagen[D.fuer], ids); S.dialog = null; render(); }, "wahl-los", "haupt breit");
     fuellen();
     inhalt = [h("div", { class: "zeile" }, h("h2", { class: "dehn" }, D.einzeln ? "Übung tauschen" : "Übungen wählen"), h("button", { type: "button", class: "text-knopf", "data-k": "dialog-zu", onclick: zu }, "Abbrechen")),
-      h("input", { class: "suche", type: "search", "data-k": "wahl-suche", placeholder: "Übung suchen", oninput: (e) => { D.suche = e.target.value; fuellen(); } }),
+      h("input", { class: "suche", type: "search", "data-k": "wahl-suche", placeholder: "Übung suchen", value: D.suche || "", oninput: (e) => { D.suche = e.target.value; fuellen(); } }),
       h("div", { class: "chips" }, ["Alle", ...sichtbareGruppen()].map((g) => h("button", { type: "button", "aria-pressed": (D.gruppe || "Alle") === g ? "true" : "false", onclick: (e) => { D.gruppe = g === "Alle" ? null : g; for (const b of e.target.parentNode.children) b.setAttribute("aria-pressed", b === e.target ? "true" : "false"); fuellen(); } }, g))),
       liste, D.einzeln ? null : los];
+  } else if (D.art === "problem") {
+    inhalt = problemTeil(zu);
   } else if (D.art === "beenden") {
     const offen = S.aktiv.uebungen.reduce((a, x) => a + x.saetze.filter((s) => !s.ok).length, 0);
     const spaet = vergessenSeit(S.aktiv), tag = spaet && new Date(spaet).toDateString() !== new Date(jetzt()).toDateString() ? datumText(spaet) + " um " : "um "; // ab 3.160
@@ -1041,24 +1201,22 @@ function dialog() {
       knopf("Satz löschen", () => { S.dialog = null; satzWeg(D.xi, D.si); }, "satzart-loeschen", "text-knopf rot breit"),
       knopf("Schließen", zu, "satzart-zu", "zweit breit")];
   } else if (D.art === "fertig") {
-    const tr = S.db.trainings[D.id], rek = tr.uebungen.flatMap((x) => x.saetze.filter((s) => istRekord(x.u, s)).map(() => uebung(x.u).name));
-    inhalt = [h("div", { class: "fertig-kopf" }, ic("pokal"), h("h2", null, rek.length ? "Stark, neue Rekorde!" : "Stark gemacht!")),
-      h("div", { class: "werte gross-werte" }, h("span", null, h("strong", { class: "zahl" }, dauerText(tr.ende - tr.start)), "Dauer"), h("span", null, h("strong", { class: "zahl" }, kgText(volumen(tr))), "kg bewegt"),
-        h("span", null, h("strong", { class: "zahl" }, tr.uebungen.reduce((a, x) => a + x.saetze.length, 0)), "Sätze")),
-      h("div", { class: "stapel eng mitte", "data-k": "bewerten" }, h("p", { class: "klein leise" }, "Wie war dein Training?"), sterneWahl(tr)),
-      h("div", { class: "mitte" }, mitKnopf(tr, tr.id)),
-      rek.length ? h("p", { class: "gold" }, ic("pokal"), " Rekorde: " + [...new Set(rek)].join(", ")) : null,
-      h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, h("p", { class: "klein leise" }, "Im Vergleich zum letzten Mal (bester Satz, geschätztes Maximum)"),
-        trainingRueckmeldung(tr).map((r, i) => h("div", { class: "rueck-zeile stapel eng", "data-k": "rueck-" + i },
-          h("div", { class: "zeile" }, h("span", { class: "fett dehn" }, r.name), r.diff == null ? h("span", { class: "klein leise" }, r.neuerBereich ? "Neuer Bereich" : "Erstes Mal")
-            : h("span", { class: "klein fett " + (r.diff && (r.diff > 0) !== !!r.hilfe ? "plus" : r.diff ? "minus" : "leise") }, (r.diff > 0 ? "+" : r.diff < 0 ? "−" : "±") + kgText(Math.abs(r.diff)) + (r.hilfe ? " " + r.einheit + " Hilfe" : r.wdh ? " Wiederholungen" : " " + r.einheit))),
-          r.naechstes ? h("span", { class: "klein" }, r.naechstes) : null,
-          r.stillstand ? h("span", { class: "klein tipp", "data-k": "stillstand-" + i }, "Seit 3 Trainings kein Fortschritt" + (r.bereich ? " bei " + r.bereich : "") + ". Tipp: eine leichtere Woche mit " + (r.hilfe ? "etwas mehr Hilfe" : "etwa 10 % weniger Gewicht") + ", danach wieder steigern, oder ein paar Wochen einen anderen Wiederholungsbereich.") : null)),
-        trainingRueckmeldung(tr).some((r) => r.stillstand) && !leichteWoche() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54 */
+    const tr = S.db.trainings[D.id], rueck = trainingRueckmeldung(tr), arbeit = tr.uebungen.reduce((a, x) => a + x.saetze.filter((s) => s.art !== "w").length, 0), kg = volumen(tr);
+    const P = aktiverPlan(), dran = P && P.tage.includes(tr.vorlage) ? planNaechster(P) : null;
+    inhalt = [h("div", { class: "fertig-kopf" }, ic("pokal"), h("h2", null, rueck.some((r) => r.rekord) ? "Stark, neue Rekorde!" : "Stark gemacht!")),
+      h("div", { class: "werte gross-werte" }, h("span", null, h("strong", { class: "zahl" }, dauerText(tr.ende - tr.start)), "Dauer"), kg ? h("span", null, h("strong", { class: "zahl" }, kgText(kg)), "kg bewegt") : null,
+        h("span", null, h("strong", { class: "zahl" }, arbeit), arbeit === 1 ? "Satz" : "Sätze")), // ab 3.211: ohne Aufwärmsätze, wie im Verlauf
+      h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, rueck.length ? h("p", { class: "klein leise" }, rueck.some((r) => r.vorher) ? zwei("Bester Satz: letztes Mal → heute", "Best set: last time → today") : zwei("Dein bester Satz heute", "Your best set today")) : null,
+        rueck.map(rueckZeile),
+        rueck.some((r) => r.stillstand) && !leichteWoche() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54 */
+      dran ? h("p", { class: "fertig-dran", "data-k": "fertig-dran" }, zwei("Als Nächstes im Plan: ", "Next in your routine: "), h("strong", null, tagWort(planTage(P).indexOf(dran)) + " · " + dran.name)) : null,
       S.planAend && S.planAend.tr === tr.id ? planAendKarte(D) : null,
-      knopf([ic("bild"), "Im Feed posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "fertig-posten", "zweit breit"),
-      knopf([ic("teilen"), "Als Bild teilen"], () => trainingTeilen(tr), "fertig-teilen", "zweit breit"), // ab 3.36
-      karteAus("health") ? null : knopf("In Apple Health speichern", () => healthZurueck(tr), "fertig-health", "zweit breit"), // ab 3.115 (Kurzbefehl „Kraftbuch Training“)
+      h("div", { class: "stapel eng mitte", "data-k": "bewerten" }, h("p", { class: "klein leise" }, "Wie war dein Training?"), sterneWahl(tr)), // ab 3.211: unter dem Vergleich
+      h("div", { class: "mitte" }, mitKnopf(tr, tr.id)),
+      h("div", { class: "knopf-reihe" }, // ab 3.187: nebeneinander, damit „Fertig“ ohne Scrollen erreichbar bleibt
+        knopf([ic("leute"), "Posten"], () => { S.dialog = { art: "posten", id: tr.id }; render(); }, "fertig-posten", "zweit"),
+        knopf([ic("teilen"), "Als Bild"], () => trainingTeilen(tr), "fertig-teilen", "zweit"), // ab 3.36
+        karteAus("health") ? null : knopf([ic("herz"), "Apple Health"], () => healthZurueck(tr), "fertig-health", "zweit")), // ab 3.115 (Kurzbefehl „Kraftbuch Training“)
       tr.vorlage ? null : knopf("Als Vorlage speichern", () => { alsVorlage(tr); S.dialog = null; render(); }, "fertig-vorlage", "zweit breit"),
       knopf("Fertig", zu, "fertig-zu", "haupt breit")];
   } else if (D.art === "teilen") {
@@ -1083,12 +1241,14 @@ function dialog() {
     inhalt = postenDialog(D, zu); if (!inhalt) { S.dialog = null; return null; }
   } else if (D.art === "uemenue") {
     const x = S.aktiv.uebungen[D.xi], u = uebung(x.u), w = arbeitsGewicht(x), sch = hatStange(u.geraet) && w > 0 ? scheibenFuer(w, u.geraet, x.u) : null;
-    // ab 3.111 (Fabian): Verschieben nur noch per Langdruck auf die Übung (sortierWarten in 43-extras.js), keine Menüpunkte mehr
+    // ab 3.111 (Fabian): Verschieben per Langdruck auf die Übung (sortierWarten in 43-extras.js), keine sichtbaren Menüpunkte mehr.
+    // ab 3.194: „Nach oben/unten“ gibt es nur für Tastatur und Vorlesefunktion (nur-tastatur: sichtbar erst, wenn der Fokus darauf liegt)
     inhalt = [h("h2", null, u.name),
       h("p", { class: "klein leise" }, "Wiederholungsbereich"),
       h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Wiederholungsbereich" }, [[3, 5], [5, 8], [6, 10], [8, 12], [10, 15], [15, 20]].map(([a, b]) => h("button", { type: "button", "data-k": "bereich-" + a + "-" + b, "aria-pressed": x.ziel === a && (x.bis || a) === b ? "true" : "false", onclick: () => { x.ziel = a; x.bis = b; sichern(); render(); } }, a + "–" + b))),
       sch ? h("div", { class: "stapel eng", "data-k": "scheiben" }, h("p", { class: "klein leise" }, "Scheiben pro Seite für " + kgText(sch.einheit === "lb" ? kgZuLb(w) : w) + " " + sch.einheit + " (" + (u.geraet === "sz" ? "SZ-Stange " : "Stange ") + kgText(sch.stange) + " " + sch.einheit + "): " + (sch.seite.length ? sch.seite.map(kgText).join(", ") : "keine") + (sch.rest ? ". " + kgText(sch.rest) + " " + sch.einheit + " lassen sich nicht genau stecken." : "")), scheibenBild(sch)) : null,
       u.geraet === "sm" ? multipresseFeld(x.u) : null, // ab 3.165
+      u.geraet !== "kg" && standardBereich(x.u).einheit !== "min" ? schrittFeld(x.u) : null, // ab 3.202
       knopf("Aufwärmsatz hinzufügen", () => { aufwaermen(D.xi); S.dialog = null; render(); }, "ue-aufwaermen", "zweit breit"),
       knopf("Übung tauschen", () => { S.dialog = { art: "wahl", fuer: "tausch", xi: D.xi, gew: [], gruppe: u.gruppe, einzeln: true }; render(); }, "ue-tauschen", "zweit breit"),
       x.ss ? knopf("Supersatz lösen", () => { S.dialog = null; supersatz(D.xi, false); }, "ue-supersatz-weg", "zweit breit")
@@ -1099,6 +1259,7 @@ function dialog() {
       h("div", { class: "segment", role: "group", "aria-label": "Pause" }, [60, 90, 120, 180, 240].map((s) => h("button", { type: "button", "aria-pressed": pauseVon(x) === s ? "true" : "false", onclick: () => { x.pause = s; for (const y of x.saetze) delete y.pause; sichern(); render(); } }, uhr(s)))),
       h("p", { class: "klein leise", "data-k": "ue-pause-tipp" }, x.saetze.some((s) => s.pause) ? "Einzelne Sätze haben eine eigene Pause. Eine Wahl hier gilt wieder für alle." : "Nur für einen Satz: auf die Satznummer tippen."), // ab 3.158
       S.aktiv.uebungen.length > 1 ? h("p", { class: "klein leise", "data-k": "ue-tipp" }, "Tipp: Zum Verschieben die Übung lange gedrückt halten.") : null,
+      S.aktiv.uebungen.length > 1 ? h("div", { class: "stapel eng nur-tastatur", "data-k": "ue-schieben" }, schiebeKnopf(D.xi, -1), schiebeKnopf(D.xi, 1)) : null,
       knopf("Übung entfernen", () => { uebungWeg(D.xi); S.dialog = null; render(); }, "ue-weg", "rot breit"), knopf("Schließen", zu, "ue-zu", "text-knopf breit")];
   } else if (D.art === "mit") {
     const tr = D.id === "aktiv" ? S.aktiv : S.db.trainings[D.id]; if (!tr) { S.dialog = null; return null; }
@@ -1120,6 +1281,7 @@ function dialog() {
       h("div", { class: "zeile" }, feld, knopf("Dazu", () => mitDazu(tr, feld.value), "mit-dazu", "zweit")),
       vorschlaege.length ? h("div", { class: "chips", "data-k": "mit-vorschlaege" }, vorschlaege.map((n) => h("button", { type: "button", "aria-pressed": "false", "data-k": "mit-vor-" + n, onclick: () => mitDazu(tr, n) }, ic("plus"), " ", n))) : null,
       knopf("Fertig", zu, "mit-zu", "haupt breit")];
+  } else if (D.art === "zusammen") { inhalt = zusammenDialog(D, zu); // ab 3.186
   } else if (D.art === "aktion") { inhalt = aktionDialog(D, zu);
   } else if (D.art === "ki-ok") { inhalt = kiOkDialog(D, zu); // ab 3.147
   } else if (D.art === "regeln-ok") { inhalt = regelnOkDialog(D, zu);
@@ -1133,10 +1295,11 @@ function dialog() {
     inhalt = [h("h2", null, "Eigene Übung"), h("input", { class: "suche", "data-k": "neu-name", placeholder: "Name, zum Beispiel Schrägbank-Butterfly", oninput: (e) => { D.name = e.target.value; } }),
       h("p", { class: "klein leise" }, "Muskelgruppe"), h("div", { class: "chips" }, GRUPPEN.map((g) => h("button", { type: "button", "aria-pressed": D.gruppe === g ? "true" : "false", onclick: () => { D.gruppe = g; render(); } }, g))),
       h("p", { class: "klein leise" }, "Gerät"), h("div", { class: "chips" }, Object.entries(GERAETE).map(([k, g]) => h("button", { type: "button", "aria-pressed": D.geraet === k ? "true" : "false", onclick: () => { D.geraet = k; render(); } }, g))),
-      knopf("Anlegen", () => { const name = (D.name || "").trim(); if (!name) { S.hinweis = "Gib der Übung einen Namen."; return render(); } const id = "eigen-" + neueId(); S.db.uebungen[id] = { id, name, gruppe: D.gruppe, geraet: D.geraet, eigen: true, t: jetzt() }; sichern(); S.dialog = null; render(); }, "neu-los", "haupt breit"),
+      knopf("Anlegen", () => { const name = (D.name || "").trim(); if (!name) { S.hinweis = "Gib der Übung einen Namen."; return render(); } const id = "eigen-" + neueId(); S.db.uebungen[id] = { id, name, gruppe: D.gruppe, geraet: D.geraet, eigen: true, t: jetzt() }; sichern(); const w = D.zurueck; S.dialog = w || null; if (w) { w.suche = name; if (!w.einzeln) w.gew.push(id); } render(); }, "neu-los", "haupt breit"),
       knopf("Abbrechen", zu, "neu-zu", "zweit breit")];
   }
-  const el = h("div", { class: "dialog-hg" + (D.art === "ki" ? " ki-hg" : ""), onpointerdown: (e) => { el.unten = e.target === el; }, onclick: (e) => { if (e.target === el && el.unten && D.art !== "fertig" && !D.laeuft) zu(); } }, h("div", { class: "dialog" + (D.art === "wahl" ? " hoch" : D.art === "ki" ? " ki-blatt" : D.art === "aktion" ? " aktion-blatt" : D.art === "komm" ? " komm-blatt" : ""), role: "dialog", "aria-modal": "true", "data-k": "dialog-" + D.art }, inhalt));
+  if (D.art !== "fertig") S.dialogZu = () => { if (!D.laeuft) zu(); }; // ab 3.193: Esc schließt
+  const el = h("div", { class: "dialog-hg" + (D.art === "ki" ? " ki-hg" : ""), onpointerdown: (e) => { el.unten = e.target === el; }, onclick: (e) => { if (e.target === el && el.unten && D.art !== "fertig" && !D.laeuft) zu(); } }, h("div", { class: "dialog" + (D.art === "wahl" || (D.art === "zusammen" && !D.ziel) ? " hoch" : D.art === "ki" ? " ki-blatt" : D.art === "aktion" ? " aktion-blatt" : D.art === "komm" ? " komm-blatt" : ""), role: "dialog", "aria-modal": "true", "data-k": "dialog-" + D.art }, inhalt));
   const blatt = el.firstChild, titel = blatt.querySelector("h2, h3"); blatt.setAttribute("aria-label", titel ? titel.textContent : D.art === "aktion" ? "Menü" : D.art === "ki" ? "Frag die Studien (KI)" : "Fenster"); // ab 3.149: Vorlesefunktion nennt das Fenster
   if (D.art === "neu-uebung" && D.name) setTimeout(() => { const i = el.querySelector("[data-k=neu-name]"); if (i) i.value = D.name; });
   return el;
@@ -1149,6 +1312,17 @@ function stangenFeld(titel, k, wert, platz, einheit, setzen) {
       onchange: (e) => { const t = e.target.value.trim(), n = zahl(t); if (t && !(n >= 0 && n <= (einheit === "lb" ? 220 : 100))) { S.hinweis = "Trag ein Gewicht zwischen 0 und " + (einheit === "lb" ? 220 : 100) + " " + einheit + " ein."; return render(); }
         setzen(t ? n : null); S.db.einst.t = jetzt(); sichern(); render(); } }),
     h("span", { class: "leise" }, einheit));
+}
+// ab 3.202: kleinster Gewichtssprung dieser Übung. Leer = wie die Geräteart. Vorschläge, Aufwärmsätze und Plus/Minus richten sich danach.
+function schrittFeld(uid) {
+  const E = S.db.einst, lb = istLb(uid), eigen = eigenerSchritt(uid), g = uebung(uid).geraet, einheit = lb ? "lb" : "kg", ue = () => { const o = { ...(E.schrittJe || {}) }; delete o[uid]; return o; };
+  const ohne = () => { const alt = E.schrittJe; E.schrittJe = ue(); const s = gewichtsSchritt(g, uid); E.schrittJe = alt; return s; };
+  return h("div", { class: "stapel eng" }, h("label", { class: "stangen-feld" }, h("span", { class: "dehn" }, "Gewichtsschritt hier"),
+    h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "ue-schritt", "aria-label": "Gewichtsschritt dieser Übung in " + einheit, value: eigen ? kgEingabe(lb ? kgZuLb(eigen) : eigen) : "", placeholder: kgText(lb ? 5 : ohne()), maxlength: 5,
+      onchange: (e) => { const t = e.target.value.trim(), n = zahl(t); if (t && !(n >= 0.25 && n <= 50)) { S.hinweis = "Trag einen Schritt zwischen 0,25 und 50 ein."; return render(); }
+        const o = ue(); if (t) o[uid] = lb ? lbZuKg(n) : n; E.schrittJe = o; E.t = jetzt(); sichern(); render(); } }),
+    h("span", { class: "leise" }, einheit)),
+    h("p", { class: "mini leise" }, "Springt das Gerät in anderen Stufen, zum Beispiel 5 kg? Dann passen die Vorschläge dazu."));
 }
 // Multipresse der Übung: gehört zum Gym/Gerät der Übung, wenn eines eingetragen ist, sonst gilt sie überall.
 function multipresseFeld(uid) {
@@ -1172,7 +1346,7 @@ function scheibenBild(sch) {
 const ICONS = {
   laufen: "M14 4.5a1.6 1.6 0 1 0 0 .01M9 21l2.5-5.5-3-2.5 2-5 4.5 2 3.5.5M10.5 8.5L7 11M13 15l3 2 1 3.5",
   funken: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z",
-  hantel: "M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10", uhr: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", liste: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
+  herz: "M12 20s-7-4.4-8.5-9C2.5 7.8 4.6 5 7.6 5c1.9 0 3.4 1 4.4 2.6C13 6 14.5 5 16.4 5c3 0 5.1 2.8 4.1 6-1.5 4.6-8.5 9-8.5 9z", hantel: "M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10", uhr: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", liste: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",
   punkte: "M5 12h.01M12 12h.01M19 12h.01", griff: "M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01", plus: "M12 5v14M5 12h14", haken: "M5 12.5l4.5 4.5L19 7.5", pokal: "M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6",
   pfeil: "M5 19L19 5M10 5h9v9", leute: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3 5.5", kurve: "M4 19h16M5 15l4-5 4 3 6-7", buch: "M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15zM5 19.5A1.5 1.5 0 0 0 6.5 21H19M9 7h6", links: "M15 5l-7 7 7 7", rechts: "M9 5l7 7-7 7", hoch: "M6 15l6-6 6 6", senden: "M12 19V5M5.5 11.5L12 5l6.5 6.5", x: "M6 6l12 12M18 6L6 18",
   teilen: "M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7",

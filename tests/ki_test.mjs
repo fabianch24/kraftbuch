@@ -1,5 +1,5 @@
 // Eigene KI des Kraftbuchs (ki/kern.mjs): Ablauf mit nachgestellten Modellen, ohne Netz. Aufruf: node tests/ki_test.mjs
-import { erstelle, MODELLE, GRENZE, Fehler } from "../ki/kern.mjs";
+import { erstelle, feldAus, absatzKurz, MODELLE, GRENZE, Fehler } from "../ki/kern.mjs";
 let fehler = 0; const ok = (b, t) => { console.log((b ? "OK   " : "FEHLER ") + t); if (!b) fehler++; };
 const STUDIEN = { eintraege: [
   { titel: "Dose response", autoren: "Pelland", jahr: 2026, art: "Metaanalyse", thema: "volumen", kurz: "Mehr Sätze, mehr Wachstum.", ergebnis: "Abnehmender Nutzen.", praxis: "Sätze erhöhen.", pmid: "41343037" },
@@ -29,6 +29,16 @@ const NUTZER = { uid: "u1", email: "" };
 const neu = (envObj, n) => erstelle({ env: (k) => envObj[k], fetch: netz(n), studienUrl: "https://kraftbuch.test/studien.json", pruefeToken: async (t) => { if (t !== "gut") throw new Fehler(401, "anmeldung"); return NUTZER; } });
 const ENV = { GROQ_API_KEY: "g", GEMINI_API_KEY: "m" };
 (async () => {
+  // ab 3.192
+  ok(feldAus('{"antwort": "Zwei \\"Sätze\\".\\n• Pause", "studien": ["S', "antwort") === 'Zwei "Sätze".\n• Pause' && feldAus('{"antwort": "Abgebro', "antwort") === "Abgebro" && feldAus("Nur Text.", "antwort") === "Nur Text." && feldAus('{"thema": tr', "antwort") === "", "Abgebrochene Antwort: nur der Text, kein JSON");
+  ok(absatzKurz("Erst das.\n\n• Eins\n• Zwei", 1500) === "Erst das.\n• Eins\n• Zwei", "Listen behalten ihre Zeilen");
+  {
+    await neu(ENV).bearbeite({ token: "gut", daten: { was: "studienfrage", frage: "How long should I rest?", sprache: "en" } });
+    ok(/Antworte auf ENGLISCH/.test(JSON.stringify(anfragen[anfragen.length - 1].body)), "Englische App: die Frage-KI soll englisch antworten");
+    await neu(ENV).bearbeite({ token: "gut", daten: { was: "essen", bild: "data:image/jpeg;base64,AAAA", sprache: "en" } });
+    ok(/auf ENGLISCH/.test(JSON.stringify(anfragen[anfragen.length - 1].body)), "Englische App: Essensname und Hinweis englisch");
+    anfragen.length = 0;
+  }
   let ki = neu(ENV), r = await ki.bearbeite({ token: "gut", daten: { was: "studienfrage", frage: "Wie viele Sätze?" } });
   ok(r.status === 200 && r.body.ok && r.body.antwort === "Mehr Sätze bringen mehr (Pelland 2026), mit abnehmendem Nutzen." && r.body.studien.length === 1 && r.body.studien[0].pmid === "41343037" && r.body.studien[0].name === "Pelland 2026", "Studienfrage: Beleg beim Namen statt [S1]");
   ok(r.body.von === "groq-gpt" && typeof r.body.rest === "number", "Studienfrage: erstes Modell antwortet, Rest des Tages wird genannt");
@@ -64,7 +74,7 @@ const ENV = { GROQ_API_KEY: "g", GEMINI_API_KEY: "m" };
   // Grenze pro Stunde
   ki = neu(ENV); let letzte;
   for (let i = 0; i <= GRENZE.proStunde; i++) letzte = await ki.bearbeite({ token: "gut", daten: { was: "studienfrage", frage: "Frage " + i } });
-  ok(letzte.status === 429 && letzte.body.fehler === "menge", "Nach " + GRENZE.proStunde + " Fragen in einer Stunde ist Pause");
+  ok(letzte.status === 429 && letzte.body.fehler === "menge" && /In einer Stunde/.test(letzte.body.meldung), "Nach " + GRENZE.proStunde + " Fragen in einer Stunde ist Pause");
   const frei = neu({ GROQ_API_KEY: "g", KI_NUTZER: "u1" });
   for (let i = 0; i <= GRENZE.proStunde; i++) letzte = await frei.bearbeite({ token: "gut", daten: { was: "studienfrage", frage: "Frage " + i } });
   ok(letzte.body.ok && letzte.body.rest == null, "Wer in KI_NUTZER steht, hat keine Grenze");
@@ -73,6 +83,18 @@ const ENV = { GROQ_API_KEY: "g", GEMINI_API_KEY: "m" };
   ok(r.status === 503 && /kein Modell/.test(r.body.meldung), "Ohne Schlüssel: verständliche Meldung statt Absturz");
   r = await neu(ENV).bearbeite({ token: "", daten: { was: "status" } });
   ok(r.body.ok && r.body.schritte.join() === "trainingsplan,essen,studienfrage" && r.body.modelle.includes("groq-gpt") && MODELLE.length >= 3, "Status: Schritte und verfügbare Modelle");
+  // ab 3.174: ohne Studie trotzdem eine Antwort, als Trainingswissen gekennzeichnet, ohne erfundene Quellen
+  const fest = (obj) => erstelle({ env: (k) => ENV[k], studienUrl: "https://kraftbuch.test/studien.json", pruefeToken: async () => NUTZER, fetch: async (u) => String(u).endsWith("/studien.json") ? new Response(JSON.stringify(STUDIEN))
+    : String(u).includes("eutils") ? new Response(JSON.stringify({ esearchresult: { idlist: [] } })) : new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(obj) } }] })) });
+  const fr = async (obj, frage) => (await fest(obj).bearbeite({ token: "gut", daten: { was: "studienfrage", frage } })).body;
+  let b = await fr({ antwort: "Dropsätze sparen Zeit (Meier et al. 2019), mehr unter https://erfunden.test/x.", studien: [], wissen: true, abgedeckt: false, suche: "drop sets" }, "Und im Internet?");
+  ok(b.antwort === "Dropsätze sparen Zeit, mehr unter." && b.wissen === true && b.nichts === true && !b.studien.length, "Ohne Studie: Antwort bleibt, erfundene Quelle und Link fallen weg, als Trainingswissen gekennzeichnet");
+  b = await fr({ antwort: "Mehr Sätze bringen mehr [S1].", studien: ["S1"], wissen: false }, "Wie viele Sätze?");
+  ok(b.wissen === false && b.nichts === false, "Mit Studie: kein Hinweis auf allgemeines Wissen");
+  b = await fr({ antwort: "Mach eine Pause und nimm weniger Gewicht.", wissen: true }, "Meine Schulter tut beim Bankdrücken weh");
+  ok(/ärztlich abklären/.test(b.antwort), "Bei Schmerzen steht immer der Hinweis zum Arzt dabei");
+  b = await fr({ antwort: "Dabei helfe ich nicht.", thema: false }, "Wer wird Kanzler?");
+  ok(b.wissen === false, "Fachfremde Frage: kein Kennzeichen");
   console.log(fehler ? fehler + " Fehler" : "Eigene KI: alles ok");
   process.exit(fehler ? 1 : 0);
 })();

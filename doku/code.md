@@ -1,0 +1,69 @@
+# Wo was im Code liegt und was man dabei beachten muss
+
+Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`). Versionsgeschichte: aenderungen.md. Stand 3.209.0.
+
+## Grundlagen (gilt überall)
+- `bauen.py` baut aus `src/` eine HTML-Datei nach `website/`. Teile in Nummernreihenfolge; `src/90-los.js` zeichnet zum ersten Mal und muss der letzte Teil bleiben (vorher leere Seite beim Neuladen, bis 3.148).
+- Nie einen `//`-Kommentar vor Code in dieselbe Zeile (hat Dips und Liegestütze auskommentiert, 3.204).
+- Neue Datei nach `40-start.js`: ein `const` von dort gibt es in früheren Dateien noch nicht; für Tests am Dateiende `Object.assign(window.__kb, …)`.
+- Neue Knöpfe immer mit `data-k` (Tests, und der Fokus wird nach `render()` darüber zurückgesetzt). Meldungen über `ansage()`, Schriftgrößen in `stil.css` in rem (`src/05-bedienbar.js`).
+- CSS-Klassennamen vor neuem Stil mit `grep` prüfen (`.kal-tag` war doppelt).
+- Datum und Zahlen nie fest „de-DE“, sondern `gebiet()`, Eingabefelder `kgEingabe` (`src/10-kern.js`). Texte außerhalb der Seite (confirm, prompt, share, canvas) durch `enText` (`src/30-ansichten.js`), Sätze mit Zahlen mit `zwei(de, en)`. Datenschutz und Regeln in zwei Fassungen (`src/seiten/*.html` und `*.en.html`), immer beide ändern.
+
+## Daten, Abgleich, Sicherung
+- **Abgleich** (`src/11-abgleich.js`, Regeln oben in der Datei): eigene Dokumente (gym-stamm, gym-t-…, gym-essen, gym-foto-…) nur über `austauschen` oder eine Transaktion schreiben, nie direkt mit `setDoc`; löschen nur mit `weg: true`. Jede Änderung an Eintrag, Plan oder `einst` braucht `t = jetzt()`, daran erkennt `sichern()`, was hochmuss. Neue Sammlung in `STAMM_FELDER` eintragen. Prüfen: `node tests/abgleich_test.js 45`. Nachgebaute Clouds in Tests brauchen `tests/wolke.js`.
+- **Kaputte Daten** (`src/28-pruefen.js`): `standPruefen` legt sie beiseite (`kb-defekt`). Neue Sammlung oder neues Pflichtfeld in `SICHER_PRUEFEN` eintragen (gilt auch bei Start, Abgleich und Sicherung; nicht zu streng machen). Programmfehler fängt `render()` ab (`src/02-fehler.js`, dort auch „Problem melden“). Test: `tests/robust_test.js`.
+- **Sicherung** (`src/27-sicherung.js`), Test `tests/sicherung_test.js`. `ls.set` meldet Misserfolg (`S.speicherVoll`).
+- Ältere Trainings zählen beim bewegten Gewicht wie neue, nur in der Auswertung, abschaltbar (`einst.altJe = false`).
+
+## Gewichte, Steigerung, Auswertung (`src/10-kern.js`)
+- Anzeigen mit `gewText`, `gewZahl`, `gewEinheit`, nie fest „kg“ bei Werten einer Übung.
+- Zur Stange immer mit Übung rechnen: `naechstesGewicht(kg, g, stufen, uid)`, `scheibenFuer(kg, g, uid)`, `gewichtsSchritt(g, uid)`. Stangengewicht: `stangeVon(g, uid)`, `einst.smStange`, `einst.smOrte[ort]`. Schritt je Übung: `einst.schrittJe[uid]` (kg), `schrittFeld` in `30-ansichten.js`.
+- Zählregel: Gewicht einer Hantel, Wiederholungen je Seite (`zaehlRegel`, `satzVolumen`). Nur Trainings mit `tr.je` rechnen beide Seiten; Gesamtzahlen immer über `satzVolumen`/`volumen`, nie `kg * wdh`.
+- Assistenzmaschinen (Gewicht ist Hilfe): vergleichen mit `istHilfe`, `leistung`, `istRekord`, nie `e1rm` oder `s.rekord` direkt.
+- Rekorde gespeicherter Trainings aus `rekordMarken()`, nur über `istRekord(uid, s)` lesen; `s.rekord` gilt nur im laufenden Training. Übungen ohne Gewicht: `nurWdh(uid)`.
+- Vorschlag: `letzteMit(uid, ohne, ort, x)` nur für „Zuletzt“, zum Rechnen `letzteZwei` (ohne leichte Woche). Wiederholungsbereiche: `bereichPasst`, `bereichWechsel`, `bereiche(uid, ort, ab)` (null bei nur einem Bereich). Felder der Empfehlung: `mehr` (+1 Wiederholung), `grenze` (Obergrenze statt `bis`), `wieVor` (vom vorletzten Mal), `vorsicht` (nach Pause). Wer an `empfehlung`, `vorschlag` oder `trainingRueckmeldung` ändert: `node tests/steigerung_test.js` (2 s, `lang` zeigt jedes Training). Auswertung: `tests/auswertung_test.js`.
+
+## Training, Pause, Vorlagen
+- Pause je Satz: im Training `s.pause`, in der Vorlage `pausen`/`wpausen`. Wer Vorlagen-Übungen kopiert oder die Übungspause ändert, nimmt diese Felder mit bzw. löscht sie (`src/20-training.js`).
+- Abhaken und Reserve (ab 3.209): `satzHalten` hält den angetippten Satz beim Neuzeichnen an derselben Stelle, `weiterSichtbar` holt danach den nächsten offenen Satz über die Leisten (beides `43-extras.js`). Wer dort neu zeichnet, nimmt beide mit. Test: `tests/eintragen_test.js`.
+- Vergessenes Beenden: Haken merkt sich `s.am`, `vergessenSeit` beendet nach 30 Minuten beim letzten Satz. Pause übersteht Neuladen (`kb-timer`). Hinweis-Uhr startet nur bei neuem `S.hinweis`.
+- Aufwärmsätze wie beim letzten Mal: `aufwaermWieZuletzt`. Leisten bei offener Tastatur hängen an `--vv-top + --vv-h`, nicht an der Fensterhöhe.
+- Übungskarte: `.ue-werkzeug` (Variante, Notiz, Tipp in einer Zeile), Notiz als `notiz-streifen`, `S.notizAuf[uid]` heißt nur „Zettel offen“. Notizen in `43-extras.js`: vom letzten Mal (`notizVomLetzten`), feste je Vorlage (`v.notiz`, `notizZurVorlage`, `vorlageNotizTeil`; beim Teilen Feld `no`).
+- Vorlagen-Editor ist eingeklappt (`S.para.offen`, `viewVorlage`). Umsortieren: sichtbar nur Langdruck; „Nach oben/unten“ (`nur-tastatur`, `uebungSchieben`) nur für Tastatur und Vorlesen.
+- Übung tauschen: `ersatzListe` in `43-extras.js` (gleiches Plan-Muster vor gleichem Zielmuskel).
+- Teilen per Link (`src/46-teilen.js`, `#teilen=…`): fremde Eingabe nur über `teilPruefen`, Übernehmen legt immer Neues an; neue mitzuteilende Felder in `teilPaket` und `teilPruefen`. Am echten iPhone noch nicht geprüft.
+- Abschluss nach dem Training (ab 3.211): Daten aus `trainingRueckmeldung`/`naechstesKurz` (`20-training.js`), Zeile in `rueckZeile` (`30-ansichten.js`). „Das letzte Mal“ heißt mindestens ein Arbeitssatz (`arbeitssatz` in `10-kern.js`), nur Aufwärmen zählt nicht.
+
+## Plan (`src/37-plan.js`)
+- Welcher Plantag dran ist: nur über `planNaechster(P)`/`planTage(P)` lesen, über `planWeiter` setzen (`30-ansichten.js`); gelöschte Tage bleiben in `P.tage`. „Tag N“ mit `tagWort(i)`.
+- Neuer Plan behält eigene Änderungen (`planEigenes`, `eigenesAnwenden`, `planZurueckholen`). `v.basis` merkt den Vorschlag der App; neue Felder an Vorlagen-Übungen in `EIGEN_FELDER`. Alter Plan in `S.db.plan.vorher` (eine Stufe).
+- Vorschlag: Beintage beginnen mit der großen Übung (`PFLICHT`), Neue (`sanftMoeglich()`) bekommen leichte (`MUSTER_NEU`). `optionen.regel` 3 (Pull-Pflicht, Waden/Bauch zuletzt, Kreuzheben einmal): wer die Rechnung ändert, erhöht `regel` und hält die alte vergleichbar (`tauscheAusPlan`).
+- Sanfter Anfang: 2 Wochen höchstens 2 Sätze (`plan.sanft`, `sanftAktiv`); wer Sätze aus Vorlagen zählt oder zeigt, ggf. `sanftVorlage`.
+- „Nur Kurzhanteln“: `passtDaheim`, `DAHEIM_BODEN` (neue Bodenübungen dort eintragen). „Plan erstellen“: Werkzeuge erst bei „Anpassen“ (`S.planAnpassen`), Rückmeldung hinter `S.planMehr`.
+- Test: `tests/plan_test.js`.
+
+## Übungen und Suche
+- Gym-Wörter für die Suche: `SYNONYME`, `WENDUNGEN` (`30-ansichten.js`). Datenfehler des Datensatzes: `KORREKTUR` in `werkzeug/katalog.py`. Eigene Geräte ohne Bild: `UEBUNGEN` in `10-kern.js`. Test: `tests/suche_test.js`.
+- Namen ändern: `werkzeug/namen_de.json` (bzw. `VT`/`GRUPPEN_NAME` in `katalog.py`), alten Namen in `werkzeug/namen_alt.json`. Nie Namen als Schlüssel speichern. „einarm“ im Namen ändert das bewegte Gewicht (`zweiHanteln`), „halten“ die Einheit (`standardBereich`).
+- Import Strong/Hevy (`src/25-import.js`, Namen in `24-import-namen.js`): still nur sichere Treffer, sonst Rückfrage (`S.impFrage`). Neue Namen in `IMPORT_NAMEN` (nur gleiche Bewegung und Gerät), Ungefähres in `IMPORT_AEHNLICH`.
+- Zusammenlegen (`src/26-zusammenlegen.js`): eigene Übung bekommt `zu`, `umziehen()` rechnet bei Speichern, Start und Abgleich um (Herkunft in `x.von`). `t` der Trainings dabei nie ändern. Eigene Übungen auflisten: `!istUmgezogen(id)` mitprüfen. Test: `tests/zusammenlegen_test.js`.
+
+## Ansichten
+- Einstellungen mit Unterseiten (`zeige("mehr", { teil })`), Fortschritt in Reitern (`{ teil: "muskeln" | "kraft" | "koerper" }`): Neues in den passenden Bereich, nicht unten anhängen.
+- Übungsseite: Bestwerte und Kurve oben, Seltenes mit `klappTeil` (`S.para.auf`).
+- Startseite: `ganzNeu()` und ein laufender Plan klappen die Vorlagen ein (`vorlagenTeil`, `kb-vorlagen-auf`).
+- **PC und Tablet quer** (ab 1000×600, `src/47-breit.js`): Spalten mit `spalten()`, breite Ansichten in die `weit`-Liste in `render()`, Stile nur im Media-Block am Ende von `stil.css`. „tr“/„uebung“ wird dort zu „verlauf“/„uebungen“ mit `para.id`. Am PC: `vorlageBreit`, `sammlungTeil`; „Übung hinzufügen“ gibt es dort nicht; laufendes Training bleibt einspaltig. Test: `tests/breit_test.js`.
+- Startanimation (`src/01-startbild.js`): Einzelbilder prüfen mit `window.__kb_intro = "halt"`. Einfarbige Silhouette, keine Gesichter, Haut, Kleidung oder Umrisse.
+- Update-Suche fragt nur `version.json` (schreibt `bauen.py`); Abfragen mit `cache: "no-store"` lässt der Service Worker durch.
+
+## KI (`ki/kern.mjs`)
+- Studienfragen antworten immer, ohne Studie aus Trainingswissen (`wissen`), nie erfundene Quellen (`ohneErfundenes`). Studienauswahl über `THEMA_WORT` (neues Studienthema dort eintragen). Neue Server-Meldungen in `src/i18n_fix.json`.
+- Essensfoto: Schritt `essen`. Testfragen ohne App-Schlüssel: `ki_frage` der KI-Zentrale mit demselben System-Text, Fotos mit `bild_ansehen`.
+- Studien: `werkzeug/studien.mjs` (entfernt zurückgezogene Arbeiten). PubMed ist aus der Cloud gesperrt, nicht umgehen.
+- Je Thema steht ein von Hand geschriebener Satz (`STUDIEN_TIPPS`, src/30-ansichten.js): neues Thema dort eintragen, Sätze müssen zu den Vorschlägen der App passen und mit neuen Studien stimmen bleiben. Neue Felder an Studien auch in `felder` (bauen.py) aufnehmen, sonst fehlen sie in der App (so bei `en` passiert).
+
+## Tests
+- `node tests/gym_test.js` (~3 Minuten) lässt alle Themen-Tests mitlaufen (Liste `NEBENTESTS`; dort neue eintragen). `schutz`, `studien`, `ki` und `mail` laufen einzeln bzw. im GitHub-Ablauf. Nicht automatisch: `englisch_test.js` (~6 Min.), `freunde_test.js` (Firebase-Emulator, Java 21, firebase-tools@14), `regeln_test.mjs` (Firestore-Emulator).
+- Fallen: Haken erst nach `blur()` antippen (`satz()`), sonst geht der Tipp durch den Spalt neben der Tastaturleiste. Start-Vorlagen erst mit `vorlagen-auf` öffnen, Felder im Vorlagen-Editor erst nach `v-auf-N`. Verschieben per Skript beim Antippen lässt Tests ins Leere klicken. Mit „Bewegung reduzieren“ kurz warten, bevor man neue Stile ausliest. Chromium hat `window.SpeechRecognition` selbst. Der Neu-Karte-Test prüft `einst.neuGesehen` (bei neuem Stand in `neuKarte` mitändern). Tests bei 1280 px sehen die PC-Fassung.
+- Live: `node tests/live_check.js https://fabians-kraftbuch.netlify.app/`. iPhone-Rundgang: `bash tests/iphone/einrichten.sh`, dann `node tests/iphone/kraftbuch.js` (eigene Proben: `require` liefert `vor`, `zeige`, `k`); offen dort: Fehlalarme im hellen Modus aussortieren.

@@ -8,7 +8,7 @@ const FEED = "feed", FEED_SEITE = 10, FEED_MAX = 100, BILD_MAX = 400000;
 // der Feed fragt mit array-contains nach der eigenen Kennung (ohne Sortierung in Firestore, sonst bräuchte es einen eigenen Index) und sortiert im Browser.
 // Ändern sich die Freunde, bekommen die eigenen Posts die neue Liste (feedSichtAbgleich), so sehen neue Freunde auch ältere Posts.
 async function sichtListe() {
-  if (!S.freunde || !S.freunde.liste) await freundeLaden();
+  if (!S.freunde || !S.freunde.liste || jetzt() - S.freunde.t > 5000) await freundeLaden(); // ab 3.178: frisch, sonst sahen gerade dazugekommene Freunde den Post nicht
   const l = ((S.freunde && S.freunde.liste) || []).map((x) => x.uid).filter(Boolean);
   return [S.nutzer.uid, ...[...new Set(l)].sort()].slice(0, 300);
 }

@@ -1,10 +1,12 @@
 /* ---------- Start ---------- */
-const VERSION = "3.173.0";
-S.db = ls.get("kb-db", null) || leereDb();
+const VERSION = "3.213.0";
+S.db = standLesen("kb-db", istEintrag) || leereDb();
 for (const k of ["uebungen", "vorlagen", "trainings", "koerper", "essen", "notizen"]) S.db[k] = S.db[k] || {};
 if (S.db.plan === undefined) S.db.plan = null;
 S.db.einst = { ...EINST_START, ...(S.db.einst || {}) };
-S.aktiv = ls.get("kb-aktiv", null);
+standPruefen(); // ab 3.208: Kaputtes beiseitelegen, bevor etwas damit rechnet
+zeitenPruefen(); // ab 3.191: Ausgangsstand für „was hat sich geändert“
+S.aktiv = standLesen("kb-aktiv", (x) => istEintrag(x) && gutesTraining(x)); umziehen(); // ab 3.186
 if (!window.__kb_test && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("bewegt");
 document.documentElement.lang = S.db.einst.sprache || "de"; UEBUNGEN["sz-schraeg-skull"].name_en = "Incline EZ-Bar Skull Crusher";
 Object.assign(UEBUNGEN["kabelcurl-einarmig"], { name_en: "Single-Arm Cable Curl", v: "curl", vt: "Kabel einarmig", vte: "Cable, single-arm", vh: 0 });
@@ -23,21 +25,23 @@ if (!window.__kb_test) {
   if (ls.get("kb-angemeldet", false)) laden(); else if (window.requestIdleCallback) requestIdleCallback(laden, { timeout: 3000 }); else setTimeout(laden, 1500);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
-document.addEventListener("visibilitychange", () => { wachHalten(); if (document.visibilityState === "visible") { tick(); fbNeuVersuch(false); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } else spaeterLaden(); });
+let wegSeit = null; // ab 3.190: nach Mitternacht zeigte „Essen heute“ noch die Mahlzeiten von gestern, bis man woanders hin tippte
+document.addEventListener("visibilitychange", () => { wachHalten(); if (document.visibilityState === "visible") { if (wegSeit && wegSeit !== new Date(jetzt()).toDateString()) renderLeise(); tick(); fbNeuVersuch(false); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } else { wegSeit = new Date(jetzt()).toDateString(); spaeterLaden(); } });
 if (!window.__kb_test) setTimeout(() => updatePruefen(false), 4000);
-window.__kb = { S, unzulaessig, kontoDatenLoeschen, einladen, healthBefehl, planAenderungen, FB, importReparatur, wochenRangliste, importLesen, importUebung, uebung, essenPostVon, fotoDaten, essenMakrosSetzen, FOTOS, abgleich, renderLeise, aussehenSetzen, feedLaden, postVon, bildVerkleinern, gymStand, freundeLaden, gymBefreunden, einladungAusAdresse, render, zeige, rekorde, empfehlung, vorschlag, trainingRueckmeldung, stagnation, bereiche, satzKurz, naechstesGewicht, standardBereich, mische, planErstellen, planRueckmeldung, PLAN_STANDARD, planMuskeln, planKg, planGewicht, planAenderungen, muskelnVon, scheibenFuer, gewichtTrend, arbeitsGewicht, bilder: BILDER, rueckgaengig: () => rueckgaengig(), trEditUebungenDazu: (i) => trEditUebungenDazu(i), trNachtragen: (i) => trNachtragen(i) }; // für die Tests
+window.__kb = { S, starteTraining, trainingBeenden, uebungSchieben, sicherungSpeichern, hochladen, abgemeldet, zielVon, umziehen, uebungZusammenlegen, uebungTrennen, zusammenVorschlaege, notizTexte, sicherungLaden, importText, uebungenTreffer, verlaufUebung, sichern, unzulaessig, kontoDatenLoeschen, einladen, healthBefehl, planAenderungen, FB, importReparatur, wochenRangliste, importLesen, importUebung, importSicher, importVorschlaege, uebung, essenPostVon, fotoDaten, essenMakrosSetzen, FOTOS, abgleich, renderLeise, aussehenSetzen, feedLaden, postVon, bildVerkleinern, gymStand, freundeLaden, gymBefreunden, einladungAusAdresse, render, zeige, rekorde, empfehlung, vorschlag, trainingRueckmeldung, stagnation, bereiche, satzKurz, naechstesGewicht, standardBereich, mische, planErstellen, planRueckmeldung, PLAN_STANDARD, planMuskeln, planKg, planGewicht, planAenderungen, muskelnVon, scheibenFuer, gewichtTrend, arbeitsGewicht, bilder: BILDER, rueckgaengig: () => rueckgaengig(), trEditUebungenDazu: (i) => trEditUebungenDazu(i), trNachtragen: (i) => trNachtragen(i) }; // für die Tests
 
 // Updates (ab 3.29, Fabian: „wenn es Updates gibt, muss man die App schließen und wieder öffnen, und teilweise kommt selbst dann nicht das neue Update“).
 // Grund: Der Service Worker zeigt die Seite sofort aus dem Speicher und holt die neue erst im Hintergrund, man war also immer ein Öffnen hinterher.
 // Jetzt fragt die App beim Öffnen, beim Zurückkehren, beim Herunterziehen und über „Nach Update suchen“ (Einstellungen) die Seite frisch ab.
+// ab 3.179: Gefragt wird nur noch die winzige version.json. Vorher lud jedes Öffnen die ganze Seite (rund 270 KB) und legte jedes Mal eine Kopie in den Speicher.
 // Gibt es eine neue Version, leert sie den Seitenspeicher und lädt neu (Trainings und Einstellungen liegen im Browser und bleiben).
 // ab 3.146 (Fabian: „dass da was lädt, was neu lädt“): Von selbst lädt die App nie mehr, während man sie ansieht. Eine neue Version wird im
 // Hintergrund geholt und erst geladen, wenn man die App verlässt. Sofort geht es weiter über Herunterziehen und „Nach Update suchen“.
 async function updatePruefen(sofort) {
   try {
-    const r = await fetch("./?v=" + Date.now(), { cache: "no-store" }); if (!r.ok) return false;
-    const m = (await r.text()).match(/const VERSION = "([^"]+)"/); if (!m || m[1] === VERSION) { if (sofort === "knopf") { S.hinweis = "Du hast die neueste Version (" + VERSION + ")."; render(); } return false; }
-    S.neueVersion = m[1];
+    const r = await fetch("version.json?v=" + Date.now(), { cache: "no-store" }); if (!r.ok) return false;
+    const neu = (await r.json()).version; if (!neu || neu === VERSION) { if (sofort === "knopf") { S.hinweis = "Du hast die neueste Version (" + VERSION + ")."; render(); } return false; }
+    S.neueVersion = neu;
     if (sofort) { await updateLaden(); return true; }
     const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {});
     return true;

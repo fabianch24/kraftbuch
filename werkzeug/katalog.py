@@ -372,6 +372,19 @@ def varianten(alle, rueck, deutsch):
     return aus
 
 
+# ab 3.198: Fehler im Datensatz (Gerät, einseitig) und in den deutschen Anleitungen
+KORREKTUR = {"nordic-hamstring-curl": {"geraet": "kg"}, "v-bar-lat-pulldown": {"geraet": "ka"}, "step-ups": {"einseitig": 1}, "landmine-press": {"einseitig": 0}}
+TEXTFEHLER = [("Entracke und tritt zurück", "Hebe die Stange aus der Halterung und tritt zurück"), ("Entracke die Stange", "Nimm die Stange aus der Halterung"), ("Nehme ", "Nimm "),
+              ("Trete ", "Tritt "), ("Spanne den Core an", "Spanne den Rumpf an"), ("Beinbuggerät", "Beinbeugergerät")]
+
+
+def sauber(texte):
+    def eins(t):
+        for alt, neu in TEXTFEHLER: t = t.replace(alt, neu)
+        return t
+    return [eins(t) for t in texte or []]
+
+
 def main(quelle):
     daten = json.load(open(quelle, encoding="utf-8"))
     alle = {e["id"]: e for e in daten["exercises"]}
@@ -386,12 +399,12 @@ def main(quelle):
         gruppe = "Dehnen" if e["category"] == "stretching" else "Ausdauer" if e["category"] == "cardio" else GRUPPE.get(e.get("body_part"), "Ganzkörper")
         haupt, hilf = muskeln(e)
         bilder = e.get("images", {}).get("flat", {})
-        zeilen.append([uid, e["id"], (deutsch.get(e["id"]) or e.get("name_de") or e["name_en"]).strip(), gruppe, geraet(e), haupt, hilf, "v" if e.get("mechanic") == "compound" else "i",
-                       1 if e.get("is_unilateral") else 0, "sp" if "start" in bilder and "peak" in bilder else "m", e.get("met") or 0, (e.get("name_en") or "").strip(), 1 if e["id"] in AUS else 0,
+        zeilen.append([uid, e["id"], (deutsch.get(e["id"]) or e.get("name_de") or e["name_en"]).strip(), gruppe, KORREKTUR.get(e["id"], {}).get("geraet") or geraet(e), haupt, hilf, "v" if e.get("mechanic") == "compound" else "i",
+                       KORREKTUR.get(e["id"], {}).get("einseitig", 1 if e.get("is_unilateral") else 0), "sp" if "start" in bilder and "peak" in bilder else "m", e.get("met") or 0, (e.get("name_en") or "").strip(), 1 if e["id"] in AUS else 0,
                        *[var.get(e["id"], {}).get(f, "" if f != "vh" else 0) for f in ("v", "vt", "vte", "vh", "vn", "vne")],
                        0 if (var.get(e["id"], {}).get("v") or gruppenschluessel(e["id"])) in KERN_SET and e["category"] != "stretching" and e["id"] not in OHNE_GRUPPE else 1,
                        "|".join(frueher.get(uid, []))])
-        anleitung[uid] = [e.get("instructions_de") or [], e.get("tips_de") or [], e.get("instructions_en") or [], e.get("tips_en") or []]
+        anleitung[uid] = [sauber(e.get("instructions_de")), sauber(e.get("tips_de")), e.get("instructions_en") or [], e.get("tips_en") or []]
     ZIEL.mkdir(exist_ok=True)
     kopf = {"hinweis": "Erzeugt von werkzeug/katalog.py aus RepDB (free tier, " + str(daten.get("count")) + " Übungen). Exercise data by RepDB (repdb.co).",
             "felder": ["id", "repdb", "name", "gruppe", "geraet", "haupt", "hilf", "art", "einseitig", "bilder", "met", "name_en", "aus", "v", "vt", "vte", "vh", "vn", "vne", "selten", "alt"]}

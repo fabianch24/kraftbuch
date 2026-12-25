@@ -119,7 +119,7 @@ function viewProfil() {
   const meine = ich ? ((S.feed || {}).posts || []).filter((p) => p.uid === ich.uid || postBegleitet(p, ich.uid)) : []; // ab 3.111: auch Beiträge, in denen man als Begleitung markiert ist
   const freunde = ((S.freunde || {}).liste || []);
   return [h("header", { class: "kopf profil-kopf" },
-      h("div", { class: "zeile" }, h("h1", { class: "dehn titel-klein", translate: "no" }, ich ? meinName() : "Profil"),
+      h("div", { class: "zeile" }, h("h1", { class: "dehn titel-klein", translate: ich ? "no" : null }, ich ? meinName() : "Profil"),
         h("button", { type: "button", class: "symbol-knopf", "data-k": "profil-menue", "aria-label": "Menü", title: "Menü", onclick: profilMenue }, ic("menue"))),
       h("div", { class: "profil-oben" },
         h("button", { type: "button", class: "profil-bild-knopf", "data-k": "profil-bild-oben", "aria-label": "Profil bearbeiten", onclick: () => { S.dialog = { art: "profil" }; render(); } }, ich ? avatarVon(meinName(), "gross", ich.uid) : h("span", { class: "avatar gross", "aria-hidden": "true" }, ic("person"))),
@@ -151,7 +151,7 @@ function viewFreundProfil() {
       h("div", { class: "profil-oben" }, h("span", { class: "freund-blase gross" + freundeRing(x) }, h("span", { class: "blase-bild" }, avatarVon(x.name, "gross", uid))),
         profilZahlen([[x.woche || 0, (x.woche || 0) === 1 ? "Training" : "Trainings", "freund-woche"], [x.saetze || 0, "Sätze", "freund-saetze"], [x.serie || 0, (x.serie || 0) === 1 ? "Woche in Folge" : "Wochen in Folge", "freund-serie"]])),
       h("h1", { class: "titel-klein", translate: "no" }, x.name || "Freund"),
-      h("p", { class: "klein leise" }, x.leer ? "Noch nicht im Kraftbuch aktiv." : "Diese Woche" + (x.letztes && x.letztes.d ? " · zuletzt " + x.letztes.n + ", " + wannText(x.letztes.d) : ""))),
+      h("p", { class: "klein leise" }, x.leer ? "Noch nicht im Kraftbuch aktiv." : x.letztes && x.letztes.d ? "Diese Woche · zuletzt " + x.letztes.n + ", " + wannText(x.letztes.d) : "Noch kein Training eingetragen")),
     (x.rek || []).length ? h("section", { class: "stapel eng" }, h("h2", { class: "abschnitt" }, "Neue Rekorde"), h("ul", { class: "schlicht-liste" }, x.rek.map((r) => h("li", { translate: "no" }, ic("pokal"), " " + r.u + " ", h("span", { class: "leise" }, r.w))))) : null,
     z ? h("p", { class: "klein", "data-k": "zusammen-" + uid }, ic("leute"), " Zusammen trainiert: " + (z.zahl === 1 ? "1 Mal" : z.zahl + " Mal")) : null,
     h("section", { class: "stapel eng" }, h("h2", { class: "abschnitt" }, "Beiträge"), postRaster(posts, "Noch keine Posts."))];
