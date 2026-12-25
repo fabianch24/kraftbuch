@@ -1494,3 +1494,55 @@ main.seite:focus, .dialog:focus { outline: none; }
 .notiz-zettel:has(.notiz-feld:focus-visible) { outline: 2px solid var(--blau); outline-offset: 2px; }
 @media (max-width: 300px) { .timer > .dehn { flex: 1 0 100%; order: -1; } .timer { flex-wrap: wrap; justify-content: center; } }
 @media (max-height: 520px) { .training-kopf { position: static; } }
+
+/* ---------- ab 3.206: PC und Tablet quer (src/47-breit.js). Alles hier erst ab 1000 px Breite und 600 px Höhe. ---------- */
+@media (min-width: 1000px) and (min-height: 600px) {
+  body { padding-left: var(--leiste); }
+  :root { --leiste: 208px; }
+  .unten { left: var(--leiste); width: auto; }
+  .tabs { position: fixed; top: 0; bottom: 0; left: 0; width: var(--leiste); margin: 0; flex-direction: column; justify-content: flex-start; gap: 4px; padding: 20px 12px; border: 0; border-right: 1px solid var(--linie); }
+  .tabs button { flex: none; flex-direction: row; gap: 12px; padding: 0 14px; min-height: 46px; border-radius: 12px; font-size: .9375rem; justify-content: flex-start; }
+  .tabs button[aria-current="page"] { background: var(--tab-pille); }
+  @media (hover: hover) { .tabs button:hover:not([aria-current="page"]) { background: var(--blatt-2); } }
+  .unten > .laeuft, .unten > .timer { margin-bottom: 14px; }
+  .ki-punkt { right: 24px; bottom: calc(100% + 20px); }
+  .hinweis { left: calc(50% + var(--leiste) / 2); }
+  .seite { padding-top: 24px; }
+  .seite.weit { max-width: 1240px; width: 100%; }
+  .seite.weit > .kopf .segment { max-width: 640px; }
+
+  .spalten { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 16px; align-items: start; }
+  .spalte { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .spalte > .neben { margin-top: 0; }
+
+  .md { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .md-liste { position: sticky; top: 0; max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; padding: 2px 4px 24px 2px; min-width: 0; }
+  .md-liste > * { flex-shrink: 0; }
+  .md-liste [aria-current="true"] { box-shadow: inset 0 0 0 2px var(--blau); background: var(--blau-hell); }
+  .md-liste .chips { flex-wrap: wrap; overflow: visible; }
+  .md-detail { min-width: 0; }
+  .md-detail .zurueck { display: none; }
+  .s-uebungen .md-detail, .s-uebung.seite { display: flex; flex-direction: column; gap: 16px; }
+  .s-uebung.seite { max-width: 820px; }
+
+  /* Einzelnes Training: Übungen nebeneinander, auch beim Bearbeiten und Nachtragen */
+  .s-verlauf .md-detail, .seite.s-tr { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; align-content: start; align-items: start; }
+  .s-verlauf .md-detail > :not(article), .seite.s-tr > :not(article) { grid-column: 1 / -1; }
+  .s-verlauf .md-detail > .stapel, .seite.s-tr > .stapel { max-width: 560px; }
+
+  .seite.s-meinplan { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-content: start; align-items: stretch; }
+  .seite.s-meinplan > :not(article) { grid-column: 1 / -1; }
+  .s-plan .raster { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .s-plan .plan-los { width: 100%; max-width: 560px; align-self: center; }
+  .s-plan > .karte, .s-plan > .zeile { width: 100%; max-width: 760px; }
+  .s-essen [data-k^="essen-tag-"] > .stapel:last-child { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .s-essen > .karte { max-width: 640px; }
+  .s-studien [data-k="studien-liste"] { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); align-items: start; }
+  .s-studien [data-k="studien-liste"] > h2 { grid-column: 1 / -1; }
+  .s-studien > :not([data-k="studien-liste"]):not(.kopf) { max-width: 760px; }
+  .muskelkarte { max-width: 400px; }
+}
+@media (min-width: 1000px) and (min-height: 600px) {
+  .md-detail .clip, .s-uebung .clip { max-width: 420px; width: 100%; }
+  .md-detail > .text-knopf, .seite.s-tr > .text-knopf, .md-detail > .mit-zeile, .seite.s-tr > .mit-zeile { justify-self: start; }
+}

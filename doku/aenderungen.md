@@ -1,5 +1,17 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.206.0: PC und Tablet nutzen den großen Bildschirm
+
+Gilt ab 1000 px Breite und 600 px Höhe (PC, Tablet quer). Handy (auch quer) und Tablet hoch bleiben, wie sie waren.
+
+- **Reiter links** statt unten.
+- **Zwei Spalten** auf der Startseite und in Fortschritt (Überblick, Muskeln, Kraft, Körper); Mein Plan zeigt die Tage nebeneinander, Essen und Studien als Kacheln.
+- **Verlauf und Übungen als Liste neben den Einzelheiten.** Die Liste scrollt für sich und bleibt beim Antippen stehen.
+- **Größere Kurven** mit mehr Zeichenfläche (Schrift wächst nicht mit).
+- **Nachtragen mit der Tastatur:** Enter geht ins nächste Feld (Umschalt+Enter zurück) bis „+ Satz“; im Training hakt Enter bei den Wiederholungen den Satz ab.
+- Kleinigkeit: „Show all 51“ statt „View all 51 show“.
+- Technik: src/47-breit.js, Stile am Ende von src/stil.css, Test tests/breit_test.js (läuft in gym_test mit).
+
 ## 3.205.0: Studien nachgeprüft
 
 - **13 Zusammenfassungen berichtigt** (Deutsch und Englisch), u. a. Kreatin-Menge entfernt, die so nicht belegt war, Eiweiß-Zeitpunkt nicht mehr als Rat, Häufigkeit und Kraft mit der Einschränkung „bei gleicher Satzzahl kein klarer Unterschied“, kaputte Sätze („Muskeleinfluss“, „Protein … zu“, „RIR“).

@@ -38,7 +38,7 @@ function wochenVerlauf(anzahl) {
   return wochen;
 }
 function saeulen(daten) {
-  const B = 340, H = 150, l = 6, u = 22, o = 18, n = daten.length, max = Math.max(1, ...daten.map((d) => d.saetze)), b = (B - 2 * l) / n;
+  const B = breit() ? 440 : 340, H = breit() ? 190 : 150, l = 6, u = 22, o = 18, n = daten.length, max = Math.max(1, ...daten.map((d) => d.saetze)), b = (B - 2 * l) / n;
   const svg = svgEl("svg", { viewBox: "0 0 " + B + " " + H, class: "saeulen", role: "img", "aria-label": "Arbeitssätze pro Woche: " + daten.map((d) => d.saetze).join(", ") });
   daten.forEach((d, i) => {
     const hoch = (d.saetze / max) * (H - o - u), x = l + i * b + b * 0.18, w = b * 0.64;
@@ -76,7 +76,7 @@ function gewichtEintragen(wert) {
   S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), kg }; sichern(); S.hinweis = kgText(kg) + " kg für heute eingetragen."; render();
 }
 function gewichtKurve(daten) {
-  const B = 340, H = 150, l = 40, r = 12, o = 12, u = 24, werte = daten.flatMap((d) => [d.kg, d.trend]), min = Math.min(...werte) - 0.5, max = Math.max(...werte) + 0.5, t0 = daten[0].datum, t1 = daten[daten.length - 1].datum;
+  const B = breit() ? diagrammBreite() : 340, H = breit() ? Math.round(B * 0.44) : 150, l = 40, r = 12, o = 12, u = 24, werte = daten.flatMap((d) => [d.kg, d.trend]), min = Math.min(...werte) - 0.5, max = Math.max(...werte) + 0.5, t0 = daten[0].datum, t1 = daten[daten.length - 1].datum;
   const x = (t) => l + (t1 === t0 ? (B - l - r) / 2 : ((t - t0) / (t1 - t0)) * (B - l - r)), y = (v) => o + (1 - (v - min) / (max - min)) * (H - o - u);
   const svg = svgEl("svg", { viewBox: "0 0 " + B + " " + H, class: "kurve", role: "img", "aria-label": "Körpergewicht, geglättet " + kgText(Math.round(daten[daten.length - 1].trend * 10) / 10) + " kg" });
   for (const v of [min + 0.5, (min + max) / 2, max - 0.5]) svg.append(svgEl("line", { x1: l, x2: B - r, y1: y(v).toFixed(1), y2: y(v).toFixed(1), class: "gitter" }), svgEl("text", { x: l - 6, y: (y(v) + 4).toFixed(1), "text-anchor": "end", class: "achse" }, kgText(Math.round(v * 10) / 10)));
@@ -177,7 +177,7 @@ function viewFortschritt() {
   const teil = S.ansicht === "verlauf" ? "verlauf" : FS_TEILE.some((t) => t[0] === S.para.teil) ? S.para.teil : "ueberblick";
   const kopf = h("header", { class: "kopf" }, h("h1", null, "Fortschritt"),
     h("div", { class: "segment fs-reiter", role: "group", "aria-label": "Ansicht" }, FS_TEILE.map(([k, t]) => h("button", { type: "button", "data-k": "fs-" + k, "aria-pressed": teil === k ? "true" : "false", onclick: () => zeige(k === "verlauf" ? "verlauf" : "fortschritt", { teil: k }) }, t))));
-  if (teil === "verlauf") return [kopf, viewVerlauf()];
+  if (teil === "verlauf") return verlaufBreit(kopf);
   if (teil === "muskeln") return [kopf, fsMuskeln()];
   if (teil === "kraft") return [kopf, fsKraft()];
   if (teil === "koerper") return [kopf, fsKoerper()];
@@ -186,28 +186,29 @@ function viewFortschritt() {
 function fsUeberblick() {
   const alle = trainingsNeu(), wochenBeginn = montag(jetzt()).setHours(0, 0, 0, 0), dieseWoche = alle.filter((tr) => tr.start >= wochenBeginn).length;
   const tonnen = alle.reduce((a, tr) => a + volumen(tr), 0) / 1000, rekorde = alle.reduce((a, tr) => a + tr.uebungen.reduce((b, x) => b + x.saetze.filter((s) => istRekord(x.u, s)).length, 0), 0);
-  return [
+  const [links, rechts] = [[
     h("div", { class: "kennzahlen" }, [[dieseWoche, dieseWoche === 1 ? "Training diese Woche" : "Trainings diese Woche"], [serieWochen(), "Wochen in Folge"], [fsRekorde30().length, "Rekorde in 30 Tagen"]].map(([z, t]) => h("div", { class: "kennzahl" }, h("strong", null, z), h("span", null, t)))),
     rueckblickKarte(), // ab 3.35
     alle.length ? null : leer("Nach deinem ersten Training siehst du hier deine Woche."),
-    kalender(),
+    kalender()], [
     wochenVergleich(), // ab 3.48
     alle.length ? h("section", { class: "karte stapel" }, h("h2", null, "Arbeitssätze pro Woche"), saeulen(wochenVerlauf(8))) : null,
     laufenKarte(), // ab 3.124 (nur mit Zusatz „Laufen“)
-    alle.length ? h("p", { class: "klein leise mitte", "data-k": "fs-gesamt" }, "Insgesamt " + alle.length + (alle.length === 1 ? " Training, " : " Trainings, ") + kgText(Math.round(tonnen * 10) / 10) + " Tonnen, " + rekorde + (rekorde === 1 ? " Rekord" : " Rekorde")) : null];
+    alle.length ? h("p", { class: "klein leise mitte", "data-k": "fs-gesamt" }, "Insgesamt " + alle.length + (alle.length === 1 ? " Training, " : " Trainings, ") + kgText(Math.round(tonnen * 10) / 10) + " Tonnen, " + rekorde + (rekorde === 1 ? " Rekord" : " Rekorde")) : null]];
+  return [spalten(links, rechts)];
 }
 function fsRekorde30() { return trainingsNeu().filter((tr) => tr.start >= jetzt() - 30 * TAG).flatMap((tr) => tr.uebungen.flatMap((x) => x.saetze.filter((s) => istRekord(x.u, s)).map((s) => ({ tr, x, s })))); }
 function fsMuskeln() {
   const { n, quellen } = saetzeProMuskel(jetzt() - 7 * TAG);
-  return [
+  return [spalten(
     h("section", { class: "karte stapel", "data-k": "fs-muskeln" }, h("h2", null, "Sätze pro Muskel"), h("p", { class: "klein leise" }, trainingsNeu().length ? "Letzte 7 Tage, Hilfsmuskeln zählen halb." : "Nach deinem ersten Training färben sich hier die trainierten Muskeln."),
       muskelKarte(n), muskelBalken(n, quellen), h("button", { type: "button", class: "text-knopf links", "data-k": "fs-volumen", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Was Studien zum Trainingsvolumen sagen")),
-    muskelVerlaufTeil(), // ab 3.52
-    balanceTeil()]; // ab 3.72
+    [muskelVerlaufTeil(), // ab 3.52
+    balanceTeil()])]; // ab 3.72
 }
 function fsKraft() {
   const kurven = kraftKurven(), rekorde30 = fsRekorde30();
-  return [
+  return [spalten([
     kurven.length ? h("section", { class: "karte stapel", "data-k": "fs-kraft" }, h("h2", null, "Kraft"), h("p", { class: "klein leise" }, "Geschätztes Maximum für 1 Wiederholung, 90 Tage." + (kurven.some(([u]) => nurWdh(u)) ? " Ohne Gewicht: bester Satz." : "")),
       kurven.map(([u, v]) => { if (nurWdh(u)) { const w = v.map((p) => p.wdh), d = w[w.length - 1] - w[0];
           return h("button", { type: "button", class: "zeile kraft-zeile", "data-k": "kraft-" + u, onclick: () => zeige("uebung", { id: u }) }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, uebung(u).name),
@@ -218,14 +219,14 @@ function fsKraft() {
       : leer("Sobald du eine Übung öfter trainiert hast, siehst du hier deine Kraftkurven."),
     zieleUebersicht(), // ab 3.47
     rekorde30.length ? h("section", { class: "karte stapel", "data-k": "fs-rekorde" }, h("h2", null, "Neue Rekorde"), h("ul", { class: "verlauf-liste" }, rekorde30.slice(0, 5).map(({ tr, x, s }) => h("li", null, h("span", { class: "gold" }, ic("pokal")), " " + uebung(x.u).name + ", " + satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ") + ", " + datumText(tr.start))))) : null,
-    bestwerteTeil(), // ab 3.76
-    kraftNiveauTeil()]; // ab 3.37
+    ], [bestwerteTeil(), // ab 3.76
+    kraftNiveauTeil()])]; // ab 3.37
 }
 function fsKoerper() {
   const kg = gewichtTrend(gewichte());
   const eingabe = h("input", { class: "zahl-eingabe gewicht-eingabe", inputmode: "decimal", "data-k": "gewicht", placeholder: kg.length ? kgText(kg[kg.length - 1].kg) : "kg", "aria-label": "Körpergewicht heute in Kilogramm" });
   const letzt = kg[kg.length - 1], diff = kg.length > 1 ? Math.round((letzt.trend - kg[0].trend) * 10) / 10 : 0;
-  return [
+  return [spalten(
     h("section", { class: "karte stapel", "data-k": "fs-koerper" }, h("h2", null, "Körpergewicht"),
       letzt ? h("p", { class: "leise", "data-k": "gewicht-trend" }, "Geglättet " + kgText(Math.round(letzt.trend * 10) / 10) + " kg" + (kg.length > 1 ? ", seit " + datumText(kg[0].datum) + " " + (diff >= 0 ? "+" : "") + kgText(diff) + " kg" : ""))
         : h("p", { class: "klein leise" }, "Am besten morgens eintragen. Die Linie zeigt dann den Trend."),
@@ -233,7 +234,7 @@ function fsKoerper() {
       gewichtTempoTeil(kg), // ab 3.59
       h("div", { class: "zeile" }, eingabe, knopf("Eintragen", () => gewichtEintragen(eingabe.value), "gewicht-eintragen", "klein haupt")),
       koerperEintraege("gewicht", gewichte(), (e) => kgText(e.kg) + " kg")),
-    masseTeil(), // ab 3.38
+    [masseTeil(), // ab 3.38
     bilderTeil(), // ab 3.51
-    healthTeil()]; // ab 3.115
+    healthTeil()])]; // ab 3.115
 }
