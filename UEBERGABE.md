@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 25.12.2026, Version 3.213.0)
+# Übergabe Kraftbuch (Stand 25.12.2026, Version 3.216.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -51,7 +51,6 @@ Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Impressum klären.
 - Android-App in der Firebase-Konsole anlegen (kostenlos), damit die Anmeldung in der App geht. Die App-Hülle liegt in `huelle/` auf dem Zweig `claude/project-thread-pd430k`, nicht auf main.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
-- Technisch offen (25.12.): `tests/abgleich_test.js` fiel im GitHub-Lauf einmal durch (Lauf 4: „alte Fassung gewinnt“ bei `ziele/u3`), lokal 6-mal grün. Kann ein seltener Fehler beim Abgleich sein: mit `ABGLEICH_LOG=<Ordner>` nachstellen.
 - Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4`, `trizeps-kabel.mp4`, `lh-rudern.mp4` und `facepull.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md. Das Werkzeug `uebungsvideo` der KI-Zentrale (Veo) kostet Geld: nur nach Fabians Ja.
 
 ## Wenn Fabian „PC an“ sagt (ohne Rückfrage erledigen, 18.12.)

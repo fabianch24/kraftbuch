@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.216.0 (25.12.2026): Einstellungen springen nach Netzabbruch nicht mehr zurück
+Ein GitHub-Lauf war einmal rot („alte Fassung gewinnt“). Das war ein echter, seltener Fehler, kein wackliger Test.
+- Ursache: Geht beim Hochladen nur die Antwort verloren (Funkloch, App geschlossen), steht der Stand oben, das Gerät weiß es aber nicht. Beim nächsten Abgleich hielt es ihn für noch nicht gesehen und konnte eine neuere Einstellung (Zielgewicht, Favorit, Gewichtsschritt …) auf den alten Wert zurücksetzen, auch die eigene. Trainings, Vorlagen, Essen und Plan waren nicht betroffen, sie haben eine eigene Änderungszeit.
+- Behoben: Jedes Hochladen der Einstellungen bekommt eine Kennung (`einstK` in gym-stamm, die letzten 20; ältere App-Versionen lassen das Feld in Ruhe) und wird vorher in `S.db.abgl.wartet` vermerkt.
+- Vier feste Prüfungen in tests/abgleich_test.js, jeder dritte Zufallslauf mit sehr schlechtem Netz, bei Fehlern steht der Ablauf im Protokoll.
+
 ## 3.215.0 (25.12.2026): Übungsvideo Face Pulls
 Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
 
