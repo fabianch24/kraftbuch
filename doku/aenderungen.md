@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.233.0 (25.12.2026): Funde aus der Prüfung 3.220 bis 3.232
+- Update von einer Version vor 3.228 (Herunterziehen oder „Nach Update suchen“): Die App ging danach ohne Netz nicht auf, bis sie noch einmal mit Netz geöffnet war. Der Speicher wird jetzt nachgefüllt.
+- Auf Englisch gespeicherte Tabelle wieder laden: Aus jeder Übung wurde eine zweite, eigene. Jetzt bleiben es dieselben.
+- Schmales Handy (320 Pixel) auf Englisch: „Finished“ lag über „Templates“.
+
 ## 3.232.0 (25.12.2026): Dropsätze und Supersätze bleiben erhalten
 - Vorlage und Plan merken sich, welcher Satz ein Dropsatz war; das nächste Training beginnt damit. Kommt einer dazu, heißt der Vorschlag „Dropsatz“ (2 + 1 Drop) statt „1 Satz mehr“.
 - Im Verlauf steht leise „Supersatz mit …“. Die Tabelle (CSV) hat hinten die Spalte „Supersatz“, der Import liest sie wieder; alte Tabellen gehen weiter.

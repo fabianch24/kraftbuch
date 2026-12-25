@@ -50,7 +50,14 @@ const warte = async (p, f, ms = 8000) => { try { await p.waitForFunction(f, null
     ok(await warte(p, () => !window.__alt && !!window.__kb && window.__kb.VERSION === '99.0.0', 30000), 'Knopf „Version laden“ bringt die neue Version');
     ok(await warte(p, () => !!window.__kb.S.aktiv && window.__kb.S.aktiv.uebungen[0].saetze[0].ok), 'Training und Haken sind noch da');
     await kalt(p, 'tot'); ok(await warte(p, () => window.__kb.VERSION === '99.0.0' && !!window.__kb.FB.auth), 'die neue Version geht auch ohne Netz auf'); await ctx.close(); }
-  // 5. Netz wieder da: sofort abgleichen
+  // 5. Update aus einer Version vor 3.228: die leerte beim Update den ganzen Seitenspeicher (ab 3.233 wird nachgeholt)
+  { const [ctx, p] = await neu(); await training(p); neueVersion();
+    await p.evaluate(async () => { window.__alt = 1; const r = await navigator.serviceWorker.getRegistration(); await r.update(); for (const k of await caches.keys()) if (k.startsWith('kraftbuch-') && k !== 'kraftbuch-bilder-1') await caches.delete(k); location.reload(); });
+    await warte(p, () => !window.__alt && !!window.__kb, 30000);
+    let da = false; for (let i = 0; i < 40 && !da; i++) { await p.waitForTimeout(250); da = await p.evaluate(async () => !!(await caches.match('./')) && (await caches.keys()).includes('kraftbuch-neu')); }
+    ok(da, 'nach geleertem Speicher: die Seite liegt wieder darin');
+    await p.waitForTimeout(1000); await kalt(p, 'tot'); ok(await warte(p, () => !!window.__kb.S.aktiv && !!window.__kb.FB.auth), 'danach ohne Netz: App, Training und Anmeldung da'); await ctx.close(); }
+  // 6. Netz wieder da: sofort abgleichen
   { const [ctx, p] = await neu();
     const stand = await p.evaluate(() => { const K = window.__kb; K.S.nutzer = { uid: 'x', getIdToken: async () => '' }; K.S.sync = 'fehler'; window.dispatchEvent(new Event('online')); return K.S.sync; });
     ok(stand === 'laeuft', 'Netz wieder da: gleicht sofort ab (' + stand + ')'); await ctx.close(); }

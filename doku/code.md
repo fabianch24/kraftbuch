@@ -83,6 +83,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 
 ## Ohne Netz (ab 3.228)
 - Service Worker (Ende von `bauen.py`): nie Langes in `activate`-`waitUntil`, solange wartet jeder Seitenaufruf. Den Seitenspeicher nie leeren, bevor die neue Seite sicher darin liegt (`neueSeiteHolen`, `40-start.js`).
+- Fehlendes aus `VORAB` holt `vorrat()` beim Aktivieren und bei jedem Öffnen nach (3.233): alte Versionen leeren beim Update den gerade gefüllten Speicher.
 - `cloud.json`: erst 3 s Netz, dann Speicher (`cloudLesen`). Test mit echtem Service Worker: `tests/empfang_test.js` (ohne Netz, totes WLAN, Update).
 
 ## Tests

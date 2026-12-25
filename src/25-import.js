@@ -41,6 +41,7 @@ function importGenau(name) { // Übung mit genau diesem deutschen Namen, heute o
   const t = alle.find((u) => suchForm(u.name).trim() === n) || alle.find((u) => String(u.alt || "").split("|").some((a) => a && suchForm(a).trim() === n));
   return t ? t.id : null;
 }
+function importEnglisch(name) { const n = suchForm(name).trim(), u = [...Object.values(UEBUNGEN), ...Object.values(KATALOG)].find((u) => u.name_en && suchForm(u.name_en).trim() === n); return u ? u.id : null; }
 // Fabians früher geprüfte Zuordnungen (ab 3.107/3.110). Seit 3.177 ersetzt durch IMPORT_NAMEN, hier nur noch für die Reparatur alter Importe.
 function strongName(name) {
   const k = String(name).trim().toLowerCase(), id = { "incline chest press (machine)": "brustpresse", "pullover (machine)": "db-pullover" }[k]; return id && (KATALOG[id] || UEBUNGEN[id]) ? id : null;
@@ -69,7 +70,8 @@ function importAehnlichste(name) {
 function importUebung(name, cache, eigenerExport) {
   if (cache[name]) return cache[name];
   // ab 3.170: In der eigenen Tabelle ist ein unbekannter Name eine selbst angelegte Übung. Vorher landete sie bei irgendeiner ähnlichen (bis zu „Plank“).
-  if (eigenerExport) return (cache[name] = importGenau(name) || importEigen(name));
+  // ab 3.233: Auf Englisch stehen in der eigenen Tabelle die englischen Namen. Vorher wurde daraus beim Laden je Übung eine zweite, eigene.
+  if (eigenerExport) return (cache[name] = importGenau(name) || importEnglisch(name) || importEigen(name));
   const frueher = importEigenId(name); // ab 3.186: schon einmal von Hand zusammengelegt, dann nicht wieder fragen
   return (cache[name] = importSicher(name) || (istUmgezogen(frueher) ? frueher : "?" + name));
 }

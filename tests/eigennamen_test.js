@@ -35,6 +35,10 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(t[0].includes('Testzug am Turm') && !t[0].includes('Mein Trainingsplan'), t[0]);
   ok(t[1].includes('Beine und Bauch bei Uwe') && !t[1].includes('gelöscht'), t[1]);
   ok(t[2] === 'Zug am Turm (Copy)', t[2]);
+  // ab 3.233: die auf Englisch gespeicherte Tabelle lädt mit denselben Übungen (vorher wurde aus jeder eine zweite, eigene)
+  const ids = await p.evaluate(() => { const K = window.__kb, csv = ['Datum;Uhrzeit;Training;Dauer (min);Übung;Satz;Art;Gewicht (kg);Wiederholungen', ...['bankdruecken', 'latziehen', 'seitheben'].map((id) => '2026-01-01;10:00;X;60;' + K.uebung(id).name + ';1;Normaler Satz;40;8')].join('\n');
+    return K.importLesen(csv).trainings[0].uebungen.map((x) => x.u).join(); });
+  ok(ids === 'bankdruecken,latziehen,seitheben', 'englische Tabelle lädt wieder: ' + ids);
   ok(!fehler.length, 'keine Programmfehler ' + fehler.join(' | '));
   await b.close(); server.close(); console.log(schlecht ? schlecht + ' Fehler' : 'Alles gut'); process.exit(schlecht ? 1 : 0);
 })();
