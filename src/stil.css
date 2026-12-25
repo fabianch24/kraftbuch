@@ -357,7 +357,7 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 .timer .leise { color: inherit; opacity: .7; }
 .timer.fertig { background: var(--gruen); color: var(--auf-gruen); }
 .timer-balken { position: absolute; left: 0; right: 0; top: 0; height: 3px; }
-.timer-balken i { display: block; height: 100%; background: var(--blau); transition: width .25s linear; }
+.timer-balken i { display: block; height: 100%; background: var(--blau); transform-origin: left; }
 .rund { border: 0; border-radius: 14px; min-width: 52px; height: 44px; background: rgba(127, 127, 127, .24); color: inherit; font-weight: 700; font-variant-numeric: tabular-nums; }
 .rund.text { padding: 0 12px; }
 .tabs { width: min(560px, 100%); display: flex; gap: 2px; padding: 5px; border-radius: 30px; background: color-mix(in srgb, var(--blatt) 72%, transparent);

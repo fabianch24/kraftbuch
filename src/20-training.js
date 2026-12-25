@@ -40,7 +40,7 @@ function starteTraining(vorlage) {
   sanftAnwenden(S.aktiv); // ab 3.154: die ersten 2 Wochen höchstens 2 Sätze
   aufwaermAutomatik(S.aktiv); // ab 3.112
   for (const x of S.aktiv.uebungen) if (x.vi != null) pausenSetzen(x.saetze, vorlage.uebungen[x.vi]); // ab 3.158, nach den Aufwärmsätzen
-  sichern(); zeige("training");
+  sichern(); zeige("training"); tick(); /* ab 3.226: sonst stand die Dauer bis zum ersten Haken */
 }
 const nameNachZeit = (t) => { const h = new Date(t).getHours(); return h < 11 ? "Training am Morgen" : h < 17 ? "Training am Mittag" : "Training am Abend"; };
 /* ab 3.217: Supersatz, Dropsatz und Tausch mitten in der Übung */
@@ -118,7 +118,7 @@ function vorschlag(x, i) {
 }
 function satzAbhaken(xi, si) {
   const x = S.aktiv.uebungen[xi], s = x.saetze[si];
-  if (s.ok) { s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; sichern(); return satzHalten(xi, si, render); }
+  if (s.ok) { s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; aktivSichern(); return satzHalten(xi, si, render); }
   const uhrHier = S.aktiv.stoppuhr; if (uhrHier && uhrHier.xi === xi && uhrHier.si === si) return stoppuhr(xi, si); // ab 3.217: Haken bei laufender Stoppuhr nimmt die Zeit (sonst lief sie unsichtbar weiter)
   const ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer (ab 3.19): nur Minuten, kein Gewicht
   const v = vorschlag(x, si), kg = ohneKg ? 0 : s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? v.kg : brauchtGewicht(x.u) ? null : 0, wdh = s.wdh != null && s.wdh !== "" ? zahl(s.wdh) : v.wdh;
@@ -151,11 +151,11 @@ function satzAbhaken(xi, si) {
   S.rirFrage = s.art !== "w" && s.art !== "d" && !dropDann && S.db.einst.reserve !== false && einheit === "wdh" && uebung(x.u).gruppe !== "Ausdauer" ? { xi, si } : null;
   for (const y of alle) if (y !== x) delete y.offen; /* ab 3.185 (Fabian): wieder aufgeklappte, fertige Übungen klappen ein, sobald es woanders weitergeht */
   S.frisch = xi + "-" + si; S.aktiv.letzter = [xi, si]; /* bleibt über das Neuzeichnen: für „Als Nächstes“ und das Einklappen */ if (navigator.vibrate) navigator.vibrate(12);
-  sichern(); satzHalten(xi, si, render);
+  aktivSichern(); satzHalten(xi, si, render);
   weiterSichtbar(xi, si); // ab 3.104 die Frage nach der Reserve, ab 3.209 auch der nächste Satz
 }
 const DROP_HINWEIS = "Gleich weiter mit dem Dropsatz, ohne Pause.";
-function satzDazu(xi) { const x = S.aktiv.uebungen[xi]; x.saetze.push(neuerSatz()); sichern(); render(); }
+function satzDazu(xi) { const x = S.aktiv.uebungen[xi]; x.saetze.push(neuerSatz()); aktivSichern(); render(); }
 function satzWeg(xi, si) { const x = S.aktiv.uebungen[xi]; if (!x || !x.saetze[si]) return; aktivMerken("Satz gelöscht."); /* ab 3.88 Rückgängig */ mitZeigern(() => { x.saetze.splice(si, 1); if (!x.saetze.length) S.aktiv.uebungen.splice(xi, 1); ssAufraeumen(S.aktiv.uebungen); }); if (S.rirFrage && S.rirFrage.xi === xi) S.rirFrage = null; sichern(); render(); }
 // Satzart in Worten wählen (ab 2.3, Fabian: „A, D, V“ war verwirrend)
 function satzArtSetzen(xi, si, art) {
@@ -164,7 +164,7 @@ function satzArtSetzen(xi, si, art) {
   if (art === "d" && !s.ok && davor && davor.ok && le && le[0] === xi && le[1] === si - 1) { stoppeTimer(); S.rirFrage = null; S.hinweis = DROP_HINWEIS; } // ab 3.217: Pause läuft schon, jetzt doch Dropsatz
   sichern(); render();
 }
-function artWechseln(xi, si) { const s = S.aktiv.uebungen[xi].saetze[si], f = ["n", "w", "d", "f"]; s.art = f[(f.indexOf(s.art || "n") + 1) % f.length]; sichern(); render(); }
+function artWechseln(xi, si) { const s = S.aktiv.uebungen[xi].saetze[si], f = ["n", "w", "d", "f"]; s.art = f[(f.indexOf(s.art || "n") + 1) % f.length]; aktivSichern(); render(); }
 function uebungenDazu(ids) { for (const u of ids) S.aktiv.uebungen.push({ u, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null, saetze: [neuerSatz(), neuerSatz(), neuerSatz()] }); sichern(); render(); }
 function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " entfernt."); /* ab 3.88 */ mitZeigern(() => { S.aktiv.uebungen.splice(xi, 1); ssAufraeumen(S.aktiv.uebungen); }); if (/\(Supersatz\)$/.test(S.hinweis || "")) S.hinweis = null; sichern(); render(); }
 // Rückmeldung nach dem Training (ab 2.4, Fabian: „Feedback nach jedem Training und Tipps, zum Beispiel wenn ich stagniere“).
@@ -426,7 +426,7 @@ function stoppuhr(xi, si) {
   }
   A.stoppuhr = { xi, si, start: jetzt() }; stoppeTimer(); sichern(); render(); tick();
 }
-function reserveSetzen(xi, si, r) { const s = S.aktiv.uebungen[xi].saetze[si]; if (s) s.rir = r; S.rirFrage = null; S.hinweis = reserveHinweis(xi, si, r); sichern(); satzHalten(xi, si, render); weiterSichtbar(xi, si); } /* ab 3.91 mit Rückmeldung */
+function reserveSetzen(xi, si, r) { const s = S.aktiv.uebungen[xi].saetze[si]; if (s) s.rir = r; S.rirFrage = null; S.hinweis = reserveHinweis(xi, si, r); aktivSichern(); satzHalten(xi, si, render); weiterSichtbar(xi, si); } /* ab 3.91 mit Rückmeldung */
 function trainingLoeschen(id) { trainingMerken(id); /* ab 3.88 */ planZurueck(S.db.trainings[id]); /* ab 3.197 */ S.db.trainings[id] = { id, weg: true, t: jetzt(), start: S.db.trainings[id].start }; sichern("t-" + monatVon(S.db.trainings[id].start)); zeige("verlauf"); }
 
 /* Pausentimer: rechnet mit der Endzeit, stimmt also auch nach dem Sperren des Handys */
@@ -442,7 +442,9 @@ function tick() {
   if (S.timer && !S.timer.fertig && S.timer.ende <= jetzt()) { S.timer.fertig = true; ton("pause"); ansage("Pause vorbei, weiter geht's"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); setTimeout(() => { if (S.timer && S.timer.fertig) { stoppeTimer(); renderLeise(); } }, 4000); }
   zielSignal();
   zeichneUhren();
-  if (S.timer || S.aktiv) tickUhr = setTimeout(tick, 250);
+  // ab 3.226 (Akku): ohne Pause und Stoppuhr reicht einmal je Sekunde, genau zum Sekundenwechsel
+  if (S.timer) tickUhr = setTimeout(tick, 250);
+  else if (S.aktiv) tickUhr = setTimeout(tick, S.aktiv.stoppuhr ? 250 : 1010 - Math.max(0, jetzt() - S.aktiv.start) % 1000);
 }
 // ab 3.131 (Nachtschicht; Wunsch bei Strong: Zeit-Übungen mit Signal): hat die Stoppuhr die Zielzeit erreicht, piepst und vibriert es einmal.
 function stoppZiel(xi) { const x = S.aktiv.uebungen[xi]; if (!x) return 0; const s = standardBereich(x.u), ziel = +x.bis || +x.ziel || s.bis; return s.einheit === "min" ? ziel * 60 : ziel; }
@@ -452,10 +454,13 @@ function zielSignal() {
   if (!l.gemeldet) { l.gemeldet = true; ton("pause"); ansage("Zielzeit erreicht"); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
   const b = document.querySelector('[data-k="stoppuhr-' + l.xi + '-' + l.si + '"]'); if (b) b.classList.add("ziel-da");
 }
+// ab 3.226 (Akku): Text nur schreiben, wenn er sich ändert, jedes Schreiben zeichnet neu. Der Pausenbalken springt einmal je Sekunde mit
+// transform statt weich über width (das rechnete das Seitenlayout die ganze Pause lang mit voller Bildrate neu).
+function textSetzen(el, t) { if (el.textContent !== t) el.textContent = t; }
 function zeichneUhren() {
-  const t = document.querySelector("[data-k=timer-zeit]"); if (t && S.timer) { t.textContent = S.timer.fertig ? "Weiter geht's" : uhr((S.timer.ende - jetzt()) / 1000); const b = document.querySelector(".timer-balken i"); if (b) b.style.width = Math.max(0, Math.min(100, 100 * (S.timer.ende - jetzt()) / S.timer.dauer)) + "%"; }
-  for (const el of document.querySelectorAll("[data-k=dauer]")) if (S.aktiv) el.textContent = uhr((jetzt() - S.aktiv.start) / 1000);
-  const su = document.querySelector("[data-k=stoppuhr-zeit]"); if (su && S.aktiv && S.aktiv.stoppuhr) su.textContent = uhr((jetzt() - S.aktiv.stoppuhr.start) / 1000);
+  const t = document.querySelector("[data-k=timer-zeit]"); if (t && S.timer) { textSetzen(t, S.timer.fertig ? enText("Weiter geht's") : uhr((S.timer.ende - jetzt()) / 1000)); const b = document.querySelector(".timer-balken i"), w = "scaleX(" + Math.max(0, Math.min(1, Math.ceil((S.timer.ende - jetzt()) / 1000) * 1000 / S.timer.dauer)).toFixed(3) + ")"; if (b && b.style.transform !== w) b.style.transform = w; }
+  if (S.aktiv) for (const el of document.querySelectorAll("[data-k=dauer]")) textSetzen(el, uhr((jetzt() - S.aktiv.start) / 1000));
+  const su = document.querySelector("[data-k=stoppuhr-zeit]"); if (su && S.aktiv && S.aktiv.stoppuhr) textSetzen(su, uhr((jetzt() - S.aktiv.stoppuhr.start) / 1000));
 }
 let audio = null;
 function ton(art) {

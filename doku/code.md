@@ -71,6 +71,13 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - Studien: `werkzeug/studien.mjs` (entfernt zurückgezogene Arbeiten). PubMed ist aus der Cloud gesperrt, nicht umgehen.
 - Je Thema steht ein von Hand geschriebener Satz (`STUDIEN_TIPPS`, src/30-ansichten.js): neues Thema dort eintragen, Sätze müssen zu den Vorschlägen der App passen und mit neuen Studien stimmen bleiben. Neue Felder an Studien auch in `felder` (bauen.py) aufnehmen, sonst fehlen sie in der App (so bei `en` passiert).
 
+## Tempo und Akku (ab 3.226)
+- Messen: `node werkzeug/tempo_messen.js` (Akku lässt sich nicht direkt messen: Prozessorzeit, Neuzeichnen, Zeitgeber, Schreiben je Satz). Am echten iPhone nicht gemessen.
+- In der Pause oder Ruhe nichts dauerhaft animieren, vor allem nicht `width`/`height`; Uhren schreiben nur bei Änderung (`textSetzen`).
+- Ändert eine Aktion nur `S.aktiv`, `aktivSichern()` statt `sichern()`. Alles, was `S.db` ändert, braucht weiter `sichern()`.
+- Beim Zeichnen prüft `trainingsNeu()` nur einmal (`trFest`): in `zeichnen()` keine Trainings ändern.
+- Stand 3.226 (ms, 1200 Trainings, 4-fach gedrosselt, de / en): Satz abhaken 150 / 170 (3.179: 290 / 700), Training öffnen 250 / 300 (460 / 800), Übungen 240 / 380 (280 / 670), Start bis zum ersten Bild 0,4 s wie 3.179. Pause: 26 ms Prozessorzeit je Sekunde (vorher 429), 2 statt 120 Neuzeichnen.
+
 ## Tests
 - `node tests/gym_test.js` (~3 Minuten) lässt alle Themen-Tests mitlaufen (Liste `NEBENTESTS`; dort neue eintragen). `schutz`, `studien`, `ki` und `mail` laufen einzeln bzw. im GitHub-Ablauf. Nicht automatisch: `englisch_test.js` (~6 Min.), `freunde_test.js` (Firebase-Emulator, Java 21, firebase-tools@14), `regeln_test.mjs` (Firestore-Emulator).
 - Fallen: Haken erst nach `blur()` antippen (`satz()`), sonst geht der Tipp durch den Spalt neben der Tastaturleiste. Start-Vorlagen erst mit `vorlagen-auf` öffnen, Felder im Vorlagen-Editor erst nach `v-auf-N`. Verschieben per Skript beim Antippen lässt Tests ins Leere klicken. Mit „Bewegung reduzieren“ kurz warten, bevor man neue Stile ausliest. Chromium hat `window.SpeechRecognition` selbst. Der Neu-Karte-Test prüft `einst.neuGesehen` (bei neuem Stand in `neuKarte` mitändern). Tests bei 1280 px sehen die PC-Fassung.

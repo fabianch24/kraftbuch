@@ -176,9 +176,10 @@ function bevorzugteVariante(id) { // zuletzt trainierte Variante der Gruppe, son
 const alleUebungen = () => [...Object.values(UEBUNGEN).filter((u) => !verborgeneVariante(u)), ...Object.values(S.db.uebungen).filter((u) => !u.weg && !istUmgezogen(u.id)), ...Object.values(KATALOG).filter((u) => !u.aus && !verborgeneVariante(u))].map(lokal).sort((a, b) => listenName(a).localeCompare(listenName(b), "de")); // ab 3.28 eine alphabetische Liste
 const lebend = (obj) => Object.values(obj).filter((x) => x && !x.weg);
 // ab 3.62: zwischengespeichert, solange sich die Trainings nicht ändern (Schlüssel: Objekt, Anzahl, Summe aus t und start). Nicht verändern, nur lesen.
-let trCache = { db: null, key: "", liste: [] };
+let trCache = { db: null, key: "", liste: [] }, trFest = false; // ab 3.226: beim Zeichnen ändert sich nichts, dort nur einmal prüfen (render)
 function trainingsNeu() { // neueste zuerst
-  const T = S.db.trainings; let n = 0, sum = 0; for (const k in T) { const tr = T[k]; n++; sum += (tr.t || 0) + (tr.start || 0) + (tr.weg ? 1 : 0); }
+  const T = S.db.trainings; if (trFest && trCache.db === T) return trCache.liste;
+  let n = 0, sum = 0; for (const k in T) { const tr = T[k]; n++; sum += (tr.t || 0) + (tr.start || 0) + (tr.weg ? 1 : 0); }
   const key = n + ":" + sum; if (trCache.db === T && trCache.key === key) return trCache.liste;
   trCache = { db: T, key, liste: lebend(T).sort((a, b) => b.start - a.start) }; return trCache.liste;
 }

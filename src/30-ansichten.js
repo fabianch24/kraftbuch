@@ -124,7 +124,10 @@ function ganzeWoerter(r, k, ersatz) {
   while ((j = r.indexOf(k, i)) >= 0) { const frei = !(a && j > 0 && BUCHSTABE.test(r[j - 1])) && !(z && BUCHSTABE.test(r[j + k.length] || "")); o += r.slice(i, j) + (frei ? ersatz : k); i = j + k.length; }
   return o + r.slice(i);
 }
+let EN_NAMEN_FRISCH = false; // ab 3.226: je Durchlauf nur einmal nachsehen, vorher für jedes Textstück alle 1500 Übungen
 function englischeNamen() {
+  if (EN_NAMEN && EN_NAMEN_FRISCH) return EN_NAMEN;
+  EN_NAMEN_FRISCH = true; queueMicrotask(() => { EN_NAMEN_FRISCH = false; });
   const alle = [...Object.values(UEBUNGEN), ...Object.values(KATALOG), ...Object.values((S.db && S.db.uebungen) || {})];
   if (EN_NAMEN && alle.length === EN_NAMEN_ZAHL) return EN_NAMEN;
   const m = new Set(); for (const e of alle) for (const n of [e && e.name_en, e && e.vne]) if (n && n.length > 2) m.add(n);
@@ -159,11 +162,15 @@ function eigeneTexte() {
 // render() neu in die Seite kommt (Suchlisten, Dialoge), dort standen deutsche Reste. EN_FERTIG: schon Übersetztes nicht noch einmal.
 const EN_KURZ = /^(Wdh|Uhr| von)$/, EN_FERTIG = new WeakMap();
 let EN_BEOBACHTER = null;
+// ab 3.226: Schon Übersetztes merken (jedes Neuzeichnen bringt dieselben Texte), bis neue Übungsnamen oder eigene Texte dazukommen
+const EN_MERK = new Map(); let EN_MERK_NAMEN = null, EN_MERK_ZAHL = -1;
 function enText(t) {
   if (!t || !S.db || S.db.einst.sprache !== "en" || !BUCHSTABE.test(t)) return t;
   if (!I18N_TEILE) I18N_TEILE = Object.keys(I18N_EN).filter((k) => k.trim().length > 3 || /^\s\S+\s$/.test(k) || EN_KURZ.test(k)).sort((a, b) => b.length - a.length);
   const s = t.trim(); if (I18N_EN[s] != null) return t.replace(s, I18N_EN[s]);
   const namen = englischeNamen(), eigene = eigeneTexte(), geschuetzt = []; let r = t;
+  if (namen !== EN_MERK_NAMEN || EIGENE.size !== EN_MERK_ZAHL || EN_MERK.size > 5000) { EN_MERK.clear(); EN_MERK_NAMEN = namen; EN_MERK_ZAHL = EIGENE.size; }
+  const schon = EN_MERK.get(t); if (schon !== undefined) return schon;
   const schuetzen = (n) => { if (r.indexOf(n) >= 0) r = ganzeWoerter(r, n, "\u0001" + (geschuetzt.push(n) - 1) + "\u0002"); };
   for (const n of eigene) if (r.indexOf(n) >= 0 && namen.some((x) => n.indexOf(x) >= 0)) schuetzen(n); // eigener Name, in dem ein englischer steckt
   namen.forEach(schuetzen);
@@ -171,7 +178,8 @@ function enText(t) {
   for (const k of I18N_TEILE) { while (i < eigene.length && eigene[i].length >= k.length) schuetzen(eigene[i++]); if (r.indexOf(k) >= 0) r = ganzeWoerter(r, k, I18N_EN[k]); }
   while (i < eigene.length) schuetzen(eigene[i++]);
   r = r.replace(/(\d),(\d{1,2})(?!\d)/g, "$1.$2"); // Dezimalkomma, nicht das Tausenderzeichen
-  return r.replace(/\u0001(\d+)\u0002/g, (_, i) => geschuetzt[+i]);
+  r = r.replace(/\u0001(\d+)\u0002/g, (_, i) => geschuetzt[+i]); EN_MERK.set(t, r);
+  return r;
 }
 function textUebersetzen(n) {
   if ((n.parentElement && n.parentElement.closest("[translate=no]")) || EN_FERTIG.get(n) === n.nodeValue) return;
@@ -200,6 +208,7 @@ function uebersetzen(wurzel) {
     EN_BEOBACHTER.observe(wurzel, { childList: true, characterData: true, subtree: true });
   }
   EIGENE_FRISCH = false; teilUebersetzen(wurzel);
+  EN_BEOBACHTER.takeRecords(); // gerade ganz übersetzt, nicht gleich noch einmal
 }
 function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
   const E = (S.db && S.db.einst) || {}, r = document.documentElement;
@@ -211,7 +220,7 @@ function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
 }
 const FARBEN = [["blau", "Blau", "#2F6BEA"], ["violett", "Violett", "#5856D6"], ["pink", "Pink", "#D11A5B"], ["orange", "Orange", "#C25400"], ["gruen", "Grün", "#1D7A3A"], ["tuerkis", "Türkis", "#00798A"], ["grafit", "Grafit", "#3A3A44"]];
 // ab 3.208: Ein Programmfehler kostet höchstens die eine Ansicht. Geht gar nichts mehr, kommt die Notfall-Seite (02-fehler.js) statt Weiß.
-function render() { try { zeichnen(); } catch (e) { fehlerMerken(e); notfallZeigen(); } }
+function render() { try { trFest = false; trainingsNeu(); trFest = true; zeichnen(); } catch (e) { fehlerMerken(e); notfallZeigen(); } finally { trFest = false; } }
 function sicher(was, sonst) { try { return was(); } catch (e) { fehlerMerken(e); return sonst && sonst(); } }
 function fehlerKarte() {
   return [h("section", { class: "karte stapel", "data-k": "fehler-karte", role: "alert" }, h("h2", null, zwei("Diese Ansicht geht gerade nicht", "This screen is not working right now")),
@@ -581,7 +590,7 @@ function satzZeile(x, xi, s, si) {
   // ab 3.26 (Fabian: „beliebigen Satz durch Wischen löschen, auch einen in der Mitte“)
   return h("div", { class: "satz" + (s.ok ? " ok" : "") + (istRekord(x.u, s) ? " rekord" : "") + (frisch ? " frisch" : "") + (v.runter && !s.ok ? " runter" : "") + (v.hoch && !s.ok ? " hoch" : ""), "data-k": "satz-" + xi + "-" + si, "data-wisch": "", onwisch: () => satzWeg(xi, si) },
     h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art und Pause ändern", onclick: () => { S.dialog = { art: "satzart", xi, si }; render(); } }, String(si + 1)),
-    h("button", { type: "button", class: "vorher", "data-k": "vorher-" + xi + "-" + si, disabled: !v.alt || s.ok, onclick: () => { s.kg = v.alt.kg; s.wdh = v.alt.wdh; sichern(); render(); } }, v.alt ? (ohneKg ? kgText(v.alt.wdh) + " min" : kgAnz(v.alt.kg) + " × " + v.alt.wdh) : "–"),
+    h("button", { type: "button", class: "vorher", "data-k": "vorher-" + xi + "-" + si, disabled: !v.alt || s.ok, onclick: () => { s.kg = v.alt.kg; s.wdh = v.alt.wdh; aktivSichern(); render(); } }, v.alt ? (ohneKg ? kgText(v.alt.wdh) + " min" : kgAnz(v.alt.kg) + " × " + v.alt.wdh) : "–"),
     ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", s.kg, v.kg != null ? v.kg : uebung(x.u).geraet === "kg" ? 0 : null, (uebung(x.u).geraet === "kg" ? "Zusatzgewicht Satz " : istHilfe(x.u) ? "Hilfe in kg Satz " : "Gewicht Satz ") + (si + 1)), feld("wdh", s.wdh, v.wdh, (ohneKg ? "Minuten Satz " : "Wiederholungen Satz ") + (si + 1)),
     h("button", { type: "button", class: "haken", "data-k": "ok-" + xi + "-" + si, "aria-pressed": s.ok ? "true" : "false", "aria-label": "Satz " + (si + 1) + (s.ok ? " wieder öffnen" : " abhaken"), onclick: () => satzAbhaken(xi, si) }, ic("haken")),
     satzMarken(x, xi, s, si), /* Satzart und eigene Pause in einer Zeile */
@@ -675,7 +684,8 @@ function viewTraining() {
 
 /* Übungen: Liste, Suche, eigene Übungen */
 // Lange Listen (über 700 Übungen, ab 3.6 alle, Fabians Wunsch): erst 80, beim Scrollen kommen je 80 dazu, bis alle da sind
-const uebersetzt = (liste) => { for (const el of liste) uebersetzen(el); return liste; };
+// ab 3.226: eigene Texte je Liste nur einmal einsammeln, vorher je Zeile aus dem ganzen Verlauf
+const uebersetzt = (liste) => { if (S.db && S.db.einst.sprache === "en") { EIGENE_FRISCH = false; for (const el of liste) if (el) teilUebersetzen(el); } return liste; };
 function mitMehr(t, fn, stueck = 80) {
   const anfang = Math.max(stueck, S.mehrMindest || 0); S.mehrMindest = 0; // nach dem Zurück so viele wie vorher, damit die Scrollstelle passt
   const erste = uebersetzt(t.slice(0, anfang).map(fn));
@@ -1156,7 +1166,11 @@ const VIDEOS = []; // wird beim Bauen mit den Dateien aus media gefüllt (bauen.
 function clipTeil(u) {
   if (VIDEOS.includes(u.id)) { // echtes Video (Gemini, Schleife), ab 3.27 für jede Übung mit Datei media/<Kennung>.mp4
     const v = h("video", { src: "media/" + u.id + ".mp4", muted: true, loop: true, playsinline: true, preload: "auto", "aria-label": u.name + ", Bewegung als Video" });
-    v.muted = true; v.setAttribute("playsinline", ""); if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { v.autoplay = true; v.addEventListener("canplay", () => v.play().catch(() => {}), { once: true }); }
+    v.muted = true; v.setAttribute("playsinline", ""); if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { v.autoplay = true; let zuSehen = true, angehalten = false;
+      v.addEventListener("canplay", () => { if (zuSehen) v.play().catch(() => {}); }, { once: true });
+      // ab 3.226 (Akku): aus dem Bild gescrollt hält das Video an, vorher lief es unsichtbar weiter
+      if (window.IntersectionObserver) new IntersectionObserver((e) => { zuSehen = e[e.length - 1].isIntersecting;
+        if (!zuSehen && !v.paused) { v.pause(); angehalten = true; } else if (zuSehen && angehalten) { angehalten = false; v.play().catch(() => {}); } }).observe(v); }
     const tipp = ls.get("kb-video-tipp") ? null : h("figcaption", { class: "klein" }, "Tippen zum Anhalten"); // ab 3.218: nur bis zum ersten Antippen
     return h("figure", { class: "clip video", "data-k": "clip", onclick: () => { v.paused ? v.play().catch(() => {}) : v.pause(); if (tipp) { tipp.remove(); ls.set("kb-video-tipp", 1); } } }, v, tipp);
   }

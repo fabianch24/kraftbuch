@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.226.0: Weniger Akku und flotter im Training
+- **Pausenuhr:** Der blaue Balken hat die ganze Pause lang das Seitenlayout mit voller Bildrate neu gerechnet. Er springt jetzt einmal je Sekunde. Prozessorzeit in der Pause rund 16-mal kleiner.
+- **Satz abhaken:** schreibt nur noch das laufende Training statt den ganzen Verlauf und ist etwa doppelt so schnell, auf Englisch etwa viermal.
+- **Englisch:** Übersetzen merkt sich, was es schon übersetzt hat.
+- **Übungsvideo** hält an, wenn es aus dem Bild gescrollt ist.
+- Die Dauer oben im Training läuft jetzt ab dem Start, nicht erst ab dem ersten Haken.
+
 ## 3.225.0 (25.12.2026): Ankommen über einen Link
 - Geteilte Links zeigen in WhatsApp und iMessage eine Vorschau mit Bild: Einladung (`einladung.html`) und Vorlage oder Plan (`teilen.html`) mit eigenem Text. Code und Plan bleiben hinter dem `#`. Alte Links gehen weiter.
 - Suchmaschinen: Titel, Beschreibung, `robots.txt`, `sitemap.xml`, Infoseiten `ueber.html` und `ueber-en.html`. Einladungs- und Teilseiten sind `noindex`.

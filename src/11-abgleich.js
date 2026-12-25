@@ -116,12 +116,14 @@ function zeitenPruefen() {
 /* Speichern: im Browser sofort, online (wenn angemeldet) kurz danach */
 function sichern(monat) {
   umziehen(); // ab 3.186: zusammengelegte Übungen, egal woher der Eintrag kommt
-  rekFrisch = false;
+  rekFrisch = false; trFest = false;
   const dran = zeitenPruefen(); dbSpeichern(); ls.set("kb-aktiv", S.aktiv);
   if (!ichVorab()) return; // auch schon, bevor die Anmeldung nach dem Öffnen bestätigt ist
   for (const n of dran) S.offen.add(n); if (monat) S.offen.add(monat); offenMerken();
   if (S.nutzer && S.offen.size) { clearTimeout(S.syncUhr); S.syncUhr = setTimeout(hochladen, 1500); }
 }
+// ab 3.226: Beim Abhaken ändert sich nur das laufende Training. Vorher schrieb jeder Haken den ganzen Verlauf mit (bei 1200 Trainings 1,7 MB).
+function aktivSichern() { if (!ls.set("kb-aktiv", S.aktiv)) sichern(); }
 function dbSpeichern() { // ab 3.170: voller Speicher blieb vorher unbemerkt. Erst den Feed-Zwischenspeicher opfern, sonst auf der Startseite warnen.
   let gut = ls.set("kb-db", S.db);
   if (!gut) { ls.del("kb-feed"); ls.del("kb-komm"); gut = ls.set("kb-db", S.db); }
