@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.203.0: Eigene Änderungen bleiben im neuen Plan
+
+- Wer einen neuen Plan erstellt, behält nicht mehr nur getauschte Übungen: bei gleich benannten Tagen auch hinzugefügte und entfernte Übungen, Sätze, Wiederholungen, Pausen, Supersätze, Reihenfolge, Tagesname und Notiz.
+- Bei anderer Tageszahl wandern Wiederholungen und Pausen mit der Übung. Was nicht eindeutig passt, steht vor dem Übernehmen unter „Nicht im neuen Plan“. Nur Kurzhanteln bringt nichts Unpassendes mit, ein kürzeres Training keine zusätzlichen Sätze.
+- „Mein Plan“ hat „Alten Plan zurückholen“ (auch zwischen Geräten und in der Sicherung). Wer nichts geändert hat, sieht keinen Unterschied.
+
 ## 3.202.0: Gewichtsschritt je Übung
 
 - Im „…“-Menü der Übung: „Gewichtsschritt hier“. Für Kabelzug und Maschinen mit 5-, 7- oder 10-kg-Stufen; vorher schlug die App dort Gewichte vor, die es nicht gibt.

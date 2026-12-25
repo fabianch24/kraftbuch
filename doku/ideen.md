@@ -35,7 +35,6 @@ Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierf
 - Training: je Übung eine eigene Zeile für Variante und Notiz; bei nur selten gewechselter Variante könnte sie ins „…“-Menü (Fabian hat die Auswahl gewollt, erst fragen).
 
 ## Nur bei Bedarf
-- Neuer Plan übernimmt nur getauschte Übungen. Selbst hinzugefügte Übungen, Sätze und Pausen an den alten Tagen gehen verloren (beim Durchspielen 3.197 gesehen).
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.
 
 ## Erst mit der Store-App

@@ -1376,7 +1376,7 @@ function favKnopf(id) {
 
 // ab 3.117: Vorlage duplizieren (zum Abwandeln, z. B. Push A → Push B). Kopie ohne Planzugehörigkeit, Name + „(Kopie)“.
 function vorlageDuplizieren(v) {
-  const id = neueId(), kopie = JSON.parse(JSON.stringify(v)); kopie.id = id; kopie.name = (v.name + " (Kopie)").slice(0, 40); kopie.t = jetzt(); delete kopie.plan; delete kopie.weg;
+  const id = neueId(), kopie = JSON.parse(JSON.stringify(v)); kopie.id = id; kopie.name = (v.name + " (Kopie)").slice(0, 40); kopie.t = jetzt(); delete kopie.plan; delete kopie.basis; delete kopie.weg;
   S.db.vorlagen[id] = kopie; sichern(); S.hinweis = "Kopie angelegt."; zeige("vorlage", { id });
 }
 

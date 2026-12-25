@@ -159,6 +159,13 @@ async function faelle(browser, url) {
   await a.evaluate(() => { const f = window.__kb.FB.fs, r = f.runTransaction; f.runTransaction = (...x) => r(...x).catch((e) => { throw Object.assign(e, { code: 'invalid-argument' }); }); });
   await ev(a, `S.db.essen.m3 = { id: 'm3', t: jetzt(), zeit: jetzt(), art: 'snack' }, sichern(), gewichtEintragen('83')`); ok(await hoch(a) === 'fehler' && Object.values(roh('stamm').koerper).some((e) => e.kg === 83) && JSON.parse(await a.evaluate(() => localStorage.getItem('kb-offen'))).join() === 'essen', 'Geht ein Dokument nicht, kommt der Rest trotzdem hoch, und es bleibt vorgemerkt'); C.schreiben = echt;
 
+  // ab 3.203: alten Plan zurückholen kommt auf dem zweiten Gerät an, und dieses nimmt nicht den ersetzten zurück
+  await ev(a, `S.db.plan = null; S.planSanft = false; planUebernehmen(planErstellen({ ...PLAN_STANDARD })); S.db.vorlagen[S.db.plan.tage[0]].uebungen[0].saetze = 5; S.db.vorlagen[S.db.plan.tage[0]].t = jetzt(); sichern()`); await hoch(a);
+  const erster = await ev(a, 'S.db.plan.id'); await ev(a, `planUebernehmen(planErstellen({ ...PLAN_STANDARD, tage: 4 }))`); await hoch(a); await ev(b, 'abgleich()');
+  ok(await ev(b, 'S.db.plan.vorher.tage.length === 3 && S.db.plan.tage.length === 4'), 'Neuer Plan samt altem kommt auf dem zweiten Gerät an');
+  await ev(a, 'planZurueckholen()'); await hoch(a); await ev(b, 'abgleich()'); await hoch(b); await ev(a, 'abgleich()');
+  for (const [g, wer] of [[a, 'erstes'], [b, 'zweites']]) ok(await ev(g, `S.db.plan.id === '${erster}' && S.db.plan.tage.every((id) => S.db.vorlagen[id] && !S.db.vorlagen[id].weg) && S.db.vorlagen[S.db.plan.tage[0]].uebungen[0].saetze === 5`), 'Zurückgeholter Plan bleibt: ' + wer + ' Gerät');
+
   // Zwei Fenster im selben Browser ohne Konto
   const k = await kontext(), x = await seite(k), y = await seite(k); await ev(x, 'gewichtEintragen("70")'); await y.waitForFunction(() => Object.values(window.__kb.S.db.koerper).length === 1, null, { timeout: 3000 }).catch(() => {});
   await ev(y, 'notizSetzen("bankdruecken", "eng greifen")'); const db = JSON.parse(await x.evaluate(() => localStorage.getItem('kb-db'))); ok(Object.values(db.koerper).length === 1 && db.notizen.bankdruecken, 'Zwei offene Fenster überschreiben sich nicht');
