@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.205.0: Studien nachgeprüft
+
+- **13 Zusammenfassungen berichtigt** (Deutsch und Englisch), u. a. Kreatin-Menge entfernt, die so nicht belegt war, Eiweiß-Zeitpunkt nicht mehr als Rat, Häufigkeit und Kraft mit der Einschränkung „bei gleicher Satzzahl kein klarer Unterschied“, kaputte Sätze („Muskeleinfluss“, „Protein … zu“, „RIR“).
+- **Plan-Bewertung widersprach der neueren Studie:** „Zweimal pro Woche bringt bei gleichem Wochenvolumen mehr“ (2016) sagt jetzt, dass bei gleicher Satzzahl die Häufigkeit fast egal ist (Schoenfeld, Grgic & Krieger 2019). Die Vorschläge selbst sind unverändert.
+- **Zurückgezogene Arbeiten** fliegen automatisch raus: die Studien-Automatik prüft bei jedem Suchlauf alle gezeigten Arbeiten bei PubMed.
+- Grenzen der Prüfung: PubMed war nicht direkt erreichbar. An der Quelle nachgelesen sind nur die festen Aussagen der App und einzelne Zusammenfassungen, nicht alle 92.
+
 ## 3.204.0: Alles nach der Nacht zusammen geprüft
 
 - **Dips und Liegestütze** waren seit 3.200 durch einen Kommentar versehentlich aus den eigenen Übungen der App gefallen: sie kamen nur noch aus dem Katalog (anderer Name, vor dem Laden „Unbekannte Übung“).

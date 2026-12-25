@@ -332,8 +332,8 @@ function planRueckmeldung(plan, o) {
     : { ok: true, text: "Alle Muskeln erreichen den Richtwert an Sätzen pro Woche.", quelle: "Schoenfeld, Ogborn & Krieger 2017" });
   if (viel.length) aus.push({ ok: false, text: "Mehr als der Richtwert: " + viel.join(", ") + ". Zusätzliche Sätze bringen dort wenig und kosten Erholung.", quelle: "Baz-Valle et al. 2022" });
   const einmal = ["brust", "lat", "quad", "ham", "po"].filter((k) => mus[k] > 0 && tageJe[k] < 2);
-  if (plan.tage.length >= 2) aus.push(einmal.length ? { ok: false, text: "Nur einmal pro Woche dran: " + einmal.map(name).join(", ") + ". Zweimal pro Woche bringt bei gleichem Wochenvolumen eher mehr Muskelaufbau.", quelle: "Schoenfeld, Ogborn & Krieger 2016" }
-    : { ok: true, text: "Die großen Muskeln sind mindestens zweimal pro Woche dran.", quelle: "Schoenfeld, Ogborn & Krieger 2016" });
+  if (plan.tage.length >= 2) aus.push(einmal.length ? { ok: false, text: "Nur einmal pro Woche dran: " + einmal.map(name).join(", ") + ". Auf zwei Tage verteilt schaffst du leichter genug gute Sätze. Bei gleicher Satzzahl ist die Häufigkeit aber fast egal.", quelle: "Schoenfeld, Grgic & Krieger 2019" }
+    : { ok: true, text: "Die großen Muskeln sind mindestens zweimal pro Woche dran.", quelle: "Schoenfeld, Grgic & Krieger 2019" });
   const druck = mus.brust + mus.sv + mus.trizeps, zug = mus.lat + mus.oben + mus.sh + mus.bizeps;
   if (druck && zug < druck * 0.8) aus.push({ ok: false, text: "Mehr Drücken als Ziehen (" + kgText(druck) + " zu " + kgText(zug) + " Sätzen). Eine Rudern- oder Zugübung mehr gleicht das aus." });
   const lang = plan.tage.map((t, i) => [i, Math.round(t.uebungen.reduce((a, x) => a + (x.saetze || 3) * (45 + pauseVon(x)), 0) / 60)]).filter(([, m]) => m > o.dauer + 5);

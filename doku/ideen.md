@@ -2,6 +2,10 @@
 
 Stand 25.12.2026, Version 3.204.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
+## Studien (25.12., 3.205)
+- **Alle 92 Zusammenfassungen an der Quelle nachprüfen:** die Cloud erreicht PubMed nicht. Dafür müsste Fabian `eutils.ncbi.nlm.nih.gov` in den Netzeinstellungen der Umgebung freigeben.
+- **Beintraining und Ausdauer, Schlaf usw. neben „Neu dazugekommen“:** unter „Alle“ stehen oben die neuesten Arbeiten (auch Randthemen wie Sauerstoffmangel) vor den wichtigen. Besser wäre je Thema ein Satz „Was du tun sollst“ ganz oben.
+
 ## Als Nächstes
 Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182, das Zusammenlegen eigener Übungen mit 3.186 erledigt.
 
