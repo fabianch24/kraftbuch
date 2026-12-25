@@ -65,7 +65,7 @@ Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über d
 1. console.cloud.google.com mit Fabians Google-Konto öffnen, oben das Projekt `fabians-kraftbuch` wählen (nicht `prufungstrainer`).
 2. Firestore › Datenbank `(default)` › links „Indexe“ (Indexes) › Reiter „Automatisch“ (Automatic) › „Ausnahme hinzufügen“ (Add Exemption).
 3. Sammlungs-ID (Collection ID): `daten`. Feldpfad (Field path): `essen`. Alle Arten ausschalten: aufsteigend, absteigend, Array, für Sammlung und Sammlungsgruppe. „Ausnahme speichern“ (Save Exemption).
-4. Schritt 3 wiederholen für `koerper`, `trainings`, `vorlagen`, `uebungen`, `notizen`, `einst`, `plan`. Unterfelder erben die Einstellung. Nicht `*` nehmen, keine anderen Sammlungen (`feed`, `gym`, `freundschaften`) anfassen: Dort sucht die App.
+4. Schritt 3 wiederholen für `koerper`, `trainings`, `vorlagen`, `uebungen`, `notizen`, `einst`, `plan`. Unterfelder erben die Einstellung. Nicht `*` nehmen, keine anderen Sammlungen (`feed`, `kommentare`, `freundschaften`) anfassen: Dort sucht die App.
 5. Prüfen: In der Liste stehen acht Ausnahmen für `daten`. Danach in der App abgleichen, unter Einstellungen steht „Gesichert“. Zurücknehmen: in derselben Liste ⋮ › Löschen.
 6. Hier streichen und ins Gedächtnisnetz als erledigt eintragen.
 
