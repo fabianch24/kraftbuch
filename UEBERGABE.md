@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 25.12.2026, Version 3.234.0)
+# Übergabe Kraftbuch (Stand 25.12.2026, Version 3.236.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -56,10 +56,19 @@ Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand
 - Am echten iPhone ansehen (ab 3.225): Vorschau eines geschickten Links in WhatsApp/iMessage, Hinweis im Instagram-Browser.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 - Ab 3.222 passen Studienfragen in Groqs Gratis-Grenze (gerechnet, nicht live gesehen). Prüfen, sobald Fragen gestellt wurden: im Netlify-Funktionslog von `ki` sollte `"von":"groq-gpt"` stehen.
-- Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4`, `trizeps-kabel.mp4`, `lh-rudern.mp4`, `facepull.mp4`, `kh-curls.mp4` und `rdl.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md. Das Werkzeug `uebungsvideo` der KI-Zentrale (Veo) kostet Geld: nur nach Fabians Ja.
+- Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4`, `trizeps-kabel.mp4`, `lh-rudern.mp4`, `facepull.mp4`, `kh-curls.mp4`, `rdl.mp4` und `beinpresse.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md. Das Werkzeug `uebungsvideo` der KI-Zentrale (Veo) kostet Geld: nur nach Fabians Ja.
 
 ## Wenn Fabian „PC an“ sagt (ohne Rückfrage erledigen, 18.12.)
 Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über die Gerätewerkzeuge. Offen: dort Ideenliste, app-stores, app-huelle und geld-verdienen durch die neuen Fassungen ersetzen. Dauerregel: Dokumente im selben Ordner ablegen, vorhandene aktualisieren, nichts löschen ohne Sicherung. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon.
+
+**Index-Ausnahme in Firestore** (Fabian am 25.12.: „ja, machen wir“; PC ab 29. oder 30.12.). Kostenlos, ändert keine Daten, lässt sich zurücknehmen. Grund: Firestore legt für jedes Feld jeder Mahlzeit Suchindizes an, höchstens 40.000 je Dokument. Bei drei Mahlzeiten am Tag wäre `gym-essen` nach rund 16 Monaten voll und ginge nicht mehr hoch (gerechnet, nicht gemessen). Die App sucht nie nach diesen Feldern.
+1. console.cloud.google.com mit Fabians Google-Konto öffnen, oben das Projekt `fabians-kraftbuch` wählen (nicht `prufungstrainer`).
+2. Firestore › Datenbank `(default)` › links „Indexe“ (Indexes) › Reiter „Automatisch“ (Automatic) › „Ausnahme hinzufügen“ (Add Exemption).
+3. Sammlungs-ID (Collection ID): `daten`. Feldpfad (Field path): `essen`. Alle Arten ausschalten: aufsteigend, absteigend, Array, für Sammlung und Sammlungsgruppe. „Ausnahme speichern“ (Save Exemption).
+4. Schritt 3 wiederholen für `koerper`, `trainings`, `vorlagen`, `uebungen`, `notizen`, `einst`, `plan`. Unterfelder erben die Einstellung. Nicht `*` nehmen, keine anderen Sammlungen (`feed`, `kommentare`, `freundschaften`) anfassen: Dort sucht die App.
+5. Prüfen: In der Liste stehen acht Ausnahmen für `daten`. Danach in der App abgleichen, unter Einstellungen steht „Gesichert“. Zurücknehmen: in derselben Liste ⋮ › Löschen.
+6. Hier streichen und ins Gedächtnisnetz als erledigt eintragen.
+
 Bericht für Fabian: Claude Doc „Kraftbuch – Stand & Aufgaben“ https://claude.ai/artifact/UdczLypzMToVERiaxWTeSo
 
 ## Regeln für alle Projekte (Kurzfassung)

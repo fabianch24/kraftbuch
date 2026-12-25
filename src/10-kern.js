@@ -98,7 +98,7 @@ const I18N_EN = {}; // beim Bauen eingesetzt (ab 3.4): Wörterbuch deutsch → e
 const VARIANTEN = {}; // ab 3.8: Gruppe → Kennungen, Hauptvariante zuerst (werkzeug/katalog.py, Felder v, vt, vh, vn)
 const KATALOG = {}; // ab 3.0: über 700 Übungen von RepDB (katalog.json), lädt beim Start. BILDER: 2 Start und Ende, 1 ein Bild
 // Ordner „abb“ (ab 3.1): neue Adresse, damit iPhones keine alten Fotos aus dem Zwischenspeicher zeigen. Alle Bilder im selben Zeichenstil von RepDB.
-const BILD_STAND = "?7"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
+const BILD_STAND = "?8"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
 const bildVon = (uid) => (BILDER[uid] ? ["abb/" + uid + "-0.webp" + BILD_STAND, "abb/" + uid + (BILDER[uid] === 2 ? "-1" : "-0") + ".webp" + BILD_STAND, "abb/" + uid + "-k.webp" + BILD_STAND] : null); // Start, Ende, Vorschau
 const VORLAGEN_START = [
   ["start-push", "Push", [["bankdruecken", 3, 8, 150], ["schulterdruecken", 3, 8, 120], ["kh-schraeg", 3, 10, 90], ["seitheben", 3, 12, 60], ["trizeps-kabel", 3, 12, 60]]],
@@ -310,7 +310,6 @@ function verlaufUebung(uid, ort, nur) {
 // Dort zählen die Wiederholungen oder die Zeit des besten Satzes.
 const nurWdh = (uid) => !istHilfe(uid) && (standardBereich(uid).einheit !== "wdh" || !trainingsNeu().some((tr) => tr.uebungen.some((x) => x.u === uid && x.saetze.some((s) => zaehlt(s) && s.kg > 0))));
 const wdhEinheit = (uid) => ({ wdh: "Wdh.", s: "s", min: "min" })[standardBereich(uid).einheit];
-// Steigerung (doppelte Progression): Beim letzten Mal alle Arbeitssätze mit mindestens der Zielzahl geschafft → Gewicht erhöhen.
 // Nächstes Ziel je Übung (doppelte Progression, ab 3.1 mit Rückschritt-Erkennung und machbaren Gewichten). Erst Wiederholungen bis zum oberen Ende
 // des Bereichs, dann das nächste machbare Gewicht und zurück zum unteren Ende. Mehr Wiederholungen wirken für Muskelaufbau ähnlich wie mehr Gewicht
 // (Plotkin et al. 2022). Viel Luft (im Schnitt 3 oder mehr Wiederholungen in Reserve) erlaubt einen größeren Schritt, weniger als beim Training davor
@@ -329,9 +328,9 @@ function bereichWechsel(x, ohne) {
 // dort oft nicht einmal für die Hälfte des Bereichs. Dann erst mehr Wiederholungen, bis nach Epley mit dem neuen Gewicht etwa das untere Ende (minus 2) geht,
 // höchstens 30. Ab etwa 30 Prozent des Maximums wächst der Muskel ähnlich, wenn der Satz anstrengend ist (Schoenfeld u. a. 2021). Bei kleinen Schritten ändert das nichts.
 const VIELE_WDH = 30;
-function sprungWdh(uid, kg, neu, ziel) { // so viele Wiederholungen mit kg sollten vor dem Sprung auf neu gehen; 0 = keine Vorgabe
+function sprungWdh(uid, kg, neu, ziel, ab = ziel - 2) { // so viele Wiederholungen mit kg sollten vor dem Sprung auf neu gehen; 0 = keine Vorgabe
   if (istHilfe(uid) || uebung(uid).geraet === "kg" || !(kg > 0) || !(neu > kg)) return 0; // mit Körpergewicht ist der Schritt immer klein
-  return Math.min(VIELE_WDH, Math.ceil(30 * (e1rm(neu, Math.max(1, ziel - 2)) / kg - 1) - 0.01));
+  return Math.min(VIELE_WDH, Math.ceil(30 * (e1rm(neu, Math.max(1, ab)) / kg - 1) - 0.01));
 }
 // Längste Zeit ganz ohne Training seit einem Zeitpunkt, in Tagen (ab 3.195: Urlaub, krank)
 function trainingsLuecke(seit) {
@@ -364,14 +363,21 @@ function empfehlungRoh(x, ohne) {
   if (tage >= 28) { const lang = tage >= 84, wochen = Math.floor(tage / 7), an = lang ? 0.8 : 0.9;
     const kg = !(top > 0) ? null : hilfe ? naechstesGewicht(top / an, geraet, 0, x.u) : Math.min(top, naechstesGewicht(top * an, geraet, 0, x.u));
     return { text: "Pause von " + wochen + " Wochen: " + (kg == null ? "Fang mit weniger Wiederholungen an als zuletzt" : kg === top ? "Fang bei " + last(kg) + " mit wenigen Wiederholungen an" : "Fang mit " + last(kg) + " an, " + (hilfe ? "etwas mehr Hilfe" : "etwas leichter") + " als zuletzt") + ". Die Kraft kommt meist schnell zurück.", kg, wdh: ziel, vorsicht: true, quelle: "McMaster u. a. 2013, Halonen u. a. 2024" }; }
-  if (arbeit.every((s) => s.wdh >= bis)) {
+  // ab 3.236 (Fabian: ja zu „schon bei etwa 10, 9, 8“): Mehr Gewicht, sobald ein Satz das obere Ende und die anderen mindestens die Mitte schaffen. Vorher mussten alle
+  // Sätze oben sein, daran hing man oft wochenlang nur wegen des letzten. Leichtere Sätze zählen dafür nur am oberen Ende. Bei großen Schritten (kleine Hanteln)
+  // gilt es erst, wenn mit dem neuen Gewicht das untere Ende zu erwarten ist, sonst ginge es danach gleich wieder zurück. Feste Zahl (5 × 5): wie bisher alle Sätze.
+  const alleOben = arbeit.every((s) => s.wdh >= bis), mitte = Math.ceil((ziel + bis) / 2), beimTop = arbeit.filter((s) => (s.kg || 0) === top), bester = Math.max(...beimTop.map((s) => s.wdh + (s.rir || 0)));
+  const frueh = top > 0 ? sprungWdh(x.u, top, naechstesGewicht(top, geraet, 1, x.u), ziel, ziel) : 0; // so viele schafft dafür der beste Satz (samt Reserve)
+  const fastOben = !alleOben && top > 0 && bester >= frueh && beimTop.some((s) => s.wdh >= bis) && arbeit.every((s) => s.wdh >= ((s.kg || 0) === top ? mitte : bis));
+  const geschafft = alleOben ? "Letztes Mal alle Sätze mit " + bis + " geschafft" : "Letztes Mal oben im Bereich angekommen (" + arbeit.map((s) => s.wdh).join(", ") + ")";
+  if (alleOben || fastOben) {
     if (hilfe && top > 0) { const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? -2 : -1, x.u);
-      return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + (neu > 0 ? "nur noch " + last(neu) : "ohne Hilfe") + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null }; }
+      return { text: geschafft + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + (neu > 0 ? "nur noch " + last(neu) : "ohne Hilfe") + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null }; }
     if (top === 0) return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft. Heute 1 bis 2 Wiederholungen mehr oder eine schwerere Variante.", kg: null, wdh: bis + 1, mehr: true, grenze: 999 };
     const kann = Math.max(...arbeit.filter((s) => s.kg === top).map((s) => s.wdh + (s.rir || 0))), eins = naechstesGewicht(top, geraet, 1, x.u), noetig = sprungWdh(x.u, top, eins, ziel);
     if (noetig > bis && kann < noetig) return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft. Der nächste Schritt auf " + last(eins) + " ist aber groß (" + Math.round((eins / top - 1) * 100) + " Prozent). Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr, bis etwa " + noetig + ".", kg: top, mehr: true, grenze: noetig, quelle: "Schoenfeld u. a. 2021" };
     const zwei = naechstesGewicht(top, geraet, 2, x.u), leicht = schnitt != null && schnitt >= 3 && kann >= sprungWdh(x.u, top, zwei, ziel), neu = leicht ? zwei : eins;
-    return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + gewText(x.u, neu) + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null };
+    return { text: geschafft + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + gewText(x.u, neu) + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null };
   }
   const leichterKg = (stufen, anteil) => !hilfe ? naechstesGewicht(top * anteil, geraet, stufen, x.u) : anteil < 1 ? Math.max(naechstesGewicht(top * 1.1, geraet, 0, x.u), naechstesGewicht(top, geraet, 1, x.u)) : naechstesGewicht(top, geraet, -stufen, x.u);
   if (top === 0) return { text: "Schaff je Satz eine Wiederholung mehr als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: null, mehr: true };
@@ -386,7 +392,7 @@ function empfehlungRoh(x, ohne) {
   if (arbeit.every((s) => s.wdh < ziel) && schnitt === 0 && !grob && leichterKg(-1, 1) !== top) { const leichter = leichterKg(-1, 1);
     return { text: "Alle Sätze unter " + ziel + " und am Limit. Heute " + last(leichter) + ", damit du in den Bereich " + bereich + " kommst.", kg: leichter, wdh: ziel, quelle2: "Refalo u. a. 2023" }; }
   if (schnitt != null && schnitt >= 3 && arbeit.some((s) => s.wdh < bis)) return { text: "Letztes Mal im Schnitt " + kgText(Math.round(schnitt * 10) / 10) + " Wiederholungen in Reserve, also noch viel Luft. Bleib bei " + last(top) + " und geh je Satz näher ans Limit (1 bis 2 in Reserve), dann klappt die Steigerung schneller.", kg: top, mehr: true, quelle2: "Refalo u. a. 2023" }; /* ab 3.91 */
-  if (bis > ziel && arbeit.every((s) => s.wdh >= ziel)) return { text: "Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr. Wenn alle Sätze " + bis + " haben, " + (hilfe ? "gibt es weniger Hilfe." : "geht es hoch."), kg: top, mehr: true };
+  if (bis > ziel && arbeit.every((s) => s.wdh >= ziel)) return { text: "Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr. " + (arbeit.length > 1 && frueh <= bis ? "Wenn ein Satz " + bis + " und die anderen mindestens " + mitte + " haben, " : "Wenn alle Sätze " + bis + " haben, ") + (hilfe ? "gibt es weniger Hilfe." : "geht es hoch."), kg: top, mehr: true };
   return { text: "Ziel noch nicht ganz erreicht. Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr, bis alle Sätze " + bereich + " haben.", kg: top, mehr: true };
 }
 

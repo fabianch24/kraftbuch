@@ -19,12 +19,10 @@ Offene Ideen, nach Nutzen:
 ## Wartet auf Fabians Ja
 
 ### Dein Training
-- **Schneller hochgehen:** Heute steigt das Gewicht erst, wenn alle Sätze am oberen Ende sind (3 × 10). Der letzte Satz hinkt meist 1 bis 2 Wiederholungen hinterher, Fortgeschrittene hängen dadurch wochenlang am selben Gewicht. Vorschlag: Es reicht, wenn der erste Satz das obere Ende und die anderen mindestens die Mitte schaffen. Für den Muskelaufbau ist beides ähnlich gut (Plotkin u. a. 2022), es fühlt sich nur schneller an.
 - **Leichte Woche seltener vorschlagen:** Heute nach 6 Wochen am Stück. In einer Studie brachte eine Woche ganz ohne Training in der Mitte von 9 Wochen keinen Vorteil beim Muskel und etwas weniger Kraft (Coleman u. a. 2024). Vorschlag: nur vorschlagen, wenn mehrere Übungen stillstehen.
 - **Pyramide (40, 50, 60 kg):** Die App schlägt für alle Sätze das schwerste Gewicht vor. Vorschlag: je Satz das Gewicht vom letzten Mal, wenn es absichtlich anstieg.
 
 ### Abgleich, Konto, Regeln
-- **Index-Ausnahme in Firestore (kostenlos, ein Klickweg, keine Datenänderung):** Firestore legt für jedes Feld jeder Mahlzeit Suchindizes an, höchstens 40.000 je Dokument. Bei drei Mahlzeiten am Tag mit Makros ist `gym-essen` nach rund 16 Monaten voll und lässt sich dann nicht mehr hochladen (gerechnet, nicht gemessen). Lösung: Firebase-Konsole › Firestore › Indexe › Einzelfeld › Ausnahme für die Sammlung `daten`, Felder `essen`, `koerper`, `trainings`, `vorlagen`, `uebungen`, `notizen`, `einst`, alles aus. Die App fragt diese Felder nie ab.
 - **Anderes Konto auf demselben Gerät:** Meldet sich jemand mit einem zweiten Google-Konto an, wandern die Trainings auf dem Gerät mit in dieses Konto. Vorschlag: vorher fragen „Trainings dieses Geräts übernehmen?“ (betrifft die Anmeldung).
 - **Konto löschen mit zweitem Gerät:** Ist ein zweites Gerät noch angemeldet, kann es bis zu eine Stunde lang seine Daten wieder hochladen. Vorschlag: beim Löschen eine Sperrmarke setzen (betrifft Anmeldung und Datenlöschung).
 - **„Stark“ nach Konto-Löschen (klein, Firestore-Regeln):** Wer nach einer beendeten Freundschaft sein Konto löscht, hinterlässt bei alten Beiträgen sein „Stark“ (nur eine zufällige Kennung, kein Name).

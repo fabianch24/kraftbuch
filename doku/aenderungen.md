@@ -1,5 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.236.0: Gewicht geht früher hoch
+- Mehr Gewicht kommt, sobald ein Satz das obere Ende des Bereichs und die anderen mindestens die Mitte schaffen, bei 6 bis 10 also etwa 10, 9, 8 (Fabian: ja). Vorher mussten alle Sätze oben sein. Der Tipp nennt die Zahlen und die Regel.
+- Unverändert bleiben: feste Zahlen wie 5 × 5, Übungen ohne Gewicht und große Schritte mit kleinen Hanteln, solange das neue Gewicht noch zu schwer wäre.
+- Geprüft mit 14 erfundenen Nutzern über 12 bis 16 Wochen: Fortgeschrittene steigern etwa dreimal so oft (11 statt 3 Mal), müssen danach aber nicht öfter wieder zurück.
+
+## 3.235.0 (25.12.2026): Übungsvideo Beinpresse
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
 ## 3.234.0 Laufen im Alltag
 - Wochenkarte und Trainingskalender zeigen Läufe als Punkt (mit Anzahl und Kilometern). Tag nur mit Lauf antippen öffnet den Lauf.
 - „Lauf eintragen“ ist kurz: Datum, Strecke, Zeit, Puls, Speichern. Runden, Gefühl, Notiz, Puls max und Höhenmeter klappen auf.

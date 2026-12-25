@@ -7,7 +7,7 @@ Stand 3.212. Wo was im Code liegt: [doku/code.md](doku/code.md).
 
 - **Anfangen:** Plan erstellen (nur Tage pro Woche und Minuten, unter „Anpassen“ auch „Nur Kurzhanteln“), leeres Training, fertige Vorlagen und Programme, Import aus Strong oder Hevy, Plan oder Vorlage per Link.
 - **Training:** Satz mit einem Tipp abhaken, das letzte Mal steht daneben. Satzart über die Nummer (Aufwärmen, Drop, Versagen), Reserve nach dem Satz, Pause je Übung oder Satz, Aufwärmsätze, Scheibenrechner, Varianten und Übung tauschen, Supersatz, Notizen, Gewichtsschritt je Übung. Am Ende je Übung „letztes Mal → heute“ und was ansteht.
-- **Steigern:** erst mehr Wiederholungen, wenn alle Sätze oben im Bereich sind mehr Gewicht; Rückschritte und Pausen werden berücksichtigt, leichte Woche möglich. Rekorde und geschätztes Maximum (Epley).
+- **Steigern:** erst mehr Wiederholungen, mehr Gewicht, sobald ein Satz oben im Bereich ist und die anderen mindestens in der Mitte (etwa 10, 9, 8); Rückschritte und Pausen werden berücksichtigt, leichte Woche möglich. Rekorde und geschätztes Maximum (Epley).
 - **Fortschritt:** Trainings je Woche, Kalender, Sätze je Muskel, Kraftkurven, Ziele, Körpergewicht, Maße, Fortschrittsfotos (bleiben auf dem Gerät), Verlauf mit Nachtragen.
 - **Übungen:** 708 mit Bildern, Anleitung und Tipps von RepDB (fester Stand, `werkzeug/katalog.py`; sichtbarer Vermerk „Exercise data by RepDB (repdb.co)“, nicht als Datensatz weitergeben, Bilder nur verkleinern, keine KI-Bearbeitung) und eigene Übungen.
 - **Studien:** Metaanalysen zu Kraft und Muskelaufbau mit Quelle, je Thema „Was du tun sollst“, Fragen an die KI.
