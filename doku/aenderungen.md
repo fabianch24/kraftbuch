@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.213.0 (25.12.2026): Bessere Vorschläge bei „Plan erstellen“
+Alle 80 Auswahlen durchgerechnet. Nur neue Vorschläge ändern sich (`optionen.regel` 3), bestehende Pläne bleiben.
+- Pull-Tage haben immer Zug von oben und Rudern, daheim zwei Rudervarianten (vorher oft nur eine Rückenübung, z. B. „Rudern, Curls, Beinheben“).
+- Waden und Bauch stehen am Ende, nicht vor Beinbeuger oder Beinstrecker.
+- Kreuzheben vom Boden höchstens einmal pro Woche (vorher oft zweimal mit 4 Sätzen).
+- Rückmeldung sagt, wenn die Tage deutlich kürzer sind als gewählt und warum (6 × 90 Minuten sind etwa 35).
+
 ## 3.212.0 (25.12.2026): Hilfe und Erklärungen auf Stand
 - Karte „Neu im Kraftbuch“ zeigt, was seit 3.150 dazukam (vorher Stand 3.133, 7 statt 12 Punkte).
 - Einstellungen: Der Plan richtet sich nach Trainingstagen und Zeit (nicht mehr „Ziel und Ausstattung“).

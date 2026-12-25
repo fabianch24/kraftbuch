@@ -38,7 +38,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 ## Plan (`src/37-plan.js`)
 - Welcher Plantag dran ist: nur über `planNaechster(P)`/`planTage(P)` lesen, über `planWeiter` setzen (`30-ansichten.js`); gelöschte Tage bleiben in `P.tage`. „Tag N“ mit `tagWort(i)`.
 - Neuer Plan behält eigene Änderungen (`planEigenes`, `eigenesAnwenden`, `planZurueckholen`). `v.basis` merkt den Vorschlag der App; neue Felder an Vorlagen-Übungen in `EIGEN_FELDER`. Alter Plan in `S.db.plan.vorher` (eine Stufe).
-- Vorschlag: Beintage beginnen mit der großen Übung (`PFLICHT`), Neue (`sanftMoeglich()`) bekommen leichte (`MUSTER_NEU`). `optionen.regel` 2: wer die Rechnung ändert, erhöht `regel` und hält die alte vergleichbar (`tauscheAusPlan`).
+- Vorschlag: Beintage beginnen mit der großen Übung (`PFLICHT`), Neue (`sanftMoeglich()`) bekommen leichte (`MUSTER_NEU`). `optionen.regel` 3 (Pull-Pflicht, Waden/Bauch zuletzt, Kreuzheben einmal): wer die Rechnung ändert, erhöht `regel` und hält die alte vergleichbar (`tauscheAusPlan`).
 - Sanfter Anfang: 2 Wochen höchstens 2 Sätze (`plan.sanft`, `sanftAktiv`); wer Sätze aus Vorlagen zählt oder zeigt, ggf. `sanftVorlage`.
 - „Nur Kurzhanteln“: `passtDaheim`, `DAHEIM_BODEN` (neue Bodenübungen dort eintragen). „Plan erstellen“: Werkzeuge erst bei „Anpassen“ (`S.planAnpassen`), Rückmeldung hinter `S.planMehr`.
 - Test: `tests/plan_test.js`.

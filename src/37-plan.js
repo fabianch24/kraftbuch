@@ -1,6 +1,6 @@
 /* ---------- Trainingsplan erstellen (nach dem Vorbild von MacroFactor): Ziel, Tage, Zeit, Erfahrung, Ausstattung ---------- */
 // Ab 3.6 fragt der Plan nur noch Tage und Dauer (Fabian: Ziel, Erfahrung und Ort unnötig). Muskelaufbau im Studio, 3 Sätze je Übung, Sätze lassen sich danach ändern
-const PLAN_STANDARD = { ziel: "muskel", tage: 3, dauer: 60, erfahrung: "fortgeschritten", geraete: "studio", regel: 2 };
+const PLAN_STANDARD = { ziel: "muskel", tage: 3, dauer: 60, erfahrung: "fortgeschritten", geraete: "studio", regel: 3 };
 // Bewegungsmuster mit passenden Übungen [Fitnessstudio, Kurzhanteln zu Hause]. Tag A nimmt die erste, Tag B die zweite.
 const MUSTER = {
   kniebeuge: [["kniebeugen", "beinpresse", "frontkniebeugen", "goblet"], ["goblet", "bulgarisch"]],
@@ -38,6 +38,11 @@ const MUSTER_NEU = {
 // Ab 3.156: Jeder Tag mit Beinen beginnt mit seiner großen Beinübung (Kniebeuge-Bewegung oder Hüftstrecken), mit mindestens 3 Sätzen.
 // Vorher entschied nur die Rechnung: oft Ausfallschritte oder Kreuzheben zuerst, in manchen Plänen gar keine Kniebeuge und keine Beinpresse.
 const PFLICHT = { ga: "kniebeuge", gb: "huefte", gc: "kniebeuge", ua: "kniebeuge", ub: "huefte", beine: "kniebeuge" };
+// ab 3.213 (Regel 3, alle Auswahlen durchgerechnet): Ein Pull-Tag hat immer Zug von oben und Rudern. Vorher stand dort oft nur eine Rückenübung,
+// weil der obere Rücken schon an seiner Obergrenze lag. Daheim gibt es keinen Zug von oben, der den Tag anführen kann, dort sind es zwei Rudervarianten.
+// Daheim kommt ein zweites Rudern zur Abwechslung dazu. Der Pullover bleibt draußen: er zählt für Brust und Rücken und verdrängte das Drücken.
+const MUSTER_DAHEIM_3 = { rudern: ["kh-rudern", "chest-supported-db-row"] };
+const ZULETZT = new Set(["waden", "bauch"]); // ab 3.213: Waden und Bauch ans Ende des Trainings, nicht vor Beinbeuger oder Beinstrecker
 const GRUNDUEBUNG = new Set(["kniebeuge", "huefte", "einbeinig", "druecken", "schraeg", "rudern", "ziehen", "schulter"]);
 const TAGESARTEN = {
   ga: ["Ganzkörper A", ["kniebeuge", "druecken", "ziehen", "huefte", "seitlich", "bizeps", "trizeps", "bauch"]],
@@ -72,7 +77,7 @@ const PLAN_MUSTER_VON = {
   beine: ["kniebeuge", "huefte", "einbeinig", "beinbeuger", "beinstrecker", "waden", "bauch"],
 };
 const GROSSE_MUSKELN = ["brust", "lat", "quad", "ham", "po"];
-function planMaengel(tage, nTage) { // Summe der Mängel, gewichtet; 0 wäre ein Plan ohne jede Schwäche bis zur Mitte der Richtwerte
+function planMaengel(tage, nTage, regel) { // Summe der Mängel, gewichtet; 0 wäre ein Plan ohne jede Schwäche bis zur Mitte der Richtwerte
   const n = {}, tageJe = {};
   for (const [k] of MUSKELN) { n[k] = 0; tageJe[k] = 0; }
   for (const t of tage) { const da = new Set(); for (const x of t.uebungen) { const m = muskelnVon(x.u); for (const k of m.haupt) { n[k] += x.saetze; da.add(k); } for (const k of m.hilf) n[k] += x.saetze / 2; } for (const k of da) tageJe[k]++; }
@@ -86,6 +91,7 @@ function planMaengel(tage, nTage) { // Summe der Mängel, gewichtet; 0 wäre ein
   f += 1.5 * Math.max(0, druck * 0.8 - zug);
   const wie = {}; for (const t of tage) for (const u of new Set(t.uebungen.map((x) => x.u))) wie[u] = (wie[u] || 0) + 1;
   for (const u in wie) f += 1.5 * Math.max(0, wie[u] - 2); // dieselbe Übung höchstens zweimal pro Woche, sonst lieber eine Variante
+  if (regel >= 3) f += 6 * Math.max(0, (wie.kreuzheben || 0) - 1); // ab 3.213: schweres Kreuzheben vom Boden nur einmal pro Woche, sonst rumänisch oder Hip Thrust
   return f;
 }
 function planErstellen(o) {
@@ -95,16 +101,19 @@ function planErstellen(o) {
   const pauseFuerSlot = (slot, erste) => (erste ? (o.ziel === "kraft" ? 180 : 150) : GRUNDUEBUNG.has(slot) ? 120 : 60); // Isolation: eine Minute reicht (Singer et al. 2024)
   const sek = (t) => t.uebungen.reduce((a, x) => a + x.saetze * (45 + x.pause), 0);
   // Übungen für ein Muster an diesem Tag, die abwechslungsreichste zuerst (an früheren Tagen schon genutzte rücken nach hinten)
-  const wahl = (ti, slot) => { const kand = ((o.neu && MUSTER_NEU[slot]) || MUSTER[slot])[studio ? 0 : 1], var0 = arten[ti][1] + (genutzt[slot] || 0);
+  const wahl = (ti, slot) => { const kand = (!studio && o.regel >= 3 && MUSTER_DAHEIM_3[slot]) || ((o.neu && MUSTER_NEU[slot]) || MUSTER[slot])[studio ? 0 : 1], var0 = arten[ti][1] + (genutzt[slot] || 0);
     return [...new Set([...kand.slice(var0 % (kand.length || 1)), ...kand])].filter((u) => !tage[ti].uebungen.some((x) => x.u === u)); };
   // o.regel fehlt bei Plänen von vor 3.156: planEigenes vergleicht sie mit der alten Rechnung, sonst gälte jede Neuerung als eigener Tausch
-  if (o.regel >= 2) tage.forEach((t, ti) => { const slot = PFLICHT[t.art], u = slot && wahl(ti, slot)[0]; if (!u) return;
-    t.uebungen.push({ u, slot, saetze: 3, pause: pauseFuerSlot(slot, true), pflicht: true }); genutzt[slot] = (genutzt[slot] || 0) + 1; });
+  if (o.regel >= 2) tage.forEach((t, ti) => {
+    const pflicht = o.regel >= 3 && t.art === "pull" ? (studio ? ["ziehen", "rudern"] : ["rudern", "rudern"]) : PFLICHT[t.art] ? [PFLICHT[t.art]] : [];
+    for (const slot of pflicht) { const u = wahl(ti, slot)[0]; if (!u) continue;
+      t.uebungen.push({ u, slot, saetze: 3, pause: pauseFuerSlot(slot, !t.uebungen.length), pflicht: true }); genutzt[slot] = (genutzt[slot] || 0) + 1; }
+  });
   for (let runde = 0; runde < 400; runde++) {
-    const vorher = planMaengel(tage, o.tage); let best = null;
+    const vorher = planMaengel(tage, o.tage, o.regel); let best = null;
     const probe = (ti, tun, kosten, abzug = 0) => { // tun() ändert, gibt rückgängig zurück; abzug: kleiner Malus für weniger Abwechslung
       if (sek(tage[ti]) + kosten > budget) return;
-      const zurueck = tun(), nutzen = vorher - planMaengel(tage, o.tage) - abzug; zurueck();
+      const zurueck = tun(), nutzen = vorher - planMaengel(tage, o.tage, o.regel) - abzug; zurueck();
       const wert = nutzen / kosten * (1.3 - 0.6 * sek(tage[ti]) / budget); // leerere Tage leicht bevorzugt: Volumen gleichmäßig verteilt
       if (nutzen > 1e-6 && (!best || wert > best.wert)) best = { wert, ti, tun };
     };
@@ -124,8 +133,8 @@ function planErstellen(o) {
   // Danach verbessern, was der schrittweise Aufbau nicht mehr erreicht: einen Satz von einer Übung zu einer anderen verschieben oder eine
   // Übung durch ein anderes erlaubtes Muster ersetzen, solange das die Mängel senkt und jeder Tag in die Zeit passt.
   for (let runde = 0; runde < 300; runde++) {
-    const vorher = planMaengel(tage, o.tage); let best = null;
-    const probe = (tun, abzug = 0) => { const zurueck = tun(), ok = tage.every((t) => sek(t) <= budget), nutzen = vorher - planMaengel(tage, o.tage) - abzug; zurueck(); if (ok && nutzen > 1e-6 && (!best || nutzen > best.nutzen)) best = { nutzen, tun }; };
+    const vorher = planMaengel(tage, o.tage, o.regel); let best = null;
+    const probe = (tun, abzug = 0) => { const zurueck = tun(), ok = tage.every((t) => sek(t) <= budget), nutzen = vorher - planMaengel(tage, o.tage, o.regel) - abzug; zurueck(); if (ok && nutzen > 1e-6 && (!best || nutzen > best.nutzen)) best = { nutzen, tun }; };
     const alle = tage.flatMap((t, ti) => t.uebungen.map((x) => ({ x, ti })));
     for (const a of alle) for (const b of alle) if (a.x !== b.x && a.x.saetze > (a.x.pflicht ? 3 : 2) && b.x.saetze < maxSaetze) probe(() => { a.x.saetze--; b.x.saetze++; return () => { a.x.saetze++; b.x.saetze--; }; });
     for (const a of alle) if (!a.x.pflicht) for (const slot of PLAN_MUSTER_VON[tage[a.ti].art]) {
@@ -142,7 +151,7 @@ function planErstellen(o) {
       for (const slot of PLAN_MUSTER_VON[t.art]) {
         if (t.uebungen.some((x) => x.slot === slot) || (!t.uebungen.length && !GRUNDUEBUNG.has(slot))) continue;
         wahl(ti, slot).forEach((u, i) => { const x = { u, slot, saetze: 2, pause: pauseFuerSlot(slot, false) }; t.uebungen.push(x);
-          const f = planMaengel(tage, o.tage) + i * 0.3 + (sek(t) > budget ? 1e6 : 0); t.uebungen.pop(); if (!best || f < best.f) best = { f, x }; });
+          const f = planMaengel(tage, o.tage, o.regel) + i * 0.3 + (sek(t) > budget ? 1e6 : 0); t.uebungen.pop(); if (!best || f < best.f) best = { f, x }; });
       }
       if (!best) break;
       t.uebungen.push(best.x);
@@ -150,7 +159,8 @@ function planErstellen(o) {
   });
   const aus = tage.map((t, ti) => {
     const [art, variante] = arten[ti], [basis] = TAGESARTEN[art], reihe = PLAN_MUSTER_VON[art];
-    t.uebungen.sort((a, b) => (!!b.pflicht - !!a.pflicht) || (GRUNDUEBUNG.has(b.slot) - GRUNDUEBUNG.has(a.slot)) || (b.saetze - a.saetze) || (reihe.indexOf(a.slot) - reihe.indexOf(b.slot)));
+    const spaet = (x) => (o.regel >= 3 && ZULETZT.has(x.slot) ? 1 : 0);
+    t.uebungen.sort((a, b) => (!!b.pflicht - !!a.pflicht) || (spaet(a) - spaet(b)) || (GRUNDUEBUNG.has(b.slot) - GRUNDUEBUNG.has(a.slot)) || (b.saetze - a.saetze) || (reihe.indexOf(a.slot) - reihe.indexOf(b.slot)));
     const uebungen = t.uebungen.map((x, i) => {
       const grund = GRUNDUEBUNG.has(x.slot), erste = i === 0;
       const [ziel, bis] = o.ziel === "kraft" ? (erste ? [3, 5] : grund ? [5, 8] : [8, 12]) : o.ziel === "beides" ? (erste ? [5, 8] : grund ? [6, 10] : [10, 15]) : (erste && !o.neu ? [6, 10] : grund ? [8, 12] : [10, 15]);
@@ -337,7 +347,11 @@ function planRueckmeldung(plan, o) {
   const druck = mus.brust + mus.sv + mus.trizeps, zug = mus.lat + mus.oben + mus.sh + mus.bizeps;
   if (druck && zug < druck * 0.8) aus.push({ ok: false, text: "Mehr Drücken als Ziehen (" + kgText(druck) + " zu " + kgText(zug) + " Sätzen). Eine Rudern- oder Zugübung mehr gleicht das aus." });
   const lang = plan.tage.map((t, i) => [i, Math.round(t.uebungen.reduce((a, x) => a + (x.saetze || 3) * (45 + pauseVon(x)), 0) / 60)]).filter(([, m]) => m > o.dauer + 5);
+  // ab 3.213: Bei 5 und 6 Tagen sind die Tage oft viel kürzer als gewählt (6 × 90 Minuten ergibt etwa 35). Das ist Absicht, also sagen.
+  const min = plan.tage.map((t) => Math.round(t.uebungen.reduce((a, x) => a + (x.saetze || 3) * (45 + pauseVon(x)), 0) / 60)), kurz = !wenig.length && Math.max(...min) <= o.dauer - 20;
+  const von = Math.min(...min), bis = Math.max(...min), spanne = von === bis ? von : von + "–" + bis;
   aus.push(lang.length ? { ok: false, text: lang.map(([i, m]) => tagWort(i) + " dauert etwa " + m + " Minuten").join(", ") + ", länger als deine " + o.dauer + ". Eine Übung weniger oder kürzere Pausen bei Isolationsübungen helfen." }
+    : kurz ? { ok: true, text: zwei("Die Tage dauern nur etwa " + spanne + " Minuten statt " + o.dauer + ". So bekommt jeder Muskel schon genug Sätze, mehr brächte wenig.", "The days only take about " + spanne + " minutes instead of " + o.dauer + ". Every muscle already gets enough sets this way, more would add little."), quelle: "Pelland et al. 2026" }
     : { ok: true, text: "Jeder Tag passt in etwa " + o.dauer + " Minuten, geschätzt mit längeren Pausen bei Grundübungen.", quelle: "Schoenfeld et al. 2016" });
   aus.push({ ok: true, text: "Für Muskelaufbau eignen sich leichte und schwere Gewichte ähnlich gut, solange die Sätze nah ans Muskelversagen gehen. Für Maximalkraft helfen schwere Sätze mit wenigen Wiederholungen.", quelle: "Schoenfeld et al. 2017" });
   return aus;

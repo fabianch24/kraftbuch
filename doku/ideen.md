@@ -1,6 +1,6 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 25.12.2026, Version 3.212.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 25.12.2026, Version 3.213.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Wartet auf Fabians Ja
 
@@ -35,6 +35,10 @@ Runde 3 bewusst nicht: Effort je Übung statt je Satz („zu schwer / ok / zu le
 Nicht übernommen: Video je Satz und Erholungs-Schätzung je Muskel (viel Aufwand, wenig belegt), Apple-Watch (erst mit der Store-App).
 
 Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierfach gedrosselter Prozessor, keine Ansicht über 0,4 s), Dunkelmodus, Kontrast (axe, WCAG AA, 16 Ansichten), Sicherung speichern und laden. Freunde und Feed am 24.12. im Emulator durchgespielt (3.178), Vorlesen nur mit axe, KI-Funktionen nur über die vorhandenen Tests.
+
+## Plan erstellen (geprüft in 3.213, alle 80 Auswahlen)
+- **Ziel als Auswahl (Muskel oder Kraft), nur Vorschlag:** Die Rechnung kennt „kraft“ schon (3 bis 5 Wiederholungen bei der ersten Übung, längere Pause), es gibt nur keinen Knopf. Nutzen nur für Leute, die auf Maximalkraft trainieren; für Muskelaufbau ändert es nichts Wesentliches (Schoenfeld u. a. 2017). Nicht einbauen, solange niemand danach fragt (ein Feld mehr).
+- Bekannt und in der Rückmeldung genannt, keine Fehler: Bei 2 Tagen oder 45 Minuten bleiben Muskeln unter dem Richtwert (meist Waden, Bauch, Arme). Nur mit Kurzhanteln fehlen unterer Rücken und oft der hintere Oberschenkel, dafür bräuchte es Maschinen.
 
 ## Nur bei Bedarf
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.
