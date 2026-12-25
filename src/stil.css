@@ -220,6 +220,8 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 .zahl-eingabe.sinkt::placeholder { color: var(--g-gelb); opacity: 1; font-weight: 700; }
 .zahl-eingabe:disabled { background: transparent; border-color: transparent; opacity: 1; -webkit-text-fill-color: var(--tinte); }
 .haken { width: 44px; height: 38px; border-radius: 11px; border: 0; background: var(--blatt-2); color: var(--leise); display: grid; place-items: center; }
+/* ab 3.209: im Training Eingabefelder so hoch wie der Haken (die Zeile war schon 44 px, kostet also keinen Platz), „…“ der Übung 44 px breit */
+.satz .zahl-eingabe { height: 44px; } .ue-kopf > .text-knopf { min-width: 44px; }
 .haken[aria-pressed="true"] { background: var(--gruen); color: var(--auf-gruen); }
 .rekord-marke { grid-column: 1 / -1; color: var(--gold); background: var(--gold-hell); font-size: .8125rem; font-weight: 650; border-radius: 8px; padding: 3px 8px; justify-self: start; }
 .reserve { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--blau-hell); border-radius: 12px; padding: 8px 10px; font-size: .875rem; }

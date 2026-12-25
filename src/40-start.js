@@ -1,5 +1,5 @@
 /* ---------- Start ---------- */
-const VERSION = "3.208.0";
+const VERSION = "3.209.0";
 S.db = standLesen("kb-db", istEintrag) || leereDb();
 for (const k of ["uebungen", "vorlagen", "trainings", "koerper", "essen", "notizen"]) S.db[k] = S.db[k] || {};
 if (S.db.plan === undefined) S.db.plan = null;

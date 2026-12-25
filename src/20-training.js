@@ -89,7 +89,7 @@ function vorschlag(x, i) {
 }
 function satzAbhaken(xi, si) {
   const x = S.aktiv.uebungen[xi], s = x.saetze[si];
-  if (s.ok) { s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; sichern(); return render(); }
+  if (s.ok) { s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; sichern(); return satzHalten(xi, si, render); }
   const ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer (ab 3.19): nur Minuten, kein Gewicht
   const v = vorschlag(x, si), kg = ohneKg ? 0 : s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? v.kg : brauchtGewicht(x.u) ? null : 0, wdh = s.wdh != null && s.wdh !== "" ? zahl(s.wdh) : v.wdh;
   if (kg == null) return gewichtFehlt(xi, si); // ab 3.150: vorher landete still ein Satz ohne Gewicht im Verlauf (null >= 0 ist wahr)
@@ -119,8 +119,8 @@ function satzAbhaken(xi, si) {
   S.rirFrage = s.art !== "w" && S.db.einst.reserve !== false && einheit === "wdh" && uebung(x.u).gruppe !== "Ausdauer" ? { xi, si } : null;
   for (const y of alle) if (y !== x) delete y.offen; /* ab 3.185 (Fabian): wieder aufgeklappte, fertige Übungen klappen ein, sobald es woanders weitergeht */
   S.frisch = xi + "-" + si; S.aktiv.letzter = [xi, si]; /* bleibt über das Neuzeichnen: für „Als Nächstes“ und das Einklappen */ if (navigator.vibrate) navigator.vibrate(12);
-  sichern(); render();
-  if (S.rirFrage) reserveSichtbar(xi, si); // ab 3.104
+  sichern(); satzHalten(xi, si, render);
+  weiterSichtbar(xi, si); // ab 3.104 die Frage nach der Reserve, ab 3.209 auch der nächste Satz
 }
 function satzDazu(xi) { const x = S.aktiv.uebungen[xi]; x.saetze.push(neuerSatz()); sichern(); render(); }
 function satzWeg(xi, si) { const x = S.aktiv.uebungen[xi]; if (!x || !x.saetze[si]) return; aktivMerken("Satz gelöscht."); /* ab 3.88 Rückgängig */ x.saetze.splice(si, 1); if (!x.saetze.length) S.aktiv.uebungen.splice(xi, 1); if (S.rirFrage && S.rirFrage.xi === xi) S.rirFrage = null; sichern(); render(); }
@@ -341,7 +341,7 @@ function stoppuhr(xi, si) {
   }
   A.stoppuhr = { xi, si, start: jetzt() }; stoppeTimer(); sichern(); render(); tick();
 }
-function reserveSetzen(xi, si, r) { const s = S.aktiv.uebungen[xi].saetze[si]; if (s) s.rir = r; S.rirFrage = null; S.hinweis = reserveHinweis(xi, si, r); sichern(); render(); } /* ab 3.91 mit Rückmeldung */
+function reserveSetzen(xi, si, r) { const s = S.aktiv.uebungen[xi].saetze[si]; if (s) s.rir = r; S.rirFrage = null; S.hinweis = reserveHinweis(xi, si, r); sichern(); satzHalten(xi, si, render); weiterSichtbar(xi, si); } /* ab 3.91 mit Rückmeldung */
 function trainingLoeschen(id) { trainingMerken(id); /* ab 3.88 */ planZurueck(S.db.trainings[id]); /* ab 3.197 */ S.db.trainings[id] = { id, weg: true, t: jetzt(), start: S.db.trainings[id].start }; sichern("t-" + monatVon(S.db.trainings[id].start)); zeige("verlauf"); }
 
 /* Pausentimer: rechnet mit der Endzeit, stimmt also auch nach dem Sperren des Handys */

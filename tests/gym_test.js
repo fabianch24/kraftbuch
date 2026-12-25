@@ -62,6 +62,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
 const NEBENTESTS = [
+  ['eintragen_test', [], 'Sätze eintragen ohne Wischen'], // ab 3.209
   ['zusammenlegen_test', [], 'Übungen zusammenlegen'], // ab 3.186, so läuft es auch vor jedem Veröffentlichen
   ['bedienbar_test', [], 'Tastatur, Vorlesen, große Schrift'], // ab 3.193
   ['sicherung_test', [], 'Sicherung als Datei'], // ab 3.199

@@ -1221,29 +1221,47 @@ function jeWdhTeil(uid, ort) {
     S.jeWdhAuf ? l.map((r) => h("div", { class: "zeile je-wdh-zeile", "data-k": "je-wdh-" + r.wdh }, h("span", { class: "fett dehn" }, r.wdh + (r.wdh === 1 ? " Wiederholung" : " Wiederholungen")), h("span", { class: "klein leise" }, datumText(r.wann)), h("strong", { class: "zahl" }, satzKurz(uid, r)))) : null);
 }
 
-// ab 3.104 (Screenshot-Prüfung): nach dem Abhaken lag die Pausenleiste über der Frage „Wie viele Wiederholungen wären noch gegangen?“.
-// Jetzt rückt die Seite so weit hoch, dass die Reserve-Knöpfe über Pausenleiste und Reitern stehen.
-function reserveSichtbar(xi, si) {
-  const ende = performance.now() + 1800; let finger = false, geplant = 0;
-  const abbruch = () => { finger = true; cancelAnimationFrame(geplant); aufraeumen(); };
+// ab 3.209: Abhaken und die Frage nach der Reserve zeichnen die Seite neu. Der angetippte Satz bleibt dabei unter dem Finger stehen (vorher sprang die
+// Seite um bis zu 650 Pixel: die fertige Übung klappt ein, die Frage beim Satz davor verschwindet). Danach rückt sie nur dann weiter, wenn der nächste
+// offene Satz unter den Leisten liegt, also ohne Wischen erreichbar ist.
+function satzHalten(xi, si, tun) {
+  const zeile = () => document.querySelector('[data-k="satz-' + xi + "-" + si + '"]'), vor = zeile(), oben = vor && vor.getBoundingClientRect().top;
+  tun();
+  const nach = zeile(); if (vor && nach) window.scrollBy(0, nach.getBoundingClientRect().top - oben);
+}
+// Der nächste offene Satz nach diesem: im Supersatz beim Partner, sonst in derselben Übung, dann in den Übungen darunter.
+function satzDanach(xi, si) {
+  const a = S.aktiv.uebungen, x = a[xi], offen = (j, ab = 0) => { const k = a[j] ? a[j].saetze.findIndex((s, i) => i >= ab && !s.ok) : -1; return k < 0 ? null : { xi: j, si: k }; };
+  if (x && x.ss) { const g = a.map((y, j) => j).filter((j) => a[j].ss === x.ss), reihe = [...g.filter((j) => j > xi), ...g.filter((j) => j <= xi)]; for (const j of reihe) { const n = offen(j); if (n) return n; } }
+  let n = offen(xi, si + 1); for (let j = xi + 1; !n && j < a.length; j++) n = offen(j); return n;
+}
+function weiterSichtbar(xi, si) {
+  let finger = false; const abbruch = () => { finger = true; aufraeumen(); };
   const eingaben = ["touchstart", "pointerdown", "wheel", "keydown"];
   function aufraeumen() { for (const art of eingaben) window.removeEventListener(art, abbruch, true); }
   for (const art of eingaben) window.addEventListener(art, abbruch, { capture: true, passive: true, once: true });
-  let scrollY = window.scrollY;
-  const pruefen = () => {
-    if (finger || performance.now() > ende) return aufraeumen();
-    const el = document.querySelector('[data-k="reserve-' + xi + '-' + si + '"]'), u = document.querySelector(".unten");
-    if (!el || !u) return aufraeumen();
-    // Nach jedem Layout-Frame erneut prüfen: Timer und untere Leiste können nach dem Rendern noch wachsen.
-    const frei = u.getBoundingClientRect().top - 12, r = el.getBoundingClientRect();
-    if (r.bottom > frei) {
-      const dy = Math.min(r.bottom - frei, Math.max(0, r.top - 80));
-      if (dy > 0) { window.scrollBy({ top: dy, behavior: "auto" }); scrollY = window.scrollY; }
+  const ruecken = () => {
+    if (finger || !S.aktiv || S.dialog || S.ansicht !== "training") return;
+    const el = (k) => document.querySelector('[data-k="' + k + '"]'), hier = el("satz-" + xi + "-" + si), unten = document.querySelector(".unten"); if (!hier || !unten) return;
+    const kopf = document.querySelector(".training-kopf"), oben = (kopf ? Math.max(0, kopf.getBoundingClientRect().bottom) : 0) + 8, frei = unten.getBoundingClientRect().top - 12;
+    const r = hier.getBoundingClientRect(), n = S.aktiv.uebungen[xi] && S.aktiv.uebungen[xi].saetze[si] && S.aktiv.uebungen[xi].saetze[si].ok ? satzDanach(xi, si) : null;
+    const ziel = n && el("satz-" + n.xi + "-" + n.si), z = ziel && ziel.getBoundingClientRect();
+    let dy = 0;
+    if (z && z.top < oben) dy = z.top - oben; // Supersatz: zurück zum Partner darüber
+    else {
+      const bis = Math.max(r.bottom, z ? z.bottom : 0);
+      if (bis > frei) {
+        // neue Übung: ihre Karte von oben zeigen, sonst nur so weit wie nötig (der nächste Haken sitzt dann immer an derselben Stelle)
+        const fertigMit = n && n.xi !== xi && !hier.querySelector(".reserve");
+        dy = fertigMit ? el("ue-" + n.xi).getBoundingClientRect().top - oben : bis - frei;
+        // der eben abgehakte Satz und die Frage dazu bleiben sichtbar; auf kleinen Bildschirmen geht zur neuen Übung der nächste Satz vor
+        const halt = Math.max(0, r.top - oben); if (dy > halt) dy = fertigMit && z.bottom - halt > frei ? Math.min(dy, z.bottom - frei) : halt;
+      }
     }
-    if (Math.abs(window.scrollY - scrollY) > 2) return aufraeumen();
-    geplant = requestAnimationFrame(pruefen);
+    if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: document.documentElement.classList.contains("bewegt") ? "smooth" : "auto" });
   };
-  geplant = requestAnimationFrame(() => requestAnimationFrame(pruefen));
+  requestAnimationFrame(() => requestAnimationFrame(ruecken));
+  setTimeout(() => { ruecken(); aufraeumen(); }, 700); // Pausenleiste und Tastatur ändern die Höhe noch
 }
 
 // ab 3.110 (Fabian: Strong-Import legte englische Übungen ohne Bilder an): beim Start und nach dem Abgleich alle „eigen-imp-…“-Übungen

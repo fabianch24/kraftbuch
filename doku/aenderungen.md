@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.209.0: im Training weniger wischen
+Gemessen am Handy (390 × 664) mit 6 Übungen zu je 3 Sätzen und erfundenen Daten.
+- Nach dem Abhaken sprang die Seite um bis zu 650 Pixel (fertige Übung klappt ein, Reserve-Frage beim Satz davor verschwindet). Jetzt bleibt der angetippte Satz unter dem Finger stehen.
+- Liegt der nächste Satz unter der Pausenleiste, rückt die Seite von selbst weiter, auch zur nächsten Übung. Wischen für ein ganzes Training: vorher 12 Mal (rund 4000 Pixel), jetzt 0; wer die Reserve-Frage an lässt und nie beantwortet, noch einmal je Übung.
+- Felder für kg und Wiederholungen 44 statt 38 Pixel hoch, „…“ der Übung breiter. Zeilenhöhe unverändert.
+- Unverändert: Tipper (ein Haken je Satz, bei anderen Wiederholungen Feld, Zahl, „Satz fertig“; Tauschen 3 Tipper, ein Satz mehr 2).
+
 ## 3.208.0 (25.12.2026): bei Störungen robust, „Problem melden“
 Nachgestellt im Browser mit erfundenen Daten (tests/robust_test.js).
 - Ein einzelner kaputter Eintrag (Training, Vorlage, eigene Übung, Mahlzeit, Plan, laufendes Training) machte Start oder Ansichten weiß. Jetzt wird er beiseitegelegt (`kb-defekt`, steht in der Sicherungsdatei), alles andere läuft; eine Karte sagt es.
