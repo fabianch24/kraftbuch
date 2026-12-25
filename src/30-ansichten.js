@@ -180,6 +180,7 @@ function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
 }
 const FARBEN = [["blau", "Blau", "#2F6BEA"], ["violett", "Violett", "#5856D6"], ["pink", "Pink", "#D11A5B"], ["orange", "Orange", "#C25400"], ["gruen", "Grün", "#1D7A3A"], ["tuerkis", "Türkis", "#00798A"], ["grafit", "Grafit", "#3A3A44"]];
 function render() {
+  rekFrisch = false; // ab 3.196: Rekorde neu prüfen
   aussehenSetzen(); S.aktualisieren = null; // Ziehen zum Aktualisieren setzt die Ansicht selbst (Feed, Profil)
   S.frischJetzt = S.frisch; S.frisch = null; // gerade abgehakter Satz leuchtet nur in diesem Durchgang auf (ab 3.6)
   if (S.ansicht === "fortschritt" && S.para.teil === "freunde") { S.ansicht = "feed"; } // ab 3.19 gehören Freunde zum Feed
@@ -533,8 +534,8 @@ function viewVerlauf() {
   const karte = (tr) => { const rek = tr.uebungen.reduce((a, x) => a + x.saetze.filter((s) => istRekord(x.u, s)).length, 0);
     return h("button", { type: "button", class: "karte verlauf-karte", "data-k": "tr-" + tr.id, onclick: () => zeige("tr", { id: tr.id }) },
         h("div", { class: "zeile verlauf-kopf" }, h("h3", { class: "dehn" }, tr.name), h("span", { class: "verlauf-meta" }, h("span", { class: "klein leise" }, datumText(tr.start, true)), sterneText(tr))), /* ab 3.138 (Fabian: „gerade Zeile oder untereinander“): Name oben, darunter links Datum und Sterne */ /* ab 3.122 (Fabian: Name „Ganzkörper B“ überlappte die Sterne): Sterne und Datum als eine Gruppe, die bei Platzmangel unter den Namen rutscht */
-        h("div", { class: "werte klein leise" }, h("span", null, ic("uhr"), " ", dauerText(tr.ende - tr.start)), h("span", null, ic("hantel"), " ", kgText(volumen(tr)) + " kg"), mitListe(tr).length ? h("span", { "data-k": "mit-" + tr.id }, ic("leute"), " mit " + mitText(mitListe(tr))) : null, rek ? h("span", { class: "gold" }, ic("pokal"), " " + rek) : null),
-        h("ul", { class: "uebungsliste" }, tr.uebungen.map((x) => { const b = besterSatz(x); return h("li", null, h("span", { class: "zahl leise" }, x.saetze.length + " ×"), " ", h("span", null, uebung(x.u).name, b ? h("span", { class: "leise nowrap" }, " · " + satzKurz(x.u, b)) /* ab 3.84 */ : null)); }))); };
+        h("div", { class: "werte klein leise" }, h("span", null, ic("uhr"), " ", dauerText(tr.ende - tr.start)), volumen(tr) ? h("span", null, ic("hantel"), " ", kgText(volumen(tr)) + " kg") : null, /* ab 3.196: nicht „0 kg“ */ mitListe(tr).length ? h("span", { "data-k": "mit-" + tr.id }, ic("leute"), " mit " + mitText(mitListe(tr))) : null, rek ? h("span", { class: "gold" }, ic("pokal"), " " + rek) : null),
+        h("ul", { class: "uebungsliste" }, tr.uebungen.map((x) => { const b = besterSatz(x); return h("li", null, h("span", { class: "zahl leise" }, (x.saetze.filter(zaehlt).length || x.saetze.length) + " ×"), " ", /* ab 3.196: Arbeitssätze, ohne Aufwärmen */ h("span", null, uebung(x.u).name, b ? h("span", { class: "leise nowrap" }, " · " + satzKurz(x.u, b)) /* ab 3.84 */ : null)); }))); };
   const mitKopf = []; let monat = "";
   for (const tr of alle) { const m = new Date(tr.start).toLocaleDateString(gebiet(), { month: "long", year: "numeric" }); mitKopf.push(m !== monat ? { m, tr } : { tr }); monat = m; }
   liste.replaceChildren(h("p", { class: "leise", "data-k": "verlauf-zahl" }, alle.length + (alle.length === 1 ? " Training" : " Trainings") + " insgesamt"),
@@ -549,11 +550,11 @@ function sterneWahl(tr) {
     h("button", { type: "button", class: "stern" + (k <= n ? " an" : ""), "data-k": "stern-" + k, "aria-label": k + (k === 1 ? " Stern" : " Sterne"), "aria-pressed": k <= n ? "true" : "false", onclick: () => setzen(k) }, ic("stern"))));
 }
 const sterneText = (tr) => (tr.sterne ? h("span", { class: "sterne-klein", "aria-label": tr.sterne + " von 5 Sternen", "data-k": "sterne-text-" + tr.id }, "★".repeat(tr.sterne) + "☆".repeat(5 - tr.sterne)) : null);
-const besterSatz = (x) => x.saetze.filter(zaehlt).sort((a, b) => leistung(x.u, b.kg, b.wdh) - leistung(x.u, a.kg, a.wdh))[0] || null;
+const besterSatz = (x) => x.saetze.filter(zaehlt).sort((a, b) => leistung(x.u, b.kg, b.wdh) - leistung(x.u, a.kg, a.wdh) || b.wdh - a.wdh)[0] || null;
 function viewTraining() {
   const tr = S.db.trainings[S.para.id]; if (!tr || tr.weg) return viewVerlauf();
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("verlauf") }, ic("links"), "Verlauf"),
-      h("h1", null, tr.name), h("p", { class: "leise" }, datumText(tr.start, true) + " · " + dauerText(tr.ende - tr.start) + " · " + kgText(volumen(tr)) + " kg bewegt"), sterneWahl(tr), mitKnopf(tr, tr.id)),
+      h("h1", null, tr.name), h("p", { class: "leise" }, datumText(tr.start, true) + " · " + dauerText(tr.ende - tr.start) + (volumen(tr) ? " · " + kgText(volumen(tr)) + " kg bewegt" : "")), sterneWahl(tr), mitKnopf(tr, tr.id)),
     trainingsNotizFertig(tr), // ab 3.44
     S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name),
       h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, istRekord(x.u, s) ? h("span", { class: "gold" }, " · Rekord") : null))))),
@@ -685,6 +686,7 @@ function viewUebung() {
   S.para.id = zielVon(S.para.id); // ab 3.186: zusammengelegt
   const u = uebung(S.para.id), ort = ortAktuell(u.id), r = rekorde(u.id, undefined, ort), v = verlaufUebung(u.id, ort), mass = istHilfe(u.id) ? "kg" : S.para.mass || "e1rm";
   const verlauf = trainingsNeu().filter((tr) => tr.uebungen.some((x) => x.u === u.id)).slice(0, 12), geuebt = verlauf.length > 0;
+  const ohne = geuebt && nurWdh(u.id), zeit = standardBereich(u.id).einheit !== "wdh"; // ab 3.196: Wiederholungen bzw. Zeit statt „0 kg“
   const zaehl = () => (zaehlRegel(u.id).length ? h("div", { class: "stapel eng" }, zaehlHinweis(u.id, "zaehl-uebung"), h("p", { class: "klein leise" }, "Trag es so ein. Beim bewegten Gewicht zählt beides mit.")) : null);
   const muskeln = () => h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit")));
   const bild = () => (bildVon(u.id) ? clipTeil(u) : null);
@@ -696,12 +698,15 @@ function viewUebung() {
     variantenAuswahl(u, (id) => zeige("uebung", { id }), "variante-uebung"),
     // Vor dem ersten Training steht die Anleitung offen oben. Danach zählen Bestwerte und Kurve, der Rest ist eine Zeile zum Aufklappen.
     geuebt ? null : [zaehl(), anleitungTeil(u.id), muskeln()],
-    !verlauf.length ? null : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
+    !verlauf.length ? null : ohne ? wdhRekorde(u.id, v, r) : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
       h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : e ? kgText(Math.round(gewZahl(u.id, w) * 2) / 2) : kgText(w), w != null && (w || r.satz) && e ? h("small", null, " " + gewEinheit(u.id)) : null)))),
     !verlauf.length ? h("p", { class: "leise", "data-k": "noch-nie" }, "Noch keine Sätze mit dieser Übung. Nach dem ersten Training stehen hier Bestwerte und Kurve.") : h("section", { class: "karte" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
-      istHilfe(u.id) ? null : h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
-      v.length >= 2 ? verlaufKurve(u.id, ort, v, mass) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
-      h("p", { class: "klein leise" }, istHilfe(u.id) ? "Wenigste Hilfe je Training. Weniger ist besser: Die Kurve geht nach unten, wenn du stärker wirst." : "Maximum: geschätztes Höchstgewicht für eine Wiederholung nach der Epley-Formel (Gewicht × (1 + Wiederholungen / 30)).")),
+      istHilfe(u.id) || ohne ? null : h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
+      v.length >= 2 ? (ohne ? kurve(v, "wdh", false, wdhEinheit(u.id)) : verlaufKurve(u.id, ort, v, mass)) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
+      h("p", { class: "klein leise", "data-k": "kurve-erklaerung" }, istHilfe(u.id) ? "Wenigste Hilfe je Training. Weniger ist besser: Die Kurve geht nach unten, wenn du stärker wirst."
+        : ohne ? (zeit ? "Die längste Zeit in einem Satz, je Training." : "Die meisten Wiederholungen in einem Satz, je Training.") // ab 3.196: die Zeile erklärt die gewählte Kurve
+        : mass === "kg" ? "Das schwerste Gewicht je Training." : mass === "vol" ? "Gewicht × Wiederholungen, alle Arbeitssätze je Training zusammen." + (zaehlRegel(u.id).length ? " So wie eingetragen, also ohne zu verdoppeln." : "")
+        : "Maximum: geschätztes Höchstgewicht für eine Wiederholung nach der Epley-Formel (Gewicht × (1 + Wiederholungen / 30)).")),
     stagnationTeil(u.id),
     geuebt ? letzteTeil(u.id, verlauf) : null,
     notizVon(u.id).trim() || (S.notizAuf || {})[u.id] ? h("section", { class: "stapel" }, h("h2", null, "Notiz"), notizFeld(u.id, "notiz-uebung"), h("p", { class: "klein leise" }, "Gilt für diese Übung in jedem Training.")) /* ab 3.92: leer nur als Knopf (Fabians Haftnotiz-Wunsch) */
@@ -713,6 +718,11 @@ function viewUebung() {
     zusammengelegtTeil(u.id), // ab 3.186
     S.db.uebungen[u.id] ? zusammenKnopf(u) : null,
     S.db.uebungen[u.id] ? sicherKnopf("Eigene Übung löschen", () => { S.db.uebungen[u.id] = { id: u.id, weg: true, t: jetzt() }; sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit", "ue-" + u.id) : null];
+}
+function wdhRekorde(uid, v, r) {
+  const e = " " + wdhEinheit(uid), zeit = standardBereich(uid).einheit !== "wdh", summe = Math.max(0, ...trainingsNeu().map((tr) => tr.uebungen.reduce((a, x) => a + (x.u === uid ? x.saetze.filter(zaehlt).reduce((b, s) => b + s.wdh, 0) : 0), 0)));
+  return h("div", { class: "rekorde" }, [[zeit ? "Längste Zeit" : "Bester Satz", r.wdh ? kgText(r.wdh) + e : "–"], ["Bestes Training", summe ? kgText(summe) + e : "–"], r.kg ? ["Höchstgewicht", gewText(uid, r.kg)] : ["Trainings", String(v.length)]]
+    .map(([t, w]) => h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w))));
 }
 // Die letzten vier Trainings, die älteren (bis zwölf) auf Wunsch
 function letzteTeil(uid, verlauf) {
@@ -736,7 +746,7 @@ function kurve(daten, mass, hilfe, einheit, reihen) {
   const alle = reihen ? reihen.flatMap((z) => z.daten.map((d) => d[mass])) : werte, min = Math.min(...alle), max = Math.max(...alle);
   const unten = Math.max(0, Math.floor((min - (max - min) * 0.15) / 5) * 5), oben = Math.ceil((max + (max - min) * 0.15 + 1) / 5) * 5, t0 = daten[0].t, t1 = daten[daten.length - 1].t;
   const x = (t) => l + (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * (B - l - r)), y = (w) => o + (1 - (w - unten) / (oben - unten || 1)) * (H - o - u);
-  const letzt = daten[daten.length - 1], art = { e1rm: "geschätztes Maximum", kg: hilfe ? "Hilfe" : "Höchstgewicht", vol: "Volumen" }[mass];
+  const letzt = daten[daten.length - 1], art = { e1rm: "geschätztes Maximum", kg: hilfe ? "Hilfe" : "Höchstgewicht", vol: "Volumen", wdh: "bester Satz" }[mass];
   const NS = "http://www.w3.org/2000/svg", el = (tag, a, txt) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; };
   const svg = el("svg", { viewBox: "0 0 " + B + " " + H, class: "kurve", role: "img", "aria-label": "Verlauf " + art + (reihen ? ", getrennt nach " + reihen.map((z) => z.name).join(" und ") : " von " + kgText(werte[0]) + " auf " + kgText(letzt[mass]) + " " + einheit) });
   for (const w of [unten, (unten + oben) / 2, oben]) { svg.append(el("line", { x1: l, x2: B - r, y1: y(w), y2: y(w), class: "gitter" }), el("text", { x: l - 6, y: y(w) + 4, "text-anchor": "end", class: "achse" }, kgText(Math.round(w)))); }

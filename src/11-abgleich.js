@@ -106,6 +106,7 @@ function zeitenPruefen() {
 /* Speichern: im Browser sofort, online (wenn angemeldet) kurz danach */
 function sichern(monat) {
   umziehen(); // ab 3.186: zusammengelegte Übungen, egal woher der Eintrag kommt
+  rekFrisch = false;
   const dran = zeitenPruefen(); dbSpeichern(); ls.set("kb-aktiv", S.aktiv);
   if (!ichVorab()) return; // auch schon, bevor die Anmeldung nach dem Öffnen bestätigt ist
   for (const n of dran) S.offen.add(n); if (monat) S.offen.add(monat); offenMerken();

@@ -1713,6 +1713,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
   ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'bedienbar_test.js')], { stdio: 'inherit' }).status === 0, 'Tastatur, Vorlesen, große Schrift (tests/bedienbar_test.js)'); // ab 3.193
   ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'koerper_test.js')], { stdio: 'inherit' }).status === 0, 'Essen, Laufen, Körperwerte (tests/koerper_test.js)'); // ab 3.190
   ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'steigerung_test.js')], { stdio: 'inherit' }).status === 0, 'Steigerung über Monate (tests/steigerung_test.js)'); // ab 3.195
+  ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'auswertung_test.js')], { stdio: 'inherit' }).status === 0, 'Verlauf und Auswertung (tests/auswertung_test.js)');
   ok(require('child_process').spawnSync(process.execPath, [path.join(__dirname, 'abgleich_test.js'), '12'], { stdio: 'inherit' }).status === 0, 'Abgleich zwischen drei Geräten (tests/abgleich_test.js)'); // ab 3.191
   console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Kraftbuch: alles ok');
   process.exit(fehlerZahl ? 1 : 0);

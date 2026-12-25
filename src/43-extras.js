@@ -35,19 +35,21 @@ function stagnation(uid) {
     if (g && !(g.zuletzt >= jetzt() - 28 * 864e5)) continue; // aufgegebene Bereiche nicht anmahnen
     const alle = verlaufUebung(uid, ort, g && g.xs), v = alle.filter((d) => d.t >= Math.max(frueh, jetzt() - tage * 864e5)); if (v.length < 5) continue;
     geprueft++;
-    let best = -1, bi = 0; v.forEach((d, i) => { if (d.e1rm > best * 1.005) { best = d.e1rm; bi = i; } });
-    let all = alle[0]; for (const d of alle) if (d.e1rm > all.e1rm) all = d;
-    const seit = v.length - 1 - bi; if (seit >= 4) funde.push({ seit, best, wann: v[bi].t, allzeit: all.e1rm, allzeitWann: all.t, ort, tage, bereich: g ? g.name : null });
+    const w = nurWdh(uid) ? "wdh" : "e1rm"; // ab 3.196: ohne Gewicht zählen die Wiederholungen, sonst hieß es trotz Fortschritt „kein neues Maximum“
+    let best = -1, bi = 0; v.forEach((d, i) => { if (d[w] > best * 1.005) { best = d[w]; bi = i; } });
+    let all = alle[0]; for (const d of alle) if (d[w] > all[w]) all = d;
+    const seit = v.length - 1 - bi; if (seit >= 4) funde.push({ seit, best, wann: v[bi].t, allzeit: all[w], allzeitWann: all.t, ort, tage, bereich: g ? g.name : null });
   }
   return funde.length ? { ...funde[0], alle: funde.length === geprueft } : null;
 }
 function stagnationTeil(uid) {
   const s = stagnation(uid); if (!s) return null;
-  return klappTeil("stagnation", "Seit " + s.seit + " Trainings " + (istHilfe(uid) ? "kein Fortschritt" : "kein neues Maximum") + (s.bereich ? " bei " + s.bereich : ""), "Was jetzt oft hilft", () => h("section", { class: "karte stapel hinweis-karte", "data-k": "stagnation" },
-    h("p", { class: "klein" }, istHilfe(uid) ? "Dein bestes Training der letzten " + s.tage / 7 + " Wochen war am " + datumText(s.wann) + "." + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:" : "Bestes geschätztes Maximum der letzten " + s.tage / 7 + " Wochen: " + gewText(uid, s.best, true) + " (" + datumText(s.wann) + ")."
-      + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + gewText(uid, s.allzeit, true) + " (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
+  const ohne = nurWdh(uid), wert = (w) => (ohne ? kgText(w) + " " + wdhEinheit(uid) : gewText(uid, w, true));
+  return klappTeil("stagnation", "Seit " + s.seit + " Trainings " + (istHilfe(uid) ? "kein Fortschritt" : ohne ? "kein neuer Bestwert" : "kein neues Maximum") + (s.bereich ? " bei " + s.bereich : ""), "Was jetzt oft hilft", () => h("section", { class: "karte stapel hinweis-karte", "data-k": "stagnation" },
+    h("p", { class: "klein" }, istHilfe(uid) ? "Dein bestes Training der letzten " + s.tage / 7 + " Wochen war am " + datumText(s.wann) + "." + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:" : (ohne ? "Bester Satz der letzten " : "Bestes geschätztes Maximum der letzten ") + s.tage / 7 + " Wochen: " + wert(s.best) + " (" + datumText(s.wann) + ")."
+      + (s.allzeit > s.best * 1.005 ? " Allzeit-Rekord: " + wert(s.allzeit) + " (" + datumText(s.allzeitWann) + ")." : "") + (s.ort ? " Ort: " + s.ort + "." : "") + " Das ist normal und kein Grund zur Sorge. Was oft hilft:"),
     h("ul", { class: "tipp-liste klein" },
-      h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, " + (istHilfe(uid) ? "10 Prozent mehr Hilfe" : "Gewicht 10 Prozent runter") + ". Danach geht es meist weiter."),
+      h("li", null, h("strong", null, "Eine leichtere Woche: "), "gleiche Übungen, etwa die Hälfte der Sätze, " + (istHilfe(uid) ? "10 Prozent mehr Hilfe" : ohne ? "keinen Satz bis ganz ans Ende" : "Gewicht 10 Prozent runter") + ". Danach geht es meist weiter."),
       h("li", null, h("strong", null, "Anderer Wiederholungsbereich: "), "zum Beispiel 4 Wochen 5 bis 8 statt 8 bis 12. Für Muskelaufbau wirkt das ähnlich."),
       h("li", null, h("strong", null, "Eine Variante: "), "etwa Kurzhantel statt Langhantel, oben bei den Varianten."),
       h("li", null, h("strong", null, "Schlaf und Essen: "), "genug Eiweiß (etwa 1,6 g pro kg Körpergewicht) und 7 bis 9 Stunden Schlaf.")),
@@ -391,13 +393,13 @@ function zieleUebersicht() { // ab 3.47: alle Ziele im Fortschritt, Antippen öf
 // Woche im Vergleich (ab 3.48, wie der Wochenbericht bei Strava): diese Woche bis jetzt gegen die letzte Woche bis zum gleichen Zeitpunkt.
 function wochenZahlen(von, bis) {
   const z = { n: 0, saetze: 0, vol: 0, rek: 0 };
-  for (const tr of trainingsNeu()) { if (tr.start < von || tr.start >= bis || tr.mobility) continue; z.n++;
+  for (const tr of trainingsNeu()) { if (tr.start < von || tr.start >= bis) continue; z.n++; if (tr.mobility) continue; /* ab 3.196: Trainings zählen wie oben in den Kennzahlen */
     for (const x of tr.uebungen) for (const s of x.saetze) if (zaehlt(s)) { z.saetze++; if (!istHilfe(x.u)) z.vol += satzVolumen(tr, x.u, s); if (istRekord(x.u, s)) z.rek++; } }
   return z;
 }
 function wochenVergleich() {
   if (karteAus("wochenvergleich")) return null; // ab 3.67 ausblendbar
-  const ab = new Date(montag(jetzt())); ab.setHours(0, 0, 0, 0); const jetztT = jetzt(), w = 7 * 864e5, a = wochenZahlen(ab.getTime(), jetztT + 1), b = wochenZahlen(ab.getTime() - w, jetztT - w + 1);
+  const ab = new Date(montag(jetzt())); ab.setHours(0, 0, 0, 0); const jetztT = jetzt(), woche = (t) => { const d = new Date(t); d.setDate(d.getDate() - 7); return d.getTime(); }, /* ab 3.196: Kalendertage, auch über die Zeitumstellung */ a = wochenZahlen(ab.getTime(), jetztT + 1), b = wochenZahlen(woche(ab), woche(jetztT) + 1);
   if (!a.n && !b.n) return null;
   const tag = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"][new Date().getDay()];
   const zeile = (k, t, x, y, fmt) => { const d = x - y; return h("div", { class: "vergleich-zeile", "data-k": "wv-" + k }, h("span", { class: "leise dehn" }, t), h("strong", { class: "zahl" }, fmt(x)),
@@ -949,8 +951,8 @@ function bestwerteTeil() {
   return h("section", { class: "karte stapel", "data-k": "bestwerte" }, h("h2", null, "Alle Bestwerte"),
     h("div", { class: "best-kopf mini leise" }, h("span", { class: "dehn" }, "Übung"), h("span", null, "Maximum"), h("span", null, "Bester Satz")),
     zeigen.map((r) => h("button", { type: "button", class: "best-zeile", "data-k": "best-" + r.u, onclick: () => zeige("uebung", { id: r.u }) },
-      h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, uebung(r.u).name), h("span", { class: "mini leise" }, datumText(r.wann) + " · schwerstes " + kgText(gewZahl(r.u, r.kg)) + " kg")),
-      h("strong", { class: "zahl" }, kgText(Math.round(gewZahl(r.u, r.e1rm) * 2) / 2)), h("span", { class: "klein zahl" }, satzKurz(r.u, r.satz, true)))),
+      h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, uebung(r.u).name), h("span", { class: "mini leise" }, datumText(r.wann) + " · schwerstes " + gewText(r.u, r.kg))),
+      h("strong", { class: "zahl nowrap" }, gewText(r.u, r.e1rm, true)), h("span", { class: "klein zahl" }, satzKurz(r.u, r.satz, true)))),
     l.length > 5 && !S.bestAlle ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "best-alle", onclick: () => { S.bestAlle = true; render(); } }, "Alle " + l.length + " zeigen") : null);
 }
 

@@ -185,7 +185,35 @@ function leistung(uid, kg, wdh) {
   return Math.max(1, koerper - kg) * (1 + wdh / 30);
 }
 // Rekord eines Satzes: Vor 3.151 gemerkte Rekorde an Assistenzmaschinen galten für mehr Hilfe und zählen nicht.
-const istRekord = (uid, s) => !!s.rekord && (!istHilfe(uid) || s.rekord.every((r) => r === "weniger Hilfe" || r === "Wiederholungen"));
+// ab 3.196: Für gespeicherte Trainings wird der Rekord aus dem Verlauf neu gerechnet (rekordMarken). Der beim Abhaken gemerkte s.rekord stimmte
+// nach Bearbeiten, Löschen, Nachtragen oder Import nicht mehr und gilt nur noch im laufenden Training.
+const istRekord = (uid, s) => { const m = rekordMarken(); if (m.has(s)) return m.get(s);
+  return !!s.rekord && (!istHilfe(uid) || s.rekord.every((r) => r === "weniger Hilfe" || r === "Wiederholungen")); };
+let rekCache = { liste: null, m: new WeakMap() }, rekFrisch = false; // einmal je Durchlauf prüfen, sonst wird die Übersicht mit vielen Trainings träge
+function rekordMarken() { // je Satz: war er damals ein Rekord? Dieselben Regeln wie satzAbhaken, älteste Trainings zuerst
+  if (rekFrisch) return rekCache.m;
+  const liste = trainingsNeu(); rekFrisch = true; queueMicrotask(() => { rekFrisch = false; }); if (rekCache.liste === liste) return rekCache.m;
+  const m = new WeakMap(), stand = new Map();
+  for (let i = liste.length - 1; i >= 0; i--) {
+    const da = new Set();
+    for (const x of liste[i].uebungen) {
+      const k = x.u + "|" + ortVon(x), hilfe = istHilfe(x.u); let r = stand.get(k);
+      if (!r) stand.set(k, (r = { kg: 0, e1rm: 0, vol: 0, min: Infinity, wdh: 0, frueher: false }));
+      for (const s of x.saetze) {
+        let neu = false;
+        if (zaehlt(s)) {
+          const e = e1rm(s.kg, s.wdh);
+          neu = r.frueher && (hilfe ? s.kg < r.min || (s.kg === r.min && s.wdh > r.wdh) : s.kg > 0 && (s.kg > r.kg || e > r.e1rm + 0.01 || s.kg * s.wdh > r.vol));
+          if (s.kg < r.min) { r.min = s.kg; r.wdh = s.wdh; } else if (s.kg === r.min) r.wdh = Math.max(r.wdh, s.wdh);
+          r.kg = Math.max(r.kg, s.kg); r.e1rm = Math.max(r.e1rm, e); r.vol = Math.max(r.vol, s.kg * s.wdh);
+        }
+        m.set(s, neu); if (s.ok) da.add(r);
+      }
+    }
+    for (const r of da) r.frueher = true;
+  }
+  rekCache = { liste, m }; return m;
+}
 /* ab 3.155: Eine Zählregel. Eingetragen wird das Gewicht einer Hantel und die Wiederholungen je Seite. Beim bewegten Gewicht zählt beides mit.
    ab 3.171 (Fabian: „Ja“): Auch ältere und importierte Trainings (ohne tr.je) rechnen so. Nur die Auswertung, gespeichert bleibt alles.
    Wer früher anders eingetragen hat, schaltet es in Einstellungen › Training ab (einst.altJe = false).
@@ -256,12 +284,16 @@ function bereiche(uid, ort, ab) {
 function verlaufUebung(uid, ort, nur) {
   const aus = [];
   for (const tr of trainingsNeu().slice().reverse()) {
-    let best = 0, kg = 0, vol = 0, n = 0; const hilfe = istHilfe(uid); // mit Hilfe: e1rm ist nur der Vergleichswert, kg die wenigste Hilfe
-    for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort) && (!nur || nur.has(x))) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, leistung(uid, s.kg, s.wdh)); kg = hilfe ? (n ? Math.min(kg, s.kg) : s.kg) : Math.max(kg, s.kg); if (!hilfe) vol += s.kg * s.wdh; n++; }
-    if (n) aus.push({ t: tr.start, e1rm: best, kg, vol });
+    let best = 0, kg = 0, vol = 0, n = 0, wdh = 0; const hilfe = istHilfe(uid); // mit Hilfe: e1rm ist nur der Vergleichswert, kg die wenigste Hilfe
+    for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort) && (!nur || nur.has(x))) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, leistung(uid, s.kg, s.wdh)); kg = hilfe ? (n ? Math.min(kg, s.kg) : s.kg) : Math.max(kg, s.kg); if (!hilfe) vol += s.kg * s.wdh; wdh = Math.max(wdh, s.wdh); n++; }
+    if (n) aus.push({ t: tr.start, e1rm: best, kg, vol, wdh });
   }
   return aus;
 }
+// ab 3.196: Ohne Zusatzgewicht (Klimmzüge, Liegestütze) und bei Zeit-Übungen sagt ein „geschätztes Maximum“ in kg nichts (überall 0 kg).
+// Dort zählen die Wiederholungen oder die Zeit des besten Satzes.
+const nurWdh = (uid) => !istHilfe(uid) && (standardBereich(uid).einheit !== "wdh" || !trainingsNeu().some((tr) => tr.uebungen.some((x) => x.u === uid && x.saetze.some((s) => zaehlt(s) && s.kg > 0))));
+const wdhEinheit = (uid) => ({ wdh: "Wdh.", s: "s", min: "min" })[standardBereich(uid).einheit];
 // Steigerung (doppelte Progression): Beim letzten Mal alle Arbeitssätze mit mindestens der Zielzahl geschafft → Gewicht erhöhen.
 // Nächstes Ziel je Übung (doppelte Progression, ab 3.1 mit Rückschritt-Erkennung und machbaren Gewichten). Erst Wiederholungen bis zum oberen Ende
 // des Bereichs, dann das nächste machbare Gewicht und zurück zum unteren Ende. Mehr Wiederholungen wirken für Muskelaufbau ähnlich wie mehr Gewicht

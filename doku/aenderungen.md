@@ -1,5 +1,16 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.196.0: Verlauf und Auswertung durchgespielt
+Alte Trainings geändert, nachgetragen, gelöscht und die Zahlen nachgerechnet (Volumen, Sätze je Muskel, Maximum, Pfund, einseitig, Aufwärmsätze, Wochen- und Jahreswechsel). Behoben:
+- **Rekorde** blieben nach Bearbeiten, Löschen oder Nachtragen stehen bzw. fehlten; importierte Trainings hatten nie welche. Sie werden jetzt aus dem Verlauf gerechnet (`rekordMarken`), gespeicherte Daten bleiben unverändert.
+- **Ohne Zusatzgewicht und Zeit-Übungen** (Klimmzüge, Plank): überall „0 kg“ bzw. „–“ und nach steigenden Wiederholungen „kein neues Maximum“. Jetzt zählen Wiederholungen bzw. Sekunden (Bestwerte, Kurve, Kraft-Liste, Stillstand).
+- **Trainingskalender:** Seit 3.55 hatte jeder Tag einen Rahmen, man sah die Trainingstage schlecht. Am PC nicht mehr riesig; an Tagen mit Mobility öffnet er das Krafttraining.
+- Kurve „Gewicht“ und „Volumen“ erklärt sich selbst (vorher stand dort die Maximum-Formel).
+- Kein „0 kg“ im Verlauf, „3 ×“ zählt Arbeitssätze ohne Aufwärmen, Pfund-Übungen in „Alle Bestwerte“ mit lb.
+- „Woche im Vergleich“ zählt Trainings wie die Kennzahl darüber und stimmt auch bei der Zeitumstellung.
+
+Test: `node tests/auswertung_test.js`.
+
 ## 3.195.0: Steigerung über Monate geprüft
 14 erfundene Nutzer haben 12 bis 16 Wochen genau nach den Vorschlägen der App trainiert (Einsteiger, Fortgeschrittene, schwer/leicht, Urlaub, Stillstand, schlechte Tage, kleine Hanteln, Assistenzmaschine, Pfund, 5 × 5). Behoben:
 - **Kleine Hanteln:** Nach 5 kg × 15 beim Seitheben kamen sofort 7,5 kg (50 Prozent mehr, davon ging noch 1 Wiederholung), monatelang immer wieder. Ist der Schritt so groß, kommen jetzt erst mehr Wiederholungen (höchstens 30), der Tipp sagt bis wann. Bei normalen Schritten ändert sich nichts. Grundlage: Leichte Gewichte mit vielen Wiederholungen bauen ähnlich Muskeln auf wie schwere, ab etwa 30 Prozent des Maximums (Schoenfeld u. a. 2021).

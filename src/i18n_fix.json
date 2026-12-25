@@ -188,5 +188,17 @@
 " Wochen: Fang mit weniger Wiederholungen an als zuletzt. Die Kraft kommt meist schnell zurück.": " weeks: start with fewer reps than last time. Strength usually comes back quickly.",
 "Leichte Woche: etwas weniger Gewicht und mit viel Luft aufhören. Danach geht es normal weiter.": "Deload week: a little less weight, and stop with plenty left in the tank. After that it's back to normal.",
 "McMaster u. a. 2013, Halonen u. a. 2024": "McMaster et al. 2013, Halonen et al. 2024",
-"Schoenfeld u. a. 2021": "Schoenfeld et al. 2021"
+"Schoenfeld u. a. 2021": "Schoenfeld et al. 2021",
+"Ohne Gewicht: bester Satz.": "Without weight: best set.",
+"Die meisten Wiederholungen in einem Satz, je Training.": "Most reps in a single set, per workout.",
+"Die längste Zeit in einem Satz, je Training.": "Longest time in a single set, per workout.",
+"Das schwerste Gewicht je Training.": "Heaviest weight per workout.",
+"Gewicht × Wiederholungen, alle Arbeitssätze je Training zusammen.": "Weight × reps, all working sets per workout added up.",
+"So wie eingetragen, also ohne zu verdoppeln.": "As you entered it, so not doubled.",
+"Bestes Training": "Best workout",
+"Längste Zeit": "Longest time",
+"kein neuer Bestwert": "no new best",
+"Trainings kein neuer Bestwert": "workouts without a new best",
+"Bester Satz der letzten ": "Best set of the last ",
+"keinen Satz bis ganz ans Ende": "no set all the way to failure"
 }

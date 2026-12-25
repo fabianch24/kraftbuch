@@ -538,8 +538,10 @@ h2.abschnitt { font-size: .9375rem; color: var(--leise); margin: 6px 2px -4px; }
 [hidden] { display: none !important; }
 /* Kalender und Muskelkarte (ab 3.17) */
 .kal-raster { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.kal-raster { width: 100%; max-width: 420px; margin-inline: auto; } /* ab 3.196: am PC nicht riesig */
 .kal-kopf { font-size: .75rem; font-weight: 650; color: var(--leise); padding-bottom: 2px; }
 .kal-tag { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: .875rem; font-variant-numeric: tabular-nums; border: 0; background: none; color: var(--tinte); padding: 0; }
+button.kal-tag { cursor: pointer; }
 .kal-tag.leer { visibility: hidden; }
 .kal-tag.an { background: var(--blau); color: var(--auf-blau); font-weight: 700; } /* ab 3.100 Akzentton statt festem Blau */
 .kal-tag.an.mob { background: #34c759; }
@@ -1165,8 +1167,9 @@ h2.abschnitt:has(+ .post-raster), h2.abschnitt:has(+ [data-k=raster-leer]) { mar
 
 /* Trainingszeiten im Kalender (ab 3.55) */
 .kal-tage { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.kal-tag { border: 1px solid var(--linie-2); background: none; color: inherit; font: inherit; font-weight: 600; border-radius: 10px; padding: 8px 0; cursor: pointer; }
-.kal-tag[aria-pressed="true"] { background: var(--blau); border-color: var(--blau); color: var(--auf-blau); }
+/* ab 3.196: nur die Tagewahl für Trainingszeiten. Ohne .kal-tage davor bekam seit 3.55 jeder Tag im Trainingskalender einen Rahmen. */
+.kal-tage .kal-tag { border: 1px solid var(--linie-2); background: none; color: inherit; font: inherit; font-weight: 600; border-radius: 10px; padding: 8px 0; cursor: pointer; aspect-ratio: auto; }
+.kal-tage .kal-tag[aria-pressed="true"] { background: var(--blau); border-color: var(--blau); color: var(--auf-blau); }
 .kal-zeit { gap: 10px; align-items: center; }
 .kal-zeit input { max-width: 180px; min-width: 8.5em; } /* ab 3.79: 12-Stunden-Anzeige passte nicht */
 
