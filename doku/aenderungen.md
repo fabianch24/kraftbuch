@@ -1,5 +1,23 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.204.0: Alles nach der Nacht zusammen geprüft
+
+- **Dips und Liegestütze** waren seit 3.200 durch einen Kommentar versehentlich aus den eigenen Übungen der App gefallen: sie kamen nur noch aus dem Katalog (anderer Name, vor dem Laden „Unbekannte Übung“).
+- **Zusammenlegen** nimmt jetzt auch den Gewichtsschritt der Übung mit (vorher schlug die App danach wieder Gewichte vor, die es am Gerät nicht gibt).
+- „Alle Bestwerte“: Zahlen wie 253,5 kg brechen nicht mehr um. Profil ohne Anmeldung heißt auf Englisch „Profile“.
+- Geprüft und für gut befunden: Update von 3.150 und 3.185 mit 1,5 Jahren Training und laufendem Training (kein Feld verändert, auch über den Service Worker), Tempo und Höhe des Trainings wie 3.185.
+
+## 3.203.0: Eigene Änderungen bleiben im neuen Plan
+
+- Wer einen neuen Plan erstellt, behält nicht mehr nur getauschte Übungen: bei gleich benannten Tagen auch hinzugefügte und entfernte Übungen, Sätze, Wiederholungen, Pausen, Supersätze, Reihenfolge, Tagesname und Notiz.
+- Bei anderer Tageszahl wandern Wiederholungen und Pausen mit der Übung. Was nicht eindeutig passt, steht vor dem Übernehmen unter „Nicht im neuen Plan“. Nur Kurzhanteln bringt nichts Unpassendes mit, ein kürzeres Training keine zusätzlichen Sätze.
+- „Mein Plan“ hat „Alten Plan zurückholen“ (auch zwischen Geräten und in der Sicherung). Wer nichts geändert hat, sieht keinen Unterschied.
+
+## 3.202.0: Gewichtsschritt je Übung
+
+- Im „…“-Menü der Übung: „Gewichtsschritt hier“. Für Kabelzug und Maschinen mit 5-, 7- oder 10-kg-Stufen; vorher schlug die App dort Gewichte vor, die es nicht gibt.
+- Vorschläge, Aufwärmsätze, Plus/Minus und Startgewicht richten sich danach; leer = wie bisher.
+
 ## 3.201.0: „Nur Kurzhanteln“ beim Plan
 
 - „Plan erstellen“ › „Anpassen“ › Ausstattung: Studio (wie bisher) oder Nur Kurzhanteln (mit Bank und Übungen am Boden).

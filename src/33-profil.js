@@ -119,7 +119,7 @@ function viewProfil() {
   const meine = ich ? ((S.feed || {}).posts || []).filter((p) => p.uid === ich.uid || postBegleitet(p, ich.uid)) : []; // ab 3.111: auch Beiträge, in denen man als Begleitung markiert ist
   const freunde = ((S.freunde || {}).liste || []);
   return [h("header", { class: "kopf profil-kopf" },
-      h("div", { class: "zeile" }, h("h1", { class: "dehn titel-klein", translate: "no" }, ich ? meinName() : "Profil"),
+      h("div", { class: "zeile" }, h("h1", { class: "dehn titel-klein", translate: ich ? "no" : null }, ich ? meinName() : "Profil"),
         h("button", { type: "button", class: "symbol-knopf", "data-k": "profil-menue", "aria-label": "Menü", title: "Menü", onclick: profilMenue }, ic("menue"))),
       h("div", { class: "profil-oben" },
         h("button", { type: "button", class: "profil-bild-knopf", "data-k": "profil-bild-oben", "aria-label": "Profil bearbeiten", onclick: () => { S.dialog = { art: "profil" }; render(); } }, ich ? avatarVon(meinName(), "gross", ich.uid) : h("span", { class: "avatar gross", "aria-hidden": "true" }, ic("person"))),

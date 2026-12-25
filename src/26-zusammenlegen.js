@@ -57,7 +57,8 @@ function uebungZusammenlegen(id, zu) {
   if (!e || e.weg || istUmgezogen(id) || zu === id || unbekannteUebung(zu)) return false;
   // Einstellungen je Übung: nur ergänzen, was bei der anderen fehlt, und merken, damit Trennen es wieder herausnimmt
   const dazu = {}, neuDort = !uebungZaehlen(zu).trainings;
-  for (const f of ["fav", "ziele", "lb"]) { const w = (E[f] || {})[id]; if (w && !(E[f] || {})[zu] && (f !== "lb" || neuDort)) { dazu[f] = w; E[f] = { ...E[f], [zu]: w }; E.t = jetzt(); } }
+  // ab 3.204: auch der Gewichtsschritt zieht um, sonst schlug die App danach wieder Gewichte vor, die es am Gerät nicht gibt. Nur bei gleicher Einheit.
+  for (const f of ["fav", "ziele", "lb", "schrittJe"]) { const w = (E[f] || {})[id]; if (w && !(E[f] || {})[zu] && (f !== "lb" || neuDort) && (f !== "schrittJe" || istLb(id) === istLb(zu))) { dazu[f] = w; E[f] = { ...E[f], [zu]: w }; E.t = jetzt(); } }
   e.zu = zu; e.dazu = dazu; e.t = nachStand(e); sichern(); return true;
 }
 function uebungTrennen(id) {

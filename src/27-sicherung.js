@@ -50,7 +50,7 @@ function einstAusSicherung(E, D) {
     if (k === "t" || d === undefined) continue;
     const l = E[k]; let w = l;
     if (["kiOk", "regelnOk", "freundeSicht"].includes(k)) w = neuer ? d : l;
-    else if (["lb", "fav", "ziele", "smOrte", "ort"].includes(k) && istEintrag(d)) w = neuer ? { ...(l || {}), ...d } : { ...d, ...(l || {}) };
+    else if (["lb", "fav", "ziele", "smOrte", "ort", "schrittJe"].includes(k) && istEintrag(d)) w = neuer ? { ...(l || {}), ...d } : { ...d, ...(l || {}) };
     else if (l === undefined || gleich(l, EINST_START[k]) || neuer) w = d;
     if (w !== undefined && !gleich(w, l)) { E[k] = w; anders = true; }
   }

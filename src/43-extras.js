@@ -1376,14 +1376,14 @@ function favKnopf(id) {
 
 // ab 3.117: Vorlage duplizieren (zum Abwandeln, z. B. Push A → Push B). Kopie ohne Planzugehörigkeit, Name + „(Kopie)“.
 function vorlageDuplizieren(v) {
-  const id = neueId(), kopie = JSON.parse(JSON.stringify(v)); kopie.id = id; kopie.name = (v.name + " (Kopie)").slice(0, 40); kopie.t = jetzt(); delete kopie.plan; delete kopie.weg;
+  const id = neueId(), kopie = JSON.parse(JSON.stringify(v)); kopie.id = id; kopie.name = (v.name + " (Kopie)").slice(0, 40); kopie.t = jetzt(); delete kopie.plan; delete kopie.basis; delete kopie.weg;
   S.db.vorlagen[id] = kopie; sichern(); S.hinweis = "Kopie angelegt."; zeige("vorlage", { id });
 }
 
 // ab 3.119 (Nachtschicht, Vorbild JEFIT): optionale Plus-/Minus-Knöpfe unter dem Gewicht (Einstellungen › „Plus- und Minus-Knöpfe“, `einst.plusMinus`).
 // Schritt = Gewichtssprung der Übung (`gewichtsSchritt`); Ausgangswert ist das Feld, sonst der Vorschlag. In Pfund-Übungen ändert er das Pfundfeld um 5 lb.
 function gewichtSchritte(x, xi, s, si, v) {
-  const lb = istLb(x.u), u = uebung(x.u), schritt = lb ? 5 : gewichtsSchritt(u.geraet) || 2.5;
+  const lb = istLb(x.u), u = uebung(x.u), schritt = lb ? (eigenerSchritt(x.u) ? kgZuLb(eigenerSchritt(x.u)) : 5) : gewichtsSchritt(u.geraet, x.u) || 2.5;
   const aendern = (r) => {
     const kg0 = s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? zahl(v.kg) : 0, anz0 = lb ? kgZuLb(isFinite(kg0) ? kg0 : 0) : (isFinite(kg0) ? kg0 : 0);
     const neu = Math.max(0, Math.round((anz0 + r * schritt) * 100) / 100); s.kg = lb ? String(lbZuKg(neu)) : String(neu);

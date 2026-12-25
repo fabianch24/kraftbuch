@@ -1178,6 +1178,7 @@ function dialog() {
       h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Wiederholungsbereich" }, [[3, 5], [5, 8], [6, 10], [8, 12], [10, 15], [15, 20]].map(([a, b]) => h("button", { type: "button", "data-k": "bereich-" + a + "-" + b, "aria-pressed": x.ziel === a && (x.bis || a) === b ? "true" : "false", onclick: () => { x.ziel = a; x.bis = b; sichern(); render(); } }, a + "–" + b))),
       sch ? h("div", { class: "stapel eng", "data-k": "scheiben" }, h("p", { class: "klein leise" }, "Scheiben pro Seite für " + kgText(sch.einheit === "lb" ? kgZuLb(w) : w) + " " + sch.einheit + " (" + (u.geraet === "sz" ? "SZ-Stange " : "Stange ") + kgText(sch.stange) + " " + sch.einheit + "): " + (sch.seite.length ? sch.seite.map(kgText).join(", ") : "keine") + (sch.rest ? ". " + kgText(sch.rest) + " " + sch.einheit + " lassen sich nicht genau stecken." : "")), scheibenBild(sch)) : null,
       u.geraet === "sm" ? multipresseFeld(x.u) : null, // ab 3.165
+      u.geraet !== "kg" && standardBereich(x.u).einheit !== "min" ? schrittFeld(x.u) : null, // ab 3.202
       knopf("Aufwärmsatz hinzufügen", () => { aufwaermen(D.xi); S.dialog = null; render(); }, "ue-aufwaermen", "zweit breit"),
       knopf("Übung tauschen", () => { S.dialog = { art: "wahl", fuer: "tausch", xi: D.xi, gew: [], gruppe: u.gruppe, einzeln: true }; render(); }, "ue-tauschen", "zweit breit"),
       x.ss ? knopf("Supersatz lösen", () => { S.dialog = null; supersatz(D.xi, false); }, "ue-supersatz-weg", "zweit breit")
@@ -1241,6 +1242,17 @@ function stangenFeld(titel, k, wert, platz, einheit, setzen) {
       onchange: (e) => { const t = e.target.value.trim(), n = zahl(t); if (t && !(n >= 0 && n <= (einheit === "lb" ? 220 : 100))) { S.hinweis = "Trag ein Gewicht zwischen 0 und " + (einheit === "lb" ? 220 : 100) + " " + einheit + " ein."; return render(); }
         setzen(t ? n : null); S.db.einst.t = jetzt(); sichern(); render(); } }),
     h("span", { class: "leise" }, einheit));
+}
+// ab 3.202: kleinster Gewichtssprung dieser Übung. Leer = wie die Geräteart. Vorschläge, Aufwärmsätze und Plus/Minus richten sich danach.
+function schrittFeld(uid) {
+  const E = S.db.einst, lb = istLb(uid), eigen = eigenerSchritt(uid), g = uebung(uid).geraet, einheit = lb ? "lb" : "kg", ue = () => { const o = { ...(E.schrittJe || {}) }; delete o[uid]; return o; };
+  const ohne = () => { const alt = E.schrittJe; E.schrittJe = ue(); const s = gewichtsSchritt(g, uid); E.schrittJe = alt; return s; };
+  return h("div", { class: "stapel eng" }, h("label", { class: "stangen-feld" }, h("span", { class: "dehn" }, "Gewichtsschritt hier"),
+    h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "ue-schritt", "aria-label": "Gewichtsschritt dieser Übung in " + einheit, value: eigen ? kgEingabe(lb ? kgZuLb(eigen) : eigen) : "", placeholder: kgText(lb ? 5 : ohne()), maxlength: 5,
+      onchange: (e) => { const t = e.target.value.trim(), n = zahl(t); if (t && !(n >= 0.25 && n <= 50)) { S.hinweis = "Trag einen Schritt zwischen 0,25 und 50 ein."; return render(); }
+        const o = ue(); if (t) o[uid] = lb ? lbZuKg(n) : n; E.schrittJe = o; E.t = jetzt(); sichern(); render(); } }),
+    h("span", { class: "leise" }, einheit)),
+    h("p", { class: "mini leise" }, "Springt das Gerät in anderen Stufen, zum Beispiel 5 kg? Dann passen die Vorschläge dazu."));
 }
 // Multipresse der Übung: gehört zum Gym/Gerät der Übung, wenn eines eingetragen ist, sonst gilt sie überall.
 function multipresseFeld(uid) {

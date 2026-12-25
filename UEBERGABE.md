@@ -37,6 +37,9 @@ Android- und iPhone-App liegen in `huelle/` (Capacitor 9). Vor Arbeit daran [hue
 - Nach Änderungen an Pause, Zurück, Teilen oder Speichern auch `node tests/huelle_test.js` laufen lassen.
 
 ## Stand
+- 25.12.: 3.204.0 = Gesamtprüfung nach der Nacht (Update von 3.150/3.185, Zusammenspiel, Geräte, Safari-Engine): behoben Dips/Liegestütze auskommentiert (nie //-Kommentar vor Code in dieselbe Zeile), Gewichtsschritt beim Zusammenlegen, Umbruch bei Bestwerten, „Profil“ auf Englisch. Sonst nichts gefunden.
+- 25.12.: 3.203.0 = neuer Plan behält eigene Änderungen (`planEigenes`, `eigenesAnwenden`, `planZurueckholen` in src/37-plan.js). Jeder Plantag merkt sich in `v.basis` den Vorschlag der App; neue Felder an Vorlagen-Übungen in `EIGEN_FELDER` eintragen. Der alte Plan liegt in `S.db.plan.vorher` (eine Stufe). Test: `node tests/plan_test.js`.
+- 25.12.: 3.202.0 = Gewichtsschritt je Übung (`einst.schrittJe[uid]` in kg, `schrittFeld` in src/30-ansichten.js). Wer Gewichte rundet, gibt `uid` an `gewichtsSchritt(g, uid)` bzw. `naechstesGewicht` mit.
 - 25.12.: 3.201.0 = „Nur Kurzhanteln“ (Koordinator, unter „Anpassen“): `passtDaheim`/`DAHEIM_BODEN` in src/37-plan.js; neue Bodenübungen dort eintragen.
 - 25.12.: 3.200.0 = Erster Eindruck mit leerem Speicher. `ganzNeu()` klappt die Start-Vorlagen ein (Tests: erst `vorlagen-auf`). Eigene Geräte ohne Bild stehen in `UEBUNGEN` (src/10-kern.js).
 - 25.12.: 3.199.0 = Einstellungen und Sicherung durchgespielt. Sicherung liegt in src/27-sicherung.js; neue Sammlung oder neues Pflichtfeld in `SICHER_PRUEFEN` mitziehen, Sätze mit Zahlen mit `zwei(de, en)`. Test: `node tests/sicherung_test.js`.

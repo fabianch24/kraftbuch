@@ -1,12 +1,19 @@
 # Ideenliste Kraftbuch (nach Nutzen geordnet)
 
-Stand 25.12.2026, Version 3.195.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
+Stand 25.12.2026, Version 3.204.0. Grundlage: Vergleich mit Hevy, Strong, Alpha Progression, Fitbod, Boostcamp und JEFIT (Quellen unten) und Durchläufe im Browser als neuer Nutzer und mit 1,5 Jahren Testdaten. Ein Punkt nach dem anderen, jeden ganz fertig. Erledigtes hier streichen und in aenderungen.md eintragen.
 
 ## Als Nächstes
 Aus der zweiten Runde Nutzerstimmen (24.12., abends), nach Nutzen. Die Notiz vom letzten Mal ist mit 3.180, die feste Notiz je Vorlage mit 3.182, das Zusammenlegen eigener Übungen mit 3.186 erledigt.
 
 1. **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
 - Adduktoren und Unterarme zählen nicht in „Sätze pro Muskel“; zwei weitere Zeilen dort würden es voller machen.
+- Auf Englisch werden eigene Übungs- und Tagesnamen in Listen teilweise mitübersetzt („Testzug am Turm“ → „Testzug on Turm“). Nur Kosmetik, betrifft nur die englische Ansicht (aus der Gesamtprüfung 3.204).
+
+Dritte Runde (25.12., Videos und Foren): **Gewichtsschritt je Übung** ist mit 3.202 erledigt (Kabelzug und Maschinen mit 5- oder 7-kg-Stufen). Klein und offen:
+- **Gewicht ans Gerät anpassen, ohne dass man suchen muss:** Der Schritt steht im „…“-Menü. Falls ihn keiner findet: einmaliger Hinweis, wenn jemand ein vorgeschlagenes Gewicht an Kabelzug oder Maschine überschreibt (Vermutung, nicht belegt).
+- **Grundgewicht eines Geräts** (z. B. Schlitten der Beinpresse): ein Forenwunsch, ändert die Zahlen in Verlauf und Kurven, Nutzen klein.
+
+Runde 3 bewusst nicht: Effort je Übung statt je Satz („zu schwer / ok / zu leicht“, die App hat Reserve je Satz), erzwungene und halbe Wiederholungen (selten, ein Feld mehr je Satz), Grundform „eine Zeile je Übung“ (Sätze einzeln sind Grundlage der Steigerung), Gewichte je Seite getrennt (voller, Zählregel reicht). Schon vorhanden: Änderungen nach dem Training in die Vorlage übernehmen, Scheibenrechner, Übung tauschen, Trainingsdauer bei vergessenem Beenden.
 
 Nicht übernommen: Video je Satz und Erholungs-Schätzung je Muskel (viel Aufwand, wenig belegt), Apple-Watch (erst mit der Store-App).
 
@@ -29,7 +36,6 @@ Geprüft am 24.12. ohne weiteren Fund: Geschwindigkeit mit 1200 Trainings (vierf
 - Training: je Übung eine eigene Zeile für Variante und Notiz; bei nur selten gewechselter Variante könnte sie ins „…“-Menü (Fabian hat die Auswahl gewollt, erst fragen).
 
 ## Nur bei Bedarf
-- Neuer Plan übernimmt nur getauschte Übungen. Selbst hinzugefügte Übungen, Sätze und Pausen an den alten Tagen gehen verloren (beim Durchspielen 3.197 gesehen).
 - Körpermaße mit Kurve, Hinweis bei Lauf-Rekord: Nutzen erst, wenn jemand Maße einträgt bzw. oft läuft.
 
 ## Erst mit der Store-App
@@ -67,5 +73,6 @@ Fachleute-Zahlen dazu, warum Leute aufhören, waren in den gefundenen Artikeln o
 - Hevy, was Nutzer wünschten und Hevy im Herbst 2026 lieferte (Notizen auf drei Ebenen): https://www.hevyapp.com/community-updates/october-26/
 - Strong, Bewertungen (Notizen vom letzten Mal, Übungen zusammenführen und umbenennen): https://justuseapp.com/en/app/464254577/strong-workout-tracker-gym-log/reviews
 - Hevy aus Sicht eines Mitbewerbers: https://mesostrength.com/blog/hevy-app-review
+- Runde 3 (abgerufen 25.12.2026): Gewichtsstufen am Kabelzug und Grundgewicht https://forum.lifters-lounge.com/viewtopic.php?t=5400 · Hevy, App-Store-Bewertungen (neues Gewicht in weitere Sätze) https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350?see-all=reviews&platform=iphone · Videos (mit kostenlosem Modell ausgewertet, ungeprüft): Boostcamp/Hevy/Strong https://www.youtube.com/watch?v=AjRXz5ApQ2A, Alpha Progression https://www.youtube.com/watch?v=iOvSGPjX9SM, Papier-Logbuch https://www.youtube.com/watch?v=-PAHyxJd_tU und https://www.youtube.com/watch?v=Zc1O51pBMlc, Eintragen in einer Zeile oder je Satz https://www.youtube.com/watch?v=n4jSzebDK6A
 - Doppelte Übungen zusammenlegen, Wunsch bei ABC Trainerize (Verlauf, Bestwerte und Pläne sollen mitziehen): https://ideas.abcfitness.com/forums/167887-coach-trainer-abc-trainerize/suggestions/50784086-merge-exercises-in-exercise-library
 - Ältere Auswertung: doku/nachtschicht.md
