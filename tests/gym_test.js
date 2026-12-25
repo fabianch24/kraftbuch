@@ -97,7 +97,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
     ok(!!(await p.$(k('timer'))) && /2:(2\d|30)/.test(await p.textContent(k('timer-zeit'))), 'Nach dem Haken läuft die Pause der Vorlage (2:30)');
     ok(await p.getAttribute(k('kg-0-1'), 'placeholder') === '60' && await p.getAttribute(k('wdh-0-1'), 'placeholder') === '8', 'Nächster Satz schlägt 60 × 8 vor');
     { await p.click(k('ue-menue-0'));
-      ok(!(await p.$(k('ue-hoch'))) && !(await p.$(k('ue-runter'))) && !!(await p.$(k('ue-tipp'))) && (await layout(p)).length === 0, 'Im Übungsmenü keine Nach-oben/unten-Punkte mehr, nur ein Tipp (ab 3.111)');
+      ok(await p.$$eval(k('ue-schieben'), (e) => e.length === 1 && e[0].offsetWidth <= 1) && !!(await p.$(k('ue-tipp'))) && (await layout(p)).length === 0, 'Im Übungsmenü keine sichtbaren Nach-oben/unten-Punkte, nur ein Tipp (ab 3.111, 3.194 nur für Tastatur/Vorlesen)');
       await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.render(); }); }
     ok(await p.getAttribute(k('kg-0-2'), 'placeholder') === '60', 'Auch der übernächste Satz schlägt 60 kg vor');
     await satz(p, 0, 1); await satz(p, 0, 2);

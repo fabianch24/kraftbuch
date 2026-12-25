@@ -369,6 +369,22 @@ function ziehenStart(e, liste, von, verschieben) {
   knopfEl.addEventListener("pointermove", bewegen); knopfEl.addEventListener("pointerup", ende); knopfEl.addEventListener("pointercancel", ende);
 }
 const umstellen = (a, von, zu) => { if (zu < 0 || zu >= a.length || zu === von) return false; a.splice(zu, 0, a.splice(von, 1)[0]); return true; };
+// ab 3.194: Verschieben ohne Langdruck (Tastatur, Vorlesefunktion). d = -1 hoch, 1 runter. Ein Supersatz bleibt zusammen:
+// innerhalb tauschen die beiden den Platz, über den Rand hinaus wandert der ganze Block. Gibt die neue Stelle zurück oder null.
+function uebungSchieben(a, i, d) {
+  const x = a[i], gleich = (p, q) => p && q && p.ss && p.ss === q.ss; if (!x) return null;
+  if (gleich(x, a[i + d])) { umstellen(a, i, i + d); return i + d; }
+  let von = i, bis = i; while (gleich(a[von - 1], x)) von--; while (gleich(a[bis + 1], x)) bis++;
+  let j = d < 0 ? von - 1 : bis + 1; if (!a[j]) return null;
+  while (gleich(a[j + d], a[j])) j += d;
+  const block = a.splice(von, bis - von + 1); a.splice(d < 0 ? j : j - block.length + 1, 0, ...block); return a.indexOf(x);
+}
+function schiebeKnopf(xi, d) {
+  const a = S.aktiv.uebungen, geht = uebungSchieben([...a], xi, d) != null;
+  return h("button", { type: "button", class: "knopf zweit breit", "data-k": d < 0 ? "ue-hoch" : "ue-runter", "aria-disabled": geht ? "false" : "true", onclick: () => {
+    const x = a[xi], neu = uebungSchieben(a, xi, d); if (neu == null) return;
+    S.dialog.xi = neu; S.rirFrage = null; sichern(); render(); ansage(uebung(x.u).name + " ist jetzt Nummer " + (neu + 1) + " von " + a.length); } }, d < 0 ? "Nach oben" : "Nach unten");
+}
 // ab 3.31 (Fabian: „Notizen je Übung, z. B. Sitzposition, die bei jedem Workout mitkommen, freiwillig“): eine dauerhafte Notiz je Übung (S.db.notizen[uebungsId]),
 // gehört zur Übung und nicht zum Training, erscheint in jedem Training und in der Übungsansicht, leer lassen ist erlaubt
 // ab 3.32 (Fabian: „ein Icon drücken, dann taucht es als Sticky Note auf“): im Training ein Notiz-Symbol neben dem Menü, das eine gelbe Haftnotiz auf- und zuklappt.
@@ -1107,7 +1123,8 @@ function dialog() {
     inhalt = postenDialog(D, zu); if (!inhalt) { S.dialog = null; return null; }
   } else if (D.art === "uemenue") {
     const x = S.aktiv.uebungen[D.xi], u = uebung(x.u), w = arbeitsGewicht(x), sch = hatStange(u.geraet) && w > 0 ? scheibenFuer(w, u.geraet, x.u) : null;
-    // ab 3.111 (Fabian): Verschieben nur noch per Langdruck auf die Übung (sortierWarten in 43-extras.js), keine Menüpunkte mehr
+    // ab 3.111 (Fabian): Verschieben per Langdruck auf die Übung (sortierWarten in 43-extras.js), keine sichtbaren Menüpunkte mehr.
+    // ab 3.194: „Nach oben/unten“ gibt es nur für Tastatur und Vorlesefunktion (nur-tastatur: sichtbar erst, wenn der Fokus darauf liegt)
     inhalt = [h("h2", null, u.name),
       h("p", { class: "klein leise" }, "Wiederholungsbereich"),
       h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Wiederholungsbereich" }, [[3, 5], [5, 8], [6, 10], [8, 12], [10, 15], [15, 20]].map(([a, b]) => h("button", { type: "button", "data-k": "bereich-" + a + "-" + b, "aria-pressed": x.ziel === a && (x.bis || a) === b ? "true" : "false", onclick: () => { x.ziel = a; x.bis = b; sichern(); render(); } }, a + "–" + b))),
@@ -1123,6 +1140,7 @@ function dialog() {
       h("div", { class: "segment", role: "group", "aria-label": "Pause" }, [60, 90, 120, 180, 240].map((s) => h("button", { type: "button", "aria-pressed": pauseVon(x) === s ? "true" : "false", onclick: () => { x.pause = s; for (const y of x.saetze) delete y.pause; sichern(); render(); } }, uhr(s)))),
       h("p", { class: "klein leise", "data-k": "ue-pause-tipp" }, x.saetze.some((s) => s.pause) ? "Einzelne Sätze haben eine eigene Pause. Eine Wahl hier gilt wieder für alle." : "Nur für einen Satz: auf die Satznummer tippen."), // ab 3.158
       S.aktiv.uebungen.length > 1 ? h("p", { class: "klein leise", "data-k": "ue-tipp" }, "Tipp: Zum Verschieben die Übung lange gedrückt halten.") : null,
+      S.aktiv.uebungen.length > 1 ? h("div", { class: "stapel eng nur-tastatur", "data-k": "ue-schieben" }, schiebeKnopf(D.xi, -1), schiebeKnopf(D.xi, 1)) : null,
       knopf("Übung entfernen", () => { uebungWeg(D.xi); S.dialog = null; render(); }, "ue-weg", "rot breit"), knopf("Schließen", zu, "ue-zu", "text-knopf breit")];
   } else if (D.art === "mit") {
     const tr = D.id === "aktiv" ? S.aktiv : S.db.trainings[D.id]; if (!tr) { S.dialog = null; return null; }

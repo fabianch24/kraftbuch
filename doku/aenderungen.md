@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.194.0: Übungen auch ohne langes Drücken verschieben
+- Mit Tastatur oder Vorlesefunktion gibt es im „…“-Menü der Übung „Nach oben“ und „Nach unten“ (beim Antippen unsichtbar, Langdruck bleibt). Ein Supersatz bleibt dabei zusammen.
+
 ## 3.193.0: Bedienbar mit Tastatur, Vorlesefunktion und großer Schrift
 - Beim Bedienen mit Tastatur oder Vorlesefunktion bleibt die Stelle jetzt erhalten (vorher sprang sie nach jedem Knopf an den Anfang).
 - Fenster bekommen den Fokus, dahinter ist gesperrt, Esc schließt sie.

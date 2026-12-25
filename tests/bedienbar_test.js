@@ -23,6 +23,20 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(await p.evaluate(() => !!document.activeElement.closest('[role=dialog]') && document.querySelector('main').inert), 'Fenster bekommt den Fokus, dahinter ist gesperrt');
   await p.keyboard.press('Escape');
   ok(!(await p.$('[role=dialog]')) && await fokus() === 'ue-menue-0', 'Esc schließt das Fenster, Fokus zurück auf den Knopf');
+  // Verschieben per Tastatur: Supersatz bleibt zusammen, Fokus bleibt
+  const folge = () => p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u));
+  const start = await folge();
+  await taste('ue-menue-0');
+  ok(await p.$eval(k('ue-schieben'), (e) => e.offsetWidth <= 1), 'Verschiebe-Knöpfe sind ohne Tastaturfokus unsichtbar');
+  await taste('ue-runter');
+  ok((await folge())[1] === start[0] && await fokus() === 'ue-runter' && await p.$eval(k('ue-schieben'), (e) => e.offsetWidth > 100), 'Nach unten verschiebt, Fokus bleibt, Knöpfe sichtbar');
+  await taste('ue-hoch');
+  ok((await folge()).join() === start.join(), 'Nach oben stellt die Reihenfolge wieder her');
+  await p.keyboard.press('Escape');
+  const ss = await p.evaluate(() => { const a = [..."abcd"].map((n) => ({ n, ss: n === "b" || n === "c" ? "s" : undefined })), f = () => a.map((x) => x.n).join(""), r = [];
+    for (const [n, d] of [["a", 1], ["a", -1], ["b", 1], ["b", 1], ["c", -1]]) { window.__kb.uebungSchieben(a, a.findIndex((x) => x.n === n), d); r.push(f()); } return r.join(" "); });
+  ok(ss === "bcad abcd acbd adcb acbd", 'Supersatz wandert als Block (' + ss + ')');
+
   await p.fill(k('kg-0-0'), '60'); await p.focus(k('wdh-0-0')); await p.keyboard.type('8'); await p.keyboard.press('Tab'); await p.keyboard.press('Enter');
   ok(await fokus() === 'ok-0-0' && await p.getAttribute(k('ok-0-0'), 'aria-pressed') === 'true', 'Nach dem Abhaken per Tastatur bleibt der Fokus auf dem Haken');
   ok(await p.getAttribute(k('rir-0-0-2'), 'aria-label') === '2 Wiederholungen übrig', 'Die Reserve-Knöpfe sagen, was die Zahl bedeutet');
