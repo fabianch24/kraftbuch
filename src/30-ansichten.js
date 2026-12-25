@@ -337,7 +337,8 @@ function viewStart() {
       h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "weiss")));
   return [
     h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training")),
-    ...(breit() && !ganzNeu() ? [leichtKarte(true), spalten([wochenKarte(), ...(mitPlan ? [planTeil, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()] : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]), neuKarte(), laufStartKnopf(), einHinweis(speicherKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte())],
+    fremdKarte(),
+    ...(breit() && !ganzNeu() ? [leichtKarte(true), spalten([wochenKarte(), ...(mitPlan ? [planTeil, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()] : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]), neuKarte(), laufStartKnopf(), einHinweis(speicherKarte(), handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte())],
       [erholungKarte(), ...vorlagenTeil(vorlagen, mitPlan, false), h("div", { class: "neben" }, essenTeil(), mobilityTeil())])] : [...(ganzNeu() ? [einstiegKarte()] : [ // ab 3.150: beim ersten Öffnen nur die Frage, womit man anfangen will
     leichtKarte(true), // ab 3.54: laufende leichte Woche oben
     wochenKarte(), // ab 3.34 statt der Zeile „Diese Woche …“
@@ -346,7 +347,7 @@ function viewStart() {
       : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]) /* ab 3.80 Vorschlag für heute direkt unter dem Start-Knopf */ ]),
     neuKarte(), // ab 3.50; ab 3.130 unter der Hauptaktion, damit „Starten“ ohne Scrollen sichtbar ist
     laufStartKnopf(), // ab 3.125
-    einHinweis(speicherKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
+    einHinweis(speicherKarte(), handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
     erholungKarte(), // ab 3.39: nach der Hauptaktion, vor den Vorlagen
     ...vorlagenTeil(vorlagen, mitPlan, ganzNeu() && vorlagen.every((v) => v.id.startsWith("start-"))), // ab 3.24 vor „Essen heute“ (Training ist die Hauptsache der Seite), ab 3.153 mit Plan eingeklappt, ab 3.200 auch beim ersten Öffnen
     h("div", { class: "neben" }, essenTeil(), mobilityTeil())]),
@@ -964,6 +965,7 @@ function einstBereiche() {
     ["anzeige", "Karten und Zusatzfunktionen", "Ausblenden, Laufen dazuschalten"],
     ["daten", "Daten", "Sichern, exportieren, aus Strong oder Hevy"],
     karteAus("health") ? null : ["health", "Apple Health", "Gewicht und Schritte übernehmen"],
+    handyMoeglich() ? ["handy", zwei("Auf den Home-Bildschirm", "Add to Home Screen"), zwei("Wie eine App öffnen", "Open it like an app")] : null,
     ["recht", "Datenschutz und Regeln", "KI, Freunde, Konto"]].filter(Boolean);
 }
 function einstSeite(teil) {
@@ -997,6 +999,7 @@ function einstSeite(teil) {
         return h("button", { type: "button", "data-k": "scheibe-" + p, "aria-pressed": an ? "true" : "false", onclick: () => setz("scheiben", an ? E.scheiben.filter((y) => y !== p) : [...(E.scheiben || []), p].sort((a, b) => b - a)) }, kgText(p) + " kg"); })),
       wahl("Kurzhantel-Schritte", "khschritt", [1, 2, 2.5], E.khSchritt || 2.5, (w) => setz("khSchritt", w), (w) => kgText(w) + " kg"),
       wahl("Sprung bei Maschinen und Kabel", "schritt", [1.25, 2.5, 5], E.schritt, (w) => setz("schritt", w), (w) => kgText(w) + " kg"))];
+  if (teil === "handy") return handySchritte();
   if (teil === "aussehen") return [karte(null,
     h("div", { class: "segment", role: "group", "aria-label": "Sprache", translate: "no" }, [["de", "Deutsch"], ["en", "English"]].map(([w, t]) => h("button", { type: "button", "data-k": "sprache-" + w, "aria-pressed": (E.sprache || "de") === w ? "true" : "false", onclick: () => { document.documentElement.lang = w; setz("sprache", w); } }, t))),
     h("p", { class: "klein leise" }, "Farbe"),

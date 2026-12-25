@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.225.0 (25.12.2026): Ankommen über einen Link
+- Geteilte Links zeigen in WhatsApp und iMessage eine Vorschau mit Bild: Einladung (`einladung.html`) und Vorlage oder Plan (`teilen.html`) mit eigenem Text. Code und Plan bleiben hinter dem `#`. Alte Links gehen weiter.
+- Suchmaschinen: Titel, Beschreibung, `robots.txt`, `sitemap.xml`, Infoseiten `ueber.html` und `ueber-en.html`. Einladungs- und Teilseiten sind `noindex`.
+- Im Browser von Instagram, Facebook, TikTok oder anderen Android-Apps steht ein Hinweis, das Kraftbuch in Safari oder Chrome zu öffnen, mit „Link kopieren“.
+- Am Handy im Browser: Karte „Kraftbuch als App aufs Handy“ (einmal wegtippbar) und Anleitung in den Einstellungen; am iPhone mit Warnung zum getrennten Speicher.
+
 ## 3.224.0 (25.12.2026): Übungsvideo Kurzhantelcurls
 Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
 

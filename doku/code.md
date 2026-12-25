@@ -54,6 +54,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - Zusammenlegen (`src/26-zusammenlegen.js`): eigene Übung bekommt `zu`, `umziehen()` rechnet bei Speichern, Start und Abgleich um (Herkunft in `x.von`). `t` der Trainings dabei nie ändern. Eigene Übungen auflisten: `!istUmgezogen(id)` mitprüfen. Test: `tests/zusammenlegen_test.js`.
 
 ## Ansichten
+- **Ankommen über Links** (ab 3.225, `src/48-ankommen.js`): Links nach außen immer mit `teilAdresse()` (über `einladung.html`/`teilen.html`, die `bauen.py` in `ankommen()` schreibt), sonst fehlt die Vorschau. Geheimes nur hinter `#`. Vorschaubild `vorschau.jpg` (1200×630, unter 300 KB).
 - **Englisch und eigene Texte** (ab 3.223): `eigeneTexte()` in `30-ansichten.js` schützt Selbstgetipptes vor dem Wörterbuch. Jedes neue Freitext-Feld dort eintragen. Test: `tests/eigennamen_test.js`.
 - Einstellungen mit Unterseiten (`zeige("mehr", { teil })`), Fortschritt in Reitern (`{ teil: "muskeln" | "kraft" | "koerper" }`): Neues in den passenden Bereich, nicht unten anhängen.
 - Übungsseite: Bestwerte und Kurve oben, Seltenes mit `klappTeil` (`S.para.auf`).
