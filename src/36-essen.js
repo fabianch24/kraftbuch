@@ -240,8 +240,8 @@ function viewEssen() {
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("training") }, ic("links"), "Training"),
       h("h1", null, "Essen"), alle.length ? null : h("p", { class: "leise" }, "Dein Essens-Tagebuch mit Fotos. Posten kannst du einzelne Mahlzeiten für deine Freunde.")), // ab 3.218 nur bis zur ersten Mahlzeit
     eiweissKarte(alle), /* ab 3.53 */
-    h("div", { class: "zeile umbruch" }, ...essenFotoWahl(null, [ic("kamera"), "Mahlzeit fotografieren"], "essen-neu"),
-      knopf("Ohne Foto", () => { S.dialog = { art: "essen", zeit: jetzt() }; render(); }, "essen-neu-ohne", "klein text-knopf")),
+    h("div", { class: "zeile umbruch essen-wahl" }, ...essenFotoWahl(null, [ic("kamera"), "Mahlzeit fotografieren"], "essen-neu"),
+      knopf("Ohne Foto", () => { S.dialog = { art: "essen", zeit: jetzt() }; render(); }, "essen-neu-ohne", "zweit")),
     essenNochmalTeil(alle), /* ab 3.230 */
     !alle.length ? leer("Noch keine Mahlzeiten. Fotografier dein nächstes Essen.") : null,
     gruppen.map((g) => h("section", { class: "stapel", "data-k": "essen-tag-" + g.tag }, h("div", { class: "stapel eng" }, h("h2", null, tagName(g.tag)), tagSummeTeil(g.liste, g.tag)) /* ab 3.96 */, h("div", { class: "stapel" }, g.liste.map(essenKarte)))),
@@ -274,7 +274,7 @@ function essenDialog(D, zu) {
       h("input", { type: "checkbox", "data-k": "essen-posten", checked: !!D.posten, onchange: (e) => { D.posten = e.target.checked; } })) : null,
     D.fehler ? h("p", { class: "klein fehler", "data-k": "essen-fehler" }, D.fehler) : null,
     knopf(D.laeuft ? "Wird gespeichert …" : "Speichern", () => essenSpeichern(D).catch(() => { D.laeuft = false; S.hinweis = "Speichern hat nicht geklappt."; render(); }), "essen-speichern", "haupt breit"),
-    knopf("Abbrechen", zu, "essen-zu", "text-knopf breit")];
+    knopf("Abbrechen", zu, "essen-zu", "zweit breit")];
 }
 
 // Mit wem gegessen (ab 3.26, Fabian: „eintragen können, mit wem man essen war“): Freunde antippen oder einen Namen eintippen

@@ -1105,7 +1105,7 @@ function viewStudien() {
   fuellen();
   const themen = (D.themen || []).filter(([id]) => alle.some((e) => e.thema === id));
   return [kopf,
-    h("input", { class: "suche", type: "search", "data-k": "studien-suche", placeholder: "Studien durchsuchen, zum Beispiel Kreatin", value: P.suche || "", oninput: (e) => { P.suche = e.target.value; fuellen(); } }),
+    h("input", { class: "suche", type: "search", "data-k": "studien-suche", "aria-label": "Studien durchsuchen", placeholder: "Suchen, z. B. Kreatin", value: P.suche || "", oninput: (e) => { P.suche = e.target.value; fuellen(); } }),
     h("div", { class: "chips", role: "group", "aria-label": "Thema" }, [["", "Alle"], ...themen].map(([id, name]) => h("button", { type: "button", "data-k": "thema-" + (id || "alle"), "aria-pressed": (P.thema || "") === id ? "true" : "false",
       onclick: (e) => { P.thema = id || null; for (const b of e.currentTarget.parentNode.children) b.setAttribute("aria-pressed", b === e.currentTarget ? "true" : "false"); fuellen(); } }, name))),
     liste,
@@ -1258,7 +1258,7 @@ function dialog() {
     inhalt = [h("h2", null, uebung(D.u).name), h("p", { class: "leise", "data-k": "tauschwie-text" }, n === 1 ? zwei("Ein Satz ist schon fertig. Wo hast du ihn gemacht?", "One set is already done. Where did you do it?") : zwei(n + " Sätze sind schon fertig. Wo hast du sie gemacht?", n + " sets are already done. Where did you do them?")),
       knopf(zwei("Bei " + alt + ", nur den Rest tauschen", "On " + alt + ", swap only the rest"), () => { tauschTeilen(D.xi, D.u); render(); }, "tausch-rest", "haupt breit"),
       knopf(zwei("Alles bei " + uebung(D.u).name + " eintragen", "Log everything as " + uebung(D.u).name), () => { S.dialog = null; tauschen(D.xi, D.u); render(); }, "tausch-alle", "zweit breit"),
-      knopf("Abbrechen", zu, "tausch-nein", "text-knopf breit")];
+      knopf("Abbrechen", zu, "tausch-nein", "zweit breit")];
   } else if (D.art === "satzart") {
     const x = S.aktiv.uebungen[D.xi], s = x.saetze[D.si], jetztArt = s.art || "n";
     inhalt = [h("h2", null, "Satz " + (D.si + 1)),
@@ -1332,7 +1332,7 @@ function dialog() {
       h("p", { class: "klein leise", "data-k": "ue-pause-tipp" }, x.saetze.some((s) => s.pause) ? "Einzelne Sätze haben eine eigene Pause. Eine Wahl hier gilt wieder für alle." : "Nur für einen Satz: auf die Satznummer tippen."), // ab 3.158
       S.aktiv.uebungen.length > 1 ? h("p", { class: "klein leise", "data-k": "ue-tipp" }, "Tipp: Zum Verschieben die Übung lange gedrückt halten.") : null,
       S.aktiv.uebungen.length > 1 ? h("div", { class: "stapel eng nur-tastatur", "data-k": "ue-schieben" }, schiebeKnopf(D.xi, -1), schiebeKnopf(D.xi, 1)) : null,
-      knopf("Übung entfernen", () => { uebungWeg(D.xi); S.dialog = null; render(); }, "ue-weg", "rot breit"), knopf("Schließen", zu, "ue-zu", "text-knopf breit")];
+      knopf("Übung entfernen", () => { uebungWeg(D.xi); S.dialog = null; render(); }, "ue-weg", "rot breit"), knopf("Schließen", zu, "ue-zu", "zweit breit")];
   } else if (D.art === "mit") {
     const tr = D.id === "aktiv" ? S.aktiv : S.db.trainings[D.id]; if (!tr) { S.dialog = null; return null; }
     const mit = mitListe(tr), freunde = ((S.freunde || {}).liste || []), andere = mit.filter((m) => !m.uid);
@@ -1364,7 +1364,7 @@ function dialog() {
   } else if (D.art === "ki") {
     inhalt = [studienFrageTeil()];
   } else if (D.art === "neu-uebung") {
-    inhalt = [h("h2", null, "Eigene Übung"), h("input", { class: "suche", "data-k": "neu-name", placeholder: "Name, zum Beispiel Schrägbank-Butterfly", oninput: (e) => { D.name = e.target.value; } }),
+    inhalt = [h("h2", null, "Eigene Übung"), h("input", { class: "suche", "data-k": "neu-name", placeholder: "Name der Übung", oninput: (e) => { D.name = e.target.value; } }),
       h("p", { class: "klein leise" }, "Muskelgruppe"), h("div", { class: "chips" }, GRUPPEN.map((g) => h("button", { type: "button", "aria-pressed": D.gruppe === g ? "true" : "false", onclick: () => { D.gruppe = g; render(); } }, g))),
       h("p", { class: "klein leise" }, "Gerät"), h("div", { class: "chips" }, Object.entries(GERAETE).map(([k, g]) => h("button", { type: "button", "aria-pressed": D.geraet === k ? "true" : "false", onclick: () => { D.geraet = k; render(); } }, g))),
       knopf("Anlegen", () => { const name = (D.name || "").trim(); if (!name) { S.hinweis = "Gib der Übung einen Namen."; return render(); } const id = "eigen-" + neueId(); S.db.uebungen[id] = { id, name, gruppe: D.gruppe, geraet: D.geraet, eigen: true, t: jetzt() }; sichern(); const w = D.zurueck; S.dialog = w || null; if (w) { w.suche = name; if (!w.einzeln) w.gew.push(id); } render(); }, "neu-los", "haupt breit"),

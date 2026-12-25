@@ -1462,7 +1462,7 @@ function ordnerFeld(v, aend) {
   const namen = [...new Set(Object.values(S.db.vorlagen).filter((x) => x && !x.weg && x.ordner).map((x) => x.ordner))];
   const liste = h("datalist", { id: "ordner-liste" }, namen.map((n) => h("option", { value: n })));
   return h("label", { class: "ordner-feld" }, h("span", { class: "klein leise" }, "Ordner"),
-    h("input", { class: "suche", list: "ordner-liste", maxlength: 30, "data-k": "vorlage-ordner", placeholder: "z. B. Push-Pull-Beine (leer = kein Ordner)", "aria-label": "Ordner der Vorlage", value: v.ordner || "",
+    h("input", { class: "suche", list: "ordner-liste", maxlength: 30, "data-k": "vorlage-ordner", placeholder: "z. B. Push-Pull-Beine", "aria-label": "Ordner der Vorlage", value: v.ordner || "",
       oninput: (e) => { const t = e.target.value.trim().slice(0, 30); if (t) v.ordner = t; else delete v.ordner; aend(); } }), liste);
 }
 function vorlagenGruppiert(vorlagen) {

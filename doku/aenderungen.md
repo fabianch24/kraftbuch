@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.231.0 (25.12.2026): Aussehen überall gleich
+Alle Ansichten, Fenster und leeren Zustände hell, dunkel, am Tablet und PC nebeneinander angesehen. Das Bild passt weitgehend zusammen, geändert sind nur Ausreißer:
+- „Abbrechen“ und „Schließen“ unten in Fenstern sind überall derselbe Knopf (vorher teils blaue Schrift).
+- „Ohne Foto“ ist so groß wie „Mahlzeit fotografieren“, „Mit Google anmelden“ bei Freunde so breit wie auf den anderen Seiten.
+- Abgeschnittene Platzhalter in Feldern gekürzt; der rote Hinweis bei „Plan erstellen“ steht nicht mehr in einer verformten Pille.
+
 ## 3.230.0 (25.12.2026): Mahlzeiten schneller eintragen
 Das Essen-Tagebuch eine Woche wie ein Nutzer durchgespielt. Wer oft dasselbe isst, musste Text und Eiweiß jedes Mal neu tippen; Kalorien gingen ohne Foto gar nicht.
 - „Nochmal essen“: bis zu drei häufige Mahlzeiten (mindestens zweimal in 60 Tagen, passend zur Tageszeit), ein Tipp trägt Text und Werte ein, mit „Rückgängig“. Kein Foto wird kopiert.

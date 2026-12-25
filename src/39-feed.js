@@ -371,7 +371,7 @@ function viewFeed() {
   const kopf = freundeKopf("feed");
   if (!ichVorab()) return [kopf, h("section", { class: "karte stapel", "data-k": "feed-anmelden" }, h("h2", null, "Mitmachen"),
     h("p", { class: "leise" }, "Melde dich an, dann siehst du die Trainings deiner Freunde und kannst deine eigenen mit Foto posten."),
-    h("div", null, knopf("Mit Google anmelden", anmelden, "feed-zu-mehr", "klein haupt")))];
+    knopf("Mit Google anmelden", anmelden, "feed-zu-mehr", "haupt breit"))];
   feedVorbereiten(); // ab 3.20: sofort den letzten Stand zeigen, ab 3.26 mit Kommentaren
   S.aktualisieren = () => { freundeLaden(); return feedLaden(false, true); }; // Freunde laden nebenher, der Kreis wartet nur auf die Posts
   // ab 3.28 (Fabian: „man soll im Feed einstellen können, ob man zum Beispiel das Essen sehen möchte“): Alles, nur Training oder nur Essen
@@ -391,7 +391,7 @@ function viewFeed() {
 function postenDialog(D, zu) {
   const tr = S.db.trainings[D.id], lauf = tr ? null : laufEintrag(D.id); if (!tr && !lauf) return null;
   if (!S.nutzer) return [h("h2", null, "Im Feed posten"), h("p", { class: "leise", "data-k": "posten-anmelden" }, "Melde dich mit Google an, dann kannst du " + (lauf ? "deinen Lauf" : "dein Training") + " posten."),
-    knopf("Mit Google anmelden", anmelden, "posten-zu-mehr", "haupt breit"), knopf("Abbrechen", zu, "posten-zu", "text-knopf breit")];
+    knopf("Mit Google anmelden", anmelden, "posten-zu-mehr", "haupt breit"), knopf("Abbrechen", zu, "posten-zu", "zweit breit")];
   const datei = h("input", { type: "file", accept: "image/*", class: "unsichtbar", "aria-label": "Foto wählen", tabindex: "-1", "data-k": "posten-datei", onchange: async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     D.bildLaedt = true; D.fehler = null; render();
@@ -414,7 +414,7 @@ function postenDialog(D, zu) {
     h("p", { class: "klein leise" }, "Nur deine Freunde sehen deinen Vornamen, " + (lauf ? "den Lauf (ohne Puls und Notiz)" : "das Training") + " und das Foto."),
     schon ? h("p", { class: "klein", "data-k": "posten-schon" }, "Das steht schon im Feed. Neu posten ersetzt den Beitrag, „Stark“ und Kommentare bleiben.") : null,
     knopf(D.laeuft ? "Wird gepostet …" : schon ? "Neu posten" : "Posten", () => feedPosten(D), "posten-los", "haupt breit"),
-    knopf("Abbrechen", zu, "posten-zu", "text-knopf breit")];
+    knopf("Abbrechen", zu, "posten-zu", "zweit breit")];
 }
 Object.assign(ICONS, { blase: "M5 5.5h14A1.5 1.5 0 0 1 20.5 7v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z", bild: "M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.01",
   kamera: "M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
