@@ -25,7 +25,6 @@ Offene Ideen, nach Nutzen:
 ### Abgleich, Konto, Regeln
 - **Anderes Konto auf demselben Gerät:** Meldet sich jemand mit einem zweiten Google-Konto an, wandern die Trainings auf dem Gerät mit in dieses Konto. Vorschlag: vorher fragen „Trainings dieses Geräts übernehmen?“ (betrifft die Anmeldung).
 - **Konto löschen mit zweitem Gerät:** Ist ein zweites Gerät noch angemeldet, kann es bis zu eine Stunde lang seine Daten wieder hochladen. Vorschlag: beim Löschen eine Sperrmarke setzen (betrifft Anmeldung und Datenlöschung).
-- **„Stark“ nach Konto-Löschen (klein, Firestore-Regeln):** Wer nach einer beendeten Freundschaft sein Konto löscht, hinterlässt bei alten Beiträgen sein „Stark“ (nur eine zufällige Kennung, kein Name).
 
 ### Oberfläche
 - **„Vorschlag für heute“:** Mit Plan stünde er nur noch unter „Vorlagen“, die Startseite zeigt dann nur einen Vorschlag.
@@ -37,7 +36,6 @@ Offene Ideen, nach Nutzen:
 
 ## Offen ohne Rückfrage
 - **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
-- Adduktoren und Unterarme zählen nicht in „Sätze pro Muskel“; zwei weitere Zeilen dort würden es voller machen.
 - **Gewicht ans Gerät anpassen, ohne dass man suchen muss:** Der Schritt steht im „…“-Menü. Falls ihn keiner findet: einmaliger Hinweis, wenn jemand ein vorgeschlagenes Gewicht an Kabelzug oder Maschine überschreibt (Vermutung, nicht belegt).
 - **Grundgewicht eines Geräts** (z. B. Schlitten der Beinpresse): ein Forenwunsch, ändert die Zahlen in Verlauf und Kurven, Nutzen klein.
 

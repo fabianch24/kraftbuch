@@ -455,7 +455,7 @@ function viewAktiv() {
   const A = S.aktiv;
   return [
     h("header", { class: "kopf training-kopf" }, // ab 3.130 nur Name und „Fertig“ kleben oben, der Rest scrollt weg (vorher ein Viertel des Bildschirms)
-      h("div", { class: "zeile" }, h("input", { class: "titel-eingabe dehn", "data-k": "name", value: A.name, "aria-label": "Name des Trainings", oninput: (e) => { A.name = e.target.value; ls.set("kb-aktiv", A); } }),
+      h("div", { class: "zeile" }, h("input", { class: "titel-eingabe dehn", "data-k": "name", value: nameZeigen(A.name), "aria-label": "Name des Trainings", oninput: (e) => { A.name = e.target.value; ls.set("kb-aktiv", A); } }),
         knopf("Fertig", () => { S.dialog = { art: "beenden" }; render(); }, "beenden", "klein gruen"))),
     h("div", { class: "stapel eng training-info" },
       h("p", { class: "leise klein" }, ic("uhr"), " ", h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - A.start) / 1000)), " · " + datumText(A.start, true) + liveSumme(A)),
@@ -943,7 +943,7 @@ function viewVorlage() {
     neu.focus({ preventScroll: true });
   };
   const editor = [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck(S.para.zurueck || "training") }, ic("links"), S.para.zurueck === "meinplan" ? "Mein Plan" : "Training"),
-      titelFeld("vorlage-name", "Name der Vorlage", v.name, (w) => { v.name = w || "Vorlage"; aend(); }),
+      titelFeld("vorlage-name", "Name der Vorlage", nameZeigen(v.name), (w) => { v.name = w || "Vorlage"; aend(); }),
       ordnerFeld(v, aend)), // ab 3.120
     vorlageNotizTeil(v, aend), // ab 3.182
     v.uebungen.length ? v.uebungen.map((x, i) => { const offen = S.para.offen === i, verbunden = i < v.uebungen.length - 1 && x.ss && v.uebungen[i + 1].ss === x.ss, name = uebung(x.u).name;

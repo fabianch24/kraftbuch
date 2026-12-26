@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-25T00:42:56.404Z",
+ "stand": "2026-12-26T02:46:54.346Z",
  "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
@@ -1893,6 +1893,33 @@
    }
   },
   {
+   "pmid": "36727905",
+   "doi": "10.1519/JSC.0000000000004155",
+   "titel": "Body Composition of Competitive Bodybuilders: A Systematic Review of Published Data and Recommendations for Future Work.",
+   "autoren": "Bauer P, Majisik A, Mitter B u. a.",
+   "jahr": 2023,
+   "journal": "J Strength Cond Res",
+   "art": "Systematisches Review",
+   "thema": "ernaehrung",
+   "kern": false,
+   "kurz": "In der Wettkampfdiät senken Bodybuilder ihr Körperfett um 30 bis 60 Prozent, während sie ihre Muskelmasse meist erhalten.",
+   "ergebnis": "Die Übersichtsarbeit wertete 16 Studien zur Körperzusammensetzung von Wettkampf-Bodybuildern aus, wovon 6 den Verlauf der Vorbereitung genauer zeigten. Vor der Diät lag das Körperfett bei Männern bei 9,6 bis 16,3 Prozent und bei Frauen bei 15,3 bis 25,2 Prozent. Zum Wettkampf hin sank es deutlich auf 5,8 bis 10,7 Prozent bei Männern und auf 8,1 bis 18,3 Prozent bei Frauen, wobei die fettfreie Masse weitgehend erhalten blieb. Die Sportler hielten ihr Krafttrainingsvolumen meist hoch und bauten mehr Ausdauertraining ein.",
+   "praxis": "Wenn du deinen Körperfettanteil stark senken willst, halte dein gewohntes Krafttraining hoch und nutze zusätzliches Ausdauertraining, um deine Muskeln bestmöglich zu schützen.",
+   "grenzen": "Die Daten zu Kalorienzufuhr und Nährstoffverteilung waren unklar, und künftige Forschung muss Faktoren wie Trainingspläne oder Steroidnutzung genauer erfassen.",
+   "studien": 16,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-26",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "During contest prep, bodybuilders reduce their body fat by 30 to 60 percent while mostly maintaining their muscle mass.",
+    "ergebnis": "The review evaluated 16 studies on the body composition of competitive bodybuilders, 6 of which examined the course of preparation in more detail. Before the diet, body fat ranged from 9.6 to 16.3 percent in men and 15.3 to 25.2 percent in women. Toward the competition, it dropped significantly to 5.8 to 10.7 percent in men and to 8.1 to 18.3 percent in women, with fat-free mass largely preserved. The athletes mostly kept their strength training volume high and incorporated more cardio training.",
+    "praxis": "If you want to significantly reduce your body fat percentage, keep your usual strength training volume high and use additional cardio to protect your muscles as best as possible.",
+    "grenzen": "The data on calorie intake and macronutrient breakdown were unclear, and future research must examine factors such as workout routines or steroid use more precisely."
+   }
+  },
+  {
    "pmid": "35809162",
    "doi": "10.1007/s40279-022-01716-w",
    "titel": "The Ergogenic Effects of Acute Carbohydrate Feeding on Resistance Exercise Performance: A Systematic Review and Meta-analysis.",
@@ -2492,6 +2519,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Die Praxis-Empfehlung („Nutze die nachgebende, abbremsende Phase … um mehr Muskelwachstum und Kraft zu erzielen“) geht über den Abstract hinaus und ist kein im Abstract erwähnter Tipp."
   },
+  "19588334": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistischer Fachausdruck „SMD“ wird verwendet, aber nicht erklärt."
+  },
   "20476841": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird.; Der Praxistipp richtet sich an einzelne ältere Personen, während das Abstract nur Therapeuten zu responsive Messungen und Multi-Komponenten-Ansatz rät – der Tipp stammt nicht aus dem Abstract.; Die …"
@@ -2559,6 +2590,10 @@
   "29658408": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe \"studien\": 0 – es wird eine Zahl genannt, die im Abstract nicht steht (es gibt mindestens einige eingeschlossene Studien).; Angabe \"teilnehmer\": 0 – ebenfalls eine falsche Zahl, die im Abstract nicht angegeben wird.; Verwendung der Abkürzungen \"HIIT\" und \"RT\" ohne vorherige Erklärung im …"
+  },
+  "31797219": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Praxis-Abschnitt enthält einen Tipp („wenn du wenig Zeit hast“), der nicht aus dem Abstract folgt"
   },
   "32233989": {
    "versuche": 1,
@@ -2668,6 +2703,10 @@
    "versuche": 2,
    "grund": "Prüfung nicht bestanden: Die Aussage, dass Krafttraining den Körperfettanteil \"verbessert\", ist unpräzise und kehrt die im Abstract beschriebene Richtung (Reduktion, SMD = -0.4) um."
   },
+  "38535745": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Der Praxis-Abschnitt gibt eine Empfehlung (Tipp) („kann ... für dich nützlich sein“), die im Abstract nicht als Handlungsanweisung oder Tipp vorkommt."
+  },
   "38637473": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Die Erklärung von Maximalkraft als „das höchste Gewicht für genau eine Wiederholung“ ist ein Tipp, der nicht aus dem Abstract stammt.; Die Formulierung „etwas deutlichere Effekte“ übertreibt die im Abstract angegebenen kleinen Effektgrößen (d = 0.20-0.30) und weicht von der dortigen Beschreibung …"
@@ -2711,6 +2750,10 @@
   "40028215": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter / unerlaubte Begriffe: Verwendung des englischen Fachworts „Hypertrophie“ in der Praxis-Sektion.; Ein Tipp, der nicht aus dem Abstract folgt: Der Satz „Du kannst davon ausgehen, dass du als Frau...“ spricht den Leser direkt an (Du-Form) und formuliert …"
+  },
+  "40218073": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriff im Abstract (Tendenz / signifikant) teilweise übernommen oder überinterpretiert in der Praxis; Praxis-Empfehlung: 'ähnlich gut beeinflussen wie mit reinem Krafttraining' ist im Widerspruch zum Abstract, da dort steht 'as effective as AT for decreasing body fat measures and as …"
   },
   "40456806": {
    "versuche": 2,
@@ -2801,8 +2844,8 @@
    "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts bzw. Begriffs im JSON-Schlüssel oder Kontext nicht relevant, aber Prüfung auf Statistikbegriffe zeigt: Der Abstract enthält 'significantly', 'SMD', '95% CI', 'P = 0.018', während die Zusammenfassung diese vermeidet; allerdings enthält der Abstract …"
   },
   "43155272": {
-   "versuche": 2,
-   "grund": "Prüfung nicht bestanden: Angabe der Anzahl Studien und Teilnehmenden mit 0 stimmt nicht mit dem Abstract (es wurden mehrere Studien analysiert)."
+   "versuche": 3,
+   "grund": "Prüfung nicht bestanden: Erklärung in Klammern für Maximalkraft („das höchste Gewicht für genau eine Wiederholung“) steht nicht im Abstract; Statistikbegriff oder englisches Fachwort bzw. unerlaubte Erklärung verwendet (Maximalkraft / Wiederholung im Kontext)"
   }
  },
  "abgelehnt": {
@@ -2842,6 +2885,7 @@
   "31233069": "Patienten, Kinder oder Tiere",
   "31345646": "Patienten, Kinder oder Tiere",
   "31505890": "Patienten, Kinder oder Tiere",
+  "31666220": "KI: Die Studie untersucht Menschen mit chronischen Rückenschmerzen und nicht gesunde Erwachsene.",
   "31914039": "Patienten, Kinder oder Tiere",
   "32026845": "Patienten, Kinder oder Tiere",
   "32415386": "Patienten, Kinder oder Tiere",
@@ -2876,6 +2920,7 @@
   "35577407": "Patienten, Kinder oder Tiere",
   "35619569": "Patienten, Kinder oder Tiere",
   "35687555": "Patienten, Kinder oder Tiere",
+  "35705350": "Patienten, Kinder oder Tiere",
   "35754291": "Patienten, Kinder oder Tiere",
   "35968662": "Patienten, Kinder oder Tiere",
   "36091394": "Patienten, Kinder oder Tiere",
@@ -2887,6 +2932,7 @@
   "36828318": "KI: Die meisten Teilnehmenden in den ausgewerteten Studien waren unter 18 Jahre alt.",
   "36882046": "Patienten, Kinder oder Tiere",
   "37028708": "Patienten, Kinder oder Tiere",
+  "37057640": "Patienten, Kinder oder Tiere",
   "37080388": "Patienten, Kinder oder Tiere",
   "37181154": "Patienten, Kinder oder Tiere",
   "37196876": "Patienten, Kinder oder Tiere",
@@ -2916,20 +2962,24 @@
   "39291293": "Patienten, Kinder oder Tiere",
   "39308824": "Patienten, Kinder oder Tiere",
   "39368450": "Patienten, Kinder oder Tiere",
+  "39438392": "Patienten, Kinder oder Tiere",
   "39567607": "Patienten, Kinder oder Tiere",
   "39572015": "Patienten, Kinder oder Tiere",
   "39636953": "Patienten, Kinder oder Tiere",
   "39650714": "Patienten, Kinder oder Tiere",
+  "39770971": "Patienten, Kinder oder Tiere",
   "39924923": "KI: Studie untersucht krankenhauskritisch Kranke, nicht gesunde Erwachsene.",
   "39946864": "Patienten, Kinder oder Tiere",
   "40090422": "Patienten, Kinder oder Tiere",
   "40148080": "Patienten, Kinder oder Tiere",
   "40166718": "Patienten, Kinder oder Tiere",
+  "40256207": "KI: Die Studie untersucht Menschen mit Knie-Arthrose und rheumatoider Arthritis und keine gesunden Personen.",
   "40455786": "Patienten, Kinder oder Tiere",
   "40456518": "Patienten, Kinder oder Tiere",
   "40469857": "Patienten, Kinder oder Tiere",
   "40493599": "kein Abstract",
   "40506733": "kein Abstract",
+  "40623648": "KI: Die Untersuchung stützt sich hauptsächlich auf Tierversuche, und es gibt laut Abstract zu wenige Daten für Schlussfolgerungen beim Menschen.",
   "40745968": "Patienten, Kinder oder Tiere",
   "40845422": "Patienten, Kinder oder Tiere",
   "40917423": "Patienten, Kinder oder Tiere",
@@ -2939,11 +2989,13 @@
   "41125410": "Patienten, Kinder oder Tiere",
   "41126135": "Patienten, Kinder oder Tiere",
   "41163292": "Patienten, Kinder oder Tiere",
+  "41178939": "Patienten, Kinder oder Tiere",
   "41194011": "Patienten, Kinder oder Tiere",
   "41202431": "Patienten, Kinder oder Tiere",
   "41204079": "Patienten, Kinder oder Tiere",
   "41205420": "Patienten, Kinder oder Tiere",
   "41365305": "Patienten, Kinder oder Tiere",
+  "41487373": "Patienten, Kinder oder Tiere",
   "41525792": "KI: Die Arbeit untersucht auch Jugendliche unter 18 Jahren (ab 15 Jahren).",
   "41562412": "Patienten, Kinder oder Tiere",
   "41654002": "KI: Die Studie untersucht Personen mit einer Krankheit (Schlafapnoe) und keine gesunden Erwachsenen.",
@@ -2978,7 +3030,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-25",
-  "start": 640
+  "tag": "2026-12-26",
+  "start": 720
  }
 }

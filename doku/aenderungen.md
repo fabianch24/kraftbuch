@@ -1,5 +1,16 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.238.0 (26.12.2026): Adduktoren, Unterarme, Trainingsname auf Englisch
+- Fortschritt, „Sätze pro Muskel“: Adduktoren und Unterarme stehen unten dabei, wenn es in den letzten 7 Tagen Sätze dafür gab (ohne Richtwert). Pläne und Vorschläge rechnen wie vorher.
+- Auf Englisch zeigt das Namensfeld den selbst vergebenen Namen übersetzt („Evening workout“), auch beim Bearbeiten und in der Vorlage.
+
+## 3.237.0 (25.12.2026): Feed und Freunde aufgeräumt
+- Im Feed stehen nur eigene Beiträge und die von Freunden.
+- Blockieren und Entfernen stellt alle eigenen Beiträge um, auch bei sehr vielen; „Blockiert“ steht erst da, wenn das fertig ist.
+- Ein gelöschter Beitrag nimmt seine Kommentare mit.
+- Konto löschen nimmt auch „Stark“ unter älteren Beiträgen zurück (wirkt, sobald die vorbereiteten Firestore-Regeln eingesetzt sind).
+- Das Profil eines Freundes geht auch auf, wenn sein Wochenstand unvollständig ist.
+
 ## 3.236.0: Gewicht geht früher hoch
 - Mehr Gewicht kommt, sobald ein Satz das obere Ende des Bereichs und die anderen mindestens die Mitte schaffen, bei 6 bis 10 also etwa 10, 9, 8 (Fabian: ja). Vorher mussten alle Sätze oben sein. Der Tipp nennt die Zahlen und die Regel.
 - Unverändert bleiben: feste Zahlen wie 5 × 5, Übungen ohne Gewicht und große Schritte mit kleinen Hanteln, solange das neue Gewicht noch zu schwer wäre.

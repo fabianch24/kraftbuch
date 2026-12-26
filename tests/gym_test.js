@@ -484,7 +484,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   for (const breite of [360, 390]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, breite === 360 ? 'dark' : 'light');
     await p.evaluate(() => {
-      const K = window.__kb, DB = window.__fsDB = {}, jetzt = Date.now();
+      const K = window.__kb, DB = window.__fsDB = {}, jetzt = Date.now(); DB['freundschaften/leaUid123456_ichUid12345'] = { von: 'leaUid123456', an: 'ichUid12345', t: 1 }; // ab 3.237: der Feed zeigt nur Freunde
       for (let i = 0; i < 12; i++) DB['feed/leaUid123456_' + i] = { uid: 'leaUid123456', sicht: ['leaUid123456', 'ichUid12345'], name: 'Lea', t: jetzt - (i + 1) * 3600000, titel: 'Beine ' + i, text: i ? '' : 'Neuer Rekord beim Kreuzheben, mit einem langen Text, der auf schmalen Bildschirmen sauber umbrechen muss.', dauer: 62, saetze: 18, kg: 5400, uebungen: ['Kniebeuge', 'Kreuzheben'], likes: [] };
       const nein = () => { const e = new Error('Missing or insufficient permissions.'); e.code = 'permission-denied'; throw e; };
       K.FB.db = {};

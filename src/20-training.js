@@ -49,6 +49,8 @@ function starteTraining(vorlage) {
   for (const x of S.aktiv.uebungen) if (x.vi != null) { pausenSetzen(x.saetze, vorlage.uebungen[x.vi]); dropSetzen(x.saetze, vorlage.uebungen[x.vi]); } // ab 3.158 und 3.232, nach den Aufwärmsätzen
   sichern(); zeige("training"); tick(); /* ab 3.226: sonst stand die Dauer bis zum ersten Haken */
 }
+// ab 3.238: Eingabefelder übersetzt das Wörterbuch nicht. Den selbst vergebenen Namen dort übersetzt zeigen, gespeichert bleibt er, wie er ist.
+const nameZeigen = (n) => (/^Training am (Morgen|Mittag|Abend)$/.test(n) ? enText(n) : n);
 const nameNachZeit = (t) => { const h = new Date(t).getHours(); return h < 11 ? "Training am Morgen" : h < 17 ? "Training am Mittag" : "Training am Abend"; };
 /* ab 3.217: Supersatz, Dropsatz und Tausch mitten in der Übung */
 // Ein Supersatz braucht zwei Übungen. Bleibt nach Löschen, Umbauen oder Beenden nur eine übrig, ist er aufgelöst (stand als „Supersatz mit “ ohne Namen da).
