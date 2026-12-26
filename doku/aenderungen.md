@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.240.0 (26.12.2026): Bestwerte nachprüfbar, kein stilles Umbuchen (Fabian: „Das ist auf jeden Fall falsch“)
+- Übungsseite: Jeder Bestwert nennt seinen Tag. Antippen öffnet das Training.
+- Verlauf, „Bearbeiten“: „Andere Übung“ legt Sätze auf die richtige Übung, mit „Rückgängig“.
+- Training: Wer nach fertigen Sätzen die Übung oder Variante wechselt, wird jetzt auch dann gefragt, wenn alle Sätze fertig sind. Vorher standen sie still unter der neuen Übung.
+- Übungsbild und Video: Das Schild steht unter dem Bild und verdeckt nichts mehr.
+
 ## 3.239.0 (26.12.2026): Übungsvideo Beinbeuger
 Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
 

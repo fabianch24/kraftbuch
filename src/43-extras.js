@@ -170,7 +170,7 @@ function trainingBild(tr) {
   for (const x of zeigen) { const b = besterSatz(x), n = x.saetze.filter(zaehlt).length, istRek = x.saetze.some((s) => istRekord(x.u, s));
     text(kuerzen(uebung(x.u).name, 40, "600", 640), 80, y, 40, "600"); text(n === 1 ? "1 Satz" : n + " Sätze", 80, y + 40, 28, "500", "rgba(255,255,255,.55)");
     if (b) text((b.kg ? (istHilfe(x.u) ? "Hilfe " : "") + gewText(x.u, b.kg) + " × " : "") + b.wdh, B - 80, y + 18, 40, "600", istRek ? "#fbbf24" : "rgba(255,255,255,.85)", "right"); y += 102; }
-  if (liste.length > zeigen.length) text("und " + (liste.length - zeigen.length) + " weitere Übungen", 80, y, 32, "500", "rgba(255,255,255,.6)");
+  if (liste.length > zeigen.length) text(liste.length - zeigen.length === 1 ? zwei("und 1 weitere Übung", "and 1 more exercise") : zwei("und " + (liste.length - zeigen.length) + " weitere Übungen", "and " + (liste.length - zeigen.length) + " more exercises"), 80, y, 32, "500", "rgba(255,255,255,.6)");
   if (rek) { g.fillStyle = "rgba(251,191,36,.16)"; const bx = 80, by = H - 220; g.beginPath(); g.roundRect ? g.roundRect(bx, by, B - 160, 90, 45) : g.rect(bx, by, B - 160, 90); g.fill();
     text("★ " + rek + (rek === 1 ? " neuer Rekord" : " neue Rekorde"), B / 2, by + 60, 40, "700", "#fbbf24", "center"); }
   text("Mit dem Kraftbuch getrackt", B / 2, H - 60, 28, "500", "rgba(255,255,255,.5)", "center");
@@ -1402,8 +1402,8 @@ function trainingBearbeiten(tr) {
   return [h("section", { class: "karte stapel eng edit-kopf", "data-k": "edit-kopf" }, h("h2", null, "Training bearbeiten"), h("input", { class: "suche edit-name", "data-k": "edit-name", "aria-label": "Name des Trainings", maxlength: 40, value: nameZeigen(tr.name), oninput: (e) => { const n = e.target.value.trim(); if (n) { tr.name = n.slice(0, 40); trEditSpeichern(tr); } } }), h("p", { class: "leise mini" }, "Jede Änderung ist sofort gespeichert. Auf die Satznummer tippen wechselt die Satzart."),
       h("div", { class: "zeile umbruch" }, h("label", { class: "edit-feld dehn" }, h("span", { class: "leise klein" }, "Datum"), datum), h("label", { class: "edit-feld" }, h("span", { class: "leise klein" }, "Uhrzeit"), zeit))),
     tr.uebungen.map((x, xi) => h("article", { class: "karte stapel", "data-k": "edit-ue-" + xi },
-      h("div", { class: "zeile" }, h("h3", { class: "dehn" }, uebung(x.u).name),
-        h("button", { type: "button", class: "text-knopf klein", "data-k": "edit-ue-tausch-" + xi, onclick: () => { S.dialog = { art: "wahl", fuer: "tr-tausch", xi, gew: [], gruppe: uebung(x.u).gruppe, einzeln: true }; render(); } }, "Andere Übung"),
+      h("h3", null, uebung(x.u).name),
+      h("div", { class: "zeile umbruch" }, h("button", { type: "button", class: "text-knopf klein dehn links", "data-k": "edit-ue-tausch-" + xi, onclick: () => { S.dialog = { art: "wahl", fuer: "tr-tausch", xi, gew: [], gruppe: uebung(x.u).gruppe, einzeln: true }; render(); } }, "Andere Übung"),
         h("button", { type: "button", class: "text-knopf rot klein", "data-k": "edit-ue-weg-" + xi, onclick: () => { if (tr.uebungen.length === 1) { S.hinweis = "Die letzte Übung bleibt. Zum Entfernen das ganze Training löschen."; return render(); }
           trEditRueck(tr, uebung(x.u).name + " entfernt."); tr.uebungen.splice(xi, 1); trEditSpeichern(tr); render(); } }, "Übung entfernen")),
       x.saetze.map((s, si) => trEditSatz(tr, x, xi, s, si)),
