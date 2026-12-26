@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.240.0 (26.12.2026): Zurückwischen wie bei Apple
+- In der App vom Home-Bildschirm folgt die Seite beim Wischen vom linken Rand dem Finger, darunter liegt die vorige, leicht versetzt und abgedunkelt. Weit genug oder schnell gewischt gleitet sie weg, sonst zurück.
+- Der Zurück-Knopf nimmt denselben Übergang.
+- Im Safari-Browser bleibt die eigene Wischbewegung von iOS. Bei „Bewegung reduzieren“ und am PC ohne Übergang.
+
 ## 3.239.0 (26.12.2026): Übungsvideo Beinbeuger
 Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
 

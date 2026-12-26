@@ -836,6 +836,14 @@ html.gesperrt, html.gesperrt body { overflow: hidden; } /* ab 3.28 ohne fixierte
 .bewegt .seite.rein.r-vor > * { animation: kb-vor .28s cubic-bezier(.2, .8, .2, 1) both; }
 .bewegt .seite.rein.r-zurueck > * { animation: kb-zurueck .28s cubic-bezier(.2, .8, .2, 1) both; }
 .bewegt .seite.rein.r-reiter > * { animation: none; } /* ab 3.146: Reiter wechseln sofort, wie in Apps */
+.bewegt .seite.rein.r-wisch > * { animation: none; } /* ab 3.240: die Seite kam schon mit dem Übergang */
+/* ab 3.240: Zurück wie bei Apple (34-gesten.js). Die jetzige Seite deckt, darunter liegt das Abbild der vorigen */
+.seite.wischend { position: relative; z-index: 1; min-height: 100vh; min-height: 100lvh; will-change: transform; }
+.seite.wischend::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; background: var(--papier); box-shadow: -6px 0 24px rgba(0, 0, 0, .16); }
+.wisch-unter { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--papier); }
+.wisch-unter.vorn { z-index: 15; }
+.wisch-bild, .wisch-dunkel { position: absolute; inset: 0; overflow: hidden; }
+.wisch-dunkel { background: #000; opacity: 0; }
 /* Reiterleiste: durchscheinend mit Unschärfe wie bei iOS */
 .tabs { background: color-mix(in srgb, var(--papier) 82%, transparent); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 .tabs button { min-height: 50px; }
