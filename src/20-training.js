@@ -97,7 +97,11 @@ function vorschlag(x, i) {
   // ab 3.26 (Fabian: „den Vorschlag, das Gewicht zu reduzieren, soll es auch geben“): Satz davor am Limit (0 in Reserve oder bis zum Versagen) und unter dem Bereich
   // → nächster Satz etwa 10 Prozent leichter, damit die Wiederholungen wieder in den Bereich kommen (Plotkin u. a. 2022, Refalo u. a. 2023)
   const ziel0 = x.ziel || standardBereich(x.u).ziel;
-  if (oben && oben.ok && oben.art !== "w" && !warm && zahl(oben.kg) > 0 && ziel0 && zahl(oben.wdh) < ziel0 && (oben.rir === 0 || oben.art === "f") && standardBereich(x.u).einheit === "wdh") {
+  // ab 3.241: Pyramide, jeder Satz hat sein eigenes Gewicht. Wer heute leichter oder gleich schwer anfängt oder am Limit weniger schafft als letztes Mal, bekommt den normalen Vorschlag.
+  const py = !warm && !drop && emp && emp.pyramide ? (leichteW ? emp.basis.map((s) => ({ kg: naechstesGewicht(s.kg * 0.9, g, 0, x.u), wdh: s.wdh })) : emp.pyramide) : null, fertigOben = !!(oben && oben.ok && oben.art !== "w");
+  const pyPlan = py && py[nr] && (!nr || !fertigOben || (zahl(oben.kg) >= py[nr - 1].kg && zahl(oben.kg) <= py[nr].kg && !((oben.rir === 0 || oben.art === "f") && zahl(oben.wdh) < Math.min(ziel0 || 0, emp.basis[nr - 1].wdh)))) ? py[nr] : null;
+  if (pyPlan) { kg = pyPlan.kg; wdh = nr && fertigOben && oben.rir != null ? Math.min(pyPlan.wdh, zahl(oben.wdh) + oben.rir) : pyPlan.wdh; }
+  else if (oben && oben.ok && oben.art !== "w" && !warm && zahl(oben.kg) > 0 && ziel0 && zahl(oben.wdh) < ziel0 && (oben.rir === 0 || oben.art === "f") && standardBereich(x.u).einheit === "wdh") {
     // ab 3.150: beim ersten Mal mit der Übung darf der Schritt größer sein, bis das Gewicht passt
     const f = erstesMal(x.u, ohne) ? Math.min(0.9, (1 + zahl(oben.wdh) / 30) / (1 + (ziel0 + 2) / 30)) : 0.9;
     wdh = ziel0;
@@ -122,7 +126,7 @@ function vorschlag(x, i) {
   else if (oben) { const vo = vorschlag(x, oi); kg = zahl(oben.kg); wdh = zahl(oben.wdh); if (!(kg >= 0)) kg = vo.kg; if (!(wdh > 0)) wdh = vo.wdh; }
   if (wdh == null && x.ziel) wdh = x.ziel;
   if (kg == null && !warm) { const sg = startGewicht(x, ohne); if (sg && sg.kg) kg = sg.kg; } // ab 3.150: vorsichtiges Startgewicht (45-einstieg.js)
-  if (S.aktiv && S.aktiv.leicht && !warm && kg > 0 && !(oben && oben.ok && oben.art !== "w")) kg = naechstesGewicht(kg * (hilfe ? 1.1 : 0.9), g, 0, x.u); // ab 3.54: leichte Woche 10 Prozent leichter
+  if (S.aktiv && S.aktiv.leicht && !warm && !pyPlan && kg > 0 && !(oben && oben.ok && oben.art !== "w")) kg = naechstesGewicht(kg * (hilfe ? 1.1 : 0.9), g, 0, x.u); // ab 3.54: leichte Woche 10 Prozent leichter
   return { kg, wdh, alt, runter, hoch };
 }
 function satzAbhaken(xi, si) {
@@ -179,17 +183,24 @@ function uebungWeg(xi) { aktivMerken(uebung(S.aktiv.uebungen[xi].u).name + " ent
 // Rückmeldung nach dem Training (ab 2.4, Fabian: „Feedback nach jedem Training und Tipps, zum Beispiel wenn ich stagniere“).
 // Vergleich: bester Satz als geschätztes Maximum (Epley), ohne Zusatzgewicht die meisten Wiederholungen. Stillstand: die letzten 3 Trainings nicht besser als die 3 davor.
 function besterWert(saetze, uid) { const z = saetze.filter(zaehlt), mitKg = istHilfe(uid) || z.some((s) => s.kg > 0), gew = (s) => (istHilfe(uid) ? -s.kg : s.kg), last = Math.max(...z.map((s) => (s.wdh >= 3 ? gew(s) : -Infinity))); return { last, reihen: z.filter((s) => gew(s) === last), wert: Math.max(0, ...z.map((s) => mitKg ? leistung(uid, s.kg, s.wdh) : s.wdh)), wdh: !mitKg, ...(istHilfe(uid) && z.length ? { hilfe: Math.min(...z.map((s) => s.kg)) } : {}) }; }
+// Steht eine Übung still? Die letzten 3 Trainings sind nicht besser als die 3 davor. null = zu wenig Trainings für ein Urteil (weniger als 6).
+function stehtStill(tr, x, gruppen) {
+  if (tr.leicht) return null;
+  // ab 3.167: Stillstand je Wiederholungsbereich. Wer wechselt, kommt je Bereich seltener dran, darum dann 16 statt 8 Wochen.
+  const ort = ortVon(x), tage = gruppen ? 112 : 56, ab = Math.max(seitPause(tr.start), tr.start - tage * 864e5);
+  const reihe = trainingsNeu().filter((t) => t.ende && t.start <= tr.start && t.start >= ab && !t.leicht).reverse() // ab 3.195 ohne leichte Woche; ab 3.123: nur die letzten Wochen
+    .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u && ortVon(y) === ort && bereichPasst(y, x)).flatMap((y) => y.saetze), x.u)).filter((v) => v.wert > 0).slice(-6);
+  if (reihe.length < 6) return null;
+  const wert = (a) => Math.max(...a.map((v) => v.wert));
+  // ab 3.195: Nach jeder Steigerung (60 × 10, dann 62,5 × 6) sinkt das geschätzte Maximum kurz, und bei 5 × 5 bleibt es gleich, bis alle Sätze sitzen.
+  // Wer schwerer trainiert oder beim gleichen Gewicht über alle Sätze mindestens 2 Wiederholungen mehr schafft (oder so viel mehr übrig hat), steht nicht still.
+  const weiter = (n, a) => { if (n.last !== a.last) return n.last > a.last; const k = Math.min(n.reihen.length, a.reihen.length), mitRir = [...n.reihen, ...a.reihen].every((s) => s.rir != null), sum = (r) => r.slice(0, k).reduce((p, s) => p + s.wdh + (mitRir ? s.rir : 0), 0); return sum(n.reihen) >= sum(a.reihen) + 2; };
+  return wert(reihe.slice(3)) <= wert(reihe.slice(0, 3)) * 1.005 && !reihe.slice(3).some((n) => reihe.slice(0, 3).every((a) => weiter(n, a)));
+}
 function trainingRueckmeldung(tr) {
   return tr.uebungen.filter((x) => x.saetze.some(zaehlt)).map((x) => { // ab 3.211: nur aufgewärmt ist kein Vergleich (stand als „Erstes Mal“ da)
     const ort = ortVon(x), jetzt1 = besterWert(x.saetze, x.u), vor = letzteMit(x.u, tr.id, ort, x), neuerBereich = !!vor && !bereichPasst(vor.x, x), alt = vor && !neuerBereich ? besterWert(vor.x.saetze, x.u) : null;
-    // ab 3.167: Stillstand je Wiederholungsbereich. Wer wechselt, kommt je Bereich seltener dran, darum dann 16 statt 8 Wochen.
-    const gruppen = bereiche(x.u, ort, tr.start - 112 * 864e5), tage = gruppen ? 112 : 56, frueh = seitPause(tr.start);
-    const reihe = Object.values(S.db.trainings).filter((t) => t.ende && t.start <= tr.start && t.start >= Math.max(frueh, tr.start - tage * 864e5)).filter((t) => !t.leicht).sort((a, b) => a.start - b.start) // ab 3.195 ohne leichte Woche; ab 3.123: nur die letzten Wochen
-      .map((t) => besterWert(t.uebungen.filter((y) => y.u === x.u && ortVon(y) === ort && bereichPasst(y, x)).flatMap((y) => y.saetze), x.u)).filter((v) => v.wert > 0).slice(-6);
-    const wert = (a) => Math.max(...a.map((v) => v.wert));
-    // ab 3.195: Nach jeder Steigerung (60 × 10, dann 62,5 × 6) sinkt das geschätzte Maximum kurz, und bei 5 × 5 bleibt es gleich, bis alle Sätze sitzen.
-    // Wer schwerer trainiert oder beim gleichen Gewicht über alle Sätze mindestens 2 Wiederholungen mehr schafft (oder so viel mehr übrig hat), steht nicht still.
-    const weiter = (n, a) => { if (n.last !== a.last) return n.last > a.last; const k = Math.min(n.reihen.length, a.reihen.length), mitRir = [...n.reihen, ...a.reihen].every((s) => s.rir != null), sum = (r) => r.slice(0, k).reduce((p, s) => p + s.wdh + (mitRir ? s.rir : 0), 0); return sum(n.reihen) >= sum(a.reihen) + 2; };
+    const gruppen = bereiche(x.u, ort, tr.start - 112 * 864e5);
     const e = empfehlung({ u: x.u, ziel: x.ziel, bis: x.bis }), hilfe = istHilfe(x.u), rund = (d) => Math.round(d * 2) / 2;
     const diff = hilfe ? (alt && jetzt1.hilfe != null && alt.hilfe != null ? rund(gewZahl(x.u, jetzt1.hilfe) - gewZahl(x.u, alt.hilfe)) : null)
       : alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? rund(jetzt1.wdh ? jetzt1.wert - alt.wert : gewZahl(x.u, jetzt1.wert) - gewZahl(x.u, alt.wert)) : null;
@@ -198,7 +209,7 @@ function trainingRueckmeldung(tr) {
     const urteil = alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? Math.sign(rund(jetzt1.wert - alt.wert)) : null;
     return { uid: x.u, heute: besterSatz(x), vorher: alt ? besterSatz(vor.x) : null, urteil, rekord: x.saetze.some((s) => istRekord(x.u, s)), kurz: e ? naechstesKurz(x, e) : null,
       name: uebung(x.u).name, wdh: jetzt1.wdh, hilfe, diff, neuerBereich, einheit: gewEinheit(x.u), bereich: gruppe ? gruppe.name : null,
-      stillstand: !tr.leicht && reihe.length >= 6 && wert(reihe.slice(3)) <= wert(reihe.slice(0, 3)) * 1.005 && !reihe.slice(3).some((n) => reihe.slice(0, 3).every((a) => weiter(n, a))),
+      stillstand: !!stehtStill(tr, x, gruppen),
       naechstes: e ? e.text.replace(/^Letztes Mal/, "Heute").replace(/\. Heute /, ". Nächstes Mal ") : null };
   });
 }
@@ -208,6 +219,7 @@ function naechstesKurz(x, e) {
   const werte = x.saetze.filter(zaehlt).map((s) => s.kg || 0), top = (hilfe ? Math.min : Math.max)(...werte), vor = zwei("Nächstes Mal: ", "Next time: ");
   const lang = () => e.text.replace(/^Letztes Mal/, "Heute").replace(/\. Heute /, ". Nächstes Mal ");
   if (e.vorsicht) return lang();
+  if (e.pyramide) return (e.mehr || e.wieVor ? vor : zwei("Nächstes Mal mehr Gewicht: ", "Next time more weight: ")) + e.pyramide.map((s) => gewText(uid, s.kg)).join(", ") + (e.wieVor ? ", " + zwei("die Wiederholungen von davor holen", "get back your earlier reps") : e.mehr ? ", " + zwei("je Satz 1 Wiederholung mehr", "1 more rep per set") : "");
   if (e.wieVor) return vor + (kg ? kg + ", " : "") + zwei("die Wiederholungen von davor holen", "get back your earlier reps");
   if (e.mehr) return vor + (kg ? kg + ", " : "") + (einheit === "wdh" ? zwei("je Satz 1 Wiederholung mehr", "1 more rep per set") : zwei("je Satz etwas länger", "a bit longer per set"));
   if (einheit !== "wdh" || e.kg == null || !e.wdh || !(e.kg > 0) || (hilfe ? e.kg > top : e.kg < top)) return lang();

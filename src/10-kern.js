@@ -93,7 +93,7 @@ function weitereAnteile(uid) {
   const k = !MUSKEL_VON[uid] && KATALOG[uid], nur = (s) => String(s || "").split(" ").filter((x) => WEITERE_MUSKELN[x]);
   return { haupt: nur(k && k.haupt), hilf: nur(k && k.hilf) };
 }
-// ab 3.241: Eigene Übungen haben nur eine Gruppe. „Beine“ zählte jeden eigenen Beinbeuger als Oberschenkelvorderseite, „Schultern“ eigenes
+// ab 3.242: Eigene Übungen haben nur eine Gruppe. „Beine“ zählte jeden eigenen Beinbeuger als Oberschenkelvorderseite, „Schultern“ eigenes
 // Reverse Fly als Drücken. Deshalb zuerst nach dem Namen schauen.
 const EIGEN_MUSKELN = { Beine: [[/beuger|leg ?curl|ham(string)? ?curl|nordic/, "ham|"], [/beinstreck|leg ?ext/, "quad|"], [/waden|calf/, "waden|"], [/addukt|adduct/, "|"],
     [/abdu[kc]t|hip ?thrust|glute|ges(ä|ae)(ß|ss)|kick ?back/, "po|ham"], [/rdl|rum(ä|ae)n|romanian|kreuzheb|deadlift|good ?morning/, "po ham|unten"]],
@@ -355,6 +355,36 @@ function seitPause(zeit) {
   for (const tr of trainingsNeu()) { if (tr.start > zeit || tr.mobility) continue; if (spaeter && spaeter - tr.start >= 21 * 864e5) return spaeter; spaeter = tr.start; }
   return 0;
 }
+// Pyramide (ab 3.241, Fabian: „entscheide alleine, das Optimalste“): Stieg das Gewicht letztes Mal absichtlich von Satz zu Satz (40, 50, 60 kg), bekommt jeder Satz
+// sein eigenes Gewicht. Vorher stand überall das schwerste. Absichtlich heißt: mindestens 3 Arbeitssätze mit mindestens 3 verschiedenen Gewichten, nie leichter,
+// am Ende mindestens 10 Prozent schwerer, und entweder fielen die Wiederholungen dabei oder es war beim Mal davor schon so. Aufwärm- und Dropsätze zählen nicht.
+// Kein Zeichen von Absicht: Jeder Schritt war der, den die App nach 4 in Reserve selbst vorschlägt (eine Stufe, beim ersten Mal bis ein Viertel mehr), oder der letzte
+// Satz war ein Fehlversuch.
+function pyramideVon(l, v, ziel) {
+  const steigt = (y) => { const a = y ? y.x.saetze.filter((s) => s.ok && s.art !== "w" && s.art !== "d") : [], kg = a.map((s) => s.kg || 0), n = kg.length;
+    return new Set(kg).size >= 3 && kg.every((k, i) => !i || k >= kg[i - 1]) && kg[n - 1] >= kg[0] * 1.1 - 0.01 ? a : null; };
+  const a = l && !istHilfe(l.x.u) ? steigt(l) : null; if (!a) return null;
+  const letzt = a[a.length - 1]; if (letzt.wdh < ziel / 2) return null;
+  const g = uebung(l.x.u).geraet, vonApp = (s, i) => { const d = a[i - 1]; return !i || s.kg === d.kg || (d.rir >= 4 && s.kg <= Math.max(naechstesGewicht(d.kg, g, 1, l.x.u), v ? 0 : d.kg * 1.25)); };
+  return (steigt(v) || letzt.wdh < Math.max(...a.map((s) => s.wdh))) && !a.every(vonApp) ? a : null;
+}
+// Steigern wie sonst (ein Satz oben, die anderen mindestens in der Mitte), dann jeder Satz eine Stufe. Von hinten nach vorn, damit es eine Pyramide bleibt.
+// Ein Satz, für den der Schritt noch zu groß ist (kleine Hanteln), bleibt und bekommt Wiederholungen. Sätze unter der Hälfte des schwersten sind Einstieg und bleiben gleich.
+function pyramideEmpfehlung(uid, a, v, ziel, bis) {
+  const g = uebung(uid).geraet, top = a[a.length - 1].kg, einstieg = (s) => g !== "kg" && (s.kg || 0) < top / 2, z = a.filter((s) => !einstieg(s)), mitte = Math.ceil((ziel + bis) / 2);
+  const hoch = z.some((s) => s.wdh >= bis) && z.every((s) => s.wdh >= mitte), plan = a.map((s) => ({ kg: s.kg || 0, wdh: s.wdh })), liste = () => plan.map((s) => gewText(uid, s.kg)).join(", ");
+  let mehrKg = false;
+  for (let i = a.length - 1; i >= 0; i--) { const s = a[i], kg = s.kg || 0, neu = naechstesGewicht(kg, g, 1, uid), kann = s.wdh + (s.rir || 0), noetig = sprungWdh(uid, kg, neu, ziel); if (einstieg(s)) continue;
+    const passt = !a[i + 1] || neu < plan[i + 1].kg || (kg === a[i + 1].kg && neu === plan[i + 1].kg);
+    if (hoch && passt && (kann >= sprungWdh(uid, kg, neu, ziel, ziel) || (s.wdh >= bis && noetig <= Math.max(bis, kann)))) { mehrKg = true; plan[i] = { kg: neu, wdh: g === "kg" ? ziel : Math.max(ziel, Math.min(bis, Math.floor(30 * (e1rm(kg, s.wdh) / neu - 1) + 0.01))) }; }
+    else plan[i].wdh = Math.max(s.wdh, Math.min(s.wdh + 1, hoch ? Math.max(bis, noetig) : bis)); }
+  const basis = a.map((s) => ({ kg: s.kg || 0, wdh: s.wdh })), fertig = (text, mehr) => ({ text, kg: plan[plan.length - 1].kg, wdh: plan[plan.length - 1].wdh, pyramide: plan, basis, mehr });
+  if (mehrKg) return fertig("Letztes Mal Pyramide geschafft (" + a.map((s) => s.wdh).join(", ") + "). Heute " + liste() + ", danach wieder steigern.", false);
+  const alt = v ? v.x.saetze.filter((s) => s.ok && s.art !== "w" && s.art !== "d") : [], summe = (l) => l.reduce((p, s) => p + s.wdh, 0);
+  if (alt.length === a.length && alt.every((s, i) => s.kg === a[i].kg) && summe(a) < summe(alt) && (a.some((s) => s.rir === 0 || s.art === "f") || summe(a) < summe(alt) * 0.85)) {
+    alt.forEach((s, i) => { plan[i].wdh = s.wdh; }); return { ...fertig("Letztes Mal weniger als beim Training davor. Bleib bei " + liste() + " und versuch die Wiederholungen von davor zu schaffen.", false), wieVor: alt.map((s) => s.wdh) }; }
+  return fertig("Pyramide wie letztes Mal: " + liste() + ". Schaff je Satz eine Wiederholung mehr. " + (bis > ziel ? "Wenn ein Satz " + bis + " und die anderen mindestens " + mitte + " haben, " : "Wenn alle Sätze " + bis + " haben, ") + "geht es hoch.", true);
+}
 function empfehlung(x, ohne) { const e = empfehlungRoh(x, ohne); if (e && !e.quelle && !e.ohneQuelle) e.quelle = "Plotkin u. a. 2022"; return e; }
 function empfehlungRoh(x, ohne) {
   const [l, v] = letzteZwei(x.u, ohne, x); if (!l) return bereichWechsel(x, ohne);
@@ -370,10 +400,13 @@ function empfehlungRoh(x, ohne) {
     : { text: "Heute je Satz etwas länger als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: top || null, mehr: true };
   // ab 3.195: nach 4 Wochen ohne jedes Training vorsichtig einsteigen. Kraft hält etwa 3 Wochen, nach rund 7 Wochen fehlen im Schnitt 14,5 Prozent (McMaster u. a. 2013,
   // Leistungssportler), danach kommt sie schnell wieder (Halonen u. a. 2024).
-  const tage = trainingsLuecke(l.tr.start);
+  const tage = trainingsLuecke(l.tr.start), pyr = pyramideVon(l, v, ziel);
   if (tage >= 28) { const lang = tage >= 84, wochen = Math.floor(tage / 7), an = lang ? 0.8 : 0.9;
     const kg = !(top > 0) ? null : hilfe ? naechstesGewicht(top / an, geraet, 0, x.u) : Math.min(top, naechstesGewicht(top * an, geraet, 0, x.u));
+    if (pyr) { const plan = pyr.map((s) => ({ kg: Math.min(s.kg || 0, naechstesGewicht((s.kg || 0) * an, geraet, 0, x.u)), wdh: Math.min(s.wdh, ziel) }));
+      return { text: "Pause von " + wochen + " Wochen: Fang mit " + plan.map((s) => gewText(x.u, s.kg)).join(", ") + " an, etwas leichter als zuletzt. Die Kraft kommt meist schnell zurück.", kg: plan[plan.length - 1].kg, wdh: ziel, pyramide: plan, basis: plan, vorsicht: true, quelle: "McMaster u. a. 2013, Halonen u. a. 2024" }; }
     return { text: "Pause von " + wochen + " Wochen: " + (kg == null ? "Fang mit weniger Wiederholungen an als zuletzt" : kg === top ? "Fang bei " + last(kg) + " mit wenigen Wiederholungen an" : "Fang mit " + last(kg) + " an, " + (hilfe ? "etwas mehr Hilfe" : "etwas leichter") + " als zuletzt") + ". Die Kraft kommt meist schnell zurück.", kg, wdh: ziel, vorsicht: true, quelle: "McMaster u. a. 2013, Halonen u. a. 2024" }; }
+  if (pyr) return pyramideEmpfehlung(x.u, pyr, v, ziel, bis); // ab 3.241
   // ab 3.236 (Fabian: ja zu „schon bei etwa 10, 9, 8“): Mehr Gewicht, sobald ein Satz das obere Ende und die anderen mindestens die Mitte schaffen. Vorher mussten alle
   // Sätze oben sein, daran hing man oft wochenlang nur wegen des letzten. Leichtere Sätze zählen dafür nur am oberen Ende. Bei großen Schritten (kleine Hanteln)
   // gilt es erst, wenn mit dem neuen Gewicht das untere Ende zu erwarten ist, sonst ginge es danach gleich wieder zurück. Feste Zahl (5 × 5): wie bisher alle Sätze.
