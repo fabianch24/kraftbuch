@@ -854,7 +854,7 @@ function kurzWahl(v) {
 // Balance (ab 3.72, Vorbild: Jefit „Movement Balance“). Arbeitssätze der letzten 4 Wochen nach Hauptmuskeln: Drücken (Brust, vordere
 // Schulter) gegen Ziehen (breiter und oberer Rücken, hintere Schulter), Kniebewegungen (Oberschenkelvorderseite) gegen Hüftbewegungen
 // (Oberschenkelrückseite und Gesäß). Faustregel aus der Trainingspraxis (keine harte Studienlage).
-// ab 3.239 (Fabian: Knie 3 zu Hüfte 31 hieß „Ausgewogen“): jeder Satz zählt je Zeile nur einmal (Schrägbank war 2× Drücken, Kreuzheben
+// ab 3.240 (Fabian: Knie 3 zu Hüfte 31 hieß „Ausgewogen“): jeder Satz zählt je Zeile nur einmal (Schrägbank war 2× Drücken, Kreuzheben
 // 2× Hüfte), Kniebeuge und Beinpresse zählen als Knie, nicht zusätzlich als Hüfte, und das Urteil prüft beide Richtungen.
 function balanceDaten() {
   const ab = jetzt() - 28 * TAG, n = { druck: 0, zug: 0, knie: 0, huefte: 0 };
