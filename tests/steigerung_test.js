@@ -52,7 +52,29 @@ const leben = (N) => { const K = window.__kb, S = K.S, TAG = 864e5, basis = Date
   r = await fall('bankdruecken', 6, 10, [[3, d3(60, 10, 10, 10)]], [[62.5, 6, 1]]); ok(r.kg === 62.5 && r.wdh === 6, 'Zweiter Satz nach der Steigerung: wieder 6, nicht 10', r);
   r = await fall('bankdruecken', 6, 10, [[3, d3(60, 8, 8, 7)]], [[60, 9, 1]]); ok(r.wdh === 9, 'Zweiter Satz steigert um eins wie bisher', r);
   r = await fall('bankdruecken', 6, 10, [[3, d3(60, 9, 9, 9)]], [[60, 7, 0]]); ok(r.kg === 60 && r.wdh === 7, 'Schlechter Tag: nie mehr als eben plus Reserve', r);
-  r = await fall('bankdruecken', 8, 12, [[3, [[40, 12], [50, 10], [60, 8]]]]); ok(r.kg === 60 && r.wdh === 9, 'Pyramide: 60 kg × 9 statt × 12', r);
+  // Pyramide (ab 3.241): je Satz das eigene Gewicht. plan() fragt Satz für Satz ab und hakt genau den Vorschlag ab
+  const plan = (...a) => p.evaluate(([u, ziel, bis, liste, rir, leicht, n]) => { const K = window.__kb; window.vorleben(u, ziel, bis, liste); const x = { u, ziel, bis, saetze: Array.from({ length: n || 3 }, () => ({ kg: null, wdh: null, art: 'n', ok: false })) };
+    K.S.aktiv = { id: 'neu', start: Date.now(), uebungen: [x], ...(leicht ? { leicht: true } : {}) }; const vorab = x.saetze.map((s, i) => K.vorschlag(x, i).kg), e = K.empfehlung(x, 'neu');
+    x.saetze.forEach((s, i) => { const v = K.vorschlag(x, i); Object.assign(s, { kg: v.kg, wdh: v.wdh, ok: true }); if (rir != null) s.rir = rir; }); const aus = x.saetze.map((s) => s.kg + 'x' + s.wdh).join(' '); K.S.aktiv = null; return { aus, vorab: vorab.join(' '), text: e.text }; }, a);
+  const P1 = [[40, 12], [50, 10], [60, 8]];
+  r = await plan('bankdruecken', 8, 12, [[3, P1]]); ok(r.aus === '40x12 50x11 60x9' && r.vorab === '40 50 60' && /Pyramide wie letztes Mal/.test(r.text), 'Pyramide: jeder Satz mit eigenem Gewicht, eine Wiederholung mehr', r);
+  r = await plan('bankdruecken', 8, 12, [[3, P1]], 4); ok(r.aus.replace(/x\d+/g, '') === '40 50 60', 'Pyramide: viel Reserve bringt keinen Extra-Schritt', r);
+  r = await plan('bankdruecken', 8, 12, [[3, [[40, 12], [50, 11], [60, 10]]]]); ok(r.aus === '42.5x9 52.5x9 62.5x8' && /geschafft \(12, 11, 10\)/.test(r.text), 'Pyramide 12, 11, 10: alle Sätze eine Stufe höher', r);
+  r = await plan('kniebeugen', 5, null, [[6, [[60, 5], [70, 5], [80, 5]]], [3, [[60, 5], [70, 5], [80, 5]]]]); ok(r.aus === '62.5x5 72.5x5 82.5x5', 'Pyramide mit fester Zahl (5, 5, 5), zweimal gemacht', r);
+  r = await plan('bankdruecken', 8, 12, [[3, [[20, 10], [40, 12], [50, 11], [60, 10]]]], null, false, 4); ok(r.aus.startsWith('20x10 42.5'), 'Pyramide: sehr leichter erster Satz bleibt gleich', r);
+  r = await plan('kh-schulter', 8, 12, [[3, [[10, 12], [12.5, 11], [15, 10]]]]); ok(r.aus.replace(/x\d+/g, '').split(' ').every((g, i, a) => !i || +g > +a[i - 1]) && !/12\.5x\d+ 12\.5/.test(r.aus), 'Pyramide mit kleinen Hanteln bleibt eine Pyramide', r);
+  r = await plan('klimmzuege', 5, 8, [[3, [[0, 8], [5, 7], [10, 7]]]]); ok(r.aus === '2.5x5 7.5x5 12.5x5', 'Klimmzüge mit Zusatzgewicht als Pyramide', r);
+  r = await plan('bankdruecken', 8, 12, [[3, P1]], null, true, 2); ok(r.aus === '35x12 45x10', 'Pyramide in der leichten Woche: jeder Satz leichter', r);
+  r = await plan('bankdruecken', 8, 12, [[42, P1]]); ok(r.aus === '35x8 45x8 55x8' && /Pause von 6 Wochen: Fang mit 35 kg, 45 kg, 55 kg an/.test(r.text), 'Pyramide nach 6 Wochen Pause', r);
+  r = await plan('bankdruecken', 8, 12, [[6, [[40, 12], [50, 11], [60, 9]]], [3, [[40, 12, 2], [50, 9, 1], [60, 8, 0]]]]); ok(r.aus === '40x12 50x11 60x9' && /von davor/.test(r.text), 'Pyramide schlechter als davor: Wiederholungen von davor', r);
+  r = await fall('bankdruecken', 8, 12, [[3, P1]], [[60, 9, 1]]); ok(r.kg === 60, 'Heute gleich schwer angefangen: kein Schritt zurück auf 50', r);
+  r = await fall('bankdruecken', 8, 12, [[3, P1]], [[40, 12, 2], [45, 9, 1]]); ok(r.kg === 45, 'Heute leichter als geplant: nicht auf 60 springen', r);
+  r = await fall('bankdruecken', 8, 12, [[3, P1]], [[40, 12, 1], [50, 6, 0]]); ok(r.kg === 45 && r.runter, 'Pyramide am Limit und unter dem Bereich: leichter statt schwerer', r);
+  // keine Pyramide
+  for (const [was, l, soll] of [['Aufwärmsätze', [[3, [[20, 10, null, 'w'], [40, 5, null, 'w'], [60, 9], [60, 9], [60, 8]]]], 60], ['Kleine Unterschiede (60, 60, 62,5)', [[3, [[60, 10], [60, 10], [62.5, 8]]]], 62.5], ['Kleine Unterschiede (60, 62,5, 65)', [[3, [[60, 10], [62.5, 9], [65, 8]]]], 65],
+    ['Nur zwei Gewichte', [[3, [[50, 12], [60, 9], [60, 8]]]], 60], ['Erstes Mal, Gewicht gesucht', [[3, [[40, 8, 4], [50, 8, 4], [60, 8, 1]]]], 60], ['Die App hat selbst erhöht', [[6, [[52.5, 8, 4], [55, 8, 4], [57.5, 8, 2]]], [3, [[55, 9, 4], [57.5, 8, 4], [60, 8, 1]]]], 60], ['Dropsätze', [[3, [[60, 9], [50, 8, null, 'd'], [40, 8, null, 'd']]]], 60], ['Fehlversuch', [[3, [[60, 10], [70, 8], [90, 2]]]], 70]]) {
+    r = await fall('bankdruecken', 8, 12, l); ok(r.kg === soll && !/Pyramide/.test(r.text), 'Keine Pyramide: ' + was, r); }
+  r = await p.evaluate(() => { const K = window.__kb; window.vorleben('bankdruecken', 8, 12, [[6, [[40, 12], [50, 10], [60, 9]]], [3, [[40, 12], [50, 11], [60, 10]]]]); return K.trainingRueckmeldung(K.S.db.trainings.x1)[0].kurz; }); ok(r === 'Nächstes Mal mehr Gewicht: 42,5 kg, 52,5 kg, 62,5 kg', 'Pyramide nach dem Training: was ansteht', r);
   r = await fall('kniebeugen', 5, null, [[3, d3(60, 5, 5, 4)]]); ok(r.kg === 60 && r.wdh === 5, 'Feste Zahl (5): nie 6 vorschlagen', r);
   // ab 3.236 (Fabian): ein Satz oben, die anderen mindestens in der Mitte
   r = await fall('bankdruecken', 6, 10, [[3, d3(60, 10, 9, 8)]]); ok(r.kg === 62.5 && r.wdh === 6 && /\(10, 9, 8\)/.test(r.text), '10, 9, 8 reicht für mehr Gewicht', r);
@@ -106,6 +128,20 @@ const leben = (N) => { const K = window.__kb, S = K.S, TAG = 864e5, basis = Date
   ok(!await still(reihe(d3(60, 9, 7, 6), d3(60, 9, 7, 6), d3(60, 9, 7, 6), d3(60, 9, 8, 6), d3(60, 9, 8, 7), d3(60, 9, 9, 7))), 'Mehr Wiederholungen in den hinteren Sätzen ist kein Stillstand');
   ok(await still(reihe(...Array(6).fill(d3(60, 8, 7, 7)))), 'Sechsmal dasselbe bleibt Stillstand');
   ok(!await still([[50, d3(60, 9, 9, 9)], [47, d3(60, 9, 9, 9)], [44, d3(60, 9, 9, 9)], [10, d3(55, 6, 6, 6)], [6, d3(55, 8, 8, 8)], [2, d3(60, 6, 6, 6)]]), 'Nach dem Urlaub kein „kein Fortschritt“');
+  // Vorschlag „Leichte Woche“ (ab 3.241) nur, wenn mehrere Übungen stillstehen. n = Trainings, abstand in Tagen, je Übung die Sätze des i-ten Trainings
+  const faellig = (n, abstand, ueb, einst) => p.evaluate(([n, abstand, ueb, einst]) => { const K = window.__kb, S = K.S; S.db.trainings = {}; S.aktiv = null; delete S.db.einst.leicht; delete S.db.einst.leichtSpaeter; for (const e in einst) S.db.einst[e] = e === 'leicht' ? { ab: Date.now() - einst[e] * 864e5, bis: Date.now() - (einst[e] - 7) * 864e5 } : Date.now() - einst[e] * 864e5;
+    for (let i = 0; i < n; i++) { const t = Date.now() - ((n - i) * abstand - abstand + 1) * 864e5; S.db.trainings['f' + i] = { id: 'f' + i, name: 'T', start: t, ende: t + 36e5, t, uebungen: Object.entries(ueb).map(([u, kg]) => ({ u, ziel: 6, bis: 10, saetze: [1, 2, 3].map(() => ({ kg: kg[0] + kg[1] * i, wdh: 8, ok: true, art: 'n' })) })) }; }
+    K.zeige('training'); const karte = document.querySelector('[data-k="leicht-vorschlag"]'); const aus = { faellig: K.leichtFaellig(), wer: K.leichtUebungen(), karte: karte && karte.textContent }; delete S.db.einst.leicht; delete S.db.einst.leichtSpaeter; return aus; }, [n, abstand, ueb, einst || {}]);
+  const steht = [60, 0], steigt = [40, 2.5];
+  r = await faellig(20, 3, { bankdruecken: steigt, kniebeugen: steigt, latziehen: steigt }); ok(!r.faellig && !r.karte, '8 Wochen am Stück mit Fortschritt: kein Vorschlag mehr', r);
+  r = await faellig(20, 3, { bankdruecken: steht, kniebeugen: steht, latziehen: steigt }); ok(r.faellig && r.wer.length === 2, 'Zwei von drei Übungen stehen still: Vorschlag', r); ok(/Mehrere Übungen stehen still/.test(r.karte || '') && /Bankdrücken/.test(r.karte), 'Karte nennt die Übungen', r);
+  r = await faellig(20, 3, { bankdruecken: steht, kniebeugen: steigt }); ok(!r.faellig, 'Nur eine Übung steht still: kein Vorschlag', r);
+  r = await faellig(20, 3, { bankdruecken: steht, kniebeugen: steht, latziehen: steigt, beinpresse: steigt, seitheben: steigt }); ok(!r.faellig, 'Zwei von fünf: kein Vorschlag', r);
+  r = await faellig(8, 7, { bankdruecken: steht, kniebeugen: steht }); ok(!r.faellig, 'Nur einmal pro Woche trainiert: kein Vorschlag', r);
+  r = await faellig(20, 3, { bankdruecken: steht, kniebeugen: steht }, { leicht: 30 }); ok(!r.faellig, 'Leichte Woche vor 30 Tagen: noch nicht wieder', r);
+  r = await faellig(20, 3, { bankdruecken: steht, kniebeugen: steht }, { leichtSpaeter: 5 }); ok(!r.faellig, '„Später“ gilt 14 Tage', r);
+  await p.evaluate(() => { window.__kb.zeige('mehr', { teil: 'training' }); }); await p.click(k('einst-leicht')); ok(await p.evaluate(() => window.__kb.S.db.einst.leicht.bis > Date.now()) && !!(await p.$(k('einst-leicht-ende'))), 'Leichte Woche in den Einstellungen von Hand starten');
+  await p.click(k('einst-leicht-ende')); ok(!!(await p.$(k('einst-leicht'))), 'und wieder beenden'); await p.evaluate(() => { delete window.__kb.S.db.einst.leicht; window.__kb.zeige('training'); });
   // Anzeige: Tipp in der leichten Woche nennt kein anderes Gewicht als das Feld
   await p.evaluate(() => { const K = window.__kb; window.fall('bankdruecken', 6, 10, [[3, [[60, 8], [60, 8], [60, 8]]]]); K.S.db.einst.leicht = { ab: Date.now(), bis: Date.now() + 5 * 864e5 }; K.S.empAuf = { bankdruecken: true }; K.starteTraining({ id: null, name: 'T', uebungen: [{ u: 'bankdruecken', saetze: 3, ziel: 6, bis: 10 }] }); });
   r = await p.textContent(k('empfehlung-0')); ok(/Leichte Woche/.test(r) && !/60 kg/.test(r), 'Tipp in der leichten Woche passt zum Feld', r);
@@ -128,7 +164,7 @@ const leben = (N) => { const K = window.__kb, S = K.S, TAG = 864e5, basis = Date
   ok(r.art === 'w' && r.kg === 20 && r.wdh === 10, 'Eigener Aufwärmsatz (20 × 10) bleibt, wie er war', r);
   // Englisch: keine deutschen Reste in den neuen Texten
   r = await p.evaluate(() => { const K = window.__kb, S = K.S; S.db.einst.sprache = 'en'; const aus = [], zeig = (u, ziel, bis, l) => { window.vorleben(u, ziel, bis, l); S.empAuf = { [u]: true }; K.starteTraining({ id: null, name: 'T', uebungen: [{ u, saetze: 3, ziel, bis }] }); aus.push(document.querySelector('[data-k="empfehlung-0"]').textContent); S.aktiv = null; };
-    const s3 = (kg, w) => [[kg, w], [kg, w], [kg, w]]; zeig('seitheben', 10, 15, [[3, s3(5, 15)]]); zeig('bankdruecken', 6, 10, [[42, s3(80, 9)]]); zeig('assisted-dips', 8, 12, [[42, s3(30, 9)]]); zeig('seitheben', 10, 15, [[42, s3(2.5, 12)]]); zeig('klimmzuege', 5, 8, [[42, s3(0, 6)]]); zeig('bankdruecken', 6, 10, [[3, [[60, 10], [60, 9], [60, 8]]]]); zeig('bankdruecken', 6, 10, [[3, s3(60, 8)]]); zeig('assisted-dips', 8, 12, [[3, s3(30, 9)]]); zeig('kh-schulter', 8, 12, [[3, s3(20, 9)]]);
+    const s3 = (kg, w) => [[kg, w], [kg, w], [kg, w]]; zeig('seitheben', 10, 15, [[3, s3(5, 15)]]); zeig('bankdruecken', 6, 10, [[42, s3(80, 9)]]); zeig('assisted-dips', 8, 12, [[42, s3(30, 9)]]); zeig('seitheben', 10, 15, [[42, s3(2.5, 12)]]); zeig('klimmzuege', 5, 8, [[42, s3(0, 6)]]); zeig('bankdruecken', 6, 10, [[3, [[60, 10], [60, 9], [60, 8]]]]); zeig('bankdruecken', 6, 10, [[3, s3(60, 8)]]); zeig('assisted-dips', 8, 12, [[3, s3(30, 9)]]); zeig('kh-schulter', 8, 12, [[3, s3(20, 9)]]); zeig('bankdruecken', 8, 12, [[3, [[40, 12], [50, 10], [60, 8]]]]); zeig('bankdruecken', 8, 12, [[3, [[40, 12], [50, 11], [60, 10]]]]); zeig('bankdruecken', 8, 12, [[42, [[40, 12], [50, 11], [60, 10]]]]);
     S.db.einst.leicht = { ab: Date.now(), bis: Date.now() + 864e5 }; zeig('bankdruecken', 6, 10, [[3, s3(60, 8)]]); delete S.db.einst.leicht; S.empAuf = {}; S.db.einst.sprache = 'de'; return aus; });
   if (LANG) console.log(r.join('\n')); ok(!r.some((t) => /[äöüß]|\b(Pause|Fang|Hilfe|Wochen|Kraft|bleib|Sätze|Schritt|mit|und|bis)\b/i.test(t)), 'Englisch: neue Tipps ganz übersetzt', r);
   ok(!fehler.length, 'Keine Fehler in der Konsole', fehler.slice(0, 3));

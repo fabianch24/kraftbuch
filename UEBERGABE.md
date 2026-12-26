@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 26.12.2026, Version 3.241.0)
+# Übergabe Kraftbuch (Stand 26.12.2026, Version 3.243.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -53,7 +53,7 @@ Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Impressum klären.
 - Geld verdienen: Vergleich in doku/geld-verdienen.md (25.12.). Empfehlung: kostenlos starten, später einmalig „Plus“ für KI; wartet auf Fabians Ja, nichts bauen.
 - Android-App in der Firebase-Konsole anlegen (kostenlos), damit die Anmeldung in der App geht. Die App-Hülle liegt in `huelle/` auf dem Zweig `claude/project-thread-pd430k`, nicht auf main.
-- Am echten iPhone ansehen (ab 3.241): Zurückwischen wie bei Apple (nur mit nachgestelltem Finger in Chromium und WebKit geprüft): flüssig, Rand trifft gut, kein doppeltes Zurück.
+- Am echten iPhone ansehen (ab 3.243): Zurückwischen wie bei Apple (nur mit nachgestelltem Finger in Chromium und WebKit geprüft): flüssig, Rand trifft gut, kein doppeltes Zurück.
 - Am echten iPhone ansehen (ab 3.225): Vorschau eines geschickten Links in WhatsApp/iMessage, Hinweis im Instagram-Browser.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 - Ab 3.222 passen Studienfragen in Groqs Gratis-Grenze (gerechnet, nicht live gesehen). Prüfen, sobald Fragen gestellt wurden: im Netlify-Funktionslog von `ki` sollte `"von":"groq-gpt"` stehen.
