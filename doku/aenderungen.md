@@ -6,6 +6,9 @@
 - Gesteigert wird wie sonst: Hat ein Satz das obere Ende und haben die anderen mindestens die Mitte, geht jeder Satz eine Stufe hoch. Wo der Schritt zu groß ist (kleine Hanteln), kommen erst mehr Wiederholungen. Sätze unter der Hälfte des schwersten bleiben gleich. Gleichbleibende Gewichte und Maschinen mit Hilfe verhalten sich wie bisher.
 - Gespeicherte Trainings bleiben unverändert. Geprüft mit vier erfundenen Pyramiden-Nutzern über 16 Wochen und in tests/steigerung_test.js.
 
+## 3.239.0 (26.12.2026): Übungsvideo Beinbeuger
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
 ## 3.238.0 (26.12.2026): Adduktoren, Unterarme, Trainingsname auf Englisch
 - Fortschritt, „Sätze pro Muskel“: Adduktoren und Unterarme stehen unten dabei, wenn es in den letzten 7 Tagen Sätze dafür gab (ohne Richtwert). Pläne und Vorschläge rechnen wie vorher.
 - Auf Englisch zeigt das Namensfeld den selbst vergebenen Namen übersetzt („Evening workout“), auch beim Bearbeiten und in der Vorlage.
