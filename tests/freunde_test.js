@@ -77,7 +77,13 @@ await a.evaluate(()=>{__kb.zeige('feed');return __kb.feedLaden(false,true)});awa
 await a.context().setOffline(true);const vor=await a.locator('article.post').count();await a.locator('[data-k^="post-menue-"]').first().click();await a.locator('[data-k^="post-loeschen-"]').first().click();await a.click(k('post-loeschen-ja'));await a.waitForTimeout(11000);
 ok(!(await a.locator(k('post-loeschen-ja')).count())&&(await a.locator('article.post').count())===vor-1,'ohne Netz löschen: Frage zu, Beitrag weg');
 await a.context().setOffline(false);await a.waitForTimeout(8000);ok((await zahl())===vorher,'gelöscht, sobald wieder Netz da ist');
-// ab 3.237: Feed nur von Freunden, viele Beiträge, Löschen samt Kommentaren, Blockieren. FEED_VIELE = Zahl der Beiträge, REGELN_NEU=1 prüft auch „Stark“ nach dem Konto-Löschen
+// ab 3.237: Feed nur von Freunden, viele Beiträge, Löschen samt Kommentaren, Blockieren. FEED_VIELE = Zahl der Beiträge, REGELN_NEU=1 (seit 26.12. live, also immer setzen) prüft auch „Stark“ nach dem Konto-Löschen
+// Essen abgleichen: zwei Geräte tragen ein, ein frisches Gerät bekommt Essen und Trainings
+const essen=(p,id)=>p.evaluate(i=>{const t=Date.now();__kb.S.db.essen[i]={id:i,zeit:t,t,art:'snack',text:i};__kb.sichern('essen');},id);
+await essen(a,'essen-handy');await a.waitForTimeout(3000);await essen(c,'essen-tablet');await c.waitForTimeout(3000);
+const d=await L.nutzer(br,'Anna3');await an(d,'Anna');
+const da=await d.evaluate(()=>Object.keys(__kb.S.db.essen).concat(Object.keys(__kb.S.db.trainings)));
+ok(['essen-handy','essen-tablet','handy1','tablet1'].every(x=>da.includes(x)),'frisches Gerät bekommt Essen und Trainings beider Geräte');await d.context().close();
 await c.context().close();await a.evaluate(()=>{__kb.S.db.einst.freundeSicht=true;return __kb.freundeLaden()});
 const e=await L.nutzer(br,'Eva');await an(e,'Eva');const uid=p=>p.evaluate(()=>__kb.S.nutzer.uid),[ua,ub,ue]=[await uid(a),await uid(b),await uid(e)];
 const setz=(p,pfad,d)=>p.evaluate(async([x,d])=>{const F=__kb.FB;try{await F.fs.setDoc(F.fs.doc(F.db,x),d);return true;}catch(f){return false;}},[pfad,d]);
@@ -94,6 +100,17 @@ for(const x of ['v000','v002'])await setz(b,'feed/'+ua+'_'+x+'/kommentare/'+ub+'
 const komm=async x=>((await L.admin('feed/'+ua+'_'+x+'/kommentare')).documents||[]).length;
 await a.evaluate(()=>{__kb.zeige('feed');return __kb.feedLaden(false,true)});await a.waitForTimeout(1200);await a.click(k('post-menue-'+ua+'_v000'));await a.click(k('post-loeschen-'+ua+'_v000'));await a.click(k('post-loeschen-ja'));await a.waitForTimeout(2000);
 ok(!(await komm('v000'))&&(await komm('v002'))===1&&!(await L.admin('feed/'+ua+'_v000')).fields,'Beitrag löschen nimmt seine Kommentare mit, andere bleiben');
+const likes=async()=>(((((await L.admin('feed/'+ua+'_v001')).fields||{}).likes||{}).arrayValue||{}).values||[]).length, mitStark=await likes();
+await b.click(k('stark-'+ua+'_v001'));await b.waitForTimeout(1200);const ohneStark=await likes();await b.click(k('stark-'+ua+'_v001'));await b.waitForTimeout(1200);
+ok(mitStark===1&&ohneStark===0&&(await likes())===1,'„Stark“ setzen, zurücknehmen, wieder setzen');
+// Freund entfernen und über einen neuen Link wieder verbinden
+const verbunden=async()=>((await L.admin('freundschaften')).documents||[]).filter(x=>[ua+'_'+ub,ub+'_'+ua].includes(x.name.split('/').pop())).length;
+const vonAnna=()=>b.evaluate(async([ich,anna])=>{const F=__kb.FB;return (await F.fs.getDocs(F.fs.query(F.fs.collection(F.db,'feed'),F.fs.where('sicht','array-contains',ich)))).docs.filter(x=>x.data().uid===anna).length;},[ub,ua]);
+await a.evaluate(u=>__kb.zeige('freund',{id:u}),ub);await a.waitForTimeout(600);await a.click(k('freund-menue'));await a.click(k('entfernen-'+ub));await a.waitForTimeout(8000);
+ok(!(await verbunden())&&!(await vonAnna()),'Freund entfernen: Verbindung weg, Ben sieht keine Beiträge mehr');
+await a.evaluate(()=>{window.__link='';navigator.share=async x=>{window.__link=x.url};return __kb.einladen()});await a.waitForTimeout(1500);
+await b.goto(await a.evaluate(()=>window.__link));await b.waitForTimeout(5000);await a.evaluate(()=>__kb.freundeLaden());await a.waitForTimeout(5000);
+ok((await verbunden())>0&&(await vonAnna())>0,'neuer Link verbindet wieder, Beiträge wieder sichtbar');
 await a.evaluate(u=>__kb.zeige('freund',{id:u}),ub);await a.waitForTimeout(600);await a.click(k('freund-menue'));await a.click(k('blockieren'));await a.click(k('blockieren-ja'));
 await a.waitForFunction(()=>/Blockiert/.test(document.body.innerText)||/kein gutes Netz/.test(document.body.innerText),null,{timeout:20000});const meldung=await txt(a,400);
 await a.waitForFunction(()=>String(localStorage.getItem('kb-feedsicht')).startsWith('"alle:'),null,{timeout:20000}).catch(()=>{});
