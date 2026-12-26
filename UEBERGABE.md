@@ -59,7 +59,9 @@ Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand
 - Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4`, `trizeps-kabel.mp4`, `lh-rudern.mp4`, `facepull.mp4`, `kh-curls.mp4`, `rdl.mp4` und `beinpresse.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md. Das Werkzeug `uebungsvideo` der KI-Zentrale (Veo) kostet Geld: nur nach Fabians Ja.
 
 ## Wenn Fabian „PC an“ sagt (ohne Rückfrage erledigen, 18.12.)
-Ordner Dokumente\Claude\Kraftbuch (mit Google Drive gespiegelt), Zugriff über die Gerätewerkzeuge. Offen: dort Ideenliste, app-stores, app-huelle und geld-verdienen durch die neuen Fassungen ersetzen. Dauerregel: Dokumente im selben Ordner ablegen, vorhandene aktualisieren, nichts löschen ohne Sicherung. Der Drive-Connector kann keinen Dateiinhalt ändern, der PC schon.
+Dokumente in Claude/Kraftbuch sind seit 26.12. aktuell. Sie brauchen den PC nicht mehr: Das KI-Zentrale-Werkzeug `ablage_aendern` ersetzt Textdateien in Drive auch bei ausgeschaltetem PC (Drive behält die alte Fassung; vorher mit `ablage_lesen` den Stand holen). Word nur absatzweise, PDF und Bilder gar nicht. Ist der PC an, kopieren die Gerätewerkzeuge Dateien byte-genau. Dauerregel: vorhandene Datei aktualisieren, keine Duplikate, nichts löschen ohne Sicherung.
+
+Nur am PC offen:
 
 **Index-Ausnahme in Firestore** (Fabian am 25.12.: „ja, machen wir“; PC ab 29. oder 30.12.). Kostenlos, ändert keine Daten, lässt sich zurücknehmen. Grund: Firestore legt für jedes Feld jeder Mahlzeit Suchindizes an, höchstens 40.000 je Dokument. Bei drei Mahlzeiten am Tag wäre `gym-essen` nach rund 16 Monaten voll und ginge nicht mehr hoch (gerechnet, nicht gemessen). Die App sucht nie nach diesen Feldern.
 1. console.cloud.google.com mit Fabians Google-Konto öffnen, oben das Projekt `fabians-kraftbuch` wählen (nicht `prufungstrainer`).
