@@ -105,12 +105,12 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(!!(await p.$(k('tausch-rest'))), 'Variante nach fertigem Satz fragt nach'); if (await p.$(k('tausch-rest'))) await tipp('tausch-rest'); a = await A();
   ok(a.uebungen.length === 2 && a.uebungen[0].u === 'bankdruecken' && a.uebungen[1].u === 'kh-bank', 'Fertiger Satz bleibt bei der alten Übung: ' + a.uebungen.map((x) => x.u).join());
 
-  // ab 3.240: auch wenn alle Sätze fertig sind, wandert beim Variantenwechsel nichts still zur anderen Übung (99 kg bei Kurzhantelflys)
+  // ab 3.243: auch wenn alle Sätze fertig sind, wandert beim Variantenwechsel nichts still zur anderen Übung (99 kg bei Kurzhantelflys)
   await neu([UE('bankdruecken', 1)]); await tipp('ok-0-0');
   await p.selectOption(k('varianten-0'), 'kh-bank'); await p.waitForTimeout(120);
   ok(!!(await p.$(k('tausch-rest'))), 'Alles fertig: Variantenwechsel fragt nach'); if (await p.$(k('tausch-rest'))) await tipp('tausch-rest'); a = await A();
   ok(a.uebungen.length === 2 && a.uebungen[0].u === 'bankdruecken' && a.uebungen[0].saetze[0].ok && a.uebungen[1].u === 'kh-bank' && a.uebungen[1].saetze.length === 1 && !a.uebungen[1].saetze[0].ok, 'Fertige Sätze bleiben, neue Übung mit leerem Satz: ' + JSON.stringify(a.uebungen.map((x) => [x.u, x.saetze.length])));
-  // ab 3.240: Bestwert nennt sein Training, dort lässt sich die Übung ändern
+  // ab 3.243: Bestwert nennt sein Training, dort lässt sich die Übung ändern
   await S(() => { const K = window.__kb; K.S.aktiv = null; K.S.db.trainings.falsch = { id: 'falsch', name: 'Falsch', start: Date.now() - 864e5, ende: Date.now() - 86e6, t: 1, uebungen: [{ u: 'incline-dumbbell-fly', saetze: [{ kg: 99, wdh: 12, ok: true, art: 'n' }] }] }; K.zeige('uebung', { id: 'incline-dumbbell-fly' }); });
   ok(!!(await p.$(k('rekord-kg'))), 'Höchstgewicht ist antippbar'); await tipp('rekord-kg'); await tipp('tr-edit'); await tipp('edit-ue-tausch-0'); await S(() => { window.__kb.S.dialog.gruppe = null; }); await p.fill(k('wahl-suche'), 'Butterfly'); await p.click(k('wahl-butterfly'));
   let tx = await S(() => window.__kb.S.db.trainings.falsch.uebungen[0]); ok(tx.u === 'butterfly' && tx.saetze[0].kg === 99, 'Sätze liegen jetzt bei der richtigen Übung: ' + JSON.stringify(tx));

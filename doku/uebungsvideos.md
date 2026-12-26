@@ -20,3 +20,8 @@ Store-tauglich ist nur ein Video, das **allein aus Text** entsteht: nie ein RepD
 - beinbeuger (26.12.2026, ebenso; Hebel nachgezeichnet, letztes Stück der Beugung aus dem Video weitergedreht)
 
 Alle anderen Dateien in `media/` sind aus RepDB-Bildern entstanden und müssen vor dem Einreichen heraus.
+
+## Übungen ohne Bild (Stand 26.12.2026)
+Nur vier: `schraeg-brustpresse`, `pullover-maschine`, `belt-squat`, `pendulum-squat`. RepDB (auch der neueste Stand, 708 Übungen) hat diese Geräte nicht, ähnliche Bilder wären falsch.
+
+Ein Bildpaar aus Gemini (nur aus Text, ohne Vorlage) genügt, ohne Code: `werkzeug/vorschau/<Kennung>-0.webp` (Start) und `-1.webp` (Ende), 4:3, heller blauer Hintergrund; bauen.py nimmt beide von selbst. Danach `BILD_STAND` in src/10-kern.js hochzählen und ansehen (Liste und Übungsseite, hell und dunkel). Quelle und Datum unter „Nur aus Text entstanden“ eintragen.

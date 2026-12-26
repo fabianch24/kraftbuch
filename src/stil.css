@@ -272,7 +272,7 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 @keyframes wechsel { 0%, 50% { opacity: 0; } 50.01%, 100% { opacity: 1; } }
 .clip-regler { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: .8125rem; color: var(--leise); }
 .clip-regler input { flex: 1; accent-color: var(--blau); }
-/* ab 3.240 (Fabian): Schild unter dem Bild statt darauf, sonst verdeckte es je nach Übung einen Fuß oder das Gerät */
+/* ab 3.243 (Fabian): Schild unter dem Bild statt darauf, sonst verdeckte es je nach Übung einen Fuß oder das Gerät */
 .clip figcaption { background: #fff; color: #1D1D1F; padding: 6px 12px; text-align: center; }
 .muskeln { display: flex; flex-wrap: wrap; gap: 6px; }
 .muskel-chip { border-radius: 999px; padding: 4px 10px; font-size: .8125rem; font-weight: 650; background: var(--blatt-2); color: var(--tinte-2); }

@@ -18,10 +18,6 @@ Offene Ideen, nach Nutzen:
 
 ## Wartet auf Fabians Ja
 
-### Dein Training
-- **Leichte Woche seltener vorschlagen:** Heute nach 6 Wochen am Stück. In einer Studie brachte eine Woche ganz ohne Training in der Mitte von 9 Wochen keinen Vorteil beim Muskel und etwas weniger Kraft (Coleman u. a. 2024). Vorschlag: nur vorschlagen, wenn mehrere Übungen stillstehen.
-- **Pyramide (40, 50, 60 kg):** Die App schlägt für alle Sätze das schwerste Gewicht vor. Vorschlag: je Satz das Gewicht vom letzten Mal, wenn es absichtlich anstieg.
-
 ### Abgleich, Konto, Regeln
 - **Anderes Konto auf demselben Gerät:** Meldet sich jemand mit einem zweiten Google-Konto an, wandern die Trainings auf dem Gerät mit in dieses Konto. Vorschlag: vorher fragen „Trainings dieses Geräts übernehmen?“ (betrifft die Anmeldung).
 - **Konto löschen mit zweitem Gerät:** Ist ein zweites Gerät noch angemeldet, kann es bis zu eine Stunde lang seine Daten wieder hochladen. Vorschlag: beim Löschen eine Sperrmarke setzen (betrifft Anmeldung und Datenlöschung).

@@ -373,7 +373,9 @@ def varianten(alle, rueck, deutsch):
 
 
 # ab 3.198: Fehler im Datensatz (Gerät, einseitig) und in den deutschen Anleitungen
-KORREKTUR = {"nordic-hamstring-curl": {"geraet": "kg"}, "v-bar-lat-pulldown": {"geraet": "ka"}, "step-ups": {"einseitig": 1}, "landmine-press": {"einseitig": 0}}
+KORREKTUR = {"nordic-hamstring-curl": {"geraet": "kg"}, "v-bar-lat-pulldown": {"geraet": "ka"}, "step-ups": {"einseitig": 1}, "landmine-press": {"einseitig": 0},
+             # ab 3.242: RepDB führt diese Beinpressen nur als Adduktoren bzw. Gesäß, sie sind aber wie jede Beinpresse auch Quadrizeps
+             "wide-stance-leg-press": {"haupt": "quad po", "hilf": "add ham"}, "high-foot-leg-press": {"haupt": "quad po", "hilf": "ham"}}
 TEXTFEHLER = [("Entracke und tritt zurück", "Hebe die Stange aus der Halterung und tritt zurück"), ("Entracke die Stange", "Nimm die Stange aus der Halterung"), ("Nehme ", "Nimm "),
               ("Trete ", "Tritt "), ("Spanne den Core an", "Spanne den Rumpf an"), ("Beinbuggerät", "Beinbeugergerät")]
 
@@ -398,6 +400,7 @@ def main(quelle):
         uid = rueck.get(e["id"], e["id"])
         gruppe = "Dehnen" if e["category"] == "stretching" else "Ausdauer" if e["category"] == "cardio" else GRUPPE.get(e.get("body_part"), "Ganzkörper")
         haupt, hilf = muskeln(e)
+        haupt, hilf = KORREKTUR.get(e["id"], {}).get("haupt", haupt), KORREKTUR.get(e["id"], {}).get("hilf", hilf)
         bilder = e.get("images", {}).get("flat", {})
         zeilen.append([uid, e["id"], (deutsch.get(e["id"]) or e.get("name_de") or e["name_en"]).strip(), gruppe, KORREKTUR.get(e["id"], {}).get("geraet") or geraet(e), haupt, hilf, "v" if e.get("mechanic") == "compound" else "i",
                        KORREKTUR.get(e["id"], {}).get("einseitig", 1 if e.get("is_unilateral") else 0), "sp" if "start" in bilder and "peak" in bilder else "m", e.get("met") or 0, (e.get("name_en") or "").strip(), 1 if e["id"] in AUS else 0,
