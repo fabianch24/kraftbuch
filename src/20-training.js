@@ -424,12 +424,12 @@ function neuerBereichFuer(x, u) { if (standardBereich(x.u).einheit !== standardB
 // Tauschen, wenn schon Sätze fertig sind (ab 3.217): sonst gälten die am alten Gerät geschafften Sätze für die neue Übung (Rekorde, Steigerung)
 function tauschWahl(xi, u) {
   const x = S.aktiv.uebungen[xi];
-  if (x.u !== u && x.saetze.some((s) => s.ok && s.art !== "w")) { /* ab 3.243 (Fabian: 99 kg bei Kurzhantelflys): auch wenn alle Sätze fertig sind, nie still unter einer anderen Übung eintragen */ S.dialog = { art: "tauschwie", xi, u }; return; }
+  if (x.u !== u && x.saetze.some((s) => s.ok && s.art !== "w")) { /* ab 3.244 (Fabian: 99 kg bei Kurzhantelflys): auch wenn alle Sätze fertig sind, nie still unter einer anderen Übung eintragen */ S.dialog = { art: "tauschwie", xi, u }; return; }
   S.dialog = null; tauschen(xi, u);
 }
 function tauschTeilen(xi, u) {
   const a = S.aktiv.uebungen, x = a[xi], fertig = x.saetze.filter((s) => s.ok), rest = x.saetze.filter((s) => !s.ok);
-  const offen = rest.length ? rest : fertig.filter((s) => s.art !== "w").map((s) => ({ kg: null, wdh: null, art: s.art || "n", ok: false })); // ab 3.243: schon alles fertig: gleich viele neue Sätze
+  const offen = rest.length ? rest : fertig.filter((s) => s.art !== "w").map((s) => ({ kg: null, wdh: null, art: s.art || "n", ok: false })); // ab 3.244: schon alles fertig: gleich viele neue Sätze
   const neu = { u, ziel: x.ziel, bis: x.bis, pause: x.pause, ...(x.ss ? { ss: x.ss } : {}), rest: true, saetze: offen };
   mitZeigern(() => { for (const s of offen) { s.kg = null; s.wdh = null; } x.saetze = fertig; a.splice(xi + 1, 0, neu); });
   if (standardBereich(x.u).einheit !== standardBereich(u).einheit) { neu.ziel = standardBereich(u).ziel; neu.bis = standardBereich(u).bis; }

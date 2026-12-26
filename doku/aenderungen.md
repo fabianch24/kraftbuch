@@ -1,10 +1,15 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.243.0 (26.12.2026): Bestwerte nachprüfbar, kein stilles Umbuchen (Fabian: „Das ist auf jeden Fall falsch“)
+## 3.244.0 (26.12.2026): Bestwerte nachprüfbar, kein stilles Umbuchen (Fabian: „Das ist auf jeden Fall falsch“)
 - Übungsseite: Jeder Bestwert nennt seinen Tag. Antippen öffnet das Training.
 - Verlauf, „Bearbeiten“: „Andere Übung“ legt Sätze auf die richtige Übung, mit „Rückgängig“.
 - Training: Wer nach fertigen Sätzen die Übung oder Variante wechselt, wird jetzt auch dann gefragt, wenn alle Sätze fertig sind. Vorher standen sie still unter der neuen Übung.
 - Übungsbild und Video: Das Schild steht unter dem Bild und verdeckt nichts mehr.
+
+## 3.243.0 (26.12.2026): Zurückwischen wie bei Apple
+- In der App vom Home-Bildschirm folgt die Seite beim Wischen vom linken Rand dem Finger, darunter liegt die vorige, leicht versetzt und abgedunkelt. Weit genug oder schnell gewischt gleitet sie weg, sonst zurück.
+- Der Zurück-Knopf nimmt denselben Übergang.
+- Im Safari-Browser bleibt die eigene Wischbewegung von iOS. Bei „Bewegung reduzieren“ und am PC ohne Übergang.
 
 ## 3.242.0 (26.12.2026): Karte „Balance“ rechnet richtig
 - Fortschritt, „Balance“: Die Karte warnt jetzt auch, wenn die Oberschenkelvorderseite zu kurz kommt (vorher hieß Knie 3 zu Hüfte 31 „Ausgewogen“), und wenn viel mehr gezogen als gedrückt wird.

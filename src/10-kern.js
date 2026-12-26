@@ -259,7 +259,7 @@ function volumen(tr) { let v = 0; for (const x of tr.uebungen) if (!istHilfe(x.u
 const ortAktuell = (uid) => ((S.db.einst.ort || {})[uid] || "").trim();
 const ortVon = (x) => (x.von ? ortAktuell(x.u) : (x.ort || "").trim()); // ab 3.186: Zusammengelegtes zählt immer mit, sonst fehlte es in Kurve und Bestwerten
 function rekorde(uid, ohne, ort) {
-  const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null, wo: {} }, hilfe = istHilfe(uid); let best = 0; // wo: Training je Bestwert, ab 3.243
+  const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null, wo: {} }, hilfe = istHilfe(uid); let best = 0; // wo: Training je Bestwert, ab 3.244
   if (hilfe) r.kg = null; // mit Hilfe: die wenigste; kein Maximum, kein Volumen
   for (const tr of trainingsNeu()) {
     if (tr.id === ohne) continue;

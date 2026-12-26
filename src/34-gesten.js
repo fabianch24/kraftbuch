@@ -41,6 +41,7 @@
   }, { passive: true });
   document.addEventListener("touchmove", (e) => {
     if (loeschTipp) { const t = e.touches[0]; if (Math.abs(t.clientX - loeschTipp.x) > 10 || Math.abs(t.clientY - loeschTipp.y) > 10) loeschTipp = null; }
+    if (w && S.randWisch) { w.el.classList.remove("wischt"); zu(w.el); w = null; } // Zurückwischen vom Rand geht vor
     if (!w) return; const t = e.touches[0], dx = t.clientX - w.x, dy = t.clientY - w.y;
     if (!w.an) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { w = null; return; } if (Math.abs(dx) < 10) return; w.an = true; w.el.style.transition = "none"; w.el.classList.add("wischt"); }
     e.preventDefault(); w.dx = Math.min(0, w.start + dx); w.el.style.transform = "translateX(" + w.dx + "px)";
@@ -81,7 +82,7 @@
   document.addEventListener("DOMContentLoaded", () => document.body.append(anzeige)); if (document.body) document.body.append(anzeige);
   const setzen = (y, laeuft) => { anzeige.style.transform = "translate(-50%, " + Math.min(y, 90) + "px) rotate(" + y * 3 + "deg)"; anzeige.style.opacity = laeuft ? 1 : Math.min(1, y / 70); anzeige.classList.toggle("laedt", !!laeuft); };
   document.addEventListener("touchstart", (e) => { z = null; if (S.dialog || window.scrollY > 0 || e.touches.length !== 1 || anzeige.classList.contains("laedt")) return; z = { y: e.touches[0].clientY, dy: 0 }; }, { passive: true });
-  document.addEventListener("touchmove", (e) => { if (!z) return; const dy = (e.touches[0].clientY - z.y) * 0.5; if (dy <= 0 || window.scrollY > 0) { z.dy = 0; setzen(0); return; } z.dy = dy; setzen(dy); }, { passive: true });
+  document.addEventListener("touchmove", (e) => { if (z && S.randWisch) { z = null; setzen(0); } if (!z) return; const dy = (e.touches[0].clientY - z.y) * 0.5; if (dy <= 0 || window.scrollY > 0) { z.dy = 0; setzen(0); return; } z.dy = dy; setzen(dy); }, { passive: true });
   document.addEventListener("touchend", () => {
     if (!z) return; const { dy } = z; z = null;
     if (dy < 70) { anzeige.style.transition = "transform .2s, opacity .2s"; setzen(0); setTimeout(() => { anzeige.style.transition = ""; }, 220); return; }
@@ -93,4 +94,90 @@
   }, { passive: true });
   // Bricht iOS die Geste ab (Anruf, Systemgeste), verschwindet der Kreis trotzdem
   document.addEventListener("touchcancel", () => { if (!z) return; z = null; setzen(0); }, { passive: true });
+})();
+
+/* ---------- Zurück wie bei Apple (ab 3.243, Fabian: „beim Zurückwischen … fehlt mir so eine Animation wie bei Apple“) ----------
+   Die Seite folgt dem Finger, darunter liegt leicht versetzt und abgedunkelt die vorige. Beim Loslassen gleitet sie nach Weg und Tempo fertig oder zurück.
+   Selbst wischt die App nur, wenn sie als App offen ist: Safari zeigt beim Zurückwischen eine eigene Bewegung, dort käme sonst eine zweite dazu.
+   Der Zurück-Knopf nimmt denselben Übergang. Die vorige Seite ist ein Abbild von dem Moment, als man sie verlassen hat (wie bei Safari).
+   Nicht am PC und Tablet quer (Spalten) und nicht bei „Bewegung reduzieren“. */
+const SEITENBILD = new WeakMap(); // Eintrag im Stapel → Abbild der Seite, von der man kam (nicht in sessionStorage)
+const zurueckBewegt = () => document.documentElement.classList.contains("bewegt") && !breit();
+function seitenBildMerken(eintrag) {
+  const m = zurueckBewegt() && $app.querySelector("main.seite"); if (!m) return;
+  const el = m.cloneNode(true); el.classList.remove("rein", "r-vor", "r-zurueck", "r-reiter", "r-wisch", "wischend"); el.style.transform = el.style.transition = "";
+  const felder = el.querySelectorAll("input, textarea, select"); // getippte Werte stehen nicht im Markup, sonst wären die Felder im Abbild leer
+  m.querySelectorAll("input, textarea, select").forEach((f, i) => { if (f.type === "file") return; felder[i].value = f.value; felder[i].checked = f.checked; });
+  SEITENBILD.set(eintrag, { el, quer: [...m.querySelectorAll(".quer")].map((q) => q.scrollLeft) });
+}
+function zurueckWischen() {
+  if (S.dialog) { S.dialog = null; render(); return; }
+  const b = $app.querySelector("[data-k=zurueck]"); if (b) b.click();
+}
+(() => {
+  if (typeof document === "undefined") return;
+  const app = (window.navigator && navigator.standalone) || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  let g = null, blatt = null, echt = false; // g: Finger am Rand, blatt: laufender Übergang, echt: unser eigener Tipp auf „Zurück“
+  const knopfDa = () => $app.querySelector("main.seite [data-k=zurueck]");
+  // Baut die vorige Seite unter die jetzige und bewegt beide
+  function uebergang() {
+    const eintrag = S.stapel[S.stapel.length - 1], bild = eintrag && SEITENBILD.get(eintrag), W = window.innerWidth, wo = posKey();
+    const unter = h("div", { class: "wisch-unter", "aria-hidden": "true" }), seite = h("div", { class: "wisch-bild" }), dunkel = h("div", { class: "wisch-dunkel" });
+    unter.inert = true; if (bild) seite.append(bild.el); unter.append(seite, dunkel); document.body.append(unter);
+    if (bild) { seite.scrollTop = eintrag.y || 0; seite.querySelectorAll(".quer").forEach((q, i) => { q.scrollLeft = bild.quer[i] || 0; }); }
+    const oben = () => $app.querySelector("main.seite");
+    const setzen = (dx, ms) => {
+      const m = oben(), t = ms ? "transform " + ms + "ms cubic-bezier(.32, .72, 0, 1)" : "none"; // Kurve wie bei iOS
+      seite.style.transition = t; dunkel.style.transition = ms ? "opacity " + ms + "ms linear" : "none";
+      seite.style.transform = "translateX(" + (dx / W - 1) * 30 + "%)"; dunkel.style.opacity = String((1 - dx / W) * 0.14);
+      if (m) { m.classList.add("wischend"); m.style.transition = t; m.style.transform = "translateX(" + dx + "px)"; }
+    };
+    const weg = () => { const m = oben(); if (m) { m.classList.remove("wischend"); m.style.transition = m.style.transform = ""; } unter.remove(); };
+    setzen(0);
+    return { setzen, ende(fertig, ms) {
+      void unter.offsetWidth; setzen(fertig ? W : 0, ms);
+      setTimeout(() => {
+        blatt = null;
+        if (!fertig || posKey() !== wo || !knopfDa()) return weg(); // inzwischen woanders: nicht noch einen Schritt zurück
+        unter.classList.add("vorn"); // bleibt kurz oben, bis die echte Seite gemalt ist (Bilder)
+        echt = true; S.ohneAuftritt = true; try { knopfDa().click(); } finally { echt = false; S.ohneAuftritt = false; }
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(() => unter.remove(), 60)));
+      }, ms + 20);
+    } };
+  }
+  const los = (fertig, rest, v) => { const t = g.t; g = null; S.randWisch = false; blatt = t; t.ende(fertig, Math.round(Math.max(150, Math.min(340, rest / Math.max(Math.abs(v), window.innerWidth / 380))))); };
+  document.addEventListener("touchstart", (e) => {
+    if (g && g.t) los(false, g.dx, 0); // zweiter Finger: abbrechen
+    g = null; S.randWisch = false; const t = e.touches[0];
+    if (!app || blatt || e.touches.length !== 1 || t.clientX >= 28 || document.querySelector(".sortier, #intro:not(.aus)")) return;
+    g = { x: t.clientX, y: t.clientY, zeit: Date.now(), an: false, t: null, dx: 0, spur: [] };
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!g) return; const p = e.touches[0], dx = p.clientX - g.x, dy = Math.abs(p.clientY - g.y);
+    if (!g.an) {
+      if ((dy > 10 && dy > dx) || document.querySelector(".sortier")) { g = null; return; } // senkrecht: normal scrollen
+      if (dx > 0 && dx >= dy && e.cancelable) e.preventDefault(); // sonst fängt iOS schon an zu scrollen
+      if (dx < 8 || dx < dy) return;
+      g.an = true; S.randWisch = true;
+      if (zurueckBewegt() && !S.dialog && knopfDa()) g.t = uebergang();
+    }
+    if (e.cancelable) e.preventDefault();
+    g.dx = Math.max(0, dx); g.spur.push([Date.now(), p.clientX]); if (g.spur.length > 8) g.spur.shift();
+    if (g.t) g.t.setzen(g.dx);
+  }, { passive: false });
+  document.addEventListener("touchend", (e) => {
+    if (!g) return; const p = e.changedTouches[0], dx = p.clientX - g.x, dy = Math.abs(p.clientY - g.y), jetzt_ = Date.now(); S.randWisch = false;
+    if (!g.t) { const schnell = jetzt_ - g.zeit < 900; g = null; if (dx > 70 && dy < dx * 0.6 && schnell) zurueckWischen(); return; }
+    const alt = g.spur.find((s) => jetzt_ - s[0] < 100), v = alt ? (p.clientX - alt[1]) / Math.max(16, jetzt_ - alt[0]) : 0; // Tempo der letzten 100 ms
+    const fertig = (v > 0.3 && dx > 20) || (v > -0.15 && dx > window.innerWidth * 0.45);
+    g.dx = Math.max(0, dx); los(fertig, fertig ? window.innerWidth - g.dx : g.dx, v);
+  }, { passive: true });
+  document.addEventListener("touchcancel", () => { S.randWisch = false; if (g && g.t) los(false, g.dx, 0); g = null; }, { passive: true });
+  // „Zurück“ antippen: derselbe Übergang
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-k=zurueck]");
+    if (!b || echt || !b.closest("#app main.seite") || S.dialog || !zurueckBewegt()) return;
+    e.preventDefault(); e.stopPropagation(); if (blatt) return;
+    blatt = uebergang(); blatt.ende(true, 340);
+  }, true);
 })();

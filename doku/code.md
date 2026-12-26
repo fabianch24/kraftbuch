@@ -38,7 +38,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - Abschluss nach dem Training (ab 3.211): Daten aus `trainingRueckmeldung`/`naechstesKurz` (`20-training.js`), Zeile in `rueckZeile` (`30-ansichten.js`). „Das letzte Mal“ heißt mindestens ein Arbeitssatz (`arbeitssatz` in `10-kern.js`), nur Aufwärmen zählt nicht.
 
 - Sonderfälle (ab 3.217, Test `tests/sonderfaelle_test.js`): Wer Sätze oder Übungen im laufenden Training einfügt, löscht oder verschiebt, tut das in `mitZeigern` (Stoppuhr, „Als Nächstes“, Reserve-Frage merken sich Stellen). Nach Entfernen `ssAufraeumen`. Vorschlag und „Zuletzt“ vergleichen Aufwärm-, Drop- und normale Sätze getrennt. Vorlage aus Training nur über `uebungenAus`. Tauschen und Variante im Training über `tauschWahl` (fragt, wenn schon Sätze fertig sind).
-- Fertige Arbeitssätze werden nie still unter einer anderen Übung eingetragen (ab 3.243, auch wenn alle fertig sind: `tauschWahl`). Gespeicherte Trainings ändert nur der Nutzer selbst („Andere Übung“, `trEditTauschen`). `rekorde()` liefert in `wo` das Training je Bestwert.
+- Fertige Arbeitssätze werden nie still unter einer anderen Übung eingetragen (ab 3.244, auch wenn alle fertig sind: `tauschWahl`). Gespeicherte Trainings ändert nur der Nutzer selbst („Andere Übung“, `trEditTauschen`). `rekorde()` liefert in `wo` das Training je Bestwert.
 - Dropsätze in Vorlagen (ab 3.232): `drop` = Stellen unter den Arbeitssätzen, `saetze` zählt sie mit (ältere Versionen überlesen das Feld). Lesen über `dropVon`, setzen über `dropSetzen`; neue Kopierwege müssen es mitnehmen.
 
 ## Plan (`src/37-plan.js`)
@@ -62,6 +62,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - **Einheitlich** (ab 3.231): „Abbrechen“/„Schließen“ unten in Fenstern immer `zweit breit`; `text-knopf` nur für Nebenlinks und rote Löschaktionen. Allein stehende Hauptaktion `haupt breit`.
 - Einstellungen mit Unterseiten (`zeige("mehr", { teil })`), Fortschritt in Reitern (`{ teil: "muskeln" | "kraft" | "koerper" }`): Neues in den passenden Bereich, nicht unten anhängen.
 - Übungsseite: Bestwerte und Kurve oben, Seltenes mit `klappTeil` (`S.para.auf`).
+- **Zurück-Übergang** (ab 3.243, `34-gesten.js`): wischt selbst nur, wenn die App vom Home-Bildschirm offen ist (Safari hat die eigene Bewegung). Darunter liegt ein Abbild (`cloneNode`) der vorigen Seite, gemerkt in `zeige()`; neue Seiten brauchen nur einen Knopf `data-k="zurueck"` mit `zurueck()`. Ebene `.wisch-unter` über `body` (z-index 0, nicht -1: body deckt sonst). Test: `tests/wischen_test.js` (auch `webkit`).
 - Ruhig halten (ab 3.218): Hinweise und Einleitungen nur beim ersten Mal (Zählregel je Text einmal pro Training, Essen-Einleitung nur ohne Mahlzeit, `kb-video-tipp`); Studien unter „Alle“ je Thema zwei (`P.auf`, `P.zeig` für „Ansehen“ aus der KI).
 - Startseite: `ganzNeu()` und ein laufender Plan klappen die Vorlagen ein (`vorlagenTeil`, `kb-vorlagen-auf`).
 - **PC und Tablet quer** (ab 1000×600, `src/47-breit.js`): Spalten mit `spalten()`, breite Ansichten in die `weit`-Liste in `render()`, Stile nur im Media-Block am Ende von `stil.css`. „tr“/„uebung“ wird dort zu „verlauf“/„uebungen“ mit `para.id`. Am PC: `vorlageBreit`, `sammlungTeil`; „Übung hinzufügen“ gibt es dort nicht; laufendes Training bleibt einspaltig. Test: `tests/breit_test.js`.

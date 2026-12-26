@@ -28,7 +28,7 @@ function ansichtWiederherstellen() {
 S.tabPos = (() => { try { return JSON.parse(sessionStorage.getItem("kb-pos") || "{}") || {}; } catch (e) { return {}; } })();
 function posKey(a, p) { a = a || S.ansicht; p = a === S.ansicht && !arguments.length ? S.para || {} : p || {}; return a + (a === "training" && S.aktiv ? ":aktiv" : "") + (p.teil ? ":" + p.teil : "") + (p.id ? ":" + p.id : ""); }
 function seitenY() { return S.sperrY != null ? S.sperrY : window.scrollY; }
-function listenZahl() { return document.querySelectorAll("[data-k=ue-liste] > .zeile").length; }
+function listenZahl() { return $app.querySelectorAll("[data-k=ue-liste] > .zeile").length; }
 function posMerken() {
   S.tabPos[S.posKeyAktuell || posKey()] = { y: Math.round(seitenY()), n: listenZahl() }; // Schlüssel des gerade gezeichneten Bildschirms
   try { sessionStorage.setItem("kb-pos", JSON.stringify(S.tabPos)); sessionStorage.setItem("kb-stapel", JSON.stringify(S.stapel || [])); } catch (e) {}
@@ -73,11 +73,12 @@ function zeige(ansicht, para, o) {
   const vor = !o.zurueck && DETAIL.has(ansicht) && (ansicht !== S.ansicht || unterseite); // gleiche Ansicht mit anderem Inhalt (z. B. Variante) ersetzt nur
   if (vor) {
     S.stapel = S.stapel.slice(-19); S.stapel.push({ a: S.ansicht, p: S.para, y: seitenY(), n: listenZahl() });
+    seitenBildMerken(S.stapel[S.stapel.length - 1]); // ab 3.243: liegt beim Zurückwischen darunter
     if (!HOME_APP_IOS) try { history.pushState({ kb: S.stapel.length }, "", "#" + ansicht); } catch (e) {}
   } else if (!o.zurueck && !DETAIL.has(ansicht) && S.stapel.length) { verlaufLeeren(); }
   // Ziel-Scrollstelle: zurück = wie vorher, neuer Reiter = wo man dort zuletzt war, neue Detailseite = oben
   let y = o.y; if (y == null && !vor && !o.oben) { const z = S.tabPos[posKey(ansicht, para)]; if (z) { y = z.y; S.mehrMindest = Math.max(S.mehrMindest || 0, z.n || 0); } }
-  S.richtung = o.zurueck ? "zurueck" : vor ? "vor" : "reiter";
+  S.richtung = S.ohneAuftritt ? "wisch" : o.zurueck ? "zurueck" : vor ? "vor" : "reiter";
   S.ansicht = ansicht; S.para = para || {}; S.dialog = null; S.neuAnsicht = !o.still; S.zielBearbeiten = false; merkeAnsicht(); render(); scrollZu(y || 0); posMerken();
 }
 // Reiter antippen wie in nativen Apps: in einer Unterseite zurück zur Wurzel des Reiters, auf der Wurzel nach oben scrollen
@@ -99,18 +100,7 @@ window.addEventListener("popstate", () => { // Zurück im Browser oder Wischen i
   if (S.dialog) { S.dialog = null; render(); }
   const z = S.stapel.pop(); if (z) { S.mehrMindest = z.n; zeige(z.a, z.p, { zurueck: true, y: z.y, still: true }); } // ab 3.146: Safari hat die Seite schon hereingewischt, nicht noch einmal einblenden
 });
-// Als App vom Home-Bildschirm wischt die App selbst: vom linken Rand nach rechts wischen schließt den Dialog oder geht zurück
-function zurueckWischen() {
-  if (S.dialog) { S.dialog = null; render(); return; }
-  const b = document.querySelector("[data-k=zurueck]"); if (b) b.click();
-}
-(() => {
-  const app = (window.navigator && navigator.standalone) || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-  let x0 = null, y0 = 0, t0 = 0;
-  document.addEventListener("touchstart", (e) => { const t = e.touches[0]; x0 = app && e.touches.length === 1 && t.clientX < 28 ? t.clientX : null; y0 = t.clientY; t0 = Date.now(); }, { passive: true });
-  document.addEventListener("touchend", (e) => { if (x0 == null) return; const t = e.changedTouches[0], dx = t.clientX - x0, dy = Math.abs(t.clientY - y0); x0 = null;
-    if (dx > 70 && dy < dx * 0.6 && Date.now() - t0 < 900) zurueckWischen(); }, { passive: true });
-})();
+// Das Wischen selbst samt Übergang steht in 34-gesten.js.
 
 // Englische Oberfläche (ab 3.4, Fabian: „vollständige deutsche und englische Oberfläche mit Sprachwahl“). Die App ist auf Deutsch geschrieben. Bei „English“
 // übersetzt das Wörterbuch I18N_EN nach jedem Zeichnen Texte, Platzhalter und Beschriftungen: ganze Texte direkt, sonst Bausteine (die längsten zuerst).
@@ -861,7 +851,7 @@ function viewUebung() {
     S.db.uebungen[u.id] ? zusammenKnopf(u) : null,
     S.db.uebungen[u.id] ? sicherKnopf("Eigene Übung löschen", () => { wegMitRueck("uebungen", u.id, {}, "Übung gelöscht.", () => zeige("uebung", { id: u.id })); sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit", "ue-" + u.id) : null];
 }
-// ab 3.243 (Fabian: „Das ist auf jeden Fall falsch“): jeder Bestwert nennt seinen Tag, antippen öffnet das Training zum Nachsehen und Ändern
+// ab 3.244 (Fabian: „Das ist auf jeden Fall falsch“): jeder Bestwert nennt seinen Tag, antippen öffnet das Training zum Nachsehen und Ändern
 function rekordKarte(k, tr, ...inhalt) {
   return tr ? h("button", { type: "button", class: "karte rekord-karte", "data-k": "rekord-" + k, onclick: () => zeige("tr", { id: tr.id }) }, inhalt, h("span", { class: "klein leise rekord-tag" }, datumText(tr.start), ic("rechts")))
     : h("div", { class: "karte rekord-karte" }, inhalt);

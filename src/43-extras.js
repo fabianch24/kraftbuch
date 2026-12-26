@@ -1434,7 +1434,7 @@ function trainingBearbeiten(tr) {
       knopf([ic("plus"), "Satz"], () => { const l = x.saetze[x.saetze.length - 1] || {}; x.saetze.push({ kg: l.kg == null ? null : l.kg, wdh: l.wdh == null ? 8 : l.wdh, art: "n", ok: true }); trEditSpeichern(tr); render(); }, "edit-satz-dazu-" + xi, "zweit breit"))),
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: "tr-edit", gew: [] }; render(); }, "edit-ue-dazu", "zweit breit")];
 }
-// ab 3.243: Sätze standen bei der falschen Übung: im Verlauf auf die richtige legen. Die Sätze bleiben, nur auf Wunsch, mit „Rückgängig“.
+// ab 3.244: Sätze standen bei der falschen Übung: im Verlauf auf die richtige legen. Die Sätze bleiben, nur auf Wunsch, mit „Rückgängig“.
 function trEditTauschen(xi, u) {
   const tr = S.db.trainings[S.para.id], x = tr && tr.uebungen[xi]; if (!x || x.u === u) return;
   trEditRueck(tr, "Übung geändert."); x.u = u; delete x.von; delete x.ort; trEditSpeichern(tr);
