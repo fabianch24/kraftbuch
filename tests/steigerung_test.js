@@ -52,7 +52,7 @@ const leben = (N) => { const K = window.__kb, S = K.S, TAG = 864e5, basis = Date
   r = await fall('bankdruecken', 6, 10, [[3, d3(60, 10, 10, 10)]], [[62.5, 6, 1]]); ok(r.kg === 62.5 && r.wdh === 6, 'Zweiter Satz nach der Steigerung: wieder 6, nicht 10', r);
   r = await fall('bankdruecken', 6, 10, [[3, d3(60, 8, 8, 7)]], [[60, 9, 1]]); ok(r.wdh === 9, 'Zweiter Satz steigert um eins wie bisher', r);
   r = await fall('bankdruecken', 6, 10, [[3, d3(60, 9, 9, 9)]], [[60, 7, 0]]); ok(r.kg === 60 && r.wdh === 7, 'Schlechter Tag: nie mehr als eben plus Reserve', r);
-  // Pyramide (ab 3.240): je Satz das eigene Gewicht. plan() fragt Satz für Satz ab und hakt genau den Vorschlag ab
+  // Pyramide (ab 3.241): je Satz das eigene Gewicht. plan() fragt Satz für Satz ab und hakt genau den Vorschlag ab
   const plan = (...a) => p.evaluate(([u, ziel, bis, liste, rir, leicht, n]) => { const K = window.__kb; window.vorleben(u, ziel, bis, liste); const x = { u, ziel, bis, saetze: Array.from({ length: n || 3 }, () => ({ kg: null, wdh: null, art: 'n', ok: false })) };
     K.S.aktiv = { id: 'neu', start: Date.now(), uebungen: [x], ...(leicht ? { leicht: true } : {}) }; const vorab = x.saetze.map((s, i) => K.vorschlag(x, i).kg), e = K.empfehlung(x, 'neu');
     x.saetze.forEach((s, i) => { const v = K.vorschlag(x, i); Object.assign(s, { kg: v.kg, wdh: v.wdh, ok: true }); if (rir != null) s.rir = rir; }); const aus = x.saetze.map((s) => s.kg + 'x' + s.wdh).join(' '); K.S.aktiv = null; return { aus, vorab: vorab.join(' '), text: e.text }; }, a);
@@ -128,7 +128,7 @@ const leben = (N) => { const K = window.__kb, S = K.S, TAG = 864e5, basis = Date
   ok(!await still(reihe(d3(60, 9, 7, 6), d3(60, 9, 7, 6), d3(60, 9, 7, 6), d3(60, 9, 8, 6), d3(60, 9, 8, 7), d3(60, 9, 9, 7))), 'Mehr Wiederholungen in den hinteren Sätzen ist kein Stillstand');
   ok(await still(reihe(...Array(6).fill(d3(60, 8, 7, 7)))), 'Sechsmal dasselbe bleibt Stillstand');
   ok(!await still([[50, d3(60, 9, 9, 9)], [47, d3(60, 9, 9, 9)], [44, d3(60, 9, 9, 9)], [10, d3(55, 6, 6, 6)], [6, d3(55, 8, 8, 8)], [2, d3(60, 6, 6, 6)]]), 'Nach dem Urlaub kein „kein Fortschritt“');
-  // Vorschlag „Leichte Woche“ (ab 3.240) nur, wenn mehrere Übungen stillstehen. n = Trainings, abstand in Tagen, je Übung die Sätze des i-ten Trainings
+  // Vorschlag „Leichte Woche“ (ab 3.241) nur, wenn mehrere Übungen stillstehen. n = Trainings, abstand in Tagen, je Übung die Sätze des i-ten Trainings
   const faellig = (n, abstand, ueb, einst) => p.evaluate(([n, abstand, ueb, einst]) => { const K = window.__kb, S = K.S; S.db.trainings = {}; S.aktiv = null; delete S.db.einst.leicht; delete S.db.einst.leichtSpaeter; for (const e in einst) S.db.einst[e] = e === 'leicht' ? { ab: Date.now() - einst[e] * 864e5, bis: Date.now() - (einst[e] - 7) * 864e5 } : Date.now() - einst[e] * 864e5;
     for (let i = 0; i < n; i++) { const t = Date.now() - ((n - i) * abstand - abstand + 1) * 864e5; S.db.trainings['f' + i] = { id: 'f' + i, name: 'T', start: t, ende: t + 36e5, t, uebungen: Object.entries(ueb).map(([u, kg]) => ({ u, ziel: 6, bis: 10, saetze: [1, 2, 3].map(() => ({ kg: kg[0] + kg[1] * i, wdh: 8, ok: true, art: 'n' })) })) }; }
     K.zeige('training'); const karte = document.querySelector('[data-k="leicht-vorschlag"]'); const aus = { faellig: K.leichtFaellig(), wer: K.leichtUebungen(), karte: karte && karte.textContent }; delete S.db.einst.leicht; delete S.db.einst.leichtSpaeter; return aus; }, [n, abstand, ueb, einst || {}]);

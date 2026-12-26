@@ -896,6 +896,9 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(!(await p.$(k('anleitung'))) && !!(await p.$(k('clip'))) && await p.getAttribute('h1 + p .muskel-chip, .kopf .muskel-chip', 'class') !== null, breite + ' px: Übung schon trainiert: Bewegung oben, Anleitung eingeklappt, Gruppe im Akzent-Chip (ab 3.185)');
     ok(await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return y('.rekorde') < y('[data-k="anleitung-auf"]'); }), breite + ' px: Bestwerte stehen vor der Anleitung');
     await p.click(k('anleitung-auf')); await p.waitForSelector(k('anleitung')); ok(await p.locator('[data-k="anleitung"] ol li').count() > 2 && !!(await p.$(k('clip'))) && !!(await p.$(k('muskeln'))) && (await layout(p)).length === 0, breite + ' px: Ein Tipp zeigt Bewegung, ganze Anleitung und Muskeln');
+    for (const id of ['schraeg-brustpresse', 'pullover-maschine', 'belt-squat', 'pendulum-squat']) { // ab 3.240: ohne Bild, aber mit Anleitung
+      await p.evaluate((id) => window.__kb.zeige('uebung', { id }), id); await p.waitForSelector(k('anleitung'));
+      ok(await p.locator('[data-k="anleitung"] ol li').count() >= 4 && (await layout(p)).length === 0, breite + ' px: ' + id + ' hat eine Anleitung'); }
     await p.evaluate(() => window.__kb.zeige('training'));
     ok(!(await p.$(k('erholung'))), breite + ' px: ohne Training in den letzten Tagen keine Erholungs-Karte');
     ok(/7 Trainings liegen nur auf diesem Handy/.test(await p.textContent(k('sicherung-karte'))) && (await layout(p)).length === 0, breite + ' px: Erinnerung an eine Sicherung ohne Anmeldung');

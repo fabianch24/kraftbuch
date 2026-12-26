@@ -567,7 +567,7 @@ function eiweissKarte(alle) {
 // Leichte Woche (Deload, ab 3.54, Ideenliste). Vorbild: RP Hypertrophy und Juggernaut planen Deloads ein, Strong und Hevy kennen sie nicht.
 // einst.leicht = { ab, bis } (7 Tage). In dieser Zeit: jedes Training aus einer Vorlage startet mit der Hälfte der Arbeitssätze (aufgerundet),
 // der erste Arbeitssatz schlägt etwa 10 Prozent weniger vor, das Training trägt tr.leicht und zählt weder für die Steigerung (letzteZwei)
-// noch für Planänderungen. Vorschlag auf der Startseite ab 3.240 nur noch, wenn mehrere Übungen stillstehen (leichtUebungen), nicht mehr fest nach 6 Wochen:
+// noch für Planänderungen. Vorschlag auf der Startseite ab 3.241 nur noch, wenn mehrere Übungen stillstehen (leichtUebungen), nicht mehr fest nach 6 Wochen:
 // Eine Woche ganz ohne Training in der Mitte von 9 Wochen brachte beim Muskel keinen Vorteil und etwas weniger Kraft (Coleman u. a. 2024). Von Hand: Einstellungen › Training.
 // „Später“ blendet ihn 14 Tage aus (einst.leichtSpaeter). Außerdem ein Knopf im Stagnations-Hinweis der Übung.
 function leichteWoche() { const L = S.db.einst.leicht; return L && L.bis > jetzt() ? L : null; }

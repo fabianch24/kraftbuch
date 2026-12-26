@@ -1005,7 +1005,7 @@ function einstSeite(teil) {
       schalter("reserve-schalter", "Nach jedem Satz nach der Reserve fragen", "Wie viele Wiederholungen noch gegangen wären", E.reserve !== false, (x) => setz("reserve", x)),
       schalter("wach-schalter", "Bildschirm anlassen", "Sonst kommt der Pausenton am iPhone erst beim Entsperren", E.wach !== false, (x) => setz("wach", x)),
       schalter("plus-minus", "Plus- und Minus-Knöpfe", "Unter dem Gewicht, ein Gewichtssprung je Tippen", !!E.plusMinus, (x) => setz("plusMinus", x))),
-    karte("Leichte Woche", // ab 3.240 jederzeit von Hand, der Vorschlag kommt nur noch bei Stillstand
+    karte("Leichte Woche", // ab 3.241 jederzeit von Hand, der Vorschlag kommt nur noch bei Stillstand
       h("p", { class: "klein leise" }, "7 Tage halbe Sätze und etwa 10 Prozent weniger Gewicht. Das Kraftbuch schlägt sie vor, wenn mehrere Übungen stillstehen."),
       leichteWoche() ? knopf("Leichte Woche beenden", leichtBeenden, "einst-leicht-ende", "zweit") : knopf("Leichte Woche starten", leichtStarten, "einst-leicht", "zweit")),
     karte("Bewegtes Gewicht", // ab 3.171
@@ -1291,7 +1291,7 @@ function dialog() {
         h("span", null, h("strong", { class: "zahl" }, arbeit), arbeit === 1 ? "Satz" : "Sätze")), // ab 3.211: ohne Aufwärmsätze, wie im Verlauf
       h("div", { class: "stapel eng", "data-k": "rueckmeldung" }, rueck.length ? h("p", { class: "klein leise" }, rueck.some((r) => r.vorher) ? zwei("Bester Satz: letztes Mal → heute", "Best set: last time → today") : zwei("Dein bester Satz heute", "Your best set today")) : null,
         rueck.map(rueckZeile),
-        leichtFaellig() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54, ab 3.240 nur wenn mehrere Übungen stillstehen */
+        leichtFaellig() ? knopf("Leichte Woche starten", leichtStarten, "fertig-leicht", "zweit klein") : null), /* ab 3.54, ab 3.241 nur wenn mehrere Übungen stillstehen */
       dran ? h("p", { class: "fertig-dran", "data-k": "fertig-dran" }, zwei("Als Nächstes im Plan: ", "Next in your routine: "), h("strong", null, tagWort(planTage(P).indexOf(dran)) + " · " + dran.name)) : null,
       S.planAend && S.planAend.tr === tr.id ? planAendKarte(D) : null,
       h("div", { class: "stapel eng mitte", "data-k": "bewerten" }, h("p", { class: "klein leise" }, "Wie war dein Training?"), sterneWahl(tr)), // ab 3.211: unter dem Vergleich

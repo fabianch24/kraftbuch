@@ -1,10 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.240.0 (26.12.2026): Leichte Woche nur bei Stillstand, Pyramide je Satz
+## 3.241.0 (26.12.2026): Leichte Woche nur bei Stillstand, Pyramide je Satz
 - **Leichte Woche:** Der Vorschlag kommt nicht mehr fest nach 6 Wochen, sondern nur, wenn mindestens 2 und mindestens die Hälfte der Übungen stillstehen (letzte 3 Trainings nicht besser als die 3 davor). Dazu nötig: 6 Trainings in 4 Wochen, letzte leichte Woche vor mehr als 6 Wochen, „Später“ gilt 14 Tage. Die Karte nennt die Übungen. Der Knopf nach dem Training folgt derselben Regel. Von Hand geht es jederzeit unter Einstellungen › Training.
 - **Pyramide:** Stieg das Gewicht letztes Mal von Satz zu Satz (40, 50, 60 kg), schlägt die App jedem Satz sein eigenes Gewicht vor statt überall das schwerste. Als Pyramide zählt: mindestens 3 Arbeitssätze mit 3 verschiedenen Gewichten, nie leichter, am Ende mindestens 10 Prozent schwerer, dabei weniger Wiederholungen (oder zweimal hintereinander so gemacht). Aufwärm- und Dropsätze zählen nicht, von der App selbst erhöhte Sätze auch nicht.
 - Gesteigert wird wie sonst: Hat ein Satz das obere Ende und haben die anderen mindestens die Mitte, geht jeder Satz eine Stufe hoch. Wo der Schritt zu groß ist (kleine Hanteln), kommen erst mehr Wiederholungen. Sätze unter der Hälfte des schwersten bleiben gleich. Gleichbleibende Gewichte und Maschinen mit Hilfe verhalten sich wie bisher.
 - Gespeicherte Trainings bleiben unverändert. Geprüft mit vier erfundenen Pyramiden-Nutzern über 16 Wochen und in tests/steigerung_test.js.
+
+## 3.240.0 (26.12.2026): Anleitung für vier Geräte
+- Schrägbank-Brustpresse, Pullover-Maschine, Belt Squat und Pendulum Squat haben jetzt „So geht's“ mit Tipps, deutsch und englisch (`NUR_ANLEITUNG` in bauen.py). Bilder fehlen noch: RepDB hat diese Geräte nicht (doku/uebungsvideos.md, „Übungen ohne Bild“).
 
 ## 3.239.0 (26.12.2026): Übungsvideo Beinbeuger
 Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.

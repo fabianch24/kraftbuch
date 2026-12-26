@@ -349,7 +349,7 @@ function seitPause(zeit) {
   for (const tr of trainingsNeu()) { if (tr.start > zeit || tr.mobility) continue; if (spaeter && spaeter - tr.start >= 21 * 864e5) return spaeter; spaeter = tr.start; }
   return 0;
 }
-// Pyramide (ab 3.240, Fabian: „entscheide alleine, das Optimalste“): Stieg das Gewicht letztes Mal absichtlich von Satz zu Satz (40, 50, 60 kg), bekommt jeder Satz
+// Pyramide (ab 3.241, Fabian: „entscheide alleine, das Optimalste“): Stieg das Gewicht letztes Mal absichtlich von Satz zu Satz (40, 50, 60 kg), bekommt jeder Satz
 // sein eigenes Gewicht. Vorher stand überall das schwerste. Absichtlich heißt: mindestens 3 Arbeitssätze mit mindestens 3 verschiedenen Gewichten, nie leichter,
 // am Ende mindestens 10 Prozent schwerer, und entweder fielen die Wiederholungen dabei oder es war beim Mal davor schon so. Aufwärm- und Dropsätze zählen nicht.
 // Kein Zeichen von Absicht: Jeder Schritt war der, den die App nach 4 in Reserve selbst vorschlägt (eine Stufe, beim ersten Mal bis ein Viertel mehr), oder der letzte
@@ -400,7 +400,7 @@ function empfehlungRoh(x, ohne) {
     if (pyr) { const plan = pyr.map((s) => ({ kg: Math.min(s.kg || 0, naechstesGewicht((s.kg || 0) * an, geraet, 0, x.u)), wdh: Math.min(s.wdh, ziel) }));
       return { text: "Pause von " + wochen + " Wochen: Fang mit " + plan.map((s) => gewText(x.u, s.kg)).join(", ") + " an, etwas leichter als zuletzt. Die Kraft kommt meist schnell zurück.", kg: plan[plan.length - 1].kg, wdh: ziel, pyramide: plan, basis: plan, vorsicht: true, quelle: "McMaster u. a. 2013, Halonen u. a. 2024" }; }
     return { text: "Pause von " + wochen + " Wochen: " + (kg == null ? "Fang mit weniger Wiederholungen an als zuletzt" : kg === top ? "Fang bei " + last(kg) + " mit wenigen Wiederholungen an" : "Fang mit " + last(kg) + " an, " + (hilfe ? "etwas mehr Hilfe" : "etwas leichter") + " als zuletzt") + ". Die Kraft kommt meist schnell zurück.", kg, wdh: ziel, vorsicht: true, quelle: "McMaster u. a. 2013, Halonen u. a. 2024" }; }
-  if (pyr) return pyramideEmpfehlung(x.u, pyr, v, ziel, bis); // ab 3.240
+  if (pyr) return pyramideEmpfehlung(x.u, pyr, v, ziel, bis); // ab 3.241
   // ab 3.236 (Fabian: ja zu „schon bei etwa 10, 9, 8“): Mehr Gewicht, sobald ein Satz das obere Ende und die anderen mindestens die Mitte schaffen. Vorher mussten alle
   // Sätze oben sein, daran hing man oft wochenlang nur wegen des letzten. Leichtere Sätze zählen dafür nur am oberen Ende. Bei großen Schritten (kleine Hanteln)
   // gilt es erst, wenn mit dem neuen Gewicht das untere Ende zu erwarten ist, sonst ginge es danach gleich wieder zurück. Feste Zahl (5 × 5): wie bisher alle Sätze.

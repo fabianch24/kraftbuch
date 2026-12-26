@@ -97,7 +97,7 @@ function vorschlag(x, i) {
   // ab 3.26 (Fabian: „den Vorschlag, das Gewicht zu reduzieren, soll es auch geben“): Satz davor am Limit (0 in Reserve oder bis zum Versagen) und unter dem Bereich
   // → nächster Satz etwa 10 Prozent leichter, damit die Wiederholungen wieder in den Bereich kommen (Plotkin u. a. 2022, Refalo u. a. 2023)
   const ziel0 = x.ziel || standardBereich(x.u).ziel;
-  // ab 3.240: Pyramide, jeder Satz hat sein eigenes Gewicht. Wer heute leichter oder gleich schwer anfängt oder am Limit weniger schafft als letztes Mal, bekommt den normalen Vorschlag.
+  // ab 3.241: Pyramide, jeder Satz hat sein eigenes Gewicht. Wer heute leichter oder gleich schwer anfängt oder am Limit weniger schafft als letztes Mal, bekommt den normalen Vorschlag.
   const py = !warm && !drop && emp && emp.pyramide ? (leichteW ? emp.basis.map((s) => ({ kg: naechstesGewicht(s.kg * 0.9, g, 0, x.u), wdh: s.wdh })) : emp.pyramide) : null, fertigOben = !!(oben && oben.ok && oben.art !== "w");
   const pyPlan = py && py[nr] && (!nr || !fertigOben || (zahl(oben.kg) >= py[nr - 1].kg && zahl(oben.kg) <= py[nr].kg && !((oben.rir === 0 || oben.art === "f") && zahl(oben.wdh) < Math.min(ziel0 || 0, emp.basis[nr - 1].wdh)))) ? py[nr] : null;
   if (pyPlan) { kg = pyPlan.kg; wdh = nr && fertigOben && oben.rir != null ? Math.min(pyPlan.wdh, zahl(oben.wdh) + oben.rir) : pyPlan.wdh; }
