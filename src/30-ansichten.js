@@ -823,7 +823,8 @@ function viewUebung() {
   const muskeln = () => h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit")), weitereMuskeln(u.id).map((n) => h("span", { class: "muskel-chip haupt" }, n)));
   const bild = () => (bildVon(u.id) ? clipTeil(u) : null);
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("uebungen") }, ic("links"), "Übungen"),
-      h("h1", null, u.name), h("p", { class: "zeile" }, chip(u.gruppe), favKnopf(u.id), variantenVon(u).length ? null : h("span", { class: "leise klein" }, GERAETE[u.geraet] || "")),
+      h("h1", null, u.name), h("p", { class: "zeile" }, chip(u.gruppe), favKnopf(u.id), variantenVon(u).length ? null : h("span", { class: "leise klein" }, GERAETE[u.geraet] || ""),
+      geuebt ? h("button", { type: "button", class: "text-knopf klein rechts-raus", "data-k": "ueb-menue", "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uebmenue", uid: u.id }; render(); } }, ic("punkte")) : null),
     ),
     // ab 3.185 (Fabian): Bewegung immer ganz oben, Variante als Auswahl wie im Training, kein Feld „Gym/Gerät“ mehr
     bild(),
@@ -1265,6 +1266,17 @@ function dialog() {
       knopf(offen ? zwei("Bei " + alt + ", nur den Rest tauschen", "On " + alt + ", swap only the rest") : zwei("Bei " + alt + ", jetzt mit " + uebung(D.u).name + " weiter", "On " + alt + ", continue with " + uebung(D.u).name), () => { tauschTeilen(D.xi, D.u); render(); }, "tausch-rest", "haupt breit"),
       knopf(zwei("Alles bei " + uebung(D.u).name + " eintragen", "Log everything as " + uebung(D.u).name), () => { S.dialog = null; tauschen(D.xi, D.u); render(); }, "tausch-alle", "zweit breit"),
       knopf("Abbrechen", zu, "tausch-nein", "zweit breit")];
+  } else if (D.art === "uebmenue") { // ab 3.245
+    inhalt = [h("h2", null, uebung(D.uid).name), knopf("Alle Sätze löschen", () => { S.dialog = { art: "ueloeschen", uid: D.uid }; render(); }, "ueb-alle-loeschen", "zweit breit rot-text"), knopf("Abbrechen", zu, "ueb-menue-zu", "zweit breit")];
+  } else if (D.art === "ueloeschen") {
+    const u = loeschUmfang(D.uid), laeuft = S.aktiv && S.aktiv.uebungen.some((x) => x.u === D.uid);
+    inhalt = [h("h2", null, "Alle Sätze löschen?"),
+      h("p", { "data-k": "ueloeschen-zahl" }, zwei("Bei „" + uebung(D.uid).name + "“: " + satzWort(u.saetze) + " aus " + (u.trainings === 1 ? "1 Training" : u.trainings + " Trainings") + ".", "For “" + uebung(D.uid).name + "”: " + satzWort(u.saetze) + " from " + trainingWort(u.trainings) + ".")),
+      h("p", { class: "klein leise" }, "Alle anderen Übungen und Varianten bleiben."),
+      u.ganz ? h("p", { class: "klein", "data-k": "ueloeschen-ganz" }, u.ganz === 1 ? zwei("1 Training hat nur diese Übung und wird ganz gelöscht.", "1 workout has only this exercise and will be deleted completely.") : zwei(u.ganz + " Trainings haben nur diese Übung und werden ganz gelöscht.", u.ganz + " workouts have only this exercise and will be deleted completely.")) : null,
+      laeuft ? h("p", { class: "klein" }, "Das laufende Training bleibt, wie es ist.") : null,
+      knopf(D.gesichert ? "Sicherung gespeichert ✓" : "Erst Sicherung speichern", async () => { await sicherungSpeichern(); D.gesichert = true; render(); }, "ueloeschen-sichern", "zweit breit"),
+      knopf(zwei(satzWort(u.saetze) + " löschen", "Delete " + satzWort(u.saetze)), () => alleSaetzeLoeschen(D.uid), "ueloeschen-ja", "rot breit"), knopf("Abbrechen", zu, "ueloeschen-nein", "zweit breit")];
   } else if (D.art === "satzart") {
     const x = S.aktiv.uebungen[D.xi], s = x.saetze[D.si], jetztArt = s.art || "n";
     inhalt = [h("h2", null, "Satz " + (D.si + 1)),

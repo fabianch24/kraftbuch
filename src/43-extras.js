@@ -1439,6 +1439,28 @@ function trEditTauschen(xi, u) {
   const tr = S.db.trainings[S.para.id], x = tr && tr.uebungen[xi]; if (!x || x.u === u) return;
   trEditRueck(tr, "Übung geändert."); x.u = u; delete x.von; delete x.ort; trEditSpeichern(tr);
 }
+// ab 3.245 (Fabian): alle Sätze einer Übung (genau diese Variante) auf einmal aus dem Verlauf nehmen. Nur abgeschlossene Trainings, nie das laufende.
+// Trainings ohne weitere Übung werden ganz gelöscht. „geleert“ merkt sich die Änderung, damit eine ältere Sicherung sie zurückholen kann.
+const trainingsMit = (uid) => trainingsNeu().filter((tr) => tr.uebungen.some((x) => x.u === uid));
+function loeschUmfang(uid) {
+  const l = trainingsMit(uid);
+  return { trainings: l.length, saetze: l.reduce((a, tr) => a + tr.uebungen.reduce((b, x) => b + (x.u === uid ? x.saetze.length : 0), 0), 0), ganz: l.filter((tr) => tr.uebungen.every((x) => x.u === uid)).length };
+}
+const satzWort = (n) => (n === 1 ? zwei("1 Satz", "1 set") : zwei(n + " Sätze", n + " sets"));
+const trainingWort = (n) => (n === 1 ? zwei("1 Training", "1 workout") : zwei(n + " Trainings", n + " workouts"));
+function alleSaetzeLoeschen(uid) {
+  const u = loeschUmfang(uid), betroffen = trainingsMit(uid); S.dialog = null; if (!betroffen.length) return render();
+  const kopien = JSON.parse(JSON.stringify(betroffen)), neuer = (e) => Math.max(jetzt(), ((e && e.t) || 0) + 1);
+  for (const tr of betroffen) {
+    const rest = tr.uebungen.filter((x) => x.u !== uid), t = neuer(tr);
+    if (rest.length) { ssAufraeumen(rest); S.db.trainings[tr.id] = { ...tr, uebungen: rest, t, geleert: t }; } else S.db.trainings[tr.id] = { id: tr.id, weg: true, t, start: tr.start };
+    S.offen.add("t-" + monatVon(tr.start));
+  }
+  sichern();
+  const ganz = u.ganz ? " " + (u.ganz === 1 ? zwei("1 Training hatte nur diese Übung und ist ganz weg.", "1 workout had only this exercise and is gone completely.") : zwei(u.ganz + " Trainings hatten nur diese Übung und sind ganz weg.", u.ganz + " workouts had only this exercise and are gone completely.")) : "";
+  rueckMerken(satzWort(u.saetze) + zwei(" gelöscht.", " deleted.") + ganz, () => { for (const k of kopien) { S.db.trainings[k.id] = { ...k, t: neuer(S.db.trainings[k.id]) }; S.offen.add("t-" + monatVon(k.start)); } sichern(); });
+  render();
+}
 function trEditUebungenDazu(ids) {
   const tr = S.db.trainings[S.para.id]; if (!tr) return;
   for (const u of ids) tr.uebungen.push({ u, ziel: standardBereich(u).ziel, bis: standardBereich(u).bis, pause: null, saetze: [{ kg: null, wdh: standardBereich(u).ziel || 8, art: "n", ok: true }] });

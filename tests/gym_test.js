@@ -69,6 +69,7 @@ const NEBENTESTS = [
   ['rueckgaengig_test', [], 'Gelöschtes zurückholen'], // ab 3.220
   ['eintragen_test', [], 'Sätze eintragen ohne Wischen'], // ab 3.209
   ['sonderfaelle_test', [], 'Supersatz, Dropsatz, Stoppuhr, Tauschen'], // ab 3.217
+  ['loeschen_test', [], 'Alle Sätze einer Übung löschen'], // ab 3.245
   ['zusammenlegen_test', [], 'Übungen zusammenlegen'], // ab 3.186, so läuft es auch vor jedem Veröffentlichen
   ['bedienbar_test', [], 'Tastatur, Vorlesen, große Schrift'], // ab 3.193
   ['sicherung_test', [], 'Sicherung als Datei'], // ab 3.199

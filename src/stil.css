@@ -1599,3 +1599,5 @@ main.seite:focus, .dialog:focus { outline: none; }
   .vl-liste h2, .vl-liste h3 { display: block; margin: 0; }
   .vl-liste .knopf { width: 100%; }
 }
+/* ab 3.245: „…“ auf der Übungsseite, rote Schrift für Löschen im Menü */
+.rechts-raus { margin-left: auto; min-width: 44px; min-height: 44px; color: var(--tinte); } .rechts-raus svg { width: 1.5rem; height: 1.5rem; } .knopf.rot-text { color: var(--rot); }

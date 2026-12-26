@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.245.0 (26.12.2026): Alle Sätze einer Übung auf einmal löschen
+- Übungsseite, „…“ neben „Favorit“: „Alle Sätze löschen“, nur für die gewählte Übung und Variante. Vorher stehen Zahl der Sätze und Trainings da, eine Sicherung lässt sich speichern.
+- Trainings ohne weitere Übung werden ganz gelöscht, das laufende Training bleibt. Danach „Rückgängig“; eine vorher gespeicherte Sicherung holt die Sätze auch später zurück.
+
 ## 3.244.0 (26.12.2026): Bestwerte nachprüfbar, kein stilles Umbuchen (Fabian: „Das ist auf jeden Fall falsch“)
 - Übungsseite: Jeder Bestwert nennt seinen Tag. Antippen öffnet das Training.
 - Verlauf, „Bearbeiten“: „Andere Übung“ legt Sätze auf die richtige Übung, mit „Rückgängig“.

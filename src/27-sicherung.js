@@ -64,7 +64,7 @@ function sicherungEinmischen(d) {
     const hier = S.db[feld] || {};
     for (const [id, x] of Object.entries(fremd)) {
       const a = hier[id];
-      if (!x.weg && a && a.weg && (a.t || 0) >= (x.t || 0)) geloescht.push([feld, id, x]);
+      if (!x.weg && a && (a.weg || (a.geleert && !x.geleert)) && (a.t || 0) >= (x.t || 0)) geloescht.push([feld, id, x]); /* ab 3.245: auch geleerte Trainings */
       else if (!x.weg && (!a || (x.t || 0) > (a.t || 0))) neu[feld][id] = x;
     }
     S.db[feld] = mische(hier, fremd);

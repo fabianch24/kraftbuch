@@ -39,6 +39,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 
 - Sonderfälle (ab 3.217, Test `tests/sonderfaelle_test.js`): Wer Sätze oder Übungen im laufenden Training einfügt, löscht oder verschiebt, tut das in `mitZeigern` (Stoppuhr, „Als Nächstes“, Reserve-Frage merken sich Stellen). Nach Entfernen `ssAufraeumen`. Vorschlag und „Zuletzt“ vergleichen Aufwärm-, Drop- und normale Sätze getrennt. Vorlage aus Training nur über `uebungenAus`. Tauschen und Variante im Training über `tauschWahl` (fragt, wenn schon Sätze fertig sind).
 - Fertige Arbeitssätze werden nie still unter einer anderen Übung eingetragen (ab 3.244, auch wenn alle fertig sind: `tauschWahl`). Gespeicherte Trainings ändert nur der Nutzer selbst („Andere Übung“, `trEditTauschen`). `rekorde()` liefert in `wo` das Training je Bestwert.
+- Alle Sätze einer Übung löschen (ab 3.245, `alleSaetzeLoeschen`): geänderte Trainings bekommen `geleert`, damit `sicherungEinmischen` die alte Fassung zum Zurückholen anbietet. Test: `tests/loeschen_test.js`.
 - Dropsätze in Vorlagen (ab 3.232): `drop` = Stellen unter den Arbeitssätzen, `saetze` zählt sie mit (ältere Versionen überlesen das Feld). Lesen über `dropVon`, setzen über `dropSetzen`; neue Kopierwege müssen es mitnehmen.
 
 ## Plan (`src/37-plan.js`)
