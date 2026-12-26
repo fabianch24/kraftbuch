@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.239.0 (26.12.2026): Übungsvideo Beinbeuger
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
 ## 3.238.0 (26.12.2026): Adduktoren, Unterarme, Trainingsname auf Englisch
 - Fortschritt, „Sätze pro Muskel“: Adduktoren und Unterarme stehen unten dabei, wenn es in den letzten 7 Tagen Sätze dafür gab (ohne Richtwert). Pläne und Vorschläge rechnen wie vorher.
 - Auf Englisch zeigt das Namensfeld den selbst vergebenen Namen übersetzt („Evening workout“), auch beim Bearbeiten und in der Vorlage.

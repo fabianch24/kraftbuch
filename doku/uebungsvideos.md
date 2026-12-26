@@ -17,5 +17,6 @@ Store-tauglich ist nur ein Video, das **allein aus Text** entsteht: nie ein RepD
 - kh-curls (25.12.2026, ebenso)
 - rdl (25.12.2026, ebenso)
 - beinpresse (25.12.2026, ebenso)
+- beinbeuger (26.12.2026, ebenso; Hebel nachgezeichnet, letztes Stück der Beugung aus dem Video weitergedreht)
 
 Alle anderen Dateien in `media/` sind aus RepDB-Bildern entstanden und müssen vor dem Einreichen heraus.
