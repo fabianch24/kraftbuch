@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.240.0 (26.12.2026): Anleitung für vier Geräte
+- Schrägbank-Brustpresse, Pullover-Maschine, Belt Squat und Pendulum Squat haben jetzt „So geht's“ mit Tipps, deutsch und englisch (`NUR_ANLEITUNG` in bauen.py). Bilder fehlen noch: RepDB hat diese Geräte nicht (doku/uebungsvideos.md, „Übungen ohne Bild“).
+
 ## 3.239.0 (26.12.2026): Übungsvideo Beinbeuger
 Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
 

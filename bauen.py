@@ -91,6 +91,47 @@ EXTRA = {  # je Eintrag: RepDB-Bild, Schritte, Tipps, englische Schritte, englis
 }
 
 
+# Eigene Geräte-Übungen, für die es kein freies Bild gibt (RepDB hat sie nicht, ab 3.239): nur die Anleitung. Sobald ein eigenes Bildpaar
+# als werkzeug/vorschau/<Kennung>-0.webp und -1.webp liegt, zeigt die App es von selbst. Je Eintrag: Schritte, Tipps, englisch ebenso.
+NUR_ANLEITUNG = {
+    "schraeg-brustpresse": (["Stell den Sitz so ein, dass die Griffe etwa auf Höhe der oberen Brust liegen.",
+        "Lehn Rücken und Kopf an das Polster, stell die Füße fest auf und zieh die Schulterblätter nach hinten unten.",
+        "Drück die Griffe nach vorn oben, bis die Arme fast gestreckt sind.", "Führ die Griffe langsam zurück, bis du eine Dehnung in der Brust spürst."],
+        ["Die Schultern bleiben am Polster und wandern nicht nach vorn.", "Halte die Handgelenke gerade über den Ellbogen."],
+        ["Set the seat so the handles are about level with your upper chest.", "Rest your back and head against the pad, plant your feet and pull your shoulder blades back and down.",
+        "Press the handles forward and up until your arms are almost straight.", "Bring the handles back slowly until you feel a stretch in your chest."],
+        ["Keep your shoulders on the pad instead of rolling them forward.", "Keep your wrists straight and in line with your elbows."]),
+    "pullover-maschine": (["Stell den Sitz so ein, dass deine Schultergelenke auf Höhe der Drehachse sind, und schnall dich an, falls es einen Gurt gibt.",
+        "Hol den Bügel mit dem Fußhebel nach vorn (falls vorhanden), leg die Ellbogen auf die Polster und fass den Bügel locker.",
+        "Lass den Fußhebel los und drück die Ellbogen in einem Bogen nach unten bis an die Körperseiten.", "Lass die Arme langsam wieder nach oben, bis der Rücken gut gedehnt ist.",
+        "Halte am Ende den Bügel mit dem Fußhebel fest, bevor du die Arme herausnimmst."],
+        ["Die Kraft kommt aus den Ellbogen und dem breiten Rücken, die Hände führen nur.", "Geh nur so weit nach oben, wie es die Schultern ohne Schmerz zulassen."],
+        ["Set the seat so your shoulder joints line up with the pivot, and fasten the belt if there is one.",
+        "Use the foot pedal to bring the bar forward (if there is one), place your elbows on the pads and hold the bar lightly.",
+        "Release the pedal and drive your elbows down in an arc to your sides.", "Let your arms rise slowly until you feel a good stretch in your back.",
+        "When you finish, hold the bar with the foot pedal before taking your arms out."],
+        ["Drive with your elbows and lats, your hands only guide.", "Only go as far up as your shoulders allow without pain."]),
+    "belt-squat": (["Leg den Gurt um die Hüfte, knapp über den Hüftknochen bis übers Gesäß, und häng die Kette oder den Haken ein.",
+        "Stell dich etwa schulterbreit auf die Trittflächen, richte dich auf und entriegle die Sicherung.",
+        "Geh mit aufrechtem Oberkörper in die Hocke, bis die Oberschenkel mindestens waagerecht sind.",
+        "Drück dich über den ganzen Fuß wieder hoch.", "Verriegle nach dem Satz die Sicherung, erst dann den Gurt lösen."],
+        ["Halte dich an den Griffen nur fürs Gleichgewicht fest, nicht zum Hochziehen.", "Die Knie zeigen in Richtung der Zehen, die Fersen bleiben unten."],
+        ["Put the belt around your hips, just above the hip bones and across your glutes, and attach the chain or hook.",
+        "Stand on the platforms about shoulder-width apart, straighten up and release the safety catch.",
+        "Squat down with an upright torso until your thighs are at least parallel to the floor.", "Drive back up through your whole foot.",
+        "After the set, lock the safety catch before unclipping the belt."],
+        ["Hold the handles only for balance, don't pull yourself up with them.", "Keep your knees in line with your toes and your heels down."]),
+    "pendulum-squat": (["Stell dich mit den Schultern unter die Polster, den Rücken an die Rückenlehne, die Füße etwa schulterbreit auf die Platte.",
+        "Drück dich leicht nach oben und entriegle die Sicherungsgriffe.", "Geh langsam so tief in die Hocke, wie Rücken am Polster und Fersen auf der Platte bleiben.",
+        "Drück dich über den ganzen Fuß wieder hoch, ohne die Knie hart durchzustrecken.", "Verriegle nach dem Satz die Sicherung, bevor du aussteigst."],
+        ["Fang mit wenig Gewicht an, unten ist die Übung deutlich schwerer als oben.", "Füße weiter vorn entlasten die Knie, weiter hinten treffen sie den Oberschenkel stärker."],
+        ["Step in with your shoulders under the pads, back against the backrest and feet about shoulder-width on the plate.",
+        "Push up slightly and release the safety handles.", "Lower yourself slowly as far as you can while your back stays on the pad and your heels on the plate.",
+        "Drive back up through your whole foot without snapping your knees straight.", "After the set, lock the safety before stepping out."],
+        ["Start light, the bottom is much harder than the top.", "Feet further forward are easier on the knees, further back hit the quads harder."]),
+}
+
+
 def laden(url, ziel):
     if not os.path.exists(ziel):
         with urllib.request.urlopen(url, timeout=60) as r: daten = r.read(30_000_000)
@@ -142,6 +183,8 @@ def repdb():
         vereinheitlichen([laden(REPDB + "images/flat/" + rid + "-" + teil + ".webp", os.path.join(cache, "bilder", rid + "-" + teil + ".webp")) for teil in ("start", "peak")], uid, aus)
         da[uid] = 2
         json.dump([schritte, tipps, *en], open(os.path.join(ZIEL, "anleitung", uid + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+    for uid, texte in NUR_ANLEITUNG.items():
+        json.dump(texte, open(os.path.join(ZIEL, "anleitung", uid + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
     print("RepDB:", len(zeilen), "Übungen,", len(da), "mit Bild")
     return da
 
