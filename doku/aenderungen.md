@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.246.0 (26.12.2026): Auswahl gleitet, Schalter staucht sich (Fabian, Instagram-Reel)
+- Umschalter (z. B. Fortschritt, Essen, Einstellungen): Die Markierung gleitet zur neuen Wahl, die Vorderkante zuerst. Nur bei eingeschalteter Bewegung. Code: src/49-gleiten.js.
+
 ## 3.245.0 (26.12.2026): Alle Sätze einer Übung auf einmal löschen
 - Übungsseite, „…“ neben „Favorit“: „Alle Sätze löschen“, nur für die gewählte Übung und Variante. Vorher stehen Zahl der Sätze und Trainings da, eine Sicherung lässt sich speichern.
 - Trainings ohne weitere Übung werden ganz gelöscht, das laufende Training bleibt. Danach „Rückgängig“; eine vorher gespeicherte Sicherung holt die Sätze auch später zurück.
