@@ -567,7 +567,8 @@ function eiweissKarte(alle) {
 // Leichte Woche (Deload, ab 3.54, Ideenliste). Vorbild: RP Hypertrophy und Juggernaut planen Deloads ein, Strong und Hevy kennen sie nicht.
 // einst.leicht = { ab, bis } (7 Tage). In dieser Zeit: jedes Training aus einer Vorlage startet mit der Hälfte der Arbeitssätze (aufgerundet),
 // der erste Arbeitssatz schlägt etwa 10 Prozent weniger vor, das Training trägt tr.leicht und zählt weder für die Steigerung (letzteZwei)
-// noch für Planänderungen. Vorschlag auf der Startseite nach 6 Wochen am Stück ohne leichte Woche (Bell u. a. 2023: meist alle 4 bis 8 Wochen),
+// noch für Planänderungen. Vorschlag auf der Startseite ab 3.240 nur noch, wenn mehrere Übungen stillstehen (leichtUebungen), nicht mehr fest nach 6 Wochen:
+// Eine Woche ganz ohne Training in der Mitte von 9 Wochen brachte beim Muskel keinen Vorteil und etwas weniger Kraft (Coleman u. a. 2024). Von Hand: Einstellungen › Training.
 // „Später“ blendet ihn 14 Tage aus (einst.leichtSpaeter). Außerdem ein Knopf im Stagnations-Hinweis der Übung.
 function leichteWoche() { const L = S.db.einst.leicht; return L && L.bis > jetzt() ? L : null; }
 function leichtAnwenden(A) {
@@ -579,7 +580,18 @@ function leichtStarten() { const E = S.db.einst, t = jetzt(); E.leicht = { ab: t
 function leichtBeenden() { const E = S.db.einst; E.leicht = { ...(E.leicht || {}), bis: jetzt() - 1 }; E.t = jetzt(); if (S.aktiv) delete S.aktiv.leicht; sichern(); S.hinweis = "Leichte Woche beendet."; render(); }
 function leichtFaellig() {
   const E = S.db.einst, letzt = E.leicht ? E.leicht.ab : 0;
-  return serieWochen() >= 6 && jetzt() - letzt > 6 * 7 * TAG && !(E.leichtSpaeter > jetzt() - 14 * TAG) && trainingsNeu().length >= 12;
+  return !leichteWoche() && jetzt() - letzt > 6 * 7 * TAG && !(E.leichtSpaeter > jetzt() - 14 * TAG) && leichtUebungen().length > 0;
+}
+// Übungen, wegen derer eine leichte Woche lohnt: Von den Übungen der letzten 14 Tage mit genug Trainings (6) stehen mindestens 2 und mindestens die Hälfte still
+// (stehtStill, auch bei „kein Fortschritt“ nach dem Training). Nur wer regelmäßig trainiert (6 Trainings in 4 Wochen), sonst liegt es eher am seltenen Training.
+let leichtCache = {};
+function leichtUebungen() {
+  const liste = trainingsNeu(), tag = tagSchluessel(new Date(jetzt())); if (leichtCache.liste === liste && leichtCache.tag === tag) return leichtCache.aus;
+  const zuletzt = new Map(), da = liste.filter((tr) => tr.ende && !tr.mobility && tr.start > jetzt() - 28 * TAG); let geprueft = 0; const still = [];
+  for (const tr of da) if (!tr.leicht && tr.start > jetzt() - 14 * TAG) for (const x of tr.uebungen) if (!zuletzt.has(x.u) && x.saetze.some(zaehlt) && standardBereich(x.u).einheit === "wdh") zuletzt.set(x.u, [tr, x]);
+  if (da.length >= 6) for (const [u, [tr, x]] of zuletzt) { const s = stehtStill(tr, x, bereiche(u, ortVon(x), tr.start - 112 * TAG)); if (s == null) continue; geprueft++; if (s) still.push(u); }
+  const aus = still.length >= 2 && still.length * 2 >= geprueft ? still : [];
+  leichtCache = { liste, tag, aus }; return aus;
 }
 function leichtKarte(oben) {
   const L = leichteWoche();
@@ -588,9 +600,11 @@ function leichtKarte(oben) {
       h("div", { class: "stapel eng dehn" }, h("strong", null, "Leichte Woche"), h("span", { class: "klein leise" }, "Noch " + rest + (rest === 1 ? " Tag" : " Tage") + ". Halbe Sätze, etwa 10 Prozent weniger Gewicht.")),
       h("button", { type: "button", class: "text-knopf klein", "data-k": "leicht-ende", onclick: leichtBeenden }, "Beenden")); }
   if (oben || !leichtFaellig()) return null;
+  const namen = leichtUebungen().map((u) => uebung(u).name);
   return h("section", { class: "karte stapel eng leicht-karte", "data-k": "leicht-vorschlag" },
-    h("strong", null, serieWochen() + " Wochen am Stück trainiert. Zeit für eine leichte Woche?"),
-    h("p", { class: "klein leise" }, "Halbe Sätze, etwas weniger Gewicht: Gelenke und Kopf erholen sich. Üblich alle 4 bis 8\u00a0Wochen."),
+    h("strong", null, "Mehrere Übungen stehen still. Leichte Woche einlegen?"),
+    h("p", { class: "klein leise", "data-k": "leicht-uebungen" }, namen.slice(0, 3).map((n, i) => [i ? ", " : null, h("span", null, n)]), namen.length > 3 ? zwei(" und " + (namen.length - 3) + " mehr", " and " + (namen.length - 3) + " more") : null),
+    h("p", { class: "klein leise" }, "7 Tage halbe Sätze und etwas weniger Gewicht. Das hilft vor allem, wenn du dich müde fühlst."),
     h("div", { class: "zeile" }, knopf("Leichte Woche starten", leichtStarten, "leicht-start", "haupt klein dehn"),
       knopf("Später", () => { const E = S.db.einst; E.leichtSpaeter = jetzt(); E.t = jetzt(); sichern(); render(); }, "leicht-spaeter", "zweit klein")));
 }
