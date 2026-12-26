@@ -37,7 +37,6 @@ Offene Ideen, nach Nutzen:
 
 ## Offen ohne Rückfrage
 - **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
-- Adduktoren und Unterarme zählen nicht in „Sätze pro Muskel“; zwei weitere Zeilen dort würden es voller machen.
 - **Gewicht ans Gerät anpassen, ohne dass man suchen muss:** Der Schritt steht im „…“-Menü. Falls ihn keiner findet: einmaliger Hinweis, wenn jemand ein vorgeschlagenes Gewicht an Kabelzug oder Maschine überschreibt (Vermutung, nicht belegt).
 - **Grundgewicht eines Geräts** (z. B. Schlitten der Beinpresse): ein Forenwunsch, ändert die Zahlen in Verlauf und Kurven, Nutzen klein.
 

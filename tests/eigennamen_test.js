@@ -39,6 +39,20 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   const ids = await p.evaluate(() => { const K = window.__kb, csv = ['Datum;Uhrzeit;Training;Dauer (min);Übung;Satz;Art;Gewicht (kg);Wiederholungen', ...['bankdruecken', 'latziehen', 'seitheben'].map((id) => '2026-01-01;10:00;X;60;' + K.uebung(id).name + ';1;Normaler Satz;40;8')].join('\n');
     return K.importLesen(csv).trainings[0].uebungen.map((x) => x.u).join(); });
   ok(ids === 'bankdruecken,latziehen,seitheben', 'englische Tabelle lädt wieder: ' + ids);
+  // ab 3.238: selbst vergebener Trainingsname auch im Eingabefeld englisch; Adduktoren/Unterarme nur mit Sätzen, der Plan zählt sie nicht
+  const neu = await p.evaluate(async () => { const K = window.__kb, S = K.S, warte = () => new Promise((r) => setTimeout(r, 30));
+    const zeilen = async () => { K.zeige('fortschritt', { teil: 'muskeln' }); await warte(); return ['add', 'unterarm'].map((k) => (document.querySelector('[data-k="muskel-' + k + '"]') || {}).textContent || '').join('|'); };
+    const ohne = await zeilen(), kat = (m) => Object.keys(K.planMuskeln({ tage: [] })).includes(m);
+    K.starteTraining(null); K.zeige('training'); await warte(); const feld = document.querySelector('[data-k="name"]').value, gespeichert = S.aktiv.name; S.aktiv = null;
+    return { ohne, feld, gespeichert, plan: kat('add') || kat('unterarm') }; });
+  ok(/workout$/.test(neu.feld) && /^Training am /.test(neu.gespeichert), 'Namensfeld: ' + neu.feld + ' (gespeichert: ' + neu.gespeichert + ')');
+  ok(neu.ohne === '|' && !neu.plan, 'ohne Sätze keine Zeilen Adduktoren/Unterarme');
+  const mit = await p.evaluate(async () => { const K = window.__kb, S = K.S, n = Date.now();
+    const finde = (m) => m === 'Adduktoren' ? 'hip-adduction' : 'dumbbell-wrist-curl';
+    S.db.trainings.w = { id: 'w', t: n, start: n - 36e5, ende: n, name: 'X', uebungen: [finde('Adduktoren'), finde('Unterarme')].map((u) => ({ u, saetze: [{ kg: 20, wdh: 10, ok: true }] })) };
+    K.zeige('fortschritt', { teil: 'muskeln' }); await new Promise((r) => setTimeout(r, 30));
+    return ['add', 'unterarm'].map((k) => (document.querySelector('[data-k="muskel-' + k + '"]') || {}).textContent || ''); });
+  ok(/^Adductors\d/.test(mit[0]) && /^Forearms\d/.test(mit[1]), 'mit Sätzen: ' + mit.join(', '));
   ok(!fehler.length, 'keine Programmfehler ' + fehler.join(' | '));
   await b.close(); server.close(); console.log(schlecht ? schlecht + ' Fehler' : 'Alles gut'); process.exit(schlecht ? 1 : 0);
 })();

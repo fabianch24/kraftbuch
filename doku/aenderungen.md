@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.238.0 (26.12.2026): Adduktoren, Unterarme, Trainingsname auf Englisch
+- Fortschritt, „Sätze pro Muskel“: Adduktoren und Unterarme stehen unten dabei, wenn es in den letzten 7 Tagen Sätze dafür gab (ohne Richtwert). Pläne und Vorschläge rechnen wie vorher.
+- Auf Englisch zeigt das Namensfeld den selbst vergebenen Namen übersetzt („Evening workout“), auch beim Bearbeiten und in der Vorlage.
+
 ## 3.237.0 (25.12.2026): Feed und Freunde aufgeräumt
 - Im Feed stehen nur eigene Beiträge und die von Freunden.
 - Blockieren und Entfernen stellt alle eigenen Beiträge um, auch bei sehr vielen; „Blockiert“ steht erst da, wenn das fertig ist.
