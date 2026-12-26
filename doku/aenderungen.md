@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.239.0 (26.12.2026): Karte „Balance“ rechnet richtig
+- Fortschritt, „Balance“: Die Karte warnt jetzt auch, wenn die Oberschenkelvorderseite zu kurz kommt (vorher hieß Knie 3 zu Hüfte 31 „Ausgewogen“), und wenn viel mehr gezogen als gedrückt wird.
+- Jeder Satz zählt je Zeile nur einmal. Kniebeuge und Beinpresse zählen als Knie, nicht zusätzlich als Hüfte. Die Zahlen sind deshalb kleiner als vorher.
+- Beinpresse mit weitem Stand oder hohen Füßen zählt wie jede Beinpresse auch für den Quadrizeps.
+- Eigene Übungen: Beinbeuger, Beinstrecker, Waden, Hip Thrust, Reverse Fly und ähnliche werden am Namen erkannt. Dehnen und Ausdauer zählen nicht mit.
+
 ## 3.238.0 (26.12.2026): Adduktoren, Unterarme, Trainingsname auf Englisch
 - Fortschritt, „Sätze pro Muskel“: Adduktoren und Unterarme stehen unten dabei, wenn es in den letzten 7 Tagen Sätze dafür gab (ohne Richtwert). Pläne und Vorschläge rechnen wie vorher.
 - Auf Englisch zeigt das Namensfeld den selbst vergebenen Namen übersetzt („Evening workout“), auch beim Bearbeiten und in der Vorlage.

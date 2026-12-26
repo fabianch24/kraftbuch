@@ -996,6 +996,12 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => { const K = window.__kb, n = Date.now() - 864e5; K.S.db.trainings.bal1 = { id: 'bal1', t: n, start: n, ende: n + 1000, name: 'X', uebungen: [{ u: 'bankdruecken', saetze: [1, 2, 3, 4, 5, 6].map(() => ({ kg: 50, wdh: 10, art: 'n', ok: true })) }] }; K.render(); });
     ok(/Drücken \d+/.test(await p.textContent(k('balance-oben'))) && /Mehr Drücken als Ziehen/.test(await p.textContent(k('balance-oben'))) && (await layout(p)).length === 0, breite + ' px: Balance Drücken/Ziehen ' + (await p.textContent(k('balance'))));
     await p.evaluate(() => { delete window.__kb.S.db.trainings.bal1; window.__kb.render(); });
+    // ab 3.239 (Fabian: Knie 3 zu Hüfte 31 hieß „Ausgewogen“): beide Richtungen, ein Satz je Zeile nur einmal, Beinpresse nur Knie
+    const bal = await p.evaluate(() => { const K = window.__kb, alt = K.S.db.trainings, n = Date.now() - 864e5, s = (u, z) => ({ u, saetze: Array.from({ length: z }, () => ({ kg: 50, wdh: 10, art: 'n', ok: true })) }), lauf = (ue) => { K.S.db.trainings = { b: { id: 'b', t: n, start: n, ende: n + 1000, name: 'X', uebungen: ue } }; K.render(); return [document.querySelector('[data-k="balance-oben"]')?.textContent, document.querySelector('[data-k="balance-beine"]')?.textContent]; };
+      K.S.db.uebungen.eigbb = { id: 'eigbb', t: 1, name: 'Beinbeuger sitzend alt', gruppe: 'Beine', geraet: 'ma' };
+      const a = lauf([s('beinstrecker', 3), s('rdl', 22), s('eigbb', 9), s('schraegbank', 6), s('lh-rudern', 6)]), b = lauf([s('beinpresse', 6), s('wide-stance-leg-press', 3), s('high-foot-leg-press', 3), s('beinbeuger', 9)]);
+      delete K.S.db.uebungen.eigbb; K.S.db.trainings = alt; K.render(); return [...a, ...b]; });
+    ok(/Drücken 66 Ziehen/.test(bal[0]) && /Knie 331 Hüfte/.test(bal[1]) && /Oberschenkelvorderseite kommt zu kurz/.test(bal[1]) && /Knie 129 Hüfte/.test(bal[3]) && /Ausgewogen/.test(bal[3]), breite + ' px: Balance rechnet richtig ' + JSON.stringify(bal));
     await p.click(k('mv-name-brust')); await p.waitForSelector(k('mv-uebungen'));
     ok(/Bankdrücken/.test(await p.textContent(k('mv-uebungen'))) && /trainiert/.test(await p.textContent(k('mv-ue-bankdruecken'))) && (await layout(p)).length === 0, breite + ' px: Übungen für einen Muskel ' + (await p.textContent(k('mv-uebungen'))).slice(0, 120));
     await p.click(k('mv-name-brust'));

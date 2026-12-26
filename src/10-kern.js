@@ -93,8 +93,14 @@ function weitereAnteile(uid) {
   const k = !MUSKEL_VON[uid] && KATALOG[uid], nur = (s) => String(s || "").split(" ").filter((x) => WEITERE_MUSKELN[x]);
   return { haupt: nur(k && k.haupt), hilf: nur(k && k.hilf) };
 }
+// ab 3.239: Eigene Übungen haben nur eine Gruppe. „Beine“ zählte jeden eigenen Beinbeuger als Oberschenkelvorderseite, „Schultern“ eigenes
+// Reverse Fly als Drücken. Deshalb zuerst nach dem Namen schauen.
+const EIGEN_MUSKELN = { Beine: [[/beuger|leg ?curl|ham(string)? ?curl|nordic/, "ham|"], [/beinstreck|leg ?ext/, "quad|"], [/waden|calf/, "waden|"], [/addukt|adduct/, "|"],
+    [/abdu[kc]t|hip ?thrust|glute|ges(ä|ae)(ß|ss)|kick ?back/, "po|ham"], [/rdl|rum(ä|ae)n|romanian|kreuzheb|deadlift|good ?morning/, "po ham|unten"]],
+  Schultern: [[/reverse|face ?pull|rear|hintere/, "sh|oben"]], "Rücken": [[/hyper|rückenstreck|back ?ext/, "unten po|ham"]] };
+function eigenMuskeln(u) { const n = String(u.name || "").toLowerCase(), t = (EIGEN_MUSKELN[u.gruppe] || []).find(([re]) => re.test(n)); return t ? t[1] : GRUPPE_MUSKELN[u.gruppe]; }
 function muskelnVon(uid) {
-  const k = !MUSKEL_VON[uid] && KATALOG[uid], m = (MUSKEL_VON[uid] || (k ? k.haupt + "|" + k.hilf : GRUPPE_MUSKELN[uebung(uid).gruppe]) || "|").split("|"), gilt = (x) => !!MUSKEL_NAME[x];
+  const k = !MUSKEL_VON[uid] && KATALOG[uid], m = (MUSKEL_VON[uid] || (k ? k.haupt + "|" + k.hilf : eigenMuskeln(uebung(uid))) || "|").split("|"), gilt = (x) => !!MUSKEL_NAME[x];
   return { haupt: m[0].split(" ").filter(gilt), hilf: (m[1] || "").split(" ").filter(gilt) };
 }
 // Fotos je Übung (Start- und Endposition), trägt bauen.py ein. Ohne Foto zeigt die App ein Symbol.
