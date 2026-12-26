@@ -374,7 +374,7 @@ def varianten(alle, rueck, deutsch):
 
 # ab 3.198: Fehler im Datensatz (Gerät, einseitig) und in den deutschen Anleitungen
 KORREKTUR = {"nordic-hamstring-curl": {"geraet": "kg"}, "v-bar-lat-pulldown": {"geraet": "ka"}, "step-ups": {"einseitig": 1}, "landmine-press": {"einseitig": 0},
-             # ab 3.240: RepDB führt diese Beinpressen nur als Adduktoren bzw. Gesäß, sie sind aber wie jede Beinpresse auch Quadrizeps
+             # ab 3.241: RepDB führt diese Beinpressen nur als Adduktoren bzw. Gesäß, sie sind aber wie jede Beinpresse auch Quadrizeps
              "wide-stance-leg-press": {"haupt": "quad po", "hilf": "add ham"}, "high-foot-leg-press": {"haupt": "quad po", "hilf": "ham"}}
 TEXTFEHLER = [("Entracke und tritt zurück", "Hebe die Stange aus der Halterung und tritt zurück"), ("Entracke die Stange", "Nimm die Stange aus der Halterung"), ("Nehme ", "Nimm "),
               ("Trete ", "Tritt "), ("Spanne den Core an", "Spanne den Rumpf an"), ("Beinbuggerät", "Beinbeugergerät")]

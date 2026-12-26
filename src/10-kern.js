@@ -93,7 +93,7 @@ function weitereAnteile(uid) {
   const k = !MUSKEL_VON[uid] && KATALOG[uid], nur = (s) => String(s || "").split(" ").filter((x) => WEITERE_MUSKELN[x]);
   return { haupt: nur(k && k.haupt), hilf: nur(k && k.hilf) };
 }
-// ab 3.240: Eigene Übungen haben nur eine Gruppe. „Beine“ zählte jeden eigenen Beinbeuger als Oberschenkelvorderseite, „Schultern“ eigenes
+// ab 3.241: Eigene Übungen haben nur eine Gruppe. „Beine“ zählte jeden eigenen Beinbeuger als Oberschenkelvorderseite, „Schultern“ eigenes
 // Reverse Fly als Drücken. Deshalb zuerst nach dem Namen schauen.
 const EIGEN_MUSKELN = { Beine: [[/beuger|leg ?curl|ham(string)? ?curl|nordic/, "ham|"], [/beinstreck|leg ?ext/, "quad|"], [/waden|calf/, "waden|"], [/addukt|adduct/, "|"],
     [/abdu[kc]t|hip ?thrust|glute|ges(ä|ae)(ß|ss)|kick ?back/, "po|ham"], [/rdl|rum(ä|ae)n|romanian|kreuzheb|deadlift|good ?morning/, "po ham|unten"]],

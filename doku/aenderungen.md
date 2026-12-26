@@ -1,10 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.240.0 (26.12.2026): Karte „Balance“ rechnet richtig
+## 3.241.0 (26.12.2026): Karte „Balance“ rechnet richtig
 - Fortschritt, „Balance“: Die Karte warnt jetzt auch, wenn die Oberschenkelvorderseite zu kurz kommt (vorher hieß Knie 3 zu Hüfte 31 „Ausgewogen“), und wenn viel mehr gezogen als gedrückt wird.
 - Jeder Satz zählt je Zeile nur einmal. Kniebeuge und Beinpresse zählen als Knie, nicht zusätzlich als Hüfte. Die Zahlen sind deshalb kleiner als vorher.
 - Beinpresse mit weitem Stand oder hohen Füßen zählt wie jede Beinpresse auch für den Quadrizeps.
 - Eigene Übungen: Beinbeuger, Beinstrecker, Waden, Hip Thrust, Reverse Fly und ähnliche werden am Namen erkannt. Dehnen und Ausdauer zählen nicht mit.
+
+## 3.240.0 (26.12.2026): Anleitung für vier Geräte
+- Schrägbank-Brustpresse, Pullover-Maschine, Belt Squat und Pendulum Squat haben jetzt „So geht's“ mit Tipps, deutsch und englisch (`NUR_ANLEITUNG` in bauen.py). Bilder fehlen noch: RepDB hat diese Geräte nicht (doku/uebungsvideos.md, „Übungen ohne Bild“).
 
 ## 3.239.0 (26.12.2026): Übungsvideo Beinbeuger
 Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
