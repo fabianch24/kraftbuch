@@ -840,8 +840,8 @@ function viewUebung() {
     variantenAuswahl(u, (id) => zeige("uebung", { id }), "variante-uebung"),
     // Vor dem ersten Training steht die Anleitung offen oben. Danach zählen Bestwerte und Kurve, der Rest ist eine Zeile zum Aufklappen.
     geuebt ? null : [zaehl(), anleitungTeil(u.id), muskeln()],
-    !verlauf.length ? null : ohne ? wdhRekorde(u.id, v, r) : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg"], ["Meiste Wiederholungen", r.wdh, ""], ["Bester Satz", r.satz, ""]] : [["Höchstgewicht", r.kg, "kg"], ["Geschätztes Maximum", r.e1rm, "kg"], ["Bester Satz", r.satz, ""]]).map(([t, w, e]) =>
-      h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : e ? kgText(Math.round(gewZahl(u.id, w) * 2) / 2) : kgText(w), w != null && (w || r.satz) && e ? h("small", null, " " + gewEinheit(u.id)) : null)))),
+    !verlauf.length ? null : ohne ? wdhRekorde(u.id, v, r) : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg", "kg"], ["Meiste Wiederholungen", r.wdh, "", "wdh"], ["Bester Satz", r.satz, "", "satz"]] : [["Höchstgewicht", r.kg, "kg", "kg"], ["Geschätztes Maximum", r.e1rm, "kg", "e1rm"], ["Bester Satz", r.satz, "", "satz"]]).map(([t, w, e, k]) =>
+      rekordKarte(k, r.wo[k], h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : e ? kgText(Math.round(gewZahl(u.id, w) * 2) / 2) : kgText(w), w != null && (w || r.satz) && e ? h("small", null, " " + gewEinheit(u.id)) : null)))),
     !verlauf.length ? h("p", { class: "leise", "data-k": "noch-nie" }, "Noch keine Sätze mit dieser Übung. Nach dem ersten Training stehen hier Bestwerte und Kurve.") : h("section", { class: "karte" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
       istHilfe(u.id) || ohne ? null : h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
       v.length >= 2 ? (ohne ? kurve(v, "wdh", false, wdhEinheit(u.id)) : verlaufKurve(u.id, ort, v, mass)) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
@@ -860,6 +860,11 @@ function viewUebung() {
     zusammengelegtTeil(u.id), // ab 3.186
     S.db.uebungen[u.id] ? zusammenKnopf(u) : null,
     S.db.uebungen[u.id] ? sicherKnopf("Eigene Übung löschen", () => { wegMitRueck("uebungen", u.id, {}, "Übung gelöscht.", () => zeige("uebung", { id: u.id })); sichern(); zeige("uebungen"); }, "ue-loeschen", "text-knopf rot breit", "ue-" + u.id) : null];
+}
+// ab 3.240 (Fabian: „Das ist auf jeden Fall falsch“): jeder Bestwert nennt seinen Tag, antippen öffnet das Training zum Nachsehen und Ändern
+function rekordKarte(k, tr, ...inhalt) {
+  return tr ? h("button", { type: "button", class: "karte rekord-karte", "data-k": "rekord-" + k, onclick: () => zeige("tr", { id: tr.id }) }, inhalt, h("span", { class: "klein leise rekord-tag" }, datumText(tr.start), ic("rechts")))
+    : h("div", { class: "karte rekord-karte" }, inhalt);
 }
 function wdhRekorde(uid, v, r) {
   const e = " " + wdhEinheit(uid), zeit = standardBereich(uid).einheit !== "wdh", summe = Math.max(0, ...trainingsNeu().map((tr) => tr.uebungen.reduce((a, x) => a + (x.u === uid ? x.saetze.filter(zaehlt).reduce((b, s) => b + s.wdh, 0) : 0), 0)));
@@ -1176,20 +1181,20 @@ function clipTeil(u) {
   if (VIDEOS.includes(u.id)) { // echtes Video (Gemini, Schleife), ab 3.27 für jede Übung mit Datei media/<Kennung>.mp4
     const v = h("video", { src: "media/" + u.id + ".mp4", muted: true, loop: true, playsinline: true, preload: "auto", "aria-label": u.name + ", Bewegung als Video" });
     v.muted = true; v.setAttribute("playsinline", ""); const standbild = bildVon(u.id); if (standbild) v.poster = standbild[2]; // ab 3.228: ohne Netz blieb hier eine leere Fläche
-    v.addEventListener("error", () => { const fig = v.parentNode; if (fig && !fig.querySelector(".ohne-netz")) { fig.querySelectorAll("figcaption").forEach((x) => x.remove()); fig.append(h("figcaption", { class: "klein ohne-netz" }, "Das Video kommt, sobald du Netz hast.")); } });
+    v.addEventListener("error", () => { const fig = v.closest("figure"); if (fig && !fig.querySelector(".ohne-netz")) { fig.querySelectorAll("figcaption").forEach((x) => x.remove()); fig.append(h("figcaption", { class: "klein ohne-netz" }, "Das Video kommt, sobald du Netz hast.")); } });
     if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) { v.autoplay = true; let zuSehen = true, angehalten = false;
       v.addEventListener("canplay", () => { if (zuSehen) v.play().catch(() => {}); }, { once: true });
       // ab 3.226 (Akku): aus dem Bild gescrollt hält das Video an, vorher lief es unsichtbar weiter
       if (window.IntersectionObserver) new IntersectionObserver((e) => { zuSehen = e[e.length - 1].isIntersecting;
         if (!zuSehen && !v.paused) { v.pause(); angehalten = true; } else if (zuSehen && angehalten) { angehalten = false; v.play().catch(() => {}); } }).observe(v); }
     const tipp = ls.get("kb-video-tipp") ? null : h("figcaption", { class: "klein" }, "Tippen zum Anhalten"); // ab 3.218: nur bis zum ersten Antippen
-    return h("figure", { class: "clip video", "data-k": "clip", onclick: () => { v.paused ? v.play().catch(() => {}) : v.pause(); if (tipp) { tipp.remove(); ls.set("kb-video-tipp", 1); } } }, v, tipp);
+    return h("figure", { class: "clip video", "data-k": "clip", onclick: () => { v.paused ? v.play().catch(() => {}) : v.pause(); if (tipp) { tipp.remove(); ls.set("kb-video-tipp", 1); } } }, h("div", { class: "clip-bild" }, v), tipp);
   }
-  const zwei = BILDER[u.id] !== 1, fig = h("figure", { class: "clip", "data-k": "clip" }, h("img", { src: bildVon(u.id)[0], alt: u.name + ", Startposition" }), zwei ? h("img", { src: bildVon(u.id)[1], alt: u.name + ", Endposition" }) : null,
+  const zwei = BILDER[u.id] !== 1, fig = h("figure", { class: "clip", "data-k": "clip" }, h("div", { class: "clip-bild" }, h("img", { src: bildVon(u.id)[0], alt: u.name + ", Startposition" }), zwei ? h("img", { src: bildVon(u.id)[1], alt: u.name + ", Endposition" }) : null),
     h("figcaption", { class: "klein" }, zwei ? "Start und Ende der Bewegung" : "So sieht die Übung aus"));
   // ab 3.228: Nie geöffnet und kein Netz: statt zweier kaputter Bilder das kleine, vorgeladene Bild
   const klein = bildVon(u.id)[2];
-  for (const img of fig.querySelectorAll("img")) img.addEventListener("error", () => { if (fig.querySelector(".ohne-netz")) return; fig.replaceChildren(h("img", { src: klein, alt: u.name }), h("figcaption", { class: "klein ohne-netz" }, "Das große Bild kommt, sobald du Netz hast.")); });
+  for (const img of fig.querySelectorAll("img")) img.addEventListener("error", () => { if (fig.querySelector(".ohne-netz")) return; fig.replaceChildren(h("div", { class: "clip-bild" }, h("img", { src: klein, alt: u.name })), h("figcaption", { class: "klein ohne-netz" }, "Das große Bild kommt, sobald du Netz hast.")); });
   return fig;
 }
 function studieKarte(e, namen) {
@@ -1238,7 +1243,7 @@ function dialog() {
   if (D.art === "wahl") {
     const liste = h("div", { class: "wahl-liste", "data-k": "wahl-liste" });
     const zeileVon = (u, vor, unter) => { const an = D.gew.includes(u.id);
-      return h("button", { type: "button", class: "zeile ue-zeile" + (an ? " an" : ""), "data-k": "wahl-" + (vor || "") + u.id, "aria-pressed": an ? "true" : "false", onclick: () => { if (D.einzeln) { if (D.plan) { planTauschen(D.tag, D.xi, bevorzugteVariante(u.id)); S.dialog = null; } else tauschWahl(D.xi, bevorzugteVariante(u.id)); return render(); } D.gew = an ? D.gew.filter((x) => x !== u.id) : [...D.gew, u.id]; fuellen(); los.textContent = D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen"; } }, daumen(u.id),
+      return h("button", { type: "button", class: "zeile ue-zeile" + (an ? " an" : ""), "data-k": "wahl-" + (vor || "") + u.id, "aria-pressed": an ? "true" : "false", onclick: () => { if (D.einzeln) { if (D.plan) { planTauschen(D.tag, D.xi, bevorzugteVariante(u.id)); S.dialog = null; } else if (D.fuer === "tr-tausch") { S.dialog = null; trEditTauschen(D.xi, bevorzugteVariante(u.id)); } else tauschWahl(D.xi, bevorzugteVariante(u.id)); return render(); } D.gew = an ? D.gew.filter((x) => x !== u.id) : [...D.gew, u.id]; fuellen(); los.textContent = D.gew.length ? "Hinzufügen (" + D.gew.length + ")" : "Hinzufügen"; } }, daumen(u.id),
         h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, unter || listenUnter(u))), h("span", { class: "auswahl" }, an ? ic("haken") : null)); };
     const vorab = () => { const e = ersatzTeil(D, zeileVon) /* ab 3.163 */, z = zuletztTeil(D, zeileVon); /* ab 3.77 */ return e.length && !z.length ? [...e, h("p", { class: "wahl-titel klein leise fett" }, "Alle Übungen")] : [...e, ...z]; };
     const fuellen = () => liste.replaceChildren(...vorab(), ...mitMehr(uebungenTreffer(D.suche || "", D.gruppe), (u) => zeileVon(u)), ...uebersetzt([nichtsGefunden(D.suche || "", D.gruppe, () => { D.gruppe = null; render(); }, () => { S.dialog = { art: "neu-uebung", gruppe: D.gruppe || "Brust", geraet: "lh", name: (D.suche || "").trim(), zurueck: D }; render(); }), seltenKnopf(D.suche || "", D.gruppe, () => fuellen())].filter(Boolean)));
@@ -1262,9 +1267,9 @@ function dialog() {
   } else if (D.art === "loeschen") {
     inhalt = [h("h2", null, "Training löschen?"), h("p", { class: "leise" }, "Es verschwindet aus Verlauf, Kurven und Rekorden."), beitragDa(D.id) ? h("p", { class: "klein", "data-k": "loeschen-beitrag" }, zwei("Dein Beitrag im Feed bleibt. Löschen kannst du ihn dort über die drei Punkte.", "Your post stays in the feed. You can delete it there using the three dots.")) : null, knopf("Löschen", () => trainingLoeschen(D.id), "loeschen-ja", "rot breit"), knopf("Abbrechen", zu, "loeschen-nein", "zweit breit")];
   } else if (D.art === "tauschwie") { // ab 3.217
-    const x = S.aktiv.uebungen[D.xi], alt = uebung(x.u).name, n = x.saetze.filter((s) => s.ok).length;
+    const x = S.aktiv.uebungen[D.xi], alt = uebung(x.u).name, n = x.saetze.filter((s) => s.ok).length, offen = x.saetze.some((s) => !s.ok);
     inhalt = [h("h2", null, uebung(D.u).name), h("p", { class: "leise", "data-k": "tauschwie-text" }, n === 1 ? zwei("Ein Satz ist schon fertig. Wo hast du ihn gemacht?", "One set is already done. Where did you do it?") : zwei(n + " Sätze sind schon fertig. Wo hast du sie gemacht?", n + " sets are already done. Where did you do them?")),
-      knopf(zwei("Bei " + alt + ", nur den Rest tauschen", "On " + alt + ", swap only the rest"), () => { tauschTeilen(D.xi, D.u); render(); }, "tausch-rest", "haupt breit"),
+      knopf(offen ? zwei("Bei " + alt + ", nur den Rest tauschen", "On " + alt + ", swap only the rest") : zwei("Bei " + alt + ", jetzt mit " + uebung(D.u).name + " weiter", "On " + alt + ", continue with " + uebung(D.u).name), () => { tauschTeilen(D.xi, D.u); render(); }, "tausch-rest", "haupt breit"),
       knopf(zwei("Alles bei " + uebung(D.u).name + " eintragen", "Log everything as " + uebung(D.u).name), () => { S.dialog = null; tauschen(D.xi, D.u); render(); }, "tausch-alle", "zweit breit"),
       knopf("Abbrechen", zu, "tausch-nein", "zweit breit")];
   } else if (D.art === "satzart") {

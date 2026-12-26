@@ -1011,7 +1011,7 @@ function ersatzListe(uid, belegt, anzahl = 5, heim = false) {
 }
 function ersatzTeil(D, zeileVon) {
   if (!D.einzeln || suchForm(D.suche || "")) return [];
-  const uebungen = D.plan ? S.planEntwurf && S.planEntwurf.plan.tage[D.tag].uebungen : S.aktiv && S.aktiv.uebungen, x = uebungen && uebungen[D.xi];
+  const uebungen = D.plan ? S.planEntwurf && S.planEntwurf.plan.tage[D.tag].uebungen : D.fuer === "tr-tausch" ? S.db.trainings[S.para.id] && S.db.trainings[S.para.id].uebungen : S.aktiv && S.aktiv.uebungen, x = uebungen && uebungen[D.xi];
   if (!x || (D.gruppe && D.gruppe !== uebung(x.u).gruppe)) return [];
   const liste = ersatzListe(x.u, uebungen.map((y) => y.u), 5, nurKurzhanteln(D.plan ? S.planEntwurf.plan.optionen : (aktiverPlan() || {}).optionen)); // ab 3.201
   // ab 3.164: ohne andere Übung (z. B. Wadenheben) sagen, wo das andere Gerät steckt
@@ -1403,11 +1403,17 @@ function trainingBearbeiten(tr) {
       h("div", { class: "zeile umbruch" }, h("label", { class: "edit-feld dehn" }, h("span", { class: "leise klein" }, "Datum"), datum), h("label", { class: "edit-feld" }, h("span", { class: "leise klein" }, "Uhrzeit"), zeit))),
     tr.uebungen.map((x, xi) => h("article", { class: "karte stapel", "data-k": "edit-ue-" + xi },
       h("div", { class: "zeile" }, h("h3", { class: "dehn" }, uebung(x.u).name),
+        h("button", { type: "button", class: "text-knopf klein", "data-k": "edit-ue-tausch-" + xi, onclick: () => { S.dialog = { art: "wahl", fuer: "tr-tausch", xi, gew: [], gruppe: uebung(x.u).gruppe, einzeln: true }; render(); } }, "Andere Übung"),
         h("button", { type: "button", class: "text-knopf rot klein", "data-k": "edit-ue-weg-" + xi, onclick: () => { if (tr.uebungen.length === 1) { S.hinweis = "Die letzte Übung bleibt. Zum Entfernen das ganze Training löschen."; return render(); }
           trEditRueck(tr, uebung(x.u).name + " entfernt."); tr.uebungen.splice(xi, 1); trEditSpeichern(tr); render(); } }, "Übung entfernen")),
       x.saetze.map((s, si) => trEditSatz(tr, x, xi, s, si)),
       knopf([ic("plus"), "Satz"], () => { const l = x.saetze[x.saetze.length - 1] || {}; x.saetze.push({ kg: l.kg == null ? null : l.kg, wdh: l.wdh == null ? 8 : l.wdh, art: "n", ok: true }); trEditSpeichern(tr); render(); }, "edit-satz-dazu-" + xi, "zweit breit"))),
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: "tr-edit", gew: [] }; render(); }, "edit-ue-dazu", "zweit breit")];
+}
+// ab 3.240: Sätze standen bei der falschen Übung: im Verlauf auf die richtige legen. Die Sätze bleiben, nur auf Wunsch, mit „Rückgängig“.
+function trEditTauschen(xi, u) {
+  const tr = S.db.trainings[S.para.id], x = tr && tr.uebungen[xi]; if (!x || x.u === u) return;
+  trEditRueck(tr, "Übung geändert."); x.u = u; delete x.von; delete x.ort; trEditSpeichern(tr);
 }
 function trEditUebungenDazu(ids) {
   const tr = S.db.trainings[S.para.id]; if (!tr) return;

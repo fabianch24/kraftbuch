@@ -253,13 +253,13 @@ function volumen(tr) { let v = 0; for (const x of tr.uebungen) if (!istHilfe(x.u
 const ortAktuell = (uid) => ((S.db.einst.ort || {})[uid] || "").trim();
 const ortVon = (x) => (x.von ? ortAktuell(x.u) : (x.ort || "").trim()); // ab 3.186: Zusammengelegtes zählt immer mit, sonst fehlte es in Kurve und Bestwerten
 function rekorde(uid, ohne, ort) {
-  const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null }, hilfe = istHilfe(uid); let best = 0;
+  const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null, wo: {} }, hilfe = istHilfe(uid); let best = 0; // wo: Training je Bestwert, ab 3.240
   if (hilfe) r.kg = null; // mit Hilfe: die wenigste; kein Maximum, kein Volumen
   for (const tr of trainingsNeu()) {
     if (tr.id === ohne) continue;
     for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort)) for (const s of x.saetze) if (zaehlt(s)) {
-      if (hilfe) { r.kg = r.kg == null ? s.kg : Math.min(r.kg, s.kg); r.wdh = Math.max(r.wdh, s.wdh); const l = leistung(uid, s.kg, s.wdh); if (l > best) { best = l; r.satz = { kg: s.kg, wdh: s.wdh }; } continue; }
-      r.kg = Math.max(r.kg, s.kg); r.e1rm = Math.max(r.e1rm, e1rm(s.kg, s.wdh)); if (s.kg * s.wdh > r.satzVol) { r.satzVol = s.kg * s.wdh; r.satz = { kg: s.kg, wdh: s.wdh }; } r.wdh = Math.max(r.wdh, s.wdh);
+      if (hilfe) { if (r.kg == null || s.kg < r.kg) r.wo.kg = tr; if (s.wdh > r.wdh) r.wo.wdh = tr; r.kg = r.kg == null ? s.kg : Math.min(r.kg, s.kg); r.wdh = Math.max(r.wdh, s.wdh); const l = leistung(uid, s.kg, s.wdh); if (l > best) { best = l; r.satz = { kg: s.kg, wdh: s.wdh }; r.wo.satz = tr; } continue; }
+      if (s.kg > r.kg) r.wo.kg = tr; if (e1rm(s.kg, s.wdh) > r.e1rm) r.wo.e1rm = tr; r.kg = Math.max(r.kg, s.kg); r.e1rm = Math.max(r.e1rm, e1rm(s.kg, s.wdh)); if (s.kg * s.wdh > r.satzVol) { r.satzVol = s.kg * s.wdh; r.satz = { kg: s.kg, wdh: s.wdh }; r.wo.satz = tr; } r.wdh = Math.max(r.wdh, s.wdh);
     }
   }
   return r;

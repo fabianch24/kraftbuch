@@ -261,13 +261,10 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 .ue-zeile.an { background: var(--gruen-hell); }
 .auswahl { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--linie-2); display: grid; place-items: center; flex: none; }
 .ue-zeile.an .auswahl { background: var(--gruen); border-color: var(--gruen); color: var(--auf-gruen); }
-.clip { position: relative; margin: 0; border-radius: 22px; overflow: hidden; background: #DBF1FD; aspect-ratio: 4 / 3; box-shadow: var(--schatten); }
+.clip { margin: 0; border-radius: 22px; overflow: hidden; background: #DBF1FD; box-shadow: var(--schatten); }
+.clip-bild { position: relative; aspect-ratio: 4 / 3; }
 .clip img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .clip.video { background: #D1EAF7; } .clip.video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-/* ab 3.175: Der Hinweis „Tippen zum Anhalten“ verdeckte auf dem Handy die Füße, er blendet nach kurzem aus */
-@media (prefers-reduced-motion: no-preference) { .clip.video figcaption { animation: hinweis-weg .4s 2.5s forwards; } }
-@keyframes hinweis-weg { to { opacity: 0; visibility: hidden; } }
-.clip.video figcaption.ohne-netz { animation: none; z-index: 1; } /* der Hinweis ohne Netz bleibt stehen */
 /* ab 3.20 (Fabian: „Animationen smoother, nicht nur Start und Endposition“): Die Bildquelle hat nur Start und Ende. Statt kurz umzuschalten
    gleitet das Bild jetzt langsam und weich hinüber und zurück (wie eine Wiederholung: hoch, kurz halten, runter). Mit dem Regler geht man die Bewegung selbst durch. */
 /* ab 3.28 (Fabian): keine weichen Übergänge und kein Regler mehr, Start und Ende wechseln hart */
@@ -275,7 +272,8 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 @keyframes wechsel { 0%, 50% { opacity: 0; } 50.01%, 100% { opacity: 1; } }
 .clip-regler { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: .8125rem; color: var(--leise); }
 .clip-regler input { flex: 1; accent-color: var(--blau); }
-.clip figcaption { position: absolute; left: 10px; bottom: 8px; background: rgba(255, 255, 255, .92); color: #1D1D1F; border-radius: 8px; padding: 2px 8px; }
+/* ab 3.240 (Fabian): Schild unter dem Bild statt darauf, sonst verdeckte es je nach Übung einen Fuß oder das Gerät */
+.clip figcaption { background: #fff; color: #1D1D1F; padding: 6px 12px; text-align: center; }
 .muskeln { display: flex; flex-wrap: wrap; gap: 6px; }
 .muskel-chip { border-radius: 999px; padding: 4px 10px; font-size: .8125rem; font-weight: 650; background: var(--blatt-2); color: var(--tinte-2); }
 .muskel-chip.haupt { background: var(--blau-hell); color: var(--blau); }
@@ -1272,7 +1270,7 @@ label.knopf { text-align: center; justify-content: center; }
 .kopf { gap: 8px; }
 .training-kopf { max-width: none; } /* ab 3.92: Kopf im Training wieder über die ganze Breite (Fertig-Knopf und Linie endeten zu früh) */
 .karte.eiweiss-karte { display: flex; flex-direction: row; align-items: center; gap: 14px; } /* ab 3.92: Ring links, Text rechts wie beim Wochenziel */
-.rekord-karte { padding: 12px 10px; min-width: 0; } .rekord-karte > .klein { font-size: .78125rem; line-height: 1.3; overflow-wrap: anywhere; hyphens: auto; } /* ab 3.92: „Höchstgewicht“ stieß an den Rand */
+.rekord-karte { padding: 12px 10px; min-width: 0; } button.rekord-karte { font: inherit; color: inherit; text-align: left; align-items: flex-start; cursor: pointer; } .rekord-tag { display: flex; align-items: center; gap: 2px; margin-top: auto; } .rekord-tag svg { width: .9em; height: .9em; } .rekord-karte > .klein { font-size: .78125rem; line-height: 1.3; overflow-wrap: anywhere; hyphens: auto; } /* ab 3.92: „Höchstgewicht“ stieß an den Rand */
 .balance-zeile.stapel.eng { gap: 6px; } .balance-zeile + .balance-zeile { margin-top: 6px; } /* ab 3.92 */
 .kal-raster { gap: 6px; }
 /* ab 3.94 KI-Nährwerte im Mahlzeit-Blatt */
