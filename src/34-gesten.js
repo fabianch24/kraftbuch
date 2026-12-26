@@ -96,7 +96,7 @@
   document.addEventListener("touchcancel", () => { if (!z) return; z = null; setzen(0); }, { passive: true });
 })();
 
-/* ---------- Zurück wie bei Apple (ab 3.240, Fabian: „beim Zurückwischen … fehlt mir so eine Animation wie bei Apple“) ----------
+/* ---------- Zurück wie bei Apple (ab 3.241, Fabian: „beim Zurückwischen … fehlt mir so eine Animation wie bei Apple“) ----------
    Die Seite folgt dem Finger, darunter liegt leicht versetzt und abgedunkelt die vorige. Beim Loslassen gleitet sie nach Weg und Tempo fertig oder zurück.
    Selbst wischt die App nur, wenn sie als App offen ist: Safari zeigt beim Zurückwischen eine eigene Bewegung, dort käme sonst eine zweite dazu.
    Der Zurück-Knopf nimmt denselben Übergang. Die vorige Seite ist ein Abbild von dem Moment, als man sie verlassen hat (wie bei Safari).

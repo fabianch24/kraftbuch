@@ -73,7 +73,7 @@ function zeige(ansicht, para, o) {
   const vor = !o.zurueck && DETAIL.has(ansicht) && (ansicht !== S.ansicht || unterseite); // gleiche Ansicht mit anderem Inhalt (z. B. Variante) ersetzt nur
   if (vor) {
     S.stapel = S.stapel.slice(-19); S.stapel.push({ a: S.ansicht, p: S.para, y: seitenY(), n: listenZahl() });
-    seitenBildMerken(S.stapel[S.stapel.length - 1]); // ab 3.240: liegt beim Zurückwischen darunter
+    seitenBildMerken(S.stapel[S.stapel.length - 1]); // ab 3.241: liegt beim Zurückwischen darunter
     if (!HOME_APP_IOS) try { history.pushState({ kb: S.stapel.length }, "", "#" + ansicht); } catch (e) {}
   } else if (!o.zurueck && !DETAIL.has(ansicht) && S.stapel.length) { verlaufLeeren(); }
   // Ziel-Scrollstelle: zurück = wie vorher, neuer Reiter = wo man dort zuletzt war, neue Detailseite = oben

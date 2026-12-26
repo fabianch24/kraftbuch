@@ -1,4 +1,4 @@
-// Zurück wie bei Apple (ab 3.240): die Seite folgt dem Finger, die vorige liegt darunter. Geprüft mit nachgestellten Fingerbewegungen.
+// Zurück wie bei Apple (ab 3.241): die Seite folgt dem Finger, die vorige liegt darunter. Geprüft mit nachgestellten Fingerbewegungen.
 // Aufruf: node tests/wischen_test.js (nach python3 bauen.py). Safari-Engine: node tests/wischen_test.js webkit (vorher tests/iphone/einrichten.sh)
 const playwright = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const WURZEL = path.join(__dirname, '..', 'website'), ENGINE = process.argv[2] === 'webkit' ? 'webkit' : 'chromium', BILDER = process.env.BILDER || '';
