@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-26T02:46:54.346Z",
+ "stand": "2026-12-27T01:41:04.994Z",
  "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
@@ -945,6 +945,33 @@
     "ergebnis": "The effects of high-velocity strength training on the health of independently living older adults were examined. In total, 14 studies were included in the systematic review and 10 studies in the quantitative analysis. The fast training significantly improved mental performance, as well as neuromuscular coordination and physical functional ability. Programs lasting at least 10 weeks with 3 sessions per week produced clear improvements in neuromuscular function.",
     "praxis": "If you train older people or want to stay fit yourself as you age, moving the weights quickly three times a week for at least 10 weeks can be beneficial.",
     "grenzen": "Future studies need to use longer follow-up periods of at least 6 months to see how long the benefits last."
+   }
+  },
+  {
+   "pmid": "35498525",
+   "doi": "10.3389/fspor.2022.873718",
+   "titel": "The Effect of Eccentric vs. Traditional Resistance Exercise on Muscle Strength, Body Composition, and Functional Performance in Older Adults: A Systematic Review With Meta-Analysis.",
+   "autoren": "Čretnik K, Pleša J, Kozinc Ž u. a.",
+   "jahr": 2022,
+   "journal": "Front Sports Act Living",
+   "art": "Metaanalyse",
+   "thema": "tempo",
+   "kern": false,
+   "kurz": "Bei älteren Erwachsenen ist exzentrisches Training für die körperliche Leistung mindestens genauso gut oder besser als normales Krafttraining.",
+   "ergebnis": "Die Übersichtsarbeit verglich exzentrisches Krafttraining (Betonung der nachgebenden Bewegung) mit traditionellem oder konzentrischem Krafttraining bei Menschen über 55 Jahren. Insgesamt wurden 19 Studien ausgewertet. Exzentrisches Training führte zu deutlich besseren Ergebnissen bei Alltagstests wie dem Aufstehen vom Stuhl oder Gehtests, während sich beim Muskelgehalt und der Kniekraft kein klarer Unterschied zeigte.",
+   "praxis": "Wenn du älter bist, kann ein Training mit Betonung der nachgebenden Bewegung deine körperliche Leistungsfähigkeit im Alltag mindestens genauso gut steigern wie normales Krafttraining.",
+   "grenzen": "Die Auswirkungen auf die Körperzusammensetzung und den Muskelaufbau blieben unklar.",
+   "studien": 19,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-27",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "In older adults, eccentric training is at least as good as or better than normal strength training for physical performance.",
+    "ergebnis": "The review paper compared eccentric strength training (emphasizing the yielding movement) with traditional or concentric strength training in people over 55 years of age. A total of 19 studies were evaluated. Eccentric training led to significantly better results in everyday tests such as rising from a chair or walking tests, while no clear difference was shown in muscle mass and knee strength.",
+    "praxis": "If you are older, training with an emphasis on the yielding movement can improve your physical performance in everyday life at least as well as normal strength training.",
+    "grenzen": "The effects on body composition and muscle building remained unclear."
    }
   },
   {
@@ -2352,6 +2379,33 @@
    }
   },
   {
+   "pmid": "42323824",
+   "doi": "10.1080/09593985.2026.2689440",
+   "titel": "Cross-education of upper-limb strength and muscle thickness following unilateral resistance training: a systematic review and meta-analysis.",
+   "autoren": "Hernando-Garijo I, de-Miguel-Hernando N, Fraca-Fernández E u. a.",
+   "jahr": 2026,
+   "journal": "Physiother Theory Pract",
+   "art": "Metaanalyse",
+   "thema": "sonstiges",
+   "kern": false,
+   "kurz": "Einseitiges Krafttraining der Arme steigert die Kraft der untrainierten Seite leicht, verändert aber die Muskeldicke nicht klar.",
+   "ergebnis": "Untersucht wurde die Wirkung von einseitigem Krafttraining der Arme auf die Kraft und Muskeldicke der anderen Körperseite anhand von 31 Studien mit 1.214 gesunden Erwachsenen. Das Training führte zu leichten Kraftsteigerungen auf der nicht trainierten Seite, sowohl bei gehaltenen Muskelanspannungen als auch bei der Maximalkraft (das höchste Gewicht für genau eine Wiederholung). Für die Muskeldicke zeigt sich dagegen kein deutlicher Unterschied.",
+   "praxis": "Wenn du einen Arm nicht trainieren kannst, deutet dies darauf hin, dass du durch das Training des anderen Arms etwas Kraft im ruhigesetzten Arm erhalten kannst.",
+   "grenzen": "Die Sicherheit der Ergebnisse ist niedrig bis sehr niedrig, und die Studien zu ruhiggestellten Armen sind wenige und unterschiedlich.",
+   "studien": 31,
+   "teilnehmer": 1214,
+   "aufgenommen": "2026-12-27",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Unilateral strength training of the arms slightly increases the strength of the untrained side, but does not clearly change muscle thickness.",
+    "ergebnis": "The effect of unilateral strength training of the arms on the strength and muscle thickness of the other side of the body was investigated based on 31 studies with 1,214 healthy adults. The training led to slight strength gains on the untrained side, both for held muscle contractions and for maximum strength (the highest weight for exactly one repetition). In contrast, no clear difference is shown for muscle thickness.",
+    "praxis": "If you cannot train one arm, this suggests that by training the other arm, you can maintain some strength in the immobilized arm.",
+    "grenzen": "The certainty of the results is low to very low, and the studies on immobilized arms are few and varied."
+   }
+  },
+  {
    "pmid": "39747583",
    "doi": "10.1007/s00421-024-05700-2",
    "titel": "The additive effect of neuromuscular electrical stimulation and resistance training on muscle mass and strength.",
@@ -2846,6 +2900,10 @@
   "43155272": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Erklärung in Klammern für Maximalkraft („das höchste Gewicht für genau eine Wiederholung“) steht nicht im Abstract; Statistikbegriff oder englisches Fachwort bzw. unerlaubte Erklärung verwendet (Maximalkraft / Wiederholung im Kontext)"
+  },
+  "43225244": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird – die Angabe ist falsch.; Praxis-Hinweis übertreibt die Evidenz: Abstract spricht von einem möglichen Zusatznutzen, die Zusammenfassung behauptet eine sichere Hilfe.; Formulierung „deutlich mehr“ übertreibt …"
   }
  },
  "abgelehnt": {
@@ -2855,6 +2913,7 @@
   "20974785": "Patienten, Kinder oder Tiere",
   "22765281": "KI: Die Arbeit untersucht Atemmuskeltraining zur Steigerung der Ausdauerleistung und nicht klassisches Krafttraining oder Muskelaufbau.",
   "23562413": "KI: Die Übersichtsarbeit untersucht auch ältere Menschen mit Krankheiten und gesundheitlichen Störungen.",
+  "24065550": "Patienten, Kinder oder Tiere",
   "24362925": "KI: Die Arbeit untersucht Personen mit der Krankheit Fibromyalgle und nicht gesunde Erwachsene.",
   "24696049": "Patienten, Kinder oder Tiere",
   "24719508": "Patienten, Kinder oder Tiere",
@@ -2863,6 +2922,7 @@
   "26015595": "Patienten, Kinder oder Tiere",
   "26690738": "Patienten, Kinder oder Tiere",
   "26770345": "Patienten, Kinder oder Tiere",
+  "27748503": "KI: Die Übersichtsarbeit untersucht Menschen mit schweren chronischen Krankheiten und nicht gesunde Erwachsene.",
   "27843045": "Patienten, Kinder oder Tiere",
   "28040292": "Patienten, Kinder oder Tiere",
   "28054255": "Patienten, Kinder oder Tiere",
@@ -2877,6 +2937,7 @@
   "29665262": "Patienten, Kinder oder Tiere",
   "30128805": "Patienten, Kinder oder Tiere",
   "30192317": "Patienten, Kinder oder Tiere",
+  "30229557": "Patienten, Kinder oder Tiere",
   "30475963": "Patienten, Kinder oder Tiere",
   "30518122": "Patienten, Kinder oder Tiere",
   "30573007": "Patienten, Kinder oder Tiere",
@@ -2886,6 +2947,7 @@
   "31345646": "Patienten, Kinder oder Tiere",
   "31505890": "Patienten, Kinder oder Tiere",
   "31666220": "KI: Die Studie untersucht Menschen mit chronischen Rückenschmerzen und nicht gesunde Erwachsene.",
+  "31867068": "KI: Die Studie untersucht ältere Menschen mit funktionellen Einschränkungen oder Behinderungen und keine gesunden Erwachsenen.",
   "31914039": "Patienten, Kinder oder Tiere",
   "32026845": "Patienten, Kinder oder Tiere",
   "32415386": "Patienten, Kinder oder Tiere",
@@ -2941,6 +3003,7 @@
   "37400288": "Patienten, Kinder oder Tiere",
   "37417618": "Patienten, Kinder oder Tiere",
   "37571361": "Patienten, Kinder oder Tiere",
+  "37774094": "Patienten, Kinder oder Tiere",
   "37788151": "Patienten, Kinder oder Tiere",
   "37803506": "KI: Die Arbeit untersucht Atemmuskeltraining zur Senkung des Blutdrucks und kein klassisches Krafttraining für Muskelaufbau oder Kraftzuwachs.",
   "37880727": "KI: Die Studie untersucht Patientinnen und Patienten mit Muskel-Skelett-Erkrankungen statt gesunder Erwachsener.",
@@ -2956,6 +3019,7 @@
   "38708322": "Patienten, Kinder oder Tiere",
   "38794843": "Patienten, Kinder oder Tiere",
   "38970716": "Patienten, Kinder oder Tiere",
+  "39062097": "Patienten, Kinder oder Tiere",
   "39071082": "Patienten, Kinder oder Tiere",
   "39153023": "KI: Die Studie untersucht Krebspatienten während einer Chemotherapie und keine gesunden Erwachsenen.",
   "39267026": "Patienten, Kinder oder Tiere",
@@ -2967,6 +3031,7 @@
   "39572015": "Patienten, Kinder oder Tiere",
   "39636953": "Patienten, Kinder oder Tiere",
   "39650714": "Patienten, Kinder oder Tiere",
+  "39682528": "KI: Die Untersuchung bezieht sich auf Personen mit Down-Syndrom und nicht auf gesunde Erwachsene.",
   "39770971": "Patienten, Kinder oder Tiere",
   "39924923": "KI: Studie untersucht krankenhauskritisch Kranke, nicht gesunde Erwachsene.",
   "39946864": "Patienten, Kinder oder Tiere",
@@ -2994,7 +3059,9 @@
   "41202431": "Patienten, Kinder oder Tiere",
   "41204079": "Patienten, Kinder oder Tiere",
   "41205420": "Patienten, Kinder oder Tiere",
+  "41321499": "KI: Die Untersuchung bezieht sich auf Bedingungen unter simulierter Schwerelosigkeit und nicht auf normales Krafttraining im Alltag.",
   "41365305": "Patienten, Kinder oder Tiere",
+  "41458403": "Patienten, Kinder oder Tiere",
   "41487373": "Patienten, Kinder oder Tiere",
   "41525792": "KI: Die Arbeit untersucht auch Jugendliche unter 18 Jahren (ab 15 Jahren).",
   "41562412": "Patienten, Kinder oder Tiere",
@@ -3002,12 +3069,15 @@
   "41661307": "Patienten, Kinder oder Tiere",
   "41663490": "KI: Die Studie untersucht das Rumpftraining bei Rückschlagsportlern für sportartspezifische Leistungen und nicht die allgemeinen Effekte von Krafttraining für …",
   "41669221": "KI: Die Arbeit untersucht Rehabilitation nach ACL-Operation, also Patient*innen mit Verletzung, nicht gesunde Erwachsene.",
+  "41764301": "Patienten, Kinder oder Tiere",
   "41877354": "KI: Die Studie untersucht Behandlungen mit Medikamenten gegen Übergewicht oder Adipositas und ist daher nicht für gesundes Krafttraining relevant.",
   "41879915": "Patienten, Kinder oder Tiere",
+  "41881310": "Patienten, Kinder oder Tiere",
   "41936385": "KI: Die Arbeit untersucht den Einsatz eines anabolen Medikaments (Nandrolondecanoat) im klinischen Kontext von Muskelschwund und Kachexie statt sportlichem …",
   "41963558": "KI: Die Studie untersucht Erwachsene mit einer Muskelerkrankung (Myotone Dystrophie Typ 1) und keine gesunden Erwachsenen.",
   "42030701": "Patienten, Kinder oder Tiere",
   "42045298": "KI: Studie untersucht ältere Menschen mit kognitiver Beeinträchtigung, nicht gesunde Erwachsene.",
+  "42098847": "KI: Die Studie untersucht Personen mit Knieschmerzen (Patellofemorales Schmerzsyndrom) und fällt damit unter den Bereich Krankheiten, Patienten und Rehabilitation.",
   "42155970": "Patienten, Kinder oder Tiere",
   "42245548": "kein Abstract",
   "42309659": "Patienten, Kinder oder Tiere",
@@ -3030,7 +3100,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-26",
-  "start": 720
+  "tag": "2026-12-27",
+  "start": 0
  }
 }
