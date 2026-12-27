@@ -48,16 +48,18 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 
 ## Offen
 Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand (Einzelheiten in doku/app-stores.md):
+- Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Impressum klären.
+- Android-App in der Firebase-Konsole anlegen (kostenlos), damit die Anmeldung in der App geht. Die App-Hülle liegt in `huelle/` auf dem Zweig `claude/project-thread-pd430k`, nicht auf main.
+
+## Nur Merkliste (kein Auftrag, nichts für Fabian zu tun)
 - Ohne Netz (3.228) mit nachgebautem Funkloch geprüft, nicht im Gym am iPhone.
 - Akku/Tempo (3.226) nur in der Cloud gemessen (doku/code.md, „Tempo und Akku“), nicht am iPhone.
-- Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Impressum klären.
-- Geld verdienen: Vergleich in doku/geld-verdienen.md (25.12.). Empfehlung: kostenlos starten, später einmalig „Plus“ für KI; wartet auf Fabians Ja, nichts bauen.
-- Android-App in der Firebase-Konsole anlegen (kostenlos), damit die Anmeldung in der App geht. Die App-Hülle liegt in `huelle/` auf dem Zweig `claude/project-thread-pd430k`, nicht auf main.
 - Am echten iPhone ansehen (ab 3.243): Zurückwischen wie bei Apple (nur mit nachgestelltem Finger in Chromium und WebKit geprüft): flüssig, Rand trifft gut, kein doppeltes Zurück.
 - Am echten iPhone ansehen (ab 3.225): Vorschau eines geschickten Links in WhatsApp/iMessage, Hinweis im Instagram-Browser.
 - Apple-Health-Kurzbefehle am iPhone einrichten (doku/apple-health.md).
 - Ab 3.222 passen Studienfragen in Groqs Gratis-Grenze (gerechnet, nicht live gesehen). Prüfen, sobald Fragen gestellt wurden: im Netlify-Funktionslog von `ki` sollte `"von":"groq-gpt"` stehen.
 - Entschieden (24.12.): Die 10 KI-Übungsvideos in media/ bleiben vorerst und kommen erst vor dem Einreichen in den Stores heraus (Lizenz von RepDB). Nicht vorher entfernen, keine neuen so machen. `latziehen.mp4`, `trizeps-kabel.mp4`, `lh-rudern.mp4`, `facepull.mp4`, `kh-curls.mp4`, `rdl.mp4`, `beinpresse.mp4` und `beinbeuger.mp4` sind nur aus Text entstanden und dürfen bleiben; weitere so nach doku/uebungsvideos.md. Das Werkzeug `uebungsvideo` der KI-Zentrale (Veo) kostet Geld: nur nach Fabians Ja.
+- Geld verdienen (27.12.2026, von Claude entschieden): kostenlos starten, nichts bauen; Vergleich in doku/geld-verdienen.md.
 
 ## Wenn Fabian „PC an“ sagt (ohne Rückfrage erledigen, 18.12.)
 Dokumente in Claude/Kraftbuch sind seit 26.12. aktuell. Sie brauchen den PC nicht mehr: Das KI-Zentrale-Werkzeug `ablage_aendern` ersetzt Textdateien in Drive auch bei ausgeschaltetem PC (Drive behält die alte Fassung; vorher mit `ablage_lesen` den Stand holen). Word nur absatzweise, PDF und Bilder gar nicht. Ist der PC an, kopieren die Gerätewerkzeuge Dateien byte-genau. Dauerregel: vorhandene Datei aktualisieren, keine Duplikate, nichts löschen ohne Sicherung.
