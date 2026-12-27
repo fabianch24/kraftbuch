@@ -443,8 +443,8 @@ function neuKarte() {
     knopf("Verstanden", () => { ls.set("kb-neu-gesehen", stand); E.neuGesehen = stand; E.t = jetzt(); sichern(); render(); }, "neu-ok", "zweit breit"));
 }
 
-// Fortschrittsfotos (ab 3.51, Ideenliste der Nachtschicht; Vorbild: Fotovergleich in MacroFactor und Hevy). Die Fotos bleiben nur auf diesem
-// Gerät (IndexedDB unter "koerperbild-<id>"), sie gehen nie ins Internet. Synchronisiert wird nur der Eintrag S.db.koerper["bild-YYYY-MM-DD"]
+// Fortschrittsfotos (ab 3.51, Ideenliste der Nachtschicht; Vorbild: Fotovergleich in MacroFactor und Hevy). Die Fotos bleiben auf diesem
+// Gerät (IndexedDB unter "koerperbild-<id>"). Ins Internet geht nur ein Foto, das man selbst in den Feed postet (ab 3.250). Synchronisiert wird nur der Eintrag S.db.koerper["bild-YYYY-MM-DD"]
 // = { id, t, datum, bild: true }, damit ein zweites Gerät sagen kann, dass es ein Foto auf dem anderen Gerät gibt. Vergleich: erstes Foto
 // (oder das angetippte) neben dem neuesten, jeweils mit Datum und dem Körpergewicht aus derselben Woche.
 function bildListe() { return lebend(S.db.koerper || {}).filter((e) => e.bild).sort((a, b) => a.datum - b.datum); }
@@ -459,7 +459,7 @@ async function bildHinzu(datei) {
     const daten = await bildVerkleinern(datei); if (!daten) throw new Error("gross");
     const d = new Date(); d.setHours(12, 0, 0, 0); const id = "bild-" + tagSchluessel(d);
     await fotoIdb("put", "koerperbild-" + id, daten); FOTOS.set("koerperbild-" + id, daten);
-    S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), bild: true }; S.bildVorher = null; sichern(); S.hinweis = "Foto gespeichert. Es bleibt nur auf diesem Gerät.";
+    S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), bild: true }; S.bildVorher = null; sichern(); S.hinweis = "Foto gespeichert. Es bleibt auf diesem Gerät.";
   } catch (x) { S.hinweis = "Dieses Foto lässt sich nicht speichern. Nimm ein anderes."; }
   S.bildLaedt = false; render();
 }
@@ -479,7 +479,8 @@ function bildKachel(e, titel) {
   const src = koerperBild(e.id), kg = gewichtUm(e.datum);
   return h("figure", { class: "bild-kachel", "data-k": "bild-" + titel.toLowerCase() },
     src ? h("img", { src, alt: titel + " am " + datumText(e.datum) }) : h("div", { class: "bild-leer klein leise" }, FOTOS.get("koerperbild-" + e.id) === "fehlt" ? "Foto liegt auf einem anderen Gerät" : "Foto lädt …"),
-    h("figcaption", null, h("strong", null, titel), h("span", { class: "klein leise" }, datumText(e.datum) + (kg ? " · " + kgText(kg) + " kg" : ""))));
+    h("figcaption", null, h("strong", null, titel), h("span", { class: "klein leise" }, datumText(e.datum) + (kg ? " · " + kgText(kg) + " kg" : ""))),
+    src ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "bild-posten-" + e.id, "aria-label": "Foto vom " + datumText(e.datum) + " im Feed posten", onclick: () => { S.dialog = { art: "posten", id: e.id }; render(); } }, "Im Feed posten") : null);
 }
 function bilderTeil() {
   if (karteAus("bilder")) return null; // ab 3.67 ausblendbar
@@ -490,7 +491,7 @@ function bilderTeil() {
   return h("section", { class: "karte stapel", "data-k": "bilder" },
     h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Fortschrittsfotos"), datei,
       h("button", { type: "button", class: "text-knopf", "data-k": "bild-neu", disabled: !!S.bildLaedt, onclick: () => datei.click() }, ic("plus"), S.bildLaedt ? "Speichert …" : "Foto")),
-    !liste.length ? h("p", { class: "klein leise" }, "Mach alle zwei bis vier Wochen ein Foto, am besten morgens, im selben Licht und in derselben Pose. Die Fotos bleiben nur auf diesem Handy.") : null,
+    !liste.length ? h("p", { class: "klein leise" }, "Mach alle zwei bis vier Wochen ein Foto, am besten morgens, im selben Licht und in derselben Pose. Die Fotos bleiben auf diesem Handy, außer du postest selbst eines im Feed.") : null,
     neu && !vorher ? h("div", { class: "bild-vergleich eins" }, bildKachel(neu, "Erstes Foto")) : null,
     vorher ? h("div", { class: "bild-vergleich" }, bildKachel(vorher, "Vorher"), bildKachel(neu, "Jetzt")) : null,
     vorher ? h("p", { class: "klein leise", "data-k": "bild-abstand" }, tage + " Tage dazwischen" + (liste.length > 2 ? ". Tippe unten ein Foto an, um es als „Vorher“ zu nehmen." : ".")) : null,

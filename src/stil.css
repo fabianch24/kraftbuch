@@ -993,6 +993,11 @@ body::before { height: calc(env(safe-area-inset-top, 0px) + 6px); background: li
 h2.abschnitt:has(+ .post-raster), h2.abschnitt:has(+ [data-k=raster-leer]) { margin: 0; padding: 14px 0 12px; border-top: 1px solid var(--linie); font-size: 1.0625rem; }
 .profil-zahlen + p, .profil-kopf + p { margin-top: 0; }
 .feed-filter { margin: -4px 0 2px; }
+/* ab 3.250: Profil, Umschaltung „Beiträge | Markiert“ über dem Raster (wie bei Instagram) */
+.seite section.stapel.eng.profil-beitraege { gap: 0; margin-top: 6px; }
+.profil-teile { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--linie); margin-bottom: 8px; }
+.profil-teile button { border: 0; background: none; min-height: 44px; font: inherit; font-weight: 650; color: var(--leise); border-bottom: 2px solid transparent; cursor: pointer; }
+.profil-teile button[aria-pressed="true"] { color: var(--tinte); border-bottom-color: var(--tinte); }
 .post { flex-shrink: 0; }
 .dialog > .post { padding-bottom: 6px; }
 /* PC und Tablet (Fabian 09.12.2026: „auf dem PC und Tablet sieht es gerade fatal aus, vor allem Profil und Fortschritt“): Seit 3.26.1 hob
