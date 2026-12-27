@@ -444,7 +444,7 @@ function neuKarte() {
 }
 
 // Fortschrittsfotos (ab 3.51, Ideenliste der Nachtschicht; Vorbild: Fotovergleich in MacroFactor und Hevy). Die Fotos bleiben auf diesem
-// Gerät (IndexedDB unter "koerperbild-<id>"). Ins Internet geht nur ein Foto, das man selbst in den Feed postet (ab 3.249). Synchronisiert wird nur der Eintrag S.db.koerper["bild-YYYY-MM-DD"]
+// Gerät (IndexedDB unter "koerperbild-<id>"). Ins Internet geht nur ein Foto, das man selbst in den Feed postet (ab 3.250). Synchronisiert wird nur der Eintrag S.db.koerper["bild-YYYY-MM-DD"]
 // = { id, t, datum, bild: true }, damit ein zweites Gerät sagen kann, dass es ein Foto auf dem anderen Gerät gibt. Vergleich: erstes Foto
 // (oder das angetippte) neben dem neuesten, jeweils mit Datum und dem Körpergewicht aus derselben Woche.
 function bildListe() { return lebend(S.db.koerper || {}).filter((e) => e.bild).sort((a, b) => a.datum - b.datum); }
@@ -1287,7 +1287,7 @@ function jeWdhTeil(uid, ort) {
   }
   const l = Object.values(best).sort((a, b) => a.wdh - b.wdh); if (l.length < 2 || standardBereich(uid).einheit !== "wdh") return null;
   return h("section", { class: "karte stapel", "data-k": "je-wdh" }, h("button", { type: "button", class: "zeile je-wdh-auf", "data-k": "je-wdh-auf", "aria-expanded": S.jeWdhAuf ? "true" : "false", onclick: () => { S.jeWdhAuf = !S.jeWdhAuf; render(); } },
-    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, istHilfe(uid) ? "Wenigste Hilfe je Wiederholungszahl" : "Bestes Gewicht je Wiederholungszahl")), ic("rechts")),
+    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, istHilfe(uid) ? "Wenigste Hilfe je Wiederholung" : "Rekorde je Wiederholung")), ic("rechts")),
     S.jeWdhAuf ? l.map((r) => h("div", { class: "zeile je-wdh-zeile", "data-k": "je-wdh-" + r.wdh }, h("span", { class: "fett dehn" }, r.wdh + (r.wdh === 1 ? " Wiederholung" : " Wiederholungen")), h("span", { class: "klein leise" }, datumText(r.wann)), h("strong", { class: "zahl" }, satzKurz(uid, r)))) : null);
 }
 

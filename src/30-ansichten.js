@@ -206,6 +206,7 @@ function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
   r.lang = E.sprache || "de";
   if (E.farbe && E.farbe !== "blau") r.dataset.farbe = E.farbe; else delete r.dataset.farbe;
   if (E.modus === "hell" || E.modus === "dunkel") r.dataset.modus = E.modus; else delete r.dataset.modus;
+  if (E.notizStil === "zettel") r.dataset.notiz = "zettel"; else delete r.dataset.notiz; // ab 3.249
   const metas = document.querySelectorAll('meta[name="theme-color"]'); // Statusleiste passend zum festen Erscheinungsbild
   if (metas.length === 2) { metas[0].content = E.modus === "dunkel" ? "#0F1114" : "#F5F4F0"; metas[1].content = E.modus === "hell" ? "#F5F4F0" : "#0F1114"; }
 }
@@ -1022,7 +1023,8 @@ function einstSeite(teil) {
     h("div", { class: "segment", role: "group", "aria-label": "Sprache", translate: "no" }, [["de", "Deutsch"], ["en", "English"]].map(([w, t]) => h("button", { type: "button", "data-k": "sprache-" + w, "aria-pressed": (E.sprache || "de") === w ? "true" : "false", onclick: () => { document.documentElement.lang = w; setz("sprache", w); } }, t))),
     h("p", { class: "klein leise" }, "Farbe"),
     h("div", { class: "farb-wahl", role: "group", "aria-label": "Farbe" }, FARBEN.map(([w, t, f]) => h("button", { type: "button", "data-k": "farbe-" + w, title: t, "aria-label": t, "aria-pressed": (E.farbe || "blau") === w ? "true" : "false", style: "--f:" + f, onclick: () => setz("farbe", w) }))),
-    wahl("Erscheinungsbild", "modus", ["auto", "hell", "dunkel"], E.modus || "auto", (w) => setz("modus", w), (w) => ({ auto: "Automatisch", hell: "Hell", dunkel: "Dunkel" })[w]))];
+    wahl("Erscheinungsbild", "modus", ["auto", "hell", "dunkel"], E.modus || "auto", (w) => setz("modus", w), (w) => ({ auto: "Automatisch", hell: "Hell", dunkel: "Dunkel" })[w]),
+    wahl("Notizen", "notizStil", ["klassisch", "zettel"], E.notizStil || "klassisch", (w) => setz("notizStil", w), (w) => ({ klassisch: "Schlicht", zettel: "Klebezettel" })[w]))]; // ab 3.249 (Fabian)
   if (teil === "plan") return [
     karte("Trainingsplan", aktiverPlan() ? [h("p", null, h("strong", null, aktiverPlan().name), h("span", { class: "leise" }, ", " + aktiverPlan().tage.length + " Trainingstage im Wechsel")),
       h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), sicherKnopf("Plan beenden", planBeenden, "plan-beenden", "klein text-knopf rot", "plan", "Wirklich beenden?"))]

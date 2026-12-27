@@ -984,7 +984,13 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(/Als Nächstes: Bankdrücken/.test(await p.textContent(k('timer-naechst'))) && (await layout(p)).length === 0, breite + ' px: Pausenleiste nennt den nächsten Satz ' + (await p.textContent(k('timer-naechst'))));
     await p.evaluate(() => { window.__kb.S.timer = null; window.__kb.S.rirFrage = null; window.__kb.render(); });
     ok(!(await p.$(k('notiz-0-zettel'))) && await p.evaluate(() => /hat/.test(document.querySelector('[data-k="notiz-0-knopf"]').className)) && await p.evaluate(() => window.__kb.S.db.notizen[window.__kb.S.aktiv.uebungen[0].u].text) === 'Bank auf Stufe 3', breite + ' px: Notiz zugeklappt, bleibt gespeichert, Symbol markiert');
-    ok(/Bank auf Stufe 3/.test(await p.textContent('.notiz-streifen')), breite + ' px: vorhandene Notiz steht als gelber Streifen auf der Karte (3.161)');
+    ok(/Bank auf Stufe 3/.test(await p.textContent('.notiz-streifen')), breite + ' px: vorhandene Notiz steht als Streifen auf der Karte (3.161)');
+    // ab 3.249 (Fabian): schlicht, Klebezettel nur auf Wunsch
+    const notizBild = () => p.evaluate(() => getComputedStyle(document.querySelector('.notiz-streifen')).backgroundImage);
+    ok(await notizBild() === 'none', breite + ' px: Notiz ist schlicht');
+    await p.evaluate(() => { const K = window.__kb; K.S.db.einst.notizStil = 'zettel'; K.render(); });
+    ok(/gradient/.test(await notizBild()), breite + ' px: Einstellung Klebezettel bringt den gelben Zettel zurück');
+    await p.evaluate(() => { const K = window.__kb; delete K.S.db.einst.notizStil; K.render(); });
     await p.click('.notiz-streifen'); await p.waitForSelector(k('notiz-0-zettel')); ok(await p.inputValue(k('notiz-0')) === 'Bank auf Stufe 3' && (await layout(p)).length === 0, breite + ' px: Streifen antippen öffnet den Zettel');
     await p.click(k('notiz-0-zu'));
     await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.zeige('uebung', { id: 'bankdruecken' }); }); await p.click(k('kraftrechner-auf')); await p.click(k('ziel-auf')); await p.click(k('stagnation-auf'));

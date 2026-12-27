@@ -1,8 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.249.0 (27.12.2026): Fortschrittsfotos im Feed, „Markiert“ im Profil (Fabian)
+## 3.250.0 (27.12.2026): Fortschrittsfotos im Feed, „Markiert“ im Profil (Fabian)
 - Unter einem Fortschrittsfoto (und im Feed über Plus) „Im Feed posten“: nur dieses Foto geht an die Freunde, ohne Gewicht. Sonst bleiben die Fotos auf dem Gerät.
 - Profil: „Beiträge“ zeigt nur eigene, Beiträge mit Markierung stehen unter „Markiert“. Im Feed ändert sich nichts. Keine neuen Datenbankregeln.
+
+## 3.249.0 (28.12.2026): Notizen schlicht, Klebezettel wählbar (Fabian)
+- Notizen (je Übung, je Training, je Vorlage) sehen jetzt wie ein normales Feld aus. Der gelbe Klebezettel mit Handschrift: Einstellungen > Sprache und Aussehen > Notizen > Klebezettel.
+- Übungsseite: der Kasten „Bestes Gewicht je Wiederholungszahl“ ist niedriger und heißt kurz „Rekorde je Wiederholung“.
 
 ## 3.248.0 (27.12.2026): Zeichen wechseln weich (Fabian, zweites Instagram-Reel)
 - Ändert sich beim Antippen das Zeichen eines Knopfs (z. B. Haken, Stern, Pause), blendet das neue unscharf ein und pulst kurz. Code: src/49-gleiten.js.

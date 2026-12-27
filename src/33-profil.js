@@ -104,7 +104,7 @@ function postRaster(posts, leerText) {
       bild ? h("img", { src: bild, alt: "" }) : p.bildIdb ? h("span", { class: "raster-tafel platzhalter" }) : h("span", { class: "raster-tafel" }, h("strong", { translate: /^(essen|lauf|bild)-/.test(p.tr || "") ? null : "no" }, p.titel || "Training"), h("span", { class: "mini" }, feedZeit(p.t || 0))));
   }));
 }
-// ab 3.249 (Fabian: „wie bei Instagram, markierte Beiträge“): eigene Beiträge und die, in denen man nur markiert ist, stehen getrennt
+// ab 3.250 (Fabian: „wie bei Instagram, markierte Beiträge“): eigene Beiträge und die, in denen man nur markiert ist, stehen getrennt
 function profilBeitraege(uid, leerText) {
   const alle = (S.feed || {}).posts || [], markiert = S.profilMarkiert === uid;
   const posts = alle.filter((p) => (markiert ? p.uid !== uid && postBegleitet(p, uid) : p.uid === uid));

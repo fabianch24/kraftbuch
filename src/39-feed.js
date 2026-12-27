@@ -129,7 +129,7 @@ async function feedSchreiben(id, post) {
     await FB.fs.setDoc(feedDok(id), alt);
   }
 }
-// ab 3.249 (Fabian: „die Fortschrittsfotos auch in den Feed posten“): nur das eine angetippte Foto geht online, mit seinem Datum. Gewicht und die anderen Fotos bleiben privat.
+// ab 3.250 (Fabian: „die Fortschrittsfotos auch in den Feed posten“): nur das eine angetippte Foto geht online, mit seinem Datum. Gewicht und die anderen Fotos bleiben privat.
 const fotoEintrag = (id) => { const e = String(id).startsWith("bild-") && S.db.koerper[id]; return e && !e.weg && e.bild ? e : null; };
 function fotoPostVon(e, text, bild) {
   const d = { uid: S.nutzer.uid, name: meinName(), t: jetzt(), titel: "Fortschrittsfoto", tr: String(e.id).slice(0, 40), uebungen: [datumText(e.datum)], bild };
@@ -349,7 +349,7 @@ function postBild(id, bild, alt) {
 }
 function postKarte(p) {
   const mein = S.nutzer && p.uid === S.nutzer.uid, likes = p.likes || [], an = S.nutzer && likes.includes(S.nutzer.uid);
-  const bild = typeof p.bild === "string" && p.bild.startsWith("data:image/") ? p.bild : null, essen = String(p.tr || "").startsWith("essen-"), lauf = String(p.tr || "").startsWith("lauf-"), foto = String(p.tr || "").startsWith("bild-"); // ab 3.23 auch Mahlzeiten, ab 3.139 Läufe, ab 3.249 Fortschrittsfotos
+  const bild = typeof p.bild === "string" && p.bild.startsWith("data:image/") ? p.bild : null, essen = String(p.tr || "").startsWith("essen-"), lauf = String(p.tr || "").startsWith("lauf-"), foto = String(p.tr || "").startsWith("bild-"); // ab 3.23 auch Mahlzeiten, ab 3.139 Läufe, ab 3.250 Fortschrittsfotos
   const K = S.komm[p.id], n = K && K.liste ? K.liste.length : 0;
   const werte = [p.dauer != null ? [dauerText(p.dauer * 60000), "Dauer"] : null, p.saetze != null ? [String(p.saetze), p.saetze === 1 ? "Satz" : "Sätze"] : null, p.kg ? [kgText(p.kg), "kg bewegt"] : null].filter(Boolean);
   const zahlTeil = (wort, z) => [h("span", { class: "sr" }, wort + (z ? " · " : "")), z ? h("span", { class: "zahl" }, String(z)) : null];

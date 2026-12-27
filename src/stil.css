@@ -503,23 +503,26 @@ h2.abschnitt { font-size: .9375rem; color: var(--leise); margin: 6px 2px -4px; }
 .stark-knopf.an { color: var(--orange, #f26b1d); }
 .stark-knopf:disabled { opacity: .7; }
 .post-feld { width: 100%; min-height: 84px; resize: vertical; font: inherit; line-height: 1.4; }
-/* Notiz als Haftnotiz (ab 3.32) */
+/* Notiz (ab 3.32), ab 3.249 schlicht; der gelbe Klebezettel nur noch mit Einstellung „Notizen: Klebezettel“ (data-notiz="zettel") */
 .notiz-zeile { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; }
 .text-knopf.notiz-knopf { min-height: 28px; padding: 2px 6px; margin: -2px 0 -2px -6px; gap: 4px; font-size: .8125rem; color: var(--leise); }
 .notiz-knopf .ic { width: 18px; height: 18px; }
-.notiz-knopf.an { color: var(--blau); }
-.text-knopf.notiz-knopf.hat { color: #e0a800; }
-.notiz-knopf.hat .ic path { fill: rgba(255, 220, 80, .35); }
-.notiz-zettel { position: relative; margin: 6px 4px 2px; padding: 16px 30px 16px 16px; color: #4a3b00; background: linear-gradient(170deg, #fff8b0 0%, #ffec7a 100%); border-radius: 2px 2px 3px 18px;
-  box-shadow: 0 8px 16px -6px rgba(0, 0, 0, .28), 0 1px 2px rgba(0, 0, 0, .12); transform: rotate(-1.2deg); animation: notiz-rein .22s ease-out; }
-.notiz-zettel::before { content: ""; position: absolute; top: -9px; left: 50%; width: 60px; height: 18px; margin-left: -30px; background: rgba(255, 255, 255, .55); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); transform: rotate(2deg); }
-.notiz-zettel .notiz-feld { display: block; width: 100%; min-height: 66px; padding: 0; margin: 0; border: 0; outline: 0; box-shadow: none; resize: none; background: transparent; color: inherit;
-  font: 500 1.0625rem/1.45 "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive; }
-.notiz-zettel .notiz-feld::placeholder { color: rgba(74, 59, 0, .45); }
-.notiz-zu { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: rgba(74, 59, 0, .55); }
+.notiz-knopf.an, .text-knopf.notiz-knopf.hat { color: var(--blau); }
+.notiz-zettel { position: relative; padding: 12px 40px 12px 14px; color: var(--tinte); background: var(--blatt); border: 1px solid var(--linie-2); border-radius: 12px; }
+.notiz-zettel .notiz-feld { display: block; width: 100%; min-height: 66px; padding: 0; margin: 0; border: 0; outline: 0; box-shadow: none; resize: none; background: transparent; color: inherit; font: inherit; line-height: 1.45; }
+.notiz-zettel .notiz-feld::placeholder { color: var(--leise); }
+.notiz-zu { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--leise); }
 .notiz-zu .ic { width: 16px; height: 16px; }
+:root[data-notiz="zettel"] .text-knopf.notiz-knopf.hat { color: #e0a800; }
+:root[data-notiz="zettel"] .notiz-knopf.hat .ic path { fill: rgba(255, 220, 80, .35); }
+:root[data-notiz="zettel"] .notiz-zettel { margin: 6px 4px 2px; padding: 16px 30px 16px 16px; color: #4a3b00; background: linear-gradient(170deg, #fff8b0 0%, #ffec7a 100%); border: 0; border-radius: 2px 2px 3px 18px;
+  box-shadow: 0 8px 16px -6px rgba(0, 0, 0, .28), 0 1px 2px rgba(0, 0, 0, .12); transform: rotate(-1.2deg); animation: notiz-rein .22s ease-out; }
+:root[data-notiz="zettel"] .notiz-zettel::before { content: ""; position: absolute; top: -9px; left: 50%; width: 60px; height: 18px; margin-left: -30px; background: rgba(255, 255, 255, .55); box-shadow: 0 1px 2px rgba(0, 0, 0, .12); transform: rotate(2deg); }
+:root[data-notiz="zettel"] .notiz-zettel .notiz-feld { font: 500 1.0625rem/1.45 "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive; }
+:root[data-notiz="zettel"] .notiz-zettel .notiz-feld::placeholder { color: rgba(74, 59, 0, .45); }
+:root[data-notiz="zettel"] .notiz-zu { color: rgba(74, 59, 0, .55); }
 @keyframes notiz-rein { from { opacity: 0; transform: rotate(-5deg) scale(.92) translateY(-8px); } to { opacity: 1; transform: rotate(-1.2deg); } }
-@media (prefers-reduced-motion: reduce) { .notiz-zettel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root[data-notiz="zettel"] .notiz-zettel { animation: none; } }
 /* Essen (ab 3.23) */
 /* ab 3.230 „Nochmal essen“: ruhige Zeilen, ein Tipp trägt ein */
 .essen-tag-wahl { flex: none; }
@@ -990,7 +993,7 @@ body::before { height: calc(env(safe-area-inset-top, 0px) + 6px); background: li
 h2.abschnitt:has(+ .post-raster), h2.abschnitt:has(+ [data-k=raster-leer]) { margin: 0; padding: 14px 0 12px; border-top: 1px solid var(--linie); font-size: 1.0625rem; }
 .profil-zahlen + p, .profil-kopf + p { margin-top: 0; }
 .feed-filter { margin: -4px 0 2px; }
-/* ab 3.249: Profil, Umschaltung „Beiträge | Markiert“ über dem Raster (wie bei Instagram) */
+/* ab 3.250: Profil, Umschaltung „Beiträge | Markiert“ über dem Raster (wie bei Instagram) */
 .seite section.stapel.eng.profil-beitraege { gap: 0; margin-top: 6px; }
 .profil-teile { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--linie); margin-bottom: 8px; }
 .profil-teile button { border: 0; background: none; min-height: 44px; font: inherit; font-weight: 650; color: var(--leise); border-bottom: 2px solid transparent; cursor: pointer; }
@@ -1426,6 +1429,9 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 
 /* ab 3.135: Bestes Gewicht je Wiederholungszahl */
 .je-wdh-auf { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; min-height: 44px; }
+/* ab 3.249 (Fabian: Kasten ohne Unterzeile war zu hoch): zugeklappt so niedrig wie eine Zeile */
+.karte[data-k="je-wdh"] { padding-block: 5px; }
+.karte[data-k="je-wdh"]:has(.je-wdh-zeile) { padding-bottom: 14px; }
 .je-wdh-auf[aria-expanded="true"] > .ic { transform: rotate(90deg); }
 .je-wdh-zeile { gap: 10px; border-top: 1px solid var(--linie); padding-top: 8px; }
 .je-wdh-zeile .zahl { min-width: 5.5em; text-align: right; }
@@ -1473,7 +1479,8 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
 .ue-werkzeug > .text-knopf, .ue-werkzeug > .text-knopf.notiz-knopf { flex: none; margin: 0; min-height: 38px; padding: 6px 10px; gap: 4px; font-size: .875rem; font-weight: 600; border: 1px solid var(--linie-2); border-radius: 999px; }
 .ue-werkzeug > .text-knopf .ic { width: 17px; height: 17px; }
 .ue-werkzeug > .emp-zu[aria-expanded="true"] { border-color: var(--blau); background: var(--gold-hell); }
-.notiz-streifen { position: relative; display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 36px; padding: 7px 12px; text-align: left; color: #4a3b00; background: linear-gradient(170deg, #fff8b0 0%, #ffec7a 100%); border: 0; border-radius: 2px 2px 3px 12px;
+.notiz-streifen { position: relative; display: flex; align-items: flex-start; gap: 8px; width: 100%; min-height: 36px; padding: 7px 12px; text-align: left; color: var(--tinte); background: var(--blatt); border: 1px solid var(--linie-2); border-radius: 12px; font: inherit; font-size: .9375rem; line-height: 1.45; }
+:root[data-notiz="zettel"] .notiz-streifen { color: #4a3b00; background: linear-gradient(170deg, #fff8b0 0%, #ffec7a 100%); border: 0; border-radius: 2px 2px 3px 12px;
   box-shadow: 0 4px 8px -5px rgba(0, 0, 0, .3), 0 1px 2px rgba(0, 0, 0, .12); font: 500 .9375rem/1.45 "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive; }
 .notiz-streifen .ic { flex: none; width: 17px; height: 17px; margin-top: 2px; }
 .notiz-streifen span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
