@@ -81,6 +81,7 @@ const NEBENTESTS = [
   ['suche_test', [], 'Übungssuche'], // ab 3.198
   ['robust_test', [], 'Störungen und „Problem melden“'], // ab 3.208
   ['abgleich_test', ['12'], 'Abgleich zwischen drei Geräten'], // ab 3.191
+  ['konto_test', [], 'Zweites Konto auf demselben Gerät'], // ab 3.247
 ];
 const ergebnisse = [], laeuft = new Set();
 process.on('exit', () => laeuft.forEach((k) => k.kill()));

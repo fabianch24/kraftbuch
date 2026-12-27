@@ -1372,6 +1372,7 @@ function dialog() {
       vorschlaege.length ? h("div", { class: "chips", "data-k": "mit-vorschlaege" }, vorschlaege.map((n) => h("button", { type: "button", "aria-pressed": "false", "data-k": "mit-vor-" + n, onclick: () => mitDazu(tr, n) }, ic("plus"), " ", n))) : null,
       knopf("Fertig", zu, "mit-zu", "haupt breit")];
   } else if (D.art === "zusammen") { inhalt = zusammenDialog(D, zu); // ab 3.186
+  } else if (D.art === "konto-wahl") { inhalt = kontoWahlDialog(D); // ab 3.247
   } else if (D.art === "aktion") { inhalt = aktionDialog(D, zu);
   } else if (D.art === "ki-ok") { inhalt = kiOkDialog(D, zu); // ab 3.147
   } else if (D.art === "regeln-ok") { inhalt = regelnOkDialog(D, zu);
