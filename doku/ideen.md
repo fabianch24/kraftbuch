@@ -19,7 +19,6 @@ Offene Ideen, nach Nutzen:
 ## Wartet auf Fabians Ja
 
 ### Abgleich, Konto, Regeln
-- **Anderes Konto auf demselben Gerät:** Meldet sich jemand mit einem zweiten Google-Konto an, wandern die Trainings auf dem Gerät mit in dieses Konto. Vorschlag: vorher fragen „Trainings dieses Geräts übernehmen?“ (betrifft die Anmeldung).
 - **Konto löschen mit zweitem Gerät:** Ist ein zweites Gerät noch angemeldet, kann es bis zu eine Stunde lang seine Daten wieder hochladen. Vorschlag: beim Löschen eine Sperrmarke setzen (betrifft Anmeldung und Datenlöschung).
 
 ### Oberfläche

@@ -140,6 +140,45 @@ function abgemeldet() { // was zum Konto gehört, vergessen; die Trainings bleib
   S.schutz = null; S.rueck = S.fotoHalt = null; FOTOS.clear(); S.feed = S.freunde = null; S.mt = {}; S.offen.clear(); S.unterwegs.clear(); S.abglLauf = null; S.sync = "aus"; clearTimeout(S.syncUhr); clearTimeout(S.nochmalUhr);
 }
 
+/* Zweites Konto auf demselben Gerät (ab 3.247): Die Trainings auf dem Gerät gehören dem Konto, das zuletzt angemeldet war (kb-konto).
+   „Getrennt halten“ legt sie in kb-beiseite und holt sie zurück, sobald sich das Konto wieder anmeldet. Gelöscht wird nichts. */
+const KONTO_FELDER = ["trainings", "uebungen", "koerper", "essen", "notizen"];
+const eigenesDa = () => !!(S.aktiv || (S.db.plan && !S.db.plan.weg) || KONTO_FELDER.some((f) => Object.values(S.db[f] || {}).some((x) => x && !x.weg)) || Object.values(S.db.vorlagen).some((v) => v && !v.weg && v.t > 1));
+// Was beiseite lag, kommt dazu; was schon hier ist, gewinnt
+function beiseiteDazu(p) { if (!p) return; for (const f of [...KONTO_FELDER, "vorlagen"]) S.db[f] = { ...(p.db[f] || {}), ...(S.db[f] || {}) }; S.db.plan = S.db.plan || p.db.plan; S.aktiv = S.aktiv || p.aktiv; }
+function standMerken(uid) { S.mt = {}; ls.del("kb-mt"); dbSpeichern(); ls.set("kb-aktiv", S.aktiv); ls.set("kb-konto", uid); }
+function kontoPruefen(u) {
+  const vorher = ls.get("kb-konto", "") || (S.db.abgl && S.db.abgl.uid) || "", beiseite = ls.get("kb-beiseite", {});
+  if (vorher && vorher !== u.uid && eigenesDa()) { S.dialog = { art: "konto-wahl", u, vorher }; return false; }
+  const p = beiseite[u.uid];
+  if (p) { // leeres Gerät: der beiseitegelegte Stand kommt ganz zurück
+    if (!eigenesDa()) { S.db = p.db; S.aktiv = p.aktiv; } else beiseiteDazu(p);
+    standMerken(u.uid); delete beiseite[u.uid]; ls.set("kb-beiseite", beiseite);
+  } else ls.set("kb-konto", u.uid);
+  return true;
+}
+function kontoWahl(D, getrennt) {
+  const beiseite = ls.get("kb-beiseite", {}), p = beiseite[D.u.uid]; delete beiseite[D.u.uid];
+  if (getrennt) {
+    beiseite[D.vorher] = { db: S.db, aktiv: S.aktiv };
+    // erst sicher ablegen, dann wechseln: Passt es nicht in den Speicher, bleibt alles, wie es ist
+    if (!ls.set("kb-beiseite", beiseite)) { D.fehler = true; return render(); }
+    const sprache = S.db.einst.sprache;
+    S.db = p ? p.db : leereDb(); S.aktiv = p ? p.aktiv : null; if (!p && sprache) S.db.einst.sprache = sprache;
+    standMerken(D.u.uid);
+  } else { beiseiteDazu(p); standMerken(D.u.uid); ls.set("kb-beiseite", beiseite); }
+  S.dialog = null; kontoGemeldet(D.u);
+}
+function kontoWahlDialog(D) {
+  return [h("h2", null, zwei("Anderes Google-Konto", "Different Google account")),
+    h("p", null, zwei("Auf diesem Gerät liegen Trainings von einem anderen Konto. Was soll mit ihnen passieren?", "This device holds workouts from another account. What should happen to them?")),
+    h("p", { class: "klein leise" }, zwei("Getrennt: Sie bleiben auf diesem Gerät und kommen wieder, sobald du dich mit dem anderen Konto anmeldest.", "Keep separate: they stay on this device and show up again when you sign in with the other account.")),
+    D.fehler ? h("p", { class: "klein", role: "alert" }, zwei("Der Speicher ist voll. Sichere deine Daten und versuch es noch einmal.", "Storage is full. Back up your data and try again.")) : null,
+    knopf(zwei("Getrennt halten", "Keep separate"), () => kontoWahl(D, true), "konto-getrennt", "haupt breit"),
+    knopf(zwei("In dieses Konto übernehmen", "Move into this account"), () => kontoWahl(D, false), "konto-mit", "zweit breit"),
+    knopf(zwei("Abbrechen", "Cancel"), () => { S.dialog = null; abmelden(); render(); }, "konto-nein", "zweit breit")];
+}
+
 /* Cloud */
 const dok = (name) => FB.fs.doc(FB.db, "nutzer", S.nutzer.uid, "daten", "gym-" + name);
 // Ein Eintrag als Feld für mergeFields. Mit FieldPath, weil Kennungen aus Sicherungen auch Punkte oder Schrägstriche haben können.

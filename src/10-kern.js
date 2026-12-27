@@ -465,7 +465,7 @@ function fbLaden() {
     Object.assign(FB, { a, au, fs, app: a.initializeApp(cfg) });
     FB.auth = au.getAuth(FB.app); FB.db = fs.getFirestore(FB.app);
     au.getRedirectResult(FB.auth).catch((e) => { S.fehler = "Anmeldung hat nicht geklappt (" + (e && e.code || "Fehler") + ")."; render(); });
-    au.onAuthStateChanged(FB.auth, (u) => { S.nutzer = u || null; ls.set("kb-angemeldet", u ? { uid: u.uid, displayName: u.displayName || "" } : false); if (u) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; abgemeldet(); } render(); });
+    au.onAuthStateChanged(FB.auth, kontoGemeldet);
     return FB;
   })();
   FB.laden.catch(() => { FB.laden = null; FB.fehl = (FB.fehl || 0) + 1; });
@@ -483,8 +483,17 @@ function fbNeuVersuch(neuLaden) {
   });
 }
 window.addEventListener("online", () => fbNeuVersuch(false));
+// Ab 3.247: Bei einem zweiten Google-Konto erst fragen (kontoPruefen), bis dahin gilt niemand als angemeldet und nichts geht in die Cloud.
+function kontoGemeldet(u) {
+  const dran = !u || kontoPruefen(u);
+  if (!u && S.dialog && S.dialog.art === "konto-wahl") S.dialog = null;
+  S.nutzer = (dran && u) || null; ls.set("kb-angemeldet", S.nutzer ? { uid: u.uid, displayName: u.displayName || "" } : false);
+  if (S.nutzer) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; abgemeldet(); }
+  render();
+}
 function anmelden() {
   S.fehler = null;
+  if (FB.auth && FB.auth.currentUser && !S.nutzer) return kontoGemeldet(FB.auth.currentUser); // Frage weggetippt: noch einmal stellen
   if (!FB.auth) { fbLaden().then(() => { S.fehler = "Bitte noch einmal tippen."; render(); }, () => { S.fehler = "Die Anmeldung lädt gerade nicht. Bist du online?"; render(); if ((FB.fehl || 0) >= 2 && navigator.onLine) fbNeuVersuch(true); }); return; }
   FB.au.signInWithPopup(FB.auth, new FB.au.GoogleAuthProvider()).catch((e) => {
     const code = (e && e.code) || "";

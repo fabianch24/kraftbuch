@@ -1,7 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.247.0 (27.12.2026): Zeichen wechseln weich (Fabian, zweites Instagram-Reel)
+## 3.248.0 (27.12.2026): Zeichen wechseln weich (Fabian, zweites Instagram-Reel)
 - Ändert sich beim Antippen das Zeichen eines Knopfs (z. B. Haken, Stern, Pause), blendet das neue unscharf ein und pulst kurz. Code: src/49-gleiten.js.
+
+## 3.247.0 (27.12.2026): Zweites Google-Konto auf demselben Gerät
+- Meldet sich ein anderes Konto an und auf dem Gerät liegen Trainings, fragt die App: getrennt halten, in dieses Konto übernehmen oder abbrechen. Vorher wanderten sie still mit.
+- Bis zur Antwort geht nichts in die Cloud. „Getrennt halten“ löscht nichts, die Trainings kommen mit dem anderen Konto zurück (tests/konto_test.js).
 
 ## 3.246.0 (26.12.2026): Auswahl gleitet, Schalter staucht sich (Fabian, Instagram-Reel)
 - Umschalter (z. B. Fortschritt, Essen, Einstellungen): Die Markierung gleitet zur neuen Wahl, die Vorderkante zuerst. Nur bei eingeschalteter Bewegung. Code: src/49-gleiten.js.
