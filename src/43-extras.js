@@ -1286,7 +1286,7 @@ function jeWdhTeil(uid, ort) {
   }
   const l = Object.values(best).sort((a, b) => a.wdh - b.wdh); if (l.length < 2 || standardBereich(uid).einheit !== "wdh") return null;
   return h("section", { class: "karte stapel", "data-k": "je-wdh" }, h("button", { type: "button", class: "zeile je-wdh-auf", "data-k": "je-wdh-auf", "aria-expanded": S.jeWdhAuf ? "true" : "false", onclick: () => { S.jeWdhAuf = !S.jeWdhAuf; render(); } },
-    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, istHilfe(uid) ? "Wenigste Hilfe je Wiederholungszahl" : "Bestes Gewicht je Wiederholungszahl")), ic("rechts")),
+    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, istHilfe(uid) ? "Wenigste Hilfe je Wiederholung" : "Rekorde je Wiederholung")), ic("rechts")),
     S.jeWdhAuf ? l.map((r) => h("div", { class: "zeile je-wdh-zeile", "data-k": "je-wdh-" + r.wdh }, h("span", { class: "fett dehn" }, r.wdh + (r.wdh === 1 ? " Wiederholung" : " Wiederholungen")), h("span", { class: "klein leise" }, datumText(r.wann)), h("strong", { class: "zahl" }, satzKurz(uid, r)))) : null);
 }
 
