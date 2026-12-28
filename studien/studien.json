@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-27T01:41:04.994Z",
+ "stand": "2026-12-28T02:30:46.012Z",
  "gesucht": "2026-12-22T03:42:36.327Z",
  "eintraege": [
   {
@@ -1056,6 +1056,33 @@
    }
   },
   {
+   "pmid": "39794667",
+   "doi": "10.1007/s40279-024-02169-z",
+   "titel": "Comparison of Muscle Growth and Dynamic Strength Adaptations Induced by Unilateral and Bilateral Resistance Training: A Systematic Review and Meta-analysis.",
+   "autoren": "Kassiano W, Nunes JP, Costa B u. a.",
+   "jahr": 2025,
+   "journal": "Sports Med",
+   "art": "Metaanalyse",
+   "thema": "uebungen",
+   "kern": false,
+   "kurz": "Einseitiges und beidseitiges Training bauen gleich viel Muskeln auf, Kraftzuwächse sind jedoch übungsspezifisch.",
+   "ergebnis": "Die Übersichtsarbeit verglich die Effekte von einseitigem Training (eine Gliedmaße) und beidseitigem Training (beide Gliedmaßen) auf Basis von 9 Studien. Beim Muskelwachstum gab es keinen klaren Unterschied zwischen beiden Methoden. Beim Kraftzuwachs steigerte beidseitiges Training die beidseitige Kraft stärker, während einseitiges Training die einseitige Kraft deutlicher verbesserte.",
+   "praxis": "Für den Muskelaufbau kannst du frei zwischen einseitigen und beidseitigen Übungen wählen. Trainiere am besten genau so, wie du auch stärker werden möchtest.",
+   "grenzen": "Die Forschenden weisen darauf hin, dass die Datenlage bisher begrenzt ist und die ausgewerteten Studien ein moderates Verzerrungsrisiko aufwiesen.",
+   "studien": 9,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-28",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Unilateral and bilateral training build the same amount of muscle, but strength gains are exercise-specific.",
+    "ergebnis": "The review compared the effects of unilateral training (one limb) and bilateral training (both limbs) based on 9 studies. For muscle growth, there was no clear difference between the two methods. For strength gains, bilateral training increased bilateral strength more, while unilateral training improved unilateral strength more clearly.",
+    "praxis": "For muscle building, you can freely choose between unilateral and bilateral exercises. It is best to train exactly the way you want to get stronger.",
+    "grenzen": "The researchers point out that the current data is limited and the reviewed studies had a moderate risk of bias."
+   }
+  },
+  {
    "pmid": "35742311",
    "doi": "10.3390/ijerph19127061",
    "titel": "Effect of Flywheel versus Traditional Resistance Training on Change of Direction Performance in Male Athletes: A Systematic Review with Meta-Analysis.",
@@ -1431,6 +1458,33 @@
     "ergebnis": "The effect of protein, resistance training, and their combination in older adults aged 50 and over was investigated. 38 studies with 2610 participants were evaluated. The combination of protein and resistance training significantly improved fat-free mass and muscle mass compared to protein intake alone. Resistance training alone and the combination also improved muscle strength and physical function the most.",
     "praxis": "If you want to build your muscle mass, strength, and physical function in the best possible way, you should always combine resistance training with protein intake.",
     "grenzen": "Future large studies are necessary to confirm these results."
+   }
+  },
+  {
+   "pmid": "34673936",
+   "doi": "10.1093/ajcn/nqab355",
+   "titel": "Protein interventions augment the effect of resistance exercise on appendicular lean mass and handgrip strength in older adults: a systematic review and meta-analysis of randomized controlled trials.",
+   "autoren": "Kirwan RP, Mazidi M, Rodríguez García C u. a.",
+   "jahr": 2022,
+   "journal": "Am J Clin Nutr",
+   "art": "Metaanalyse",
+   "thema": "protein",
+   "kern": false,
+   "kurz": "Mehr Eiweiß steigert Muskelmasse und Griffkraft bei älteren Menschen nur dann, wenn sie gleichzeitig Krafttraining machen.",
+   "ergebnis": "Untersucht wurden 28 Studien mit älteren Personen ab 50 Jahren zum Einfluss von mehr Eiweiß mit oder ohne Krafttraining auf Muskelmasse und Kraft. Ohne Krafttraining brachte die zusätzliche Eiweißzufuhr keinen klaren Nutzen für Muskelmasse oder Kraft. Zusammen mit Krafttraining führte mehr Eiweiß jedoch zu einem deutlicheren Zuwachs an Muskelmasse an Armen und Beinen sowie zu mehr Handgriffkraft.",
+   "praxis": "Wenn du im Alter Muskeln und Kraft aufbauen oder erhalten willst, reicht mehr Eiweiß allein nicht aus. Du musst die höhere Eiweißzufuhr unbedingt mit Krafttraining kombinieren, um echte Erfolge zu sehen.",
+   "grenzen": "Die meisten der 28 ausgewerteten Arbeiten wiesen ein gewisses Risiko für Verzerrungen auf.",
+   "studien": 28,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-28",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "More protein increases muscle mass and grip strength in older adults only if they also lift weights.",
+    "ergebnis": "28 studies with older adults aged 50 and over were examined regarding the effect of more protein with or without resistance training on muscle mass and strength. Without resistance training, the additional protein intake provided no clear benefit for muscle mass or strength. Combined with resistance training, however, more protein led to a clearer increase in muscle mass in arms and legs as well as greater handgrip strength.",
+    "praxis": "If you want to build or maintain muscle and strength as you age, more protein alone is not enough. You definitely need to combine the higher protein intake with resistance training to see real results.",
+    "grenzen": "Most of the 28 evaluated studies had a certain risk of bias."
    }
   },
   {
@@ -2630,8 +2684,8 @@
    "grund": "Prüfung nicht bestanden: Statistikbegriff 'signifikant' bzw. sinngemäße Verwendung im Abstract (wird in den Regeln explizit genannt)"
   },
   "29138605": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Übertreibung: Formulierung \"deutlich stärker\" übertreibt die im Abstract angegebenen moderaten Effektgrößen (SMD 0.35 und 0.24).; Tipp: Der Praxis-Hinweis, dass Kreatin im höheren Alter helfen kann, geht über den reinen Ergebnis-Bericht des Abstracts hinaus und stellt einen nicht im Abstract …"
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Verwendung von Du-Ansprache im Praxisteil (Stil/Formulierung, aber hier als Tipp/Handlungsanweisung gewertet, die über den Abstract hinausgeht: 'Wenn du als älterer Trainierender...')"
   },
   "29462923": {
    "versuche": 1,
@@ -2649,6 +2703,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Praxis-Abschnitt enthält einen Tipp („wenn du wenig Zeit hast“), der nicht aus dem Abstract folgt"
   },
+  "32218059": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Falsche Angabe der Gesamtzahl der Studien (23) entspricht nicht den im Abstract genannten Studienzahlen (10, 17, 23 für einzelne Analysen).; Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird."
+  },
   "32233989": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe von 10 Studien (Kontrollvergleich) und 9 Studien (Vergleich mit moderatem Training), obwohl im Abstract nur 8 bzw. 7 Studien in die Meta-Analyse einbezogen wurden.; Nennung einer Teilnehmendenzahl von 0, die im Abstract nicht angegeben ist und somit nicht korrekt übertragen wurde."
@@ -2658,8 +2716,8 @@
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Angabe zur Teilnehmerzahl gemacht wird – die Zahl ist falsch.; Erklärung zu Maximalkraft („das höchste Gewicht für genau eine Wiederholung“) ist ein zusätzlicher Tipp, der nicht im Abstract steht."
   },
   "32740889": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Behauptet, dass das gesamte Muskelwachstum (whole-muscle hypertrophy) auch bei Personen ab 80 Jahren signifikant war, obwohl der Abstract nur einen signifikanten Effekt auf die Muskelkraft für diese Altersgruppe angibt."
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter / Stil: Der Text im Praxis-Bereich duzt den Leser und enthält umgangssprachliche Formulierungen ('größer sehen')."
   },
   "32911822": {
    "versuche": 1,
@@ -2694,8 +2752,8 @@
    "grund": "Prüfung nicht bestanden: Praxisempfehlung (Tipp) 'Du musst kein Citrullin-Malat einnehmen...' ist nicht im Abstract enthalten und stellt eine übertriebene Schlussfolgerung dar."
   },
   "34199420": {
-   "versuche": 2,
-   "grund": "Prüfung nicht bestanden: Praxis-Abschnitt enthält einen Handlungstipp (Ladephase zu Beginn kann Kraftzuwächse schneller erzielen), der im Abstract nicht erwähnt wird"
+   "versuche": 3,
+   "grund": "Prüfung nicht bestanden: Zusammenfassung gibt an, dass eine Ladephase (≥20 g/Tag) die Kraft beim Bankdrücken verbessert, obwohl der Abstract spezifiziert, dass dieser Effekt nur nach einer Ladephase in Kombination mit einer nachfolgenden niedrigen Erhaltungsdosis (≤5 g/Tag) auftrat."
   },
   "34510028": {
    "versuche": 1,
@@ -2720,6 +2778,10 @@
   "35038063": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Verwendung des englischen Fachworts „resistance-trainierten“ im Text; Verwendung des Statistikbegriffs im Abstract, der im deutschen Text vorkommt (wobei hier spezifisch englische Fachwörter wie 'Set' oder 'Hypertrophie' genannt sind; 'resistance-trainierten' ist ein englisches Fachwort/Anglizismus)"
+  },
+  "35476184": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Übertreibung: Die Aussage, dass der negative Einfluss bei Typ-I-Fasern eindeutig beim Laufen und nicht beim Radfahren beobachtet wurde, weicht vom Abstract ab, das nur von „preliminary evidence“ (vorläufigen Hinweisen) spricht."
   },
   "35608815": {
    "versuche": 1,
@@ -2788,10 +2850,6 @@
   "39579806": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl wird mit 0 angegeben, obwohl im Abstract keine Angabe dazu erfolgt und 0 offensichtlich falsch ist.; Formulierung \"deutlichen Muskelwachstum\" übertreibt den im Abstract berichteten kleinen Effekt (SMD=0.34) und geht damit über die dortige Aussage hinaus."
-  },
-  "39794667": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Angabe zur Teilnehmerzahl erfolgt; die Zahl ist nicht korrekt."
   },
   "39903375": {
    "versuche": 1,
@@ -2961,11 +3019,13 @@
   "33709647": "Patienten, Kinder oder Tiere",
   "33715964": "Patienten, Kinder oder Tiere",
   "33789068": "Patienten, Kinder oder Tiere",
+  "33921356": "Patienten, Kinder oder Tiere",
   "34115344": "KI: Die Studie untersucht den Verlust von Muskelmasse und Kraft während der Raumfahrt in Schwerelosigkeit.",
   "34174085": "KI: Untersucht wird nur Personen mit chronischen Krankheiten, nicht gesunde Erwachsene.",
   "34385687": "KI: Die Arbeit untersucht ältere Menschen mit Bluthochdruck (einer Krankheit) und konzentriert sich auf die Senkung des Blutdrucks.",
   "34407619": "Patienten, Kinder oder Tiere",
   "34758045": "Patienten, Kinder oder Tiere",
+  "34763651": "Patienten, Kinder oder Tiere",
   "34766567": "Patienten, Kinder oder Tiere",
   "34911483": "Patienten, Kinder oder Tiere",
   "34935706": "Patienten, Kinder oder Tiere",
@@ -3012,6 +3072,7 @@
   "38018392": "Patienten, Kinder oder Tiere",
   "38030985": "Patienten, Kinder oder Tiere",
   "38332806": "Patienten, Kinder oder Tiere",
+  "38350303": "Patienten, Kinder oder Tiere",
   "38428290": "Patienten, Kinder oder Tiere",
   "38592200": "Patienten, Kinder oder Tiere",
   "38612975": "Patienten, Kinder oder Tiere",
@@ -3059,15 +3120,19 @@
   "41202431": "Patienten, Kinder oder Tiere",
   "41204079": "Patienten, Kinder oder Tiere",
   "41205420": "Patienten, Kinder oder Tiere",
+  "41212331": "Patienten, Kinder oder Tiere",
   "41321499": "KI: Die Untersuchung bezieht sich auf Bedingungen unter simulierter Schwerelosigkeit und nicht auf normales Krafttraining im Alltag.",
   "41365305": "Patienten, Kinder oder Tiere",
   "41458403": "Patienten, Kinder oder Tiere",
   "41487373": "Patienten, Kinder oder Tiere",
   "41525792": "KI: Die Arbeit untersucht auch Jugendliche unter 18 Jahren (ab 15 Jahren).",
+  "41540398": "Patienten, Kinder oder Tiere",
   "41562412": "Patienten, Kinder oder Tiere",
+  "41566419": "Patienten, Kinder oder Tiere",
   "41654002": "KI: Die Studie untersucht Personen mit einer Krankheit (Schlafapnoe) und keine gesunden Erwachsenen.",
   "41661307": "Patienten, Kinder oder Tiere",
   "41663490": "KI: Die Studie untersucht das Rumpftraining bei Rückschlagsportlern für sportartspezifische Leistungen und nicht die allgemeinen Effekte von Krafttraining für …",
+  "41668861": "Patienten, Kinder oder Tiere",
   "41669221": "KI: Die Arbeit untersucht Rehabilitation nach ACL-Operation, also Patient*innen mit Verletzung, nicht gesunde Erwachsene.",
   "41764301": "Patienten, Kinder oder Tiere",
   "41877354": "KI: Die Studie untersucht Behandlungen mit Medikamenten gegen Übergewicht oder Adipositas und ist daher nicht für gesundes Krafttraining relevant.",
@@ -3080,6 +3145,7 @@
   "42098847": "KI: Die Studie untersucht Personen mit Knieschmerzen (Patellofemorales Schmerzsyndrom) und fällt damit unter den Bereich Krankheiten, Patienten und Rehabilitation.",
   "42155970": "Patienten, Kinder oder Tiere",
   "42245548": "kein Abstract",
+  "42304276": "Patienten, Kinder oder Tiere",
   "42309659": "Patienten, Kinder oder Tiere",
   "42422842": "Patienten, Kinder oder Tiere",
   "42484554": "kein Abstract",
@@ -3100,7 +3166,7 @@
   "43156776": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-27",
-  "start": 0
+  "tag": "2026-12-28",
+  "start": 80
  }
 }
