@@ -16,7 +16,7 @@ async function willkommenPruefen() {
     if (FB.alt) { const u = await FB.fs.getDoc(uebDok()); if (!u.exists() || !u.data().nein) return; }
     ls.set(schl + "-t", jetzt());
     const token = await S.nutzer.getIdToken();
-    const r = await fetch(MAIL_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: "{}" });
+    const r = await fetch(MAIL_URL, { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token }, body: JSON.stringify(HUELLE ? { app: true, sprache: S.db.einst.sprache === "en" ? "en" : "de" } : {}) }); // Store-App: Mail ohne „zum Home-Bildschirm“
     const j = await r.json().catch(() => null);
     if (j && j.ok) { await FB.fs.setDoc(dok, { t: jetzt() }); ls.set(schl, 1); }
   } catch (e) { /* nächster Start */ }

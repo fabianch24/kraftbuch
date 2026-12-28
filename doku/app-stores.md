@@ -161,7 +161,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
 2. **Pausenuhr auf dem iPhone-Sperrbildschirm** als Live-Aktivität (Swift). Nicht vorbereitet, weil sie sich ohne Mac nicht einmal bauen lässt. Android ist seit dem 25.12. fertig.
 3. **Apple Health direkt** statt über Kurzbefehle (hilft gegen „nur eine verpackte Webseite“, Apple 4.2). Braucht den Mac zum Bauen. Health Connect für Android ist seit dem 25.12. fertig. Offen dort: Löscht jemand im Kraftbuch ein Training, bleibt es in Health Connect stehen. Google empfiehlt, es mitzulöschen; das braucht Fabians Ja, weil es Daten löscht.
-4. **Willkommensmail:** erklärt bisher, wie man die Webseite auf den Home-Bildschirm legt. Für neue Leute aus dem Store anpassen, sobald die Anmeldung da ist.
+4. ✅ **Willkommensmail** (28.12.): Die Store-App bekommt einen eigenen Text (deutsch und englisch) ohne „auf den Home-Bildschirm“ (`src/42-willkommen.js` schickt `app` und `sprache`, Text in `mail/texte.mjs`). Ältere Testversionen bekommen noch den Webtext.
 5. **Datenschutzseite ergänzen,** bevor die iPhone-App erscheint: iOS sichert die Kopie der Trainings in iCloud, wenn die Person das eingeschaltet hat. Der Teil für Android (Sicherung, Health Connect) ist auf dem Zweig fertig.
 6. **iPhone ohne Mac bauen:** Ein Testbau ohne Unterschrift ginge über GitHub (Mac-Rechner). Die Minuten zählen dort zehnfach, deshalb erst nach Rückfrage.
 
