@@ -1,6 +1,6 @@
 {
- "stand": "2026-12-28T02:30:46.012Z",
- "gesucht": "2026-12-22T03:42:36.327Z",
+ "stand": "2026-12-28T08:57:55.357Z",
+ "gesucht": "2026-12-28T08:57:55.357Z",
  "eintraege": [
   {
    "pmid": "41343037",
@@ -1731,6 +1731,33 @@
    }
   },
   {
+   "pmid": "43225244",
+   "doi": "10.3389/fnut.2026.1936501",
+   "titel": "Effects of creatine supplementation combined with resistance training on physical function in middle-aged and older adults: a systematic review and meta-analysis.",
+   "autoren": "Yao Y, Niu X",
+   "jahr": 2026,
+   "journal": "Front Nutr",
+   "art": "Metaanalyse",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Kreatin zusammen mit Krafttraining verbessert das Aufstehen vom Stuhl bei mittelalten und älteren Erwachsenen.",
+   "ergebnis": "Die Studie untersuchte die Wirkung von Kreatin in Kombination mit Krafttraining auf die körperliche Leistung bei mittelalten und älteren Erwachsenen im Vergleich zu einem Scheinpräparat. 8 Studien wurden ausgewertet, von denen 5 Daten zur Leistung beim Aufstehen vom Stuhl lieferten. Die Einnahme von Kreatin führte zu einer deutlich besseren Leistung beim Aufstehen, während die Ergebnisse für Gehen, Gleichgewicht und Treppensteigen uneinheitlich blieben.",
+   "praxis": "Wenn du älter bist oder ältere Menschen betreust, kann die Einnahme von Kreatin zum Krafttraining helfen, Alltagsbewegungen wie das Aufstehen vom Stuhl zu verbessern.",
+   "grenzen": "Die Ergebnisse stützen sich auf eine kleine Anzahl von Studien und die Datenlage zu weiteren Alltagsfunktionen ist unzureichend.",
+   "studien": 8,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-28",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Creatine combined with resistance training improves standing up from a chair in middle-aged and older adults.",
+    "ergebnis": "The study investigated the effect of creatine in combination with resistance training on physical performance in middle-aged and older adults compared to a placebo. 8 studies were evaluated, 5 of which provided data on chair stand performance. Taking creatine led to significantly better performance in standing up, while the results for walking, balance, and stair climbing remained inconsistent.",
+    "praxis": "If you are older or care for older adults, taking creatine alongside resistance training can help improve everyday movements like standing up from a chair.",
+    "grenzen": "The results are based on a small number of studies and the available data on other everyday functions is insufficient."
+   }
+  },
+  {
    "pmid": "41433021",
    "doi": "10.1080/15502783.2025.2586523",
    "titel": "Creatine supplementation and resistance training: a comparison between novice and experienced lifters - a systematic review and dose-response meta-analysis.",
@@ -2958,10 +2985,6 @@
   "43155272": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Erklärung in Klammern für Maximalkraft („das höchste Gewicht für genau eine Wiederholung“) steht nicht im Abstract; Statistikbegriff oder englisches Fachwort bzw. unerlaubte Erklärung verwendet (Maximalkraft / Wiederholung im Kontext)"
-  },
-  "43225244": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird – die Angabe ist falsch.; Praxis-Hinweis übertreibt die Evidenz: Abstract spricht von einem möglichen Zusatznutzen, die Zusammenfassung behauptet eine sichere Hilfe.; Formulierung „deutlich mehr“ übertreibt …"
   }
  },
  "abgelehnt": {
@@ -3163,7 +3186,8 @@
   "43069206": "Patienten, Kinder oder Tiere",
   "43092945": "Patienten, Kinder oder Tiere",
   "43128551": "KI: Die Studie untersucht das Ertragen von hohen Fliehkräften bei Kampfpiloten und keine typischen Ziele des Krafttrainings wie Muskelaufbau oder Kraftgewinn.",
-  "43156776": "Patienten, Kinder oder Tiere"
+  "43156776": "Patienten, Kinder oder Tiere",
+  "43227353": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
   "tag": "2026-12-28",
