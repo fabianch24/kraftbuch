@@ -105,9 +105,10 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(await p.locator(k('masse-eintraege')).count() === 1, 'Messungen lassen sich ansehen');
 
   // Zwei Geräte: Gerät B kennt Gerät A nicht und lädt ohne Abgleich hoch (wie nach einer Eingabe kurz nach dem Start)
+  await p.evaluate(() => { const E = window.__kb.S.db.einst; E.gesundOk = E.t = Date.now(); }); // ab 3.253: Zustimmung, ohne sie siehe gesund_test.js
   ok(await p.evaluate(() => window.sync()) === 'ok', 'Abgleich mit der nachgebauten Wolke');
   const q = await geraet('2026-12-21T10:00:00+01:00');
-  await q.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = true; K.S.nutzer = { uid: 'test', displayName: 'Test' };
+  await q.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = true; K.S.db.einst.gesundOk = 1; /* ab 3.253 */ K.S.nutzer = { uid: 'test', displayName: 'Test' };
     K.S.db.essen.neu = { id: 'neu', t: Date.now(), zeit: Date.now(), art: 'snack' }; K.S.db.koerper['kg-2026-12-19'] = { id: 'kg-2026-12-19', t: Date.now(), datum: Date.now() - 2 * 864e5, kg: 83 }; K.S.offen.add('essen'); K.sichern(); });
   await q.waitForTimeout(100); await q.clock.fastForward(2000); await q.waitForTimeout(300);
   const ess = Object.keys(cloud['nutzer/test/daten/gym-essen'].essen), koe = Object.keys(cloud['nutzer/test/daten/gym-stamm'].koerper);

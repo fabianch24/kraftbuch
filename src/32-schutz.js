@@ -41,6 +41,41 @@ function regelnOkDialog(D, zu) {
     knopf("Einverstanden", () => zustimmen("regelnOk"), "regeln-ok-ja", "haupt breit"), knopf("Abbrechen", zu, "regeln-ok-nein", "zweit breit")];
 }
 
+/* Gesundheitsdaten (ab 3.253): Gewicht, Zielgewicht, Körpermaße, Werte aus Apple Health und Läufe mit Puls gehen nur mit eigener Zustimmung online
+   (einst.gesundOk = Zeitpunkt, 0 = nein, fehlt = noch nicht gefragt). Ohne bleiben sie auf dem Gerät; was schon online ist, bleibt dort, bis die Person es löscht.
+   Den Abgleich hält 11-abgleich.js an diese Regel (gesundHoch, einstFuerOben). Neue Arten von Gesundheitsdaten in istGesund bzw. GESUND_EINST eintragen. */
+const GESUND_EINST = ["gewichtZiel"];
+const gesundDarf = (E) => !!(E || S.db.einst).gesundOk;
+function istGesund(x) { const l = x && !x.weg && x.lauf; return !!x && !x.weg && !!(x.kg || x.masse || x.hl || (l && (l.puls || l.pmax || (l.runden || []).some((r) => r && r.puls)))); }
+const gesundDa = () => Object.values(S.db.koerper || {}).some(istGesund) || GESUND_EINST.some((k) => S.db.einst[k]);
+// Darf dieser Eintrag hoch? Ein Löschvermerk immer dann, wenn der Eintrag oben noch steht (er trägt keine Werte).
+const gesundHoch = (x, oben) => gesundDarf() || (x.weg ? !!oben : !istGesund(x));
+// Die Einstellungen, wie sie online stehen dürfen: ohne Zustimmung bleibt dort, was schon da war
+function einstFuerOben(E, dort) {
+  if (gesundDarf(E)) return E;
+  const x = { ...E }; for (const k of GESUND_EINST) if (dort && dort[k] !== undefined) x[k] = dort[k]; else delete x[k];
+  return x;
+}
+// Einmal fragen, sobald es etwas hochzuladen gäbe, und erst, wenn die Antwort von einem anderen Gerät da wäre. Nie im Training oder beim Tippen.
+function gesundFragen() {
+  if (!S.nutzer || S.kontoWeg || S.sync !== "ok" || S.db.einst.gesundOk != null || S.gesundGefragt || S.dialog || S.aktiv || tipptGerade() || !gesundDa()) return;
+  S.gesundGefragt = true; S.dialog = { art: "gesund-ok" }; render();
+}
+function gesundNein() { const E = S.db.einst; E.gesundOk = 0; E.t = jetzt(); sichern(); S.dialog = null; S.hinweis = "Neue Gesundheitswerte bleiben auf diesem Gerät."; render(); }
+function gesundOkDialog(D, zu) {
+  return [h("h2", null, "Gesundheitswerte online sichern?"),
+    h("p", null, "Mit deiner Zustimmung speichert das Kraftbuch diese Werte in deinem Konto, damit sie gesichert und auf allen deinen Geräten da sind:"),
+    h("ul", { class: "recht-liste" }, h("li", null, "Gewicht, Zielgewicht und Körpermaße"), h("li", null, "Werte aus Apple Health, zum Beispiel Schritte und Schlaf"), h("li", null, "Läufe mit Puls")),
+    h("p", { class: "klein leise" }, "Nur du siehst sie, Freunde und die KI nie. Ohne Zustimmung bleiben neue Werte auf diesem Gerät. In den Einstellungen kannst du das jederzeit ändern."),
+    h("button", { type: "button", class: "text-knopf klein links", "data-k": "gesund-ok-mehr", onclick: () => rechtOeffnen("datenschutz") }, "Mehr zum Datenschutz"),
+    knopf("Einverstanden", () => zustimmen("gesundOk"), "gesund-ok-ja", "haupt breit"), knopf("Nein, nur auf diesem Gerät", gesundNein, "gesund-ok-nein", "zweit breit")];
+}
+// Bei den Werten selbst: sagen, dass sie nicht online gesichert werden
+function gesundZeile() {
+  if (!S.nutzer || gesundDarf() || !gesundDa()) return null;
+  return h("p", { class: "klein leise", "data-k": "gesund-zeile" }, "Neue Gesundheitswerte bleiben nur auf diesem Gerät. ", h("button", { type: "button", class: "text-knopf klein inline", "data-k": "gesund-aendern", onclick: () => zustimmungFragen("gesund-ok") }, "Online sichern"));
+}
+
 /* Wortfilter: nur eindeutige Beleidigungen, Hass, Drohungen und sexuelle Gewalt (deutsch und englisch). Fluchen im Gym bleibt erlaubt.
    Ganze Wörter, damit „Spastik“ oder „Mongolei“ durchgehen. */
 const SPERRE = new RegExp("(^|[^a-zß])(" + ["hurens(o|oe)hn\\w*", "nutten?", "fotzen?", "missgeburt(en)?", "kanaken?", "neger[ns]?", "nigg(er|a)[sz]?", "schwuchteln?", "spast(i|is|en)?", "judens(a|ae)u\\w*", "untermensch(en)?",
@@ -153,6 +188,8 @@ function schutzTeil() {
   const E = S.db.einst, block = Object.entries(schutzStand().blockiert || {});
   return h("section", { class: "karte stapel", "data-k": "schutz-teil" }, h("h2", null, "Datenschutz und Regeln"),
     h("label", { class: "schalter" }, h("span", { class: "dehn" }, "KI darf Fragen, Pläne und Essensfotos verarbeiten, wenn ich sie abschicke"), h("input", { type: "checkbox", "data-k": "ki-schalter", checked: !!E.kiOk, onchange: (e) => (e.target.checked ? (e.target.checked = false, kiDarf()) : kiAusschalten(false)) })),
+    S.nutzer ? h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Gewicht, Körpermaße, Health-Werte und Läufe mit Puls online sichern"), h("input", { type: "checkbox", "data-k": "gesund-schalter", checked: gesundDarf(), onchange: (e) => (e.target.checked ? (e.target.checked = false, zustimmungFragen("gesund-ok")) : gesundNein()) })) : null,
+    S.nutzer && !gesundDarf() ? h("p", { class: "klein leise", "data-k": "gesund-stand" }, "Was davon schon online ist, bleibt dort, bis du den Eintrag löschst.") : null,
     h("div", { class: "zeile umbruch" }, knopf("Datenschutz", () => rechtOeffnen("datenschutz"), "zu-datenschutz", "klein zweit"), knopf("Regeln und Hinweise", () => rechtOeffnen("regeln"), "zu-regeln", "klein zweit"),
       KONTAKT ? knopf("Problem melden", problemMelden, "problem-melden", "klein zweit") : null),
     block.length ? h("div", { class: "stapel eng", "data-k": "blockiert-liste" }, h("p", { class: "klein leise" }, "Blockierte Personen"), block.map(([uid, name]) => h("div", { class: "zeile" }, h("span", { class: "dehn", translate: "no" }, name), knopf("Freigeben", () => freigeben(uid), "freigeben-" + uid, "klein zweit")))) : null,

@@ -1377,6 +1377,7 @@ function dialog() {
   } else if (D.art === "konto-wahl") { inhalt = kontoWahlDialog(D); // ab 3.247
   } else if (D.art === "aktion") { inhalt = aktionDialog(D, zu);
   } else if (D.art === "ki-ok") { inhalt = kiOkDialog(D, zu); // ab 3.147
+  } else if (D.art === "gesund-ok") { inhalt = gesundOkDialog(D, zu); // ab 3.253
   } else if (D.art === "regeln-ok") { inhalt = regelnOkDialog(D, zu);
   } else if (D.art === "konto-weg") { inhalt = kontoWegDialog(D, zu);
   } else if (D.art === "komm") { inhalt = kommDialog(D, zu);

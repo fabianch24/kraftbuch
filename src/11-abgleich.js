@@ -79,13 +79,13 @@ function einstMischen(dort, uid, kennungen) {
   const veraltet = B && (dort.t || 0) < (B.t || 0); // eine ältere App-Version hat einen alten Stand hochgeladen, oder die Antwort kam verspätet
   const M = veraltet ? ohneT(L) : !B && S.mt.uid === uid ? (hierNeuer ? ohneT(L) : ohneT(dort)) // schon vor 3.191 abgeglichen: einmal wie früher, die neuere ganz
     : dreiWege(B || EINST_START, L, dort, hierNeuer);
-  const wieDort = gleich(M, ohneT(dort)), neu = !gleich(M, ohneT(L)), t = Math.max(L.t || 0, wieDort ? 0 : (dort.t || 0) + 1, dort.t || 0);
+  const wieDort = gleich(einstFuerOben(M, dort), ohneT(dort)), /* ab 3.253: Gesundheitsdaten nur mit Zustimmung */ neu = !gleich(M, ohneT(L)), t = Math.max(L.t || 0, wieDort ? 0 : (dort.t || 0) + 1, dort.t || 0);
   if (neu) uebertragen(L, sauber(M)); L.t = t; zeitGesehen("einst", "", t); if (!veraltet) S.db.abgl = { uid, einst: basis, wartet: da ? [] : wartet };
   return { raus: !wieDort, neu };
 }
 // Vor dem Hochladen der Einstellungen: Kennung vergeben und den Stand sichern, auch falls die App vor der Antwort geschlossen wird
 function einstVormerken(x, r) {
-  const k = neueId(), A = S.db.abgl; A.wartet = [...(A.wartet || []), { k, einst: sauber(S.db.einst) }].slice(-5);
+  const k = neueId(), A = S.db.abgl; A.wartet = [...(A.wartet || []), { k, einst: sauber(x.daten.einst) }].slice(-5);
   x.felder.push("einstK"); x.daten.einstK = [k, ...(Array.isArray(r.einstK) ? r.einstK : [])].slice(0, 20); dbSpeichern();
 }
 function planSeit(p) { // wann angelegt; steckt in der Kennung (neueId)
@@ -181,7 +181,7 @@ function kontoPruefen(u) {
 }
 function kontoWahl(D, getrennt) {
   if (kontoAnderswo()) return;
-  if (!getrennt) { const beiseite = ls.get("kb-beiseite", {}); beiseiteDazu(beiseite[D.u.uid]); standMerken(D.u.uid, beiseite); }
+  if (!getrennt) { delete S.db.einst.gesundOk; /* die Zustimmung gilt je Konto */ const beiseite = ls.get("kb-beiseite", {}); beiseiteDazu(beiseite[D.u.uid]); standMerken(D.u.uid, beiseite); }
   else if (!kontoWechseln(D.vorher, D.u.uid)) { D.fehler = true; return render(); }
   S.dialog = null; kontoGemeldet(D.u);
 }
@@ -220,13 +220,13 @@ async function monateHolen(uid) { // alle Monats-Dokumente, auch wenn die Liste 
 const monateHier = () => [...new Set(Object.values(S.db.trainings).filter(Boolean).map((x) => monatVon(x.start)))];
 // Stamm einmischen. fertigeMonate: gerade hochgeladene Monate, deren neue Zeit in mt gehört, damit andere Geräte sie laden.
 function stammMischen(r, uid, fertigeMonate) {
-  const felder = [], daten = {}; let neu = false;
-  for (const feld of STAMM_FELDER) { const m = einmischen(feld, r[feld]); neu = neu || m.neu; if (m.raus.length) daten[feld] = {}; for (const id of m.raus) { felder.push(feldPfad(feld, id)); daten[feld][id] = S.db[feld][id]; } }
+  const felder = [], daten = {}, e = einstMischen(r.einst, uid, Array.isArray(r.einstK) ? r.einstK : []); let neu = e.neu; // zuerst: darin steht die Zustimmung zu Gesundheitsdaten (32-schutz.js)
+  for (const feld of STAMM_FELDER) { const m = einmischen(feld, r[feld]); neu = neu || m.neu; if (feld === "koerper") m.raus = m.raus.filter((id) => gesundHoch(S.db.koerper[id], (r.koerper || {})[id])); if (m.raus.length) daten[feld] = {}; for (const id of m.raus) { felder.push(feldPfad(feld, id)); daten[feld][id] = S.db[feld][id]; } }
   const P = S.db.plan || null, p = planMischen(P, r.plan);
   if (p !== P) { neu = true; if (P && P.id === p.id) uebertragen(P, p); else S.db.plan = p; gesehen.plan1 = { id: p.id, seit: planSeit(p) }; zeitGesehen("plan", "", p.t || 0); }
   if (!gleich(S.db.plan || null, r.plan || null)) { if (r.plan && (S.db.plan.t || 0) <= (r.plan.t || 0)) zeitGesehen("plan", "", (S.db.plan.t = (r.plan.t || 0) + 1)); // damit ihn auch ältere App-Versionen nehmen
     felder.push("plan"); daten.plan = S.db.plan; }
-  const e = einstMischen(r.einst, uid, Array.isArray(r.einstK) ? r.einstK : []); neu = neu || e.neu; if (e.raus) { felder.push("einst"); daten.einst = S.db.einst; }
+  if (e.raus) { felder.push("einst"); daten.einst = einstFuerOben(S.db.einst, r.einst); }
   const monate = [...new Set([...(r.monate || []), ...monateHier()])]; if (monate.length !== (r.monate || []).length) { felder.push("monate"); daten.monate = monate; }
   const mt = { ...(r.mt || {}) }; let mtNeu = false; for (const m of fertigeMonate || []) if ((S.mt.m[m] || 0) > (mt[m] || 0)) { mt[m] = S.mt.m[m]; mtNeu = true; }
   if (mtNeu) { felder.push("mt"); daten.mt = mt; }
@@ -263,7 +263,7 @@ async function abgleich() {
   } catch (e) { if (S.abglNeu && S.abglLauf === lauf) { S.abglNeu = false; umziehen(); dbSpeichern(); } } // was schon da ist, bleibt
   if (S.abglLauf !== lauf) return; // inzwischen abgemeldet
   S.sync = gut ? "ok" : "fehler"; if (gut) S.nochmal = 0; else spaeterNochmal();
-  renderLeise();
+  renderLeise(); if (gut) gesundFragen(); // ab 3.253
 }
 // Nach einem Fehlschlag von selbst wieder versuchen, mit wachsendem Abstand, und sofort, wenn das Netz zurück ist
 function spaeterNochmal() { clearTimeout(S.nochmalUhr); S.nochmal = Math.min((S.nochmal || 0) + 1, 5); S.nochmalUhr = setTimeout(() => { if (document.visibilityState === "visible") abgleich(); }, 20000 * 2 ** S.nochmal); }
@@ -287,7 +287,7 @@ async function hochRunde(imAbgleich) {
     if (name.startsWith("foto-")) { const id = name.slice(5), e = S.db.essen[id]; if (!e) return;
       const weg = wegFoto(name), b = weg ? null : await fotoIdb("get", id).catch(() => null); if (!weg && !b) return fotoObenMerken(uid, id); // nur Fotos von diesem Gerät
       nochDa(uid); const ref = dok(name); await mitFrist(FB.fs.runTransaction(FB.db, async (tx) => { nochDa(uid); if (weg) tx.delete(ref); else tx.set(ref, { bild: b, t: jetzt() }); })); nochDa(uid); return fotoObenMerken(uid, id, weg); }
-    if (name === "stamm") { let oben; await austauschen(name, uid, (r) => { const x = stammMischen(r, uid, monate); if (x && x.felder.includes("einst")) einstVormerken(x, r); oben = sauber(S.db.einst); return x; }); S.db.abgl = { uid, einst: oben }; return; }
+    if (name === "stamm") { let oben; await austauschen(name, uid, (r) => { const x = stammMischen(r, uid, monate); if (x && x.felder.includes("einst")) einstVormerken(x, r); oben = sauber(einstFuerOben(S.db.einst, r.einst)); return x; }); S.db.abgl = { uid, einst: oben }; return; }
     const m = name.slice(2); let t = 0;
     await austauschen(name, uid, (r) => { const raus = monatMischen(m, r); t = r.t || 0; if (!raus.length) return null; t = Math.max(jetzt(), t + 1);
       return { felder: ["t", ...raus.map((id) => feldPfad("trainings", id))], daten: { trainings: auswahl("trainings", raus), t } }; });

@@ -30,7 +30,7 @@ async function healthEinfuegen() { // ab 3.144: die App vom Home-Bildschirm hat 
   let t = ""; try { t = await navigator.clipboard.readText(); } catch (e) { t = prompt(enText("Hier den Text aus dem Kurzbefehl einfügen:")) || ""; }
   const r = healthLesen(String(t).replace(/^[\s\S]*#health=/, ""));
   S.hinweis = r && healthSpeichern(r) ? "Aus Apple Health übernommen: " + healthText(r.werte) + "." : "Keine Health-Werte gefunden. Führe zuerst den Kurzbefehl „Kraftbuch Health“ aus.";
-  render();
+  render(); gesundFragen();
 }
 function healthAusAdresse() {
   const m = location.hash.match(/^#health=(.*)$/); if (!m) return;
@@ -39,7 +39,7 @@ function healthAusAdresse() {
   const r = healthLesen(text);
   if (r && healthSpeichern(r)) S.hinweis = "Aus Apple Health übernommen: " + healthText(r.werte) + ".";
   else S.hinweis = "Der Health-Link war leer oder unlesbar. Prüfe den Kurzbefehl.";
-  render();
+  render(); gesundFragen();
 }
 function healthText(w) {
   const t = []; if (w.kg) t.push(kgText(w.kg) + " kg"); if (w.schritte != null) t.push(Math.round(w.schritte).toLocaleString(gebiet()) + " Schritte");

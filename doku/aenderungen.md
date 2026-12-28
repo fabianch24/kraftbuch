@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.253.0 (noch nicht veröffentlicht, wartet auf Fabians Ja): Eigene Zustimmung für Gesundheitswerte
+- Gewicht, Zielgewicht, Körpermaße, Werte aus Apple Health und Läufe mit Puls gehen nur mit eigener Zustimmung online. Die App fragt einmal, beim ersten Eintrag oder beim Öffnen, wenn schon Werte da sind; nie im Training.
+- Ohne Zustimmung bleiben neue Werte auf dem Gerät, alles andere wird wie bisher abgeglichen. Was schon online ist, bleibt, bis man es löscht. Ein- und ausschalten unter Einstellungen, „Datenschutz und Regeln“; die Antwort gilt für das Konto auf allen Geräten.
+- Datenschutzseite deutsch und englisch dazu ergänzt, auch wer Kommentare und „Stark“ sieht (tests/gesund_test.js).
+
 ## 3.252.0 (28.12.2026): Feed und Freundesprofile robuster, Hinweis zu alten Freunden stimmt wieder
 - Unvollständige Angaben von Freunden (Wochenstand, Beiträge) werden beim Laden in Form gebracht, der Rest der Seite bleibt stehen. Gilt auch für den Zwischenspeicher auf dem Gerät (tests/schutz_test.js, `freundesDaten`).
 - Übernahme aus dem alten Konto: Die Karte sagt jetzt, dass man sich mit Freunden über einen Einladungslink neu verbindet, mit Knopf dafür.
