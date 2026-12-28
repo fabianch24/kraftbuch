@@ -1,10 +1,7 @@
 /* ---------- Start ---------- */
-const VERSION = "3.250.0";
+const VERSION = "3.251.0";
 S.db = standLesen("kb-db", istEintrag) || leereDb();
-for (const k of ["uebungen", "vorlagen", "trainings", "koerper", "essen", "notizen"]) S.db[k] = S.db[k] || {};
-if (S.db.plan === undefined) S.db.plan = null;
-S.db.einst = { ...EINST_START, ...(S.db.einst || {}) };
-standPruefen(); // ab 3.208: Kaputtes beiseitelegen, bevor etwas damit rechnet
+standAuffuellen();
 zeitenPruefen(); // ab 3.191: Ausgangsstand für „was hat sich geändert“
 S.aktiv = standLesen("kb-aktiv", (x) => istEintrag(x) && gutesTraining(x)); umziehen(); // ab 3.186
 if (!window.__kb_test && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.documentElement.classList.add("bewegt");
@@ -26,7 +23,7 @@ if (!window.__kb_test) {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 let wegSeit = null; // ab 3.190: nach Mitternacht zeigte „Essen heute“ noch die Mahlzeiten von gestern, bis man woanders hin tippte
-document.addEventListener("visibilitychange", () => { wachHalten(); if (document.visibilityState === "visible") { if (wegSeit && wegSeit !== new Date(jetzt()).toDateString()) renderLeise(); tick(); fbNeuVersuch(false); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } else { wegSeit = new Date(jetzt()).toDateString(); spaeterLaden(); } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && kontoAnderswo()) return; wachHalten(); if (document.visibilityState === "visible") { if (wegSeit && wegSeit !== new Date(jetzt()).toDateString()) renderLeise(); tick(); fbNeuVersuch(false); if (S.nutzer && S.sync !== "laeuft") abgleich(); if (!window.__kb_test) updatePruefen(false); } else { wegSeit = new Date(jetzt()).toDateString(); spaeterLaden(); } });
 if (!window.__kb_test) setTimeout(() => updatePruefen(false), 4000);
 // ab 3.228: Ist das Netz wieder da, sofort abgleichen. Vorher wartete ein Training aus dem Funkloch bis zu zehn Minuten auf den nächsten Versuch.
 window.addEventListener("online", () => { if (S.nutzer && S.sync !== "laeuft") abgleich(); });

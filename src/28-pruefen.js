@@ -27,3 +27,10 @@ function standPruefen() {
   if (db.plan && !(istEintrag(db.plan) && (db.plan.weg || Array.isArray(db.plan.tage)))) { beiseite("plan", "plan", db.plan); db.plan = null; }
   if (!istEintrag(db.einst)) { beiseite("einst", "einst", db.einst); db.einst = { ...EINST_START }; }
 }
+// Fehlende Teile ergänzen (Stand aus einer älteren Version), dann prüfen: beim Start und wenn ein beiseitegelegtes Konto zurückkommt
+function standAuffuellen() {
+  for (const k of ["uebungen", "vorlagen", "trainings", "koerper", "essen", "notizen"]) S.db[k] = S.db[k] || {};
+  if (S.db.plan === undefined) S.db.plan = null;
+  S.db.einst = { ...EINST_START, ...(S.db.einst || {}) };
+  standPruefen(); // ab 3.208: Kaputtes beiseitelegen, bevor etwas damit rechnet
+}

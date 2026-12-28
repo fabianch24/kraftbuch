@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.251.0 (28.12.2026): Zweites Konto, Lücken geschlossen
+- „Konto löschen“ mit „Auch die Daten auf diesem Gerät löschen“ nahm die getrennt gehaltenen Trainings und Fotos eines anderen Kontos mit. Sie bleiben jetzt.
+- Zwei offene Fenster: Wechselt eines das Konto, lädt das andere neu. Vorher mischten sich dort beide Stände.
+- Ohne eigene Trainings auf dem Gerät wechselt die App ohne Frage; Einstellungen und Zustimmungen (KI, Feed) bleiben beim alten Konto.
+- Voller Speicher beim Wechsel: Alles bleibt, wie es war (tests/konto_test.js).
+
 ## 3.250.0 (27.12.2026): Fortschrittsfotos im Feed, „Markiert“ im Profil (Fabian)
 - Unter einem Fortschrittsfoto (und im Feed über Plus) „Im Feed posten“: nur dieses Foto geht an die Freunde, ohne Gewicht. Sonst bleiben die Fotos auf dem Gerät.
 - Profil: „Beiträge“ zeigt nur eigene, Beiträge mit Markierung stehen unter „Markiert“. Im Feed ändert sich nichts. Keine neuen Datenbankregeln.
