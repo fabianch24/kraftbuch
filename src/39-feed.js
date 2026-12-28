@@ -37,7 +37,7 @@ async function sichtAbgleichen() {
 // ab 3.237: Im Feed stehen nur eigene Beiträge und die von Freunden. Ist jemand noch nicht in der Liste (gerade erst verbunden), wird sie einmal frisch geholt.
 const vonFreund = (p) => p.uid === S.nutzer.uid || ((S.freunde || {}).liste || []).some((x) => x.uid === p.uid);
 async function nurFreunde(posts) {
-  if (!S.freunde || !Array.isArray(S.freunde.liste)) { const c = cacheHolen("kb-freunde"); if (c) S.freunde = { liste: c, t: 0 }; }
+  freundeAusSpeicher();
   if (!posts.every(vonFreund) && (!S.freunde || S.freunde.fehler || jetzt() - S.freunde.t > 5000)) await freundeLaden();
   return S.nutzer ? posts.filter(vonFreund) : [];
 }
@@ -62,6 +62,19 @@ async function beitragLoeschen(id) {
   await Promise.all(docs.map((k) => FB.fs.deleteDoc(FB.fs.doc(FB.db, FEED, id, "kommentare", k.id))));
   await FB.fs.deleteDoc(feedDok(id));
 }
+// ab 3.252: Beiträge beim Laden in Form bringen, wie den Wochenstand (wochenPruefen in 38-freunde.js)
+function beitragPruefen(p) {
+  const aus = { ...p, uid: textGut(p.uid, 128), name: textGut(p.name, 24), titel: textGut(p.titel, 60), text: textGut(p.text, 500), tr: textGut(p.tr, 40), t: zeitGut(p.t) };
+  for (const [k, max] of [["dauer", 1440], ["saetze", 1000], ["kg", 1e7]]) if (p[k] != null) aus[k] = zahlGut(p[k], max);
+  const texte = (l, max, n) => (Array.isArray(l) ? l : []).filter((x) => typeof x === "string" && x).map((x) => x.slice(0, max)).slice(0, n);
+  aus.likes = texte(p.likes, 128, 1000); aus.begl = texte(p.begl, 128, 6); aus.uebungen = texte(p.uebungen, 60, 12);
+  aus.mit = objekteGut(p.mit).map((m) => ({ n: textGut(m.n, 30), ...(typeof m.uid === "string" ? { uid: m.uid } : {}) })).filter((m) => m.n.trim()).slice(0, 6);
+  aus.sterne = Number.isInteger(p.sterne) && p.sterne >= 1 && p.sterne <= 5 ? p.sterne : 0;
+  const mak = p.mak && typeof p.mak === "object" ? p.mak : {}; aus.mak = {};
+  for (const k of ["kcal", "eiweiss", "kohlenhydrate", "fett"]) if (Number.isFinite(mak[k]) && mak[k] >= 0) aus.mak[k] = Math.min(mak[k], 1e5);
+  return aus;
+}
+function feedAusSpeicher() { const c = cacheHolen("kb-feed"); return Array.isArray(c) ? objekteGut(c).filter((p) => typeof p.id === "string").map(beitragPruefen) : null; }
 const feedDok = (id) => FB.fs.doc(FB.db, FEED, id);
 // ab 3.227: Ohne Netz meldet Firestore ein Speichern erst, wenn wieder eins da ist. Vorher blieb „Wird gepostet …“ oder die Löschfrage stehen.
 // Darum wartet die Oberfläche nur kurz: true = angekommen, false = geht später raus (solange das Kraftbuch offen bleibt). Ein späterer Fehler wird gemeldet.
@@ -73,7 +86,7 @@ function baldDa(arbeit) {
   });
 }
 const spaeterText = (de, en) => zwei("Gerade kein gutes Netz. " + de + " Lass das Kraftbuch so lange offen.", "Weak connection. " + en + " Keep Kraftbuch open until then.");
-const beitragDa = (id) => !!S.nutzer && ((S.feed || {}).posts || cacheHolen("kb-feed") || []).some((p) => p.id === S.nutzer.uid + "_" + id);
+const beitragDa = (id) => !!S.nutzer && ((S.feed || {}).posts || feedAusSpeicher() || []).some((p) => p.id === S.nutzer.uid + "_" + id);
 
 // Foto im Browser verkleinern: längste Seite 1080 px, JPEG; wird die Datei zu groß, kleiner und stärker komprimiert
 async function bildVerkleinern(datei) {
@@ -210,7 +223,7 @@ async function feedLaden(mehr, erzwingen) {
     try {
       const snap = await FB.fs.getDocs(FB.fs.query(FB.fs.collection(FB.db, FEED), FB.fs.where("sicht", "array-contains", S.nutzer.uid), FB.fs.limit(FEED_MAX)));
       if (!S.schutz) await schutzLaden();
-      const posts = (await nurFreunde(snap.docs.map((x) => ({ id: x.id, ...x.data() })).filter(sichtbar))).sort((a, b) => (b.t || 0) - (a.t || 0));
+      const posts = (await nurFreunde(snap.docs.map((x) => beitragPruefen({ ...x.data(), id: x.id })).filter(sichtbar))).sort((a, b) => (b.t || 0) - (a.t || 0));
       // Kommentare höchstens 0,8 s abwarten, danach erscheinen die Posts trotzdem und die Kommentare kommen nach (ab 3.27.2, Fabian: „hat teilweise sehr lange geladen“)
       const komm = kommVorladen(posts.slice(0, zeigen), true); let spaet = false;
       await Promise.race([komm, new Promise((r) => setTimeout(() => { spaet = true; r(); }, 800))]);
@@ -280,7 +293,7 @@ async function kommentieren(pid) {
     K.fehler = da ? null : spaeterText("Der Kommentar geht raus, sobald es wieder reicht.", "Your comment will be sent as soon as it improves."); }
   catch (e) { if (verweigert(e)) K.regeln = false; else K.fehler = "Senden hat nicht geklappt. Bist du online?"; }
   K.sendet = false; kommMerken(); render();
-  const v = document.querySelector('[data-k="kommentare-' + pid + '"]'); if (v) v.scrollTop = v.scrollHeight;
+  const v = document.querySelector('[data-k="kommentare-' + CSS.escape(pid) + '"]'); if (v) v.scrollTop = v.scrollHeight;
 }
 async function kommentarLoeschen(pid, kid) {
   const K = S.komm[pid]; S.dialog = { art: "komm", id: pid }; render();
@@ -391,14 +404,14 @@ function postenAuswahl() {
 function postDoppel(id, img) {
   const p = ((S.feed || {}).posts || []).find((x) => x.id === id); if (!p) return;
   if (S.nutzer && p.uid !== S.nutzer.uid && !(p.likes || []).includes(S.nutzer.uid)) feedStark(p);
-  const post = document.querySelector('[data-k="post-' + id + '"]'), bild = post && post.querySelector("img.post-bild"); if (!bild || !document.documentElement.classList.contains("bewegt")) return;
+  const post = document.querySelector('[data-k="post-' + CSS.escape(id) + '"]'), bild = post && post.querySelector("img.post-bild"); if (!bild || !document.documentElement.classList.contains("bewegt")) return;
   const x = h("span", { class: "herz-gross", "aria-hidden": "true", style: "top:" + (bild.offsetTop + bild.offsetHeight / 2) + "px" }, ic("flamme")); post.append(x); setTimeout(() => x.remove(), 800); if (navigator.vibrate) navigator.vibrate(10);
 }
 function freundeKopf(teil) {
   const posten = postenAuswahl;
   let leiste = null;
   if (ichVorab()) {
-    if (!S.freunde) { const c = cacheHolen("kb-freunde"); if (c) S.freunde = { liste: c, t: 0 }; } // ab 3.20: sofort den letzten Stand zeigen
+    freundeAusSpeicher(); // ab 3.20: sofort den letzten Stand zeigen
     if (S.nutzer && (!S.freunde || jetzt() - S.freunde.t > 60000)) freundeLaden();
     const ich = gymStand();
     leiste = h("div", { class: "freunde-leiste", "data-k": "freunde-leiste", role: "list" },

@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.252.0 (28.12.2026): Feed und Freundesprofile robuster, Hinweis zu alten Freunden stimmt wieder
+- Unvollständige Angaben von Freunden (Wochenstand, Beiträge) werden beim Laden in Form gebracht, der Rest der Seite bleibt stehen. Gilt auch für den Zwischenspeicher auf dem Gerät (tests/schutz_test.js, `freundesDaten`).
+- Übernahme aus dem alten Konto: Die Karte sagt jetzt, dass man sich mit Freunden über einen Einladungslink neu verbindet, mit Knopf dafür.
+
 ## 3.251.0 (28.12.2026): Zweites Konto, Lücken geschlossen
 - „Konto löschen“ mit „Auch die Daten auf diesem Gerät löschen“ nahm die getrennt gehaltenen Trainings und Fotos eines anderen Kontos mit. Sie bleiben jetzt.
 - Zwei offene Fenster: Wechselt eines das Konto, lädt das andere neu. Vorher mischten sich dort beide Stände.
