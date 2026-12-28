@@ -522,7 +522,7 @@ function muskelVerlaufTeil() {
   const anteil = (k) => schnitt(k) / (RICHTWERT[k] || [10, 20])[0];
   const zuWenig = MUSKELN.filter(([k]) => anteil(k) < 0.5).sort((x, y) => anteil(x[0]) - anteil(y[0])).slice(0, 4).map(([, t]) => t);
   const raster = h("div", { class: "mv-raster", "data-k": "mv-raster", style: "--n:" + wochen.length, role: "group", "aria-label": "Sätze pro Muskel und Woche, letzte 12 Wochen" },
-    h("span", { class: "mv-kopf" }), wochen.map((w, i) => h("span", { class: "mv-kopf mini leise" }, i % 4 === (wochen.length - 1) % 4 /* ab 3.82: jede 4. Woche, sonst überlappen die Daten */ ? new Date(w.start).toLocaleDateString(gebiet(), { day: "numeric", month: "numeric" }) : "")), h("span", { class: "mv-kopf mini leise" }, "Ø"),
+    h("span", { class: "mv-kopf" }), wochen.map((w, i) => h("span", { class: "mv-kopf mini leise" }, i % 4 === (wochen.length - 1) % 4 /* ab 3.82: jede 4. Woche, sonst überlappen die Daten */ ? new Date(w.start).toLocaleDateString(gebiet(), { day: "numeric", month: "numeric" }) : "")), h("span", { class: "mv-kopf mv-schnitt mini leise" }, "Ø"),
     MUSKELN.map(([k, t]) => [h("button", { type: "button", class: "mv-name klein" + (S.mvWahl === k ? " an" : ""), "data-k": "mv-name-" + k, "aria-expanded": S.mvWahl === k ? "true" : "false", onclick: () => { S.mvWahl = S.mvWahl === k ? null : k; render(); } }, t),
       wochen.map((w, i) => { const z = Math.round((w.n[k] || 0) * 2) / 2; return h("span", { class: "mv-zelle stufe-" + stufeVon(k, z) + (i === wochen.length - 1 ? " jetzt" : ""), title: t + ", Woche ab " + datumText(w.start) + ": " + kgText(z) + " Sätze" }); }),
       h("span", { class: "mv-schnitt klein zahl", "data-k": "mv-" + k }, kgText(Math.round(schnitt(k) * 2) / 2))]));
@@ -1168,7 +1168,7 @@ function reserveHinweis(xi, si, r) {
 }
 
 /* ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit aus dem Foto schätzen.
-   Das Foto geht verkleinert (640 px, JPEG) an die eigene KI (Schritt „essen“ in ki/kern.mjs, nur Gemini versteht Bilder).
+   Das Foto geht verkleinert (640 px, JPEG) an die eigene KI (Schritt „essen“ in ki/kern.mjs, seit 3.255 Cloudflare, Ersatz Groq).
    Die Zahlen landen in den Feldern des Blatts und lassen sich vor dem Speichern ändern. Gespeichert in e.makros mit quelle "ki". */
 function kiBildKlein(url) {
   return new Promise((ok, nein) => { const i = new Image(); i.onerror = () => nein(new Error("Bild")); i.onload = () => {
@@ -1179,7 +1179,7 @@ function kiBildKlein(url) {
 }
 async function essenKiSchaetzen(D) {
   if (!S.nutzer || !D.bild || D.kiLaeuft) return;
-  if (!kiDarf(() => essenKiSchaetzen(D))) return; // ab 3.147
+  if (!kiDarf(() => essenKiSchaetzen(D), true)) return; // ab 3.147
   D.kiLaeuft = true; D.kiFehler = null; render();
   try {
     const bild = await kiBildKlein(D.bild), token = await S.nutzer.getIdToken();

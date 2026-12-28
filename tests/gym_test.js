@@ -39,7 +39,7 @@ async function neueSeite(b, breite, schema) {
   const p = await ctx.newPage(), fehler = [];
   p.on('pageerror', (e) => fehler.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' '))); p.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
   await p.goto('http://localhost:' + PORT + '/'); await p.waitForSelector(k('start-leer'));
-  await p.evaluate(() => { const E = window.__kb.S.db.einst; E.kiOk = E.regelnOk = 1; }); // ab 3.147: Zustimmungen prüft tests/schutz_test.js
+  await p.evaluate(() => { const E = window.__kb.S.db.einst; E.kiOk = E.regelnOk = 1; E.kiFoto = 2; }); // ab 3.147: Zustimmungen prüft tests/schutz_test.js
   ok(await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 0 && !!(await p.$(k('vorlagen-auf'))), 'Erstes Öffnen: die mitgelieferten Vorlagen sind eine Zeile zum Aufklappen (ab 3.200)');
   await p.click(k('vorlagen-auf'));
   ok(!(await p.$(k('mob-ham'))), 'Mobility ist zugeklappt (ab 3.28)'); await p.click(k('mobility-auf'));
@@ -82,7 +82,7 @@ const NEBENTESTS = [
   ['robust_test', [], 'Störungen und „Problem melden“'], // ab 3.208
   ['abgleich_test', ['12'], 'Abgleich zwischen drei Geräten'], // ab 3.191
   ['konto_test', [], 'Zweites Konto auf demselben Gerät'], // ab 3.247
-  ['gesund_test', [], 'Zustimmung für Gesundheitswerte'], // ab 3.253
+  ['gesund_test', [], 'Zustimmung für Gesundheitswerte'], // ab 3.256
 ];
 const ergebnisse = [], laeuft = new Set();
 process.on('exit', () => laeuft.forEach((k) => k.kill()));
@@ -953,6 +953,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const saetzeNormal = await p.evaluate(() => (window.__kb.S.db.vorlagen['start-push'].uebungen[0].saetze || 3));
     await p.evaluate(() => { const E = window.__kb.S.db.einst; E.leicht = { ab: Date.now(), bis: Date.now() + 7 * 864e5 }; window.__kb.render(); });
     ok(/Noch 7 Tage/.test(await p.textContent(k('leicht-karte'))) && (await layout(p)).length === 0, breite + ' px: Karte „Leichte Woche“ auf der Startseite');
+    ok(await p.evaluate(() => getComputedStyle(document.querySelector('[data-k="leicht-karte"]')).flexDirection) === 'row', breite + ' px: Karte „Leichte Woche“ steht in einer Zeile'); // ab 3.254
     await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('leicht-band'));
     const leichtKg = Number((await p.getAttribute(k('kg-0-0'), 'placeholder')).replace(',', '.')), leichtN = await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.filter((s) => s.art !== 'w').length);
     ok(leichtN === Math.ceil(saetzeNormal / 2) && leichtKg > 0 && leichtKg < 70 && (await layout(p)).length === 0, breite + ' px: Leichte Woche: ' + leichtN + ' statt ' + saetzeNormal + ' Sätze, Vorschlag ' + leichtKg + ' statt 70 kg');

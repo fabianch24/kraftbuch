@@ -79,7 +79,7 @@ function einstMischen(dort, uid, kennungen) {
   const veraltet = B && (dort.t || 0) < (B.t || 0); // eine ältere App-Version hat einen alten Stand hochgeladen, oder die Antwort kam verspätet
   const M = veraltet ? ohneT(L) : !B && S.mt.uid === uid ? (hierNeuer ? ohneT(L) : ohneT(dort)) // schon vor 3.191 abgeglichen: einmal wie früher, die neuere ganz
     : dreiWege(B || EINST_START, L, dort, hierNeuer);
-  const wieDort = gleich(einstFuerOben(M, dort), ohneT(dort)), /* ab 3.253: Gesundheitsdaten nur mit Zustimmung */ neu = !gleich(M, ohneT(L)), t = Math.max(L.t || 0, wieDort ? 0 : (dort.t || 0) + 1, dort.t || 0);
+  const wieDort = gleich(einstFuerOben(M, dort), ohneT(dort)), /* ab 3.256: Gesundheitsdaten nur mit Zustimmung */ neu = !gleich(M, ohneT(L)), t = Math.max(L.t || 0, wieDort ? 0 : (dort.t || 0) + 1, dort.t || 0);
   if (neu) uebertragen(L, sauber(M)); L.t = t; zeitGesehen("einst", "", t); if (!veraltet) S.db.abgl = { uid, einst: basis, wartet: da ? [] : wartet };
   return { raus: !wieDort, neu };
 }
@@ -263,7 +263,7 @@ async function abgleich() {
   } catch (e) { if (S.abglNeu && S.abglLauf === lauf) { S.abglNeu = false; umziehen(); dbSpeichern(); } } // was schon da ist, bleibt
   if (S.abglLauf !== lauf) return; // inzwischen abgemeldet
   S.sync = gut ? "ok" : "fehler"; if (gut) S.nochmal = 0; else spaeterNochmal();
-  renderLeise(); if (gut) gesundFragen(); // ab 3.253
+  renderLeise(); if (gut) gesundFragen(); // ab 3.256
 }
 // Nach einem Fehlschlag von selbst wieder versuchen, mit wachsendem Abstand, und sofort, wenn das Netz zurück ist
 function spaeterNochmal() { clearTimeout(S.nochmalUhr); S.nochmal = Math.min((S.nochmal || 0) + 1, 5); S.nochmalUhr = setTimeout(() => { if (document.visibilityState === "visible") abgleich(); }, 20000 * 2 ** S.nochmal); }

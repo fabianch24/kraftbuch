@@ -1179,6 +1179,7 @@ h2.abschnitt:has(+ .post-raster), h2.abschnitt:has(+ [data-k=raster-leer]) { mar
 .mv-zelle { height: 16px; border-radius: 4px; }
 .mv-zelle.jetzt { opacity: .55; outline: 1.5px dashed currentColor; outline-offset: -1.5px; }
 .mv-schnitt { text-align: right; font-weight: 600; }
+.mv-kopf.mv-schnitt { text-align: right; } /* ab 3.254: „Ø“ klebte am letzten Datum */
 
 /* Eiweiß-Zähler (ab 3.53) */
 .eiweiss-karte { gap: 14px; align-items: center; }
@@ -1299,6 +1300,7 @@ label.knopf { text-align: center; justify-content: center; }
 .kachel, .kachel[class*="farbe-"] { --f: var(--blau); }
 .kachel::after { background-image: none; }
 .leicht-karte { border-left-color: var(--blau); } /* ab 3.99 gleicher Akzentton */
+.karte.zeile { flex-direction: row; } /* ab 3.254: Karten „Leichte Woche“ und „Zusammenlegen“ standen mittig untereinander statt nebeneinander */
 /* ab 3.100 Drei-Punkte-Menü der Übung gut sichtbar (war im Dunkeln kaum zu sehen) */
 [data-k^="ue-menue-"] svg { stroke-width: 3.4; width: 24px; height: 24px; }
 /* ab 3.102 KI-Punkt weicht beim Runterscrollen aus */

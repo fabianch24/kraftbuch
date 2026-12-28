@@ -1,4 +1,4 @@
-// Zustimmung für Gesundheitswerte (ab 3.253): Ohne sie bleiben Gewicht, Zielgewicht, Maße, Health-Werte und Läufe mit Puls auf dem Gerät, alles andere geht
+// Zustimmung für Gesundheitswerte (ab 3.256): Ohne sie bleiben Gewicht, Zielgewicht, Maße, Health-Werte und Läufe mit Puls auf dem Gerät, alles andere geht
 // online. Zurücknehmen, zweites Gerät, Löschen, Bestand von früher, zweites Konto, Handy/Tablet/PC. Nur erfundene Daten.
 // Aufruf nach python3 bauen.py: node tests/gesund_test.js [bilderordner]   (läuft in gym_test mit)
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
