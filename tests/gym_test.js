@@ -39,7 +39,7 @@ async function neueSeite(b, breite, schema) {
   const p = await ctx.newPage(), fehler = [];
   p.on('pageerror', (e) => fehler.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' '))); p.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
   await p.goto('http://localhost:' + PORT + '/'); await p.waitForSelector(k('start-leer'));
-  await p.evaluate(() => { const E = window.__kb.S.db.einst; E.kiOk = E.regelnOk = 1; }); // ab 3.147: Zustimmungen prüft tests/schutz_test.js
+  await p.evaluate(() => { const E = window.__kb.S.db.einst; E.kiOk = E.regelnOk = 1; E.kiFoto = 2; }); // ab 3.147: Zustimmungen prüft tests/schutz_test.js
   ok(await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 0 && !!(await p.$(k('vorlagen-auf'))), 'Erstes Öffnen: die mitgelieferten Vorlagen sind eine Zeile zum Aufklappen (ab 3.200)');
   await p.click(k('vorlagen-auf'));
   ok(!(await p.$(k('mob-ham'))), 'Mobility ist zugeklappt (ab 3.28)'); await p.click(k('mobility-auf'));
