@@ -1,5 +1,7 @@
 # Neues Übungsvideo einbauen (wenige Minuten)
 
+**Selbst gefilmte Handyvideos:** eigener Ablauf in [filmen.md](filmen.md), nicht `video_angleichen.py`. Unten geht es um Gemini-Zeichnungen.
+
 Store-tauglich ist nur ein Video, das **allein aus Text** entsteht: nie ein RepDB-Bild (Start/Ende) als Vorlage hochladen (Lizenz).
 
 1. **Erzeugen (Fabian, in Gemini, kostenlos):** nur Text, z. B. „Flat illustration, light blue background, man with short brown hair in blue tank top and navy shorts, seen from behind at an angle, doing <exercise, correct form in one sentence>. One slow repetition, starts and ends in the same pose, camera does not move, no text, no sound.“
@@ -18,6 +20,9 @@ Store-tauglich ist nur ein Video, das **allein aus Text** entsteht: nie ein RepD
 - rdl (25.12.2026, ebenso)
 - beinpresse (25.12.2026, ebenso)
 - beinbeuger (26.12.2026, ebenso; Hebel nachgezeichnet, letztes Stück der Beugung aus dem Video weitergedreht)
+
+## Selbst gefilmt, dürfen in den Stores bleiben
+(noch keine)
 
 Alle anderen Dateien in `media/` sind aus RepDB-Bildern entstanden und müssen vor dem Einreichen heraus.
 

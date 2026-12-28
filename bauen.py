@@ -185,8 +185,24 @@ def repdb():
         json.dump([schritte, tipps, *en], open(os.path.join(ZIEL, "anleitung", uid + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
     for uid, texte in NUR_ANLEITUNG.items():
         json.dump(texte, open(os.path.join(ZIEL, "anleitung", uid + ".json"), "w", encoding="utf-8"), ensure_ascii=False)
+    eigene_fotos(os.path.join(HIER, "werkzeug", "fotos"), aus, da)
     print("RepDB:", len(zeilen), "Übungen,", len(da), "mit Bild")
     return da
+
+
+def eigene_fotos(ordner, aus, da):
+    # Selbst gefilmte Übungen (werkzeug/video_filmen.py): echte Fotos, darum ohne vereinheitlichen() (das färbt den Hintergrund um).
+    # Sie ersetzen die fremden Bilder derselben Übung.
+    if not os.path.isdir(ordner): return
+    from PIL import ImageOps
+    for n in sorted(os.listdir(ordner)):
+        if not n.endswith("-0.webp"): continue
+        uid = n[:-7]
+        for i in (0, 1):
+            b = ImageOps.fit(Image.open(os.path.join(ordner, f"{uid}-{i}.webp")).convert("RGB"), (640, 480), Image.LANCZOS)
+            b.save(os.path.join(aus, f"{uid}-{i}.webp"), "WEBP", quality=80, method=5)
+            if i == 0: ImageOps.fit(b, (112, 112), Image.LANCZOS).save(os.path.join(aus, uid + "-k.webp"), "WEBP", quality=72, method=5)
+        da[uid] = 2
 
 
 ADRESSE = "https://fabians-kraftbuch.netlify.app/"

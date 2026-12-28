@@ -9,7 +9,7 @@ Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 | Was änderte welche Version? | [doku/aenderungen.md](doku/aenderungen.md) (`grep`) |
 | Was kommt als Nächstes, was wartet auf Fabian? | [doku/ideen.md](doku/ideen.md) |
 | Stores und App-Hülle | [doku/app-stores.md](doku/app-stores.md) |
-| Übungsvideos, Apple Health | doku/uebungsvideos.md, doku/apple-health.md |
+| Selbst filmen, Übungsvideos, Apple Health | doku/filmen.md, doku/uebungsvideos.md, doku/apple-health.md |
 
 ## Was das Kraftbuch ist
 Fabians Krafttraining-Web-App (Schwerpunkt-App, wichtiger als der Klausurtrainer). Live: Netlify-Seite fabians-kraftbuch (https://fabians-kraftbuch.netlify.app/, Site-ID 2a239f24-0f2a-4e81-a333-1b70b844e937). Repo fabianch24/kraftbuch, **öffentlich**: nichts Geheimes oder Persönliches hineinschreiben. Alte Notizen mit gym/-Pfaden: gym/ weglassen (vorher Ordner im klausurtrainer).
@@ -50,6 +50,7 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 ## Offen
 Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand (Einzelheiten in doku/app-stores.md):
 - Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Impressum klären.
+- Übungen selbst filmen (Liste und Anleitung in doku/filmen.md, vorbereitet 28.12.): Fabian lädt nach Drive Claude/Kraftbuch/Uebungsvideos/Roh. Erstes Video ist die Probe für große Dateien.
 - Android-App in der Firebase-Konsole anlegen (kostenlos), damit die Anmeldung in der App geht. Die App-Hülle liegt in `huelle/` auf dem Zweig `claude/project-thread-pd430k`, nicht auf main.
 
 ## Nur Merkliste (kein Auftrag, nichts für Fabian zu tun)
