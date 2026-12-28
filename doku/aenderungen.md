@@ -1,6 +1,6 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.255.0 (28.12.2026): KI ohne Gemini (Zweig, noch nicht veröffentlicht)
+## 3.255.0 (28.12.2026): KI ohne Gemini
 - Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt. Essensfotos gehen jetzt an Cloudflare (Ersatz Groq), Fragen und Pläne an Groq oder Cloudflare. Gemini läuft nur noch mit `KI_GEMINI=an` (ki/kern.mjs).
 - Vor dem nächsten Essensfoto fragt die App neu um Zustimmung, weil sich der Empfänger ändert. Datenschutzseite angepasst.
 - Offen: Cloudflare mit echtem Foto ausprobieren (bisher nur nachgestellt).

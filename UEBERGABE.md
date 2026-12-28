@@ -49,7 +49,7 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 
 ## Offen
 Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand (Einzelheiten in doku/app-stores.md):
-- KI ohne Gemini (3.255) liegt fertig auf `claude/project-thread-y488j1`, wartet auf Fabians Ja. Danach live ein echtes Essensfoto prüfen (Funktionslog `ki`: `"von":"cf-foto"`).
+- KI ohne Gemini ist seit 3.255 live (Fabians Ja, 28.12.). Noch ein echtes Essensfoto prüfen (Funktionslog `ki`: `"von":"cf-foto"`).
 - Vor den Stores: Entwicklerkonten anlegen; Impressum klären.
 - Übungen selbst filmen (Liste und Anleitung in doku/filmen.md, vorbereitet 28.12.): Fabian lädt nach Drive Claude/Kraftbuch/Uebungsvideos/Roh. Erstes Video ist die Probe für große Dateien.
 - Android-App in der Firebase-Konsole anlegen (kostenlos), damit die Anmeldung in der App geht. Die App-Hülle liegt in `huelle/` auf dem Zweig `claude/project-thread-pd430k`, nicht auf main.

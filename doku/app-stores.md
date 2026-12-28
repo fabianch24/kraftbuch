@@ -6,7 +6,7 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 | Was | Wozu | Wohin |
 |---|---|---|
 | Klären, ob ein Impressum mit Anschrift nötig ist | Name und Mailadresse stehen seit 3.170 auf der Datenschutzseite | `src/anbieter.json` |
-| KI ohne Gemini veröffentlichen (3.255, gebaut) | Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt | Abschnitt 3 |
+| ~~Gemini~~ erledigt seit 3.255 | Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt | Abschnitt 3 |
 | Entwicklerkonten: Apple 99 $ im Jahr, Google 25 $ einmalig | ohne Konto keine Veröffentlichung | Abschnitt 7 |
 
 ## 2. Prüfliste
@@ -31,7 +31,7 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 ## 3. Zwei Funde
 **KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen). **Ausnahme: `latziehen.mp4` und `trizeps-kabel.mp4` (24.12.) sind nur aus Text entstanden, ohne Bild-Vorlage, und dürfen bleiben.** Liste und Ablauf für weitere: doku/uebungsvideos.md.
 
-**Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026, am 28.12.2026 nachgesehen): Wer Nutzern in EU, Schweiz oder Großbritannien eine App anbietet, darf nur den bezahlten Zugang nehmen; außerdem ab 18. Das trifft auch die Webseite schon heute, nicht erst die Stores. Ersatz ab 3.255 gebaut (Zweig `claude/project-thread-y488j1`).
+**Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026, am 28.12.2026 nachgesehen): Wer Nutzern in EU, Schweiz oder Großbritannien eine App anbietet, darf nur den bezahlten Zugang nehmen; außerdem ab 18. Das trifft auch die Webseite schon heute, nicht erst die Stores. Seit 3.255 live ohne Gemini.
 
 **Vergleich (28.12.2026)**
 
