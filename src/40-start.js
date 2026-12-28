@@ -1,5 +1,5 @@
 /* ---------- Start ---------- */
-const VERSION = "3.253.0";
+const VERSION = "3.254.0";
 S.db = standLesen("kb-db", istEintrag) || leereDb();
 standAuffuellen();
 zeitenPruefen(); // ab 3.191: Ausgangsstand für „was hat sich geändert“

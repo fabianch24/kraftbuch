@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.254.0 (28.12.2026): Zwei Karten und eine Tabelle sitzen wieder richtig
+- Die Karten „Leichte Woche“ (Startseite) und „Zusammenlegen“ standen mittig untereinander. Jetzt Zeichen, Text und Knopf nebeneinander.
+- „Muskeln über 12 Wochen“: „Ø“ klebte am letzten Datum.
+
 ## 3.253.0 (28.12.2026): Studien auf Englisch, neue Store-Bilder
 - Auf Englisch stand über jeder Studie noch „Metaanalyse“.
 - `werkzeug/store_bilder.js` macht die Store-Bilder neu: Deutsch und Englisch, mit Überschriften, erfundenen Trainingsdaten, ohne Videos, dazu Titelbild und Symbol für Google.
