@@ -46,7 +46,7 @@ const auf = (p, d) => p.evaluate((x) => { const K = window.__kb; K.S.dialog = x;
 async function zustimmungen(b) {
   const { ctx, p, fehler } = await seite(b, 360, 'dark');
   await auf(p, { art: 'ki' }); await p.fill(k('studien-frage'), 'Wie lange Pause?'); await p.click(k('studien-fragen')); await p.waitForSelector(k('dialog-ki-ok'));
-  ok((await p.evaluate(() => window.__anfragen.length)) === 0 && /Google/.test(await p.textContent(k('dialog-ki-ok'))) && /Groq/.test(await p.textContent(k('dialog-ki-ok'))), 'Vor der ersten KI-Frage: Einwilligung mit Namen der Anbieter, nichts gesendet');
+  ok((await p.evaluate(() => window.__anfragen.length)) === 0 && /Cloudflare/.test(await p.textContent(k('dialog-ki-ok'))) && !/Google|Gemini/.test(await p.textContent(k('dialog-ki-ok'))) && /Groq/.test(await p.textContent(k('dialog-ki-ok'))), 'Vor der ersten KI-Frage: Einwilligung mit Namen der Anbieter, nichts gesendet');
   ok(!(await breit(p)).length, 'KI-Einwilligung passt auf 360 px ' + (await breit(p))); await bild(p, 'ki-ok');
   await p.click(k('ki-ok-nein')); await p.waitForSelector(k('studien-frage'));
   ok((await p.inputValue(k('studien-frage'))) === 'Wie lange Pause?' && (await p.evaluate(() => window.__anfragen.length)) === 0, 'Abgelehnt: Frage bleibt stehen, nichts gesendet');
@@ -55,6 +55,9 @@ async function zustimmungen(b) {
   await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.zeige('mehr', { teil: 'recht' }); }); await p.uncheck(k('ki-schalter'));
   ok((await p.evaluate(() => window.__kb.S.db.einst.kiOk)) === 0, 'Einwilligung in den Einstellungen widerrufen');
   await p.click(k('ki-schalter')); ok(!!(await p.$(k('dialog-ki-ok'))), 'Wieder einschalten fragt erneut'); await p.click(k('ki-ok-nein')); ok(!(await p.isChecked(k('ki-schalter'))), 'Ohne Zustimmung bleibt der Schalter aus');
+  ok(await p.evaluate(() => { const K = window.__kb, E = K.S.db.einst; E.kiOk = 5; delete E.kiFoto; K.S.dialog = null; K.render(); return true; }), 'alte Zustimmung nachgestellt');
+  await p.evaluate(() => window.__kb.essenKiSchaetzenTest()); ok(!!(await p.$(k('dialog-ki-ok'))), 'ab 3.255: alte Zustimmung reicht für Essensfotos nicht, die App fragt neu'); await p.click(k('ki-ok-ja'));
+  ok((await p.evaluate(() => window.__kb.S.db.einst.kiFoto)) === 2, 'Neue Zustimmung gemerkt');
   await p.locator(k('schutz-teil')).scrollIntoViewIfNeeded(); ok(!(await breit(p)).length, 'Einstellungen passen auf 360 px ' + (await breit(p))); await bild(p, 'einstellungen');
   for (const [id, wort] of [['datenschutz', 'Verantwortlich'], ['regeln', 'Melden und blockieren']]) { await p.click(k('zu-' + id)); await p.waitForFunction(([i, w]) => (document.querySelector('[data-k="recht-' + i + '"]') || {}).textContent.includes(w), [id, wort]); ok(!(await breit(p)).length, 'Seite „' + id + '“ in der App ' + (await breit(p))); await bild(p, id); await p.click(k('zurueck')); await p.waitForSelector(k('schutz-teil')); }
   await p.evaluate(() => window.__kb.zeige('feed')); await p.click(k('komm-auf-leaUid123456_1')); await p.fill(k('komm-text-leaUid123456_1'), 'Stark!'); await p.click(k('komm-senden-leaUid123456_1')); await p.waitForSelector(k('dialog-regeln-ok')); await bild(p, 'regeln-ok');

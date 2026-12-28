@@ -22,14 +22,15 @@ function anmeldeHinweis() {
 
 /* Einwilligungen: einst.kiOk (KI) und einst.regelnOk (Feed) = Zeitpunkt oder 0. „weiter“ holt nach, was die Person gerade tun wollte. */
 function zustimmungFragen(art, weiter) { S.dialog = { art, zurueck: S.dialog || undefined, weiter }; render(); return false; }
-function kiDarf(weiter) { return S.db.einst.kiOk ? true : zustimmungFragen("ki-ok", weiter); }
+// ab 3.255: Essensfotos gehen an einen anderen Anbieter. Wer früher zugestimmt hat (ohne kiFoto), wird beim nächsten Foto neu gefragt.
+function kiDarf(weiter, foto) { const E = S.db.einst; return E.kiOk && (!foto || E.kiFoto === 2) ? true : zustimmungFragen("ki-ok", weiter); }
 function feedDarf(weiter) { return S.db.einst.regelnOk ? true : zustimmungFragen("regeln-ok", weiter); }
-function zustimmen(feld) { const D = S.dialog, E = S.db.einst; E[feld] = E.t = jetzt(); sichern(); S.dialog = D.zurueck || null; render(); if (D.weiter) D.weiter(); }
+function zustimmen(feld) { const D = S.dialog, E = S.db.einst; E[feld] = E.t = jetzt(); if (feld === "kiOk") E.kiFoto = 2; sichern(); S.dialog = D.zurueck || null; render(); if (D.weiter) D.weiter(); }
 function kiAusschalten(an) { const E = S.db.einst; E.kiOk = an ? jetzt() : 0; E.t = jetzt(); sichern(); render(); }
 function kiOkDialog(D, zu) {
   return [h("h2", null, "Darf die KI deine Angaben verarbeiten?"),
     h("p", null, "Das Kraftbuch schickt nur das, was du gerade fragst, an eine KI:"),
-    h("ul", { class: "recht-liste" }, h("li", null, "Fragen an die Studien und deinen Trainingsplan an Groq, Cloudflare oder Google (Gemini)"), h("li", null, "Essensfotos mit deiner Notiz an Google (Gemini)")),
+    h("ul", { class: "recht-liste" }, h("li", null, "Fragen an die Studien und deinen Trainingsplan an Groq oder Cloudflare"), h("li", null, "Essensfotos mit deiner Notiz an Cloudflare oder Groq")),
     h("p", { class: "klein leise" }, "Name und E-Mail-Adresse gehen nicht mit. Ohne Zustimmung geht alles andere wie gewohnt. In den Einstellungen kannst du das jederzeit ändern."),
     h("button", { type: "button", class: "text-knopf klein links", "data-k": "ki-ok-mehr", onclick: () => rechtOeffnen("datenschutz") }, "Mehr zum Datenschutz"),
     knopf("Einverstanden", () => zustimmen("kiOk"), "ki-ok-ja", "haupt breit"), knopf("Nein, ohne KI", zu, "ki-ok-nein", "zweit breit")];

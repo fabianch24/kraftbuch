@@ -75,6 +75,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 
 ## KI (`ki/kern.mjs`)
 - Studienfragen antworten immer, ohne Studie aus Trainingswissen (`wissen`), nie erfundene Quellen (`ohneErfundenes`). Studienauswahl über `THEMA_WORT` (neues Studienthema dort eintragen). Neue Server-Meldungen in `src/i18n_fix.json`.
+- Anbieter (seit 3.255): Text Groq, Cloudflare; Fotos nur Modelle mit `foto` (Cloudflare Gemma, Mistral, dann Groq Qwen als Vorschau-Modell). Gemini nur mit `KI_GEMINI=an`, dann Zustimmungstext und Datenschutzseite mit anpassen. Keine Llama-Sehmodelle (Lizenz schließt EU aus).
 - Größe: Studienfragen bleiben unter `ZEICHEN` (Groq: 8.000 Tokens je Minute samt `max`), `passende` kürzt ab der 13. Studie auf die Kurzfassung. Längerer System-Text geht von den Studien ab. Trainingsplan absichtlich nicht gekürzt.
 - Essensfoto: Schritt `essen`. Testfragen ohne App-Schlüssel: `ki_frage` der KI-Zentrale mit demselben System-Text, Fotos mit `bild_ansehen`.
 - Studien: `werkzeug/studien.mjs` (entfernt zurückgezogene Arbeiten). PubMed ist aus der Cloud gesperrt, nicht umgehen.

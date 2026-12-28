@@ -6,7 +6,7 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 | Was | Wozu | Wohin |
 |---|---|---|
 | Klären, ob ein Impressum mit Anschrift nötig ist | Name und Mailadresse stehen seit 3.170 auf der Datenschutzseite | `src/anbieter.json` |
-| Gemini bezahlen oder in der Store-App ohne Gemini | Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt | Abschnitt 3 |
+| KI ohne Gemini veröffentlichen (3.255, gebaut) | Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt | Abschnitt 3 |
 | Entwicklerkonten: Apple 99 $ im Jahr, Google 25 $ einmalig | ohne Konto keine Veröffentlichung | Abschnitt 7 |
 
 ## 2. Prüfliste
@@ -31,7 +31,20 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 ## 3. Zwei Funde
 **KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen). **Ausnahme: `latziehen.mp4` und `trizeps-kabel.mp4` (24.12.) sind nur aus Text entstanden, ohne Bild-Vorlage, und dürfen bleiben.** Liste und Ablauf für weitere: doku/uebungsvideos.md.
 
-**Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026) verlangen für Apps mit Nutzern in EU, Schweiz und Großbritannien den bezahlten Zugang; außerdem darf sich die App damit nicht an Menschen unter 18 richten. Betroffen: Essensfoto immer, Studienfragen und Plan-Rückmeldung nur als Ersatz hinter Groq und Cloudflare. Wege: bezahlter Schlüssel, oder Essensfoto in der Store-App weglassen und Gemini aus der Reihenfolge in `ki/kern.mjs` nehmen.
+**Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026, am 28.12.2026 nachgesehen): Wer Nutzern in EU, Schweiz oder Großbritannien eine App anbietet, darf nur den bezahlten Zugang nehmen; außerdem ab 18. Das trifft auch die Webseite schon heute, nicht erst die Stores. Ersatz ab 3.255 gebaut (Zweig `claude/project-thread-y488j1`).
+
+**Vergleich (28.12.2026)**
+
+| Weg | Für EU erlaubt, Training, Speicherung | Gratis-Grenze | Fotos |
+|---|---|---|---|
+| **Cloudflare Workers AI** (empfohlen, Schlüssel da) | ja, kein Training, keine Speicherung über die Anfrage hinaus; Auftragsverarbeitung im Cloudflare-Vertrag (DPA) | 10.000 Neuronen am Tag für alle zusammen: geschätzt 250 bis 600 Fotos oder rund 30 Studienfragen; mehr nur mit Workers Paid (ab 5 Dollar im Monat) | ja (Gemma 4, Mistral Small 3.1) |
+| Groq (Schlüssel da) | ja, kein Training ohne Erlaubnis, nur Speicherung zum Betrieb; DPA eingeschlossen; Konto ab 18 | je Modell 8.000 Tokens je Minute, Tagesgrenze im Groq-Konto | nur Qwen 3.8 27B |
+| Mistral | Gratis-Zugang trainiert mit den Daten, solange man nicht abschaltet; neues Konto nötig | nicht geprüft | ja |
+| Gemini bezahlt | ja, kein Training; App dann ab 18 | keine feste | ja |
+
+Gemini bezahlt (3.5 Flash-Lite, 0,30 Dollar je Million Eingabe, 2,50 je Million Ausgabe): etwa 0,2 Cent je Foto, 0,4 Cent je Studienfrage. Bei 3 Fotos am Tag rund 15 bis 20 Cent je Nutzer und Monat.
+
+Quellen: [Groq-Vertrag](https://console.groq.com/docs/legal/services-agreement), [Groq Bilder](https://console.groq.com/docs/vision), [Groq Grenzen](https://console.groq.com/docs/rate-limits), [Cloudflare Daten](https://developers.cloudflare.com/workers-ai/platform/data-usage/), [Cloudflare Preise](https://developers.cloudflare.com/workers-ai/platform/pricing/), [Cloudflare DPA](https://www.cloudflare.com/cloudflare-customer-dpa/), [Mistral Training](https://help.mistral.ai/en/articles/347617-do-you-use-my-user-data-to-train-your-artificial-intelligence-models), [Gemini Preise](https://ai.google.dev/gemini-api/docs/pricing).
 
 ## 4. Firestore-Regeln (veröffentlicht am 24.12.2026)
 `firestore.rules` ist seit dem 24.12.2026, 12:19 Uhr, in fabians-kraftbuch veröffentlicht, Text gleich wie im Repo (Prüfsumme verglichen). „Konto löschen“ ist seit 3.166.0 an (`kontoLoeschen` in `src/anbieter.json`). Offen: einmal mit einem Testkonto löschen und in der Konsole nachsehen, dass nichts übrig ist.
@@ -141,7 +154,7 @@ Kein Tracking. Alles Folgende ist mit der Person verknüpft und dient nur der Ap
 - Weitergabe: nein. Firebase, Netlify und die KI-Anbieter arbeiten im Auftrag; vor dem Ausfüllen die Bedingungen von Groq und Cloudflare noch einmal darauf ansehen.
 - Übertragung verschlüsselt: ja. Löschen möglich: ja, mit der Adresse oben.
 - **Erklärung zu Gesundheits-Apps (Pflicht für alle):** „Activity and Fitness“ und „Nutrition and Weight Management“. Kein Medizinprodukt.
-- Werbung: nein. Zielgruppe: ab 18, solange Gemini benutzt wird, sonst ab 16.
+- Werbung: nein. Zielgruppe: ab 16 (ab 18, falls Gemini wieder an ist).
 
 ### Altersfreigabe
 Im Fragebogen angeben: Nutzer können Inhalte teilen (Feed, Kommentare), keine freie Unterhaltung mit Fremden, keine Werbung, KI-Antworten vorhanden, Gesundheits- und Fitnessthemen ja. Sonst überall nein. Die App selbst nennt 16 Jahre; mit Gemini muss es 18 sein (dann auch auf der Datenschutzseite ändern).

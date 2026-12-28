@@ -1168,7 +1168,7 @@ function reserveHinweis(xi, si, r) {
 }
 
 /* ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit aus dem Foto schätzen.
-   Das Foto geht verkleinert (640 px, JPEG) an die eigene KI (Schritt „essen“ in ki/kern.mjs, nur Gemini versteht Bilder).
+   Das Foto geht verkleinert (640 px, JPEG) an die eigene KI (Schritt „essen“ in ki/kern.mjs, seit 3.255 Cloudflare, Ersatz Groq).
    Die Zahlen landen in den Feldern des Blatts und lassen sich vor dem Speichern ändern. Gespeichert in e.makros mit quelle "ki". */
 function kiBildKlein(url) {
   return new Promise((ok, nein) => { const i = new Image(); i.onerror = () => nein(new Error("Bild")); i.onload = () => {
@@ -1179,7 +1179,7 @@ function kiBildKlein(url) {
 }
 async function essenKiSchaetzen(D) {
   if (!S.nutzer || !D.bild || D.kiLaeuft) return;
-  if (!kiDarf(() => essenKiSchaetzen(D))) return; // ab 3.147
+  if (!kiDarf(() => essenKiSchaetzen(D), true)) return; // ab 3.147
   D.kiLaeuft = true; D.kiFehler = null; render();
   try {
     const bild = await kiBildKlein(D.bild), token = await S.nutzer.getIdToken();

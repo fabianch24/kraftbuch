@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.255.0 (28.12.2026): KI ohne Gemini (Zweig, noch nicht veröffentlicht)
+- Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt. Essensfotos gehen jetzt an Cloudflare (Ersatz Groq), Fragen und Pläne an Groq oder Cloudflare. Gemini läuft nur noch mit `KI_GEMINI=an` (ki/kern.mjs).
+- Vor dem nächsten Essensfoto fragt die App neu um Zustimmung, weil sich der Empfänger ändert. Datenschutzseite angepasst.
+- Offen: Cloudflare mit echtem Foto ausprobieren (bisher nur nachgestellt).
+
 ## 3.254.0 (28.12.2026): Zwei Karten und eine Tabelle sitzen wieder richtig
 - Die Karten „Leichte Woche“ (Startseite) und „Zusammenlegen“ standen mittig untereinander. Jetzt Zeichen, Text und Knopf nebeneinander.
 - „Muskeln über 12 Wochen“: „Ø“ klebte am letzten Datum.
