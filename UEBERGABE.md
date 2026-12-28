@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 26.12.2026, Version 3.243.0)
+# Übergabe Kraftbuch (Stand 28.12.2026, Version 3.251.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -45,6 +45,7 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 - Startanimation (Fabian: „sowas will ich jetzt für kraftbuch noch haben“): einfarbige Silhouette wie in Sideout, keine Comicfiguren („zu KI-haft“).
 - Ältere Trainings zählen beim bewegten Gewicht wie neue (Fabian: „Ja“).
 - Kein bezahlter Veo-Schlüssel, keine Videos mit Kosten (14.12.).
+- Zweites Konto auf einem Gerät: Die App fragt, „Getrennt halten“ löscht nichts (Fabian ließ Claude entscheiden, 26.12.; seit 3.247, Lücken zu seit 3.251).
 
 ## Offen
 Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand (Einzelheiten in doku/app-stores.md):
