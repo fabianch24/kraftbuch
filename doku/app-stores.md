@@ -44,7 +44,7 @@ Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungs
 - **Name (bis 30):** Kraftbuch: Trainingstagebuch (28 Zeichen). Vorher prüfen, ob der Name frei ist.
 - **Untertitel, nur Apple (bis 30):** Krafttraining, Plan, Studien (28)
 - **Kurzbeschreibung, nur Google (bis 80):** Sätze eintragen, Plan erstellen, Fortschritt sehen. Ohne Werbung. (65)
-- **Werbetext, nur Apple (bis 170):** Trag deine Sätze ein, und das Kraftbuch schlägt dir das nächste Gewicht vor. Plan nach deinen Tagen, 700 Übungen mit Bildern und Studien, einfach erklärt. (154)
+- **Werbetext, nur Apple (bis 170):** Trag deine Sätze ein, und das Kraftbuch schlägt dir das nächste Gewicht vor. Plan nach deinen Tagen, 700 Übungen erklärt und Studien in einfachen Worten. (153)
 - **Schlüsselwörter, nur Apple (bis 100, Komma ohne Leerzeichen):** `gym,fitness,muskelaufbau,workout,hantel,sätze,wiederholungen,trainingsplan,tracker,bankdrücken` (94)
 - **Kategorie:** Gesundheit und Fitness. **Preis:** kostenlos. **Sprachen:** Deutsch, Englisch.
 - **Datenschutz:** https://fabians-kraftbuch.netlify.app/datenschutz.html
@@ -60,29 +60,74 @@ Was die Regeln ändern: Freund wird man nur noch mit dem Code aus dem Einladungs
 > • Sätze mit einem Tipp abhaken, das letzte Mal steht daneben
 > • Vorschlag für das nächste Gewicht, passend dazu, wie viele Wiederholungen noch gegangen wären
 > • Pausenuhr, Aufwärmsätze und Scheibenrechner
+> • Supersätze, Dropsätze, Pyramiden und leichte Wochen
+> • Auf Wunsch auch Läufe eintragen: Strecke, Zeit, Puls
 >
 > PLANEN
 > • Trainingsplan nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln
-> • Über 700 Übungen mit Bildern, Anleitung und Tipps
+> • Über 700 Übungen mit Anleitung und Tipps, fast alle mit Bildern
 > • Eigene Übungen und Vorlagen, als Link an andere verschicken
 > • Wechsel von Strong oder Hevy: dein Verlauf kommt mit
 >
 > FORTSCHRITT
 > • Nach jedem Training: letztes Mal und heute im Vergleich
-> • Rekorde, Kurven und Sätze je Muskel und Woche
-> • Körpergewicht, Körpermaße und Fortschrittsfotos, die Fotos bleiben auf deinem Gerät
+> • Rekorde, Kurven und Sätze je Muskel und Woche auf der Muskelkarte
+> • Dein Jahresrückblick
+> • Körpergewicht, Körpermaße und Fortschrittsfotos. Die Fotos bleiben auf deinem Gerät, außer du postest selbst eines
 >
 > VERSTEHEN
 > • Große Studien zu Kraft und Muskelaufbau, einfach erklärt und mit Quelle
 >
 > MIT FREUNDEN
-> • Trainings teilen und kommentieren, nur mit Leuten, die du einlädst
+> • Trainings und Fotos teilen und kommentieren, nur mit Leuten, die du einlädst
 >
 > Ohne Werbung, ohne Tracking, auch ohne Konto und ohne Netz nutzbar. Mit Anmeldung sind deine Daten gesichert und auf allen Geräten gleich.
 >
 > Das Kraftbuch ersetzt keinen ärztlichen Rat. Bei Schmerzen oder Erkrankungen sprich vor dem Training mit einem Arzt.
 
 Fällt das Essensfoto nicht weg, unter FORTSCHRITT ergänzen: „Mahlzeiten mit Kalorien und Eiweiß, auf Wunsch per Foto geschätzt“.
+
+### Englisch
+- **Name:** Kraftbuch: Workout Log
+- **Subtitle (Apple):** Strength, plans, research
+- **Short description (Google):** Log your sets, build a plan, see your progress. No ads.
+- **Promotional text (Apple):** Log your sets and Kraftbuch suggests your next weight. A plan that fits your week, 700+ exercises explained and research in plain words.
+- **Keywords (Apple):** `gym,fitness,muscle,workout,weightlifting,barbell,sets,reps,planner,tracker,bench press`
+
+**Description:**
+
+> Kraftbuch is your strength training log. You enter weight and reps, the app does the rest.
+>
+> TRAIN
+> • Tick off sets with one tap, last time is right next to it
+> • A suggestion for your next weight, based on how many reps you had left
+> • Rest timer, warm-up sets and plate calculator
+> • Supersets, drop sets, pyramids and deload weeks
+> • Runs too, if you like: distance, time, heart rate
+>
+> PLAN
+> • A training plan that fits your days and your time, dumbbells only if you want
+> • 700+ exercises with instructions and tips, nearly all with pictures
+> • Your own exercises and templates, shared as a link
+> • Coming from Strong or Hevy: your history comes with you
+>
+> PROGRESS
+> • After every workout: last time and today side by side
+> • Records, charts and weekly sets per muscle on the muscle map
+> • Your year in review
+> • Body weight, measurements and progress photos. Photos stay on your device unless you post one yourself
+>
+> UNDERSTAND
+> • Major studies on strength and muscle growth, explained simply, with source
+>
+> WITH FRIENDS
+> • Share and comment on workouts and photos, only with people you invite
+>
+> No ads, no tracking, works without an account and offline. Sign in to back up your data and keep your devices in sync.
+>
+> Kraftbuch does not replace medical advice. If you have pain or a medical condition, talk to a doctor before training.
+
+If the food photo stays, add under PROGRESS: “Meals with calories and protein, estimated from a photo if you like”.
 
 ### Datenangaben Apple („App-Datenschutz“)
 Kein Tracking. Alles Folgende ist mit der Person verknüpft und dient nur der App-Funktion:
@@ -106,15 +151,15 @@ Im Fragebogen angeben: Nutzer können Inhalte teilen (Feed, Kommentare), keine f
 > Demo account: [E-Mail und Passwort eines eigens angelegten Testkontos, das mit einem zweiten Testkonto befreundet ist]
 > User content: friends join only through a personal invite link. Report or block: three dots on a post, long press on a comment, or the person's profile. Reports reach us by e-mail and are handled within 24 hours. A word filter checks posts and comments.
 > AI: the app asks for permission before anything is sent and names the providers. It can be turned off in Settings.
-> Account deletion: Profile > Settings > Datenschutz und Regeln > Konto löschen.
+> Account deletion: Profile > Settings > Privacy and rules > Delete account.
 > Health: training advice links to published meta-analyses. The app gives no medical advice.
 
 Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicherer ist ein Testkonto über E-Mail und Passwort in Firebase (Änderung an der Anmeldung, braucht Fabians Ja).
 
 ## 6. Bilder
-`python3 bauen.py && node werkzeug/store_bilder.js` macht in rund 10 Sekunden je 7 Bilder in allen Größen nach `store-bilder/`. Vor dem Hochladen ansehen: Die Gewichte stammen aus dem Strong-Export in den Testdaten.
+`python3 bauen.py && node werkzeug/store_bilder.js` macht in gut einer Minute je 8 Bilder mit Überschrift in allen Größen nach `store-bilder/de` und `store-bilder/en`, dazu Titelbild und Symbol für Google. Name, Trainings und Gewichte darin sind erfunden. Videos sind ausgeblendet, es bleiben die Übungsbilder. Vor dem Hochladen ansehen (Stand 3.253).
 - Apple: iPhone 1206×2622 (Pflicht) und 1320×2868, iPad 2064×2752 (nur wenn die App auch fürs iPad angeboten wird), ohne Transparenz, bis 10 je Größe. Ab April 2027 kommt für neue Bauwerkzeuge (iOS 27.1) das iPhone Duo dazu.
-- Google: 1080×2160, mindestens 2, besser 4 bis 8. Dazu Symbol 512×512 und ein Titelbild 1024×500 (**fehlt noch**).
+- Google: 1080×2160, mindestens 2, besser 4 bis 8. Dazu Symbol 512×512 und ein Titelbild 1024×500 (macht das Skript).
 - Symbol 1024×1024 ohne Transparenz: `symbol.png` ist fertig.
 
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).

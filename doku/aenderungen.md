@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.253.0 (28.12.2026): Studien auf Englisch, neue Store-Bilder
+- Auf Englisch stand über jeder Studie noch „Metaanalyse“.
+- `werkzeug/store_bilder.js` macht die Store-Bilder neu: Deutsch und Englisch, mit Überschriften, erfundenen Trainingsdaten, ohne Videos, dazu Titelbild und Symbol für Google.
+
 ## 3.252.0 (28.12.2026): Feed und Freundesprofile robuster, Hinweis zu alten Freunden stimmt wieder
 - Unvollständige Angaben von Freunden (Wochenstand, Beiträge) werden beim Laden in Form gebracht, der Rest der Seite bleibt stehen. Gilt auch für den Zwischenspeicher auf dem Gerät (tests/schutz_test.js, `freundesDaten`).
 - Übernahme aus dem alten Konto: Die Karte sagt jetzt, dass man sich mit Freunden über einen Einladungslink neu verbindet, mit Knopf dafür.
