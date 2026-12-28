@@ -136,13 +136,16 @@ async function kontoLoeschen(D) {
     await kontoDatenLoeschen(FB.fs, FB.db, u.uid);
     await FB.au.deleteUser(u);
   } catch (e) { S.kontoWeg = false; D.laeuft = false; D.fehler = "Das Löschen ist nicht fertig geworden. Bist du online? Tippe noch einmal auf „Konto löschen“."; return render(); }
+  const { [u.uid]: meins, ...andere } = ls.get("kb-beiseite", {}), nochWer = Object.keys(andere).length > 0; // ab 3.251: getrennt gehaltene Trainings anderer Konten bleiben, auch ihre Fotos
   if (D.lokal) {
-    try { const db = await fotoDb(); await new Promise((ok, nein) => { const tx = db.transaction("fotos", "readwrite"); tx.objectStore("fotos").clear(); tx.oncomplete = ok; tx.onerror = nein; }); } catch (e) { /* keine Fotos */ }
-    for (const sp of [localStorage, sessionStorage]) for (const k of Object.keys(sp)) if (k.startsWith("kb-")) sp.removeItem(k);
-    S.db = leereDb(); S.aktiv = null; FOTOS.clear();
-  } else for (const k of ["kb-schutz", "kb-komm", "kb-feedsicht", "kb-fotos-oben", "kb-gesichert"]) ls.del(k);
+    const bleibt = new Set(Object.values(andere).flatMap((a) => [...Object.keys(a.db.essen || {}), ...Object.keys(a.db.koerper || {}).map((id) => "koerperbild-" + id)]));
+    try { const db = await fotoDb(); await new Promise((ok, nein) => { const tx = db.transaction("fotos", "readwrite"), st = tx.objectStore("fotos"), r = st.getAllKeys(); r.onsuccess = () => { for (const id of r.result) if (!bleibt.has(id)) st.delete(id); }; tx.oncomplete = ok; tx.onerror = nein; }); } catch (e) { /* keine Fotos */ }
+    for (const sp of [localStorage, sessionStorage]) for (const k of Object.keys(sp)) if (k.startsWith("kb-") && !(k === "kb-beiseite" && nochWer)) sp.removeItem(k);
+    if (meins && nochWer) ls.set("kb-beiseite", andere);
+    S.db = leereDb(); S.aktiv = null; S.konto = ""; FOTOS.clear();
+  } else for (const k of ["kb-schutz", "kb-komm", "kb-feedsicht", "kb-stark", "kb-fotos-oben", "kb-gesichert"]) ls.del(k);
   S.nutzer = S.schutz = S.feed = S.freunde = null; S.komm = {}; S.offen = new Set(); S.mt = {}; S.gymLetzter = null; S.kontoWeg = false; S.dialog = null;
-  S.hinweis = "Dein Konto ist gelöscht." + (D.lokal ? "" : " Deine Trainings auf diesem Gerät sind noch da."); zeige("training");
+  S.hinweis = "Dein Konto ist gelöscht." + (!D.lokal ? " Deine Trainings auf diesem Gerät sind noch da." : nochWer ? " Die Trainings des anderen Kontos auf diesem Gerät sind noch da." : ""); zeige("training");
 }
 
 /* Einstellungen: Datenschutz und Konto */

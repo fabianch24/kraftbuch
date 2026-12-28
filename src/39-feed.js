@@ -12,15 +12,55 @@ async function sichtListe() {
   const l = ((S.freunde && S.freunde.liste) || []).map((x) => x.uid).filter(Boolean);
   return [S.nutzer.uid, ...[...new Set(l)].sort()].slice(0, 300);
 }
-async function feedSichtAbgleich() {
-  if (!S.nutzer || S.kontoWeg || !FB.fs || !S.freunde || S.freunde.fehler) return;
-  const soll = [S.nutzer.uid, ...[...new Set(S.freunde.liste.map((x) => x.uid).filter(Boolean))].sort()].slice(0, 300), schluessel = S.nutzer.uid + ":" + soll.join(",");
+// ab 3.237: geht alle eigenen Beiträge durch (seitenweise, wegen der Fotos darin) und nacheinander, damit ein älterer Lauf nie einen neueren überschreibt.
+// Bricht er ab (kein Netz, Liste ändert sich), bleibt kb-feedsicht alt und das nächste Laden der Freunde holt es nach.
+let sichtLauf = Promise.resolve();
+function feedSichtAbgleich() { return (sichtLauf = sichtLauf.then(sichtAbgleichen)); }
+const SICHT_SEITE = 20;
+function sichtSoll() {
+  if (!S.nutzer || S.kontoWeg || !FB.fs || !S.freunde || !S.freunde.t || S.freunde.fehler) return null;
+  return [S.nutzer.uid, ...[...new Set(S.freunde.liste.map((x) => x.uid).filter(Boolean))].sort()].slice(0, 300);
+}
+async function sichtAbgleichen() {
+  const soll = sichtSoll(); if (!soll) return;
+  const ich = soll[0], text = JSON.stringify(soll), schluessel = "alle:" + ich + ":" + soll.join(","), gilt = () => JSON.stringify(sichtSoll()) === text;
   if (ls.get("kb-feedsicht", "") === schluessel) return;
   try {
-    const snap = await FB.fs.getDocs(FB.fs.query(FB.fs.collection(FB.db, FEED), FB.fs.where("uid", "==", S.nutzer.uid), FB.fs.limit(FEED_MAX)));
-    for (const d of snap.docs) if (JSON.stringify(d.data().sicht || []) !== JSON.stringify(soll)) await FB.fs.updateDoc(feedDok(d.id), { sicht: soll });
-    ls.set("kb-feedsicht", schluessel);
+    for (let letzter = null; ;) {
+      const snap = await FB.fs.getDocs(FB.fs.query(FB.fs.collection(FB.db, FEED), FB.fs.where("uid", "==", ich), ...(letzter ? [FB.fs.startAfter(letzter)] : []), FB.fs.limit(SICHT_SEITE)));
+      for (const d of snap.docs) { if (!gilt()) return; if (JSON.stringify(d.data().sicht || []) !== text) await FB.fs.updateDoc(feedDok(d.id), { sicht: soll }); }
+      if (snap.docs.length < SICHT_SEITE) break; letzter = snap.docs[snap.docs.length - 1];
+    }
+    if (gilt()) ls.set("kb-feedsicht", schluessel);
   } catch (e) { /* nächstes Mal */ }
+}
+// ab 3.237: Im Feed stehen nur eigene Beiträge und die von Freunden. Ist jemand noch nicht in der Liste (gerade erst verbunden), wird sie einmal frisch geholt.
+const vonFreund = (p) => p.uid === S.nutzer.uid || ((S.freunde || {}).liste || []).some((x) => x.uid === p.uid);
+async function nurFreunde(posts) {
+  if (!S.freunde || !Array.isArray(S.freunde.liste)) { const c = cacheHolen("kb-freunde"); if (c) S.freunde = { liste: c, t: 0 }; }
+  if (!posts.every(vonFreund) && (!S.freunde || S.freunde.fehler || jetzt() - S.freunde.t > 5000)) await freundeLaden();
+  return S.nutzer ? posts.filter(vonFreund) : [];
+}
+// ab 3.237: „Stark“ auf fremden Beiträgen steht auch privat bei einem selbst (nutzer/<uid>/daten/kommentare, Feld stark), damit „Konto löschen“ es überall findet
+function starkMerken(ids, weg) {
+  return FB.fs.setDoc(FB.fs.doc(FB.db, "nutzer", S.nutzer.uid, "daten", "kommentare"), { stark: weg ? FB.fs.arrayRemove(...ids) : FB.fs.arrayUnion(...ids) }, { merge: true });
+}
+function starkNachtragen(posts) { // was vor dieser Version schon „Stark“ war
+  const ich = S.nutzer.uid, ids = posts.filter((p) => p.uid !== ich && (p.likes || []).includes(ich)).map((p) => p.id).sort(), stand = ich + ":" + ids.join(",");
+  if (!ids.length || S.kontoWeg || ls.get("kb-stark", "") === stand) return;
+  starkMerken(ids).then(() => ls.set("kb-stark", stand), () => {});
+}
+// ab 3.237: ein Beitrag geht immer samt Kommentaren. Ohne Netz wartet das, bis wieder eins da ist (sonst sähe die Liste der Kommentare leer aus).
+async function beitragLoeschen(id) {
+  const ich = S.nutzer.uid, holen = FB.fs.getDocsFromServer || FB.fs.getDocs; let docs = [];
+  for (;;) {
+    if (!S.nutzer || S.nutzer.uid !== ich) throw new Error("abgemeldet");
+    try { docs = (await holen(FB.fs.query(kommSammlung(id)))).docs; break; }
+    catch (e) { if (verweigert(e)) break; if (!/unavailable|offline|network/i.test(String((e && e.code) || "") + String((e && e.message) || ""))) throw e; }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  await Promise.all(docs.map((k) => FB.fs.deleteDoc(FB.fs.doc(FB.db, FEED, id, "kommentare", k.id))));
+  await FB.fs.deleteDoc(feedDok(id));
 }
 const feedDok = (id) => FB.fs.doc(FB.db, FEED, id);
 // ab 3.227: Ohne Netz meldet Firestore ein Speichern erst, wenn wieder eins da ist. Vorher blieb „Wird gepostet …“ oder die Löschfrage stehen.
@@ -89,6 +129,13 @@ async function feedSchreiben(id, post) {
     await FB.fs.setDoc(feedDok(id), alt);
   }
 }
+// ab 3.250 (Fabian: „die Fortschrittsfotos auch in den Feed posten“): nur das eine angetippte Foto geht online, mit seinem Datum. Gewicht und die anderen Fotos bleiben privat.
+const fotoEintrag = (id) => { const e = String(id).startsWith("bild-") && S.db.koerper[id]; return e && !e.weg && e.bild ? e : null; };
+function fotoPostVon(e, text, bild) {
+  const d = { uid: S.nutzer.uid, name: meinName(), t: jetzt(), titel: "Fortschrittsfoto", tr: String(e.id).slice(0, 40), uebungen: [datumText(e.datum)], bild };
+  const t = String(text || "").trim().slice(0, 500); if (t) d.text = t;
+  return d;
+}
 const postBegleitet = (p, uid) => (p.begl || []).includes(uid); // Beitrag, in dem diese Person markiert ist
 // ab 3.111: Makros einer Mahlzeit als Leiste unten ins Foto zeichnen (so sind sie auf dem Bild, auch beim Teilen und im Profilraster)
 async function makrosAufBild(bild, mak) {
@@ -129,13 +176,13 @@ function postZusatz(p, ich) {
     makros.length ? h("span", { class: "klein leise", "data-k": "post-makros-" + p.id }, makros.join(" · ")) : null);
 }
 async function feedPosten(D) {
-  const tr = S.db.trainings[D.id], lauf = tr ? null : laufEintrag(D.id);
-  if (!(tr || lauf) || !S.nutzer || !FB.fs || D.laeuft) return;
+  const tr = S.db.trainings[D.id], lauf = tr ? null : laufEintrag(D.id), foto = tr || lauf ? null : fotoEintrag(D.id), fotoDaten = foto ? koerperBild(foto.id) : null;
+  if (!(tr || lauf || fotoDaten) || !S.nutzer || !FB.fs || D.laeuft) return;
   if (!feedDarf(() => feedPosten(D))) return; // ab 3.147: Regeln und Wortfilter
   if (unzulaessig(D.text, tr && tr.name, meinName())) { D.fehler = FILTER_TEXT; return render(); }
   D.laeuft = true; render();
   try {
-    const id = S.nutzer.uid + "_" + (tr || lauf).id, post = tr ? postVon(tr, D.text, D.bild) : laufPostVon(lauf, D.text, D.bild);
+    const id = S.nutzer.uid + "_" + (tr || lauf || foto).id, post = tr ? postVon(tr, D.text, D.bild) : lauf ? laufPostVon(lauf, D.text, D.bild) : fotoPostVon(foto, D.text, fotoDaten);
     const da = await baldDa((async () => {
       post.sicht = await sichtListe();
       // ab 3.141: erneutes Posten ersetzt den Beitrag, „Stark“, Foto und Text von vorher bleiben (nichts Neues gewählt)
@@ -163,13 +210,13 @@ async function feedLaden(mehr, erzwingen) {
     try {
       const snap = await FB.fs.getDocs(FB.fs.query(FB.fs.collection(FB.db, FEED), FB.fs.where("sicht", "array-contains", S.nutzer.uid), FB.fs.limit(FEED_MAX)));
       if (!S.schutz) await schutzLaden();
-      const posts = snap.docs.map((x) => ({ id: x.id, ...x.data() })).filter(sichtbar).sort((a, b) => (b.t || 0) - (a.t || 0));
+      const posts = (await nurFreunde(snap.docs.map((x) => ({ id: x.id, ...x.data() })).filter(sichtbar))).sort((a, b) => (b.t || 0) - (a.t || 0));
       // Kommentare höchstens 0,8 s abwarten, danach erscheinen die Posts trotzdem und die Kommentare kommen nach (ab 3.27.2, Fabian: „hat teilweise sehr lange geladen“)
       const komm = kommVorladen(posts.slice(0, zeigen), true); let spaet = false;
       await Promise.race([komm, new Promise((r) => setTimeout(() => { spaet = true; r(); }, 800))]);
       if (spaet) komm.then(() => { if (["feed", "profil", "freund"].includes(S.ansicht)) renderLeise(); });
-      S.feed = { posts, zeigen, t: jetzt() };
-      S.feedRegeln = true; postBilderMerken(posts.slice(0, 30));
+      S.feed = { posts, zeigen, t: jetzt() - ((S.freunde || {}).fehler ? 50000 : 0) }; // Freundesliste gerade nicht da: bald noch einmal
+      starkNachtragen(posts); S.feedRegeln = true; postBilderMerken(posts.slice(0, 30));
     } catch (e) {
       if (verweigert(e)) S.feedRegeln = false;
       S.feed = { posts: S.feed ? S.feed.posts : [], zeigen, t: jetzt() - 50000, fehler: !verweigert(e) }; // ab 3.25: nach 10 Sekunden neu versuchen, alte Posts bleiben stehen
@@ -181,7 +228,7 @@ async function feedLaden(mehr, erzwingen) {
 async function feedLoeschen(id) {
   S.dialog = null; render();
   try {
-    const da = await baldDa(FB.fs.deleteDoc(feedDok(id)));
+    const da = await baldDa(beitragLoeschen(id));
     if (S.feed) { S.feed.posts = S.feed.posts.filter((p) => p.id !== id); postBilderMerken(S.feed.posts.slice(0, 30)); }
     S.hinweis = da ? "Post gelöscht." : spaeterText("Gelöscht wird, sobald es wieder reicht.", "It will be deleted as soon as it improves.");
   }
@@ -191,7 +238,7 @@ async function feedLoeschen(id) {
 async function feedStark(p) {
   const ich = S.nutzer.uid, an = (p.likes || []).includes(ich);
   p.likes = an ? (p.likes || []).filter((u) => u !== ich) : [...(p.likes || []), ich]; render();
-  try { await FB.fs.updateDoc(feedDok(p.id), { likes: an ? FB.fs.arrayRemove(ich) : FB.fs.arrayUnion(ich) }); }
+  try { await FB.fs.updateDoc(feedDok(p.id), { likes: an ? FB.fs.arrayRemove(ich) : FB.fs.arrayUnion(ich) }); starkMerken([p.id], an).catch(() => {}); }
   catch (e) { p.likes = an ? [...p.likes, ich] : p.likes.filter((u) => u !== ich); S.hinweis = "Das hat nicht geklappt."; render(); }
 }
 // Kommentare (ab 3.17, Fabian: „im Kraftbuch-Feed soll man frei kommentieren“): feed/<post>/kommentare/<uid>_<zeit> mit uid, name, t, text (bis 300 Zeichen).
@@ -302,29 +349,29 @@ function postBild(id, bild, alt) {
 }
 function postKarte(p) {
   const mein = S.nutzer && p.uid === S.nutzer.uid, likes = p.likes || [], an = S.nutzer && likes.includes(S.nutzer.uid);
-  const bild = typeof p.bild === "string" && p.bild.startsWith("data:image/") ? p.bild : null, essen = String(p.tr || "").startsWith("essen-"), lauf = String(p.tr || "").startsWith("lauf-"); // ab 3.23 auch Mahlzeiten, ab 3.139 Läufe
+  const bild = typeof p.bild === "string" && p.bild.startsWith("data:image/") ? p.bild : null, essen = String(p.tr || "").startsWith("essen-"), lauf = String(p.tr || "").startsWith("lauf-"), foto = String(p.tr || "").startsWith("bild-"); // ab 3.23 auch Mahlzeiten, ab 3.139 Läufe, ab 3.250 Fortschrittsfotos
   const K = S.komm[p.id], n = K && K.liste ? K.liste.length : 0;
   const werte = [p.dauer != null ? [dauerText(p.dauer * 60000), "Dauer"] : null, p.saetze != null ? [String(p.saetze), p.saetze === 1 ? "Satz" : "Sätze"] : null, p.kg ? [kgText(p.kg), "kg bewegt"] : null].filter(Boolean);
   const zahlTeil = (wort, z) => [h("span", { class: "sr" }, wort + (z ? " · " : "")), z ? h("span", { class: "zahl" }, String(z)) : null];
   return h("article", { class: "post", "data-k": "post-" + p.id },
     h("div", { class: "post-kopf" }, h("button", { type: "button", class: "post-avatar", "aria-label": "Profil von " + (p.name || "jemandem"), onclick: () => (mein ? zeige("profil") : zeige("freund", { id: p.uid })) }, avatarVon(p.name, null, p.uid)),
-      h("div", { class: "dehn post-wer" }, h("strong", { translate: "no" }, p.name || "Jemand"), h("span", { class: "klein leise" }, essen ? h("span", { "data-k": "post-essen-" + p.id }, "Mahlzeit · ") : lauf ? h("span", { "data-k": "post-lauf-" + p.id }, "Lauf · ") : null, feedZeit(p.t || 0))),
+      h("div", { class: "dehn post-wer" }, h("strong", { translate: "no" }, p.name || "Jemand"), h("span", { class: "klein leise" }, essen ? h("span", { "data-k": "post-essen-" + p.id }, "Mahlzeit · ") : lauf ? h("span", { "data-k": "post-lauf-" + p.id }, "Lauf · ") : foto ? h("span", { "data-k": "post-foto-" + p.id }, "Fortschritt · ") : null, feedZeit(p.t || 0))),
       mein ? h("button", { type: "button", class: "symbol-knopf leise", "data-k": "post-menue-" + p.id, "aria-label": "Mehr zum Post",
         onclick: () => { S.dialog = { art: "aktion", aktionen: [["Löschen", () => { S.dialog = { art: "aktion", titel: "Post löschen? Er verschwindet auch bei deinen Freunden.", aktionen: [["Löschen", () => feedLoeschen(p.id), "post-loeschen-ja", true]] }; render(); }, "post-loeschen-" + p.id, true]] }; render(); } }, ic("punkte"))
         : S.nutzer ? h("button", { type: "button", class: "symbol-knopf leise", "data-k": "post-menue-" + p.id, "aria-label": "Mehr zum Post",
           onclick: () => { S.dialog = { art: "aktion", aktionen: fremdAktionen({ art: "beitrag", id: p.id, uid: p.uid, name: p.name, text: [p.titel, p.text].filter(Boolean).join(": ") }) }; render(); } }, ic("punkte")) : null),
-    bild ? postBild(p.id, bild, (essen ? "Foto vom Essen von " : lauf ? "Foto vom Lauf von " : "Foto zum Training von ") + (p.name || "jemandem"))
+    bild ? postBild(p.id, bild, (essen ? "Foto vom Essen von " : lauf ? "Foto vom Lauf von " : foto ? "Fortschrittsfoto von " : "Foto zum Training von ") + (p.name || "jemandem"))
       : p.bildIdb ? h("div", { class: "post-bild platzhalter", "aria-hidden": "true" })
-      : h("div", { class: "post-tafel" }, h("span", { class: "klein leise" }, essen ? "Mahlzeit" : lauf ? "Lauf" : "Training"), h("strong", { class: "post-tafel-titel", translate: essen || lauf ? null : "no" }, p.titel || "Training"),
+      : h("div", { class: "post-tafel" }, h("span", { class: "klein leise" }, essen ? "Mahlzeit" : lauf ? "Lauf" : "Training"), h("strong", { class: "post-tafel-titel", translate: essen || lauf || foto ? null : "no" }, p.titel || "Training"),
         werte.length ? h("div", { class: "post-tafel-werte" }, werte.map(([z, w]) => h("span", null, h("strong", { class: "zahl" }, z), h("span", { class: "klein leise" }, w)))) : null),
     h("div", { class: "post-aktionen" },
       h("button", { type: "button", class: "symbol-knopf stark-knopf" + (an ? " an" : ""), "data-k": "stark-" + p.id, "aria-pressed": an ? "true" : "false", title: "Stark", disabled: mein ? true : null, onclick: () => feedStark(p) }, ic("flamme"), ...zahlTeil("Stark", likes.length)),
       h("button", { type: "button", class: "symbol-knopf", "data-k": "komm-auf-" + p.id, title: "Kommentieren", onclick: () => kommAuf(p.id) }, ic("blase"), ...zahlTeil("Kommentieren", n))),
     h("div", { class: "post-text-teil" },
-      bild || p.bildIdb ? h("p", { class: "post-titel", translate: essen || lauf ? null : "no" }, h("strong", null, p.titel || "Training"), werte.length ? h("span", { class: "leise" }, " · " + werte.map(([z, w]) => z + " " + w).join(" · ")) : null) : null,
+      bild || p.bildIdb ? h("p", { class: "post-titel", translate: essen || lauf || foto ? null : "no" }, h("strong", null, p.titel || "Training"), werte.length ? h("span", { class: "leise" }, " · " + werte.map(([z, w]) => z + " " + w).join(" · ")) : null) : null,
       p.text ? h("p", { class: "post-text", translate: "no" }, h("strong", null, p.name || "Jemand"), " ", p.text) : null,
       postZusatz(p, S.nutzer && S.nutzer.uid),
-      (p.uebungen || []).length ? h("p", { class: "klein leise" }, p.uebungen.map((u, i) => [i ? " · " : null, h("span", { translate: lauf || appName(u) ? null : "no" }, u)])) : null,
+      (p.uebungen || []).length ? h("p", { class: "klein leise" }, p.uebungen.map((u, i) => [i ? " · " : null, h("span", { translate: lauf || foto || appName(u) ? null : "no" }, u)])) : null,
       kommVorschau(p)));
 }
 // Kopf des Reiters Freunde (ab 3.25): Titel mit zwei Symbolknöpfen (Posten, Einladen), darunter die Reihe mit runden Bildern wie bei Instagram,
@@ -333,10 +380,11 @@ function freundeRing(x) { return x.leer || !x.letztes || !x.letztes.d ? "" : wan
 function zuFreund(uid) { if (uid === "ich" || (S.nutzer && uid === S.nutzer.uid)) zeige("profil"); else zeige("freund", { id: uid }); }
 // Plus im Feed (ab 3.26, Fabian: „beim Feed, wenn man auf das Plus drückt, auch Essen hinzufügen können“): Auswahl wie bei Instagram
 function postenAuswahl() {
-  const letztes = trainingsNeu()[0], lauf = laufListe()[0];
+  const letztes = trainingsNeu()[0], lauf = laufListe()[0], foto = bildListe().pop();
   S.dialog = { art: "aktion", titel: "Was möchtest du posten?", aktionen: [
     letztes ? ["Letztes Training: " + (letztes.name || "Training"), () => { S.dialog = { art: "posten", id: letztes.id }; render(); }, "plus-training"] : null,
     lauf ? ["Letzter Lauf: " + laufTitel(lauf.lauf), () => { S.dialog = { art: "posten", id: lauf.id }; render(); }, "plus-lauf"] : null,
+    foto ? ["Letztes Fortschrittsfoto", () => { S.dialog = { art: "posten", id: foto.id }; render(); }, "plus-foto"] : null,
     ["Essen", () => { S.dialog = { art: "essen", zeit: jetzt(), posten: true }; render(); }, "plus-essen"]].filter(Boolean) };
   render();
 }
@@ -389,8 +437,9 @@ function viewFeed() {
 }
 // Blatt „Im Feed posten“ (Dialog art „posten“, aufgerufen aus der Zusammenfassung, dem Training im Verlauf und dem Feed)
 function postenDialog(D, zu) {
-  const tr = S.db.trainings[D.id], lauf = tr ? null : laufEintrag(D.id); if (!tr && !lauf) return null;
-  if (!S.nutzer) return [h("h2", null, "Im Feed posten"), h("p", { class: "leise", "data-k": "posten-anmelden" }, (HUELLE ? "Melde dich an, dann kannst du " : "Melde dich mit Google an, dann kannst du ") + (lauf ? "deinen Lauf" : "dein Training") + " posten."),
+  const tr = S.db.trainings[D.id], lauf = tr ? null : laufEintrag(D.id), foto = tr || lauf ? null : fotoEintrag(D.id); if (!tr && !lauf && !foto) return null;
+  const fotoDaten = foto ? koerperBild(foto.id) : null, fotoFehlt = foto && FOTOS.get("koerperbild-" + foto.id) === "fehlt";
+  if (!S.nutzer) return [h("h2", null, "Im Feed posten"), h("p", { class: "leise", "data-k": "posten-anmelden" }, (HUELLE ? "Melde dich an, dann kannst du " : "Melde dich mit Google an, dann kannst du ") + (lauf ? "deinen Lauf" : foto ? "dein Foto" : "dein Training") + " posten."),
     anmeldeKnoepfe("posten-zu-mehr", "haupt breit"), knopf("Abbrechen", zu, "posten-zu", "zweit breit")];
   const datei = h("input", { type: "file", accept: "image/*", class: "unsichtbar", "aria-label": "Foto wählen", tabindex: "-1", "data-k": "posten-datei", onchange: async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -401,19 +450,20 @@ function postenDialog(D, zu) {
   const feld = h("textarea", { class: "suche post-feld", "data-k": "posten-text", rows: "3", maxlength: "500", placeholder: "Wie lief's? (freiwillig)", value: D.text || "", oninput: (e) => { D.text = e.target.value; } });
   const schon = ((S.feed || {}).posts || []).some((p) => p.id === S.nutzer.uid + "_" + D.id); // ab 3.143
   return [h("h2", null, "Im Feed posten"),
-    lauf ? h("div", { class: "karte stapel eng" }, h("strong", null, laufTitel(lauf.lauf)),
+    foto ? fotoDaten ? h("img", { class: "post-bild", src: fotoDaten, alt: "Fortschrittsfoto vom " + datumText(foto.datum), "data-k": "posten-vorschau" }) : h("p", { class: "klein leise" }, fotoFehlt ? "Foto liegt auf einem anderen Gerät" : "Foto lädt …")
+    : lauf ? h("div", { class: "karte stapel eng" }, h("strong", null, laufTitel(lauf.lauf)),
       h("span", { class: "klein leise" }, [datumText(lauf.datum), laufSek(lauf.lauf) > 0 ? laufZeitText(laufSek(lauf.lauf)) : "", laufTempo(laufSek(lauf.lauf), laufKm(lauf.lauf))].filter(Boolean).join(" · ")))
     : h("div", { class: "karte stapel eng" }, h("strong", { translate: "no" }, tr.name || "Training"),
       h("span", { class: "klein leise" }, datumText(tr.start) + " · " + dauerText((tr.ende || jetzt()) - tr.start) + " · " + (tr.uebungen.reduce((a, x) => a + x.saetze.filter(zaehlt).length, 0) === 1 ? "1 Satz" : tr.uebungen.reduce((a, x) => a + x.saetze.filter(zaehlt).length, 0) + " Sätze") + " · " + kgText(Math.round(volumen(tr))) + " kg bewegt")),
-    D.bild ? h("div", { class: "stapel eng" }, h("img", { class: "post-bild", src: D.bild, alt: "Gewähltes Foto", "data-k": "posten-vorschau" }),
+    D.bild && !foto ? h("div", { class: "stapel eng" }, h("img", { class: "post-bild", src: D.bild, alt: "Gewähltes Foto", "data-k": "posten-vorschau" }),
       knopf("Foto entfernen", () => { D.bild = null; render(); }, "posten-foto-weg", "text-knopf rot")) : null,
     datei,
-    D.bild ? null : knopf([ic("kamera"), D.bildLaedt ? "Foto wird vorbereitet …" : "Foto hinzufügen (freiwillig)"], () => datei.click(), "posten-foto", "zweit breit"),
+    D.bild || foto ? null : knopf([ic("kamera"), D.bildLaedt ? "Foto wird vorbereitet …" : "Foto hinzufügen (freiwillig)"], () => datei.click(), "posten-foto", "zweit breit"),
     feld,
     D.fehler ? h("p", { class: "klein fehler", "data-k": "posten-fehler" }, D.fehler) : null,
-    h("p", { class: "klein leise" }, "Nur deine Freunde sehen deinen Vornamen, " + (lauf ? "den Lauf (ohne Puls und Notiz)" : "das Training") + " und das Foto."),
+    h("p", { class: "klein leise" }, foto ? "Nur deine Freunde sehen deinen Vornamen und dieses eine Foto. Deine anderen Fortschrittsfotos und dein Gewicht bleiben privat." : "Nur deine Freunde sehen deinen Vornamen, " + (lauf ? "den Lauf (ohne Puls und Notiz)" : "das Training") + " und das Foto."),
     schon ? h("p", { class: "klein", "data-k": "posten-schon" }, "Das steht schon im Feed. Neu posten ersetzt den Beitrag, „Stark“ und Kommentare bleiben.") : null,
-    knopf(D.laeuft ? "Wird gepostet …" : schon ? "Neu posten" : "Posten", () => feedPosten(D), "posten-los", "haupt breit"),
+    foto && !fotoDaten ? null : knopf(D.laeuft ? "Wird gepostet …" : schon ? "Neu posten" : "Posten", () => feedPosten(D), "posten-los", "haupt breit"),
     knopf("Abbrechen", zu, "posten-zu", "zweit breit")];
 }
 Object.assign(ICONS, { blase: "M5 5.5h14A1.5 1.5 0 0 1 20.5 7v8a1.5 1.5 0 0 1-1.5 1.5h-7l-4.5 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5z", bild: "M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11zM4 16l4.5-4.5 4 4 2.5-2.5 5 5M15.5 9.5h.01",

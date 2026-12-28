@@ -410,7 +410,7 @@ function viewPlan() {
       h("section", { class: "karte stapel" }, h("h2", null, "Sätze pro Muskel und Woche"), muskelBalken(mus, {}),
         h("button", { type: "button", class: "text-knopf links", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Was Studien zum Trainingsvolumen sagen")),
       kiPlanTeil(planFuerKi(plan.name, plan.tage, { tage: o.tage, dauer: o.dauer })),
-      h("p", { class: "klein leise" }, "Die Gewichte trägst du beim ersten Training selbst ein. Danach schlägt das Kraftbuch vor, wann du steigerst: erst mehr Wiederholungen, und wenn alle Sätze das obere Ende des Bereichs erreichen, mehr Gewicht.")],
+      h("p", { class: "klein leise" }, "Die Gewichte trägst du beim ersten Training selbst ein. Danach schlägt das Kraftbuch vor, wann du steigerst: erst mehr Wiederholungen, und wenn ein Satz das obere Ende des Bereichs erreicht und die anderen nah dran sind, mehr Gewicht.")],
     h("div", { class: "plan-los stapel eng" },
       aktiverPlan() ? h("p", { class: "klein fehler" }, "Ersetzt deinen Plan „" + aktiverPlan().name + "“.", " ", "Verlauf und Gewichte bleiben.") : null,
       sanftMoeglich() ? h("label", { class: "karte schalter plan-sanft" }, h("span", { class: "dehn stapel eng" }, h("span", null, "Sanft anfangen"), h("span", { class: "mini leise" }, "2 Wochen lang nur 2 Sätze je Übung")),

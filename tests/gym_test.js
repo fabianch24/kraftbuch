@@ -62,12 +62,14 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
 const NEBENTESTS = [
+  ['wischen_test', [], 'Zurückwischen'], // ab 3.243
   ['empfang_test', [], 'ohne und mit totem Netz im Gym'], // ab 3.228
   ['ankommen_test', [], 'Ankommen über einen Link'], // ab 3.225
   ['eigennamen_test', [], 'eigene Namen auf Englisch'], // ab 3.223
   ['rueckgaengig_test', [], 'Gelöschtes zurückholen'], // ab 3.220
   ['eintragen_test', [], 'Sätze eintragen ohne Wischen'], // ab 3.209
   ['sonderfaelle_test', [], 'Supersatz, Dropsatz, Stoppuhr, Tauschen'], // ab 3.217
+  ['loeschen_test', [], 'Alle Sätze einer Übung löschen'], // ab 3.245
   ['zusammenlegen_test', [], 'Übungen zusammenlegen'], // ab 3.186, so läuft es auch vor jedem Veröffentlichen
   ['bedienbar_test', [], 'Tastatur, Vorlesen, große Schrift'], // ab 3.193
   ['sicherung_test', [], 'Sicherung als Datei'], // ab 3.199
@@ -79,6 +81,7 @@ const NEBENTESTS = [
   ['suche_test', [], 'Übungssuche'], // ab 3.198
   ['robust_test', [], 'Störungen und „Problem melden“'], // ab 3.208
   ['abgleich_test', ['12'], 'Abgleich zwischen drei Geräten'], // ab 3.191
+  ['konto_test', [], 'Zweites Konto auf demselben Gerät'], // ab 3.247
 ];
 const ergebnisse = [], laeuft = new Set();
 process.on('exit', () => laeuft.forEach((k) => k.kill()));
@@ -484,7 +487,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   for (const breite of [360, 390]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, breite === 360 ? 'dark' : 'light');
     await p.evaluate(() => {
-      const K = window.__kb, DB = window.__fsDB = {}, jetzt = Date.now();
+      const K = window.__kb, DB = window.__fsDB = {}, jetzt = Date.now(); DB['freundschaften/leaUid123456_ichUid12345'] = { von: 'leaUid123456', an: 'ichUid12345', t: 1 }; // ab 3.237: der Feed zeigt nur Freunde
       for (let i = 0; i < 12; i++) DB['feed/leaUid123456_' + i] = { uid: 'leaUid123456', sicht: ['leaUid123456', 'ichUid12345'], name: 'Lea', t: jetzt - (i + 1) * 3600000, titel: 'Beine ' + i, text: i ? '' : 'Neuer Rekord beim Kreuzheben, mit einem langen Text, der auf schmalen Bildschirmen sauber umbrechen muss.', dauer: 62, saetze: 18, kg: 5400, uebungen: ['Kniebeuge', 'Kreuzheben'], likes: [] };
       const nein = () => { const e = new Error('Missing or insufficient permissions.'); e.code = 'permission-denied'; throw e; };
       K.FB.db = {};
@@ -896,6 +899,9 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(!(await p.$(k('anleitung'))) && !!(await p.$(k('clip'))) && await p.getAttribute('h1 + p .muskel-chip, .kopf .muskel-chip', 'class') !== null, breite + ' px: Übung schon trainiert: Bewegung oben, Anleitung eingeklappt, Gruppe im Akzent-Chip (ab 3.185)');
     ok(await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return y('.rekorde') < y('[data-k="anleitung-auf"]'); }), breite + ' px: Bestwerte stehen vor der Anleitung');
     await p.click(k('anleitung-auf')); await p.waitForSelector(k('anleitung')); ok(await p.locator('[data-k="anleitung"] ol li').count() > 2 && !!(await p.$(k('clip'))) && !!(await p.$(k('muskeln'))) && (await layout(p)).length === 0, breite + ' px: Ein Tipp zeigt Bewegung, ganze Anleitung und Muskeln');
+    for (const id of ['schraeg-brustpresse', 'pullover-maschine', 'belt-squat', 'pendulum-squat']) { // ab 3.241: ohne Bild, aber mit Anleitung
+      await p.evaluate((id) => window.__kb.zeige('uebung', { id }), id); await p.waitForSelector(k('anleitung'));
+      ok(await p.locator('[data-k="anleitung"] ol li').count() >= 4 && (await layout(p)).length === 0, breite + ' px: ' + id + ' hat eine Anleitung'); }
     await p.evaluate(() => window.__kb.zeige('training'));
     ok(!(await p.$(k('erholung'))), breite + ' px: ohne Training in den letzten Tagen keine Erholungs-Karte');
     ok(/7 Trainings liegen nur auf diesem Handy/.test(await p.textContent(k('sicherung-karte'))) && (await layout(p)).length === 0, breite + ' px: Erinnerung an eine Sicherung ohne Anmeldung');
@@ -978,7 +984,13 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(/Als Nächstes: Bankdrücken/.test(await p.textContent(k('timer-naechst'))) && (await layout(p)).length === 0, breite + ' px: Pausenleiste nennt den nächsten Satz ' + (await p.textContent(k('timer-naechst'))));
     await p.evaluate(() => { window.__kb.S.timer = null; window.__kb.S.rirFrage = null; window.__kb.render(); });
     ok(!(await p.$(k('notiz-0-zettel'))) && await p.evaluate(() => /hat/.test(document.querySelector('[data-k="notiz-0-knopf"]').className)) && await p.evaluate(() => window.__kb.S.db.notizen[window.__kb.S.aktiv.uebungen[0].u].text) === 'Bank auf Stufe 3', breite + ' px: Notiz zugeklappt, bleibt gespeichert, Symbol markiert');
-    ok(/Bank auf Stufe 3/.test(await p.textContent('.notiz-streifen')), breite + ' px: vorhandene Notiz steht als gelber Streifen auf der Karte (3.161)');
+    ok(/Bank auf Stufe 3/.test(await p.textContent('.notiz-streifen')), breite + ' px: vorhandene Notiz steht als Streifen auf der Karte (3.161)');
+    // ab 3.249 (Fabian): schlicht, Klebezettel nur auf Wunsch
+    const notizBild = () => p.evaluate(() => getComputedStyle(document.querySelector('.notiz-streifen')).backgroundImage);
+    ok(await notizBild() === 'none', breite + ' px: Notiz ist schlicht');
+    await p.evaluate(() => { const K = window.__kb; K.S.db.einst.notizStil = 'zettel'; K.render(); });
+    ok(/gradient/.test(await notizBild()), breite + ' px: Einstellung Klebezettel bringt den gelben Zettel zurück');
+    await p.evaluate(() => { const K = window.__kb; delete K.S.db.einst.notizStil; K.render(); });
     await p.click('.notiz-streifen'); await p.waitForSelector(k('notiz-0-zettel')); ok(await p.inputValue(k('notiz-0')) === 'Bank auf Stufe 3' && (await layout(p)).length === 0, breite + ' px: Streifen antippen öffnet den Zettel');
     await p.click(k('notiz-0-zu'));
     await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.zeige('uebung', { id: 'bankdruecken' }); }); await p.click(k('kraftrechner-auf')); await p.click(k('ziel-auf')); await p.click(k('stagnation-auf'));
@@ -996,6 +1008,12 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => { const K = window.__kb, n = Date.now() - 864e5; K.S.db.trainings.bal1 = { id: 'bal1', t: n, start: n, ende: n + 1000, name: 'X', uebungen: [{ u: 'bankdruecken', saetze: [1, 2, 3, 4, 5, 6].map(() => ({ kg: 50, wdh: 10, art: 'n', ok: true })) }] }; K.render(); });
     ok(/Drücken \d+/.test(await p.textContent(k('balance-oben'))) && /Mehr Drücken als Ziehen/.test(await p.textContent(k('balance-oben'))) && (await layout(p)).length === 0, breite + ' px: Balance Drücken/Ziehen ' + (await p.textContent(k('balance'))));
     await p.evaluate(() => { delete window.__kb.S.db.trainings.bal1; window.__kb.render(); });
+    // ab 3.242 (Fabian: Knie 3 zu Hüfte 31 hieß „Ausgewogen“): beide Richtungen, ein Satz je Zeile nur einmal, Beinpresse nur Knie
+    const bal = await p.evaluate(() => { const K = window.__kb, alt = K.S.db.trainings, n = Date.now() - 864e5, s = (u, z) => ({ u, saetze: Array.from({ length: z }, () => ({ kg: 50, wdh: 10, art: 'n', ok: true })) }), lauf = (ue) => { K.S.db.trainings = { b: { id: 'b', t: n, start: n, ende: n + 1000, name: 'X', uebungen: ue } }; K.render(); return [document.querySelector('[data-k="balance-oben"]')?.textContent, document.querySelector('[data-k="balance-beine"]')?.textContent]; };
+      K.S.db.uebungen.eigbb = { id: 'eigbb', t: 1, name: 'Beinbeuger sitzend alt', gruppe: 'Beine', geraet: 'ma' };
+      const a = lauf([s('beinstrecker', 3), s('rdl', 22), s('eigbb', 9), s('schraegbank', 6), s('lh-rudern', 6)]), b = lauf([s('beinpresse', 6), s('wide-stance-leg-press', 3), s('high-foot-leg-press', 3), s('beinbeuger', 9)]);
+      delete K.S.db.uebungen.eigbb; K.S.db.trainings = alt; K.render(); return [...a, ...b]; });
+    ok(/Drücken 66 Ziehen/.test(bal[0]) && /Knie 331 Hüfte/.test(bal[1]) && /Oberschenkelvorderseite kommt zu kurz/.test(bal[1]) && /Knie 129 Hüfte/.test(bal[3]) && /Ausgewogen/.test(bal[3]), breite + ' px: Balance rechnet richtig ' + JSON.stringify(bal));
     await p.click(k('mv-name-brust')); await p.waitForSelector(k('mv-uebungen'));
     ok(/Bankdrücken/.test(await p.textContent(k('mv-uebungen'))) && /trainiert/.test(await p.textContent(k('mv-ue-bankdruecken'))) && (await layout(p)).length === 0, breite + ' px: Übungen für einen Muskel ' + (await p.textContent(k('mv-uebungen'))).slice(0, 120));
     await p.click(k('mv-name-brust'));

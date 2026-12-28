@@ -101,8 +101,16 @@ function postRaster(posts, leerText) {
   return h("div", { class: "post-raster", "data-k": "post-raster" }, posts.map((p) => {
     const bild = typeof p.bild === "string" && p.bild.startsWith("data:image/") ? p.bild : null;
     return h("button", { type: "button", class: "raster-feld", "data-k": "raster-" + p.id, "aria-label": p.titel || "Post", onclick: () => { S.dialog = { art: "post", id: p.id }; render(); } },
-      bild ? h("img", { src: bild, alt: "" }) : p.bildIdb ? h("span", { class: "raster-tafel platzhalter" }) : h("span", { class: "raster-tafel" }, h("strong", { translate: /^(essen|lauf)-/.test(p.tr || "") ? null : "no" }, p.titel || "Training"), h("span", { class: "mini" }, feedZeit(p.t || 0))));
+      bild ? h("img", { src: bild, alt: "" }) : p.bildIdb ? h("span", { class: "raster-tafel platzhalter" }) : h("span", { class: "raster-tafel" }, h("strong", { translate: /^(essen|lauf|bild)-/.test(p.tr || "") ? null : "no" }, p.titel || "Training"), h("span", { class: "mini" }, feedZeit(p.t || 0))));
   }));
+}
+// ab 3.250 (Fabian: „wie bei Instagram, markierte Beiträge“): eigene Beiträge und die, in denen man nur markiert ist, stehen getrennt
+function profilBeitraege(uid, leerText) {
+  const alle = (S.feed || {}).posts || [], markiert = S.profilMarkiert === uid;
+  const posts = alle.filter((p) => (markiert ? p.uid !== uid && postBegleitet(p, uid) : p.uid === uid));
+  const teil = (an, text, k) => h("button", { type: "button", "data-k": k, "aria-pressed": markiert === an ? "true" : "false", onclick: () => { S.profilMarkiert = an ? uid : null; render(); } }, text);
+  return h("section", { class: "stapel eng profil-beitraege" }, h("div", { class: "profil-teile", role: "group", "aria-label": "Beiträge zeigen" }, teil(false, "Beiträge", "profil-eigene"), teil(true, "Markiert", "profil-markiert")),
+    postRaster(posts, markiert ? "Noch keine markierten Beiträge." : leerText));
 }
 function postDialog(D, zu) {
   const p = ((S.feed || {}).posts || []).find((x) => x.id === D.id); if (!p) return null;
@@ -116,7 +124,6 @@ function viewProfil() {
   const ich = ichVorab(), alle = trainingsNeu(), st = gymStand(), E = S.db.einst;
   if (ich) { feedVorbereiten(); if (!S.freunde) { const c = cacheHolen("kb-freunde"); if (c) S.freunde = { liste: c, t: 0 }; } if (S.nutzer && (!S.freunde || jetzt() - S.freunde.t > 60000)) freundeLaden(); }
   if (S.nutzer) S.aktualisieren = () => { freundeLaden(); return feedLaden(false, true); }; // Freunde laden nebenher, der Kreis wartet nur auf die Posts
-  const meine = ich ? ((S.feed || {}).posts || []).filter((p) => p.uid === ich.uid || postBegleitet(p, ich.uid)) : []; // ab 3.111: auch Beiträge, in denen man als Begleitung markiert ist
   const freunde = ((S.freunde || {}).liste || []);
   return [ich ? null : fremdKarte(),
     h("header", { class: "kopf profil-kopf" },
@@ -131,7 +138,7 @@ function viewProfil() {
         : h("div", { class: "stapel" }, h("p", { class: "klein leise" }, "Melde dich an, dann sind deine Trainings auf allen Geräten gesichert und du kannst mit Freunden posten."), anmeldeKnoepfe("anmelden", "haupt"), anmeldeHinweis(),
           S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null)),
     uebernahmeKarte(),
-    ich ? h("section", { class: "stapel eng" }, h("h2", { class: "abschnitt" }, "Beiträge"), postRaster(meine, "Noch keine Posts. Teile dein nächstes Training im Feed.")) : null];
+    ich ? profilBeitraege(ich.uid, "Noch keine Posts. Teile dein nächstes Training im Feed.") : null];
 }
 // Menü oben rechts wie bei Instagram (Fabian: „das unter den Beiträgen mag ich nicht“): Studien, Plan, Essen, Einstellungen
 function profilMenue() {
@@ -145,7 +152,7 @@ function viewFreundProfil() {
   const uid = S.para.id, x = ((S.freunde || {}).liste || []).find((f) => f.uid === uid) || { uid, name: "Freund", leer: true };
   feedVorbereiten();
   if (S.nutzer) S.aktualisieren = () => { freundeLaden(); return feedLaden(false, true); }; // Freunde laden nebenher, der Kreis wartet nur auf die Posts
-  const posts = ((S.feed || {}).posts || []).filter((p) => p.uid === uid || postBegleitet(p, uid)), z = zusammenZahl(x); // ab 3.111: auch Beiträge, in denen die Person markiert ist
+  const z = zusammenZahl(x);
   return [h("header", { class: "kopf profil-kopf" },
       h("div", { class: "zeile" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("feed") }, ic("links"), "Freunde"), h("span", { class: "dehn" }),
         h("button", { type: "button", class: "symbol-knopf", "data-k": "freund-menue", "aria-label": "Mehr", onclick: () => { S.dialog = { art: "aktion", aktionen: [...fremdAktionen({ art: "person", uid, name: x.name }), ["Als Freund entfernen", async () => { S.dialog = null; const weg = gymEntfreunden(uid); zurueck("feed"); if (!(await baldDa(weg))) { S.hinweis = spaeterText("Entfernt wird, sobald es wieder reicht.", "Removal happens as soon as it improves."); render(); } }, "entfernen-" + uid, true]] }; render(); } }, ic("punkte"))),
@@ -155,7 +162,7 @@ function viewFreundProfil() {
       h("p", { class: "klein leise" }, x.leer ? "Noch nicht im Kraftbuch aktiv." : x.letztes && x.letztes.d ? "Diese Woche · zuletzt " + x.letztes.n + ", " + wannText(x.letztes.d) : "Noch kein Training eingetragen")),
     (x.rek || []).length ? h("section", { class: "stapel eng" }, h("h2", { class: "abschnitt" }, "Neue Rekorde"), h("ul", { class: "schlicht-liste" }, x.rek.map((r) => h("li", { translate: "no" }, ic("pokal"), " " + r.u + " ", h("span", { class: "leise" }, r.w))))) : null,
     z ? h("p", { class: "klein", "data-k": "zusammen-" + uid }, ic("leute"), " Zusammen trainiert: " + (z.zahl === 1 ? "1 Mal" : z.zahl + " Mal")) : null,
-    h("section", { class: "stapel eng" }, h("h2", { class: "abschnitt" }, "Beiträge"), postRaster(posts, "Noch keine Posts."))];
+    profilBeitraege(uid, "Noch keine Posts.")];
 }
 // Aktionsblatt wie bei iOS und Instagram: Liste von Aktionen, rot für Löschen, darunter Abbrechen
 function aktionDialog(D, zu) {

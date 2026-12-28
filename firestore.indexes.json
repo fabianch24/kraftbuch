@@ -1,0 +1,45 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "daten",
+      "fieldPath": "essen",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "daten",
+      "fieldPath": "koerper",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "daten",
+      "fieldPath": "trainings",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "daten",
+      "fieldPath": "vorlagen",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "daten",
+      "fieldPath": "uebungen",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "daten",
+      "fieldPath": "notizen",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "daten",
+      "fieldPath": "einst",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "daten",
+      "fieldPath": "plan",
+      "indexes": []
+    }
+  ]
+}

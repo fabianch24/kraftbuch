@@ -88,11 +88,22 @@ const MUSKEL_VON = {
   "enges-bank": "trizeps brust|sv", crunches: "bauch|", beinheben: "bauch|", kabelcrunch: "bauch|", abroller: "bauch|lat",
 };
 const GRUPPE_MUSKELN = { Brust: "brust|trizeps sv", "Rücken": "lat oben|bizeps", Beine: "quad po|ham", Schultern: "sv ss|trizeps", Arme: "bizeps trizeps|", Bauch: "bauch|" };
-// ab 3.198: Adduktoren und Unterarme zählen in der Auswertung nicht, stehen aber an der Übung und in der Suche (vorher stand dort kein Muskel)
+// ab 3.198: Adduktoren und Unterarme stehen an der Übung und in der Suche. Ab 3.238 auch in „Sätze pro Muskel“ der letzten 7 Tage, ohne
+// Richtwert und nur mit Sätzen. Nicht in MUSKELN aufnehmen: Plan, Vorschläge und Muskelkarte rechnen ohne sie.
 const WEITERE_MUSKELN = { add: "Adduktoren", unterarm: "Unterarme" };
 const weitereMuskeln = (uid) => (KATALOG[uid] && !MUSKEL_VON[uid] ? KATALOG[uid].haupt.split(" ").map((k) => WEITERE_MUSKELN[k]).filter(Boolean) : []);
+function weitereAnteile(uid) {
+  const k = !MUSKEL_VON[uid] && KATALOG[uid], nur = (s) => String(s || "").split(" ").filter((x) => WEITERE_MUSKELN[x]);
+  return { haupt: nur(k && k.haupt), hilf: nur(k && k.hilf) };
+}
+// ab 3.242: Eigene Übungen haben nur eine Gruppe. „Beine“ zählte jeden eigenen Beinbeuger als Oberschenkelvorderseite, „Schultern“ eigenes
+// Reverse Fly als Drücken. Deshalb zuerst nach dem Namen schauen.
+const EIGEN_MUSKELN = { Beine: [[/beuger|leg ?curl|ham(string)? ?curl|nordic/, "ham|"], [/beinstreck|leg ?ext/, "quad|"], [/waden|calf/, "waden|"], [/addukt|adduct/, "|"],
+    [/abdu[kc]t|hip ?thrust|glute|ges(ä|ae)(ß|ss)|kick ?back/, "po|ham"], [/rdl|rum(ä|ae)n|romanian|kreuzheb|deadlift|good ?morning/, "po ham|unten"]],
+  Schultern: [[/reverse|face ?pull|rear|hintere/, "sh|oben"]], "Rücken": [[/hyper|rückenstreck|back ?ext/, "unten po|ham"]] };
+function eigenMuskeln(u) { const n = String(u.name || "").toLowerCase(), t = (EIGEN_MUSKELN[u.gruppe] || []).find(([re]) => re.test(n)); return t ? t[1] : GRUPPE_MUSKELN[u.gruppe]; }
 function muskelnVon(uid) {
-  const k = !MUSKEL_VON[uid] && KATALOG[uid], m = (MUSKEL_VON[uid] || (k ? k.haupt + "|" + k.hilf : GRUPPE_MUSKELN[uebung(uid).gruppe]) || "|").split("|"), gilt = (x) => !!MUSKEL_NAME[x];
+  const k = !MUSKEL_VON[uid] && KATALOG[uid], m = (MUSKEL_VON[uid] || (k ? k.haupt + "|" + k.hilf : eigenMuskeln(uebung(uid))) || "|").split("|"), gilt = (x) => !!MUSKEL_NAME[x];
   return { haupt: m[0].split(" ").filter(gilt), hilf: (m[1] || "").split(" ").filter(gilt) };
 }
 // Fotos je Übung (Start- und Endposition), trägt bauen.py ein. Ohne Foto zeigt die App ein Symbol.
@@ -101,7 +112,7 @@ const I18N_EN = {}; // beim Bauen eingesetzt (ab 3.4): Wörterbuch deutsch → e
 const VARIANTEN = {}; // ab 3.8: Gruppe → Kennungen, Hauptvariante zuerst (werkzeug/katalog.py, Felder v, vt, vh, vn)
 const KATALOG = {}; // ab 3.0: über 700 Übungen von RepDB (katalog.json), lädt beim Start. BILDER: 2 Start und Ende, 1 ein Bild
 // Ordner „abb“ (ab 3.1): neue Adresse, damit iPhones keine alten Fotos aus dem Zwischenspeicher zeigen. Alle Bilder im selben Zeichenstil von RepDB.
-const BILD_STAND = "?7"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
+const BILD_STAND = "?9"; // ab 3.14 einheitliche Bilder, neuer Stand umgeht den 30-Tage-Zwischenspeicher
 const bildVon = (uid) => (BILDER[uid] ? ["abb/" + uid + "-0.webp" + BILD_STAND, "abb/" + uid + (BILDER[uid] === 2 ? "-1" : "-0") + ".webp" + BILD_STAND, "abb/" + uid + "-k.webp" + BILD_STAND] : null); // Start, Ende, Vorschau
 const VORLAGEN_START = [
   ["start-push", "Push", [["bankdruecken", 3, 8, 150], ["schulterdruecken", 3, 8, 120], ["kh-schraeg", 3, 10, 90], ["seitheben", 3, 12, 60], ["trizeps-kabel", 3, 12, 60]]],
@@ -251,13 +262,13 @@ function volumen(tr) { let v = 0; for (const x of tr.uebungen) if (!istHilfe(x.u
 const ortAktuell = (uid) => ((S.db.einst.ort || {})[uid] || "").trim();
 const ortVon = (x) => (x.von ? ortAktuell(x.u) : (x.ort || "").trim()); // ab 3.186: Zusammengelegtes zählt immer mit, sonst fehlte es in Kurve und Bestwerten
 function rekorde(uid, ohne, ort) {
-  const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null }, hilfe = istHilfe(uid); let best = 0;
+  const r = { kg: 0, e1rm: 0, satzVol: 0, wdh: 0, satz: null, wo: {} }, hilfe = istHilfe(uid); let best = 0; // wo: Training je Bestwert, ab 3.244
   if (hilfe) r.kg = null; // mit Hilfe: die wenigste; kein Maximum, kein Volumen
   for (const tr of trainingsNeu()) {
     if (tr.id === ohne) continue;
     for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort)) for (const s of x.saetze) if (zaehlt(s)) {
-      if (hilfe) { r.kg = r.kg == null ? s.kg : Math.min(r.kg, s.kg); r.wdh = Math.max(r.wdh, s.wdh); const l = leistung(uid, s.kg, s.wdh); if (l > best) { best = l; r.satz = { kg: s.kg, wdh: s.wdh }; } continue; }
-      r.kg = Math.max(r.kg, s.kg); r.e1rm = Math.max(r.e1rm, e1rm(s.kg, s.wdh)); if (s.kg * s.wdh > r.satzVol) { r.satzVol = s.kg * s.wdh; r.satz = { kg: s.kg, wdh: s.wdh }; } r.wdh = Math.max(r.wdh, s.wdh);
+      if (hilfe) { if (r.kg == null || s.kg < r.kg) r.wo.kg = tr; if (s.wdh > r.wdh) r.wo.wdh = tr; r.kg = r.kg == null ? s.kg : Math.min(r.kg, s.kg); r.wdh = Math.max(r.wdh, s.wdh); const l = leistung(uid, s.kg, s.wdh); if (l > best) { best = l; r.satz = { kg: s.kg, wdh: s.wdh }; r.wo.satz = tr; } continue; }
+      if (s.kg > r.kg) r.wo.kg = tr; if (e1rm(s.kg, s.wdh) > r.e1rm) r.wo.e1rm = tr; r.kg = Math.max(r.kg, s.kg); r.e1rm = Math.max(r.e1rm, e1rm(s.kg, s.wdh)); if (s.kg * s.wdh > r.satzVol) { r.satzVol = s.kg * s.wdh; r.satz = { kg: s.kg, wdh: s.wdh }; r.wo.satz = tr; } r.wdh = Math.max(r.wdh, s.wdh);
     }
   }
   return r;
@@ -313,7 +324,6 @@ function verlaufUebung(uid, ort, nur) {
 // Dort zählen die Wiederholungen oder die Zeit des besten Satzes.
 const nurWdh = (uid) => !istHilfe(uid) && (standardBereich(uid).einheit !== "wdh" || !trainingsNeu().some((tr) => tr.uebungen.some((x) => x.u === uid && x.saetze.some((s) => zaehlt(s) && s.kg > 0))));
 const wdhEinheit = (uid) => ({ wdh: "Wdh.", s: "s", min: "min" })[standardBereich(uid).einheit];
-// Steigerung (doppelte Progression): Beim letzten Mal alle Arbeitssätze mit mindestens der Zielzahl geschafft → Gewicht erhöhen.
 // Nächstes Ziel je Übung (doppelte Progression, ab 3.1 mit Rückschritt-Erkennung und machbaren Gewichten). Erst Wiederholungen bis zum oberen Ende
 // des Bereichs, dann das nächste machbare Gewicht und zurück zum unteren Ende. Mehr Wiederholungen wirken für Muskelaufbau ähnlich wie mehr Gewicht
 // (Plotkin et al. 2022). Viel Luft (im Schnitt 3 oder mehr Wiederholungen in Reserve) erlaubt einen größeren Schritt, weniger als beim Training davor
@@ -332,9 +342,9 @@ function bereichWechsel(x, ohne) {
 // dort oft nicht einmal für die Hälfte des Bereichs. Dann erst mehr Wiederholungen, bis nach Epley mit dem neuen Gewicht etwa das untere Ende (minus 2) geht,
 // höchstens 30. Ab etwa 30 Prozent des Maximums wächst der Muskel ähnlich, wenn der Satz anstrengend ist (Schoenfeld u. a. 2021). Bei kleinen Schritten ändert das nichts.
 const VIELE_WDH = 30;
-function sprungWdh(uid, kg, neu, ziel) { // so viele Wiederholungen mit kg sollten vor dem Sprung auf neu gehen; 0 = keine Vorgabe
+function sprungWdh(uid, kg, neu, ziel, ab = ziel - 2) { // so viele Wiederholungen mit kg sollten vor dem Sprung auf neu gehen; 0 = keine Vorgabe
   if (istHilfe(uid) || uebung(uid).geraet === "kg" || !(kg > 0) || !(neu > kg)) return 0; // mit Körpergewicht ist der Schritt immer klein
-  return Math.min(VIELE_WDH, Math.ceil(30 * (e1rm(neu, Math.max(1, ziel - 2)) / kg - 1) - 0.01));
+  return Math.min(VIELE_WDH, Math.ceil(30 * (e1rm(neu, Math.max(1, ab)) / kg - 1) - 0.01));
 }
 // Längste Zeit ganz ohne Training seit einem Zeitpunkt, in Tagen (ab 3.195: Urlaub, krank)
 function trainingsLuecke(seit) {
@@ -347,6 +357,36 @@ function seitPause(zeit) {
   let spaeter = null;
   for (const tr of trainingsNeu()) { if (tr.start > zeit || tr.mobility) continue; if (spaeter && spaeter - tr.start >= 21 * 864e5) return spaeter; spaeter = tr.start; }
   return 0;
+}
+// Pyramide (ab 3.241, Fabian: „entscheide alleine, das Optimalste“): Stieg das Gewicht letztes Mal absichtlich von Satz zu Satz (40, 50, 60 kg), bekommt jeder Satz
+// sein eigenes Gewicht. Vorher stand überall das schwerste. Absichtlich heißt: mindestens 3 Arbeitssätze mit mindestens 3 verschiedenen Gewichten, nie leichter,
+// am Ende mindestens 10 Prozent schwerer, und entweder fielen die Wiederholungen dabei oder es war beim Mal davor schon so. Aufwärm- und Dropsätze zählen nicht.
+// Kein Zeichen von Absicht: Jeder Schritt war der, den die App nach 4 in Reserve selbst vorschlägt (eine Stufe, beim ersten Mal bis ein Viertel mehr), oder der letzte
+// Satz war ein Fehlversuch.
+function pyramideVon(l, v, ziel) {
+  const steigt = (y) => { const a = y ? y.x.saetze.filter((s) => s.ok && s.art !== "w" && s.art !== "d") : [], kg = a.map((s) => s.kg || 0), n = kg.length;
+    return new Set(kg).size >= 3 && kg.every((k, i) => !i || k >= kg[i - 1]) && kg[n - 1] >= kg[0] * 1.1 - 0.01 ? a : null; };
+  const a = l && !istHilfe(l.x.u) ? steigt(l) : null; if (!a) return null;
+  const letzt = a[a.length - 1]; if (letzt.wdh < ziel / 2) return null;
+  const g = uebung(l.x.u).geraet, vonApp = (s, i) => { const d = a[i - 1]; return !i || s.kg === d.kg || (d.rir >= 4 && s.kg <= Math.max(naechstesGewicht(d.kg, g, 1, l.x.u), v ? 0 : d.kg * 1.25)); };
+  return (steigt(v) || letzt.wdh < Math.max(...a.map((s) => s.wdh))) && !a.every(vonApp) ? a : null;
+}
+// Steigern wie sonst (ein Satz oben, die anderen mindestens in der Mitte), dann jeder Satz eine Stufe. Von hinten nach vorn, damit es eine Pyramide bleibt.
+// Ein Satz, für den der Schritt noch zu groß ist (kleine Hanteln), bleibt und bekommt Wiederholungen. Sätze unter der Hälfte des schwersten sind Einstieg und bleiben gleich.
+function pyramideEmpfehlung(uid, a, v, ziel, bis) {
+  const g = uebung(uid).geraet, top = a[a.length - 1].kg, einstieg = (s) => g !== "kg" && (s.kg || 0) < top / 2, z = a.filter((s) => !einstieg(s)), mitte = Math.ceil((ziel + bis) / 2);
+  const hoch = z.some((s) => s.wdh >= bis) && z.every((s) => s.wdh >= mitte), plan = a.map((s) => ({ kg: s.kg || 0, wdh: s.wdh })), liste = () => plan.map((s) => gewText(uid, s.kg)).join(", ");
+  let mehrKg = false;
+  for (let i = a.length - 1; i >= 0; i--) { const s = a[i], kg = s.kg || 0, neu = naechstesGewicht(kg, g, 1, uid), kann = s.wdh + (s.rir || 0), noetig = sprungWdh(uid, kg, neu, ziel); if (einstieg(s)) continue;
+    const passt = !a[i + 1] || neu < plan[i + 1].kg || (kg === a[i + 1].kg && neu === plan[i + 1].kg);
+    if (hoch && passt && (kann >= sprungWdh(uid, kg, neu, ziel, ziel) || (s.wdh >= bis && noetig <= Math.max(bis, kann)))) { mehrKg = true; plan[i] = { kg: neu, wdh: g === "kg" ? ziel : Math.max(ziel, Math.min(bis, Math.floor(30 * (e1rm(kg, s.wdh) / neu - 1) + 0.01))) }; }
+    else plan[i].wdh = Math.max(s.wdh, Math.min(s.wdh + 1, hoch ? Math.max(bis, noetig) : bis)); }
+  const basis = a.map((s) => ({ kg: s.kg || 0, wdh: s.wdh })), fertig = (text, mehr) => ({ text, kg: plan[plan.length - 1].kg, wdh: plan[plan.length - 1].wdh, pyramide: plan, basis, mehr });
+  if (mehrKg) return fertig("Letztes Mal Pyramide geschafft (" + a.map((s) => s.wdh).join(", ") + "). Heute " + liste() + ", danach wieder steigern.", false);
+  const alt = v ? v.x.saetze.filter((s) => s.ok && s.art !== "w" && s.art !== "d") : [], summe = (l) => l.reduce((p, s) => p + s.wdh, 0);
+  if (alt.length === a.length && alt.every((s, i) => s.kg === a[i].kg) && summe(a) < summe(alt) && (a.some((s) => s.rir === 0 || s.art === "f") || summe(a) < summe(alt) * 0.85)) {
+    alt.forEach((s, i) => { plan[i].wdh = s.wdh; }); return { ...fertig("Letztes Mal weniger als beim Training davor. Bleib bei " + liste() + " und versuch die Wiederholungen von davor zu schaffen.", false), wieVor: alt.map((s) => s.wdh) }; }
+  return fertig("Pyramide wie letztes Mal: " + liste() + ". Schaff je Satz eine Wiederholung mehr. " + (bis > ziel ? "Wenn ein Satz " + bis + " und die anderen mindestens " + mitte + " haben, " : "Wenn alle Sätze " + bis + " haben, ") + "geht es hoch.", true);
 }
 function empfehlung(x, ohne) { const e = empfehlungRoh(x, ohne); if (e && !e.quelle && !e.ohneQuelle) e.quelle = "Plotkin u. a. 2022"; return e; }
 function empfehlungRoh(x, ohne) {
@@ -363,18 +403,28 @@ function empfehlungRoh(x, ohne) {
     : { text: "Heute je Satz etwas länger als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: top || null, mehr: true };
   // ab 3.195: nach 4 Wochen ohne jedes Training vorsichtig einsteigen. Kraft hält etwa 3 Wochen, nach rund 7 Wochen fehlen im Schnitt 14,5 Prozent (McMaster u. a. 2013,
   // Leistungssportler), danach kommt sie schnell wieder (Halonen u. a. 2024).
-  const tage = trainingsLuecke(l.tr.start);
+  const tage = trainingsLuecke(l.tr.start), pyr = pyramideVon(l, v, ziel);
   if (tage >= 28) { const lang = tage >= 84, wochen = Math.floor(tage / 7), an = lang ? 0.8 : 0.9;
     const kg = !(top > 0) ? null : hilfe ? naechstesGewicht(top / an, geraet, 0, x.u) : Math.min(top, naechstesGewicht(top * an, geraet, 0, x.u));
+    if (pyr) { const plan = pyr.map((s) => ({ kg: Math.min(s.kg || 0, naechstesGewicht((s.kg || 0) * an, geraet, 0, x.u)), wdh: Math.min(s.wdh, ziel) }));
+      return { text: "Pause von " + wochen + " Wochen: Fang mit " + plan.map((s) => gewText(x.u, s.kg)).join(", ") + " an, etwas leichter als zuletzt. Die Kraft kommt meist schnell zurück.", kg: plan[plan.length - 1].kg, wdh: ziel, pyramide: plan, basis: plan, vorsicht: true, quelle: "McMaster u. a. 2013, Halonen u. a. 2024" }; }
     return { text: "Pause von " + wochen + " Wochen: " + (kg == null ? "Fang mit weniger Wiederholungen an als zuletzt" : kg === top ? "Fang bei " + last(kg) + " mit wenigen Wiederholungen an" : "Fang mit " + last(kg) + " an, " + (hilfe ? "etwas mehr Hilfe" : "etwas leichter") + " als zuletzt") + ". Die Kraft kommt meist schnell zurück.", kg, wdh: ziel, vorsicht: true, quelle: "McMaster u. a. 2013, Halonen u. a. 2024" }; }
-  if (arbeit.every((s) => s.wdh >= bis)) {
+  if (pyr) return pyramideEmpfehlung(x.u, pyr, v, ziel, bis); // ab 3.241
+  // ab 3.236 (Fabian: ja zu „schon bei etwa 10, 9, 8“): Mehr Gewicht, sobald ein Satz das obere Ende und die anderen mindestens die Mitte schaffen. Vorher mussten alle
+  // Sätze oben sein, daran hing man oft wochenlang nur wegen des letzten. Leichtere Sätze zählen dafür nur am oberen Ende. Bei großen Schritten (kleine Hanteln)
+  // gilt es erst, wenn mit dem neuen Gewicht das untere Ende zu erwarten ist, sonst ginge es danach gleich wieder zurück. Feste Zahl (5 × 5): wie bisher alle Sätze.
+  const alleOben = arbeit.every((s) => s.wdh >= bis), mitte = Math.ceil((ziel + bis) / 2), beimTop = arbeit.filter((s) => (s.kg || 0) === top), bester = Math.max(...beimTop.map((s) => s.wdh + (s.rir || 0)));
+  const frueh = top > 0 ? sprungWdh(x.u, top, naechstesGewicht(top, geraet, 1, x.u), ziel, ziel) : 0; // so viele schafft dafür der beste Satz (samt Reserve)
+  const fastOben = !alleOben && top > 0 && bester >= frueh && beimTop.some((s) => s.wdh >= bis) && arbeit.every((s) => s.wdh >= ((s.kg || 0) === top ? mitte : bis));
+  const geschafft = alleOben ? "Letztes Mal alle Sätze mit " + bis + " geschafft" : "Letztes Mal oben im Bereich angekommen (" + arbeit.map((s) => s.wdh).join(", ") + ")";
+  if (alleOben || fastOben) {
     if (hilfe && top > 0) { const leicht = schnitt != null && schnitt >= 3, neu = naechstesGewicht(top, geraet, leicht ? -2 : -1, x.u);
-      return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + (neu > 0 ? "nur noch " + last(neu) : "ohne Hilfe") + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null }; }
+      return { text: geschafft + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + (neu > 0 ? "nur noch " + last(neu) : "ohne Hilfe") + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null }; }
     if (top === 0) return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft. Heute 1 bis 2 Wiederholungen mehr oder eine schwerere Variante.", kg: null, wdh: bis + 1, mehr: true, grenze: 999 };
     const kann = Math.max(...arbeit.filter((s) => s.kg === top).map((s) => s.wdh + (s.rir || 0))), eins = naechstesGewicht(top, geraet, 1, x.u), noetig = sprungWdh(x.u, top, eins, ziel);
     if (noetig > bis && kann < noetig) return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft. Der nächste Schritt auf " + last(eins) + " ist aber groß (" + Math.round((eins / top - 1) * 100) + " Prozent). Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr, bis etwa " + noetig + ".", kg: top, mehr: true, grenze: noetig, quelle: "Schoenfeld u. a. 2021" };
     const zwei = naechstesGewicht(top, geraet, 2, x.u), leicht = schnitt != null && schnitt >= 3 && kann >= sprungWdh(x.u, top, zwei, ziel), neu = leicht ? zwei : eins;
-    return { text: "Letztes Mal alle Sätze mit " + bis + " geschafft" + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + gewText(x.u, neu) + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null };
+    return { text: geschafft + (leicht ? " und noch viel Luft gehabt" : "") + ". Heute " + gewText(x.u, neu) + " mit " + ziel + " Wiederholungen, danach wieder steigern.", kg: neu, wdh: ziel, quelle2: leicht ? "Refalo u. a. 2023" : null };
   }
   const leichterKg = (stufen, anteil) => !hilfe ? naechstesGewicht(top * anteil, geraet, stufen, x.u) : anteil < 1 ? Math.max(naechstesGewicht(top * 1.1, geraet, 0, x.u), naechstesGewicht(top, geraet, 1, x.u)) : naechstesGewicht(top, geraet, -stufen, x.u);
   if (top === 0) return { text: "Schaff je Satz eine Wiederholung mehr als letztes Mal, bis alle Sätze " + bereich + " haben.", kg: null, mehr: true };
@@ -389,7 +439,7 @@ function empfehlungRoh(x, ohne) {
   if (arbeit.every((s) => s.wdh < ziel) && schnitt === 0 && !grob && leichterKg(-1, 1) !== top) { const leichter = leichterKg(-1, 1);
     return { text: "Alle Sätze unter " + ziel + " und am Limit. Heute " + last(leichter) + ", damit du in den Bereich " + bereich + " kommst.", kg: leichter, wdh: ziel, quelle2: "Refalo u. a. 2023" }; }
   if (schnitt != null && schnitt >= 3 && arbeit.some((s) => s.wdh < bis)) return { text: "Letztes Mal im Schnitt " + kgText(Math.round(schnitt * 10) / 10) + " Wiederholungen in Reserve, also noch viel Luft. Bleib bei " + last(top) + " und geh je Satz näher ans Limit (1 bis 2 in Reserve), dann klappt die Steigerung schneller.", kg: top, mehr: true, quelle2: "Refalo u. a. 2023" }; /* ab 3.91 */
-  if (bis > ziel && arbeit.every((s) => s.wdh >= ziel)) return { text: "Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr. Wenn alle Sätze " + bis + " haben, " + (hilfe ? "gibt es weniger Hilfe." : "geht es hoch."), kg: top, mehr: true };
+  if (bis > ziel && arbeit.every((s) => s.wdh >= ziel)) return { text: "Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr. " + (arbeit.length > 1 && frueh <= bis ? "Wenn ein Satz " + bis + " und die anderen mindestens " + mitte + " haben, " : "Wenn alle Sätze " + bis + " haben, ") + (hilfe ? "gibt es weniger Hilfe." : "geht es hoch."), kg: top, mehr: true };
   return { text: "Ziel noch nicht ganz erreicht. Bleib bei " + last(top) + " und schaff je Satz eine Wiederholung mehr, bis alle Sätze " + bereich + " haben.", kg: top, mehr: true };
 }
 
@@ -418,7 +468,7 @@ function fbLaden() {
     Object.assign(FB, { a, au, fs, app: a.initializeApp(cfg) });
     FB.auth = HUELLE ? huelleAuth(au, FB.app) : au.getAuth(FB.app); FB.db = fs.getFirestore(FB.app);
     if (!HUELLE) au.getRedirectResult(FB.auth).catch((e) => { S.fehler = "Anmeldung hat nicht geklappt (" + (e && e.code || "Fehler") + ")."; render(); });
-    au.onAuthStateChanged(FB.auth, (u) => { S.nutzer = u || null; ls.set("kb-angemeldet", u ? { uid: u.uid, displayName: u.displayName || "" } : false); if (u) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; abgemeldet(); } render(); });
+    au.onAuthStateChanged(FB.auth, kontoGemeldet);
     return FB;
   })();
   FB.laden.catch(() => { FB.laden = null; FB.fehl = (FB.fehl || 0) + 1; });
@@ -436,9 +486,18 @@ function fbNeuVersuch(neuLaden) {
   });
 }
 window.addEventListener("online", () => fbNeuVersuch(false));
+// Ab 3.247: Bei einem zweiten Google-Konto erst fragen (kontoPruefen), bis dahin gilt niemand als angemeldet und nichts geht in die Cloud.
+function kontoGemeldet(u) {
+  const dran = !u || kontoPruefen(u);
+  if (!u && S.dialog && S.dialog.art === "konto-wahl") S.dialog = null;
+  S.nutzer = (dran && u) || null; ls.set("kb-angemeldet", S.nutzer ? { uid: u.uid, displayName: u.displayName || "" } : false);
+  if (S.nutzer) { Promise.resolve(abgleich()).then(() => uebernahmeNachlauf()).then(() => willkommenPruefen()); einladungAnnehmen(); } else { S.uebernahme = null; abgemeldet(); }
+  render();
+}
 function anmelden() {
   if (HUELLE) return huelleAnmelden("google"); // Google sperrt sein Fenster in App-Hüllen, dort fragt das Handy (47-huelle.js)
   S.fehler = null;
+  if (FB.auth && FB.auth.currentUser && !S.nutzer) return kontoGemeldet(FB.auth.currentUser); // Frage weggetippt: noch einmal stellen
   if (!FB.auth) { fbLaden().then(() => { S.fehler = "Bitte noch einmal tippen."; render(); }, () => { S.fehler = "Die Anmeldung lädt gerade nicht. Bist du online?"; render(); if ((FB.fehl || 0) >= 2 && navigator.onLine) fbNeuVersuch(true); }); return; }
   FB.au.signInWithPopup(FB.auth, new FB.au.GoogleAuthProvider()).catch((e) => {
     const code = (e && e.code) || "";

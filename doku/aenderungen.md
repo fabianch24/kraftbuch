@@ -1,5 +1,81 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.251.0 (28.12.2026): Zweites Konto, Lücken geschlossen
+- „Konto löschen“ mit „Auch die Daten auf diesem Gerät löschen“ nahm die getrennt gehaltenen Trainings und Fotos eines anderen Kontos mit. Sie bleiben jetzt.
+- Zwei offene Fenster: Wechselt eines das Konto, lädt das andere neu. Vorher mischten sich dort beide Stände.
+- Ohne eigene Trainings auf dem Gerät wechselt die App ohne Frage; Einstellungen und Zustimmungen (KI, Feed) bleiben beim alten Konto.
+- Voller Speicher beim Wechsel: Alles bleibt, wie es war (tests/konto_test.js).
+
+## 3.250.0 (27.12.2026): Fortschrittsfotos im Feed, „Markiert“ im Profil (Fabian)
+- Unter einem Fortschrittsfoto (und im Feed über Plus) „Im Feed posten“: nur dieses Foto geht an die Freunde, ohne Gewicht. Sonst bleiben die Fotos auf dem Gerät.
+- Profil: „Beiträge“ zeigt nur eigene, Beiträge mit Markierung stehen unter „Markiert“. Im Feed ändert sich nichts. Keine neuen Datenbankregeln.
+
+## 3.249.0 (28.12.2026): Notizen schlicht, Klebezettel wählbar (Fabian)
+- Notizen (je Übung, je Training, je Vorlage) sehen jetzt wie ein normales Feld aus. Der gelbe Klebezettel mit Handschrift: Einstellungen > Sprache und Aussehen > Notizen > Klebezettel.
+- Übungsseite: der Kasten „Bestes Gewicht je Wiederholungszahl“ ist niedriger und heißt kurz „Rekorde je Wiederholung“.
+
+## 3.248.0 (27.12.2026): Zeichen wechseln weich (Fabian, zweites Instagram-Reel)
+- Ändert sich beim Antippen das Zeichen eines Knopfs (z. B. Haken, Stern, Pause), blendet das neue unscharf ein und pulst kurz. Code: src/49-gleiten.js.
+
+## 3.247.0 (27.12.2026): Zweites Google-Konto auf demselben Gerät
+- Meldet sich ein anderes Konto an und auf dem Gerät liegen Trainings, fragt die App: getrennt halten, in dieses Konto übernehmen oder abbrechen. Vorher wanderten sie still mit.
+- Bis zur Antwort geht nichts in die Cloud. „Getrennt halten“ löscht nichts, die Trainings kommen mit dem anderen Konto zurück (tests/konto_test.js).
+
+## 3.246.0 (26.12.2026): Auswahl gleitet, Schalter staucht sich (Fabian, Instagram-Reel)
+- Umschalter (z. B. Fortschritt, Essen, Einstellungen): Die Markierung gleitet zur neuen Wahl, die Vorderkante zuerst. Nur bei eingeschalteter Bewegung. Code: src/49-gleiten.js.
+
+## 3.245.0 (26.12.2026): Alle Sätze einer Übung auf einmal löschen
+- Übungsseite, „…“ neben „Favorit“: „Alle Sätze löschen“, nur für die gewählte Übung und Variante. Vorher stehen Zahl der Sätze und Trainings da, eine Sicherung lässt sich speichern.
+- Trainings ohne weitere Übung werden ganz gelöscht, das laufende Training bleibt. Danach „Rückgängig“; eine vorher gespeicherte Sicherung holt die Sätze auch später zurück.
+
+## 3.244.0 (26.12.2026): Bestwerte nachprüfbar, kein stilles Umbuchen (Fabian: „Das ist auf jeden Fall falsch“)
+- Übungsseite: Jeder Bestwert nennt seinen Tag. Antippen öffnet das Training.
+- Verlauf, „Bearbeiten“: „Andere Übung“ legt Sätze auf die richtige Übung, mit „Rückgängig“.
+- Training: Wer nach fertigen Sätzen die Übung oder Variante wechselt, wird jetzt auch dann gefragt, wenn alle Sätze fertig sind. Vorher standen sie still unter der neuen Übung.
+- Übungsbild und Video: Das Schild steht unter dem Bild und verdeckt nichts mehr.
+
+## 3.243.0 (26.12.2026): Zurückwischen wie bei Apple
+- In der App vom Home-Bildschirm folgt die Seite beim Wischen vom linken Rand dem Finger, darunter liegt die vorige, leicht versetzt und abgedunkelt. Weit genug oder schnell gewischt gleitet sie weg, sonst zurück.
+- Der Zurück-Knopf nimmt denselben Übergang.
+- Im Safari-Browser bleibt die eigene Wischbewegung von iOS. Bei „Bewegung reduzieren“ und am PC ohne Übergang.
+
+## 3.242.0 (26.12.2026): Karte „Balance“ rechnet richtig
+- Fortschritt, „Balance“: Die Karte warnt jetzt auch, wenn die Oberschenkelvorderseite zu kurz kommt (vorher hieß Knie 3 zu Hüfte 31 „Ausgewogen“), und wenn viel mehr gezogen als gedrückt wird.
+- Jeder Satz zählt je Zeile nur einmal. Kniebeuge und Beinpresse zählen als Knie, nicht zusätzlich als Hüfte. Die Zahlen sind deshalb kleiner als vorher.
+- Beinpresse mit weitem Stand oder hohen Füßen zählt wie jede Beinpresse auch für den Quadrizeps.
+- Eigene Übungen: Beinbeuger, Beinstrecker, Waden, Hip Thrust, Reverse Fly und ähnliche werden am Namen erkannt. Dehnen und Ausdauer zählen nicht mit.
+
+## 3.241.0 (26.12.2026): Leichte Woche nur bei Stillstand, Pyramide je Satz
+- **Leichte Woche:** Der Vorschlag kommt nicht mehr fest nach 6 Wochen, sondern nur, wenn mindestens 2 und mindestens die Hälfte der Übungen stillstehen (letzte 3 Trainings nicht besser als die 3 davor). Dazu nötig: 6 Trainings in 4 Wochen, letzte leichte Woche vor mehr als 6 Wochen, „Später“ gilt 14 Tage. Die Karte nennt die Übungen. Der Knopf nach dem Training folgt derselben Regel. Von Hand geht es jederzeit unter Einstellungen › Training.
+- **Pyramide:** Stieg das Gewicht letztes Mal von Satz zu Satz (40, 50, 60 kg), schlägt die App jedem Satz sein eigenes Gewicht vor statt überall das schwerste. Als Pyramide zählt: mindestens 3 Arbeitssätze mit 3 verschiedenen Gewichten, nie leichter, am Ende mindestens 10 Prozent schwerer, dabei weniger Wiederholungen (oder zweimal hintereinander so gemacht). Aufwärm- und Dropsätze zählen nicht, von der App selbst erhöhte Sätze auch nicht.
+- Gesteigert wird wie sonst: Hat ein Satz das obere Ende und haben die anderen mindestens die Mitte, geht jeder Satz eine Stufe hoch. Wo der Schritt zu groß ist (kleine Hanteln), kommen erst mehr Wiederholungen. Sätze unter der Hälfte des schwersten bleiben gleich. Gleichbleibende Gewichte und Maschinen mit Hilfe verhalten sich wie bisher.
+- Gespeicherte Trainings bleiben unverändert. Geprüft mit vier erfundenen Pyramiden-Nutzern über 16 Wochen und in tests/steigerung_test.js.
+
+## 3.240.0 (26.12.2026): Anleitung für vier Geräte
+- Schrägbank-Brustpresse, Pullover-Maschine, Belt Squat und Pendulum Squat haben jetzt „So geht's“ mit Tipps, deutsch und englisch (`NUR_ANLEITUNG` in bauen.py). Bilder fehlen noch: RepDB hat diese Geräte nicht (doku/uebungsvideos.md, „Übungen ohne Bild“).
+
+## 3.239.0 (26.12.2026): Übungsvideo Beinbeuger
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
+## 3.238.0 (26.12.2026): Adduktoren, Unterarme, Trainingsname auf Englisch
+- Fortschritt, „Sätze pro Muskel“: Adduktoren und Unterarme stehen unten dabei, wenn es in den letzten 7 Tagen Sätze dafür gab (ohne Richtwert). Pläne und Vorschläge rechnen wie vorher.
+- Auf Englisch zeigt das Namensfeld den selbst vergebenen Namen übersetzt („Evening workout“), auch beim Bearbeiten und in der Vorlage.
+
+## 3.237.0 (25.12.2026): Feed und Freunde aufgeräumt
+- Im Feed stehen nur eigene Beiträge und die von Freunden.
+- Blockieren und Entfernen stellt alle eigenen Beiträge um, auch bei sehr vielen; „Blockiert“ steht erst da, wenn das fertig ist.
+- Ein gelöschter Beitrag nimmt seine Kommentare mit.
+- Konto löschen nimmt auch „Stark“ unter älteren Beiträgen zurück (wirkt, sobald die vorbereiteten Firestore-Regeln eingesetzt sind).
+- Das Profil eines Freundes geht auch auf, wenn sein Wochenstand unvollständig ist.
+
+## 3.236.0: Gewicht geht früher hoch
+- Mehr Gewicht kommt, sobald ein Satz das obere Ende des Bereichs und die anderen mindestens die Mitte schaffen, bei 6 bis 10 also etwa 10, 9, 8 (Fabian: ja). Vorher mussten alle Sätze oben sein. Der Tipp nennt die Zahlen und die Regel.
+- Unverändert bleiben: feste Zahlen wie 5 × 5, Übungen ohne Gewicht und große Schritte mit kleinen Hanteln, solange das neue Gewicht noch zu schwer wäre.
+- Geprüft mit 14 erfundenen Nutzern über 12 bis 16 Wochen: Fortgeschrittene steigern etwa dreimal so oft (11 statt 3 Mal), müssen danach aber nicht öfter wieder zurück.
+
+## 3.235.0 (25.12.2026): Übungsvideo Beinpresse
+Neues Video (536×480, Schleife, ohne Ton) und Vorschaubilder daraus.
+
 ## 3.234.0 Laufen im Alltag
 - Wochenkarte und Trainingskalender zeigen Läufe als Punkt (mit Anzahl und Kilometern). Tag nur mit Lauf antippen öffnet den Lauf.
 - „Lauf eintragen“ ist kurz: Datum, Strecke, Zeit, Puls, Speichern. Runden, Gefühl, Notiz, Puls max und Höhenmeter klappen auf.

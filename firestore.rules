@@ -1,6 +1,6 @@
 rules_version = '2';
 // Firestore-Regeln für das EIGENE Firebase-Projekt des Kraftbuchs „fabians-kraftbuch“ (ab 3.30, 09.12.2026). Nur Kraftbuch-Teile,
-// der Klausurtrainer hat seine eigenen Regeln in src/firestore.rules (Projekt „prufungstrainer“).
+// der Klausurtrainer hat seine eigenen Regeln in src/firestore.rules (Projekt „prufungstrainer“). Fassung vom 25.12.2026.
 // Einfügen: Firebase-Konsole › fabians-kraftbuch › Firestore Database › Regeln › alles ersetzen › „Veröffentlichen“.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -15,7 +15,8 @@ service cloud.firestore {
     // Übernahme aus dem alten gemeinsamen Projekt: alte Kennung -> neue Kennung. Anlegen und (ab 3.147, „Konto löschen“) löschen darf nur die neue Kennung selbst, nie ändern.
     // Freunde schlagen darin nach, welche neue Kennung zu einer alten Freundschaft gehört.
     match /uebernahme/{alt} {
-      allow read: if angemeldet();
+      allow get: if angemeldet();
+      allow list: if angemeldet() && resource.data.neu == request.auth.uid;
       allow create: if angemeldet() && request.resource.data.keys().hasOnly(['neu', 't']) && request.resource.data.neu == request.auth.uid && request.resource.data.t is int;
       allow delete: if angemeldet() && resource.data.neu == request.auth.uid;
     }
@@ -67,10 +68,11 @@ service cloud.firestore {
     // „Stark“ (likes): jede Person darf nur die eigene Kennung hinzufügen oder entfernen.
     match /feed/{id} {
       allow read: if angemeldet() && (resource.data.uid == request.auth.uid || ('sicht' in resource.data && request.auth.uid in resource.data.sicht));
-      allow create: if angemeldet() && request.resource.data.uid == request.auth.uid && feedOk(request.resource.data);
+      allow create: if angemeldet() && id.matches(request.auth.uid + '_.+') && request.resource.data.uid == request.auth.uid && feedOk(request.resource.data);
       allow update: if angemeldet() && (
         (resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid && feedOk(request.resource.data))
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) && likesOk() && 'sicht' in resource.data && request.auth.uid in resource.data.sicht));
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) && likesOk() && 'sicht' in resource.data && request.auth.uid in resource.data.sicht)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']) && likesWeg()));
       allow delete: if angemeldet() && resource.data.uid == request.auth.uid;
     }
     function postSicht(id) { let p = get(/databases/$(database)/documents/feed/$(id)).data; return p.uid == request.auth.uid || ('sicht' in p && request.auth.uid in p.sicht); }
@@ -108,6 +110,12 @@ service cloud.firestore {
       let neu = request.resource.data.get('likes', []).toSet();
       let alt = resource.data.get('likes', []).toSet();
       return neu.difference(alt).hasOnly([request.auth.uid]) && alt.difference(neu).hasOnly([request.auth.uid]) && neu.size() <= 1000;
+    }
+    // Das eigene „Stark“ darf man immer zurücknehmen, auch wenn man den Beitrag nicht mehr sieht (Konto löschen).
+    function likesWeg() {
+      let neu = request.resource.data.get('likes', []).toSet();
+      let alt = resource.data.get('likes', []).toSet();
+      return neu.difference(alt).size() == 0 && alt.difference(neu).hasOnly([request.auth.uid]);
     }
     // Alles andere ist gesperrt.
   }

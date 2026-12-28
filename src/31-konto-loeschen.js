@@ -14,6 +14,8 @@ async function kontoDatenLoeschen(fs, db, uid) {
   }
   const liste = await wennErlaubt(() => fs.getDoc(dok("nutzer", uid, "daten", "kommentare"))); // eigene Kommentare, auch unter Beiträgen, die man nicht mehr sieht
   for (const ort of (liste && liste.exists() && liste.data().ids) || []) { const [p, k] = String(ort).split("/"); if (p && k) await wennErlaubt(() => fs.deleteDoc(dok("feed", p, "kommentare", k))); }
+  // ab 3.237: „Stark“ unter Beiträgen, die man nicht mehr sieht (die Liste führt starkMerken in 39-feed.js); gibt es den Beitrag nicht mehr, ist nichts zu tun
+  for (const p of (liste && liste.exists() && liste.data().stark) || []) await wennErlaubt(() => fs.updateDoc(dok("feed", String(p)), { likes: fs.arrayRemove(uid) }).catch((e) => { if (!/not-found|no document/i.test(String(e && (e.code || e.message)))) throw e; }));
   for (const p of await suche(sammlung("feed"), "uid", "==")) {
     for (const k of (await fs.getDocs(sammlung("feed", p.id, "kommentare"))).docs) await fs.deleteDoc(dok("feed", p.id, "kommentare", k.id));
     await fs.deleteDoc(dok("feed", p.id));

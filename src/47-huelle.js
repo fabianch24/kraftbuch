@@ -68,12 +68,13 @@ async function huelleNachweis(art) {
 async function huelleAnmelden(art) {
   if (S.meldetAn) return; S.fehler = null;
   if (!HUELLE.anmeldung.length) { S.fehler = "Die Anmeldung kommt in dieser App noch. Bis dahin bleiben deine Daten auf diesem Gerät."; return render(); }
+  if (FB.auth && FB.auth.currentUser && !S.nutzer) return kontoGemeldet(FB.auth.currentUser); // Frage nach dem zweiten Konto weggetippt: noch einmal stellen
   S.meldetAn = true;
   try {
     try { await fbLaden(); } catch (e) { S.fehler = "Die Anmeldung lädt gerade nicht. Bist du online?"; return; }
     const n = await huelleNachweis(art), { user } = await FB.au.signInWithCredential(FB.auth, n.fuerFirebase);
     // Apple nennt den Namen nur beim allerersten Mal, Firebase übernimmt ihn nicht von selbst
-    if (n.name && !user.displayName) { await FB.au.updateProfile(user, { displayName: n.name }).catch(() => {}); ls.set("kb-angemeldet", { uid: user.uid, displayName: user.displayName || "" }); }
+    if (n.name && !user.displayName) { await FB.au.updateProfile(user, { displayName: n.name }).catch(() => {}); if (S.nutzer) ls.set("kb-angemeldet", { uid: user.uid, displayName: user.displayName || "" }); }
   } catch (e) {
     const code = String((e && e.code) || "");
     S.fehler = /SIGN_IN_CANCELED|SIGN_IN_REPLACED/.test(code) ? null : /account-exists-with-different-credential/.test(code) ? "Mit dieser Mailadresse gibt es schon ein Konto. Melde dich mit Google an."

@@ -170,7 +170,7 @@ function trainingBild(tr) {
   for (const x of zeigen) { const b = besterSatz(x), n = x.saetze.filter(zaehlt).length, istRek = x.saetze.some((s) => istRekord(x.u, s));
     text(kuerzen(uebung(x.u).name, 40, "600", 640), 80, y, 40, "600"); text(n === 1 ? "1 Satz" : n + " Sätze", 80, y + 40, 28, "500", "rgba(255,255,255,.55)");
     if (b) text((b.kg ? (istHilfe(x.u) ? "Hilfe " : "") + gewText(x.u, b.kg) + " × " : "") + b.wdh, B - 80, y + 18, 40, "600", istRek ? "#fbbf24" : "rgba(255,255,255,.85)", "right"); y += 102; }
-  if (liste.length > zeigen.length) text("und " + (liste.length - zeigen.length) + " weitere Übungen", 80, y, 32, "500", "rgba(255,255,255,.6)");
+  if (liste.length > zeigen.length) text(liste.length - zeigen.length === 1 ? zwei("und 1 weitere Übung", "and 1 more exercise") : zwei("und " + (liste.length - zeigen.length) + " weitere Übungen", "and " + (liste.length - zeigen.length) + " more exercises"), 80, y, 32, "500", "rgba(255,255,255,.6)");
   if (rek) { g.fillStyle = "rgba(251,191,36,.16)"; const bx = 80, by = H - 220; g.beginPath(); g.roundRect ? g.roundRect(bx, by, B - 160, 90, 45) : g.rect(bx, by, B - 160, 90); g.fill();
     text("★ " + rek + (rek === 1 ? " neuer Rekord" : " neue Rekorde"), B / 2, by + 60, 40, "700", "#fbbf24", "center"); }
   text("Mit dem Kraftbuch getrackt", B / 2, H - 60, 28, "500", "rgba(255,255,255,.5)", "center");
@@ -443,8 +443,8 @@ function neuKarte() {
     knopf("Verstanden", () => { ls.set("kb-neu-gesehen", stand); E.neuGesehen = stand; E.t = jetzt(); sichern(); render(); }, "neu-ok", "zweit breit"));
 }
 
-// Fortschrittsfotos (ab 3.51, Ideenliste der Nachtschicht; Vorbild: Fotovergleich in MacroFactor und Hevy). Die Fotos bleiben nur auf diesem
-// Gerät (IndexedDB unter "koerperbild-<id>"), sie gehen nie ins Internet. Synchronisiert wird nur der Eintrag S.db.koerper["bild-YYYY-MM-DD"]
+// Fortschrittsfotos (ab 3.51, Ideenliste der Nachtschicht; Vorbild: Fotovergleich in MacroFactor und Hevy). Die Fotos bleiben auf diesem
+// Gerät (IndexedDB unter "koerperbild-<id>"). Ins Internet geht nur ein Foto, das man selbst in den Feed postet (ab 3.250). Synchronisiert wird nur der Eintrag S.db.koerper["bild-YYYY-MM-DD"]
 // = { id, t, datum, bild: true }, damit ein zweites Gerät sagen kann, dass es ein Foto auf dem anderen Gerät gibt. Vergleich: erstes Foto
 // (oder das angetippte) neben dem neuesten, jeweils mit Datum und dem Körpergewicht aus derselben Woche.
 function bildListe() { return lebend(S.db.koerper || {}).filter((e) => e.bild).sort((a, b) => a.datum - b.datum); }
@@ -459,7 +459,7 @@ async function bildHinzu(datei) {
     const daten = await bildVerkleinern(datei); if (!daten) throw new Error("gross");
     const d = new Date(); d.setHours(12, 0, 0, 0); const id = "bild-" + tagSchluessel(d);
     await fotoIdb("put", "koerperbild-" + id, daten); FOTOS.set("koerperbild-" + id, daten);
-    S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), bild: true }; S.bildVorher = null; sichern(); S.hinweis = "Foto gespeichert. Es bleibt nur auf diesem Gerät.";
+    S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), bild: true }; S.bildVorher = null; sichern(); S.hinweis = "Foto gespeichert. Es bleibt auf diesem Gerät.";
   } catch (x) { S.hinweis = "Dieses Foto lässt sich nicht speichern. Nimm ein anderes."; }
   S.bildLaedt = false; render();
 }
@@ -479,7 +479,8 @@ function bildKachel(e, titel) {
   const src = koerperBild(e.id), kg = gewichtUm(e.datum);
   return h("figure", { class: "bild-kachel", "data-k": "bild-" + titel.toLowerCase() },
     src ? h("img", { src, alt: titel + " am " + datumText(e.datum) }) : h("div", { class: "bild-leer klein leise" }, FOTOS.get("koerperbild-" + e.id) === "fehlt" ? "Foto liegt auf einem anderen Gerät" : "Foto lädt …"),
-    h("figcaption", null, h("strong", null, titel), h("span", { class: "klein leise" }, datumText(e.datum) + (kg ? " · " + kgText(kg) + " kg" : ""))));
+    h("figcaption", null, h("strong", null, titel), h("span", { class: "klein leise" }, datumText(e.datum) + (kg ? " · " + kgText(kg) + " kg" : ""))),
+    src ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "bild-posten-" + e.id, "aria-label": "Foto vom " + datumText(e.datum) + " im Feed posten", onclick: () => { S.dialog = { art: "posten", id: e.id }; render(); } }, "Im Feed posten") : null);
 }
 function bilderTeil() {
   if (karteAus("bilder")) return null; // ab 3.67 ausblendbar
@@ -490,7 +491,7 @@ function bilderTeil() {
   return h("section", { class: "karte stapel", "data-k": "bilder" },
     h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Fortschrittsfotos"), datei,
       h("button", { type: "button", class: "text-knopf", "data-k": "bild-neu", disabled: !!S.bildLaedt, onclick: () => datei.click() }, ic("plus"), S.bildLaedt ? "Speichert …" : "Foto")),
-    !liste.length ? h("p", { class: "klein leise" }, "Mach alle zwei bis vier Wochen ein Foto, am besten morgens, im selben Licht und in derselben Pose. Die Fotos bleiben nur auf diesem Handy.") : null,
+    !liste.length ? h("p", { class: "klein leise" }, "Mach alle zwei bis vier Wochen ein Foto, am besten morgens, im selben Licht und in derselben Pose. Die Fotos bleiben auf diesem Handy, außer du postest selbst eines im Feed.") : null,
     neu && !vorher ? h("div", { class: "bild-vergleich eins" }, bildKachel(neu, "Erstes Foto")) : null,
     vorher ? h("div", { class: "bild-vergleich" }, bildKachel(vorher, "Vorher"), bildKachel(neu, "Jetzt")) : null,
     vorher ? h("p", { class: "klein leise", "data-k": "bild-abstand" }, tage + " Tage dazwischen" + (liste.length > 2 ? ". Tippe unten ein Foto an, um es als „Vorher“ zu nehmen." : ".")) : null,
@@ -567,7 +568,8 @@ function eiweissKarte(alle) {
 // Leichte Woche (Deload, ab 3.54, Ideenliste). Vorbild: RP Hypertrophy und Juggernaut planen Deloads ein, Strong und Hevy kennen sie nicht.
 // einst.leicht = { ab, bis } (7 Tage). In dieser Zeit: jedes Training aus einer Vorlage startet mit der Hälfte der Arbeitssätze (aufgerundet),
 // der erste Arbeitssatz schlägt etwa 10 Prozent weniger vor, das Training trägt tr.leicht und zählt weder für die Steigerung (letzteZwei)
-// noch für Planänderungen. Vorschlag auf der Startseite nach 6 Wochen am Stück ohne leichte Woche (Bell u. a. 2023: meist alle 4 bis 8 Wochen),
+// noch für Planänderungen. Vorschlag auf der Startseite ab 3.241 nur noch, wenn mehrere Übungen stillstehen (leichtUebungen), nicht mehr fest nach 6 Wochen:
+// Eine Woche ganz ohne Training in der Mitte von 9 Wochen brachte beim Muskel keinen Vorteil und etwas weniger Kraft (Coleman u. a. 2024). Von Hand: Einstellungen › Training.
 // „Später“ blendet ihn 14 Tage aus (einst.leichtSpaeter). Außerdem ein Knopf im Stagnations-Hinweis der Übung.
 function leichteWoche() { const L = S.db.einst.leicht; return L && L.bis > jetzt() ? L : null; }
 function leichtAnwenden(A) {
@@ -579,7 +581,18 @@ function leichtStarten() { const E = S.db.einst, t = jetzt(); E.leicht = { ab: t
 function leichtBeenden() { const E = S.db.einst; E.leicht = { ...(E.leicht || {}), bis: jetzt() - 1 }; E.t = jetzt(); if (S.aktiv) delete S.aktiv.leicht; sichern(); S.hinweis = "Leichte Woche beendet."; render(); }
 function leichtFaellig() {
   const E = S.db.einst, letzt = E.leicht ? E.leicht.ab : 0;
-  return serieWochen() >= 6 && jetzt() - letzt > 6 * 7 * TAG && !(E.leichtSpaeter > jetzt() - 14 * TAG) && trainingsNeu().length >= 12;
+  return !leichteWoche() && jetzt() - letzt > 6 * 7 * TAG && !(E.leichtSpaeter > jetzt() - 14 * TAG) && leichtUebungen().length > 0;
+}
+// Übungen, wegen derer eine leichte Woche lohnt: Von den Übungen der letzten 14 Tage mit genug Trainings (6) stehen mindestens 2 und mindestens die Hälfte still
+// (stehtStill, auch bei „kein Fortschritt“ nach dem Training). Nur wer regelmäßig trainiert (6 Trainings in 4 Wochen), sonst liegt es eher am seltenen Training.
+let leichtCache = {};
+function leichtUebungen() {
+  const liste = trainingsNeu(), tag = tagSchluessel(new Date(jetzt())); if (leichtCache.liste === liste && leichtCache.tag === tag) return leichtCache.aus;
+  const zuletzt = new Map(), da = liste.filter((tr) => tr.ende && !tr.mobility && tr.start > jetzt() - 28 * TAG); let geprueft = 0; const still = [];
+  for (const tr of da) if (!tr.leicht && tr.start > jetzt() - 14 * TAG) for (const x of tr.uebungen) if (!zuletzt.has(x.u) && x.saetze.some(zaehlt) && standardBereich(x.u).einheit === "wdh") zuletzt.set(x.u, [tr, x]);
+  if (da.length >= 6) for (const [u, [tr, x]] of zuletzt) { const s = stehtStill(tr, x, bereiche(u, ortVon(x), tr.start - 112 * TAG)); if (s == null) continue; geprueft++; if (s) still.push(u); }
+  const aus = still.length >= 2 && still.length * 2 >= geprueft ? still : [];
+  leichtCache = { liste, tag, aus }; return aus;
 }
 function leichtKarte(oben) {
   const L = leichteWoche();
@@ -588,9 +601,11 @@ function leichtKarte(oben) {
       h("div", { class: "stapel eng dehn" }, h("strong", null, "Leichte Woche"), h("span", { class: "klein leise" }, "Noch " + rest + (rest === 1 ? " Tag" : " Tage") + ". Halbe Sätze, etwa 10 Prozent weniger Gewicht.")),
       h("button", { type: "button", class: "text-knopf klein", "data-k": "leicht-ende", onclick: leichtBeenden }, "Beenden")); }
   if (oben || !leichtFaellig()) return null;
+  const namen = leichtUebungen().map((u) => uebung(u).name);
   return h("section", { class: "karte stapel eng leicht-karte", "data-k": "leicht-vorschlag" },
-    h("strong", null, serieWochen() + " Wochen am Stück trainiert. Zeit für eine leichte Woche?"),
-    h("p", { class: "klein leise" }, "Halbe Sätze, etwas weniger Gewicht: Gelenke und Kopf erholen sich. Üblich alle 4 bis 8\u00a0Wochen."),
+    h("strong", null, "Mehrere Übungen stehen still. Leichte Woche einlegen?"),
+    h("p", { class: "klein leise", "data-k": "leicht-uebungen" }, namen.slice(0, 3).map((n, i) => [i ? ", " : null, h("span", null, n)]), namen.length > 3 ? zwei(" und " + (namen.length - 3) + " mehr", " and " + (namen.length - 3) + " more") : null),
+    h("p", { class: "klein leise" }, "7 Tage halbe Sätze und etwas weniger Gewicht. Das hilft vor allem, wenn du dich müde fühlst."),
     h("div", { class: "zeile" }, knopf("Leichte Woche starten", leichtStarten, "leicht-start", "haupt klein dehn"),
       knopf("Später", () => { const E = S.db.einst; E.leichtSpaeter = jetzt(); E.t = jetzt(); sichern(); render(); }, "leicht-spaeter", "zweit klein")));
 }
@@ -856,22 +871,32 @@ function kurzWahl(v) {
 }
 
 // Balance (ab 3.72, Vorbild: Jefit „Movement Balance“). Arbeitssätze der letzten 4 Wochen nach Hauptmuskeln: Drücken (Brust, vordere
-// Schulter) gegen Ziehen (breiter und oberer Rücken, hintere Schulter), vorderer Oberschenkel gegen Oberschenkelrückseite und Gesäß.
-// Faustregel aus der Trainingspraxis (keine harte Studienlage): mindestens so viel Ziehen wie Drücken, die Beinrückseite nicht vergessen.
+// Schulter) gegen Ziehen (breiter und oberer Rücken, hintere Schulter), Kniebewegungen (Oberschenkelvorderseite) gegen Hüftbewegungen
+// (Oberschenkelrückseite und Gesäß). Faustregel aus der Trainingspraxis (keine harte Studienlage).
+// ab 3.242 (Fabian: Knie 3 zu Hüfte 31 hieß „Ausgewogen“): jeder Satz zählt je Zeile nur einmal (Schrägbank war 2× Drücken, Kreuzheben
+// 2× Hüfte), Kniebeuge und Beinpresse zählen als Knie, nicht zusätzlich als Hüfte, und das Urteil prüft beide Richtungen.
 function balanceDaten() {
-  const ab = jetzt() - 28 * TAG, n = {};
+  const ab = jetzt() - 28 * TAG, n = { druck: 0, zug: 0, knie: 0, huefte: 0 };
   for (const tr of trainingsNeu()) { if (tr.start < ab) break; if (tr.mobility) continue;
-    for (const x of tr.uebungen) { const z = x.saetze.filter(zaehlt).length; if (!z) continue; for (const k of muskelnVon(x.u).haupt) n[k] = (n[k] || 0) + z; } }
-  const s = (ks) => ks.reduce((a, k) => a + (n[k] || 0), 0);
-  return [{ k: "oben", links: ["Drücken", s(["brust", "sv"])], rechts: ["Ziehen", s(["lat", "oben", "sh"])] }, { k: "beine", links: ["Knie", s(["quad"])], rechts: ["Hüfte", s(["ham", "po"])] }];
+    for (const x of tr.uebungen) { const z = x.saetze.filter(zaehlt).length, g = uebung(x.u).gruppe; if (!z || g === "Dehnen" || g === "Ausdauer") continue;
+      const haupt = muskelnVon(x.u).haupt, hat = (...ks) => ks.some((k) => haupt.includes(k));
+      if (hat("brust", "sv")) n.druck += z;
+      if (hat("lat", "oben", "sh")) n.zug += z;
+      if (hat("quad")) n.knie += z; else if (hat("ham", "po")) n.huefte += z; } }
+  return [{ k: "oben", links: ["Drücken", n.druck], rechts: ["Ziehen", n.zug] }, { k: "beine", links: ["Knie", n.knie], rechts: ["Hüfte", n.huefte] }];
+}
+function balanceUrteil(k, a, b) {
+  if (a + b < 6) return "Zu wenig Sätze für eine Aussage.";
+  if (k === "oben") return b < a * 0.9 ? "Mehr Drücken als Ziehen. Ein, zwei Zugübungen mehr tun den Schultern gut." : a < b * 0.6 ? "Viel mehr Ziehen als Drücken. Ein, zwei Drückübungen mehr gleichen das aus." : "Ausgewogen.";
+  return b < a * 0.6 ? "Die Beinrückseite kommt zu kurz. Zum Beispiel Rumänisches Kreuzheben oder Beinbeuger dazu." : a < b * 0.6 ? "Die Oberschenkelvorderseite kommt zu kurz. Zum Beispiel Kniebeugen, Beinpresse oder Beinstrecker dazu." : "Ausgewogen.";
 }
 function balanceTeil() {
   if (karteAus("balance")) return null; const d = balanceDaten(); if (d.every((z) => z.links[1] + z.rechts[1] < 6)) return null;
   const zeile = (z) => { const a = z.links[1], b = z.rechts[1], sum = a + b || 1, anteil = Math.round((a / sum) * 100);
-    const urteil = a + b < 6 ? "Zu wenig Sätze für eine Aussage." : z.k === "oben" ? (b >= a * 0.9 ? "Ausgewogen." : "Mehr Drücken als Ziehen. Ein, zwei Zugübungen mehr tun den Schultern gut.") : (b >= a * 0.6 ? "Ausgewogen." : "Die Beinrückseite kommt zu kurz. Zum Beispiel Rumänisches Kreuzheben oder Beinbeuger dazu.");
+    const urteil = balanceUrteil(z.k, a, b);
     return h("div", { class: "stapel eng balance-zeile", "data-k": "balance-" + z.k }, h("div", { class: "zeile klein" }, h("span", { class: "dehn" }, z.links[0] + " " + a), h("span", null, b + " " + z.rechts[0])),
       h("div", { class: "balance-balken", role: "img", "aria-label": z.links[0] + " " + a + " Sätze, " + z.rechts[0] + " " + b + " Sätze" }, h("i", { style: "width:" + anteil + "%" })), h("span", { class: "klein leise" }, urteil)); };
-  return h("section", { class: "karte stapel", "data-k": "balance" }, h("h2", null, "Balance"), h("p", { class: "klein leise" }, "Arbeitssätze der letzten 4 Wochen. Knie: Quadrizeps. Hüfte: Beinrückseite und Gesäß."), d.filter((z) => z.links[1] + z.rechts[1] >= 6).map(zeile));
+  return h("section", { class: "karte stapel", "data-k": "balance" }, h("h2", null, "Balance"), h("p", { class: "klein leise" }, "Arbeitssätze der letzten 4 Wochen. Knie: zum Beispiel Kniebeugen, Beinpresse, Beinstrecker. Hüfte: zum Beispiel Kreuzheben, Beinbeuger, Hip Thrust."), d.filter((z) => z.links[1] + z.rechts[1] >= 6).map(zeile));
 }
 
 // Training als Text (ab 3.73, Vorbild: Hevy schickt Trainings an ChatGPT und Claude). „Als Text kopieren“ in der Trainingsansicht und in den
@@ -1015,7 +1040,7 @@ function ersatzListe(uid, belegt, anzahl = 5, heim = false) {
 }
 function ersatzTeil(D, zeileVon) {
   if (!D.einzeln || suchForm(D.suche || "")) return [];
-  const uebungen = D.plan ? S.planEntwurf && S.planEntwurf.plan.tage[D.tag].uebungen : S.aktiv && S.aktiv.uebungen, x = uebungen && uebungen[D.xi];
+  const uebungen = D.plan ? S.planEntwurf && S.planEntwurf.plan.tage[D.tag].uebungen : D.fuer === "tr-tausch" ? S.db.trainings[S.para.id] && S.db.trainings[S.para.id].uebungen : S.aktiv && S.aktiv.uebungen, x = uebungen && uebungen[D.xi];
   if (!x || (D.gruppe && D.gruppe !== uebung(x.u).gruppe)) return [];
   const liste = ersatzListe(x.u, uebungen.map((y) => y.u), 5, nurKurzhanteln(D.plan ? S.planEntwurf.plan.optionen : (aktiverPlan() || {}).optionen)); // ab 3.201
   // ab 3.164: ohne andere Übung (z. B. Wadenheben) sagen, wo das andere Gerät steckt
@@ -1266,7 +1291,7 @@ function jeWdhTeil(uid, ort) {
   }
   const l = Object.values(best).sort((a, b) => a.wdh - b.wdh); if (l.length < 2 || standardBereich(uid).einheit !== "wdh") return null;
   return h("section", { class: "karte stapel", "data-k": "je-wdh" }, h("button", { type: "button", class: "zeile je-wdh-auf", "data-k": "je-wdh-auf", "aria-expanded": S.jeWdhAuf ? "true" : "false", onclick: () => { S.jeWdhAuf = !S.jeWdhAuf; render(); } },
-    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, istHilfe(uid) ? "Wenigste Hilfe je Wiederholungszahl" : "Bestes Gewicht je Wiederholungszahl")), ic("rechts")),
+    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, istHilfe(uid) ? "Wenigste Hilfe je Wiederholung" : "Rekorde je Wiederholung")), ic("rechts")),
     S.jeWdhAuf ? l.map((r) => h("div", { class: "zeile je-wdh-zeile", "data-k": "je-wdh-" + r.wdh }, h("span", { class: "fett dehn" }, r.wdh + (r.wdh === 1 ? " Wiederholung" : " Wiederholungen")), h("span", { class: "klein leise" }, datumText(r.wann)), h("strong", { class: "zahl" }, satzKurz(uid, r)))) : null);
 }
 
@@ -1403,15 +1428,43 @@ function trainingBearbeiten(tr) {
   const zeit = h("input", { type: "time", class: "zahl-eingabe edit-zeit", "data-k": "edit-zeit", "aria-label": "Uhrzeit", value: p(d.getHours()) + ":" + p(d.getMinutes()) });
   const zeitNeu = () => { if (!trEditZeit(tr, datum.value, zeit.value)) { S.hinweis = "Datum oder Uhrzeit passt nicht (nicht in der Zukunft)."; } render(); };
   datum.onchange = zeitNeu; zeit.onchange = zeitNeu;
-  return [h("section", { class: "karte stapel eng edit-kopf", "data-k": "edit-kopf" }, h("h2", null, "Training bearbeiten"), h("input", { class: "suche edit-name", "data-k": "edit-name", "aria-label": "Name des Trainings", maxlength: 40, value: tr.name, oninput: (e) => { const n = e.target.value.trim(); if (n) { tr.name = n.slice(0, 40); trEditSpeichern(tr); } } }), h("p", { class: "leise mini" }, "Jede Änderung ist sofort gespeichert. Auf die Satznummer tippen wechselt die Satzart."),
+  return [h("section", { class: "karte stapel eng edit-kopf", "data-k": "edit-kopf" }, h("h2", null, "Training bearbeiten"), h("input", { class: "suche edit-name", "data-k": "edit-name", "aria-label": "Name des Trainings", maxlength: 40, value: nameZeigen(tr.name), oninput: (e) => { const n = e.target.value.trim(); if (n) { tr.name = n.slice(0, 40); trEditSpeichern(tr); } } }), h("p", { class: "leise mini" }, "Jede Änderung ist sofort gespeichert. Auf die Satznummer tippen wechselt die Satzart."),
       h("div", { class: "zeile umbruch" }, h("label", { class: "edit-feld dehn" }, h("span", { class: "leise klein" }, "Datum"), datum), h("label", { class: "edit-feld" }, h("span", { class: "leise klein" }, "Uhrzeit"), zeit))),
     tr.uebungen.map((x, xi) => h("article", { class: "karte stapel", "data-k": "edit-ue-" + xi },
-      h("div", { class: "zeile" }, h("h3", { class: "dehn" }, uebung(x.u).name),
+      h("h3", null, uebung(x.u).name),
+      h("div", { class: "zeile umbruch" }, h("button", { type: "button", class: "text-knopf klein dehn links", "data-k": "edit-ue-tausch-" + xi, onclick: () => { S.dialog = { art: "wahl", fuer: "tr-tausch", xi, gew: [], gruppe: uebung(x.u).gruppe, einzeln: true }; render(); } }, "Andere Übung"),
         h("button", { type: "button", class: "text-knopf rot klein", "data-k": "edit-ue-weg-" + xi, onclick: () => { if (tr.uebungen.length === 1) { S.hinweis = "Die letzte Übung bleibt. Zum Entfernen das ganze Training löschen."; return render(); }
           trEditRueck(tr, uebung(x.u).name + " entfernt."); tr.uebungen.splice(xi, 1); trEditSpeichern(tr); render(); } }, "Übung entfernen")),
       x.saetze.map((s, si) => trEditSatz(tr, x, xi, s, si)),
       knopf([ic("plus"), "Satz"], () => { const l = x.saetze[x.saetze.length - 1] || {}; x.saetze.push({ kg: l.kg == null ? null : l.kg, wdh: l.wdh == null ? 8 : l.wdh, art: "n", ok: true }); trEditSpeichern(tr); render(); }, "edit-satz-dazu-" + xi, "zweit breit"))),
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: "tr-edit", gew: [] }; render(); }, "edit-ue-dazu", "zweit breit")];
+}
+// ab 3.244: Sätze standen bei der falschen Übung: im Verlauf auf die richtige legen. Die Sätze bleiben, nur auf Wunsch, mit „Rückgängig“.
+function trEditTauschen(xi, u) {
+  const tr = S.db.trainings[S.para.id], x = tr && tr.uebungen[xi]; if (!x || x.u === u) return;
+  trEditRueck(tr, "Übung geändert."); x.u = u; delete x.von; delete x.ort; trEditSpeichern(tr);
+}
+// ab 3.245 (Fabian): alle Sätze einer Übung (genau diese Variante) auf einmal aus dem Verlauf nehmen. Nur abgeschlossene Trainings, nie das laufende.
+// Trainings ohne weitere Übung werden ganz gelöscht. „geleert“ merkt sich die Änderung, damit eine ältere Sicherung sie zurückholen kann.
+const trainingsMit = (uid) => trainingsNeu().filter((tr) => tr.uebungen.some((x) => x.u === uid));
+function loeschUmfang(uid) {
+  const l = trainingsMit(uid);
+  return { trainings: l.length, saetze: l.reduce((a, tr) => a + tr.uebungen.reduce((b, x) => b + (x.u === uid ? x.saetze.length : 0), 0), 0), ganz: l.filter((tr) => tr.uebungen.every((x) => x.u === uid)).length };
+}
+const satzWort = (n) => (n === 1 ? zwei("1 Satz", "1 set") : zwei(n + " Sätze", n + " sets"));
+const trainingWort = (n) => (n === 1 ? zwei("1 Training", "1 workout") : zwei(n + " Trainings", n + " workouts"));
+function alleSaetzeLoeschen(uid) {
+  const u = loeschUmfang(uid), betroffen = trainingsMit(uid); S.dialog = null; if (!betroffen.length) return render();
+  const kopien = JSON.parse(JSON.stringify(betroffen)), neuer = (e) => Math.max(jetzt(), ((e && e.t) || 0) + 1);
+  for (const tr of betroffen) {
+    const rest = tr.uebungen.filter((x) => x.u !== uid), t = neuer(tr);
+    if (rest.length) { ssAufraeumen(rest); S.db.trainings[tr.id] = { ...tr, uebungen: rest, t, geleert: t }; } else S.db.trainings[tr.id] = { id: tr.id, weg: true, t, start: tr.start };
+    S.offen.add("t-" + monatVon(tr.start));
+  }
+  sichern();
+  const ganz = u.ganz ? " " + (u.ganz === 1 ? zwei("1 Training hatte nur diese Übung und ist ganz weg.", "1 workout had only this exercise and is gone completely.") : zwei(u.ganz + " Trainings hatten nur diese Übung und sind ganz weg.", u.ganz + " workouts had only this exercise and are gone completely.")) : "";
+  rueckMerken(satzWort(u.saetze) + zwei(" gelöscht.", " deleted.") + ganz, () => { for (const k of kopien) { S.db.trainings[k.id] = { ...k, t: neuer(S.db.trainings[k.id]) }; S.offen.add("t-" + monatVon(k.start)); } sichern(); });
+  render();
 }
 function trEditUebungenDazu(ids) {
   const tr = S.db.trainings[S.para.id]; if (!tr) return;

@@ -45,6 +45,11 @@ function wochenFrisch(g) {
   if ((g.t || 0) >= ab) return g;
   return { ...g, woche: 0, saetze: 0, serie: (g.t || 0) >= montag(ab - TAG).setHours(0, 0, 0, 0) ? g.serie || 0 : 0 };
 }
+// ab 3.237: unvollständige Einträge im Wochenstand weglassen, statt an ihnen hängen zu bleiben
+function wochenPruefen(g) {
+  const gut = (l, ...f) => (Array.isArray(l) ? l.filter((x) => x && typeof x === "object" && f.every((k) => typeof x[k] === "string")) : []), l = g.letztes;
+  return { ...g, name: String(g.name || ""), rek: gut(g.rek, "u", "w"), zus: gut(g.zus, "u", "d"), letztes: l && typeof l.d === "string" && typeof l.n === "string" ? l : { d: "", n: "" } };
+}
 async function freundeHolen() {
   S.freundeLaedt = true;
   try {
@@ -55,7 +60,7 @@ async function freundeHolen() {
     for (const x of b.docs) if (istBlockiert(x.data().von)) FB.fs.deleteDoc(FB.fs.doc(FB.db, "freundschaften", x.data().von + "_" + ich)).catch(() => {}); // blockierte Person hat sich neu eingetragen
     const liste = await Promise.all(uids.map(async (uid) => {
       let p = null; try { const pd = await FB.fs.getDoc(FB.fs.doc(FB.db, "profile", uid)); p = pd.exists() ? pd.data() : null; } catch (e) { /* Profil privat */ }
-      try { const g = await FB.fs.getDoc(gymDok(uid)); return g.exists() ? { uid, ...wochenFrisch(g.data()) } : { uid, name: p && p.name, leer: true }; }
+      try { const g = await FB.fs.getDoc(gymDok(uid)); return g.exists() ? { ...wochenFrisch(wochenPruefen(g.data())), uid } : { uid, name: p && p.name, leer: true }; }
       catch (e) { return { uid, name: p && p.name, leer: true, gesperrt: verweigert(e) }; }
     }));
     try { const pd = await FB.fs.getDoc(FB.fs.doc(FB.db, "profile", ich)); if (pd.exists() && pd.data().name) S.profilName = pd.data().name; } catch (e) { /* ohne Profil */ }
@@ -78,10 +83,12 @@ async function gymBefreunden(uid, code) {
 async function gymEntfreunden(uid, still) {
   const ich = S.nutzer.uid;
   for (const id of [ich + "_" + uid, uid + "_" + ich]) await FB.fs.deleteDoc(FB.fs.doc(FB.db, "freundschaften", id)).catch(() => {});
+  if (freundeLauf) await freundeLauf; // ein Laden von vorher brächte die Person sonst wieder in die Liste
   // ab 3.147: eigene Beiträge sofort nicht mehr zeigen (dafür muss die Freundesliste frisch sein), alter Einladungslink gilt nicht mehr
-  if (S.freunde && S.freunde.t) { S.freunde = { ...S.freunde, liste: S.freunde.liste.filter((x) => x.uid !== uid) }; feedSichtAbgleich(); } else { S.freunde = null; freundeLaden(); }
-  if (still) return;
-  schutzAendern((d) => { d.code = neuerCode(); }).catch(() => {}); render();
+  if (S.freunde && S.freunde.t) { S.freunde = { ...S.freunde, liste: S.freunde.liste.filter((x) => x.uid !== uid) }; cacheSetzen("kb-freunde", S.freunde.liste); } else { S.freunde = null; await freundeLaden(); }
+  if (S.feed) { S.feed.posts = S.feed.posts.filter((p) => p.uid !== uid); postBilderMerken(S.feed.posts.slice(0, 30)); }
+  if (still) return feedSichtAbgleich(); // ab 3.237: „Blockiert“ steht erst da, wenn alle Beiträge umgestellt sind
+  schutzAendern((d) => { d.code = neuerCode(); }).catch(() => {}); render(); feedSichtAbgleich();
 }
 // Einladungslink …/#freund-<uid>-<code> (alte Links ohne Code): merken, nach der Anmeldung verbinden
 function einladungAusAdresse() {

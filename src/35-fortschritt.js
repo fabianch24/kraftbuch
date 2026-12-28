@@ -15,9 +15,9 @@ function saetzeProMuskel(ab) {
   const n = Object.fromEntries(MUSKELN.map(([k]) => [k, 0])), quellen = {};
   for (const tr of trainingsNeu()) if (tr.start >= ab) for (const x of tr.uebungen) {
     const z = tr.mobility ? 0 : x.saetze.filter(zaehlt).length; if (!z) continue; // Mobility zählt nicht zu den Sätzen pro Muskel (ab 3.3)
-    const m = muskelnVon(x.u), name = uebung(x.u).name;
-    for (const k of m.haupt) { n[k] += z; (quellen[k] = quellen[k] || new Set()).add(name); }
-    for (const k of m.hilf) { n[k] += z / 2; (quellen[k] = quellen[k] || new Set()).add(name); }
+    const m = muskelnVon(x.u), w = weitereAnteile(x.u), name = uebung(x.u).name;
+    for (const k of m.haupt.concat(w.haupt)) { n[k] = (n[k] || 0) + z; (quellen[k] = quellen[k] || new Set()).add(name); }
+    for (const k of m.hilf.concat(w.hilf)) { n[k] = (n[k] || 0) + z / 2; (quellen[k] = quellen[k] || new Set()).add(name); }
   }
   return { n, quellen };
 }
@@ -29,6 +29,11 @@ function muskelBalken(n, quellen) {
       h("span", { class: "klein" }, name),
       h("span", { class: "balken" }, h("i", { style: "width:" + Math.min(100, (n[k] / max) * 100).toFixed(1) + "%" }), h("b", { class: "band", style: "left:" + (a / max * 100).toFixed(1) + "%;width:" + ((b - a) / max * 100).toFixed(1) + "%" })),
       h("span", { class: "klein zahl" }, h("span", { class: "fett" }, kgText(Math.round(n[k] * 2) / 2)), h("span", { class: "leise" }, " / " + a + "–" + b))); }),
+    // ab 3.238: Adduktoren und Unterarme nur, wenn es Sätze gibt; ohne Richtwert-Band, dafür gibt es keine belastbare Zahl
+    Object.entries(WEITERE_MUSKELN).filter(([k]) => n[k]).map(([k, name]) => h("div", { class: "muskel-zeile", "data-k": "muskel-" + k, title: quellen[k] ? [...quellen[k]].join(", ") : "" },
+      h("span", { class: "klein" }, name),
+      h("span", { class: "balken" }, h("i", { style: "width:" + Math.min(100, (n[k] / max) * 100).toFixed(1) + "%" })),
+      h("span", { class: "klein zahl" }, h("span", { class: "fett" }, kgText(Math.round(n[k] * 2) / 2)), h("span", { style: "visibility:hidden", "aria-hidden": "true" }, " / 10–20")))),
     h("p", { class: "mini leise" }, "Striche: Richtwert pro Woche aus Studien (meist 10 bis 20 Sätze, Schoenfeld 2017, Baz-Valle 2022)."));
 }
 function wochenVerlauf(anzahl) {

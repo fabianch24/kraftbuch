@@ -1,6 +1,6 @@
 # App Store und Google Play: alles für den Tag der Veröffentlichung
 
-Stand 25.12.2026, App-Version 3.234.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
+Stand 28.12.2026, App-Version 3.251.0. Reihenfolge: erst Apple, dann Google. Nichts ist eingereicht oder gekauft. Das ist eine Arbeitshilfe, keine Rechtsberatung.
 
 ## 1. Was noch von Fabian kommt
 | Was | Wozu | Wohin |
@@ -29,7 +29,7 @@ Stand 25.12.2026, App-Version 3.234.0. Reihenfolge: erst Apple, dann Google. Nic
 | Kein nachgeladener Programmcode (Apple 2.5.2) | erfüllt, Selbst-Update ist in der Hülle aus | `updatePruefen` |
 
 ## 3. Zwei Funde
-**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen). **Ausnahme: `latziehen.mp4`, `trizeps-kabel.mp4` (24.12.), `lh-rudern.mp4`, `facepull.mp4`, `kh-curls.mp4` und `rdl.mp4` (25.12.) sind nur aus Text entstanden, ohne Bild-Vorlage, und dürfen bleiben.** Bei den vieren vom 25.12. stützt sich das auf den Ablauf in Gemini, im Repo ist es nicht nachweisbar. Liste und Ablauf für weitere: doku/uebungsvideos.md.
+**KI-Videos.** Die RepDB-Lizenz erlaubt die Bilder auch in verkauften Apps, verbietet aber, sie als Vorlage für KI-Bilder oder KI-Videos zu nehmen und das Ergebnis in Apps zu zeigen. Die 10 Dateien in `media/` (bankdruecken, butterfly, kh-schraeg, klimmzuege, kniebeugen, kreuzheben, pause-squat, paused-bench-press, schulterdruecken, seitheben) sind laut Versionsverlauf aus Start- und Endbild mit Gemini entstanden. **Fabian hat am 24.12. entschieden: Sie bleiben vorerst und kommen vor dem Einreichen heraus.** Dann zeigt die App Start- und Endbild wie bei den anderen rund 700 Übungen (Dateien in `media/` löschen, bauen, testen). **Ausnahme: `latziehen.mp4`, `trizeps-kabel.mp4` (24.12.), `lh-rudern.mp4`, `facepull.mp4`, `kh-curls.mp4`, `rdl.mp4`, `beinpresse.mp4` (25.12.) und `beinbeuger.mp4` (26.12.) sind nur aus Text entstanden, ohne Bild-Vorlage, und dürfen bleiben.** Bei denen ab dem 25.12. stützt sich das auf den Ablauf in Gemini, im Repo ist es nicht nachweisbar. Liste und Ablauf für weitere: doku/uebungsvideos.md.
 
 **Kostenloses Gemini.** Googles Bedingungen (https://ai.google.dev/gemini-api/terms, gültig ab 23.03.2026) verlangen für Apps mit Nutzern in EU, Schweiz und Großbritannien den bezahlten Zugang; außerdem darf sich die App damit nicht an Menschen unter 18 richten. Betroffen: Essensfoto immer, Studienfragen und Plan-Rückmeldung nur als Ersatz hinter Groq und Cloudflare. Wege: bezahlter Schlüssel, oder Essensfoto in der Store-App weglassen und Gemini aus der Reihenfolge in `ki/kern.mjs` nehmen.
 
@@ -138,7 +138,7 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
 ## 7. App-Hülle: Stand und restliche Schritte
-**Stand 25.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (Testversion zuletzt 3.234.0, Store-Datei 3.204.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die laufende Pausenuhr ist nur mit nachgebautem Android geprüft (`PausenuhrTest`), wie sie auf dem Sperrbildschirm aussieht, hat noch niemand gesehen; der Emulator stürzte in der Cloud vorher ab. Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
+**Stand 28.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (Testversion zuletzt 3.251.0, Store-Datei 3.204.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die laufende Pausenuhr ist nur mit nachgebautem Android geprüft (`PausenuhrTest`), wie sie auf dem Sperrbildschirm aussieht, hat noch niemand gesehen; der Emulator stürzte in der Cloud vorher ab. Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
 
 | Was eine Web-App nicht kann | In der Hülle |
 |---|---|
@@ -155,7 +155,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 | Trainings sicher auf dem Gerät | zweite Kopie als Datei, falls iOS den Browser-Speicher leert oder der Stand beschädigt ist. Eine gute Kopie wird nie mit einem beschädigten Stand überschrieben |
 | Problem melden | öffnet das Mailprogramm des Handys, im Text steht „Store-App“. Ohne Mailprogramm geht „Text kopieren“ |
 | Selbst-Update (Apple 2.5.2) | abgeschaltet, Neues kommt nur mit einer neuen App-Version. Sie lässt sich über die alte installieren; im Nachbau blieben von 3.204, 3.217 und 3.226 alle Trainings, Einstellungen und eine laufende Pause erhalten |
-| KI-Videos | nur die sechs storetauglichen (Latziehen, Trizepsdrücken am Kabel, Langhantelrudern, Face Pulls, Kurzhantelcurls, Rumänisches Kreuzheben); die 10 älteren zeigt nur die Webseite |
+| KI-Videos | nur die acht storetauglichen (Beinpresse, Beinbeuger, Latziehen, Trizepsdrücken am Kabel, Langhantelrudern, Face Pulls, Kurzhantelcurls, Rumänisches Kreuzheben); die 10 älteren zeigt nur die Webseite |
 
 ### Kann Claude (ohne Kosten, der Reihe nach)
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
@@ -166,7 +166,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 6. **iPhone ohne Mac bauen:** Ein Testbau ohne Unterschrift ginge über GitHub (Mac-Rechner). Die Minuten zählen dort zehnfach, deshalb erst nach Rückfrage.
 
 ### Braucht Fabian
-1. **Anmeldung einrichten** (Schritte unten). Für Android geht das sofort und kostenlos in der Firebase-Konsole. Bis dahin läuft die App ohne Konto und sagt das auch.
+1. **Anmeldung fürs iPhone einrichten** (Schritte unten, braucht das Apple-Konto). Für Android ist das seit 28.12. erledigt.
 2. **Kennung `de.kraftbuch.app` und Name „Kraftbuch“** gut finden. Nach der ersten Veröffentlichung lässt sich die Kennung nie mehr ändern.
 3. **Entwicklerkonten:** Apple Developer Program (99 $ im Jahr) und Google Play Console (25 $ einmalig), beide mit Ausweis. In der EU muss man angeben, ob man Händler ist; als Händler werden Anschrift, Telefon und Mail öffentlich. Kostenlose Hobby-App ohne Einnahmen spricht für „kein Händler“, sobald Geld verdient wird für „Händler“.
 4. **Impressum mit Anschrift** klären (Abschnitt 1) und die Entscheidung zu **Gemini** (Abschnitt 3).
@@ -174,10 +174,11 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 6. **Schlüssel für Google** einmal erzeugen und sicher aufheben (`keytool`, nie ins Repo). Google verwaltet den eigentlichen App-Schlüssel, der eigene dient zum Hochladen.
 7. **12 Tester für Google,** die 14 Tage am Stück dabei sind (Pflicht bei neuen privaten Konten). Zwei bis drei Wochen vorher anfangen.
 
-### Anmeldung (gebaut am 24.12. nach Fabians Ja, noch ausgeschaltet)
+### Anmeldung (Android seit 28.12. an, iPhone noch aus)
 Android bietet Google an, das iPhone Apple und Google (Pflicht nach Apple 4.8). Dasselbe Google-Konto hat in der App dieselben Daten wie im Browser. Die Webseite ist unverändert. Eingeschaltet wird die Anmeldung von selbst, sobald beim Bauen die Firebase-Datei der jeweiligen App da ist. Geprüft ist sie mit echtem Firebase-Programm und nachgebautem Google-Server (`tests/huelle_test.js`, Teil „anmeldung“), noch nie mit einem echten Konto auf einem Handy.
 
-**Einrichten für Android (kostenlos, geht ohne Entwicklerkonto):**
+**Einrichten für Android (erledigt am 28.12. für die Testversion; Schritt 2 für den Play Store fehlt noch):**
+Die Datei liegt nicht im öffentlichen Repo, sondern in den Projektdateien unter `app-stores/google-services.json`, der Testschlüssel daneben als `testschluessel.keystore` (nach `~/.android/debug.keystore` kopieren). Vor dem Bauen dorthin kopieren, wo Schritt 3 es sagt. Die Testversion immer mit demselben Testschlüssel unterschreiben (SHA-1 beginnt mit EF:37:5C), sonst gehen Anmeldung und Update nicht.
 1. Firebase-Konsole, Projekt `fabians-kraftbuch`, Projekteinstellungen, App hinzufügen, Android, Paketname `de.kraftbuch.app`.
 2. SHA-1 des Schlüssels eintragen, mit dem die App unterschrieben ist (`./gradlew signingReport`). Später zusätzlich den SHA-1 der **App-Signatur** aus der Play Console, sonst klappt die Anmeldung nur in selbst gebauten Versionen.
 3. `google-services.json` laden und nach `huelle/android/app/` legen. Danach `node bauen.mjs --sync` und neu bauen.
@@ -199,7 +200,7 @@ Beide Dateien kommen in `bauen.py` unter `website/.well-known/`, sobald die Kont
 - `apple-app-site-association` (ohne Endung, als JSON ausliefern): `{"applinks":{"details":[{"appIDs":["<Team-ID>.de.kraftbuch.app"],"components":[{"/":"/","#":"freund-*"},{"/":"/einladung.html","#":"freund-*"},{"/":"/","#":"teilen=*"},{"/":"/teilen.html","#":"teilen=*"},{"/":"/","#":"health=*"}]}]}}`
 
 ### Am Tag der Veröffentlichung
-1. Gemini klären. **Die 10 älteren KI-Videos aus `media/` nehmen** (nicht latziehen, trizeps-kabel, lh-rudern, facepull, kh-curls und rdl, Abschnitt 3). In der App sind sie schon jetzt nicht enthalten.
+1. Gemini klären. **Die 10 älteren KI-Videos aus `media/` nehmen** (nicht latziehen, trizeps-kabel, lh-rudern, facepull, kh-curls, rdl, beinpresse und beinbeuger, Abschnitt 3). In der App sind sie schon jetzt nicht enthalten.
 2. Beide Store-Dateien bauen (`huelle/LIESMICH.md`). Vorgaben: Apple Xcode 26 oder neuer, Capacitor 9 braucht Xcode 27. Google Ziel Android 16 (API 36), unsere App zielt auf 37.
 3. Apple über TestFlight testen, Google über den geschlossenen Test.
 4. In der Play Console erklären: Wecker-Erlaubnis `SCHEDULE_EXACT_ALARM` („Ton am Ende der Satzpause, vom Nutzer gestartet“) und Gesundheits-Apps (Abschnitt 5).
