@@ -8,7 +8,7 @@ KENNUNG=de.kraftbuch.app
 AUS="$PWD/build/simulator"
 rm -rf "$AUS"; mkdir -p "$AUS"
 
-# neuestes iPhone der neuesten iOS-Version nehmen
+# ein gewöhnliches iPhone der neuesten iOS-Version nehmen (nicht das aufklappbare, das hat zwei Bildschirme)
 UDID=$(xcrun simctl list devices available -j | python3 -c '
 import json, re, sys
 d = json.load(sys.stdin)["devices"]
@@ -16,7 +16,7 @@ def ios(k): return [int(x) for x in re.findall(r"\d+", k.split("SimRuntime.")[-1
 for k in sorted((k for k in d if "SimRuntime.iOS" in k), key=ios, reverse=True):
     handys = [g for g in d[k] if g["name"].startswith("iPhone")]
     if handys:
-        g = sorted(handys, key=lambda g: ("Pro" in g["name"] or "Air" in g["name"] or g["name"].endswith("e"), g["name"]))[0]
+        g = sorted(handys, key=lambda g: (not re.fullmatch(r"iPhone \d+", g["name"]), "Duo" in g["name"], g["name"]))[0]
         print(g["udid"]); print(g["name"], k.split("SimRuntime.")[-1], file=sys.stderr); break
 ')
 xcodebuild -version | tee "$AUS/xcode.txt"
@@ -30,6 +30,7 @@ APP=build/xcode/Build/Products/Debug-iphonesimulator/App.app
 cp pruefung/pruefung.js "$APP/public/pruefung.js"
 printf '\n<script src="pruefung.js"></script>\n' >> "$APP/public/index.html"
 
+echo "Simulator starten ($(date +%T))"
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
@@ -37,7 +38,10 @@ xcrun simctl install "$UDID" "$APP"
 DOKU="$(xcrun simctl get_app_container "$UDID" "$KENNUNG" data)/Documents"
 mkdir -p "$DOKU"
 
+# ungepuffert, sonst fehlt im Protokoll, was die App meldet
+export SIMCTL_CHILD_NSUnbufferedIO=YES
 starte() {
+  echo "App starten ($(date +%T))"
   xcrun simctl launch --terminate-running-process --stdout="$AUS/app-$1.log" --stderr="$AUS/app-$1.log" "$UDID" "$KENNUNG"
   DOKU="$(xcrun simctl get_app_container "$UDID" "$KENNUNG" data)/Documents"
 }
@@ -49,7 +53,7 @@ begleite() {
     jetzt=$(cat "$DOKU/pruefung-schritt.txt" 2>/dev/null || true)
     if [ -n "$jetzt" ] && [ "$jetzt" != "$bisher" ] && [ ! -e "$DOKU/pruefung-ok-$jetzt" ]; then
       sleep 1
-      xcrun simctl io "$UDID" screenshot "$AUS/$jetzt.png" >/dev/null 2>&1
+      xcrun simctl io "$UDID" screenshot "$AUS/$jetzt.png" >/dev/null || echo "kein Bild bei $jetzt"
       echo "Schritt $jetzt"
       echo ok > "$DOKU/pruefung-ok-$jetzt"
       bisher=$jetzt; n=0
@@ -57,9 +61,12 @@ begleite() {
       if [ "$jetzt" = "x-abbruch" ]; then sleep 5; return 0; fi
     fi
     sleep 0.5; n=$((n + 1))
-    if [ "$n" -gt 240 ]; then
-      echo "Zwei Minuten ohne neuen Schritt (zuletzt: ${bisher:-keiner})"
-      xcrun simctl io "$UDID" screenshot "$AUS/haengt.png" >/dev/null 2>&1 || true
+    if [ "$n" -gt 600 ]; then # der erste Start eines frischen Simulators ist sehr langsam
+      echo "Fünf Minuten ohne neuen Schritt (zuletzt: ${bisher:-keiner}), $(date +%T)"
+      xcrun simctl io "$UDID" screenshot "$AUS/haengt.png" || true
+      echo "In Dokumente: $(ls "$DOKU" 2>&1 | tr '\n' ' ')"
+      xcrun simctl spawn "$UDID" log show --last 8m --style compact --predicate 'process == "App" OR process CONTAINS "WebKit"' > "$AUS/system.log" 2>&1 || true
+      grep -iE "error|fail|crash|terminat|⚡" "$AUS/system.log" | head -40 || true
       return 1
     fi
   done
@@ -78,7 +85,7 @@ if begleite 1; then
   if begleite 3; then gut=1; fi
 fi
 
-cp "$DOKU/pruefung-stand.json" "$AUS/ergebnis.json" 2>/dev/null || true
+cp "$DOKU/pruefung-stand.json" "$AUS/ergebnis.json" 2>/dev/null || echo '{"punkte":["FEHLER die App hat sich nicht gemeldet"]}' > "$AUS/ergebnis.json"
 echo "---- Ergebnis"
 python3 - "$AUS/ergebnis.json" <<'EOF' || gut=0
 import json, sys

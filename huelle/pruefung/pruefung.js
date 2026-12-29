@@ -87,5 +87,7 @@
     pruefe(!fehler.length, "keine Fehler im Programm" + (fehler.length ? ": " + fehler.slice(0, 5).join(" / ") : ""));
     await schritt("ende-" + stand.start);
   }
-  addEventListener("load", los);
+  console.log("pruefung: geladen");
+  schreibe("pruefung-geladen.txt", document.readyState).catch((e) => console.log("pruefung: Schreiben geht nicht: " + ((e && e.message) || e)));
+  addEventListener("load", () => { console.log("pruefung: los"); los().catch((e) => console.log("pruefung: " + ((e && e.stack) || e))); });
 })();
