@@ -89,6 +89,9 @@
     await bis("Erlaubnis für Mitteilungen", () => H.rechte.mitteilung === "granted", 30000);
     pruefe((await nativ("Pausenuhr", "stand")).erlaubt, "Live-Aktivitäten sind erlaubt");
 
+    if (stand.probe === undefined) { stand.probe = 0; await schritt("8-ohne-pause"); }
+    if (!stand.probe) { stand.probe = 1; stand.punkte.push("Hinweis Gegenprobe eine Minute im Hintergrund ohne Pause: " + await bis("Gegenprobe", () => lies("pruefung-ok-8-ohne-pause"), 60000)); }
+
     // iOS beendet die App manchmal, während sie im Hintergrund ist. Dann geht es nach dem Neustart an derselben Stelle weiter (stand.uhr).
     if (!stand.uhr) {
       await neuePause(290);

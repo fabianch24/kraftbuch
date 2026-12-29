@@ -115,12 +115,18 @@ if [ "$gut" = 1 ]; then
   xcrun simctl terminate "$UDID" "$KENNUNG" || true
   rm -f "$DOKU/pruefung-schritt.txt" "$DOKU/pruefung-geladen.txt"
   echo uhr > "$DOKU/pruefung-teil.txt"
+  # Was macht die App, wenn sie 25 Sekunden im Hintergrund ist?
+  (for _ in $(seq 1 1200); do
+    if [ "$(cat "$DOKU/pruefung-schritt.txt" 2>/dev/null)" = "13-gesperrt" ]; then
+      sleep 28; sample "$(pgrep -f 'App.app/App$' | head -1)" 1 -file "$AUS/im-hintergrund.txt" >/dev/null 2>&1 || true; break
+    fi; sleep 0.5
+  done) &
   TEST_RUNNER_DOKU="$DOKU" TEST_RUNNER_AUS="$AUS" xcodebuild -project pruefung/finger/Finger.xcodeproj -scheme Finger -destination "platform=iOS Simulator,id=$UDID" \
     -derivedDataPath build/finger test-without-building > "$AUS/finger.log" 2>&1 || gut=0
   grep -E "^(Schritt|Antwort)|error:|TEST .*(SUCCEEDED|FAILED)" "$AUS/finger.log" | head -40 || true
   # Wurde die App im Hintergrund beendet, und wenn ja, warum?
-  xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate 'process IN {"runningboardd", "liveactivitiesd", "ReportCrash"} AND eventMessage CONTAINS "de.kraftbuch.app"' > "$AUS/system.log" 2>&1 || true
-  grep -iE "terminat|exited|crash|kill|expir" "$AUS/system.log" | cut -c1-260 | head -20 || true
+  xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate '(process == "runningboardd" AND eventMessage CONTAINS "de.kraftbuch.app" AND (eventMessage CONTAINS "Shared Background" OR eventMessage CONTAINS "Terminating" OR eventMessage CONTAINS "Suspending")) OR (process == "App" AND (eventMessage CONTAINS "Pausenuhr-Notiz" OR eventMessage CONTAINS[c] "background task"))' > "$AUS/system.log" 2>&1 || true
+  grep -iE "Terminating|Timed-out|Notiz" "$AUS/system.log" | cut -c1-260 | tail -40 || true
   find ~/Library/Logs/DiagnosticReports \( -name 'App-*' -o -name 'PausenuhrAnzeige-*' \) -mmin -60 -exec cp {} "$AUS/" \; 2>/dev/null || true
 fi
 

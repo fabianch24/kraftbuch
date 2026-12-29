@@ -128,10 +128,24 @@ final class LaufendeUhr {
         for a in Aktivitaet.activities where a.id != alte?.id { await a.end(nil, dismissalPolicy: .immediate) }
     }
 
+    /// Nur im Simulator: hält fest, wann Hintergrundzeit genommen und zurückgegeben wird (simulator.sh liest es aus dem Protokoll)
+    private func notiz(_ text: String) {
+        #if targetEnvironment(simulator)
+        NSLog("Pausenuhr-Notiz: %@, übrig %.0f", text, min(999, UIApplication.shared.backgroundTimeRemaining))
+        #endif
+    }
+
     private func imHintergrund() {
+        notiz("im Hintergrund")
         guard let bis = stand?.ende, bis > Date(), aktivitaet != nil else { return }
         freigeben()
-        zeit = UIApplication.shared.beginBackgroundTask(withName: "Pausenuhr") { MainActor.assumeIsolated { LaufendeUhr.eine.freigeben() } }
+        zeit = UIApplication.shared.beginBackgroundTask(withName: "Pausenuhr") {
+            MainActor.assumeIsolated {
+                LaufendeUhr.eine.notiz("Zeit abgelaufen")
+                LaufendeUhr.eine.freigeben()
+            }
+        }
+        notiz("Aufgabe \(zeit.rawValue) begonnen")
         // Endet die Pause bald, räumt die App selbst auf. Sonst die Zeit von allein zurückgeben, bevor iOS sie nach etwa 30 Sekunden einfordert:
         // Wer zu spät dran ist, wird beendet. 20 Sekunden reichen auch, um das Sperren mitzubekommen (iOS meldet es nach etwa zehn).
         schluss = Task {
@@ -148,10 +162,12 @@ final class LaufendeUhr {
         schluss = nil
         guard zeit != .invalid else { return }
         UIApplication.shared.endBackgroundTask(zeit)
+        notiz("Aufgabe \(zeit.rawValue) zurückgegeben")
         zeit = .invalid
     }
 
     private func gesperrt() async {
+        notiz("gesperrt")
         guard let soll = stand, soll.ende > Date(), let a = aktivitaet, a.activityState == .active else { return }
         // Eine Sekunde Luft: iOS weckt die App dabei manchmal kurz, die Mitteilung zum Pausenende soll dann schon da sein
         await a.end(ActivityContent(state: soll, staleDate: nil), dismissalPolicy: .after(soll.ende.addingTimeInterval(1)))
