@@ -132,9 +132,10 @@ final class LaufendeUhr {
         guard let bis = stand?.ende, bis > Date(), aktivitaet != nil else { return }
         freigeben()
         zeit = UIApplication.shared.beginBackgroundTask(withName: "Pausenuhr") { MainActor.assumeIsolated { LaufendeUhr.eine.freigeben() } }
-        // Endet die Pause, solange iOS die App noch laufen lässt, räumt sie selbst auf
+        // Endet die Pause bald, räumt die App selbst auf. Sonst die Zeit von allein zurückgeben, bevor iOS sie nach etwa 30 Sekunden einfordert:
+        // Wer zu spät dran ist, wird beendet. 20 Sekunden reichen auch, um das Sperren mitzubekommen (iOS meldet es nach etwa zehn).
         schluss = Task {
-            try? await Task.sleep(nanoseconds: UInt64(max(0, bis.timeIntervalSinceNow) * 1_000_000_000))
+            try? await Task.sleep(nanoseconds: UInt64(min(20, max(0, bis.timeIntervalSinceNow)) * 1_000_000_000))
             guard !Task.isCancelled else { return }
             if let ende = stand?.ende, ende <= Date() { await weg() }
             freigeben()

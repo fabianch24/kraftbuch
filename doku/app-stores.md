@@ -201,7 +201,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 | Was eine Web-App nicht kann | In der Hülle |
 |---|---|
 | Pausenende bei gesperrtem Handy | Mitteilung mit Ton, vom Betriebssystem geplant, nennt den nächsten Satz, auch im Supersatz. Vor einem Dropsatz kommt keine. Schalter unter Einstellungen › Training |
-| Pause auf dem Sperrbildschirm | Android: stille Mitteilung mit herunterzählender Uhr und nächstem Satz, ab Android 16 als Live-Update. Verschwindet beim Ende, bei „Weiter“ und mit dem Training. iPhone fehlt noch |
+| Pause auf dem Sperrbildschirm | Android: stille Mitteilung mit herunterzählender Uhr und nächstem Satz, ab Android 16 als Live-Update. Verschwindet beim Ende, bei „Weiter“ und mit dem Training. iPhone (ab iOS 16.2): Live-Aktivität auf dem Sperrbildschirm und in der Dynamic Island, siehe unten |
 | Gesundheitsdaten | Android: Health Connect, zwei freiwillige Schalter unter Einstellungen (Gewicht lesen, fertige Trainings eintragen). iPhone: weiter über Kurzbefehle |
 | Start ohne Netz | alles liegt in der App, auch Bilder, Videos und Firebase. Kein Service Worker, damit kommt er der App-Version nie in die Quere |
 | Zurück | Android-Geste und -Taste: Dialog zu, Seite zurück, Startseite, Hintergrund. iPhone: Wischen vom Rand |

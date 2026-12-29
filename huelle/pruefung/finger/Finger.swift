@@ -39,7 +39,7 @@ final class Finger: XCTestCase {
             ja.tap()
         case "10-insel":
             XCUIDevice.shared.press(.home)
-            warte(4)
+            warte(8)
             bild(schritt)
             let da = uhrDa()
             handy.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035)).press(forDuration: 1.2)
@@ -69,8 +69,10 @@ final class Finger: XCTestCase {
             XCUIApplication(bundleIdentifier: "com.apple.Preferences").launch()
             warte(40)
             bild("14-andere-app")
-            warte(80)
+            warte(45)
             bild("15-andere-app-danach")
+            warte(90)
+            bild("16-andere-app-spaeter")
             zurueck()
         default:
             warte(1)

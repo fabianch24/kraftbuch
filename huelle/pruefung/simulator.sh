@@ -118,10 +118,10 @@ if [ "$gut" = 1 ]; then
   TEST_RUNNER_DOKU="$DOKU" TEST_RUNNER_AUS="$AUS" xcodebuild -project pruefung/finger/Finger.xcodeproj -scheme Finger -destination "platform=iOS Simulator,id=$UDID" \
     -derivedDataPath build/finger test-without-building > "$AUS/finger.log" 2>&1 || gut=0
   grep -E "^(Schritt|Antwort)|error:|TEST .*(SUCCEEDED|FAILED)" "$AUS/finger.log" | head -40 || true
-  if [ "$gut" != 1 ]; then
-    xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'process == "App" OR process == "PausenuhrAnzeige" OR process == "liveactivitiesd" OR process == "chronod"' > "$AUS/system.log" 2>&1 || true
-    grep -i kraftbuch "$AUS/system.log" | grep -iE "error|fail|crash|denied" | head -30 || true
-  fi
+  # Wurde die App im Hintergrund beendet, und wenn ja, warum?
+  xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate 'process IN {"runningboardd", "liveactivitiesd", "ReportCrash"} AND eventMessage CONTAINS "de.kraftbuch.app"' > "$AUS/system.log" 2>&1 || true
+  grep -iE "terminat|exited|crash|kill|expir" "$AUS/system.log" | cut -c1-260 | head -20 || true
+  find ~/Library/Logs/DiagnosticReports \( -name 'App-*' -o -name 'PausenuhrAnzeige-*' \) -mmin -60 -exec cp {} "$AUS/" \; 2>/dev/null || true
 fi
 
 cp "$DOKU/pruefung-stand.json" "$AUS/ergebnis.json" 2>/dev/null || echo '{"punkte":["FEHLER die App hat sich nicht gemeldet"]}' > "$AUS/ergebnis.json"

@@ -33,13 +33,14 @@ struct PausenuhrAnzeige: Widget {
         } dynamicIsland: { k in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    Titel(stand: k.state, um: k.isStale).padding(.leading, 4).padding(.top, 6)
+                    Image(systemName: "dumbbell.fill").font(.title3).foregroundColor(blau).padding(.leading, 4).padding(.top, 6) // neben der Kamera ist kein Platz für Worte
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Uhr(stand: k.state, um: k.isStale, groesse: 30).frame(width: 90, alignment: .trailing).padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(alignment: .leading, spacing: 8) {
+                        if k.isStale || k.state.text.isEmpty { Titel(stand: k.state, um: k.isStale, symbol: false) }
                         Naechster(text: k.state.text)
                         if !k.isStale { Balken(stand: k.state) }
                     }
@@ -61,8 +62,12 @@ struct PausenuhrAnzeige: Widget {
 private struct Titel: View {
     let stand: PausenuhrAngaben.ContentState
     let um: Bool
+    var symbol = true
     var body: some View {
-        Label(um ? stand.vorbei : stand.titel, systemImage: "dumbbell.fill")
+        HStack(spacing: 6) {
+            if symbol { Image(systemName: "dumbbell.fill").accessibilityHidden(true) }
+            Text(um ? stand.vorbei : stand.titel)
+        }
             .font(.subheadline.weight(.semibold))
             .foregroundColor(blau)
             .lineLimit(1)

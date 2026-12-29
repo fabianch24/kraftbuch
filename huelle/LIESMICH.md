@@ -15,8 +15,9 @@ Macht aus der fertigen Web-App (`website/`) eine Android- und eine iPhone-App. T
 | `android/…/Kalender.java` | öffnet die Kalender-App mit dem ausgefüllten Trainingstermin |
 | `bauen.mjs` | macht `www/` aus `website/` (nur storetaugliche Übungsvideos aus der Liste `VIDEOS`, ohne Offline-Hilfe), erzeugt den Pausenton, setzt die iPhone-Version |
 | `android/app/src/main/java/…/Pausenuhr.java` | laufende Pause als stille Mitteilung mit Uhr (nur Android). Ohne Vordergrunddienst: Uhr und Ende übernimmt das Betriebssystem |
+| `ios/App/App/Pausenuhr.swift`, `ios/App/Pausenuhr/` | dieselbe Pausenuhr auf dem iPhone als Live-Aktivität (Sperrbildschirm und Dynamic Island, ab iOS 16.2): Steuerung in der App, Anzeige als eigene Erweiterung `de.kraftbuch.app.pausenuhr` |
 | `android/app/src/main/kotlin/…/HealthConnect.kt` | Körpergewicht lesen, fertige Trainings schreiben (nur Android). Wann, entscheidet `../src/48-health-connect.js`. `DatenschutzActivity.kt` zeigt die Datenschutzseite, wenn Health Connect darauf verlinkt |
-| `pruefung/` | Durchlauf im iPhone-Simulator (`simulator.sh`, `pruefung.js`), siehe „iPhone ohne Mac“ |
+| `pruefung/` | Durchlauf im iPhone-Simulator (`simulator.sh`, `pruefung.js`, `finger/` sperrt und tippt), siehe „iPhone ohne Mac“ |
 | `symbole.py` | Symbole und Startbilder aus `symbol.png`, nur bei neuem Logo |
 | `android/`, `ios/` | die beiden Projekte. Von Hand angepasst: Manifest, `build.gradle`, `Info.plist`, `App.entitlements`, `PrivacyInfo.xcprivacy` |
 

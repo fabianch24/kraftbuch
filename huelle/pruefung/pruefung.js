@@ -89,19 +89,27 @@
     await bis("Erlaubnis für Mitteilungen", () => H.rechte.mitteilung === "granted", 30000);
     pruefe((await nativ("Pausenuhr", "stand")).erlaubt, "Live-Aktivitäten sind erlaubt");
 
-    await neuePause(290);
-    let u = await passt("Uhr läuft bis zum Pausenende"); if (u) pruefe(/Bankdrücken.*60/.test(u.text), "Uhr nennt den nächsten Satz: " + u.text);
-    const pause = u && u.pause; await tippe("timer-plus"); u = await passt("Verlängert"); if (u) pruefe(u.pause === pause, "Verlängert: dieselbe Uhr mit neuer Zeit");
-    pruefe((await schritt("10-insel")) === "da", "Dynamic Island zeigt die Uhr");
-    if (await passt("Zurück aus einer anderen App")) pruefe(true, "Zurück aus einer anderen App: Uhr läuft weiter");
-    pruefe((await schritt("12-sperrbildschirm")) === "da", "Sperrbildschirm zeigt die Uhr");
-    if (await passt("Mitten in der Pause entsperrt")) pruefe(true, "Mitten in der Pause entsperrt: genau eine Uhr, sie läuft weiter");
-    await tippe("timer-weg"); await weg("Übersprungen: Uhr ist weg");
-
-    await neuePause(60); await passt("Neue Pause");
-    const gesperrt = await schritt("13-gesperrt"); pruefe(gesperrt === "da, danach weg", "Gesperrt bis nach der Pause: " + gesperrt);
-    await weg("Nach dem Entsperren: keine Uhr übrig");
-    await neuePause(60); await passt("Neue Pause"); await schritt("14-andere-app"); await weg("Pause in einer anderen App abgelaufen, zurück im Kraftbuch: keine Uhr übrig");
+    // iOS beendet die App manchmal, während sie im Hintergrund ist. Dann geht es nach dem Neustart an derselben Stelle weiter (stand.uhr).
+    if (!stand.uhr) {
+      await neuePause(290);
+      let u = await passt("Uhr läuft bis zum Pausenende"); if (u) pruefe(/Bankdrücken.*60/.test(u.text), "Uhr nennt den nächsten Satz: " + u.text);
+      const pause = u && u.pause; await tippe("timer-plus"); u = await passt("Verlängert"); if (u) pruefe(u.pause === pause, "Verlängert: dieselbe Uhr mit neuer Zeit");
+      pruefe((await schritt("10-insel")) === "da", "Dynamic Island zeigt die Uhr");
+      if (await passt("Zurück aus einer anderen App")) pruefe(true, "Zurück aus einer anderen App: Uhr läuft weiter");
+      pruefe((await schritt("12-sperrbildschirm")) === "da", "Sperrbildschirm zeigt die Uhr");
+      if (await passt("Mitten in der Pause entsperrt")) pruefe(true, "Mitten in der Pause entsperrt: genau eine Uhr, sie läuft weiter");
+      await tippe("timer-weg"); await weg("Übersprungen: Uhr ist weg");
+    }
+    const lang = async (nr, name) => {
+      const neu = stand.uhr === nr; if (neu) stand.punkte.push("Hinweis iOS hat die App im Hintergrund beendet (" + name + ")");
+      if (!neu) { await neuePause(60); await passt("Neue Pause"); stand.uhr = nr; await schritt(name); }
+      return bis("Antwort zu " + name, () => lies("pruefung-ok-" + name), 60000);
+    };
+    if ((stand.uhr || 0) <= 1) {
+      const gesperrt = await lang(1, "13-gesperrt"); pruefe(gesperrt === "da, danach weg", "Gesperrt bis nach der Pause: " + gesperrt);
+      await weg("Nach dem Entsperren: keine Uhr übrig");
+    }
+    await lang(2, "14-andere-app"); await weg("Pause in einer anderen App abgelaufen, zurück im Kraftbuch: keine Uhr übrig");
     await neuePause(120); await passt("Neue Pause"); K.trainingBeenden(); await weg("Training beendet: Uhr ist weg");
   }
 
