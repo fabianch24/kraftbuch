@@ -100,9 +100,14 @@ begleite() {
 gut=0
 starte 1
 if begleite 1; then
-  # wie im Alltag: erst in den Hintergrund (andere App vorne), dann beenden
-  xcrun simctl launch "$UDID" com.apple.Preferences >/dev/null
-  sleep 8
+  # wie im Alltag: erst in den Hintergrund (andere App vorne), dann beenden. Dabei legt die App die Kopie der Trainings ab.
+  # Auf dem langsamen Rechner kommt die andere App manchmal erst nach vielen Sekunden nach vorne: auf die Kopie warten, höchstens eine Minute.
+  for versuch in 1 2 3 4; do
+    xcrun simctl launch "$UDID" com.apple.Preferences >/dev/null || true
+    for _ in $(seq 1 15); do [ -s "$DOKU/../Library/kraftbuch.json" ] && break 2; sleep 1; done
+    echo "Noch keine Kopie im Hintergrund (Versuch $versuch)"
+  done
+  sleep 2
   xcrun simctl terminate "$UDID" "$KENNUNG"
   sleep 2
   rm -f "$DOKU/pruefung-schritt.txt" "$DOKU/pruefung-geladen.txt"
@@ -119,7 +124,7 @@ if [ "$gut" = 1 ]; then
     -derivedDataPath build/finger test-without-building > "$AUS/finger.log" 2>&1 || gut=0
   grep -E "^(Schritt|Antwort)|error:|TEST .*(SUCCEEDED|FAILED)" "$AUS/finger.log" | head -40 || true
   # Wurde die App im Hintergrund beendet, und wenn ja, warum?
-  xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate 'process == "runningboardd" AND eventMessage CONTAINS "de.kraftbuch.app" AND (eventMessage CONTAINS "Shared Background" OR eventMessage CONTAINS "Terminating" OR eventMessage CONTAINS "expire soon" OR eventMessage CONTAINS "due to timeout")' > "$AUS/system.log" 2>&1 || true
+  xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate 'process == "runningboardd" AND eventMessage CONTAINS "de.kraftbuch.app" AND (eventMessage CONTAINS "Shared Background" OR eventMessage CONTAINS "nvalidating assertion" OR eventMessage CONTAINS "Terminating" OR eventMessage CONTAINS "expire soon" OR eventMessage CONTAINS "due to timeout")' > "$AUS/system.log" 2>&1 || true
   grep -E "Terminating|Timed-out|expire soon" "$AUS/system.log" | cut -c1-260 | tail -12 || true
   find ~/Library/Logs/DiagnosticReports \( -name 'App-*' -o -name 'PausenuhrAnzeige-*' \) -mmin -60 -exec cp {} "$AUS/" \; 2>/dev/null || true
 fi

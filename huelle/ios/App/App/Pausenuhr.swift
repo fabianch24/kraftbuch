@@ -64,7 +64,7 @@ final class LaufendeUhr {
     private var pause: Double = 0
     private var abgelehnt: Double = 0 // diese Pause wurde weggewischt: nicht wieder hinstellen, auch nicht bei „+15“
     private var zeit = UIBackgroundTaskIdentifier.invalid
-    private var schluss: Task<Void, Never>?
+    private var schluss: DispatchSourceTimer?
 
     private init() {
         // App in der Pause neu gestartet: an die laufende Anzeige anknüpfen
@@ -133,14 +133,20 @@ final class LaufendeUhr {
         freigeben()
         zeit = UIApplication.shared.beginBackgroundTask(withName: "Pausenuhr") { MainActor.assumeIsolated { LaufendeUhr.eine.freigeben() } }
         // Endet die Pause bald, räumt die App selbst auf. Sonst die Zeit von allein zurückgeben, bevor iOS sie nach etwa 30 Sekunden einfordert:
-        // Wer zu spät dran ist, wird beendet (im überlasteten Simulator passiert). 15 Sekunden reichen, um das Sperren mitzubekommen (iOS meldet es nach etwa zehn).
-        schluss = Task {
-            try? await Task.sleep(nanoseconds: UInt64(min(15, max(0, bis.timeIntervalSinceNow)) * 1_000_000_000))
-            guard !Task.isCancelled else { return }
-            if let ende = stand?.ende, ende <= Date() { await weg() }
-            freigeben()
-        }
+        // Wer zu spät dran ist, wird beendet (im Simulator passiert). 15 Sekunden reichen, um das Sperren mitzubekommen (iOS meldet es nach etwa zehn).
+        // Streng, weil das System gewöhnliche Wecker im Hintergrund nach hinten schieben darf.
+        let wecker = DispatchSource.makeTimerSource(flags: .strict, queue: .main)
+        wecker.schedule(deadline: .now() + min(15, max(0, bis.timeIntervalSinceNow) + 0.1), leeway: .nanoseconds(0))
+        wecker.setEventHandler { Task { @MainActor in await LaufendeUhr.eine.zeitUm() } }
+        wecker.activate()
+        schluss = wecker
         if !UIApplication.shared.isProtectedDataAvailable { Task { await gesperrt() } }
+    }
+
+    private func zeitUm() async {
+        guard schluss != nil else { return } // inzwischen wieder vorne oder gesperrt
+        if let ende = stand?.ende, ende <= Date() { await weg() }
+        freigeben()
     }
 
     private func freigeben() {
