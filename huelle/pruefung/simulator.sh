@@ -33,6 +33,11 @@ printf '\n<script src="pruefung.js"></script>\n' >> "$APP/public/index.html"
 echo "Simulator starten ($(date +%T))"
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
+# Ein frisch gestarteter Simulator lastet den Rechner auf GitHub minutenlang aus (runner-images Nr. 15608). Erst warten, bis es ruhiger ist.
+for _ in $(seq 1 60); do
+  last=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$last" -lt 15 ] && break; sleep 10
+done
+echo "Last nach dem Warten: $last ($(date +%T))"
 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
 xcrun simctl install "$UDID" "$APP"
 DOKU="$(xcrun simctl get_app_container "$UDID" "$KENNUNG" data)/Documents"
@@ -48,7 +53,7 @@ starte() {
 
 # Auf Schritte der App warten, Bildschirmfoto machen, bis „ende-<n>“ kommt
 begleite() {
-  local ende="ende-$1" bisher="" jetzt="" n=0
+  local ende="ende-$1" bisher="" jetzt="" n=0 nochmal=0
   while true; do
     jetzt=$(cat "$DOKU/pruefung-schritt.txt" 2>/dev/null || true)
     if [ -n "$jetzt" ] && [ "$jetzt" != "$bisher" ] && [ ! -e "$DOKU/pruefung-ok-$jetzt" ]; then
@@ -61,8 +66,12 @@ begleite() {
       if [ "$jetzt" = "x-abbruch" ]; then sleep 5; return 0; fi
     fi
     sleep 0.5; n=$((n + 1))
-    if [ "$n" -gt 600 ]; then # der erste Start eines frischen Simulators ist sehr langsam
-      echo "Fünf Minuten ohne neuen Schritt (zuletzt: ${bisher:-keiner}), $(date +%T)"
+    # Hat sich die Seite nach vier Minuten noch gar nicht gemeldet, die App einmal neu starten
+    if [ -z "$bisher" ] && [ "$n" -eq 480 ] && [ "$nochmal" = 0 ] && [ ! -e "$DOKU/pruefung-geladen.txt" ]; then
+      nochmal=1; xcrun simctl io "$UDID" screenshot "$AUS/langsam-$1.png" >/dev/null || true; starte "$1"
+    fi
+    if [ "$n" -gt 1200 ]; then # der erste Start eines frischen Simulators ist sehr langsam
+      echo "Zehn Minuten ohne neuen Schritt (zuletzt: ${bisher:-keiner}), $(date +%T)"
       xcrun simctl io "$UDID" screenshot "$AUS/haengt.png" || true
       echo "In Dokumente: $(ls "$DOKU" 2>&1 | tr '\n' ' ')"
       xcrun simctl spawn "$UDID" log show --last 8m --style compact --predicate 'process == "App" OR process CONTAINS "WebKit"' > "$AUS/system.log" 2>&1 || true
@@ -80,7 +89,7 @@ if begleite 1; then
   sleep 8
   xcrun simctl terminate "$UDID" "$KENNUNG"
   sleep 2
-  rm -f "$DOKU/pruefung-schritt.txt"
+  rm -f "$DOKU/pruefung-schritt.txt" "$DOKU/pruefung-geladen.txt"
   starte 2
   if begleite 3; then gut=1; fi
 fi

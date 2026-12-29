@@ -15,7 +15,7 @@ jobs:
   simulator:
     if: github.event.repository.private == false # privat würden Mac-Minuten zehnfach zählen
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
