@@ -120,9 +120,20 @@ if [ "$gut" = 1 ]; then
   xcrun simctl terminate "$UDID" "$KENNUNG" || true
   rm -f "$DOKU/pruefung-schritt.txt" "$DOKU/pruefung-geladen.txt"
   echo uhr > "$DOKU/pruefung-teil.txt"
+  # Schritt 14: Was macht die App im Hintergrund? Hängt sie, bekommt sie keine Rechenzeit, oder ist alles freigegeben? (hintergrund-*.txt)
+  (
+    until grep -q 14-andere-app "$DOKU/pruefung-schritt.txt" 2>/dev/null; do sleep 1; done
+    for n in 1 2 3; do
+      sleep 9; pid=$(pgrep -f 'App\.app/App( |$)' | head -1); [ -n "$pid" ] || break
+      { date +%T; ps -o pid,stat,pri,pcpu,time,command -p "$pid"; sysctl -n vm.loadavg; } >> "$AUS/hintergrund.txt"
+      sudo -n sample "$pid" 2 -mayDie -file "$AUS/hintergrund-$n.txt" >/dev/null 2>&1 || true
+    done
+  ) & BEOBACHTER=$!
   TEST_RUNNER_DOKU="$DOKU" TEST_RUNNER_AUS="$AUS" xcodebuild -project pruefung/finger/Finger.xcodeproj -scheme Finger -destination "platform=iOS Simulator,id=$UDID" \
     -derivedDataPath build/finger test-without-building > "$AUS/finger.log" 2>&1 || gut=0
   grep -E "^(Schritt|Antwort)|error:|TEST .*(SUCCEEDED|FAILED)" "$AUS/finger.log" | head -40 || true
+  kill "$BEOBACHTER" 2>/dev/null || true
+  xcrun simctl spawn "$UDID" log show --last 10m --info --debug --style compact --predicate 'process == "App" AND category == "BackgroundTask"' > "$AUS/hintergrundzeit.log" 2>&1 || true
   # Wurde die App im Hintergrund beendet, und wenn ja, warum?
   xcrun simctl spawn "$UDID" log show --last 10m --style compact --predicate 'process == "runningboardd" AND eventMessage CONTAINS "de.kraftbuch.app" AND (eventMessage CONTAINS "Shared Background" OR eventMessage CONTAINS "nvalidating assertion" OR eventMessage CONTAINS "Terminating" OR eventMessage CONTAINS "expire soon" OR eventMessage CONTAINS "due to timeout")' > "$AUS/system.log" 2>&1 || true
   grep -E "Terminating|Timed-out|expire soon" "$AUS/system.log" | cut -c1-260 | tail -12 || true
