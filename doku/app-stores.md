@@ -196,7 +196,7 @@ Google-Testkonten scheitern bei Prüfern oft an der Zwei-Schritt-Abfrage. Sicher
 Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/), [Google Bilder](https://support.google.com/googleplay/android-developer/answer/9866151), [Apple aktuelle Vorgaben](https://developer.apple.com/news/upcoming-requirements/), [Google Ziel-Version](https://support.google.com/googleplay/android-developer/answer/11926878).
 
 ## 7. App-Hülle: Stand und restliche Schritte
-**Stand 28.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (Testversion zuletzt 3.251.0, Store-Datei 3.204.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die laufende Pausenuhr ist nur mit nachgebautem Android geprüft (`PausenuhrTest`), wie sie auf dem Sperrbildschirm aussieht, hat noch niemand gesehen; der Emulator stürzte in der Cloud vorher ab. Die Oberfläche ist nur im Browser mit nachgebautem Handy geprüft, noch nicht auf einem echten Gerät. Das iPhone-Projekt ist angelegt, aber noch nie gebaut, dafür braucht es einen Mac.
+**Stand 28.12.2026:** Die Hülle liegt im Ordner `huelle/` (Capacitor 9, Anleitung in [huelle/LIESMICH.md](../huelle/LIESMICH.md)), auf dem Zweig `claude/project-thread-pd430k`, noch nicht auf main. Android-Testversion und unsignierte Store-Datei (20 MB) sind in der Cloud gebaut (Testversion zuletzt 3.251.0, Store-Datei 3.204.0). Die Pausen-Mitteilung ist im Android-Emulator geprüft: Sie kommt bei ausgeschaltetem Bildschirm, 0,9 Sekunden nach dem Pausenende (`PauseMitteilungTest`). Die laufende Pausenuhr ist nur mit nachgebautem Android geprüft (`PausenuhrTest`), wie sie auf dem Sperrbildschirm aussieht, hat noch niemand gesehen; der Emulator stürzte in der Cloud vorher ab. **iPhone (29.12.2026):** Stand 3.255.0 baut auf einem Mac von GitHub ohne Fehler und läuft im Simulator (iPhone 17, iOS 27.2): Start, Training eintragen, Neustart ohne Datenverlust, Zurückholen aus der Kopie (huelle/LIESMICH.md, „iPhone ohne Mac“). Ungeprüft bleiben Mitteilung bei gesperrtem Bildschirm, Teilen, Wischen und alles auf einem echten Gerät. Das Neueste der Hülle liegt auf `claude/project-thread-jbrc3n` (PR 17 in den Hüllen-Zweig).
 
 | Was eine Web-App nicht kann | In der Hülle |
 |---|---|
@@ -217,18 +217,18 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 
 ### Kann Claude (ohne Kosten, der Reihe nach)
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
-2. **Pausenuhr auf dem iPhone-Sperrbildschirm** als Live-Aktivität (Swift). Nicht vorbereitet, weil sie sich ohne Mac nicht einmal bauen lässt. Android ist seit dem 25.12. fertig.
+2. **Pausenuhr auf dem iPhone-Sperrbildschirm** als Live-Aktivität (Swift). Noch nicht gebaut; bauen lässt sie sich jetzt über GitHub. Android ist seit dem 25.12. fertig.
 3. **Apple Health direkt** statt über Kurzbefehle (hilft gegen „nur eine verpackte Webseite“, Apple 4.2). Braucht den Mac zum Bauen. Health Connect für Android ist seit dem 25.12. fertig. Offen dort: Löscht jemand im Kraftbuch ein Training, bleibt es in Health Connect stehen. Google empfiehlt, es mitzulöschen; das braucht Fabians Ja, weil es Daten löscht.
 4. ✅ **Willkommensmail** (28.12.): Die Store-App bekommt einen eigenen Text (deutsch und englisch) ohne „auf den Home-Bildschirm“ (`src/42-willkommen.js` schickt `app` und `sprache`, Text in `mail/texte.mjs`). Ältere Testversionen bekommen noch den Webtext.
 5. **Datenschutzseite ergänzen,** bevor die iPhone-App erscheint: iOS sichert die Kopie der Trainings in iCloud, wenn die Person das eingeschaltet hat. Der Teil für Android (Sicherung, Health Connect) ist auf dem Zweig fertig.
-6. **iPhone ohne Mac bauen:** Ein Testbau ohne Unterschrift ginge über GitHub (Mac-Rechner). Die Minuten zählen dort zehnfach, deshalb erst nach Rückfrage.
+6. ✅ **iPhone ohne Mac bauen** (29.12.): Testbau ohne Unterschrift über GitHub, im öffentlichen Repo kostenlos.
 
 ### Braucht Fabian
 1. **Anmeldung fürs iPhone einrichten** (Schritte unten, braucht das Apple-Konto). Für Android ist das seit 28.12. erledigt.
 2. **Kennung `de.kraftbuch.app` und Name „Kraftbuch“** gut finden. Nach der ersten Veröffentlichung lässt sich die Kennung nie mehr ändern.
 3. **Entwicklerkonten:** Apple Developer Program (99 $ im Jahr) und Google Play Console (25 $ einmalig), beide mit Ausweis. In der EU muss man angeben, ob man Händler ist; als Händler werden Anschrift, Telefon und Mail öffentlich. Kostenlose Hobby-App ohne Einnahmen spricht für „kein Händler“, sobald Geld verdient wird für „Händler“.
 4. **Impressum mit Anschrift** klären (Abschnitt 1) und die Entscheidung zu **Gemini** (Abschnitt 3).
-5. **Mac mit Xcode 27** oder ein Mac-Dienst für den iPhone-Bau.
+5. **Signieren und Hochladen fürs iPhone:** Ein Mac ist zum Testen nicht mehr nötig. Für TestFlight braucht es das Apple-Konto; das Hochladen über GitHub ist noch nicht eingerichtet.
 6. **Schlüssel für Google** einmal erzeugen und sicher aufheben (`keytool`, nie ins Repo). Google verwaltet den eigentlichen App-Schlüssel, der eigene dient zum Hochladen.
 7. **12 Tester für Google,** die 14 Tage am Stück dabei sind (Pflicht bei neuen privaten Konten). Zwei bis drei Wochen vorher anfangen.
 

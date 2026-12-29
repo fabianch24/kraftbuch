@@ -8,7 +8,7 @@ KENNUNG=de.kraftbuch.app
 AUS="$PWD/build/simulator"
 rm -rf "$AUS"; mkdir -p "$AUS"
 
-# Ein gewöhnliches iPhone nehmen, nicht das aufklappbare (zwei Bildschirme, kein Bildschirmfoto). Am liebsten auf iOS 26:
+# Ein gewöhnliches iPhone nehmen, nicht das aufklappbare (zwei Bildschirme, kein Bildschirmfoto). Auf iOS 26, falls installiert (bisher hat der Rechner nur iOS 27):
 # ein frischer iOS-27-Simulator lastet den Rechner auf GitHub eine Viertelstunde lang aus (actions/runner-images Nr. 15608).
 xcrun simctl list runtimes
 xcrun simctl list devices available
