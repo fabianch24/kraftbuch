@@ -1,5 +1,22 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.255.0 (28.12.2026): KI ohne Gemini
+- Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt. Essensfotos gehen jetzt an Cloudflare (Ersatz Groq), Fragen und Pläne an Groq oder Cloudflare. Gemini läuft nur noch mit `KI_GEMINI=an` (ki/kern.mjs).
+- Vor dem nächsten Essensfoto fragt die App neu um Zustimmung, weil sich der Empfänger ändert. Datenschutzseite angepasst.
+- Offen: Cloudflare mit echtem Foto ausprobieren (bisher nur nachgestellt).
+
+## 3.254.0 (28.12.2026): Zwei Karten und eine Tabelle sitzen wieder richtig
+- Die Karten „Leichte Woche“ (Startseite) und „Zusammenlegen“ standen mittig untereinander. Jetzt Zeichen, Text und Knopf nebeneinander.
+- „Muskeln über 12 Wochen“: „Ø“ klebte am letzten Datum.
+
+## 3.253.0 (28.12.2026): Studien auf Englisch, neue Store-Bilder
+- Auf Englisch stand über jeder Studie noch „Metaanalyse“.
+- `werkzeug/store_bilder.js` macht die Store-Bilder neu: Deutsch und Englisch, mit Überschriften, erfundenen Trainingsdaten, ohne Videos, dazu Titelbild und Symbol für Google.
+
+## 3.252.0 (28.12.2026): Feed und Freundesprofile robuster, Hinweis zu alten Freunden stimmt wieder
+- Unvollständige Angaben von Freunden (Wochenstand, Beiträge) werden beim Laden in Form gebracht, der Rest der Seite bleibt stehen. Gilt auch für den Zwischenspeicher auf dem Gerät (tests/schutz_test.js, `freundesDaten`).
+- Übernahme aus dem alten Konto: Die Karte sagt jetzt, dass man sich mit Freunden über einen Einladungslink neu verbindet, mit Knopf dafür.
+
 ## 3.251.0 (28.12.2026): Zweites Konto, Lücken geschlossen
 - „Konto löschen“ mit „Auch die Daten auf diesem Gerät löschen“ nahm die getrennt gehaltenen Trainings und Fotos eines anderen Kontos mit. Sie bleiben jetzt.
 - Zwei offene Fenster: Wechselt eines das Konto, lädt das andere neu. Vorher mischten sich dort beide Stände.

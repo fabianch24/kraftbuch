@@ -4,3 +4,4 @@ node_modules/
 *.jks
 *.p12
 *.mobileprovision
+build/

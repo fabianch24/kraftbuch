@@ -45,10 +45,24 @@ function wochenFrisch(g) {
   if ((g.t || 0) >= ab) return g;
   return { ...g, woche: 0, saetze: 0, serie: (g.t || 0) >= montag(ab - TAG).setHours(0, 0, 0, 0) ? g.serie || 0 : 0 };
 }
-// ab 3.237: unvollständige Einträge im Wochenstand weglassen, statt an ihnen hängen zu bleiben
+/* Was von Freunden kommt, wird beim Laden in Form gebracht (ab 3.237, ab 3.252 vollständig und auch für Beiträge und den Speicher des Geräts):
+   Unvollständiges fällt weg, der Rest der Seite bleibt benutzbar. Neue Felder in gym/<uid> oder feed/<id> hier eintragen. */
+const textGut = (x, max) => (typeof x === "string" ? x.slice(0, max) : "");
+const zahlGut = (x, max) => (Number.isFinite(x) && x > 0 ? Math.min(x, max) : 0);
+const zeitGut = (t) => (Number.isFinite(t) && t > 0 && t < 4e12 ? t : 0);
+const tagGut = (d) => (typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d + "T12:00:00")) ? d : "");
+const objekteGut = (l) => (Array.isArray(l) ? l.filter((x) => x && typeof x === "object") : []);
 function wochenPruefen(g) {
-  const gut = (l, ...f) => (Array.isArray(l) ? l.filter((x) => x && typeof x === "object" && f.every((k) => typeof x[k] === "string")) : []), l = g.letztes;
-  return { ...g, name: String(g.name || ""), rek: gut(g.rek, "u", "w"), zus: gut(g.zus, "u", "d"), letztes: l && typeof l.d === "string" && typeof l.n === "string" ? l : { d: "", n: "" } };
+  const l = g.letztes || {}, d = tagGut(l.d);
+  return { ...g, name: textGut(g.name, 24), woche: zahlGut(g.woche, 50), saetze: zahlGut(g.saetze, 2000), serie: zahlGut(g.serie, 1000), t: zeitGut(g.t),
+    rek: objekteGut(g.rek).map((x) => ({ u: textGut(x.u, 60), w: textGut(x.w, 40) })).filter((x) => x.u && x.w).slice(0, 5),
+    zus: objekteGut(g.zus).map((x) => ({ u: textGut(x.u, 128), d: tagGut(x.d), n: textGut(x.n, 60) })).filter((x) => x.u && x.d).slice(0, 10),
+    letztes: d ? { d, n: textGut(l.n, 60) || "Training" } : { d: "", n: "" } };
+}
+// Der letzte Stand der Freunde aus dem Speicher des Geräts, bis der frische da ist (ab 3.20)
+function freundeAusSpeicher() {
+  if (S.freunde && Array.isArray(S.freunde.liste)) return;
+  const c = cacheHolen("kb-freunde"); if (Array.isArray(c)) S.freunde = { liste: objekteGut(c).filter((x) => typeof x.uid === "string").map(wochenPruefen), t: 0 };
 }
 async function freundeHolen() {
   S.freundeLaedt = true;
@@ -56,7 +70,7 @@ async function freundeHolen() {
     await schutzLaden(); // ab 3.147: Blockierte und eigener Einladungscode
     const ich = S.nutzer.uid, c = FB.fs.collection(FB.db, "freundschaften");
     const [a, b] = await Promise.all([FB.fs.getDocs(FB.fs.query(c, FB.fs.where("von", "==", ich))), FB.fs.getDocs(FB.fs.query(c, FB.fs.where("an", "==", ich)))]);
-    const uids = [...new Set([...a.docs.map((x) => x.data().an), ...b.docs.map((x) => x.data().von)])].filter((u) => u && u !== ich && !istBlockiert(u));
+    const uids = [...new Set([...a.docs.map((x) => x.data().an), ...b.docs.map((x) => x.data().von)])].filter((u) => typeof u === "string" && u && u !== ich && !istBlockiert(u));
     for (const x of b.docs) if (istBlockiert(x.data().von)) FB.fs.deleteDoc(FB.fs.doc(FB.db, "freundschaften", x.data().von + "_" + ich)).catch(() => {}); // blockierte Person hat sich neu eingetragen
     const liste = await Promise.all(uids.map(async (uid) => {
       let p = null; try { const pd = await FB.fs.getDoc(FB.fs.doc(FB.db, "profile", uid)); p = pd.exists() ? pd.data() : null; } catch (e) { /* Profil privat */ }

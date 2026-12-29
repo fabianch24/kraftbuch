@@ -1,0 +1,48 @@
+# App-Hülle fürs iPhone bauen und im Simulator einmal durchspielen. Ohne Signatur, ohne Apple-Konto, veröffentlicht nichts.
+# Läuft nur von Hand oder bei Änderungen an der Hülle auf ihrem Zweig. Standard-Rechner: in öffentlichen Repos kostenlos.
+name: iPhone-Simulator
+on:
+  push:
+    branches: [claude/project-thread-jbrc3n, claude/project-thread-pd430k]
+    paths: ["huelle/**", ".github/workflows/iphone.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  simulator:
+    if: github.event.repository.private == false # privat würden Mac-Minuten zehnfach zählen
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Zwischenspeicher für RepDB (Übungskatalog und Bilder)
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: kraftbuch-repdb-f12da458
+      - name: Web-App und Hülle bauen
+        run: |
+          pip install --quiet pillow
+          python3 bauen.py > /dev/null
+          cd huelle
+          npm ci --no-audit --no-fund
+          node bauen.mjs --sync
+      - name: Für den Simulator bauen und durchspielen
+        run: bash huelle/pruefung/simulator.sh
+      - name: Bilder und Protokolle aufheben
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iphone-simulator
+          path: huelle/build/simulator/
+          retention-days: 7
+          if-no-files-found: ignore

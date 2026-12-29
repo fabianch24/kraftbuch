@@ -117,12 +117,12 @@ function postDialog(D, zu) {
   return [h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Post"), h("button", { type: "button", class: "text-knopf", "data-k": "dialog-zu", onclick: zu }, "Schließen")), postKarte(p)];
 }
 function feedVorbereiten() { // Feed aus dem Speicher und im Hintergrund frisch (für Profil und Freunde)
-  if (!S.feed) { const c = cacheHolen("kb-feed"); if (c) { S.feed = { posts: c, zeigen: FEED_SEITE, t: 0, alt: true }; kommAusSpeicher(); postBilderAusSpeicher(c).then(() => renderLeise()); } }
+  if (!S.feed) { const c = feedAusSpeicher(); if (c) { S.feed = { posts: c, zeigen: FEED_SEITE, t: 0, alt: true }; kommAusSpeicher(); postBilderAusSpeicher(c).then(() => renderLeise()); } }
   if (S.nutzer && (!S.feed || jetzt() - S.feed.t > 60000)) feedLaden();
 }
 function viewProfil() {
   const ich = ichVorab(), alle = trainingsNeu(), st = gymStand(), E = S.db.einst;
-  if (ich) { feedVorbereiten(); if (!S.freunde) { const c = cacheHolen("kb-freunde"); if (c) S.freunde = { liste: c, t: 0 }; } if (S.nutzer && (!S.freunde || jetzt() - S.freunde.t > 60000)) freundeLaden(); }
+  if (ich) { feedVorbereiten(); freundeAusSpeicher(); if (S.nutzer && (!S.freunde || jetzt() - S.freunde.t > 60000)) freundeLaden(); }
   if (S.nutzer) S.aktualisieren = () => { freundeLaden(); return feedLaden(false, true); }; // Freunde laden nebenher, der Kreis wartet nur auf die Posts
   const freunde = ((S.freunde || {}).liste || []);
   return [ich ? null : fremdKarte(),
@@ -148,7 +148,7 @@ function profilMenue() {
 }
 // Profil eines Freundes (ersetzt die Karten aus „Aktivität“): wenig Text, Zahlen, Rekorde, gemeinsame Trainings, Posts
 function viewFreundProfil() {
-  if (!S.freunde) { const c = cacheHolen("kb-freunde"); if (c) S.freunde = { liste: c, t: 0 }; } if (S.nutzer && (!S.freunde || jetzt() - S.freunde.t > 60000)) freundeLaden();
+  freundeAusSpeicher(); if (S.nutzer && (!S.freunde || jetzt() - S.freunde.t > 60000)) freundeLaden();
   const uid = S.para.id, x = ((S.freunde || {}).liste || []).find((f) => f.uid === uid) || { uid, name: "Freund", leer: true };
   feedVorbereiten();
   if (S.nutzer) S.aktualisieren = () => { freundeLaden(); return feedLaden(false, true); }; // Freunde laden nebenher, der Kreis wartet nur auf die Posts

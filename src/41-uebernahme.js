@@ -3,22 +3,24 @@
    „prufungstrainer“. Darum holt jede Person ihre Daten einmal selbst aus dem alten Projekt (zweite Google-Anmeldung, nur lesend), die App übernimmt:
    - Stamm, Trainingsmonate und Essen: eingemischt (je Eintrag gewinnt der neuere), Essensfotos unverändert kopiert,
    - eigene Posts (neue Kennung, Kommentare der Person unter dem eigenen Post, „Stark“ nur von schon umgezogenen Freunden),
-   - Freundschaften: Die alte Kennung der anderen Person wird in „uebernahme/<alte uid>“ nachgeschlagen (jede Person legt dort beim Umzug ihre neue Kennung ab).
-     Ist die andere Person noch nicht umgezogen, bleibt sie in nutzer/<uid>/daten/gym-uebernahme (offen) und wird beim nächsten Start (höchstens alle 6 Stunden) verbunden.
+   - Mittrainierende: Die alte Kennung der anderen Person wird in „uebernahme/<alte uid>“ nachgeschlagen (jede Person legt dort beim Umzug ihre neue Kennung ab)
+     und in den eigenen Trainings ersetzt. Wer noch nicht umgezogen ist, bleibt in nutzer/<uid>/daten/gym-uebernahme (offen), nächster Versuch höchstens alle 6 Stunden.
+   - Freundschaften nicht: Sie entstehen seit 3.147 nur noch über einen Einladungslink mit Code. Darauf weist die Karte hin (ab 3.252).
    Das alte Projekt bleibt unverändert, nichts wird dort gelöscht. Kommentare anderer unter eigenen Posts lassen sich nicht übernehmen (die Regel erlaubt nur eigene). */
 const uebDok = () => FB.fs.doc(FB.db, "nutzer", S.nutzer.uid, "daten", "gym-uebernahme");
 
 function uebernahmeKarte() {
   if (!S.nutzer || !FB.alt || !S.uebernahme || S.uebernahme === "nein") return null;
-  if (S.uebernahme === "fertig") return h("section", { class: "karte stapel", "data-k": "ueb-fertig" }, h("h2", null, "Alte Daten übernommen."), h("p", { class: "klein leise" }, "Deine alten Daten sind übernommen. Freunde werden verbunden, sobald sie sich hier angemeldet und ihre Daten übernommen haben."));
+  if (S.uebernahme === "fertig") return h("section", { class: "karte stapel", "data-k": "ueb-fertig" }, h("h2", null, "Alte Daten übernommen."), h("p", { class: "klein leise" }, "Deine Freunde von früher sind nicht automatisch dabei. Schick ihnen einen Einladungslink, dann seid ihr wieder verbunden."),
+    h("div", null, knopf("Freund einladen", einladen, "ueb-einladen", "klein zweit")));
   const laeuft = S.uebernahme === "laeuft";
   return h("section", { class: "karte stapel", "data-k": "ueb-frage" }, h("h2", null, "Alte Daten übernehmen"),
-    h("p", { class: "klein leise" }, "Das Kraftbuch hat jetzt ein eigenes Konto, getrennt vom Klausurtrainer. Hol dir einmal deine bisherigen Trainings, Essen, Posts und Freunde aus dem alten Konto. Dafür öffnet sich noch einmal die Google-Anmeldung."),
+    h("p", { class: "klein leise" }, "Das Kraftbuch hat jetzt ein eigenes Konto, getrennt vom Klausurtrainer. Hol dir einmal deine bisherigen Trainings, Essen und Posts aus dem alten Konto. Dafür öffnet sich noch einmal die Google-Anmeldung. Mit Freunden verbindest du dich danach neu, über einen Einladungslink."),
     S.uebFehler ? h("p", { class: "fehler klein" }, S.uebFehler) : null,
     h("div", { class: "zeile umbruch" }, knopf(laeuft ? "Übernehme …" : "Alte Daten übernehmen", laeuft ? () => {} : uebernehmen, "ueb-start", "haupt klein dehn"), laeuft ? null : knopf("Habe ich nicht", uebernahmeNein, "ueb-nein", "text-knopf klein")));
 }
 
-// Beim Start: Gibt es schon einen Marker (gym-uebernahme), ist die Übernahme erledigt und offene Freunde werden verbunden, sonst fragt die Karte.
+// Beim Start: Gibt es schon einen Marker (gym-uebernahme), ist die Übernahme erledigt und offene Kennungen werden nachgeschlagen, sonst fragt die Karte.
 async function uebernahmeNachlauf() {
   if (!S.nutzer || !FB.fs || !FB.alt) return;
   try {
@@ -35,15 +37,14 @@ async function uebernahmeNein() {
   catch (e) { S.uebFehler = "Übernahme hat nicht geklappt. Versuch es noch einmal."; render(); }
 }
 
-// Offene alte Kennungen in „uebernahme“ nachschlagen und verbinden; alte Kennungen in eigenen Trainings (Mittrainierende) auf die neue umstellen
+// Offene alte Kennungen in „uebernahme“ nachschlagen und in eigenen Trainings (Mittrainierende) auf die neue umstellen
 async function freundeAufloesen(D) {
   const karte = { ...(D.karte || {}) }, rest = []; let gefunden = false;
   for (const alt of D.offen || []) {
     try {
       const u = await FB.fs.getDoc(FB.fs.doc(FB.db, "uebernahme", alt));
       if (!u.exists() || !u.data().neu) { rest.push(alt); continue; }
-      const neu = u.data().neu; karte[alt] = neu; gefunden = true;
-      if (neu !== S.nutzer.uid) await gymBefreunden(neu);
+      karte[alt] = u.data().neu; gefunden = true;
     } catch (e) { rest.push(alt); }
   }
   if (!gefunden) return;
@@ -54,8 +55,7 @@ async function freundeAufloesen(D) {
   }
   for (const m of monate) S.offen.add(m);
   await FB.fs.setDoc(uebDok(), sauber({ ...D, offen: rest, karte, t: jetzt() }));
-  S.freunde = null; if (monate.size) sichern();
-  if (S.ansicht === "feed" || S.ansicht === "profil") freundeLaden();
+  if (monate.size) sichern();
 }
 
 async function postsUebernehmen(adb, altUid, ich) {
