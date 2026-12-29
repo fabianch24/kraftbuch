@@ -39,9 +39,9 @@ final class Finger: XCTestCase {
             ja.tap()
         case "10-insel":
             XCUIDevice.shared.press(.home)
-            warte(8)
+            let da = uhrDa(bis: 60) // die erste Anzeige kann auf einem überlasteten Rechner dauern
+            warte(3)
             bild(schritt)
-            let da = uhrDa()
             handy.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035)).press(forDuration: 1.2)
             warte(2)
             bild("11-insel-gross")
@@ -65,8 +65,8 @@ final class Finger: XCTestCase {
             let danach = uhrDa()
             zurueck()
             return da + ", danach " + danach
-        case "14-andere-app": // andere App vorne, bis iOS das Kraftbuch angehalten hat und die Pause um ist (60 Sekunden)
-            XCUIApplication(bundleIdentifier: "com.apple.Preferences").launch()
+        case "14-andere-app": // Kraftbuch verlassen (Home-Bildschirm, wie bei einer anderen App), bis iOS das Kraftbuch angehalten hat und die Pause um ist (60 Sekunden)
+            XCUIDevice.shared.press(.home)
             warte(40)
             bild("14-andere-app")
             warte(45)
@@ -83,9 +83,9 @@ final class Finger: XCTestCase {
 
     /// Steht die laufende Uhr auf dem Bildschirm?
     @MainActor
-    private func uhrDa() -> String {
+    private func uhrDa(bis sekunden: TimeInterval = 0) -> String {
         let texte = handy.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Pause läuft' OR label CONTAINS 'Resting'"))
-        return texte.firstMatch.exists ? "da" : "weg"
+        return texte.firstMatch.exists || (sekunden > 0 && texte.firstMatch.waitForExistence(timeout: sekunden)) ? "da" : "weg"
     }
 
     @MainActor

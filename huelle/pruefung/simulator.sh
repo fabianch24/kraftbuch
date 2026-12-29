@@ -49,7 +49,7 @@ echo "Simulator starten ($(date +%T))"
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
 # Ein frisch gestarteter Simulator lastet den Rechner auf GitHub minutenlang aus (runner-images Nr. 15608). Erst warten, bis es ruhiger ist.
-for _ in $(seq 1 48); do
+for _ in $(seq 1 90); do
   last=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$last" -lt 15 ] && break; sleep 10
 done
 echo "Last nach dem Warten: $last ($(date +%T))"
