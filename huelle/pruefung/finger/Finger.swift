@@ -48,12 +48,6 @@ final class Finger: XCTestCase {
             XCUIDevice.shared.press(.home)
             zurueck()
             return da
-        case "8-ohne-pause": // Gegenprobe: überlebt die App eine Minute im Hintergrund, wenn keine Pause läuft?
-            XCUIDevice.shared.press(.home)
-            warte(60)
-            let lebt = app.state != .notRunning
-            zurueck()
-            return lebt ? "lebt" : "beendet"
         case "12-sperrbildschirm": // sperren, kurz ansehen, vor dem Pausenende wieder öffnen
             sperren()
             bild(schritt)

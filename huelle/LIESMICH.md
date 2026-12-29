@@ -45,11 +45,18 @@ Die Versionsnummer kommt immer aus `src/40-start.js`: 3.169.0 wird bei Android v
 Für den Store unterschreiben: `KB_KEYSTORE` (Pfad), `KB_KEYSTORE_PASSWORT`, `KB_KEY_ALIAS`, `KB_KEY_PASSWORT` als Umgebungsvariablen setzen, dann `./gradlew bundleRelease`. **Schlüssel und Passwörter nie ins Repo.**
 
 ## iPhone ohne Mac
-`.github/workflows/iphone.yml` baut die App auf einem Mac von GitHub für den Simulator (ohne Signatur, ohne Apple-Konto, veröffentlicht nichts) und spielt sie durch: Start, Training mit zwei Sätzen, App beenden und neu starten, Speicher leeren und aus der Kopie zurückholen. Er läuft bei Änderungen an `huelle/` auf dem Zweig oder von Hand. Bilder und Protokolle hängen 7 Tage am Lauf („iphone-simulator“). Das Repo ist öffentlich, darum kostet der Standard-Rechner `xcode-27` nichts; privat würde der Lauf gar nicht starten.
+`.github/workflows/iphone.yml` baut die App auf einem Mac von GitHub für den Simulator (ohne Signatur, ohne Apple-Konto, veröffentlicht nichts) und spielt sie durch: Start, Training mit zwei Sätzen, App beenden und neu starten, Speicher leeren und aus der Kopie zurückholen, dann die Pausenuhr (Verlängern, Überspringen, Insel, Sperrbildschirm, Pausenende bei gesperrtem Handy und in einer anderen App, Trainingsende). Er läuft bei Änderungen an `huelle/` auf dem Zweig oder von Hand. Bilder und Protokolle hängen 7 Tage am Lauf („iphone-simulator“). Das Repo ist öffentlich, darum kostet der Standard-Rechner `xcode-27` nichts; privat würde der Lauf gar nicht starten.
 - Zum ersten Mal durchgelaufen am 29.12.2026 (3.255.0, iPhone 17, iOS 27.2).
 - Dauert etwa 25 Minuten, davon 10 bis 15, bis der frische Simulator ruhig ist ([runner-images 15608](https://github.com/actions/runner-images/issues/15608)).
 - „The job was not acquired by Runner“: GitHub hatte keinen freien Rechner. Den Lauf neu starten.
-- Nicht geprüft, weil sich im Simulator nichts antippen lässt: die Frage von iOS nach Mitteilungen, die Mitteilung bei gesperrtem Bildschirm, Teilen-Menü, Wischen.
+- Tippen, Sperren und Entsperren übernimmt `pruefung/finger/` (ein XCUITest). Nur auf einem echten iPhone prüfbar: Ton und Vibration, ob iOS der App das Sperren meldet (der Simulator hat keinen Code, dort sagt es der Test selbst), Teilen-Menü, Wischen.
+
+## Pausenuhr auf dem iPhone
+Live-Aktivität ohne Push-Server. iOS hält die App im Hintergrund bald an, dann kann sie nichts mehr wegräumen. Darum zwei Wege:
+- **Handy gesperrt:** Die App beendet die Aktivität sofort mit „am Pausenende entfernen“. Der Sperrbildschirm zählt weiter, iOS räumt sie bei 0 weg. Beim Entsperren mitten in der Pause legt die App sie neu an.
+- **Andere App vorne:** Die Aktivität bleibt, sonst verschwände sie sofort aus der Dynamic Island. Bei 0 steht dort erst 0:00, nach ein bis zwei Minuten ein Haken („Pause vorbei“). Weg ist sie, sobald man das Kraftbuch öffnet. Pünktlicher geht es nur mit einem Push-Server.
+- Beim ersten Mal fragt iOS auf dem Sperrbildschirm, ob Live-Aktivitäten erlaubt sind. Ohne Erlaubnis für Mitteilungen gibt es keine Uhr, wie auf Android.
+- Zum Signieren braucht die Anzeige eine eigene Kennung im Apple-Konto: `de.kraftbuch.app.pausenuhr`.
 
 ## Anmeldung einrichten
 Ohne Firebase-Datei läuft die App ohne Konto. Mit `android/app/google-services.json` schaltet `bauen.mjs` Google auf Android ein, mit `ios/App/App/GoogleService-Info.plist` Apple und Google auf dem iPhone. Woher die Dateien kommen: [doku/app-stores.md](../doku/app-stores.md), „Anmeldung“. In den zwei Dateien stehen nur öffentliche Kennungen wie in `cloud.json`. Den Apple-Schlüssel (.p8) nur in Firebase eintragen, nie ins Repo.

@@ -201,7 +201,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 | Was eine Web-App nicht kann | In der Hülle |
 |---|---|
 | Pausenende bei gesperrtem Handy | Mitteilung mit Ton, vom Betriebssystem geplant, nennt den nächsten Satz, auch im Supersatz. Vor einem Dropsatz kommt keine. Schalter unter Einstellungen › Training |
-| Pause auf dem Sperrbildschirm | Android: stille Mitteilung mit herunterzählender Uhr und nächstem Satz, ab Android 16 als Live-Update. Verschwindet beim Ende, bei „Weiter“ und mit dem Training. iPhone (ab iOS 16.2): Live-Aktivität auf dem Sperrbildschirm und in der Dynamic Island, siehe unten |
+| Pause auf dem Sperrbildschirm | Android: stille Mitteilung mit herunterzählender Uhr und nächstem Satz, ab Android 16 als Live-Update. Verschwindet beim Ende, bei „Weiter“ und mit dem Training. iPhone (ab iOS 16.2): Live-Aktivität auf dem Sperrbildschirm und in der Dynamic Island, gesperrt räumt iOS sie am Ende weg |
 | Gesundheitsdaten | Android: Health Connect, zwei freiwillige Schalter unter Einstellungen (Gewicht lesen, fertige Trainings eintragen). iPhone: weiter über Kurzbefehle |
 | Start ohne Netz | alles liegt in der App, auch Bilder, Videos und Firebase. Kein Service Worker, damit kommt er der App-Version nie in die Quere |
 | Zurück | Android-Geste und -Taste: Dialog zu, Seite zurück, Startseite, Hintergrund. iPhone: Wischen vom Rand |
@@ -217,7 +217,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 
 ### Kann Claude (ohne Kosten, der Reihe nach)
 1. **Auf dem Handy ausprobieren lassen:** Testversion auf ein Android-Handy laden (Datei `app-debug.apk`).
-2. **Pausenuhr auf dem iPhone-Sperrbildschirm** als Live-Aktivität (Swift). Noch nicht gebaut; bauen lässt sie sich jetzt über GitHub. Android ist seit dem 25.12. fertig.
+2. ✅ **Pausenuhr auf dem iPhone-Sperrbildschirm** (29.12.): Live-Aktivität, im Simulator mit Sperren und Entsperren geprüft. Offen für ein echtes iPhone: Verschwindet sie bei gesperrtem Handy pünktlich? Verhalten und Grenzen: [huelle/LIESMICH.md](../huelle/LIESMICH.md), „Pausenuhr auf dem iPhone“.
 3. **Apple Health direkt** statt über Kurzbefehle (hilft gegen „nur eine verpackte Webseite“, Apple 4.2). Braucht den Mac zum Bauen. Health Connect für Android ist seit dem 25.12. fertig. Offen dort: Löscht jemand im Kraftbuch ein Training, bleibt es in Health Connect stehen. Google empfiehlt, es mitzulöschen; das braucht Fabians Ja, weil es Daten löscht.
 4. ✅ **Willkommensmail** (28.12.): Die Store-App bekommt einen eigenen Text (deutsch und englisch) ohne „auf den Home-Bildschirm“ (`src/42-willkommen.js` schickt `app` und `sprache`, Text in `mail/texte.mjs`). Ältere Testversionen bekommen noch den Webtext.
 5. **Datenschutzseite ergänzen,** bevor die iPhone-App erscheint: iOS sichert die Kopie der Trainings in iCloud, wenn die Person das eingeschaltet hat. Der Teil für Android (Sicherung, Health Connect) ist auf dem Zweig fertig.
@@ -228,7 +228,7 @@ Quellen: [Apple Bildgrößen](https://developer.apple.com/help/app-store-connect
 2. **Kennung `de.kraftbuch.app` und Name „Kraftbuch“** gut finden. Nach der ersten Veröffentlichung lässt sich die Kennung nie mehr ändern.
 3. **Entwicklerkonten:** Apple Developer Program (99 $ im Jahr) und Google Play Console (25 $ einmalig), beide mit Ausweis. In der EU muss man angeben, ob man Händler ist; als Händler werden Anschrift, Telefon und Mail öffentlich. Kostenlose Hobby-App ohne Einnahmen spricht für „kein Händler“, sobald Geld verdient wird für „Händler“.
 4. **Impressum mit Anschrift** klären (Abschnitt 1) und die Entscheidung zu **Gemini** (Abschnitt 3).
-5. **Signieren und Hochladen fürs iPhone:** Ein Mac ist zum Testen nicht mehr nötig. Für TestFlight braucht es das Apple-Konto; das Hochladen über GitHub ist noch nicht eingerichtet.
+5. **Signieren und Hochladen fürs iPhone:** Ein Mac ist zum Testen nicht mehr nötig. Im Apple-Konto zwei Kennungen anlegen: `de.kraftbuch.app` und `de.kraftbuch.app.pausenuhr` (Pausenuhr). Für TestFlight braucht es das Apple-Konto; das Hochladen über GitHub ist noch nicht eingerichtet.
 6. **Schlüssel für Google** einmal erzeugen und sicher aufheben (`keytool`, nie ins Repo). Google verwaltet den eigentlichen App-Schlüssel, der eigene dient zum Hochladen.
 7. **12 Tester für Google,** die 14 Tage am Stück dabei sind (Pflicht bei neuen privaten Konten). Zwei bis drei Wochen vorher anfangen.
 
