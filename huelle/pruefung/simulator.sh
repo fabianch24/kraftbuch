@@ -1,6 +1,6 @@
 #!/bin/bash
 # Baut die iPhone-App für den Simulator (ohne Signatur, ohne Apple-Konto) und spielt sie einmal durch:
-# Start, Training eintragen, App beenden und neu starten, Kopie zurückholen. Nur auf einem Mac.
+# Start, Training eintragen, App beenden und neu starten, Kopie zurückholen, Pausenuhr auf dem Sperrbildschirm. Nur auf einem Mac.
 # Vorher im Hauptordner: python3 bauen.py && (cd huelle && npm ci && node bauen.mjs --sync). Bilder und Protokoll landen in huelle/build/simulator/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,13 +30,20 @@ for r in ios:
 xcodebuild -version | tee "$AUS/xcode.txt"
 
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "platform=iOS Simulator,id=$UDID" \
-  -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO build > "$AUS/bau.log" 2>&1 || { grep -E "error:|warning: .*(deprecat)|BUILD FAILED" "$AUS/bau.log" | head -60; tail -40 "$AUS/bau.log"; exit 1; }
+  -derivedDataPath build/xcode CODE_SIGNING_ALLOWED=NO ENABLE_DEBUG_DYLIB=NO build > "$AUS/bau.log" 2>&1 || { grep -E "error:|warning: .*(deprecat)|BUILD FAILED" "$AUS/bau.log" | head -60; tail -40 "$AUS/bau.log"; exit 1; }
 grep -E "BUILD SUCCEEDED" "$AUS/bau.log"
 APP=build/xcode/Build/Products/Debug-iphonesimulator/App.app
 
 # Durchlauf nur in diesen Testbau hängen, nicht in die Quelle
 cp pruefung/pruefung.js "$APP/public/pruefung.js"
 printf '\n<script src="pruefung.js"></script>\n' >> "$APP/public/index.html"
+# Ohne Unterschrift startet iOS die Anzeige der Pausenuhr nicht: beide örtlich unterschreiben (braucht kein Konto), von innen nach außen
+find "$APP" \( -name '*.dylib' -o -name '*.framework' \) -prune -print0 | xargs -0 -I{} codesign --force --sign - "{}"
+codesign --force --sign - "$APP/PlugIns/PausenuhrAnzeige.appex"
+codesign --force --sign - "$APP"
+# Der „Finger“ sperrt und entsperrt das Handy. Früh bauen, dann fallen Fehler auf, bevor der Simulator Zeit kostet
+xcodebuild -project pruefung/finger/Finger.xcodeproj -scheme Finger -destination "platform=iOS Simulator,id=$UDID" \
+  -derivedDataPath build/finger build-for-testing > "$AUS/finger-bau.log" 2>&1 || { grep -E "error:" "$AUS/finger-bau.log" | head; tail -30 "$AUS/finger-bau.log"; exit 1; }
 
 echo "Simulator starten ($(date +%T))"
 xcrun simctl boot "$UDID" || true
@@ -101,6 +108,20 @@ if begleite 1; then
   rm -f "$DOKU/pruefung-schritt.txt" "$DOKU/pruefung-geladen.txt"
   starte 2
   if begleite 3; then gut=1; fi
+fi
+
+if [ "$gut" = 1 ]; then
+  echo "Pausenuhr ($(date +%T))"
+  xcrun simctl terminate "$UDID" "$KENNUNG" || true
+  rm -f "$DOKU/pruefung-schritt.txt" "$DOKU/pruefung-geladen.txt"
+  echo uhr > "$DOKU/pruefung-teil.txt"
+  TEST_RUNNER_DOKU="$DOKU" TEST_RUNNER_AUS="$AUS" xcodebuild -project pruefung/finger/Finger.xcodeproj -scheme Finger -destination "platform=iOS Simulator,id=$UDID" \
+    -derivedDataPath build/finger test-without-building > "$AUS/finger.log" 2>&1 || gut=0
+  grep -E "^(Schritt|Antwort)|error:|TEST .*(SUCCEEDED|FAILED)" "$AUS/finger.log" | head -40 || true
+  if [ "$gut" != 1 ]; then
+    xcrun simctl spawn "$UDID" log show --last 15m --style compact --predicate 'process == "App" OR process == "PausenuhrAnzeige" OR process == "liveactivitiesd" OR process == "chronod"' > "$AUS/system.log" 2>&1 || true
+    grep -i kraftbuch "$AUS/system.log" | grep -iE "error|fail|crash|denied" | head -30 || true
+  fi
 fi
 
 cp "$DOKU/pruefung-stand.json" "$AUS/ergebnis.json" 2>/dev/null || echo '{"punkte":["FEHLER die App hat sich nicht gemeldet"]}' > "$AUS/ergebnis.json"

@@ -18,7 +18,36 @@
 		9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E846302683BC004C1ED7 /* CapacitorView.swift */; };
 		9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9575E848302683D5004C1ED7 /* SceneDelegate.swift */; };
 		4B42505249560000000000A2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4B42505249560000000000A1 /* PrivacyInfo.xcprivacy */; };
+		4B42505249560000000000C2 /* Pausenuhr.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B42505249560000000000C1 /* Pausenuhr.swift */; };
+		4B42505249560000000000C4 /* PausenuhrAngaben.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B42505249560000000000C3 /* PausenuhrAngaben.swift */; };
+		4B42505249560000000000C5 /* PausenuhrAngaben.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B42505249560000000000C3 /* PausenuhrAngaben.swift */; };
+		4B42505249560000000000C7 /* PausenuhrAnzeige.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B42505249560000000000C6 /* PausenuhrAnzeige.swift */; };
+		4B42505249560000000000CA /* PausenuhrAnzeige.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4B42505249560000000000C9 /* PausenuhrAnzeige.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4B42505249560000000000D1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4B42505249560000000000D0;
+			remoteInfo = PausenuhrAnzeige;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4B42505249560000000000D2 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				4B42505249560000000000CA /* PausenuhrAnzeige.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
@@ -34,6 +63,11 @@
 		9575E848302683D5004C1ED7 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		4B42505249560000000000A1 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		4B42505249560000000000A3 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		4B42505249560000000000C1 /* Pausenuhr.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pausenuhr.swift; sourceTree = "<group>"; };
+		4B42505249560000000000C3 /* PausenuhrAngaben.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PausenuhrAngaben.swift; sourceTree = "<group>"; };
+		4B42505249560000000000C6 /* PausenuhrAnzeige.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PausenuhrAnzeige.swift; sourceTree = "<group>"; };
+		4B42505249560000000000C8 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4B42505249560000000000C9 /* PausenuhrAnzeige.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PausenuhrAnzeige.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -45,6 +79,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4B42505249560000000000D3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -52,6 +93,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3061FED79650016851F /* App */,
+				4B42505249560000000000D4 /* Pausenuhr */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -60,6 +102,7 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				4B42505249560000000000C9 /* PausenuhrAnzeige.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -69,6 +112,7 @@
 			children = (
 				9575E846302683BC004C1ED7 /* CapacitorView.swift */,
 				9575E844302683A6004C1ED7 /* App.swift */,
+				4B42505249560000000000C1 /* Pausenuhr.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				9575E848302683D5004C1ED7 /* SceneDelegate.swift */,
@@ -83,6 +127,16 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		4B42505249560000000000D4 /* Pausenuhr */ = {
+			isa = PBXGroup;
+			children = (
+				4B42505249560000000000C3 /* PausenuhrAngaben.swift */,
+				4B42505249560000000000C6 /* PausenuhrAnzeige.swift */,
+				4B42505249560000000000C8 /* Info.plist */,
+			);
+			path = Pausenuhr;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -93,10 +147,12 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				4B42505249560000000000D2 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				4B42505249560000000000D5 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -105,6 +161,22 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		4B42505249560000000000D0 /* PausenuhrAnzeige */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4B42505249560000000000D6 /* Build configuration list for PBXNativeTarget "PausenuhrAnzeige" */;
+			buildPhases = (
+				4B42505249560000000000D7 /* Sources */,
+				4B42505249560000000000D3 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PausenuhrAnzeige;
+			productName = PausenuhrAnzeige;
+			productReference = 4B42505249560000000000C9 /* PausenuhrAnzeige.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -140,6 +212,7 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				4B42505249560000000000D0 /* PausenuhrAnzeige */,
 			);
 		};
 /* End PBXProject section */
@@ -166,13 +239,32 @@
 			buildActionMask = 2147483647;
 			files = (
 				9575E845302683A8004C1ED7 /* App.swift in Sources */,
+				4B42505249560000000000C2 /* Pausenuhr.swift in Sources */,
+				4B42505249560000000000C4 /* PausenuhrAngaben.swift in Sources */,
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9575E847302683C1004C1ED7 /* CapacitorView.swift in Sources */,
 				9575E849302683D7004C1ED7 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4B42505249560000000000D7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4B42505249560000000000C5 /* PausenuhrAngaben.swift in Sources */,
+				4B42505249560000000000C7 /* PausenuhrAnzeige.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4B42505249560000000000D5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4B42505249560000000000D0 /* PausenuhrAnzeige */;
+			targetProxy = 4B42505249560000000000D1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC3101FED79650016851F /* LaunchScreen.storyboard */ = {
@@ -339,6 +431,50 @@
 			};
 			name = Release;
 		};
+		4B42505249560000000000D8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3255000;
+				INFOPLIST_FILE = Pausenuhr/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 3.255.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.kraftbuch.app.pausenuhr;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4B42505249560000000000D9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3255000;
+				INFOPLIST_FILE = Pausenuhr/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 3.255.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.kraftbuch.app.pausenuhr;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -356,6 +492,15 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4B42505249560000000000D6 /* Build configuration list for PBXNativeTarget "PausenuhrAnzeige" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4B42505249560000000000D8 /* Debug */,
+				4B42505249560000000000D9 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

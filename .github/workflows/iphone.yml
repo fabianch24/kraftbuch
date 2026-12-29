@@ -3,7 +3,7 @@
 name: iPhone-Simulator
 on:
   push:
-    branches: [claude/project-thread-jbrc3n, claude/project-thread-pd430k]
+    branches: [claude/project-thread-u9yj5h, claude/project-thread-pd430k]
     paths: ["huelle/**", ".github/workflows/iphone.yml"]
   workflow_dispatch:
 permissions:
