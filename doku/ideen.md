@@ -30,6 +30,7 @@ Offene Ideen, nach Nutzen:
 - **App-Hülle, gelöschte Trainings:** Im Kraftbuch gelöschte Trainings würden auch in Health Connect (Android) gelöscht.
 
 ## Offen ohne Rückfrage
+- Anfänger (29.12., „So geht's“ im Training ist seit 3.257 da): Offen wäre höchstens ein Satz je Plan-Übung, was man nimmt, wenn das Gerät besetzt ist („Übung tauschen“ steckt im „…“-Menü). Erst bauen, wenn es jemand vermisst.
 - **Vorgegebene Übungen umbenennen oder ausblenden**: Wunsch bei Strong. Kleiner Nutzen, die Suche kennt schon viele Namen.
 - **Gewicht ans Gerät anpassen, ohne dass man suchen muss:** Der Schritt steht im „…“-Menü. Falls ihn keiner findet: einmaliger Hinweis, wenn jemand ein vorgeschlagenes Gewicht an Kabelzug oder Maschine überschreibt (Vermutung, nicht belegt).
 - **Grundgewicht eines Geräts** (z. B. Schlitten der Beinpresse): ein Forenwunsch, ändert die Zahlen in Verlauf und Kurven, Nutzen klein.

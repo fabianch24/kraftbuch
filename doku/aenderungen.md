@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.257.0 (29.12.2026): „So geht's“ im Training
+Für Neue im Januar: Jede Übung, die man noch keine dreimal trainiert hat, hat im Training den Knopf „So geht's“. Er zeigt Bild und Anleitung über dem Training. Vorher führte nur der unauffällige Übungsname dorthin.
+
 ## 3.256.0 (29.12.2026): Eigene Zustimmung für Gesundheitswerte
 - Gewicht, Zielgewicht, Körpermaße, Werte aus Apple Health und Läufe mit Puls gehen nur mit eigener Zustimmung online. Die App fragt einmal, beim ersten Eintrag oder beim Öffnen, wenn schon Werte da sind; nie im Training.
 - Ohne Zustimmung bleiben neue Werte auf dem Gerät, alles andere wird wie bisher abgeglichen. Was schon online ist, bleibt, bis man es löscht. Ein- und ausschalten unter Einstellungen, „Datenschutz und Regeln“; die Antwort gilt für das Konto auf allen Geräten.

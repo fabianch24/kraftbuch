@@ -547,6 +547,7 @@ function uebungKarte(x, xi) {
     h("div", { class: "ue-werkzeug", "data-k": "werkzeug-" + xi },
       variantenAuswahl(u, (id) => { tauschWahl(xi, id); render(); }, "varianten-" + xi) /* ab 3.232: wie der Tausch, fertige Sätze nicht still umbenennen */,
       notizVon(x.u).trim() ? null : notizKnopf(x.u, "notiz-" + xi + "-knopf"),
+      soGehtsKnopf(x, xi), // ab 3.257
       emp ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-label": tipp ? "Tipp schließen" : "Tipp zeigen", "aria-expanded": tipp ? "true" : "false", onclick: () => tippUm(!tipp) }, ic("pfeil"), h("span", null, "Tipp")) : null), // ab 3.127: Tipp standardmäßig eingeklappt
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : notizVon(x.u).trim() ? notizStreifen(x.u, "notiz-" + xi + "-knopf") : null,
     // ab 3.218: dieselbe Zählregel nur an der ersten Übung, für die sie gilt
@@ -558,6 +559,12 @@ function uebungKarte(x, xi) {
       h("div", { class: "satz kopfzeile" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : istHilfe(x.u) ? "Hilfe " : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", null, t))),
       x.saetze.map((s, si) => satzZeile(x, xi, s, si))),
     h("div", { class: "zeile" }, knopf([ic("plus"), "Satz"], () => satzDazu(xi), "satz-dazu-" + xi, "klein zweit dehn")));
+}
+// ab 3.257: Wer eine Übung noch nicht kennt, sieht Bild und Anleitung, ohne das Training zu verlassen (vorher nur über den unauffälligen Namen).
+// Nach drei Trainings mit der Übung verschwindet der Knopf wieder.
+function soGehtsKnopf(x, xi) {
+  if (!(KATALOG[x.u] || UEBUNGEN[x.u]) || S.db.uebungen[x.u] || trainingsNeu().filter((tr) => tr.uebungen.some((y) => y.u === x.u)).length >= 3) return null;
+  return h("button", { type: "button", class: "text-knopf klein so-gehts", "data-k": "so-gehts-" + xi, "aria-label": "So geht's: " + uebung(x.u).name, onclick: () => { S.dialog = { art: "sogehts", uid: x.u }; render(); } }, "So geht's");
 }
 // ab 3.111: Spaltenkopf „kg“ ist zugleich der Umschalter kg/lb dieser Übung (dezent, nur wer es braucht tippt darauf)
 function lbKnopf(u, plus) {
@@ -699,7 +706,7 @@ function mitMehr(t, fn, stueck = 80) {
 // Anleitung und Tipps von RepDB (ab 3.0), je Übung eine kleine Datei
 function anleitungTeil(id) {
   S.anleitung = S.anleitung || {};
-  if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if ((S.ansicht === "uebung" || S.ansicht === "uebungen") && S.para.id === id) render(); }).catch(() => { delete S.anleitung[id]; /* ab 3.228: ohne Netz später noch einmal versuchen */ }); }
+  if (!(id in S.anleitung) && (KATALOG[id] || UEBUNGEN[id])) { S.anleitung[id] = null; fetch("anleitung/" + encodeURIComponent(id) + ".json").then((r) => (r.ok ? r.json() : [[], []])).then((a) => { S.anleitung[id] = a; if (((S.ansicht === "uebung" || S.ansicht === "uebungen") && S.para.id === id) || (S.dialog && S.dialog.art === "sogehts" && S.dialog.uid === id)) render(); }).catch(() => { delete S.anleitung[id]; /* ab 3.228: ohne Netz später noch einmal versuchen */ }); }
   const roh = S.anleitung[id], a = roh && S.db.einst.sprache === "en" && roh[2] && roh[2].length ? [roh[2], roh[3] || []] : roh;
   return a && (a[0].length || a[1].length) ? h("section", { class: "karte stapel", "data-k": "anleitung" }, h("h2", null, "So geht's"), a[0].length ? h("ol", { class: "anleitung" }, a[0].map((t) => h("li", null, t))) : null,
     a[1].length ? h("p", { class: "fett klein" }, "Tipps") : null, a[1].length ? h("ul", { class: "anleitung klein" }, a[1].map((t) => h("li", null, t))) : null) : null;
@@ -1268,6 +1275,10 @@ function dialog() {
       knopf(offen ? zwei("Bei " + alt + ", nur den Rest tauschen", "On " + alt + ", swap only the rest") : zwei("Bei " + alt + ", jetzt mit " + uebung(D.u).name + " weiter", "On " + alt + ", continue with " + uebung(D.u).name), () => { tauschTeilen(D.xi, D.u); render(); }, "tausch-rest", "haupt breit"),
       knopf(zwei("Alles bei " + uebung(D.u).name + " eintragen", "Log everything as " + uebung(D.u).name), () => { S.dialog = null; tauschen(D.xi, D.u); render(); }, "tausch-alle", "zweit breit"),
       knopf("Abbrechen", zu, "tausch-nein", "zweit breit")];
+  } else if (D.art === "sogehts") { // ab 3.257
+    const u = uebung(D.uid);
+    inhalt = [h("div", { class: "zeile" }, h("h2", { class: "dehn" }, u.name), h("button", { type: "button", class: "text-knopf", "data-k": "dialog-zu", onclick: zu }, "Schließen")),
+      bildVon(u.id) ? clipTeil(u) : null, anleitungTeil(u.id)];
   } else if (D.art === "uebmenue") { // ab 3.245
     inhalt = [h("h2", null, uebung(D.uid).name), knopf("Alle Sätze löschen", () => { S.dialog = { art: "ueloeschen", uid: D.uid }; render(); }, "ueb-alle-loeschen", "zweit breit rot-text"), knopf("Abbrechen", zu, "ueb-menue-zu", "zweit breit")];
   } else if (D.art === "ueloeschen") {

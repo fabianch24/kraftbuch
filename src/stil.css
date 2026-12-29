@@ -376,6 +376,7 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 .dialog.hoch { height: 88vh; }
 .dialog .wahl-liste { flex: 1; overflow: auto; min-height: 120px; }
 @keyframes hoch { from { transform: translateY(30px); opacity: .6; } }
+.dialog > .clip, .dialog > .karte { flex-shrink: 0; } /* ab 3.257: sonst staucht die Spalte das Bild auf null */
 @media (min-width: 700px) { .dialog-hg { align-items: center; } .dialog { border-radius: 26px; } }
 .fertig-kopf { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--gold); text-align: center; }
 .fertig-kopf .ic { width: 46px; height: 46px; }

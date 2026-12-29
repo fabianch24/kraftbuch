@@ -33,6 +33,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - Pause je Satz: im Training `s.pause`, in der Vorlage `pausen`/`wpausen`. Wer Vorlagen-Übungen kopiert oder die Übungspause ändert, nimmt diese Felder mit bzw. löscht sie (`src/20-training.js`).
 - Abhaken und Reserve (ab 3.209): `satzHalten` hält den angetippten Satz beim Neuzeichnen an derselben Stelle, `weiterSichtbar` holt danach den nächsten offenen Satz über die Leisten (beides `43-extras.js`). Wer dort neu zeichnet, nimmt beide mit. Test: `tests/eintragen_test.js`.
 - Vergessenes Beenden: Haken merkt sich `s.am`, `vergessenSeit` beendet nach 30 Minuten beim letzten Satz. Pause übersteht Neuladen (`kb-timer`). Hinweis-Uhr startet nur bei neuem `S.hinweis`.
+- „So geht's“ (ab 3.257, `soGehtsKnopf`): Bild und Anleitung als Fenster im Training, bis die Übung dreimal trainiert ist. Ein `.clip` in `.dialog` braucht `flex-shrink: 0`.
 - Aufwärmsätze wie beim letzten Mal: `aufwaermWieZuletzt`. Leisten bei offener Tastatur hängen an `--vv-top + --vv-h`, nicht an der Fensterhöhe.
 - Übungskarte: `.ue-werkzeug` (Variante, Notiz, Tipp in einer Zeile), Notiz als `notiz-streifen`, `S.notizAuf[uid]` heißt nur „Zettel offen“. Notizen in `43-extras.js`: vom letzten Mal (`notizVomLetzten`), feste je Vorlage (`v.notiz`, `notizZurVorlage`, `vorlageNotizTeil`; beim Teilen Feld `no`).
 - Vorlagen-Editor ist eingeklappt (`S.para.offen`, `viewVorlage`). Umsortieren: sichtbar nur Langdruck; „Nach oben/unten“ (`nur-tastatur`, `uebungSchieben`) nur für Tastatur und Vorlesen.
