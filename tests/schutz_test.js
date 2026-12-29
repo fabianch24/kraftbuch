@@ -46,7 +46,7 @@ const auf = (p, d) => p.evaluate((x) => { const K = window.__kb; K.S.dialog = x;
 async function zustimmungen(b) {
   const { ctx, p, fehler } = await seite(b, 360, 'dark');
   await auf(p, { art: 'ki' }); await p.fill(k('studien-frage'), 'Wie lange Pause?'); await p.click(k('studien-fragen')); await p.waitForSelector(k('dialog-ki-ok'));
-  ok((await p.evaluate(() => window.__anfragen.length)) === 0 && /Google/.test(await p.textContent(k('dialog-ki-ok'))) && /Groq/.test(await p.textContent(k('dialog-ki-ok'))), 'Vor der ersten KI-Frage: Einwilligung mit Namen der Anbieter, nichts gesendet');
+  ok((await p.evaluate(() => window.__anfragen.length)) === 0 && /Cloudflare/.test(await p.textContent(k('dialog-ki-ok'))) && !/Google|Gemini/.test(await p.textContent(k('dialog-ki-ok'))) && /Groq/.test(await p.textContent(k('dialog-ki-ok'))), 'Vor der ersten KI-Frage: Einwilligung mit Namen der Anbieter, nichts gesendet');
   ok(!(await breit(p)).length, 'KI-Einwilligung passt auf 360 px ' + (await breit(p))); await bild(p, 'ki-ok');
   await p.click(k('ki-ok-nein')); await p.waitForSelector(k('studien-frage'));
   ok((await p.inputValue(k('studien-frage'))) === 'Wie lange Pause?' && (await p.evaluate(() => window.__anfragen.length)) === 0, 'Abgelehnt: Frage bleibt stehen, nichts gesendet');
@@ -55,6 +55,9 @@ async function zustimmungen(b) {
   await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.zeige('mehr', { teil: 'recht' }); }); await p.uncheck(k('ki-schalter'));
   ok((await p.evaluate(() => window.__kb.S.db.einst.kiOk)) === 0, 'Einwilligung in den Einstellungen widerrufen');
   await p.click(k('ki-schalter')); ok(!!(await p.$(k('dialog-ki-ok'))), 'Wieder einschalten fragt erneut'); await p.click(k('ki-ok-nein')); ok(!(await p.isChecked(k('ki-schalter'))), 'Ohne Zustimmung bleibt der Schalter aus');
+  ok(await p.evaluate(() => { const K = window.__kb, E = K.S.db.einst; E.kiOk = 5; delete E.kiFoto; K.S.dialog = null; K.render(); return true; }), 'alte Zustimmung nachgestellt');
+  await p.evaluate(() => window.__kb.essenKiSchaetzenTest()); ok(!!(await p.$(k('dialog-ki-ok'))), 'ab 3.255: alte Zustimmung reicht für Essensfotos nicht, die App fragt neu'); await p.click(k('ki-ok-ja'));
+  ok((await p.evaluate(() => window.__kb.S.db.einst.kiFoto)) === 2, 'Neue Zustimmung gemerkt');
   await p.locator(k('schutz-teil')).scrollIntoViewIfNeeded(); ok(!(await breit(p)).length, 'Einstellungen passen auf 360 px ' + (await breit(p))); await bild(p, 'einstellungen');
   for (const [id, wort] of [['datenschutz', 'Verantwortlich'], ['regeln', 'Melden und blockieren']]) { await p.click(k('zu-' + id)); await p.waitForFunction(([i, w]) => (document.querySelector('[data-k="recht-' + i + '"]') || {}).textContent.includes(w), [id, wort]); ok(!(await breit(p)).length, 'Seite „' + id + '“ in der App ' + (await breit(p))); await bild(p, id); await p.click(k('zurueck')); await p.waitForSelector(k('schutz-teil')); }
   await p.evaluate(() => window.__kb.zeige('feed')); await p.click(k('komm-auf-leaUid123456_1')); await p.fill(k('komm-text-leaUid123456_1'), 'Stark!'); await p.click(k('komm-senden-leaUid123456_1')); await p.waitForSelector(k('dialog-regeln-ok')); await bild(p, 'regeln-ok');
@@ -88,6 +91,31 @@ async function meldenBlockieren(b) {
   await p.evaluate(() => { window.__alteRegeln = false; window.__neueRegeln = true; }); await oeffne('#freund-gutUid1234567-abcdefgh23456789'); await p.waitForFunction(() => window.__fsDB['freundschaften/ichUid12345_gutUid1234567']); ok(true, 'Mit den neuen Regeln verbindet der richtige Code');
   await oeffne('#freund-altUid1234567'); await p.waitForFunction(() => /gilt nicht mehr/.test((document.querySelector('[data-k="hinweis"]') || {}).textContent)); ok(true, 'Alter Link ohne Code: klare Meldung'); ok(!fehler.length, 'keine Fehler ' + fehler.join(' | ')); await ctx.close();
 }
+// ab 3.252: unvollständige oder veränderte Daten von Freunden, frisch geladen und aus dem Speicher des Geräts
+async function freundesDaten(b) {
+  const { ctx, p, fehler } = await seite(b, 360, 'light'), krumm = [null, 7, 'x', [], {}, [[]], { a: { b: 1 } }];
+  const zeigt = async (wo) => {
+    await p.evaluate(() => window.__kb.zeige('feed')); await p.waitForSelector(k('post-leaUid123456_1'));
+    ok(!!(await p.$(k('post-maxUid123456_2'))) && !!(await p.$(k('rangliste'))), wo + ': Feed und Rangliste stehen');
+    for (const u of ['leaUid123456', 'maxUid123456']) { await p.evaluate((x) => window.__kb.zeige('freund', { id: x }), u); await p.waitForSelector(k('freund-menue')); ok(/in Folge/.test(await p.textContent('#app')) && !/undefined|NaN|Invalid|\[object/.test(await p.textContent('#app')), wo + ': Profil von ' + u.slice(0, 3) + ' geht auf'); }
+  };
+  await p.evaluate(() => { window.__heil = JSON.stringify(window.__fsDB); });
+  for (const w of krumm) {
+    await p.evaluate((w) => { const D = JSON.parse(window.__heil), T = Date.now(); for (const x in window.__fsDB) delete window.__fsDB[x]; Object.assign(window.__fsDB, D);
+      Object.assign(window.__fsDB['gym/leaUid123456'], { woche: w, saetze: w, serie: w, letztes: { d: w, n: w }, rek: [w, { u: w, w }, { u: 'Kniebeugen', w: '80 kg' }], zus: [w, { u: 'ichUid12345', d: '2026-99-99', n: w }], ava: w, t: T });
+      Object.assign(window.__fsDB['gym/maxUid123456'], { letztes: w, rek: w, zus: w, t: T });
+      Object.assign(window.__fsDB['feed/leaUid123456_1'], { text: w, dauer: w, saetze: w, kg: w, uebungen: [w, { a: 1 }, 'Kniebeugen'], mit: [w, { n: w, uid: w }, { n: 'Tom' }], begl: [w], mak: { kcal: w, fett: 9 }, sterne: w, likes: [w, 'ichUid12345'], tr: w, bild: w });
+      Object.assign(window.__fsDB['feed/maxUid123456_1'], { uebungen: w, mit: w, begl: w, mak: w, likes: w, t: -9e15 });
+      const S = window.__kb.S; S.freunde = S.feed = null; S.komm = {}; for (const x of ['kb-feed', 'kb-freunde', 'kb-komm']) localStorage.removeItem(x); }, w);
+    await p.evaluate(async () => { const K = window.__kb; await K.freundeLaden(); await K.feedLaden(false, true); }); await zeigt(JSON.stringify(w));
+  }
+  ok(/Kniebeugen/.test(await p.evaluate(() => { const K = window.__kb; K.zeige('freund', { id: 'leaUid123456' }); return document.querySelector('#app').textContent; })), 'Gute Einträge daneben bleiben stehen'); ok(!(await breit(p)).length, 'Profil passt auf 360 px'); await bild(p, 'freund');
+  // Was eine ältere Version ungeprüft auf dem Gerät abgelegt hat
+  await p.evaluate(() => { const K = window.__kb, c = (n, daten) => localStorage.setItem(n, JSON.stringify({ uid: 'ichUid12345', daten })), D = window.__fsDB;
+    c('kb-freunde', [null, { ...D['gym/leaUid123456'], uid: 'leaUid123456', rek: [{ u: {}, w: {} }] }, { ...D['gym/maxUid123456'], uid: 'maxUid123456', zus: 5 }]); c('kb-feed', [null, { ...D['feed/leaUid123456_1'], id: 'leaUid123456_1' }, { ...D['feed/maxUid123456_1'], id: 'maxUid123456_1' }, { ...D['feed/maxUid123456_2'], id: 'maxUid123456_2' }]);
+    K.S.freunde = K.S.feed = null; K.FB.fs = null; });
+  await zeigt('Speicher'); ok(!fehler.length, 'keine Fehler ' + fehler.join(' | ')); await ctx.close();
+}
 async function kontoWeg(b) {
   const { ctx, p, fehler } = await seite(b, 360, 'light');
   await p.evaluate(() => { const K = window.__kb; K.S.db.trainings.x1 = { id: 'x1', t: 1, name: 'Push', start: Date.now() - 9e6, ende: Date.now() - 8e6, uebungen: [] }; localStorage.setItem('kb-db', JSON.stringify(K.S.db)); K.zeige('mehr', { teil: 'recht' }); });
@@ -116,5 +144,5 @@ async function webseiten(b) {
   await ctx.setOffline(true); await p.goto(BASIS + 'datenschutz.html'); ok(/Verantwortlich/.test(await p.textContent('main')), 'Datenschutzseite auch ohne Netz'); await p.goto(BASIS); ok(!!(await p.waitForSelector(k('start-leer'))), 'App auch ohne Netz'); ok(!fehler.length, 'keine Fehler ' + fehler.join(' | ')); await ctx.close();
 }
 server.listen(PORT, async () => { const b = await chromium.launch();
-  await Promise.all([zustimmungen, meldenBlockieren, kontoWeg, loeschSeite, webseiten].map((t) => t(b).catch((e) => ok(false, t.name + ': ' + e.message.split('\n').slice(0, 4).join(' ')))));
+  await Promise.all([zustimmungen, meldenBlockieren, freundesDaten, kontoWeg, loeschSeite, webseiten].map((t) => t(b).catch((e) => ok(false, t.name + ': ' + e.message.split('\n').slice(0, 4).join(' ')))));
   await b.close(); server.close(); console.log(fehlerZahl ? fehlerZahl + ' Fehler' : 'Schutz: alles ok'); process.exit(fehlerZahl ? 1 : 0); });

@@ -5,15 +5,22 @@
 // Anmeldung mit dem Firebase-Ausweis der App (Projekt FIREBASE_PROJEKT, bis zum eigenen Firebase das gemeinsame „prufungstrainer“).
 // Modelle: kostenlose Kontingente, der Reihe nach, bis eines antwortet. Schlüssel als Umgebungsvariablen der Kraftbuch-Seite
 // (setzt .github/workflows/gym.yml aus den GitHub-Geheimnissen).
-export const VERSION = "3.222"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
+export const VERSION = "3.255"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
 const JWK_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 // Je Modell mehrere Namen: Anbieter benennen Modelle um, der erste, den es gibt, wird gemerkt.
+// ab 3.255: Kostenloses Gemini ist für Apps mit Nutzern in der EU nicht erlaubt (ai.google.dev/gemini-api/terms). Die Gemini-Modelle
+// laufen darum nur noch mit KI_GEMINI=an, also erst mit bezahltem Schlüssel und angepasstem Datenschutztext. Fotos: nurFoto/foto.
+// Keine Llama-Modelle für Fotos: deren Lizenz schließt Sehmodelle für Anbieter aus der EU aus.
+const CF = { art: "openai", basis: "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1", schluessel: "CLOUDFLARE_API_TOKEN" };
 export const MODELLE = [
   { id: "groq-gpt", art: "openai", basis: "https://api.groq.com/openai/v1", schluessel: "GROQ_API_KEY", namen: ["openai/gpt-oss-120b"], maxFeld: "max_completion_tokens", extra: { reasoning_effort: "low" }, denkt: 1200 },
   { id: "cf-gpt", art: "openai", basis: "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1", schluessel: "CLOUDFLARE_API_TOKEN", namen: ["@cf/openai/gpt-oss-120b"], extra: { reasoning_effort: "low" }, denkt: 1200 },
-  { id: "gemini-lite", art: "gemini", basis: "https://generativelanguage.googleapis.com/v1beta", schluessel: "GEMINI_API_KEY", namen: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"], denkt: 1200 },
-  { id: "gemini-flash", art: "gemini", basis: "https://generativelanguage.googleapis.com/v1beta", schluessel: "GEMINI_API_KEY", namen: ["gemini-flash-latest", "gemini-3.6-flash", "gemini-2.5-flash"], denkt: 1500 },
+  { id: "gemini-lite", art: "gemini", basis: "https://generativelanguage.googleapis.com/v1beta", schluessel: "GEMINI_API_KEY", gemini: true, foto: true, namen: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"], denkt: 1200 },
+  { id: "gemini-flash", art: "gemini", basis: "https://generativelanguage.googleapis.com/v1beta", schluessel: "GEMINI_API_KEY", gemini: true, foto: true, namen: ["gemini-flash-latest", "gemini-3.6-flash", "gemini-2.5-flash"], denkt: 1500 },
   { id: "groq-klein", art: "openai", basis: "https://api.groq.com/openai/v1", schluessel: "GROQ_API_KEY", namen: ["openai/gpt-oss-20b"], maxFeld: "max_completion_tokens", extra: { reasoning_effort: "low" }, denkt: 800 },
+  { id: "cf-foto", ...CF, foto: true, nurFoto: true, namen: ["@cf/google/gemma-4-26b-a4b-it"], extra: { chat_template_kwargs: { enable_thinking: false } }, denkt: 800 },
+  { id: "cf-foto2", ...CF, foto: true, nurFoto: true, namen: ["@cf/mistralai/mistral-small-3.1-24b-instruct"], denkt: 200 },
+  { id: "groq-foto", art: "openai", basis: "https://api.groq.com/openai/v1", schluessel: "GROQ_API_KEY", foto: true, nurFoto: true, namen: ["qwen/qwen3.8-27b"], maxFeld: "max_completion_tokens", denkt: 1200 },
 ];
 // ab 3.222: Groq nimmt kostenlos höchstens 8000 Tokens je Minute, Anfrage und erlaubte Antwort zusammen. Mit 30 bis 40 vollen Studien
 // (rund 9600) wurde jede Frage abgelehnt und lief über die knappen Ersatz-Kontingente. So viele Zeichen (rund 4,2 je Token) passen bei Studienfragen hinein.
@@ -210,7 +217,8 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
       body = { systemInstruction: { parts: [{ text: anfrage.system }] }, contents: [{ role: "user", parts: teile }], generationConfig: { temperature: 0.2, maxOutputTokens: max } };
     } else {
       url = m.basis.replace(/\{(\w+)\}/g, (_, k) => env(k) || "") + "/chat/completions"; kopf.authorization = "Bearer " + key;
-      body = { model: name, messages: [{ role: "system", content: anfrage.system }, { role: "user", content: anfrage.text }], [m.maxFeld || "max_tokens"]: max, temperature: 0.3, ...(m.extra || {}) };
+      const inhalt = anfrage.bild ? [{ type: "text", text: anfrage.text }, { type: "image_url", image_url: { url: "data:" + anfrage.bild.typ + ";base64," + anfrage.bild.daten } }] : anfrage.text;
+      body = { model: name, messages: [{ role: "system", content: anfrage.system }, { role: "user", content: inhalt }], [m.maxFeld || "max_tokens"]: max, temperature: 0.3, ...(m.extra || {}) };
     }
     let r;
     try { r = await holen(url, { method: "POST", headers: kopf, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) }); } catch (e) { throw new Fehler(504, "ausfall"); }
@@ -223,15 +231,18 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
     if (!text) throw new Fehler(502, "ausfall");
     return text;
   }
+  // Welche Modelle mit den vorhandenen Schlüsseln laufen dürfen
+  const bereit = (m) => !!env(m.schluessel) && (!m.basis.includes("{CLOUDFLARE_ACCOUNT_ID}") || !!env("CLOUDFLARE_ACCOUNT_ID")) && (!m.gemini || env("KI_GEMINI") === "an");
   async function frage(anfrage, ende) { // der Reihe nach, bis ein Modell antwortet; höchstens bis „ende“
     const versucht = [];
     for (const m of MODELLE) {
-      if (!env(m.schluessel) || (m.basis.includes("{CLOUDFLARE_ACCOUNT_ID}") && !env("CLOUDFLARE_ACCOUNT_ID"))) continue;
-      if (anfrage.bild && m.art !== "gemini") continue; // ab 3.94: Fotos verstehen hier nur die Gemini-Modelle
+      if (!bereit(m) || (anfrage.bild ? !m.foto : m.nurFoto)) continue;
       for (const name of gemerkt[m.id] ? [gemerkt[m.id]] : m.namen) {
         const rest = ende - jetzt(); if (rest < 3000) break;
         const start = jetzt();
-        try { const text = await sende(m, name, anfrage, Math.min(rest, 22000)); gemerkt[m.id] = name; return { text, von: m.id, ms: jetzt() - start, versucht }; }
+        try { const text = await sende(m, name, anfrage, Math.min(rest, anfrage.bild ? 11000 : 22000)); // Foto: Zeit für den Ersatz lassen
+          if (anfrage.bild && !jsonAus(text)) throw new Fehler(502, "ausfall"); // ab 3.255: unbrauchbare Antwort, nächstes Modell
+          gemerkt[m.id] = name; return { text, von: m.id, ms: jetzt() - start, versucht }; }
         catch (e) { versucht.push(m.id + ":" + (e.code || "fehler")); if (e.code !== "modell") break; }
       }
     }
@@ -322,7 +333,7 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
     const start = jetzt(), ende = start + 25000;
     try {
       if (!daten || typeof daten !== "object" || typeof daten.was !== "string") throw new Fehler(400, "eingabe");
-      if (daten.was === "status") return { status: 200, body: { ok: true, version: VERSION, schritte: Object.keys(SCHRITTE), modelle: MODELLE.filter((m) => env(m.schluessel)).map((m) => m.id) } };
+      if (daten.was === "status") return { status: 200, body: { ok: true, version: VERSION, schritte: Object.keys(SCHRITTE), modelle: MODELLE.filter(bereit).map((m) => m.id) } };
       if (!Object.prototype.hasOwnProperty.call(SCHRITTE, daten.was)) throw new Fehler(400, "was");
       const nutzer = await pruefeToken(token);
       const body = await SCHRITTE[daten.was](daten, nutzer, ende);

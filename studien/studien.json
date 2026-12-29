@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-28T08:57:55.357Z",
+ "stand": "2026-12-29T04:29:34.311Z",
  "gesucht": "2026-12-28T08:57:55.357Z",
  "eintraege": [
   {
@@ -516,6 +516,33 @@
    }
   },
   {
+   "pmid": "36083329",
+   "doi": "10.1097/JSM.0000000000000991",
+   "titel": "Effects of Blood Flow Restriction Therapy for Muscular Strength, Hypertrophy, and Endurance in Healthy and Special Populations: A Systematic Review and Meta-Analysis.",
+   "autoren": "Perera E, Zhu XM, Horner NS u. a.",
+   "jahr": 2022,
+   "journal": "Clin J Sport Med",
+   "art": "Metaanalyse",
+   "thema": "last",
+   "kern": false,
+   "kurz": "Blutflussrestriktion steigert Kraft, Muskelwachstum und Ausdauer, ist aber schwächer als hochintensives Training.",
+   "ergebnis": "Die Analyse umfasste 53 randomisierte kontrollierte Studien, davon 31 in den Meta-Analysen. Im Vergleich zu hochintensivem Krafttraining lag die maximale Kraft (1-Wiederholungs-Maximum) beim Blutflussrestriktions-Training etwa 5 kg niedriger. Auch das Drehmoment war etwa 6 Nm geringer. Im Vergleich zu einem gleichwertigen niedrigen Intensitäts-Training war das Drehmoment beim Blutflussrestriktions-Training um etwa 10 Nm höher. Das Muskelwachstum (Querschnittsfläche) war um fast 1 cm² größer als bei Training ohne Blutflussrestriktion. Beim Ausdauer-Training zeigte sich kein klarer Unterschied in der maximalen Sauerstoffaufnahme.",
+   "praxis": "Wenn du keine schweren Gewichte stemmen kannst, kann Training mit eingeschränktem Blutfluss trotzdem das Muskelwachstum und die Kraft deutlich steigern, obwohl schwere Belastungen noch effektiver sind.",
+   "grenzen": "Der Nutzen muss gegen mögliche Risiken abgewogen werden, bevor das Verfahren breit angewendet wird.",
+   "studien": 53,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-29",
+   "ki": "cloudflare/gpt-oss-120b",
+   "pruefer": "gemini-3.5-flash-lite",
+   "fassung": 2,
+   "en": {
+    "kurz": "Blood flow restriction increases strength, muscle growth and endurance, but is weaker than high-intensity training.",
+    "ergebnis": "The analysis included 53 randomized controlled trials, of which 31 were used in the meta-analyses. Compared with high-intensity strength training, the maximal strength (one-rep max) in blood-flow-restriction training was about 5 kg lower. The torque was also about 6 Nm lower. Compared with an equally low-intensity training, the torque in blood-flow-restriction training was about 10 Nm higher. Muscle growth (cross-sectional area) was almost 1 cm² larger than with training without blood-flow restriction. In endurance training there was no clear difference in maximal oxygen uptake.",
+    "praxis": "If you can’t lift heavy weights, training with restricted blood flow can still boost muscle growth and strength a lot, although heavy loads are still more effective.",
+    "grenzen": "The benefits need to be weighed against possible risks before the method is used widely."
+   }
+  },
+  {
    "pmid": "34319945",
    "doi": "10.1519/JSC.0000000000004093",
    "titel": "Repetition Failure Occurs Earlier During Low-Load Resistance Exercise With High But Not Low Blood Flow Restriction Pressures: A Systematic Review and Meta-analysis.",
@@ -540,6 +567,33 @@
     "ergebnis": "The study investigated how strength training with light weights and blood flow restriction affects muscle failure compared to normal light-weight training. Ten studies with a total of 218 healthy participants were analyzed. With high cuff pressure (50 percent of arterial pressure or more), muscle failure occurred on average about 14.5 repetitions earlier, while low pressure showed no clear difference.",
     "praxis": "If you train with light weights and blood flow restriction, you should choose a high pressure to finish sets to muscle failure faster and save time.",
     "grenzen": ""
+   }
+  },
+  {
+   "pmid": "30306467",
+   "doi": "10.1007/s40279-018-0994-1",
+   "titel": "Effects of Blood Flow Restriction Training on Muscular Strength and Hypertrophy in Older Individuals: A Systematic Review and Meta-Analysis.",
+   "autoren": "Centner C, Wiegel P, Gollhofer A u. a.",
+   "jahr": 2019,
+   "journal": "Sports Med",
+   "art": "Metaanalyse",
+   "thema": "last",
+   "kern": false,
+   "kurz": "Krafttraining mit leichtem Gewicht und Blutflusseinschränkung baut bei älteren Menschen ähnlich viel Muskelmasse auf wie schweres Training.",
+   "ergebnis": "Die Studie untersuchte die Wirkung von Krafttraining mit leichten Gewichten und Blutflusseinschränkung sowie Gehen mit Blutflusseinschränkung bei älteren Menschen. Insgesamt wurden 11 Studien mit 238 Personen ausgewertet. Das Training mit Blutflusseinschränkung steigerte die Kraft beim Gehen und bei leichten Gewichten deutlich mehr als das jeweilige Training ohne Einschränkung. Im Vergleich zu schwerem Training ergab sich beim leichtem Training mit Blutflusseinschränkung ein ähnliches Muskelwachstum, aber ein etwas geringerer Kraftgewinn.",
+   "praxis": "Wenn du mit leichten Gewichten trainierst, kannst du durch Blutflusseinschränkung ähnlich viel Muskelwachstum erzielen wie mit schweren Gewichten.",
+   "grenzen": "Es gibt bisher noch wenige Daten zu genauen Einflussfaktoren wie Geschlecht, Druck der Manschetten, Trainingsvolumen oder Trainingshäufigkeit.",
+   "studien": 11,
+   "teilnehmer": 238,
+   "aufgenommen": "2026-12-29",
+   "ki": "gemini-3.5-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Strength training with light weights and blood flow restriction builds about as much muscle mass in older adults as heavy training.",
+    "ergebnis": "The study looked at the effects of strength training with light weights and blood flow restriction, as well as walking with blood flow restriction, in older adults. In total, 11 studies with 238 people were analyzed. Training with blood flow restriction increased walking strength and strength with light weights much more than the same training without restriction. Compared with heavy training, light training with blood flow restriction resulted in a similar muscle growth, but a slightly smaller strength gain.",
+    "praxis": "If you train with light weights, you can get about the same muscle growth by using blood flow restriction as you would with heavy weights.",
+    "grenzen": "There are still few data on specific factors such as sex, cuff pressure, training volume or training frequency."
    }
   },
   {
@@ -1511,6 +1565,33 @@
     "kurz": "Whey protein can slightly increase fat-free mass in women, especially during a diet.",
     "ergebnis": "The effects of whey protein with or without calorie restriction and resistance training on body composition in women were examined based on 13 studies with 28 groups. Overall, the protein powder increased fat-free mass by an average of 0.37 kilograms, but did not change fat mass. When looking only at studies with calorie restriction, fat-free mass increased by 0.90 kilograms, whereas looking solely at studies with resistance training showed no clear measurable benefit.",
     "praxis": "If you are a woman on a diet, whey protein can help you better maintain or slightly build your fat-free mass. For resistance training alone, the additional powder provided no measurable extra benefit in the analysis.",
+    "grenzen": ""
+   }
+  },
+  {
+   "pmid": "29722584",
+   "doi": "10.1123/ijsnem.2018-0071",
+   "titel": "No Difference Between the Effects of Supplementing With Soy Protein Versus Animal Protein on Gains in Muscle Mass and Strength in Response to Resistance Exercise.",
+   "autoren": "Messina M, Lynch H, Dickinson JM u. a.",
+   "jahr": 2018,
+   "journal": "Int J Sport Nutr Exerc Metab",
+   "art": "Metaanalyse",
+   "thema": "protein",
+   "kern": false,
+   "kurz": "Sojaeiweiß führt beim Krafttraining zu vergleicherbar ähnlichen Zuwächsen an Muskelmasse und Kraft wie tierisches Eiweiß.",
+   "ergebnis": "Die Arbeit verglich die Wirkung von Sojaeiweiß mit tierischem Eiweiß wie Molke, Rindfleisch oder Milch auf den Kraft- und Muskelaufbau. Insgesamt wurden 9 Studien mit 266 Teilnehmenden ausgewertet. Die Auswertung zeigte keinen deutlichen Unterschied zwischen den Eiweißquellen für die Steigerung der Kraft oder der Muskelmasse.",
+   "praxis": "Du kannst für deinen Muskel- und Kraftaufbau ebenso gut zu pflanzlichem Sojaeiweiß wie zu tierischem Eiweiß greifen.",
+   "grenzen": "",
+   "studien": 9,
+   "teilnehmer": 266,
+   "aufgenommen": "2026-12-29",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Soy protein leads to muscle mass and strength gains in strength training that are comparable to those from animal protein.",
+    "ergebnis": "The study compared the effects of soy protein with animal proteins such as whey, beef, or milk on strength and muscle growth. In total, 9 studies with 266 participants were analyzed. The analysis showed no clear difference between the protein sources for increasing strength or muscle mass.",
+    "praxis": "You can use plant-based soy protein just as well as animal protein for building muscle and strength.",
     "grenzen": ""
    }
   },
@@ -2715,8 +2796,8 @@
    "grund": "Prüfung nicht bestanden: Verwendung von Du-Ansprache im Praxisteil (Stil/Formulierung, aber hier als Tipp/Handlungsanweisung gewertet, die über den Abstract hinausgeht: 'Wenn du als älterer Trainierender...')"
   },
   "29462923": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Teilnehmerzahl: Es wird '0' angegeben, obwohl im Abstract keine Angabe zur Teilnehmerzahl gemacht wird."
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Verwendung des Statistikbegriffs Effektgrößen in der Zusammenfassung; Verwendung des Statistikbegriffs Effektgrößen im Praxistipp oder Text"
   },
   "29527137": {
    "versuche": 3,
@@ -2729,6 +2810,14 @@
   "31797219": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Praxis-Abschnitt enthält einen Tipp („wenn du wenig Zeit hast“), der nicht aus dem Abstract folgt"
+  },
+  "31820374": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Verwendung des verbotenen Statistikbegriffs \"Effektgröße\" in der Zusammenfassung.; Ein Tipp, der nicht aus dem Abstract folgt: Der Praxisteil gibt konkrete Handlungsanweisungen (\"wenn du ausreichend Volumen und Häufigkeit einsetzt\"), die so nicht direkt als Verhaltenstipp im Abstract stehen."
+  },
+  "32079265": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe (p-Wert, Effektstärke, Konfidenzintervall, posterior, signifikant) oder englische Fachwörter wie „Set“ oder „Hypertrophie“ (im Abstract steht u.a. „sets“, aber in der Zusammenfassung wird „Sätze“ verwendet – allerdings sind Statistikbegriffe und englische Fachwörter wie „Set“ …"
   },
   "32218059": {
    "versuche": 1,
@@ -2818,13 +2907,21 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Angabe der Teilnehmerzahl (0) ist nicht im Abstract enthalten bzw. falsch"
   },
+  "36057893": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe (signifikant)"
+  },
+  "36178597": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Konfidenzintervall im Abstract, aber der Fehlerbegriff betrifft Statistikbegriffe wie Konfidenzintervall, jedoch taucht dies im Abstract auf; allerdings enthält der Praxistipp eine Aussage ('mehr Wiederholungen bis zur Erschöpfung machst'), die so nicht im Abstract steht (dort geht es um Velocity …"
+  },
   "36223874": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Zusammenfassung behauptet, dass Muskelmasse bereits nach 2–12 Wochen Krafttraining steigt, obwohl der Abstract diese Zeitspanne nur für Kraft, RFD und Muskelaktivierung nennt"
   },
   "36235862": {
-   "versuche": 2,
-   "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Gesamtzahl der Teilnehmenden genannt wird und 0 ist offensichtlich falsch"
+   "versuche": 3,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe oder Effektstärken-Erklärungen im Text (etwa 0,68 Einheiten stärker, etwa 1,10-fache Zunahme)"
   },
   "36862831": {
    "versuche": 1,
@@ -2895,8 +2992,8 @@
    "grund": "Prüfung nicht bestanden: Statistikbegriff im Abstract (Tendenz / signifikant) teilweise übernommen oder überinterpretiert in der Praxis; Praxis-Empfehlung: 'ähnlich gut beeinflussen wie mit reinem Krafttraining' ist im Widerspruch zum Abstract, da dort steht 'as effective as AT for decreasing body fat measures and as …"
   },
   "40456806": {
-   "versuche": 2,
-   "grund": "Prüfung nicht bestanden: Angabe zu Veränderungen der Muskelfasertypen, obwohl im Abstract kein signifikanter Effekt gefunden wurde; Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird"
+   "versuche": 3,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe (EMG, SMD, CI) oder englische Fachwörter wie „Hypertrophie“ / unübersetzte Begriffe teilweise enthalten oder Aussagen, die über den Abstract hinausgehen; Die Zusammenfassung nennt 20 Studien und verallgemeinert das Ergebnis auf „alle Studien“, obwohl im Abstract verschiedene …"
   },
   "40570881": {
    "versuche": 1,
@@ -2923,8 +3020,8 @@
    "grund": "Prüfung nicht bestanden: Praxis-Hinweis (Gelenke schonen) ist nicht im Abstract enthalten; Abkürzung BFRE wird nicht erklärt"
   },
   "41712097": {
-   "versuche": 2,
-   "grund": "Prüfung nicht bestanden: Praxis-Hinweis („Solange du genug Eiweiß und Kalorien zu dir nimmst…“) ist ein Tipp, der nicht aus dem Abstract folgt und damit über die dortige Aussage hinausgeht."
+   "versuche": 3,
+   "grund": "Prüfung nicht bestanden: Statistikbegriff p im Text verwendet (p = 0,23)"
   },
   "41718208": {
    "versuche": 1,
@@ -2937,6 +3034,14 @@
   "41951916": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Angabe von \"studien\": 0 und \"teilnehmer\": 0 – es werden im Abstract keine Zahlen zu Studienanzahl oder Teilnehmenden genannt; die Angabe von 0 ist somit falsch bzw. nicht aus dem Abstract übernehmbar."
+  },
+  "41963141": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie Hypertrophie"
+  },
+  "42141930": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriff oder englisches Fachwort: 'effekt' in 'keinen messbaren Effekt' (oder 'Konfidenzintervall', etc. - hier eher 'Effekt' als englischer/wissenschaftlicher Begriff); Statistikbegriff: 'Konfidenzintervall' oder 'Effektstärke' im Abstract vs. Verwendung im Text (wobei im Abstract CI …"
   },
   "42228847": {
    "versuche": 1,
@@ -3096,6 +3201,7 @@
   "38030985": "Patienten, Kinder oder Tiere",
   "38332806": "Patienten, Kinder oder Tiere",
   "38350303": "Patienten, Kinder oder Tiere",
+  "38374703": "Patienten, Kinder oder Tiere",
   "38428290": "Patienten, Kinder oder Tiere",
   "38592200": "Patienten, Kinder oder Tiere",
   "38612975": "Patienten, Kinder oder Tiere",
@@ -3122,6 +3228,7 @@
   "40090422": "Patienten, Kinder oder Tiere",
   "40148080": "Patienten, Kinder oder Tiere",
   "40166718": "Patienten, Kinder oder Tiere",
+  "40244422": "Patienten, Kinder oder Tiere",
   "40256207": "KI: Die Studie untersucht Menschen mit Knie-Arthrose und rheumatoider Arthritis und keine gesunden Personen.",
   "40455786": "Patienten, Kinder oder Tiere",
   "40456518": "Patienten, Kinder oder Tiere",
@@ -3190,7 +3297,7 @@
   "43227353": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-28",
-  "start": 80
+  "tag": "2026-12-29",
+  "start": 160
  }
 }

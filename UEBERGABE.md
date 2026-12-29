@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 28.12.2026, Version 3.251.0)
+# Übergabe Kraftbuch (Stand 28.12.2026, Version 3.254.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -49,7 +49,8 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 
 ## Offen
 Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand (Einzelheiten in doku/app-stores.md):
-- Vor den Stores: Gemini bezahlen oder in der Store-App weglassen; Entwicklerkonten anlegen; Impressum klären.
+- KI ohne Gemini ist seit 3.255 live (Fabians Ja, 28.12.). Noch ein echtes Essensfoto prüfen (Funktionslog `ki`: `"von":"cf-foto"`).
+- Vor den Stores: Entwicklerkonten anlegen; Impressum klären.
 - Übungen selbst filmen (Liste und Anleitung in doku/filmen.md, vorbereitet 28.12.): Fabian lädt nach Drive Claude/Kraftbuch/Uebungsvideos/Roh. Erstes Video ist die Probe für große Dateien.
 - App-Hülle (`huelle/`, Zweig `claude/project-thread-pd430k`, nicht auf main): Anmeldung auf Android ist seit 28.12. eingebaut (Firebase-App angelegt), das iPhone braucht noch Apple-Konto und Mac. Regeln in doku/code.md, „App-Hülle“.
 

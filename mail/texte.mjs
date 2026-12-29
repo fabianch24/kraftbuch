@@ -26,7 +26,7 @@ const schritteHtml = (a) => "<table role=\"presentation\" width=\"100%\" cellpad
 const karte = (titel, inhalt) => "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:0 0 16px;background:" + PAPIER + ";border-radius:12px\"><tr><td style=\"padding:16px 18px 8px\">"
   + "<div style=\"font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:" + LEISE + ";margin-bottom:12px\">" + esc(titel) + "</div>" + inhalt + "</td></tr></table>";
 const knopf = (text) => "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:6px 0 22px\"><tr><td style=\"border-radius:10px;background:" + BLAU + "\"><a href=\"" + SEITE + "\" style=\"display:inline-block;padding:12px 22px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none\">" + esc(text) + "</a></td></tr></table>";
-const rahmen = (kopfBild, inhalt) => "<!doctype html><html lang=\"de\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head><body style=\"margin:0;padding:0;background:#ebe6dc\">"
+const rahmen = (kopfBild, inhalt, sprache = "de") => "<!doctype html><html lang=\"" + sprache + "\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head><body style=\"margin:0;padding:0;background:#ebe6dc\">"
   + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ebe6dc\"><tr><td align=\"center\" style=\"padding:24px 12px\">"
   + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:560px;background:#ffffff;border-radius:16px;font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif\">"
   + "<tr><td style=\"padding:28px 32px 0\">" + kopfBild + "</td></tr>"
@@ -38,7 +38,30 @@ const rahmen = (kopfBild, inhalt) => "<!doctype html><html lang=\"de\"><head><me
 const titel = (t) => "<h1 style=\"margin:0 0 16px;font-size:24px;line-height:1.25;font-weight:700;color:" + TINTE + "\">" + esc(t) + "</h1>";
 const unterschrift = "<p style=\"margin:20px 0 0;font-size:16px;line-height:1.5;color:" + TINTE + "\">Danke, dass du dabei bist.<br><strong>Fabian</strong></p>";
 
-export function willkommen(name) {
+// Willkommensmail der Store-App: Sie ist schon installiert, also keine Anleitung zum Home-Bildschirm, sondern die ersten Schritte.
+const APP_TEXTE = {
+  de: { betreff: "Willkommen im Kraftbuch", gruss, einleitung: "schön, dass du im Kraftbuch dabei bist. So fängst du an:", karte: "Die ersten Schritte",
+    schritte: ["Wähle eine Vorlage oder leg deinen eigenen Plan an und starte dein Training.",
+      "Trag Gewicht und Wiederholungen ein und hake den Satz ab. Die Pausenuhr läuft dann von selbst.",
+      "Unter „Fortschritt“ siehst du, wie du stärker wirst."],
+    danach: "Du bist angemeldet, deine Trainings werden also in deinem Konto gesichert. Fragen oder Ideen? Antworte einfach auf diese Mail.", schluss: "Viel Erfolg beim Training!" },
+  en: { betreff: "Welcome to Kraftbuch", gruss: (name) => { const v = vorname(name); return v ? "Hi " + v + "," : "Hi,"; }, einleitung: "great to have you in Kraftbuch. Here is how to get started:", karte: "First steps",
+    schritte: ["Pick a template or create your own plan and start your workout.",
+      "Enter weight and reps and tick off the set. The rest timer then starts by itself.",
+      "Open “Progress” to see how you get stronger."],
+    danach: "You are signed in, so your workouts are backed up to your account. Questions or ideas? Just reply to this email.", schluss: "Enjoy your training!" },
+};
+function willkommenApp(name, sprache) {
+  const T = APP_TEXTE[sprache];
+  const text = T.gruss(name) + "\n\n" + T.einleitung + "\n\n" + liste(T.schritte) + "\n\n" + T.danach + "\n\n" + T.schluss + "\nFabian\n";
+  const html = rahmen("<img src=\"" + SEITE + "/icon-192.png\" width=\"64\" height=\"64\" alt=\"Kraftbuch\" style=\"border-radius:15px;display:block\">",
+    titel(T.betreff) + p(esc(T.gruss(name))) + p(T.einleitung) + karte(T.karte, schritteHtml(T.schritte)) + p(T.danach)
+    + p(T.schluss, "margin:0") + unterschrift.replace("Danke, dass du dabei bist.<br>", ""), sprache);
+  return { betreff: T.betreff, text, html };
+}
+
+export function willkommen(name, { app = false, sprache = "de" } = {}) {
+  if (app) return willkommenApp(name, sprache === "en" ? "en" : "de");
   const text = gruss(name) + "\n\nschön, dass du im Kraftbuch dabei bist. Damit es sich wie eine richtige App anfühlt (eigenes Symbol, ohne Browserleiste, schneller Start), leg dir die Seite auf den Home-Bildschirm. Das dauert eine halbe Minute.\n\n"
     + "iPhone (Safari)\n" + liste(SCHRITTE.iphone) + "\n\nAndroid (Chrome)\n" + liste(SCHRITTE.android)
     + "\n\nDanach startest du das Kraftbuch über das neue Symbol. Fragt es dort noch einmal nach der Anmeldung (am iPhone üblich), melde dich im Profil an, dann sind deine Trainings da.\n\nViel Erfolg beim Training!\nFabian\n\nKraftbuch · " + ADRESSE + "\n";
