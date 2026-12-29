@@ -8,17 +8,25 @@ KENNUNG=de.kraftbuch.app
 AUS="$PWD/build/simulator"
 rm -rf "$AUS"; mkdir -p "$AUS"
 
-# ein gewöhnliches iPhone der neuesten iOS-Version nehmen (nicht das aufklappbare, das hat zwei Bildschirme)
-UDID=$(xcrun simctl list devices available -j | python3 -c '
-import json, re, sys
-d = json.load(sys.stdin)["devices"]
-def ios(k): return [int(x) for x in re.findall(r"\d+", k.split("SimRuntime.")[-1])]
-for k in sorted((k for k in d if "SimRuntime.iOS" in k), key=ios, reverse=True):
-    handys = [g for g in d[k] if g["name"].startswith("iPhone")]
-    if handys:
-        g = sorted(handys, key=lambda g: (not re.fullmatch(r"iPhone \d+", g["name"]), "Duo" in g["name"], g["name"]))[0]
-        print(g["udid"]); print(g["name"], k.split("SimRuntime.")[-1], file=sys.stderr); break
+# Ein gewöhnliches iPhone nehmen, nicht das aufklappbare (zwei Bildschirme, kein Bildschirmfoto). Am liebsten auf iOS 26:
+# ein frischer iOS-27-Simulator lastet den Rechner auf GitHub eine Viertelstunde lang aus (actions/runner-images Nr. 15608).
+xcrun simctl list runtimes
+xcrun simctl list devices available
+UDID=$(xcrun simctl list -j | python3 -c '
+import json, re, subprocess, sys
+d = json.load(sys.stdin)
+def zahl(v): return [int(x) for x in re.findall(r"\d+", v)]
+ios = [r for r in d["runtimes"] if r.get("isAvailable") and r["identifier"].split("SimRuntime.")[-1].startswith("iOS")]
+ios.sort(key=lambda r: (zahl(r["version"])[0] == 26, zahl(r["version"])), reverse=True)
+for r in ios:
+    arten = [t for t in r.get("supportedDeviceTypes", []) if re.fullmatch(r"iPhone \d+", t["name"])]
+    if not arten: continue
+    art = max(arten, key=lambda t: zahl(t["name"]))
+    da = [g for g in d["devices"].get(r["identifier"], []) if g.get("isAvailable") and g["name"] == art["name"]]
+    udid = da[0]["udid"] if da else subprocess.check_output(["xcrun", "simctl", "create", "Pruefung", art["identifier"], r["identifier"]], text=True).strip()
+    print(udid); print("Gerät:", art["name"], "iOS", r["version"], file=sys.stderr); break
 ')
+[ -n "$UDID" ] || { echo "Kein iPhone im Simulator gefunden"; exit 1; }
 xcodebuild -version | tee "$AUS/xcode.txt"
 
 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination "platform=iOS Simulator,id=$UDID" \
@@ -34,10 +42,11 @@ echo "Simulator starten ($(date +%T))"
 xcrun simctl boot "$UDID" || true
 xcrun simctl bootstatus "$UDID" -b
 # Ein frisch gestarteter Simulator lastet den Rechner auf GitHub minutenlang aus (runner-images Nr. 15608). Erst warten, bis es ruhiger ist.
-for _ in $(seq 1 60); do
+for _ in $(seq 1 48); do
   last=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$last" -lt 15 ] && break; sleep 10
 done
 echo "Last nach dem Warten: $last ($(date +%T))"
+ps -Ao pcpu,comm -r | head -8 | sed 's|/.*/||' || true
 xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 || true
 xcrun simctl install "$UDID" "$APP"
 DOKU="$(xcrun simctl get_app_container "$UDID" "$KENNUNG" data)/Documents"

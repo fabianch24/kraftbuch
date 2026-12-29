@@ -6,14 +6,23 @@
   addEventListener("error", (e) => fehler.push("Fehler: " + e.message));
   addEventListener("unhandledrejection", (e) => fehler.push("Abgelehnt: " + ((e.reason && e.reason.message) || e.reason)));
   const altFehler = console.error.bind(console);
-  console.error = (...a) => { fehler.push("console.error: " + a.map((x) => String((x && x.message) || x)).join(" ").slice(0, 300)); altFehler(...a); };
+  console.error = (...a) => {
+    const text = a.map((x) => String((x && (x.message || x.errorMessage)) || x)).join(" ");
+    // erwartet beim allerersten Start: die App sieht nach, ob es schon eine Kopie der Trainings gibt
+    if (!/kraftbuch\.json'\s+does not exist/.test(text)) fehler.push("console.error: " + text.slice(0, 300));
+    altFehler(...a);
+  };
 
   const warte = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const nativ = (modul, name, o) => window.Capacitor.nativePromise(modul, name, o || {});
   const schreibe = (path, data) => nativ("Filesystem", "writeFile", { path, data, directory: "DOCUMENTS", encoding: "utf8" });
-  const lies = (path, directory) => nativ("Filesystem", "readFile", { path, directory: directory || "DOCUMENTS", encoding: "utf8" }).then((r) => r.data, () => null);
+  // Erst im Ordner nachsehen: Lesen einer fehlenden Datei schreibt Capacitor als Fehler ins Protokoll
+  async function lies(path, directory = "DOCUMENTS") {
+    const da = (await nativ("Filesystem", "readdir", { path: "", directory })).files.some((f) => (f.name || f) === path);
+    return da ? (await nativ("Filesystem", "readFile", { path, directory, encoding: "utf8" })).data : null;
+  }
   async function bis(was, pruefe, ms) {
-    for (const ende = Date.now() + (ms || 15000); Date.now() < ende; await warte(150)) { const x = await pruefe(); if (x) return x; }
+    for (const ende = Date.now() + (ms || 30000); Date.now() < ende; await warte(300)) { const x = await pruefe(); if (x) return x; }
     throw new Error("nicht erschienen: " + was);
   }
   const knopf = (k) => bis(k, () => document.querySelector(`[data-k="${k}"]`));
@@ -27,7 +36,7 @@
   async function schritt(name) {
     await merke(); await warte(900);
     await schreibe("pruefung-schritt.txt", name);
-    await bis("Antwort zu " + name, () => lies("pruefung-ok-" + name), 60000);
+    await bis("Antwort zu " + name, () => lies("pruefung-ok-" + name), 600000); // der Rechner auf GitHub ist manchmal minutenlang belegt
   }
   const kbDb = () => { try { return JSON.parse(localStorage.getItem("kb-db")); } catch (e) { return null; } };
   const saetze = (db) => Object.values((db && db.trainings) || {}).map((t) => t.uebungen.map((u) => u.u + " " + u.saetze.map((s) => s.kg + "×" + s.wdh).join(", ")).join("; "));
@@ -71,7 +80,7 @@
     if (stand.geleert && !sessionStorage.getItem("kb-kopie")) { await warte(20000); stand.punkte.push("FEHLER die Kopie wurde nach dem Leeren nicht zurückgeholt"); await schritt("ende-3"); return; }
     stand.start++;
     try {
-      await bis("App", () => window.__kb && document.querySelector(".tabs"), 30000);
+      await bis("App", () => window.__kb && document.querySelector(".tabs"), 180000);
       await warte(4500); // Startbild
       if (stand.start === 1) await erstesMal();
       else if (stand.start === 2) {
