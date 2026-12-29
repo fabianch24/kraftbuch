@@ -36,7 +36,7 @@ const ESSEN = 'nutzer/test/daten/gym-essen', STAMM = 'nutzer/test/daten/gym-stam
     S.db.koerper['kg-2026-12-19'] = { id: 'kg-2026-12-19', t: n, datum: n - 864e5, kg: 83 };
     S.db.koerper['bild-1'] = { id: 'bild-1', t: n, datum: n - 864e5, bild: true };
     S.db.koerper['lauf-1'] = { id: 'lauf-1', t: n, datum: n - 864e5, lauf: { art: 'Dauerlauf', km: 5, sek: 1700 } };
-    S.db.einst.laufen = true;
+    S.db.einst.laufen = true; S.db.einst.gesundOk = 1; // ab 3.256: Gewicht darf online gesichert werden
     const r = indexedDB.open('kb-fotos'); r.onupgradeneeded = () => r.result.createObjectStore('fotos');
     r.onsuccess = () => { const tx = r.result.transaction('fotos', 'readwrite'), st = tx.objectStore('fotos'); st.put(bild, 'm1'); st.put(bild, 'koerperbild-bild-1'); tx.oncomplete = () => { K.sichern('essen'); ok(); }; }; }), BILD);
   ok(await p.evaluate(() => window.sync()) === 'ok' && oben(ESSEN, 'essen', 'm1') === 'da' && !!cloud[FOTO], 'Ausgangsstand samt Foto ist online');

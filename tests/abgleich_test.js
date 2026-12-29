@@ -42,6 +42,7 @@ const imBrowser = () => { // Firestore-Ersatz in der Seite
   const ruf = (n, ...a) => window[n](...a).catch(fehler), snap = (d) => ({ exists: () => !!d, data: () => (d ? JSON.parse(d.d) : undefined) }), leer = { docs: [], forEach() {} };
   class FieldPath { constructor(...t) { this.t = t; } }
   const felder = (o) => (o && o.mergeFields ? o.mergeFields.map((f) => (f instanceof FieldPath ? f.t : f.split('.'))) : null), roh = (v) => JSON.stringify(v);
+  K.S.db.einst.gesundOk = K.S.db.einst.gesundOk || 1; // ab 3.256: ohne Zustimmung bliebe das Gewicht hier (tests/gesund_test.js)
   K.FB.db = {}; K.FB.fs = { FieldPath, doc: (db, ...t) => ({ pfad: t.join('/') }), collection: (db, ...t) => ({ vor: t.join('/') }), documentId: () => '__name__', where: (f, op, w) => ({ f, op, w }), orderBy: () => ({}), limit: () => ({}), arrayUnion: (x) => [x], arrayRemove: () => [],
     query: (c, ...teile) => ({ ...c, teile }), getDocs: async (q) => { const t = (q.teile || []).filter((x) => x.f === '__name__'); if (t.length !== 2) return leer; const l = await ruf('cListe', q.vor, t[0].w, t[1].w); return { docs: l.map(([id, d]) => ({ id, exists: () => true, data: () => JSON.parse(d) })) }; },
     getDoc: async (r) => snap(await ruf('cLesen', r.pfad)), setDoc: async (r, v, o) => { await ruf('cSchreiben', [], [['neu', r.pfad, roh(v), felder(o)]]); }, updateDoc: async () => {}, deleteDoc: async (r) => { await ruf('cSchreiben', [], [['weg', r.pfad]]); },
