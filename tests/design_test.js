@@ -35,7 +35,7 @@ const zuBreit = (p) => p.evaluate(() => document.documentElement.scrollWidth - i
       if (SCHRIFT[d]) { await p.evaluate(() => document.fonts.ready); ok((await p.evaluate(() => getComputedStyle(document.body).fontFamily)).includes(SCHRIFT[d]) && await p.evaluate((s) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === s && f.status === 'loaded'), SCHRIFT[d]), wo + d + ': eigene Schrift ist geladen'); }
       for (const x of ['naechstes', 'plan-ansehen', 'naechstes-wann', 'wochenziel', 'start-leer']) if (await p.locator(k(x)).count() !== 1) ok(false, wo + d + ': ' + x + ' fehlt oder ist doppelt');
       titel.push(await p.evaluate(() => getComputedStyle(document.querySelector('[data-k="naechstes-start"]')).borderRadius + getComputedStyle(document.body).fontFamily)); breit.push(await zuBreit(p));
-      await p.click(k('naechstes-start')); await p.waitForSelector(k('ok-0-0')); await p.click(k('ok-0-0')); await p.waitForSelector(k('timer'));
+      await p.click(k('naechstes-start')); await p.waitForSelector(k('ok-0-0')); await p.click(k('ok-0-0')); await p.waitForSelector(k('timer') + ',' + k('voll'));
       ok(await p.locator('.uebung.dran').count() === (d === 'klassisch' ? 0 : 1) && await p.locator('.satz.dran').count() === (d === 'klassisch' ? 0 : 1), wo + d + ': Training läuft, die nächste Übung ist hervorgehoben'); breit.push(await zuBreit(p));
       ok(breit.every((x) => x <= 0), wo + d + ': nichts ist zu breit ' + breit);
     }

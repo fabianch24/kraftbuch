@@ -62,6 +62,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
 const NEBENTESTS = [
+  ['design_test', [], 'Designs zur Auswahl'], // ab 3.261
   ['vollbild_test', [], 'Uhr über den ganzen Bildschirm'], // ab 3.260
   ['wischen_test', [], 'Zurückwischen'], // ab 3.243
   ['empfang_test', [], 'ohne und mit totem Netz im Gym'], // ab 3.228
