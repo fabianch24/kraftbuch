@@ -1,4 +1,4 @@
-/* Uhr über den ganzen Bildschirm (ab 3.259, Fabian: „wenn man gerade bei einer Übung ist, soll man dann wirklich nur das sehen“).
+/* Uhr über den ganzen Bildschirm (ab 3.260, Fabian: „wenn man gerade bei einer Übung ist, soll man dann wirklich nur das sehen“).
    Satzpause und Stoppuhr im Aussehen des Gemini-Entwurfs (dunkel, Gold, Strichkranz), in jedem Design gleich.
    „Training ansehen“ macht sie klein (S.timer.klein bzw. S.aktiv.stoppuhr.klein, gilt für diese eine Uhr, übersteht Neuladen).
    In den Tests aus, außer window.__kb_voll ist gesetzt. */

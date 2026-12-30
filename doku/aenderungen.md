@@ -1,9 +1,15 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.259.0 (30.12.2026): Uhr über den ganzen Bildschirm
+## 3.260.0 (30.12.2026): Uhr über den ganzen Bildschirm
 Fabian: „wenn man gerade bei einer Übung ist, soll man dann wirklich nur das sehen“.
 - Satzpause und Stoppuhr füllen den Bildschirm, im Aussehen des Gemini-Entwurfs (dunkel, Gold, Strichkranz), mit Übung, −15/+15/Weiter, Reserve-Frage und „Als Nächstes“.
 - „Training ansehen“ macht daraus wieder die kleine Leiste; Antippen der Leiste (oder „Uhr groß zeigen“ bei der Stoppuhr) macht sie groß.
+
+## 3.259.0 (30.12.2026): Lange drücken wie in einer App
+Fabian: mit langem Drücken soll viel mehr gehen, das Kraftbuch fühlt sich noch zu sehr nach Internetseite an.
+- Lange drücken (am PC rechte Maustaste) öffnet ein Menü von unten: Vorlage und „Als Nächstes“, Training im Verlauf, Übung in der Liste, Satz im laufenden Training, Essen, Lauf.
+- Reiter unten gedrückt halten: Training starten, Verlauf, Einstellungen.
+- Beschriftungen lassen sich nicht mehr versehentlich markieren; Felder und geschriebene Texte schon.
 
 ## 3.258.0 (30.12.2026): Zurück nach der Pause
 Im Januar kommen viele nach Wochen Pause zurück. Die Gewichte waren schon leichter, die Sätze nicht (über 20 an einem Plantag).

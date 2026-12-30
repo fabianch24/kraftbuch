@@ -11,13 +11,13 @@
   const langStop = () => { clearTimeout(langUhr); if (lang) lang.el.classList.remove("drueckt"); lang = null; };
   document.addEventListener("touchstart", (e) => {
     const t = e.touches[0], el = e.touches.length === 1 && e.target.closest && e.target.closest("[data-lang]"); langStop(); langAus = false;
-    if (!el) return;
+    if (!el || e.target.closest("input, textarea, select")) return; // in Feldern bleibt langes Drücken beim Markieren
     lang = { el, x: t.clientX, y: t.clientY }; el.classList.add("drueckt");
     langUhr = setTimeout(() => { if (!lang) return; const z = lang.el; langStop(); langAus = true; vib(15); z.dispatchEvent(new Event("lang")); }, 450);
   }, { passive: true });
   document.addEventListener("touchmove", (e) => { if (!lang) return; const t = e.touches[0]; if (Math.abs(t.clientX - lang.x) > 8 || Math.abs(t.clientY - lang.y) > 8) langStop(); }, { passive: true });
   document.addEventListener("touchend", (e) => { langStop(); if (langAus) { e.preventDefault(); } }, { passive: false });
-  document.addEventListener("contextmenu", (e) => { const el = e.target.closest && e.target.closest("[data-lang]"); if (el) { e.preventDefault(); if (!langAus && !("ontouchstart" in window)) el.dispatchEvent(new Event("lang")); } }); // Maus: Rechtsklick
+  document.addEventListener("contextmenu", (e) => { const el = e.target.closest && e.target.closest("[data-lang]"); if (el && !e.target.closest("input, textarea, select")) { e.preventDefault(); if (!langAus && !("ontouchstart" in window)) el.dispatchEvent(new Event("lang")); } }); // Maus: Rechtsklick
   document.addEventListener("click", (e) => {
     if (langAus) { langAus = false; e.preventDefault(); e.stopPropagation(); return; }
     const d = e.target.closest && e.target.closest("[data-doppel]");
