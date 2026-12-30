@@ -67,7 +67,10 @@ final class Finger: XCTestCase {
         for _ in 0..<4 where !da { safari.swipeUp(); warte(1); da = druecke(safari, ["Add to Home Screen"], 2) }
         warte(3); bild("03-hinzufuegen"); aufbau("03-hinzufuegen", safari)
         guard da else { return false }
-        _ = druecke(safari, ["Add"], 6) || druecke(handy, ["Add"], 4)
+        for _ in 0..<8 { // auf dem langsamen Rechner geht der erste Tipp oft ins Leere
+            guard druecke(safari, ["Add"], 6) else { break }
+            warte(4)
+        }
         warte(4); bild("04-danach")
         let symbol = handy.icons["Kraftbuch"].firstMatch
         XCUIDevice.shared.press(.home); warte(2)
