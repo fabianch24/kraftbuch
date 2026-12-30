@@ -12,7 +12,7 @@ const zeichenWechsel = (kn, alt) => { // neues Zeichen im selben Knopf: weich ü
     if (s && s.innerHTML !== alt) s.animate([{ opacity: 0, filter: "blur(4px)", transform: "scale(.6)" }, { opacity: 1, filter: "blur(0)", transform: "scale(1.18)", offset: .65 }, { opacity: 1, filter: "blur(0)", transform: "none" }], { duration: 340, easing: "ease-out" });
   });
 };
-// ab 3.265: Schalter wie in den iPhone-Einstellungen. Nach dem Umlegen wird die Seite neu gezeichnet, der neue Schalter gleitet darum hier von der alten zur neuen Seite.
+// ab 3.266: Schalter wie in den iPhone-Einstellungen. Nach dem Umlegen wird die Seite neu gezeichnet, der neue Schalter gleitet darum hier von der alten zur neuen Seite.
 document.addEventListener("change", (ev) => {
   const e = ev.target, k = e.matches && e.matches('.schalter input[type="checkbox"]') && e.getAttribute("data-k"), an = e.checked;
   if (!k || !document.documentElement.classList.contains("bewegt")) return;

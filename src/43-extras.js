@@ -841,7 +841,7 @@ function kartenWahlTeil() {
     ["kraftniveau", "Kraftniveau", "Fortschritt"], ["bestwerte", "Alle Bestwerte", "Fortschritt"], ["masse", "Körpermaße", "Fortschritt"], ["health", "Apple Health", "Fortschritt und Einstellungen"], ["bilder", "Fortschrittsfotos", "Fortschritt"], ["rangliste", "Wochen-Rangliste", "Freunde"]];
   const zeile = ([k, t, wo]) => h("label", { class: "schalter" }, h("span", { class: "dehn stapel eng" }, h("span", null, t), k === "health" ? h("span", { class: "mini leise" }, wo) : null),
     h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "karte-" + k, checked: !karteAus(k), onchange: (e) => { const a = new Set(E.aus || []); if (e.target.checked) a.delete(k); else a.add(k); E.aus = [...a]; E.t = jetzt(); sichern(); render(); } }));
-  // ab 3.265 nach Ort geordnet, statt ihn unter jede Zeile zu schreiben
+  // ab 3.266 nach Ort geordnet, statt ihn unter jede Zeile zu schreiben
   return h("section", { class: "karte stapel", "data-k": "karten-wahl" }, h("h2", null, "Karten anzeigen"), h("p", { class: "klein leise" }, "Was du nicht brauchst, blendest du hier aus. Deine Daten bleiben erhalten."),
     ["Startseite", "Fortschritt", "Freunde"].map((ort) => [h("h3", { class: "karten-gruppe" }, ort), liste.filter((x) => x[2].startsWith(ort)).map(zeile)]));
 }
@@ -1362,7 +1362,7 @@ function importReparatur() {
 // ab 3.111 (Fabian: „Wenn man lange auf eine Übung drückt, sollen alle Übungen klein werden wie bei Strong und man schiebt sie an die Stelle“):
 // Langdruck auf den Kopf einer Übungskarte öffnet eine kompakte Liste (Bild und Name), die gedrückte Übung hängt am Finger, Loslassen übernimmt die Reihenfolge.
 function sortierWarten(e, xi) {
-  if (S.aktiv == null || S.aktiv.uebungen.length < 2 || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button:not(.link), input, textarea, a")) return;
+  if (S.aktiv == null || S.aktiv.uebungen.length < 2 || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button:not(.link):not(.daumen-knopf), input, textarea, a")) return; /* ab 3.265: Langdruck auf dem Bild sortiert weiter */
   const x0 = e.clientX, y0 = e.clientY, id = e.pointerId; let fertig = false;
   const weg = () => { fertig = true; clearTimeout(t); document.removeEventListener("pointermove", bew); document.removeEventListener("pointerup", weg); document.removeEventListener("pointercancel", weg); };
   const bew = (ev) => { if (ev.pointerId === id && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 9) weg(); };

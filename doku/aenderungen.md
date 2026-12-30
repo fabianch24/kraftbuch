@@ -1,10 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.265.0 (30.12.2026): Oben nichts mehr verschwommen, feineres Aussehen, Schalter wie am iPhone
+## 3.266.0 (30.12.2026): Oben nichts mehr verschwommen, feineres Aussehen, Schalter wie am iPhone
 Fabian: „oben blurrt iPhone die Seite ein bisschen“, „sieht ein bisschen grob manchmal aus“, „dass das Abhaken so aussieht wie beim iPhone, wie in den Einstellungen“.
 - Auf allen Seiten und in allen Fenstern beginnt der Text unter dem Bereich, den iOS ab Version 26 weichzeichnet. Der Kopf im Training stand am Anfang zu tief und beim Scrollen im verwischten Bereich, beides behoben.
 - Alle vier Designs feiner: Haarlinien statt Rahmen, leichtere Schrift in Knöpfen und Reitern, ruhigere Zahlenfelder, KI-Knopf nicht mehr als heller Fleck im Dunkeln, Eingabefelder mit weichem Schein statt doppeltem Rahmen. „Kraft“ mit deutlich kleinerer Riesenschrift.
 - Ein- und Ausschalten überall als Schalter wie in den iPhone-Einstellungen, der Knopf gleitet und dehnt sich dabei. „Karten anzeigen“ ist nach Startseite, Fortschritt und Freunde geordnet.
+
+## 3.265.0 (30.12.2026): „So geht's“ nur noch über das Bild (Fabian: doppelt)
+Der Knopf „So geht's“ im Training ist weg. Ein Tipp auf das Bild der Übung zeigt Bild und Anleitung zusammen, bei Übungen ohne Bild die Hantel an derselben Stelle. Langdruck auf das Bild sortiert weiter um.
 
 ## 3.264.0 (30.12.2026): Große Uhr nur bei Übungen auf Zeit
 Fabian: die große Uhr nur bei Plank und anderen Ausdauerübungen, nicht als Pause; oben verwischt das iPhone; sie sah grob aus.

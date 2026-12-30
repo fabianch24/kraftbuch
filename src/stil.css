@@ -233,6 +233,7 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.1; padding: 0 2px; }
 .reserve-knoepfe small { font-size: .6875rem; font-weight: 650; color: var(--leise); white-space: nowrap; }
 .daumen { width: 48px; height: 48px; border-radius: 13px; object-fit: cover; background: #DBF1FD; flex: none; box-shadow: inset 0 0 0 1px var(--linie); }
+.daumen-knopf { flex: none; display: flex; padding: 0; border: 0; background: none; border-radius: 13px; cursor: pointer; }
 .daumen.ohne { display: grid; place-items: center; background: var(--blau-hell); color: var(--blau); }
 .daumen.ohne .ic { width: 24px; height: 24px; }
 

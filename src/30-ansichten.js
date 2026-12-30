@@ -565,13 +565,12 @@ function uebungKarte(x, xi, dran) {
       const a = S.aktiv.uebungen, j = a.findIndex((y, k) => k > xi && y.ss === x.ss), p = j >= 0 ? j : a.findIndex((y, k) => k !== xi && y.ss === x.ss), el = document.querySelector('[data-k="ue-' + p + '"]');
       if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("zeigen"); void el.offsetWidth; el.classList.add("zeigen"); } } },
       ic("rechts"), "Supersatz mit " + S.aktiv.uebungen.filter((y) => y !== x && y.ss === x.ss).map((y) => uebung(y.u).name).join(", ")) : null,
-    h("div", { class: "zeile ue-kopf", onpointerdown: (e) => sortierWarten(e, xi) }, daumen(x.u), /* ab 3.111: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x).replace("Wiederholungen", "Wdh"))),
+    h("div", { class: "zeile ue-kopf", onpointerdown: (e) => sortierWarten(e, xi) }, soGehtsBild(x.u, xi), /* ab 3.111: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x).replace("Wiederholungen", "Wdh"))),
       h("button", { type: "button", class: "text-knopf klein", "data-k": "ue-menue-" + xi, "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uemenue", xi }; render(); } }, ic("punkte"))),
     // ab 3.161 (Fabians Dauerauftrag: weniger Scrollen): Variante, Notiz und Tipp in einer Zeile statt untereinander
     h("div", { class: "ue-werkzeug", "data-k": "werkzeug-" + xi },
       variantenAuswahl(u, (id) => { tauschWahl(xi, id); render(); }, "varianten-" + xi) /* ab 3.232: wie der Tausch, fertige Sätze nicht still umbenennen */,
       notizVon(x.u).trim() ? null : notizKnopf(x.u, "notiz-" + xi + "-knopf"),
-      soGehtsKnopf(x, xi), // ab 3.257
       emp ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-label": tipp ? "Tipp schließen" : "Tipp zeigen", "aria-expanded": tipp ? "true" : "false", onclick: () => tippUm(!tipp) }, ic("pfeil"), h("span", null, "Tipp")) : null), // ab 3.127: Tipp standardmäßig eingeklappt
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : notizVon(x.u).trim() ? notizStreifen(x.u, "notiz-" + xi + "-knopf") : null,
     // ab 3.218: dieselbe Zählregel nur an der ersten Übung, für die sie gilt
@@ -584,11 +583,11 @@ function uebungKarte(x, xi, dran) {
       x.saetze.map((s, si) => { const z = satzZeile(x, xi, s, si); if (dran && dran.xi === xi && dran.si === si) z.classList.add("dran"); return z; })),
     h("div", { class: "zeile" }, knopf([ic("plus"), "Satz"], () => satzDazu(xi), "satz-dazu-" + xi, "klein zweit dehn")));
 }
-// ab 3.257: Wer eine Übung noch nicht kennt, sieht Bild und Anleitung, ohne das Training zu verlassen (vorher nur über den unauffälligen Namen).
-// Nach drei Trainings mit der Übung verschwindet der Knopf wieder.
-function soGehtsKnopf(x, xi) {
-  if (!(KATALOG[x.u] || UEBUNGEN[x.u]) || S.db.uebungen[x.u] || trainingsNeu().filter((tr) => tr.uebungen.some((y) => y.u === x.u)).length >= 3) return null;
-  return h("button", { type: "button", class: "text-knopf klein so-gehts", "data-k": "so-gehts-" + xi, "aria-label": "So geht's: " + uebung(x.u).name, onclick: () => { S.dialog = { art: "sogehts", uid: x.u }; render(); } }, "So geht's");
+// ab 3.257: Bild und Anleitung als Fenster, ohne das Training zu verlassen. Seit 3.265 nur über das Bild (Fabian: ein Knopf „So geht's“ daneben war doppelt);
+// ohne Bild steht dort die Hantel und öffnet die Anleitung.
+function soGehtsBild(uid, xi) {
+  if (!(KATALOG[uid] || UEBUNGEN[uid] || bildVon(uid))) return daumen(uid);
+  return h("button", { type: "button", class: "daumen-knopf", "data-k": "so-gehts-" + xi, "aria-label": "So geht's: " + uebung(uid).name, onclick: () => { S.dialog = { art: "sogehts", uid }; render(); } }, daumen(uid));
 }
 // ab 3.111: Spaltenkopf „kg“ ist zugleich der Umschalter kg/lb dieser Übung (dezent, nur wer es braucht tippt darauf)
 function lbKnopf(u, plus) {
