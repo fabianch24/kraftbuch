@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.266.0 (30.12.2026): Tastatur, zweiter Teil
+Im iPhone-Simulator nachgemessen (iOS 26.5, vom Home-Bildschirm): 3.262.0 half nur, wenn iOS die Seite nicht selbst verschob. Das tat es bei Kommentaren und KI fast immer.
+- iOS schiebt Fenster beim Antippen eines Felds nicht mehr zusätzlich hoch: kein Titel unter der Uhr, keine Lücke über der Tastatur, die Seite dahinter bleibt stehen.
+- Beim Schließen fährt das Fenster gleich mit der Tastatur herunter statt kurz danach.
+
 ## 3.265.0 (30.12.2026): „So geht's“ nur noch über das Bild (Fabian: doppelt)
 Der Knopf „So geht's“ im Training ist weg. Ein Tipp auf das Bild der Übung zeigt Bild und Anleitung zusammen, bei Übungen ohne Bild die Hantel an derselben Stelle. Langdruck auf das Bild sortiert weiter um.
 

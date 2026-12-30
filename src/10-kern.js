@@ -509,20 +509,31 @@ function abmelden() { if (FB.auth) FB.au.signOut(FB.auth); }
 function tipptGerade() { const el = document.activeElement; return !!(el && el.closest && el.closest("#app") && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/.test(el.type)))); }
 // iPhone-Tastatur (3.20): Dialoge passen sich dem sichtbaren Bereich an, damit das Eingabefeld der KI über der Tastatur bleibt.
 if (typeof window !== "undefined" && window.visualViewport) {
-  const vv = window.visualViewport, wurzel = document.documentElement; let tastWar = false, tastUhr = 0;
+  const vv = window.visualViewport, wurzel = document.documentElement, grob = matchMedia("(pointer: coarse)"); let tastWar = false, tastUhr = 0, zuBis = 0, voll = 0, breit = 0; // voll = Höhe ohne Tastatur, neu nach Drehen
   // ab 3.262 (Fabian: „dann entsteht auf einmal eine Lücke zwischen der Tastatur und dem Fenster, auf Instagram sieht das cleaner aus“): --tast = Höhe der Tastatur.
-  // Ohne vv.offsetTop: iOS schiebt die Seite beim Antippen oft selbst hoch, sonst galt die Tastatur dann als zu. „tast-geht“ läuft kurz beim Auf- und Zugehen (stil.css bewegt die Fenster mit).
-  const anpassen = () => { const r = wurzel.style, tief = window.innerHeight - vv.height * (vv.scale || 1), auf = tief > 120; r.setProperty("--vv-h", vv.height + "px"); r.setProperty("--vv-top", vv.offsetTop + "px"); r.setProperty("--tast", (auf ? tief : 0) + "px");
+  // Gemessen im iPhone-Simulator (iOS 26.5, App vom Home-Bildschirm): innerHeight schrumpft bei offener Tastatur manchmal mit, darum gilt die größte Höhe ohne Tastatur.
+  // „tast-geht“ läuft kurz beim Auf- und Zugehen (stil.css bewegt die Fenster mit).
+  const anpassen = () => { const r = wurzel.style, hoch = vv.height * (vv.scale || 1); if (vv.width !== breit) { breit = vv.width; voll = 0; } if (!tipptGerade() && Date.now() >= zuBis && window.innerHeight - hoch < 1) voll = 0; voll = Math.max(voll, hoch, grob.matches ? window.innerHeight : 0);
+    const tief = (grob.matches ? voll : window.innerHeight) - hoch, auf = tief > 120 && !(Date.now() < zuBis); r.setProperty("--vv-h", (auf || tief <= 120 ? vv.height : voll) + "px"); r.setProperty("--vv-top", vv.offsetTop + "px"); r.setProperty("--tast", (auf ? tief : 0) + "px");
     if (auf !== tastWar) { tastWar = auf; wurzel.classList.add("tast-geht"); clearTimeout(tastUhr); tastUhr = setTimeout(() => wurzel.classList.remove("tast-geht"), 450); }
     // ab 3.110.1 (Fabian: Tab-Leiste schwebte bei offenem Ziffernblock mitten im Bild): bei offener Tastatur sitzt die untere Leiste unten im sichtbaren Bereich, Tabs und KI-Knopf ausgeblendet
     wurzel.classList.toggle("tastatur", auf); wurzel.classList.toggle("tast-fokus", tipptGerade() && /^(numeric|decimal)$/.test(document.activeElement.getAttribute("inputmode") || ""))  /* ab 3.110.2: auch wenn Safari die Fensterhöhe selbst verkleinert */; };
   // ab 3.185: das Feld, in das getippt wird, bleibt über den Leisten sichtbar (nur beim Antippen und beim Aufgehen der Tastatur, nicht beim Scrollen)
-  let voll = 0, breit = 0; // Höhe ohne Tastatur, neu nach Drehen
-  const feldZeigen = () => { anpassen(); if (vv.width !== breit) { breit = vv.width; voll = 0; } voll = Math.max(voll, vv.height); if (vv.height > voll - 120) return; /* keine Tastatur: nichts verschieben */ const el = document.activeElement, u = document.querySelector("#app .unten");
-    if (!u || !el || !el.matches || !el.matches(".satz input.zahl-eingabe") || !document.documentElement.classList.contains("tast-fokus") || !matchMedia("(pointer: coarse)").matches) return;
+  const feldZeigen = () => { anpassen(); if (vv.height > voll - 120) return; /* keine Tastatur: nichts verschieben */ const el = document.activeElement, u = document.querySelector("#app .unten"), blatt = el && el.closest && tipptGerade() && el.closest(".dialog");
+    if (blatt) { if (wurzel.classList.contains("tast-geht")) return; /* erst, wenn das Fenster steht */ const mehr = el.getBoundingClientRect().bottom + 12 - vv.offsetTop - vv.height; if (mehr > 0 && blatt.scrollHeight > blatt.clientHeight + 1) blatt.scrollBy({ top: mehr, behavior: "smooth" }); return; } // ab 3.266: im Fenster scrollt das Fenster, nicht die Seite
+    if (!u || !el || !el.matches || !el.matches(".satz input.zahl-eingabe") || !wurzel.classList.contains("tast-fokus") || !grob.matches) return;
     const leiste = vv.offsetTop + vv.height - u.offsetHeight; /* ab 3.189: gerechnet statt gemessen, mit „Bewegung reduzieren“ stand die Leiste beim Messen noch an der alten Stelle */
     const zuviel = el.getBoundingClientRect().bottom + 8 - leiste; if (zuviel > 0) window.scrollBy(0, zuviel); };
-  document.addEventListener("focusin", () => { setTimeout(feldZeigen, 50); }); document.addEventListener("focusout", () => setTimeout(anpassen, 50)); vv.addEventListener("resize", feldZeigen); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ feldZeigen();
+  // ab 3.266: iOS schiebt beim Antippen eines Felds die ganze Seite hoch, das Fenster rutschte unter die Uhr und darunter blieb eine Lücke. Bekommt das Feld den Fokus,
+  // während es kurz weit oben steht, lässt iOS das bleiben (so macht es auch react-aria). Nur in Fenstern und nur bei einem kurzen Tipp: Wischen, Halten und die Cursor-Stelle bleiben beim System.
+  if (window.CSS && CSS.supports("-webkit-touch-callout", "none") || window.__kb_ios) { let tipp = null;
+    const feldBei = (e) => { const f = e.target.closest && e.target.closest(".dialog textarea, .dialog input"); return f && f !== document.activeElement && !f.disabled && !f.readOnly && !/^(checkbox|radio|button|submit|range|file|date|time|month|week|datetime-local|color)$/.test(f.type) ? f : null; };
+    document.addEventListener("touchstart", (e) => { const t = e.touches[0]; tipp = e.touches.length === 1 && t ? { f: feldBei(e), x: t.clientX, y: t.clientY, t: Date.now() } : null; }, { capture: true, passive: true });
+    document.addEventListener("touchend", (e) => { const a = tipp, t = e.changedTouches[0]; tipp = null; if (!a || !a.f || !t || e.defaultPrevented || feldBei(e) !== a.f || Date.now() - a.t > 400 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 10) return;
+      e.preventDefault(); const f = a.f, war = f.style.transform; f.style.transform = "translateY(-2000px)"; f.focus(); requestAnimationFrame(() => { f.style.transform = war; }); }, { capture: true, passive: false }); }
+  document.addEventListener("focusin", () => { if (tipptGerade()) zuBis = 0; setTimeout(feldZeigen, 50); });
+  document.addEventListener("focusout", () => { setTimeout(() => { if (tastWar && !tipptGerade()) { zuBis = Date.now() + 700; setTimeout(anpassen, 720); } anpassen(); }); /* ab 3.266: gleich mit der Tastatur herunter, iOS meldet die neue Höhe erst später */ setTimeout(anpassen, 50); });
+  vv.addEventListener("resize", () => { feldZeigen(); setTimeout(feldZeigen, 480); }); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ feldZeigen();
 }
 // Ab 3.25 (Fabian: „manchmal verschwinden die Kommentare und Posts, bis man wieder auf den Reiter geht“): Safari meldet kein focusout,
 // wenn das Feld beim Neuzeichnen entfernt wird. Dann blieb renderWartet hängen und schluckte jedes spätere leise Neuzeichnen. Jetzt wird nachgesehen.

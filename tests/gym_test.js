@@ -1730,7 +1730,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       ({ ctx, p } = await auf(o, pfad)); ok(!await da(p), 'keine Startanimation bei ' + was); await ctx.close(); } }
   // ab 3.185 (Fabians Training): Aufwärmsätze wie zuletzt, Vorlage übernimmt die Anzahl, fertige Übungen klappen wieder ein, Leisten über der Tastatur
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-    await ctx.addInitScript(() => { window.__kb_test = true; const vv = new EventTarget(); vv.height = 844; vv.offsetTop = 0; vv.scale = 1; window.__vv = vv; Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true }); });
+    await ctx.addInitScript(() => { window.__kb_test = window.__kb_ios = true; const vv = new EventTarget(); vv.height = 844; vv.offsetTop = 0; vv.scale = 1; window.__vv = vv; Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true }); });
     const p = await ctx.newPage(), fehler = []; p.on('pageerror', (e) => fehler.push(e.message));
     await p.goto('http://localhost:' + PORT + '/'); await p.waitForSelector(k('start-leer'));
     await p.evaluate(() => { const K = window.__kb, S = K.S, t = Date.now() - 3 * 864e5, s = (kg, wdh, art) => ({ kg, wdh, art, ok: true });
@@ -1763,13 +1763,21 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.click(k('dialog-zu'));
     // ab 3.262 (Fabian: „eine Lücke zwischen der Tastatur und dem Fenster“): Kommentare und KI sitzen genau auf der Tastatur, das Blatt reicht dahinter bis nach unten, auch wenn iOS die Seite schon selbst hochgeschoben hat
     await p.evaluate(() => { const S = window.__kb.S; S.nutzer = { uid: 'x', displayName: 'Fabian' }; S.feed = { t: Date.now(), posts: [{ id: 'p1', uid: 'x', name: 'Fabian', t: Date.now() }] }; S.komm = { p1: { t: Date.now(), liste: [] } }; });
-    for (const [art, feld, leiste] of [['komm', '.komm-feld', '.komm-eingabe'], ['ki', k('studien-frage'), '.ki-fuss']]) for (const oben of [0, 300]) {
+    for (const [art, feld, leiste] of [['komm', '.komm-feld', '.komm-eingabe'], ['ki', k('studien-frage'), '.ki-fuss']]) for (const [oben, ih] of [[0, 844], [300, 844], [341, 518]]) { // ab 3.266: iOS verkleinert manchmal auch innerHeight
       await p.evaluate((a) => { window.__kb.S.dialog = { art: a, id: 'p1' }; window.__kb.render(); }, art); await p.focus(feld);
-      await p.evaluate((o) => { window.__vv.height = 508; window.__vv.offsetTop = o; window.__vv.dispatchEvent(new Event('resize')); }, oben); await p.waitForTimeout(600);
+      await p.evaluate(([o, i]) => { Object.defineProperty(window, 'innerHeight', { value: i, configurable: true, writable: true }); window.__vv.height = 508; window.__vv.offsetTop = o; window.__vv.dispatchEvent(new Event('resize')); }, [oben, ih]); await p.waitForTimeout(600);
       const m = await p.evaluate((l) => [document.querySelector(l).getBoundingClientRect().bottom, document.querySelector('.dialog').getBoundingClientRect().bottom, document.querySelector('.dialog').getBoundingClientRect().top], leiste);
       ok(Math.abs(m[0] - oben - 508) < 1.5 && m[1] - oben >= 843 && m[2] >= oben, 'Tastatur: ' + art + ' ohne Lücke darüber (Seite ' + oben + ' px geschoben) ' + JSON.stringify(m));
-      await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.offsetTop = 0; window.__vv.dispatchEvent(new Event('resize')); window.__kb.S.dialog = null; window.__kb.render(); }); await p.waitForTimeout(500);
+      const zu = await p.evaluate(async () => { document.activeElement.blur(); await new Promise((f) => setTimeout(f, 30)); return !document.documentElement.classList.contains('tastatur'); });
+      ok(zu, 'Tastatur: ' + art + ' fährt beim Schließen gleich mit herunter');
+      await p.evaluate(() => { Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true, writable: true }); window.__vv.height = 844; window.__vv.offsetTop = 0; window.__vv.dispatchEvent(new Event('resize')); window.__kb.S.dialog = null; window.__kb.render(); }); await p.waitForTimeout(500);
     }
+    // ab 3.266: kurzer Tipp aufs Feld im Fenster gibt den Fokus, während es oben steht (sonst schiebt iOS die Seite hoch); Halten und Wischen nicht
+    await p.evaluate(() => { window.__kb.S.dialog = { art: 'komm', id: 'p1' }; window.__kb.render(); });
+    const tipp = await p.evaluate(async () => { const f = document.querySelector('.komm-feld'), aus = []; f.addEventListener('focus', () => aus.push(f.getBoundingClientRect().top < -500));
+      const ev = (n, y) => { const e = new Event(n, { bubbles: true, cancelable: true }), t = [{ clientX: 100, clientY: y }]; Object.defineProperty(e, 'touches', { value: n === 'touchend' ? [] : t }); Object.defineProperty(e, 'changedTouches', { value: t }); f.dispatchEvent(e); return e.defaultPrevented; };
+      ev('touchstart', 800); aus.push(ev('touchend', 760)); ev('touchstart', 800); aus.push(ev('touchend', 801)); await new Promise((r) => setTimeout(r, 60)); aus.push(document.activeElement === f && !f.style.transform); f.blur(); return aus.join(); });
+    ok(tipp === 'false,true,true,true', 'Tastatur: Tipp ins Feld ohne Hochschieben (' + tipp + ')'); await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.render(); });
     await p.evaluate(() => { window.__kb.S.nutzer = null; window.__kb.S.feed = null; window.__kb.S.komm = {}; window.__kb.render(); });
     // ab 3.189: getauschte Übung nimmt ihre Aufwärmsätze mit in die Vorlage
     await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.fill(k('wahl-suche'), 'Langhantelrudern'); await p.click(k('wahl-lh-rudern')); await p.click(k('tausch-alle')); // ab 3.217: es waren schon Sätze fertig

@@ -33,7 +33,7 @@ final class Finger: XCTestCase {
             bild(name + "-zu")
             guard let x = b.x, let y = b.y else { print("FEHLER kein Feld", name); continue }
             datei("video-" + name)
-            warte(3)
+            warte(7)
             tippe(b, x, y)
             warte(3.5)
             bild(name + "-auf")
