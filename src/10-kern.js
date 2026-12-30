@@ -509,9 +509,13 @@ function abmelden() { if (FB.auth) FB.au.signOut(FB.auth); }
 function tipptGerade() { const el = document.activeElement; return !!(el && el.closest && el.closest("#app") && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/.test(el.type)))); }
 // iPhone-Tastatur (3.20): Dialoge passen sich dem sichtbaren Bereich an, damit das Eingabefeld der KI über der Tastatur bleibt.
 if (typeof window !== "undefined" && window.visualViewport) {
-  const vv = window.visualViewport, anpassen = () => { const r = document.documentElement.style; r.setProperty("--vv-h", vv.height + "px"); r.setProperty("--vv-top", vv.offsetTop + "px");
+  const vv = window.visualViewport, wurzel = document.documentElement; let tastWar = false, tastUhr = 0;
+  // ab 3.259 (Fabian: „dann entsteht auf einmal eine Lücke zwischen der Tastatur und dem Fenster, auf Instagram sieht das cleaner aus“): --tast = Höhe der Tastatur.
+  // Ohne vv.offsetTop: iOS schiebt die Seite beim Antippen oft selbst hoch, sonst galt die Tastatur dann als zu. „tast-geht“ läuft kurz beim Auf- und Zugehen (stil.css bewegt die Fenster mit).
+  const anpassen = () => { const r = wurzel.style, tief = window.innerHeight - vv.height * (vv.scale || 1), auf = tief > 120; r.setProperty("--vv-h", vv.height + "px"); r.setProperty("--vv-top", vv.offsetTop + "px"); r.setProperty("--tast", (auf ? tief : 0) + "px");
+    if (auf !== tastWar) { tastWar = auf; wurzel.classList.add("tast-geht"); clearTimeout(tastUhr); tastUhr = setTimeout(() => wurzel.classList.remove("tast-geht"), 450); }
     // ab 3.110.1 (Fabian: Tab-Leiste schwebte bei offenem Ziffernblock mitten im Bild): bei offener Tastatur sitzt die untere Leiste unten im sichtbaren Bereich, Tabs und KI-Knopf ausgeblendet
-    const tast = window.innerHeight - vv.height - vv.offsetTop; document.documentElement.classList.toggle("tastatur", tast > 120); document.documentElement.classList.toggle("tast-fokus", tipptGerade() && /^(numeric|decimal)$/.test(document.activeElement.getAttribute("inputmode") || ""))  /* ab 3.110.2: auch wenn Safari die Fensterhöhe selbst verkleinert */; r.setProperty("--tast", Math.max(0, tast) + "px"); };
+    wurzel.classList.toggle("tastatur", auf); wurzel.classList.toggle("tast-fokus", tipptGerade() && /^(numeric|decimal)$/.test(document.activeElement.getAttribute("inputmode") || ""))  /* ab 3.110.2: auch wenn Safari die Fensterhöhe selbst verkleinert */; };
   // ab 3.185: das Feld, in das getippt wird, bleibt über den Leisten sichtbar (nur beim Antippen und beim Aufgehen der Tastatur, nicht beim Scrollen)
   let voll = 0, breit = 0; // Höhe ohne Tastatur, neu nach Drehen
   const feldZeigen = () => { anpassen(); if (vv.width !== breit) { breit = vv.width; voll = 0; } voll = Math.max(voll, vv.height); if (vv.height > voll - 120) return; /* keine Tastatur: nichts verschieben */ const el = document.activeElement, u = document.querySelector("#app .unten");
