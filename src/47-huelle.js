@@ -37,6 +37,41 @@ function huelleKarte(karte, schalter, setz) { // Einstellungen › Training
     an && R.puenktlich === "denied" ? knopf("Pünktlichen Ton erlauben", async () => { await HUELLE.puenktlich(); huelleNeu(); }, "huelle-puenktlich-mehr", "klein zweit") : null);
 }
 
+/* Ausgelassener Trainingstag: freiwillig, je Gerät (ls "kb-ausfall" = seit wann an). Ohne Server: Für die nächsten geplanten Tage (einst.kalender)
+   ist eine Mitteilung am Morgen danach vorgemerkt, beim Öffnen und Verlassen der App wird neu gerechnet. Wer trainiert hat, bekommt keine.
+   Höchstens drei im Voraus: Wer die App länger nicht öffnet, hört danach nichts mehr. */
+const AUSFALL_UHR = 10;
+const ausfallAn = () => ls.get("kb-ausfall", 0);
+function ausfallListe() {
+  const seit = ausfallAn(), K = S.db.einst.kalender; if (!seit || !K || !(K.tage || []).length) return [];
+  const [hh, mm] = kalenderWahl().zeit.split(":").map(Number), trainiert = new Set(trainingsNeu().map((t) => tagSchluessel(new Date(t.start))));
+  for (const k in laufTage()) trainiert.add(k);
+  if (S.aktiv) trainiert.add(tagSchluessel(new Date(S.aktiv.start)));
+  const aus = [], d = new Date(jetzt()); d.setHours(hh, mm, 0, 0); d.setDate(d.getDate() - 1);
+  for (let i = 0; i < 30 && aus.length < 3; i++, d.setDate(d.getDate() + 1)) {
+    const wt = (d.getDay() + 6) % 7, vor = new Date(d), nach = new Date(d); vor.setDate(vor.getDate() - 1); nach.setDate(nach.getDate() + 1); nach.setHours(AUSFALL_UHR, 0, 0, 0);
+    if (!K.tage.includes(wt) || d.getTime() < seit || nach.getTime() <= jetzt()) continue;
+    // am Tag selbst, am Morgen danach oder (außerhalb des Plans) am Tag davor trainiert: nichts ausgelassen
+    if (trainiert.has(tagSchluessel(d)) || trainiert.has(tagSchluessel(nach)) || (!K.tage.includes((wt + 6) % 7) && trainiert.has(tagSchluessel(vor)))) continue;
+    aus.push({ wann: nach.getTime(), titel: enText("Gestern war Trainingstag"), text: enText("Kein Stress. Wenn es heute passt, geht es da weiter, wo du warst.") });
+  }
+  return aus;
+}
+function ausfallPlanen() { if (HUELLE && HUELLE.erinnern) HUELLE.erinnern(ausfallListe()); }
+async function ausfallSchalten(an) {
+  if (!an) { ls.del("kb-ausfall"); render(); return ausfallPlanen(); }
+  ls.set("kb-ausfall", jetzt()); kalenderSetzen({}); // die gezeigten Tage gelten, auch ohne dass man sie angetippt hat
+  if (HUELLE.rechte.mitteilung === "prompt") await HUELLE.erlauben();
+  ausfallPlanen(); huelleNeu();
+}
+function ausfallSchalter() {
+  const R = HUELLE.rechte, gewuenscht = !!ausfallAn(), an = gewuenscht && R.mitteilung === "granted";
+  return h("div", { class: "stapel eng" }, h("label", { class: "schalter" }, h("span", { class: "dehn stapel eng" }, h("span", null, "Erinnern, wenn ein Tag ausfällt"),
+    h("span", { class: "mini leise" }, "Eine Mitteilung am Morgen danach, nur wenn du nicht trainiert hast")),
+    h("input", { type: "checkbox", "data-k": "ausfall-melden", checked: an, onchange: (e) => ausfallSchalten(e.target.checked) })),
+    R.mitteilung === "denied" ? h("p", { class: "mini leise" }, "Mitteilungen sind für das Kraftbuch ausgeschaltet. Einschalten kannst du sie in den Einstellungen deines Handys.") : null);
+}
+
 // Android öffnet den Kalender mit einem ausgefüllten Serientermin. Ohne Kalender-App bleibt die Datei.
 function huelleKalender() {
   const W = kalenderWahl(), [hh, mm] = W.zeit.split(":").map(Number), tage = W.tage.slice().sort(), P = aktiverPlan(), d = new Date(jetzt());
@@ -97,6 +132,8 @@ if (HUELLE) {
     if (S.ansicht !== "training") { zeige("training"); return true; }
     return false;
   };
+  setTimeout(ausfallPlanen, 0);
+  document.addEventListener("visibilitychange", ausfallPlanen);
   setTimeout(huellePause, 0); // nach dem Neuladen: laufende Pause wieder einplanen, alte Mitteilung weg
   HUELLE.neuGeprueft = () => { if (S.ansicht === "mehr") renderLeise(); }; // Rechte in den Handy-Einstellungen geändert
 }

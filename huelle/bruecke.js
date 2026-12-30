@@ -12,7 +12,7 @@ import { SplashScreen } from "@capacitor/splash-screen";
 import { KeepAwake } from "@capacitor-community/keep-awake";
 
 const WEB = "https://fabians-kraftbuch.netlify.app", ANDROID = Capacitor.getPlatform() === "android";
-const PAUSE_ID = 1, KANAL = "pause", TON = "pause.wav";
+const PAUSE_ID = 1, KANAL = "pause", TON = "pause.wav", AUSFALL_IDS = [101, 102, 103], AUSFALL_KANAL = "ausfall";
 const Anmeldung = registerPlugin("FirebaseAuthentication"); // ohne den Web-Teil des Zusatzmoduls, der noch ein Firebase mitbrächte
 const Uhr = registerPlugin("Pausenuhr"); // android/…/Pausenuhr.java und ios/App/App/Pausenuhr.swift
 const Health = registerPlugin("HealthConnect"); // android/…/HealthConnect.kt
@@ -60,6 +60,19 @@ function selbstMelden(ende) {
   geplant = null; anstellen(allesWeg); return true;
 }
 
+/* ---------- Ausgelassener Trainingstag ---------- */
+// Wann und was, entscheidet die Web-App (src/47-huelle.js). Hier wird nur ersetzt: alte Termine weg, neue vormerken. Ohne Ton, ohne Wecker-Erlaubnis.
+let ausfallReihe = Promise.resolve();
+function erinnern(liste) {
+  ausfallReihe = ausfallReihe.then(async () => {
+    await bereit; await LocalNotifications.cancel({ notifications: AUSFALL_IDS.map((id) => ({ id })) });
+    if (rechte.mitteilung !== "granted" || !liste.length) return;
+    await LocalNotifications.schedule({ notifications: liste.slice(0, AUSFALL_IDS.length).map((n, i) => ({ id: AUSFALL_IDS[i], title: n.titel, body: n.text, channelId: AUSFALL_KANAL,
+      schedule: { at: new Date(n.wann), allowWhileIdle: true }, isExactNotification: false })) });
+  }).catch(still);
+  return ausfallReihe;
+}
+
 const huelle = window.KB_HUELLE = {
   web: WEB, ios: Capacitor.getPlatform() === "ios", plattform: Capacitor.getPlatform(),
   // Nur wenn bauen.mjs die Firebase-Datei der App gefunden hat, sonst gibt es keine Kontoauswahl (LIESMICH.md)
@@ -76,11 +89,12 @@ const huelle = window.KB_HUELLE = {
     gewichte: async (seit) => (await Health.gewichte({ seit })).liste, trainings: async (liste) => (await Health.trainings({ liste })).fertig,
   } : null,
   kalender: ANDROID ? (termin) => Kalender.eintragen(termin) : null, // iPhone: Kalenderdatei über das Teilen-Menü
-  rechte, pause, pauseWeg, selbstMelden, zurueck: null, neuGeprueft: null,
+  rechte, erinnern, pause, pauseWeg, selbstMelden, zurueck: null, neuGeprueft: null,
   erlauben: async () => { try { await LocalNotifications.requestPermissions(); } catch (e) { still(e); } await rechtePruefen().catch(still); },
   puenktlich: async () => { try { await LocalNotifications.changeExactNotificationSetting(); } catch (e) { still(e); } await rechtePruefen().catch(still); },
 };
 const bereit = (async () => {
+  if (ANDROID) await LocalNotifications.createChannel({ id: AUSFALL_KANAL, name: "Ausgelassener Trainingstag", description: "Kurze Erinnerung am Tag danach", importance: 3 });
   if (ANDROID) await LocalNotifications.createChannel({ id: KANAL, name: "Pause vorbei", description: "Ton und Mitteilung am Ende der Satzpause", importance: 4, visibility: 1, sound: TON, vibration: true });
   await rechtePruefen();
 })().catch(still);

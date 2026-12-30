@@ -10,6 +10,8 @@ Stand 25.12.2026, Version 3.221.0. Grundlage: Vergleich mit Hevy, Strong, Alpha 
 ## Dranbleiben (recherchiert 25.12.2026, gebaut in 3.221)
 Belegt: Ein fester Plan, wann trainiert wird, hilft ein wenig, eher mit Wiederholung (Meta-Analyse, 11 Studien: Effekt 0,15, mit Nachfassen 0,25; https://pmc.ncbi.nlm.nih.gov/articles/PMC6235272/). Starre Zeitfenster sind nicht besser als flexible (2.508 Google-Beschäftigte, https://www.library.hbs.edu/working-knowledge/unexpected-exercise-advice-for-the-super-busy-ditch-the-rigid-routine). Am stärksten wirkte in einer Großstudie mit 61.000 Studio-Mitgliedern ein kleiner Bonus für das Zurückkommen nach einem verpassten Training (+27 % Besuche, https://penntoday.upenn.edu/news/wharton-study-best-ways-boost-workout-habits). Vermutung, nicht belegt: Druck durch Serien und häufige Mitteilungen schreckt ab.
 
+In der App-Hülle gebaut (30.12.2026): freiwillige Mitteilung am Morgen nach einem ausgelassenen Trainingstag (huelle/LIESMICH.md).
+
 Schon da: Plantag wird nachgeholt, „Kürzer?“, leichtere Vorschläge nach Pause, sanfter Anfang, Abschluss „letztes Mal → heute“, Kalender-Erinnerung (seit 3.221 auf der Startseite angeboten).
 
 Offene Ideen, nach Nutzen:

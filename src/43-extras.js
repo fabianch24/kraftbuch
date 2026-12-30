@@ -644,7 +644,7 @@ function sanftBand(k) {
 // Wahl in einst.kalender = { tage: [0..6, Montag = 0], zeit: "18:00" }.
 const KALENDER_TAGE = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5] }; // ab 3.221: so viele wie der Plan hat
 function kalenderWahl() { const K = S.db.einst.kalender || {}, P = aktiverPlan(); return { tage: Array.isArray(K.tage) ? K.tage : KALENDER_TAGE[P ? planTage(P).length : 3] || [0, 2, 4], zeit: /^\d\d:\d\d$/.test(K.zeit || "") ? K.zeit : "18:00" }; }
-function kalenderSetzen(teil) { const E = S.db.einst; E.kalender = { ...kalenderWahl(), ...teil }; E.t = jetzt(); sichern(); render(); }
+function kalenderSetzen(teil) { const E = S.db.einst; E.kalender = { ...kalenderWahl(), ...teil }; E.t = jetzt(); sichern(); render(); if (HUELLE) ausfallPlanen(); }
 function kalenderDauer() {
   const d = trainingsNeu().slice(0, 10).map((tr) => tr.ende - tr.start).filter((ms) => ms >= 15 * 60000 && ms <= 3 * 3600000);
   return d.length ? Math.max(30, Math.round(d.reduce((a, b) => a + b, 0) / d.length / 60000 / 5) * 5) : 60;
@@ -702,7 +702,8 @@ function kalenderTeil(zu) {
     h("div", { class: "stapel eng" } /* ab 3.79: Knopf unter der Uhrzeit, sonst überlappt die 12-Stunden-Anzeige */, h("label", { class: "zeile kal-zeit" }, h("span", { class: "klein leise" }, "Uhrzeit"),
       h("input", { type: "time", class: "suche", "data-k": "kal-zeit", value: W.zeit, onchange: (e) => { if (/^\d\d:\d\d$/.test(e.target.value)) kalenderSetzen({ zeit: e.target.value }); } })),
       knopf("In den Kalender", kalenderSpeichern, "kal-speichern", "haupt breit")),
-    h("p", { class: "mini leise" }, "Dauer der Termine: " + kalenderDauer() + " Minuten (Schnitt deiner letzten Trainings)." + (aktiverPlan() && !(HUELLE && HUELLE.kalender) ? " Wählst du so viele Tage wie dein Plan hat (" + aktiverPlan().tage.length + "), heißt jeder Termin wie sein Plantag." : "") + " Ändern sich die Zeiten, die alten Termine im Kalender löschen."));
+    h("p", { class: "mini leise" }, "Dauer der Termine: " + kalenderDauer() + " Minuten (Schnitt deiner letzten Trainings)." + (aktiverPlan() && !(HUELLE && HUELLE.kalender) ? " Wählst du so viele Tage wie dein Plan hat (" + aktiverPlan().tage.length + "), heißt jeder Termin wie sein Plantag." : "") + " Ändern sich die Zeiten, die alten Termine im Kalender löschen."),
+    HUELLE && HUELLE.erinnern ? ausfallSchalter() : null);
 }
 
 function kopfKnoepfe(A) { const [notizK, zettel] = trainingsNotizAktiv(A); return [h("div", { class: "kopf-knoepfe" }, mitKnopf(A, "aktiv"), notizK), zettel, notizZurVorlage(A), notizVomLetzten(A)]; } /* ab 3.108 ohne „Satz sagen“ (Fabian will es nicht) */

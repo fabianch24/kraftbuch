@@ -137,6 +137,19 @@ const teile = {
     await p.evaluate(() => { window.__handy.ohneKalender = true; window.__kb.zeige('mehr', { teil: 'plan' }); }); await p.click(k('kal-speichern')); await p.waitForFunction(() => window.__handy.zahl('Share.share') === 1); ok(true, 'Ohne Kalender-App: Datei über das Teilen-Menü'); ok(!fehler.length, 'keine Fehler ' + fehler.slice(0, 3));
     const i = (await seite(b, { plattform: 'ios' })).p; await plan(i); await i.click(k('kalender-karte-auf')); await i.click(k('kal-speichern')); await i.waitForFunction(() => window.__handy.zahl('Share.share') === 1); const ics = await i.evaluate(() => { const H = window.__handy, n = Object.keys(H.dateien).find((x) => x.endsWith('.ics')); return n && atob(H.dateien[n]); }); ok(/BEGIN:VCALENDAR/.test(ics) && ics.split('BEGIN:VEVENT').length === 4, 'iPhone: Kalenderdatei mit drei Terminen geht ins Teilen-Menü');
   },
+  async ausfall(b, ok) { // Mitteilung nach ausgelassenem Trainingstag
+    const { p, fehler } = await seite(b, { rechte: { m: 'prompt', e: 'granted' } }), ids = () => p.evaluate(() => [101, 102, 103].map((i) => window.__handy.plan[i]).filter(Boolean));
+    await p.evaluate(() => { window.__kb.S.db.einst.kalender = { tage: [0, 1, 2, 3, 4, 5, 6], zeit: '23:59' }; window.__kb.zeige('mehr', { teil: 'plan' }); });
+    ok(!(await ids()).length && !(await p.evaluate(() => window.__handy.zahl('LocalNotifications.requestPermissions'))), 'aus von selbst: nichts geplant, nicht gefragt');
+    await p.click(k('ausfall-melden')); await p.waitForFunction(() => window.__handy.plan[103]); let l = await ids();
+    const morgen = await p.evaluate(() => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); return d.getTime(); });
+    ok(l.length === 3 && new Date(l[0].schedule.at).getTime() === morgen && l[0].isExactNotification === false && l[0].channelId === 'ausfall', 'ein: drei Tage vorgemerkt, die erste morgen um 10 Uhr');
+    ok((await p.evaluate(() => window.__handy.zahl('LocalNotifications.requestPermissions'))) === 1, 'erst jetzt nach der Erlaubnis gefragt');
+    await p.locator(k('ausfall-melden')).scrollIntoViewIfNeeded(); await bild(p, 'ausfall-einstellung');
+    await p.evaluate(() => { window.__kb.S.db.trainings.x = { id: 'x', t: Date.now(), start: Date.now(), ende: Date.now(), name: 'Test', uebungen: [] }; window.__handy.versteckt(true); });
+    await p.waitForFunction((m) => window.__handy.plan[101] && new Date(window.__handy.plan[101].schedule.at).getTime() > m, morgen); ok(true, 'heute trainiert: morgen kommt nichts');
+    await p.evaluate(() => window.__handy.versteckt(false)); await p.click(k('ausfall-melden')); await p.waitForFunction(() => !window.__handy.plan[101] && !window.__handy.plan[103]); ok(true, 'aus: alles abbestellt'); ok(!fehler.length, 'keine Fehler ' + fehler.slice(0, 3));
+  },
   async rueckgaengig(b, ok) { // 3.220 mit Zurück-Taste, Pausenuhr und Health Connect
     const { p, fehler } = await seite(b, {}); const ev = (f, a) => p.evaluate(f, a), z = async () => { await ev(() => window.__handy.melde('App.backButton', { canGoBack: true })); await p.waitForTimeout(120); }, wo = () => ev(() => window.__kb.S.ansicht);
     await ev(() => { const S = window.__kb.S, t = Date.now(); S.db.vorlagen.v1 = { id: 'v1', name: 'Oberkörper', t: 1, uebungen: [{ u: 'bankdruecken', saetze: 3, ziel: 8, bis: 12 }] }; S.db.uebungen.e1 = { id: 'e1', name: 'Turmzug', t: 1, gruppe: 'Rücken', geraet: 'kabel' }; });
