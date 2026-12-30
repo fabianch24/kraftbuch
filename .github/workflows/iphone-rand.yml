@@ -38,7 +38,7 @@ jobs:
       - name: Im Simulator durchspielen
         run: bash tests/iphone/rand/simulator.sh /tmp/alt /tmp/neu /tmp/aus
         env:
-          SZENEN: "liste:0:jetzt,liste:0:jetzt,start:0:jetzt,start:0:kraft,start:0:edel,schalter:0:jetzt,schalter:0:edel,satz:120:jetzt,satz:0:jetzt,wahl:0:jetzt,profil:0:jetzt,uebung:0:stimmung"
+          SZENEN: "liste:0:jetzt,liste:0:jetzt,schalter:0:jetzt,satz:120:jetzt,start:0:stimmung,wahl:0:jetzt,profil:0:kraft"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

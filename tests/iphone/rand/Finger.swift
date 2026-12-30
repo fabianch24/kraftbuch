@@ -19,7 +19,8 @@ final class Finger: XCTestCase {
             XCUIDevice.shared.system.open(URL(string: "http://localhost:8090/")!)
             warte(12)
             bild("00-safari"); aufbau("00-safari", safari)
-            let daheim = aufHomeBildschirm()
+            var daheim = aufHomeBildschirm()
+            for _ in 0..<3 where !daheim { safari.terminate(); warte(3); safari.launch(); warte(8); daheim = aufHomeBildschirm() }
             print("Home-Bildschirm:", daheim)
             if daheim { try? "0".write(to: merker, atomically: true, encoding: .utf8) }
         } else { try? FileManager.default.removeItem(at: aus.appendingPathComponent("bereit.json")); XCUIDevice.shared.press(.home); warte(2); handy.icons["Kraftbuch"].firstMatch.tap(); warte(6) }
