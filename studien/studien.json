@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-30T03:10:09.318Z",
+ "stand": "2026-12-30T15:33:55.730Z",
  "gesucht": "2026-12-28T08:57:55.357Z",
  "eintraege": [
   {
@@ -1857,7 +1857,13 @@
    "aufgenommen": "2026-12-30",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Creatine in addition to strength training increases strength and fat-free mass more than strength training alone.",
+    "ergebnis": "The work summarized 63 studies with 1489 participants to compare the effect of strength training with creatine versus strength training alone. Creatine supplementation increased upper and lower body strength as well as fat-free mass and body weight slightly more on average. Body fat percentage decreased slightly, while pure fat mass showed no clear difference.",
+    "praxis": "If you want to build strength and gain fat-free mass, the data suggest that creatine enhances these adaptations compared to training alone, with younger individuals possibly benefiting slightly more.",
+    "grenzen": "The studies often reported diet and training experience only incompletely, and the age groups were unevenly distributed."
+   }
   },
   {
    "pmid": "41433021",
@@ -2040,7 +2046,13 @@
    "aufgenommen": "2026-12-30",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Extra nutrition usually brings no additional benefits to older people in strength training, except for creatine regarding muscle mass.",
+    "ergebnis": "Based on 22 studies, it was investigated whether nutritional interventions combined with strength training yield better results in older adults than strength training alone. Overall, there were no clear differences in muscle mass, muscle strength, or daily physical functions. Only the intake of creatine showed a clear additional benefit for fat-free body mass in 4 studies.",
+    "praxis": "When you train in older age, strength training alone is usually completely sufficient. However, consider taking creatine, as it was the only supplement able to additionally support muscle building.",
+    "grenzen": ""
+   }
   },
   {
    "pmid": "28729308",
@@ -2115,7 +2127,13 @@
    "aufgenommen": "2026-12-30",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Creatine combined with strength training improves muscle mass and upper body strength in old age more significantly than strength training alone.",
+    "ergebnis": "The review investigated the influence of strength training with and without creatine supplementation on muscles and bones in older people. Compared to strength training alone, the combination with creatine led to better gains in muscle mass and upper body strength. In addition, the data suggests that creatine is also promising for bone density in old age.",
+    "praxis": "The combination of strength training and creatine could be an effective measure for you to improve muscle and bone health in old age.",
+    "grenzen": ""
+   }
   },
   {
    "pmid": "42421917",
@@ -2325,7 +2343,13 @@
    "aufgenommen": "2026-12-30",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "HIIT does not slow down muscle building or upper body strength, but it can slightly reduce strength gains in the legs.",
+    "ergebnis": "The review compared strength training alone with concurrent strength training and high-intensity interval training (short, very strenuous exertion phases alternating with rest periods, abbreviated as HIIT). Both forms of training led to similar muscle growth and similar strength gains in the upper body. However, combined training led to slightly less strength development in the legs than pure strength training, with this disadvantage occurring mainly with cycling and not with running.",
+    "praxis": "You can combine HIIT with your strength training without risking muscle building or upper body strength. If you want to maximize your leg strength, you could opt for running HIIT instead and possibly plan for longer breaks between sessions.",
+    "grenzen": ""
+   }
   },
   {
    "pmid": "28917030",
@@ -2346,7 +2370,13 @@
    "aufgenommen": "2026-12-30",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "If you train strength before endurance in a single session, it increases your leg strength compared to the reverse order.",
+    "ergebnis": "10 studies in healthy adults investigated how the order of strength and endurance training within a single session over at least 5 weeks affects outcomes. Strength training before endurance training led to a significant gain in dynamic leg strength, with around 6.9% more increase than the reverse order. For leg muscle growth, static strength, endurance performance, or body fat percentage, the order made no clear difference.",
+    "praxis": "If you want to train strength and endurance in the same session, you should do the strength exercises first. This way, you get more dynamic strength out of your legs without sacrificing muscle growth.",
+    "grenzen": ""
+   }
   },
   {
    "pmid": "22002517",
