@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-30T15:33:55.730Z",
+ "stand": "2026-12-30T20:24:03.897Z",
  "gesucht": "2026-12-28T08:57:55.357Z",
  "eintraege": [
   {
@@ -2640,7 +2640,13 @@
    "aufgenommen": "2026-12-30",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Targeted training can slightly to moderately improve muscle quality in older adults, especially through strength training.",
+    "ergebnis": "The review summarized 21 studies with a total of 973 people aged 60 and older. The effects of training on muscle building in tissue and the interaction between nerves and muscles were examined. Overall, training slightly to moderately improved muscle quality, including through higher muscle density and less fat deposition. For neuromuscular quality, improvements were shown primarily in healthy individuals and through targeted strength training.",
+    "praxis": "As you get older, strength training can help you slightly to moderately increase your muscle quality. Note, however, that these improvements do not occur equally with every training approach and in all people.",
+    "grenzen": "Overall, the positive effects were small to moderate and were not consistent across all examined groups, training forms, and measurement methods."
+   }
   },
   {
    "pmid": "29471456",
@@ -2688,7 +2694,13 @@
    "aufgenommen": "2026-12-30",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Even in people over 75 years old, physical training can make muscles grow and increase strength.",
+    "ergebnis": "Four studies with healthy adults over 75 years old were examined, comparing physical training with inactivity. In three out of four studies, muscle size grew by 1.5 to 15.6 percent, while one study found a decrease of 3 percent. The pooled analysis showed an increase in the thigh muscle cross-sectional area by an average of 2.31 square centimeters as well as a significant increase in strength.",
+    "praxis": "The results show you that targeted strength training can lead to muscle growth and more strength even at a very advanced age of over 75 years.",
+    "grenzen": ""
+   }
   },
   {
    "pmid": "20476841",
@@ -2709,7 +2721,13 @@
    "aufgenommen": "2026-12-30",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Progressive strength training can slightly reduce physical limitations in older people.",
+    "ergebnis": "The study investigated how progressive strength training (training with gradually increased weights) affects physical limitations in people aged 60 and over. A total of 33 studies were evaluated. Compared to control groups without this training, strength training slightly reduced physical limitations.",
+    "praxis": "If you want to help older people around you stay mobile, regular strength training with increasing weights is an effective building block. For the best results, the researchers recommend combining the training with further measures.",
+    "grenzen": ""
+   }
   },
   {
    "pmid": "42977993",
