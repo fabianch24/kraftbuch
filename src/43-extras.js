@@ -839,9 +839,11 @@ function kartenWahlTeil() {
   const E = S.db.einst, liste = [["woche", "Wochenziel-Ring", "Startseite"], ["erholung", "Erholung der Muskeln", "Startseite"], ["monat", "Monatsrückblick", "Startseite"], ["heute", "Vorschlag für heute", "Startseite"],
     ["rueckblick", "Jahresrückblick", "Fortschritt"], ["wochenvergleich", "Woche im Vergleich", "Fortschritt"], ["muskelverlauf", "Muskeln über 12 Wochen", "Fortschritt"], ["balance", "Balance Drücken/Ziehen", "Fortschritt"],
     ["kraftniveau", "Kraftniveau", "Fortschritt"], ["bestwerte", "Alle Bestwerte", "Fortschritt"], ["masse", "Körpermaße", "Fortschritt"], ["health", "Apple Health", "Fortschritt und Einstellungen"], ["bilder", "Fortschrittsfotos", "Fortschritt"], ["rangliste", "Wochen-Rangliste", "Freunde"]];
+  const zeile = ([k, t, wo]) => h("label", { class: "schalter" }, h("span", { class: "dehn stapel eng" }, h("span", null, t), k === "health" ? h("span", { class: "mini leise" }, wo) : null),
+    h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "karte-" + k, checked: !karteAus(k), onchange: (e) => { const a = new Set(E.aus || []); if (e.target.checked) a.delete(k); else a.add(k); E.aus = [...a]; E.t = jetzt(); sichern(); render(); } }));
+  // ab 3.264 nach Ort geordnet, statt ihn unter jede Zeile zu schreiben
   return h("section", { class: "karte stapel", "data-k": "karten-wahl" }, h("h2", null, "Karten anzeigen"), h("p", { class: "klein leise" }, "Was du nicht brauchst, blendest du hier aus. Deine Daten bleiben erhalten."),
-    liste.map(([k, t, wo]) => h("label", { class: "schalter" }, h("span", { class: "dehn stapel eng" }, h("span", null, t), h("span", { class: "mini leise" }, wo)),
-      h("input", { type: "checkbox", "data-k": "karte-" + k, checked: !karteAus(k), onchange: (e) => { const a = new Set(E.aus || []); if (e.target.checked) a.delete(k); else a.add(k); E.aus = [...a]; E.t = jetzt(); sichern(); render(); } }))));
+    ["Startseite", "Fortschritt", "Freunde"].map((ort) => [h("h3", { class: "karten-gruppe" }, ort), liste.filter((x) => x[2].startsWith(ort)).map(zeile)]));
 }
 
 

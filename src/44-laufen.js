@@ -153,6 +153,6 @@ function laufenEinstellungTeil() { // Einstellungen › Zusatzfunktionen
   const E = S.db.einst;
   return h("section", { class: "karte stapel", "data-k": "zusatz" }, h("h2", null, "Zusatzfunktionen"),
     h("label", { class: "schalter" }, h("span", { class: "dehn stapel eng" }, h("span", null, "Laufen"), h("span", { class: "mini leise" }, "Läufe von der Uhr eintragen")),
-      h("input", { type: "checkbox", "data-k": "laufen-schalter", checked: !!E.laufen, onchange: (e) => { E.laufen = e.target.checked; E.t = jetzt(); sichern(); render(); } })),
+      h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "laufen-schalter", checked: !!E.laufen, onchange: (e) => { E.laufen = e.target.checked; E.t = jetzt(); sichern(); render(); } })),
     E.laufen ? knopf("Laufen öffnen", () => zeige("laufen"), "laufen-oeffnen-einst", "klein zweit") : null);
 }

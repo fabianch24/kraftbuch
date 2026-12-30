@@ -1015,7 +1015,7 @@ function einstSeite(teil) {
   const wahl = (titel, pre, werte, ist, klick, text) => [h("p", { class: "klein leise" }, titel),
     h("div", { class: "segment", role: "group", "aria-label": titel }, werte.map((w) => h("button", { type: "button", "data-k": pre + "-" + w, "aria-pressed": ist === w ? "true" : "false", onclick: () => klick(w) }, text(w))))];
   const schalter = (k, titel, hilfe, an, klick) => h("label", { class: "schalter" }, h("span", { class: "dehn stapel eng" }, h("span", null, titel), hilfe ? h("span", { class: "mini leise" }, hilfe) : null),
-    h("input", { type: "checkbox", "data-k": k, checked: an, onchange: (e) => klick(e.target.checked) }));
+    h("input", { type: "checkbox", role: "switch", switch: "", "data-k": k, checked: an, onchange: (e) => klick(e.target.checked) }));
   if (teil === "training") return [
     karte("Pause", schalter("pause-auto", "Je Übung automatisch", "1:15 bis 2:30, je nach Übung", E.pauseAuto !== false, (x) => setz("pauseAuto", x)),
       wahl(E.pauseAuto !== false ? "Pause für eigene Übungen" : "Pause nach jedem Satz", "pause", [60, 90, 120, 180], E.pause, (w) => setz("pause", w), uhr),
