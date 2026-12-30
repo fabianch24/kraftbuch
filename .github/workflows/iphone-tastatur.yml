@@ -1,0 +1,44 @@
+# Misst im iPhone-Simulator, ob Fenster ohne Lücke mit der Tastatur mitgehen (tests/iphone/tastatur). Veröffentlicht nichts. Standard-Rechner, in öffentlichen Repos kostenlos.
+name: iPhone-Tastatur
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["tests/iphone/tastatur/**", ".github/workflows/iphone-tastatur.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tastatur-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tastatur:
+    if: github.event.repository.private == false # privat würden Mac-Minuten zehnfach zählen
+    runs-on: macos-26 # iOS 26 reicht, xcode-27 hatte am 30.12. keinen freien Rechner
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: kraftbuch-repdb-f12da458
+      - name: Beide Stände bauen (main und dieser Zweig)
+        run: |
+          pip install --quiet pillow
+          python3 bauen.py > /dev/null && cp -R website /tmp/neu
+          git checkout -q origin/main -- src bauen.py && python3 bauen.py > /dev/null && cp -R website /tmp/alt
+      - name: Im Simulator durchspielen
+        run: bash tests/iphone/tastatur/simulator.sh /tmp/alt /tmp/neu /tmp/aus
+        env:
+          SZENEN: "komm:alt,komm:neu,komm:neu:vor,komm:neu:still,ki:alt,ki:neu,ki:neu:still,wahl:alt,wahl:neu,satz:alt,satz:neu"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tastatur
+          path: /tmp/aus/
+          retention-days: 7
+          if-no-files-found: ignore
