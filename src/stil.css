@@ -1622,3 +1622,11 @@ main.seite:focus, .dialog:focus { outline: none; }
 .segment button { position: relative; z-index: 1; }
 .segment button.gleitet { background: transparent !important; box-shadow: none !important; }
 .segment .gleit { position: absolute; border-radius: 10px; background: var(--blatt); box-shadow: 0 1px 2px rgba(0, 0, 0, .1); pointer-events: none; }
+
+/* ab 3.259: Langes Drücken (50-halten.js). Beschriftungen lassen sich wie in einer App nicht markieren; Felder und geschriebene Texte schon. */
+main, .unten, .dialog { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, .post-text, .post-titel, .recht, .studie, .studien-tipp, .empfehlung, .meldung-text, .ki-hg .dialog, [data-k^="ki-"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+[data-lang] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.kachel[data-lang].drueckt, button[data-lang].drueckt:not(:disabled), .essen-karte[data-lang].drueckt { transform: scale(.97); transition: transform .45s cubic-bezier(.2, .8, .3, 1); }
+.satz[data-lang].drueckt .satz-nr, .tabs button[data-lang].drueckt .ic { transform: scale(1.18); transition: transform .45s; }
+@media (prefers-reduced-motion: reduce) { [data-lang].drueckt { transform: none !important; } }

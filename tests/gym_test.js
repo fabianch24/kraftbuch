@@ -67,6 +67,7 @@ const NEBENTESTS = [
   ['ankommen_test', [], 'Ankommen über einen Link'], // ab 3.225
   ['eigennamen_test', [], 'eigene Namen auf Englisch'], // ab 3.223
   ['rueckgaengig_test', [], 'Gelöschtes zurückholen'], // ab 3.220
+  ['halten_test', [], 'Lange drücken'], // ab 3.259
   ['eintragen_test', [], 'Sätze eintragen ohne Wischen'], // ab 3.209
   ['sonderfaelle_test', [], 'Supersatz, Dropsatz, Stoppuhr, Tauschen'], // ab 3.217
   ['loeschen_test', [], 'Alle Sätze einer Übung löschen'], // ab 3.245
