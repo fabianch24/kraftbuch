@@ -22,7 +22,7 @@ final class Finger: XCTestCase {
             let daheim = aufHomeBildschirm()
             print("Home-Bildschirm:", daheim)
             if daheim { try? "0".write(to: merker, atomically: true, encoding: .utf8) }
-        } else { XCUIDevice.shared.press(.home); warte(2); handy.icons["Kraftbuch"].firstMatch.tap(); warte(6) }
+        } else { try? FileManager.default.removeItem(at: aus.appendingPathComponent("bereit.json")); XCUIDevice.shared.press(.home); warte(2); handy.icons["Kraftbuch"].firstMatch.tap(); warte(6) }
         for (i, s) in szenen.enumerated() {
             if i < schon { continue }
             let nr = i + 1, name = String(format: "%02d-", nr) + s.joined(separator: "-")
