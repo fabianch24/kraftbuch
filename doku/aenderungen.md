@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.262.0 (30.12.2026): Große Uhr nur bei Übungen auf Zeit
+Fabian: die große Uhr nur bei Plank und anderen Ausdauerübungen, nicht als Pause; oben verwischt das iPhone; sie sah grob aus.
+- Die Satzpause ist wieder nur die kleine Leiste.
+- Die Stoppuhr ist feiner gezeichnet (dünner Kranz, schmale Ziffern, ein Knopf) und fängt tiefer an; „Training ansehen“ steht unten.
+
 ## 3.261.0 (30.12.2026): Vier Designs zur Auswahl
 Fabian: mehrere Designs in den Einstellungen, unabhängig von der Farbe, zum Beispiel der Vorschlag von Gemini.
 - Einstellungen, „Sprache und Aussehen“: Klassisch (wie bisher, bleibt voreingestellt), Edel (Vorschlag von Gemini: Gold, feine Linien, Zifferblatt), Kraft (große Farbfläche, riesige Schrift), Stimmung (Farbschimmer, Woche als Kreis). Startseite und Training sind je Design anders aufgebaut, alles andere übernimmt Schrift, Formen und Farben.
