@@ -39,14 +39,13 @@
 @media (forced-colors: active) { .schalter input { border: 1px solid ButtonText; } .schalter input::after { background: ButtonText; } }
 
 /* ---------- Oberer Rand am iPhone (ab 3.264, Fabian: „oben blurrt iPhone die Seite ein bisschen“) ----------
-   Ab iOS 26 zeichnet das System in der Home-Bildschirm-App den Inhalt unter der Statusleiste weich, etwa 34 Punkte über deren Rand hinaus.
-   --kopf-ab ist der Abstand, ab dem oben Text stehen darf: für jede Seite, jeden festen Kopf und jedes bildschirmhohe Fenster diesen Wert nehmen.
-   #oben (rumpf.html) ist ein echter, deckender Streifen: Verläufe und ::before zählen für iOS nicht als fester Rand. */
-:root { --rand-oben: env(safe-area-inset-top, 0px); --kopf-ab: max(14px, min(2 * var(--rand-oben), var(--rand-oben) + 28px)); }
-body::before { display: none; }
-#oben { position: fixed; left: 0; right: 0; top: 0; height: var(--rand-oben); z-index: 25; background-color: var(--papier); pointer-events: none; }
-.seite { padding-top: var(--kopf-ab); }
-.seite.im-training { padding-top: 0; } .im-training > .training-kopf { padding-top: max(24px, min(2 * var(--rand-oben), var(--rand-oben) + 34px)); }
+   Ab iOS 26 zeichnet das System in der Home-Bildschirm-App den Inhalt bis 34 Punkte unter der Statusleiste weich (nachgemessen im Simulator, iOS 27.2, 30.12.2026).
+   Abschalten geht nicht: Ein fester, deckender Streifen ändert daran nichts, also muss Text darunter anfangen.
+   --kopf-ab ist dieser Abstand: für jede Seite, jeden festen Kopf und jedes bildschirmhohe Fenster diesen Wert nehmen, nie nur env(safe-area-inset-top). */
+:root { --rand-oben: env(safe-area-inset-top, 0px); --kopf-ab: max(14px, min(2 * var(--rand-oben), var(--rand-oben) + 36px)); }
+body::before { height: var(--rand-oben); background: var(--papier); }
+.seite { padding-top: var(--kopf-ab); } .seite > .kopf:first-child { padding-top: max(2px, 10px - var(--rand-oben)); }
+.seite.im-training { padding-top: 0; } .im-training > .training-kopf { padding-top: max(24px, var(--kopf-ab)); }
 .hinweis { top: var(--kopf-ab); } .sortier { padding-top: var(--kopf-ab); }
 @media (min-width: 1000px) and (min-height: 600px) { .seite { padding-top: max(24px, var(--kopf-ab)); } .seite.im-training { padding-top: 14px; } }
-@media (max-width: 699px) { .dialog { --blatt-max: calc(100dvh - var(--rand-oben) - 24px); } .tastatur .dialog.ki-blatt { height: min(var(--ki-h) + var(--tast, 0px), 100dvh - var(--rand-oben) - 24px); } }
+@media (max-width: 699px) { .dialog { --blatt-max: calc(100dvh - var(--rand-oben) - 30px); } .tastatur .dialog.ki-blatt { height: min(var(--ki-h) + var(--tast, 0px), 100dvh - var(--rand-oben) - 30px); } }

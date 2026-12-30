@@ -10,7 +10,7 @@
     if (szene === "ki") { S.dialog = { art: "ki" }; K.render(); }
     if (szene === "satz" || szene === "wahl") { S.aktiv = null; K.zeige("training"); const b = document.querySelector("[data-k=start-leer]"); if (b) b.click(); setTimeout(() => { document.querySelector("[data-k=uebung-dazu]").click();
       if (szene === "satz") setTimeout(() => { const f = document.querySelector("[data-k=wahl-suche]"); f.value = "Bankdrücken"; f.dispatchEvent(new Event("input", { bubbles: true })); setTimeout(() => { document.querySelector(".dialog [data-k^=wahl-bank]").click(); setTimeout(() => { const x = [...document.querySelectorAll(".dialog button")].find((y) => /Hinzufügen/.test(y.textContent)); if (x) x.click(); }, 300); }, 300); }, 300); }, 300); }
-    if (szene === "liste") { K.zeige("uebungen"); }
+    if (szene === "liste") K.zeige("uebungen"); if (szene === "start") K.zeige("training"); if (szene === "profil") K.zeige("profil"); if (szene === "uebung") K.zeige("uebung", { id: "bankdruecken" }); if (szene === "schalter") { S.db.einst.aus = ["monat"]; K.zeige("mehr", { teil: "anzeige" }); }
     if (szene === "essen") { K.zeige("essen"); }
   };
   const los = async () => {
@@ -23,13 +23,8 @@
     await new Promise((f) => setTimeout(f, 2500));
     const css = (t) => { const e = document.createElement("style"); e.textContent = t; document.head.append(e); };
     const streifen = (mehr) => { const e = document.createElement("div"); e.className = "rand-probe"; e.style.cssText = "position:fixed;left:0;right:0;top:0;height:max(12px,env(safe-area-inset-top,0px));background-color:" + getComputedStyle(document.body).backgroundColor + ";z-index:31;" + (mehr || ""); document.body.append(e); return e; };
-    if (modus !== "jetzt" && modus !== "pseudo") css("body::before{display:none!important}");
-    if (modus === "fest") streifen("pointer-events:none");
-    if (modus === "festp") streifen();
-    if (modus === "klein") streifen("height:12px");
-    if (modus === "pseudo") css("body::before{background:none!important;background-color:var(--papier)!important;height:env(safe-area-inset-top)!important}");
+    if (["edel", "kraft", "stimmung"].includes(modus)) { window.__kb.S.db.einst.design = modus; window.__kb.render(); await new Promise((f) => setTimeout(f, 1200)); }
     scrollTo(0, y); await new Promise((f) => setTimeout(f, 800));
-    if (modus === "wechsel" || modus === "neu") { const e = streifen(); await new Promise((f) => setTimeout(f, 1500)); if (modus === "neu") { e.remove(); streifen("background-color:#2257F5"); } else e.style.backgroundColor = "#2257F5"; await new Promise((f) => setTimeout(f, 1200)); }
     const mass = document.createElement("i"); mass.style.cssText = "position:fixed;height:env(safe-area-inset-top)"; document.body.append(mass); const oben = mass.offsetHeight; mass.remove();
     melde("bereit", { nr, szene, modus, allein: !!navigator.standalone, breite: innerWidth, hoehe: innerHeight, schirm: [screen.width, screen.height], oben, sy: scrollY, ua: navigator.userAgent });
     setInterval(async () => { const s = await (await fetch("/stand")).json().catch(() => ({})); if (s.nr && s.nr !== nr) location.reload(); }, 700);

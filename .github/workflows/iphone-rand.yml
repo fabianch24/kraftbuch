@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        rechner: [macos-26, xcode-27]
+        rechner: [xcode-27]
     if: github.event.repository.private == false # privat würden Mac-Minuten zehnfach zählen
     runs-on: ${{ matrix.rechner }}
     timeout-minutes: 50
@@ -38,7 +38,7 @@ jobs:
       - name: Im Simulator durchspielen
         run: bash tests/iphone/rand/simulator.sh /tmp/alt /tmp/neu /tmp/aus
         env:
-          SZENEN: "liste:0:jetzt,liste:60:jetzt,liste:60:fest,liste:60:festp,liste:60:pseudo,liste:60:klein,liste:60:wechsel,liste:60:neu,liste:0:fest,komm:0:jetzt,komm:0:fest,satz:120:jetzt,satz:120:fest,liste:60:jetzt"
+          SZENEN: "liste:0:jetzt,liste:0:jetzt,start:0:jetzt,start:0:kraft,start:0:edel,schalter:0:jetzt,schalter:0:edel,satz:120:jetzt,satz:0:jetzt,wahl:0:jetzt,profil:0:jetzt,uebung:0:stimmung"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

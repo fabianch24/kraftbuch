@@ -121,7 +121,7 @@
 .kraft-liste { list-style: none; margin: 20px 0 22px; padding: 0; font: 500 1.1875rem/1.42 var(--font-titel); } .kraft-liste li { break-inside: avoid; }
 :root[data-design="kraft"] .kraft-block .kraft-start { display: flex; min-height: 60px; padding: 0 20px; border-radius: 18px; background: #FFF; color: #0A0A0B; font-size: 1.5rem; font-weight: 700; text-align: left; } .kraft-start .ic { width: 22px; height: 22px; stroke-width: 2.2; }
 .kraft-neben { min-height: 48px; } .kraft-block .text-knopf { color: #FFF !important; font-weight: 600; } .kraft-block .kurz-wahl { margin-bottom: 10px; } .kraft-block .kurz-chip { background: color-mix(in srgb, #000 22%, var(--block)); color: #FFF; border: 0; } .kraft-block .kurz-chip .mini { color: #FFF; }
-:root[data-design="kraft"] body:has(.kraft-block):not(.runter) #oben { background-color: var(--block); }
+:root[data-design="kraft"] body:has(.kraft-block):not(.runter)::before { background: var(--block); }
 /* Woche als dicke Balken */
 :root[data-design="kraft"] .woche-karte { flex-direction: column; align-items: stretch; gap: 14px; } .kraft-woche { display: flex; align-items: center; gap: 16px; } .kraft-zahl { font: 600 1.375rem/.8 var(--font-titel); color: var(--leise); } .kraft-zahl b { font-size: 2.75rem; letter-spacing: -.02em; color: var(--tinte); font-weight: 750; }
 .wochen-balken { flex: 1; display: flex; gap: 6px; } .wochen-balken i { flex: 1; height: 20px; border-radius: 7px; background: var(--blatt-2); } .wochen-balken i.an { background: var(--tinte); }
