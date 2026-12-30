@@ -810,7 +810,7 @@ h2.abschnitt { font-size: 1.0625rem; color: var(--tinte); margin: 6px 0 0; font-
 
 /* KI-Popout auf dem Handy: mittig im sichtbaren Bereich, mit Abstand zum Rand und weichen Ecken (Fabian, 08.12.2026). Am PC bleibt es unten rechts. */
 @media (max-width: 699px) {
-  /* ab 3.261: beim Tippen dockt das Fenster unten an und fährt mit der Tastatur hoch, sonst steht es wie bisher mittig */
+  /* ab 3.262: beim Tippen dockt das Fenster unten an und fährt mit der Tastatur hoch, sonst steht es wie bisher mittig */
   .dialog-hg.ki-hg { align-items: flex-end; justify-content: center; padding: 0; --ki-h: min(560px, 64dvh); }
   .dialog.ki-blatt { width: calc(100% - max(32px, env(safe-area-inset-left) + env(safe-area-inset-right))); height: var(--ki-h); margin-bottom: calc((100dvh - var(--ki-h)) / 2); border-radius: 22px; box-shadow: 0 12px 40px rgba(0, 0, 0, .22); }
   .tastatur .dialog.ki-blatt { width: 100%; height: min(var(--ki-h) + var(--tast, 0px), 100dvh - env(safe-area-inset-top, 0px) - 10px); margin-bottom: 0; padding-bottom: var(--tast, 0px); border-radius: 22px 22px 0 0; }
@@ -1330,7 +1330,7 @@ label.knopf { text-align: center; justify-content: center; }
   .tastatur .dialog-hg:not(.ki-hg) .dialog { max-height: calc(var(--vv-h, 100%) - 8px); }
   .tastatur .dialog-hg:not(.ki-hg) .dialog.hoch { height: calc(var(--vv-h, 100%) - 8px); }
 }
-/* ab 3.261 (Fabian: Lücke zwischen Tastatur und Fenster, „auf Instagram sieht das viel besser aus“): Am Handy reicht das Blatt bis hinter die Tastatur
+/* ab 3.262 (Fabian: Lücke zwischen Tastatur und Fenster, „auf Instagram sieht das viel besser aus“): Am Handy reicht das Blatt bis hinter die Tastatur
    (sonst schaut an ihren runden Ecken und beim Hochfahren der Hintergrund durch), der Inhalt endet genau auf ihr und fährt mit ihr mit.
    Der Abstand für den Home-Strich fällt dabei weg: iOS meldet ihn auch bei offener Tastatur (WebKit-Fehler 217754), das war die Lücke. */
 :root { --home: env(safe-area-inset-bottom, 0px); }

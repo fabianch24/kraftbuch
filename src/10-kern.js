@@ -510,7 +510,7 @@ function tipptGerade() { const el = document.activeElement; return !!(el && el.c
 // iPhone-Tastatur (3.20): Dialoge passen sich dem sichtbaren Bereich an, damit das Eingabefeld der KI über der Tastatur bleibt.
 if (typeof window !== "undefined" && window.visualViewport) {
   const vv = window.visualViewport, wurzel = document.documentElement; let tastWar = false, tastUhr = 0;
-  // ab 3.261 (Fabian: „dann entsteht auf einmal eine Lücke zwischen der Tastatur und dem Fenster, auf Instagram sieht das cleaner aus“): --tast = Höhe der Tastatur.
+  // ab 3.262 (Fabian: „dann entsteht auf einmal eine Lücke zwischen der Tastatur und dem Fenster, auf Instagram sieht das cleaner aus“): --tast = Höhe der Tastatur.
   // Ohne vv.offsetTop: iOS schiebt die Seite beim Antippen oft selbst hoch, sonst galt die Tastatur dann als zu. „tast-geht“ läuft kurz beim Auf- und Zugehen (stil.css bewegt die Fenster mit).
   const anpassen = () => { const r = wurzel.style, tief = window.innerHeight - vv.height * (vv.scale || 1), auf = tief > 120; r.setProperty("--vv-h", vv.height + "px"); r.setProperty("--vv-top", vv.offsetTop + "px"); r.setProperty("--tast", (auf ? tief : 0) + "px");
     if (auf !== tastWar) { tastWar = auf; wurzel.classList.add("tast-geht"); clearTimeout(tastUhr); tastUhr = setTimeout(() => wurzel.classList.remove("tast-geht"), 450); }

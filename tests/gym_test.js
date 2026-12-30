@@ -62,6 +62,7 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
 const NEBENTESTS = [
+  ['design_test', [], 'Designs zur Auswahl'], // ab 3.261
   ['vollbild_test', [], 'Uhr über den ganzen Bildschirm'], // ab 3.260
   ['wischen_test', [], 'Zurückwischen'], // ab 3.243
   ['empfang_test', [], 'ohne und mit totem Netz im Gym'], // ab 3.228
@@ -895,9 +896,9 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => { localStorage.removeItem('kb-neu-gesehen'); window.__kb.render(); }); // wie jemand, der schon länger dabei ist (3.159)
     ok(/Ziel 3×/.test(await p.textContent(k('wochenziel'))) && /0\/3/.test(await p.textContent(k('woche'))) && await p.locator('.tag-punkt').count() === 7, breite + ' px: Wochenziel-Karte mit Ring und sieben Tagen');
     ok(!!(await p.$(k('neu-karte'))) && (await layout(p)).length === 0, breite + ' px: Karte „Neu im Kraftbuch“ bei vorhandenen Trainings');
-    ok(await p.locator('.neu-liste li').count() === 3, breite + ' px: Neu-Karte zeigt erst 3 Punkte'); await p.click(k('neu-alle')); ok(await p.locator('.neu-liste li').count() === 7, breite + ' px: alle 7 Neuerungen aufklappbar');
+    ok(await p.locator('.neu-liste li').count() === 3, breite + ' px: Neu-Karte zeigt erst 3 Punkte'); ok(!(await p.$(k('neu-alle'))), breite + ' px: mehr gibt es nicht aufzuklappen');
     await p.click(k('neu-ok'));
-    ok(!(await p.$(k('neu-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.neuGesehen) === '3.212', breite + ' px: „Verstanden“ blendet die Neuigkeiten dauerhaft aus');
+    ok(!(await p.$(k('neu-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.neuGesehen) === '3.261', breite + ' px: „Verstanden“ blendet die Neuigkeiten dauerhaft aus');
     await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' })); await p.waitForSelector(k('anleitung-auf'));
     ok(!(await p.$(k('anleitung'))) && !!(await p.$(k('clip'))) && await p.getAttribute('h1 + p .muskel-chip, .kopf .muskel-chip', 'class') !== null, breite + ' px: Übung schon trainiert: Bewegung oben, Anleitung eingeklappt, Gruppe im Akzent-Chip (ab 3.185)');
     ok(await p.evaluate(() => { const y = (s) => document.querySelector(s).getBoundingClientRect().top; return y('.rekorde') < y('[data-k="anleitung-auf"]'); }), breite + ' px: Bestwerte stehen vor der Anleitung');
@@ -1760,7 +1761,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const unten = await p.evaluate(() => [...document.querySelectorAll('.dialog button')].find((x) => /Hinzufügen/.test(x.textContent)).getBoundingClientRect().bottom);
     ok(unten <= 500, 'Tastatur: „Hinzufügen“ liegt über der Tastatur (' + Math.round(unten) + ')');
     await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.click(k('dialog-zu'));
-    // ab 3.261 (Fabian: „eine Lücke zwischen der Tastatur und dem Fenster“): Kommentare und KI sitzen genau auf der Tastatur, das Blatt reicht dahinter bis nach unten, auch wenn iOS die Seite schon selbst hochgeschoben hat
+    // ab 3.262 (Fabian: „eine Lücke zwischen der Tastatur und dem Fenster“): Kommentare und KI sitzen genau auf der Tastatur, das Blatt reicht dahinter bis nach unten, auch wenn iOS die Seite schon selbst hochgeschoben hat
     await p.evaluate(() => { const S = window.__kb.S; S.nutzer = { uid: 'x', displayName: 'Fabian' }; S.feed = { t: Date.now(), posts: [{ id: 'p1', uid: 'x', name: 'Fabian', t: Date.now() }] }; S.komm = { p1: { t: Date.now(), liste: [] } }; });
     for (const [art, feld, leiste] of [['komm', '.komm-feld', '.komm-eingabe'], ['ki', k('studien-frage'), '.ki-fuss']]) for (const oben of [0, 300]) {
       await p.evaluate((a) => { window.__kb.S.dialog = { art: a, id: 'p1' }; window.__kb.render(); }, art); await p.focus(feld);

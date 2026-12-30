@@ -30,7 +30,7 @@ const warte = async (p, f, ms = 8000) => { try { await p.waitForFunction(f, null
     ok(!p.fehler.length, name + ': kein Programmfehler ' + p.fehler[0]); await ctx.close();
   }
   // 2. Video und großes Bild, die nie geladen waren
-  { const [ctx, p] = await neu(); for (let i = 0; i < 120 && !(await p.evaluate(() => caches.match('abb/beinpresse-k.webp', { ignoreSearch: true }).then(Boolean))); i++) await p.waitForTimeout(500); await kalt(p, 'tot');
+  { const [ctx, p] = await neu(); for (let i = 0; i < 120 && !(await p.evaluate(() => Promise.all(['beinpresse', 'dips'].map((n) => caches.match('abb/' + n + '-k.webp', { ignoreSearch: true }))).then((x) => x.every(Boolean)))); i++) await p.waitForTimeout(500); await kalt(p, 'tot');
     await p.evaluate(() => window.__kb.zeige('uebung', { id: 'latziehen' }));
     ok(await warte(p, () => { const v = document.querySelector('[data-k=clip] video'); return v && v.poster && /Netz/.test(v.closest("figure").textContent); }), 'Video ohne Netz: Standbild und Hinweis statt leerer Fläche');
     const id = await p.evaluate(() => window.__kb.zeige && ['butterfly-maschine', 'seitheben', 'beinpresse', 'kniebeuge-lh', 'rudern-kabel', 'dips'].find((i) => { window.__kb.zeige('uebung', { id: i }); return !!document.querySelector('[data-k=clip] img'); }));
