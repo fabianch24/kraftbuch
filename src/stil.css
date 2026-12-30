@@ -1341,6 +1341,7 @@ label.knopf { text-align: center; justify-content: center; }
   .tastatur .dialog { max-height: var(--blatt-max); padding-bottom: calc(18px + var(--tast, 0px)); scroll-padding-bottom: calc(18px + var(--tast, 0px)); }
   .tastatur .dialog.hoch, .tastatur .dialog.komm-blatt { height: var(--blatt-max); }
   .tastatur .dialog.komm-blatt { padding-bottom: var(--tast, 0px); }
+  .tastatur .komm-blatt .komm-eingabe, .tastatur .ki-blatt .ki-fuss { padding-bottom: 4px; } /* die iOS-Leiste mit Pfeilen und Haken (nur in Web-Apps, nicht abschaltbar) bringt selbst Abstand mit; hinter ihr liegt jetzt das Blatt statt der Seite */
   .tast-geht .dialog, .tast-geht .ki-blatt .ki-fuss, .tast-geht .komm-eingabe { transition: height .38s cubic-bezier(.38, .7, .125, 1), max-height .38s cubic-bezier(.38, .7, .125, 1), padding .38s cubic-bezier(.38, .7, .125, 1), margin .38s cubic-bezier(.38, .7, .125, 1), width .38s cubic-bezier(.38, .7, .125, 1), border-radius .38s cubic-bezier(.38, .7, .125, 1); }
   .tastatur.tast-geht .unten { animation: tast-hoch .38s cubic-bezier(.38, .7, .125, 1); }
 }
