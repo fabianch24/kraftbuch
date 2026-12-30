@@ -20,11 +20,11 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
     const lage = (s) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { o: r.top, u: r.bottom, h: r.height, frei: document.querySelector('.unten').getBoundingClientRect().top, kopf: document.querySelector('.training-kopf').getBoundingClientRect().bottom }; }, s);
     const wo = `${breite}×${hoehe}, Reserve ${reserve ? 'an' : 'aus'}`, verdeckt = [], gesprungen = [];
     ok((await lage(k('kg-0-0'))).h >= 44 && (await lage(k('wdh-0-0'))).h >= 44, wo + ': Felder für kg und Wiederholungen sind 44 px hoch');
-    // ab 3.257: „So geht's“ zeigt Bild und Anleitung im Training, nach drei Trainings mit der Übung nicht mehr
+    // ab 3.265: ein Tipp auf das Bild zeigt Bild und Anleitung im Training, einen zweiten Knopf gibt es nicht
     await p.tap(k('so-gehts-0')); await p.waitForSelector('.dialog ol.anleitung li');
     ok(await p.locator('.dialog .clip').evaluate((e) => e.offsetHeight) > 100, wo + ': So geht’s zeigt Bild und Anleitung');
     await p.tap(k('dialog-zu')); await p.waitForTimeout(400);
-    ok(await p.evaluate(() => { const K = window.__kb, t = Object.values(K.S.db.trainings)[0]; for (const i of [1, 2]) K.S.db.trainings['x' + i] = { ...t, id: 'x' + i }; K.render(); const weg = !document.querySelector('[data-k="so-gehts-0"]'); for (const i of [1, 2]) delete K.S.db.trainings['x' + i]; K.render(); return weg; }), wo + ': nach drei Trainings ist der Knopf weg');
+    ok(await p.locator('.ue-werkzeug [data-k^="so-gehts"]').count() === 0 && await p.locator(k('so-gehts-0') + ' .daumen').count() === 1, wo + ': nur das Bild öffnet die Anleitung');
     let n = 0;
     for (let xi = 0; xi < 3; xi++) for (let si = 0; si < await p.evaluate((i) => window.__kb.S.aktiv.uebungen[i].saetze.length, xi); si++) {
       const haken = k('ok-' + xi + '-' + si), vor = await lage(haken);

@@ -81,6 +81,14 @@ function zeige(ansicht, para, o) {
   S.richtung = S.ohneAuftritt ? "wisch" : o.zurueck ? "zurueck" : vor ? "vor" : "reiter";
   S.ansicht = ansicht; S.para = para || {}; S.dialog = null; S.neuAnsicht = !o.still; S.zielBearbeiten = false; merkeAnsicht(); render(); scrollZu(y || 0); posMerken();
 }
+// ab 3.263 (Fabian: „ein bisschen animierter“): Ein geschlossenes Fenster gleitet weg statt zu verschwinden. Die alte Fassung bleibt kurz als Abbild
+// liegen, ohne data-k und Rollen, damit nichts sie anfasst oder vorliest.
+function fensterWeg(el) {
+  if (!document.documentElement.classList.contains("bewegt") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const x of [el, ...el.querySelectorAll("*")]) for (const a of ["data-k", "role", "id", "aria-modal", "aria-label"]) x.removeAttribute(a);
+  el.classList.remove("neu", "nach"); el.classList.add("dialog-geist"); el.inert = true; document.body.appendChild(el);
+  setTimeout(() => el.remove(), 230);
+}
 // Reiter antippen wie in nativen Apps: in einer Unterseite zurück zur Wurzel des Reiters, auf der Wurzel nach oben scrollen
 function reiterTippen(id, aktivTab) {
   if (aktivTab !== id) return zeige(id);
@@ -266,7 +274,7 @@ function zeichnen() {
   if (dlg && dialogNeu) dlg.classList.add("neu"); if (tl && timerNeu) tl.classList.add("neu");
   // ab 3.260: große Uhr über allem; die Meldung steht dann in ihr
   const meldung = S.hinweis ? h("div", { class: "hinweis" + (mitRueck ? " mit-rueck" : "") + (hinweisNeu ? " neu" : ""), "data-k": "hinweis" }, S.hinweis, mitRueck ? h("button", { type: "button", class: "rueck-knopf", "data-k": "rueckgaengig", onclick: rueckgaengig }, "Rückgängig") : null) : null;
-  const art = vollArt(), voll = art ? sicher(() => vollUhr(art, meldung), () => null) : null, vollWar = !!$app.querySelector("[data-k=voll]");
+  const voll = vollDa() ? sicher(() => vollUhr(meldung), () => null) : null, vollWar = !!$app.querySelector("[data-k=voll]");
   if (voll && !vollWar) voll.classList.add("neu"); S.voll = !!voll;
   // Ab 3.26: Scrollstellen in Dialogen und Listen und schon geladene Bilder bleiben beim Neuzeichnen erhalten (kein Springen, kein Flackern)
   const altScroll = new Map(); for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) if (el.scrollTop > 0 || el.scrollLeft > 0) altScroll.set(el.getAttribute("data-k") || el.className, [el.scrollTop, el.scrollLeft]);
@@ -289,7 +297,11 @@ function zeichnen() {
     if (alt && alt !== img && !img.isConnected) { alt.className = img.className; alt.alt = img.alt; img.replaceWith(alt); altBilder.delete(img.getAttribute("src")); } }
   if (dlg) for (const t of neu) if (t !== dlg && t.tagName !== undefined && !t.classList.contains("hinweis")) t.inert = true; // ab 3.193: hinter dem Fenster nichts anwählbar
   if (voll) for (const t of neu) if (t !== voll) t.inert = true;
+  const altDlg = $app.querySelector(".dialog-hg"), geist = document.querySelector(".dialog-geist");
+  if (dlg && dialogNeu && (altDlg || geist)) dlg.classList.add("nach"); // ab 3.263: Fenster folgt auf Fenster, der Hintergrund blendet nicht neu ein
+  if (dlg && geist) geist.remove();
   $app.replaceChildren(...neu);
+  if (!dlg && altDlg) fensterWeg(altDlg);
   for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
   sperreSetzen(!!S.dialog || !!voll);
   if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(hinweisWeg, Array.isArray(S.hinweis) || String(S.hinweis).length > 70 ? 6000 : 3500) /* ab 3.227 lange Sätze länger */; } /* ab 3.88: mit Rückgängig länger */
@@ -324,7 +336,7 @@ function timerLeiste() {
   return h("div", { class: "timer" + (S.timer.fertig ? " fertig" : ""), "data-k": "timer", role: "timer" },
     h("div", { class: "timer-balken" }, h("i")),
     h("button", { type: "button", class: "rund", "data-k": "timer-minus", onclick: () => timerPlus(-15), "aria-label": "15 Sekunden weniger" }, "−15"),
-    h("button", { type: "button", class: "dehn mitte timer-gross", "data-k": "timer-gross", onclick: () => vollKlein(false) }, h("span", { class: "klein leise" }, "Pause"), h("strong", { class: "zahl gross", "data-k": "timer-zeit" }, "")),
+    h("div", { class: "dehn mitte" }, h("span", { class: "klein leise" }, "Pause"), h("strong", { class: "zahl gross", "data-k": "timer-zeit" }, "")),
     h("button", { type: "button", class: "rund", "data-k": "timer-plus", onclick: () => timerPlus(15), "aria-label": "15 Sekunden mehr" }, "+15"),
     h("button", { type: "button", class: "rund text", "data-k": "timer-weg", onclick: () => { stoppeTimer(); render(); } }, "Weiter"),
     (() => { const n = naechsterSatz(); return n ? h("span", { class: "timer-naechst", "data-k": "timer-naechst" }, h("span", { class: "tn-name" }, "Als Nächstes: ", h("b", null, n.name)), n.wert ? h("b", { class: "tn-wert" }, " · " + n.wert) : null) : null; })()); // ab 3.43; ab 3.159 wird nur der Name gekürzt, nie Gewicht und Wiederholungen
@@ -553,13 +565,12 @@ function uebungKarte(x, xi, dran) {
       const a = S.aktiv.uebungen, j = a.findIndex((y, k) => k > xi && y.ss === x.ss), p = j >= 0 ? j : a.findIndex((y, k) => k !== xi && y.ss === x.ss), el = document.querySelector('[data-k="ue-' + p + '"]');
       if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("zeigen"); void el.offsetWidth; el.classList.add("zeigen"); } } },
       ic("rechts"), "Supersatz mit " + S.aktiv.uebungen.filter((y) => y !== x && y.ss === x.ss).map((y) => uebung(y.u).name).join(", ")) : null,
-    h("div", { class: "zeile ue-kopf", onpointerdown: (e) => sortierWarten(e, xi) }, daumen(x.u), /* ab 3.111: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x).replace("Wiederholungen", "Wdh"))),
+    h("div", { class: "zeile ue-kopf", onpointerdown: (e) => sortierWarten(e, xi) }, soGehtsBild(x.u, xi), /* ab 3.111: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x).replace("Wiederholungen", "Wdh"))),
       h("button", { type: "button", class: "text-knopf klein", "data-k": "ue-menue-" + xi, "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uemenue", xi }; render(); } }, ic("punkte"))),
     // ab 3.161 (Fabians Dauerauftrag: weniger Scrollen): Variante, Notiz und Tipp in einer Zeile statt untereinander
     h("div", { class: "ue-werkzeug", "data-k": "werkzeug-" + xi },
       variantenAuswahl(u, (id) => { tauschWahl(xi, id); render(); }, "varianten-" + xi) /* ab 3.232: wie der Tausch, fertige Sätze nicht still umbenennen */,
       notizVon(x.u).trim() ? null : notizKnopf(x.u, "notiz-" + xi + "-knopf"),
-      soGehtsKnopf(x, xi), // ab 3.257
       emp ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-label": tipp ? "Tipp schließen" : "Tipp zeigen", "aria-expanded": tipp ? "true" : "false", onclick: () => tippUm(!tipp) }, ic("pfeil"), h("span", null, "Tipp")) : null), // ab 3.127: Tipp standardmäßig eingeklappt
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : notizVon(x.u).trim() ? notizStreifen(x.u, "notiz-" + xi + "-knopf") : null,
     // ab 3.218: dieselbe Zählregel nur an der ersten Übung, für die sie gilt
@@ -572,11 +583,11 @@ function uebungKarte(x, xi, dran) {
       x.saetze.map((s, si) => { const z = satzZeile(x, xi, s, si); if (dran && dran.xi === xi && dran.si === si) z.classList.add("dran"); return z; })),
     h("div", { class: "zeile" }, knopf([ic("plus"), "Satz"], () => satzDazu(xi), "satz-dazu-" + xi, "klein zweit dehn")));
 }
-// ab 3.257: Wer eine Übung noch nicht kennt, sieht Bild und Anleitung, ohne das Training zu verlassen (vorher nur über den unauffälligen Namen).
-// Nach drei Trainings mit der Übung verschwindet der Knopf wieder.
-function soGehtsKnopf(x, xi) {
-  if (!(KATALOG[x.u] || UEBUNGEN[x.u]) || S.db.uebungen[x.u] || trainingsNeu().filter((tr) => tr.uebungen.some((y) => y.u === x.u)).length >= 3) return null;
-  return h("button", { type: "button", class: "text-knopf klein so-gehts", "data-k": "so-gehts-" + xi, "aria-label": "So geht's: " + uebung(x.u).name, onclick: () => { S.dialog = { art: "sogehts", uid: x.u }; render(); } }, "So geht's");
+// ab 3.257: Bild und Anleitung als Fenster, ohne das Training zu verlassen. Seit 3.265 nur über das Bild (Fabian: ein Knopf „So geht's“ daneben war doppelt);
+// ohne Bild steht dort die Hantel und öffnet die Anleitung.
+function soGehtsBild(uid, xi) {
+  if (!(KATALOG[uid] || UEBUNGEN[uid] || bildVon(uid))) return daumen(uid);
+  return h("button", { type: "button", class: "daumen-knopf", "data-k": "so-gehts-" + xi, "aria-label": "So geht's: " + uebung(uid).name, onclick: () => { S.dialog = { art: "sogehts", uid }; render(); } }, daumen(uid));
 }
 // ab 3.111: Spaltenkopf „kg“ ist zugleich der Umschalter kg/lb dieser Übung (dezent, nur wer es braucht tippt darauf)
 function lbKnopf(u, plus) {
@@ -610,13 +621,13 @@ function satzZeile(x, xi, s, si) {
     v.hoch && !s.ok ? h("span", { class: "hoch-marke", "data-k": "hoch-" + xi + "-" + si }, "Satz davor mit viel Luft: jetzt etwas schwerer") : null, /* ab 3.91 */
     !s.ok && standardBereich(x.u).einheit !== "wdh" ? stoppuhrKnopf(xi, si) : null,
     S.db.einst.plusMinus && !s.ok && !ohneKg && standardBereich(x.u).einheit === "wdh" ? gewichtSchritte(x, xi, s, si, v) : null, /* ab 3.119 */
-    S.rirFrage && S.rirFrage.xi === xi && S.rirFrage.si === si && s.ok ? reserveFrage(xi, si, "") : null);
+    S.rirFrage && S.rirFrage.xi === xi && S.rirFrage.si === si && s.ok ? reserveFrage(xi, si) : null);
 }
 
-/* ab 3.91; ab 3.159 Erklärung nur am Anfang; ab 3.260 auch in der großen Uhr */
-function reserveFrage(xi, si, vor) {
-  return h("div", { class: "reserve", "data-k": vor + "reserve-" + xi + "-" + si }, h("span", { class: "dehn stapel eng" }, h("span", null, "Wie viele Wiederholungen wären noch gegangen?"), trainingsNeu().length < 3 ? h("span", { class: "mini leise" }, "Steuert das Gewicht für den nächsten Satz und das nächste Training.") : null),
-    h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": vor + "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : r === 1 ? "1 Wiederholung übrig" : r + " Wiederholungen übrig", onclick: () => reserveSetzen(xi, si, r) }, r === 0 ? [h("span", null, "0"), h("small", null, "Versagen")] : r === 4 ? "4+" : String(r)))));
+/* ab 3.91; ab 3.159 Erklärung nur am Anfang */
+function reserveFrage(xi, si) {
+  return h("div", { class: "reserve", "data-k": "reserve-" + xi + "-" + si }, h("span", { class: "dehn stapel eng" }, h("span", null, "Wie viele Wiederholungen wären noch gegangen?"), trainingsNeu().length < 3 ? h("span", { class: "mini leise" }, "Steuert das Gewicht für den nächsten Satz und das nächste Training.") : null),
+    h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : r === 1 ? "1 Wiederholung übrig" : r + " Wiederholungen übrig", onclick: () => reserveSetzen(xi, si, r) }, r === 0 ? [h("span", null, "0"), h("small", null, "Versagen")] : r === 4 ? "4+" : String(r)))));
 }
 function stoppuhrKnopf(xi, si) {
   const l = S.aktiv.stoppuhr, laeuft = l && l.xi === xi && l.si === si, andere = l && !laeuft;

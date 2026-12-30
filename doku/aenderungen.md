@@ -1,5 +1,18 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.265.0 (30.12.2026): „So geht's“ nur noch über das Bild (Fabian: doppelt)
+Der Knopf „So geht's“ im Training ist weg. Ein Tipp auf das Bild der Übung zeigt Bild und Anleitung zusammen, bei Übungen ohne Bild die Hantel an derselben Stelle. Langdruck auf das Bild sortiert weiter um.
+
+## 3.264.0 (30.12.2026): Große Uhr nur bei Übungen auf Zeit
+Fabian: die große Uhr nur bei Plank und anderen Ausdauerübungen, nicht als Pause; oben verwischt das iPhone; sie sah grob aus.
+- Die Satzpause ist wieder nur die kleine Leiste.
+- Die Stoppuhr ist feiner gezeichnet (dünner Kranz, schmale Ziffern, ein Knopf) und fängt tiefer an; „Training ansehen“ steht unten.
+
+## 3.263.0 (30.12.2026): Kein „Kopieren / Übersetzen“ beim Gedrückthalten
+- Menüs und Fenster gleiten weich auf und wieder zu; Menü nach langem Drücken feiner. Mit „Bewegung reduzieren“ ohne Animation.
+
+Fabian (iPhone): über unserem Menü ging manchmal das iOS-Menü auf. Jetzt ist außerhalb von Feldern und geschriebenen Texten nichts markierbar, beim Halten und bei offenem Menü gar nichts.
+
 ## 3.262.0 (30.12.2026): Keine Lücke mehr über der Tastatur
 Fabian: „Dann entsteht auf einmal eine Lücke zwischen der Tastatur und Ding“, Vorbild Instagram.
 - Kommentare, KI, Übungssuche und alle anderen Fenster mit Eingabefeld sitzen direkt auf der Tastatur. Vorher blieb der Platz für den Home-Strich stehen (44 px unter dem Kommentarfeld).
