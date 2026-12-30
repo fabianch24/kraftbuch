@@ -44,7 +44,7 @@
    --kopf-ab ist dieser Abstand: für jede Seite, jeden festen Kopf und jedes bildschirmhohe Fenster diesen Wert nehmen, nie nur env(safe-area-inset-top). */
 :root { --rand-oben: env(safe-area-inset-top, 0px); --kopf-ab: max(14px, min(2 * var(--rand-oben), var(--rand-oben) + 36px)); }
 body::before { height: var(--rand-oben); background: var(--papier); }
-.seite { padding-top: var(--kopf-ab); } .seite > .kopf:first-child { padding-top: max(2px, 10px - var(--rand-oben)); }
+.seite { padding-top: var(--kopf-ab); } .seite > .kopf:first-child:not(.training-kopf, .kraft-block) { padding-top: max(2px, 10px - var(--rand-oben)); }
 .seite.im-training { padding-top: 0; } .im-training > .training-kopf { padding-top: max(24px, var(--kopf-ab)); }
 .hinweis { top: var(--kopf-ab); } .sortier { padding-top: var(--kopf-ab); }
 @media (min-width: 1000px) and (min-height: 600px) { .seite { padding-top: max(24px, var(--kopf-ab)); } .seite.im-training { padding-top: 14px; } }

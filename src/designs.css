@@ -107,6 +107,7 @@
 :root[data-design="kraft"][data-farbe="gruen"] { --block: #1D7A3A !important; } :root[data-design="kraft"][data-farbe="tuerkis"] { --block: #007282 !important; } :root[data-design="kraft"][data-farbe="grafit"] { --block: #3A3A44 !important; }
 :root[data-design="kraft"] :is(h1, h2, h3, .gross-titel, .titel-eingabe) { font-family: var(--font-titel); font-weight: 750; letter-spacing: -.015em; }
 :root[data-design="kraft"] h1 { font-size: 2.75rem; line-height: .94; } :root[data-design="kraft"] h2, :root[data-design="kraft"] .gross-titel { font-size: 1.5rem; line-height: 1.05; } :root[data-design="kraft"] h3 { font-size: 1.3125rem; line-height: 1.06; }
+:root[data-design="kraft"] .seite > .kopf:first-child:not(.training-kopf, .kraft-block) { padding-top: 7px; }
 :root[data-design="kraft"] .titel-klein { font-size: 1.875rem; }
 :root[data-design="kraft"] .karte, :root[data-design="kraft"] .kachel { border: 0; border-radius: 22px; } :root[data-design="kraft"] .kachel { padding-left: 18px; } :root[data-design="kraft"] .kachel::after { display: none; } :root[data-design="kraft"] .kennzahl { box-shadow: none; border-radius: 20px; }
 :root[data-design="kraft"] .kennzahl .zahl, :root[data-design="kraft"] .kennzahl strong { font-family: var(--font-titel); font-weight: 800; }
