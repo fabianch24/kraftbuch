@@ -1360,7 +1360,7 @@ function importReparatur() {
 // ab 3.111 (Fabian: „Wenn man lange auf eine Übung drückt, sollen alle Übungen klein werden wie bei Strong und man schiebt sie an die Stelle“):
 // Langdruck auf den Kopf einer Übungskarte öffnet eine kompakte Liste (Bild und Name), die gedrückte Übung hängt am Finger, Loslassen übernimmt die Reihenfolge.
 function sortierWarten(e, xi) {
-  if (S.aktiv == null || S.aktiv.uebungen.length < 2 || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button:not(.link), input, textarea, a")) return;
+  if (S.aktiv == null || S.aktiv.uebungen.length < 2 || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button:not(.link):not(.daumen-knopf), input, textarea, a")) return; /* ab 3.263: Langdruck auf dem Bild sortiert weiter */
   const x0 = e.clientX, y0 = e.clientY, id = e.pointerId; let fertig = false;
   const weg = () => { fertig = true; clearTimeout(t); document.removeEventListener("pointermove", bew); document.removeEventListener("pointerup", weg); document.removeEventListener("pointercancel", weg); };
   const bew = (ev) => { if (ev.pointerId === id && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 9) weg(); };
