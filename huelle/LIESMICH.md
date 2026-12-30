@@ -54,7 +54,7 @@ Für den Store unterschreiben: `KB_KEYSTORE` (Pfad), `KB_KEYSTORE_PASSWORT`, `KB
 - Tippen, Sperren und Entsperren übernimmt `pruefung/finger/` (ein XCUITest). Nur auf einem echten iPhone prüfbar: Ton und Vibration, ob iOS der App das Sperren meldet (der Simulator hat keinen Code, dort sagt es der Test selbst), Teilen-Menü, Wischen.
 
 ## Auf dem eigenen iPhone ausprobieren
-`.github/workflows/iphone-geraet.yml` baut eine unsignierte `kraftbuch.ipa` (Artefakt „kraftbuch-ipa“). Aufgespielt wird sie am Windows-PC mit Sideloadly und kostenloser Apple-ID: läuft 7 Tage, danach neu aufspielen (Daten bleiben, wenn man nicht löscht). App-Erweiterungen nicht entfernen, sonst fehlt die Pausenuhr. Ohne Konto-Anmeldung.
+`.github/workflows/iphone-geraet.yml` baut eine unsignierte `kraftbuch.ipa` (Artefakt „kraftbuch-ipa“, 7 Tage). Neu bauen: die Workflow-Datei auf dem Hüllen-Zweig ändern und pushen. Aufgespielt wird sie am Windows-PC mit Sideloadly und kostenloser Apple-ID: läuft 7 Tage, danach neu aufspielen (Daten bleiben, wenn man nicht löscht). App-Erweiterungen nicht entfernen, sonst fehlt die Pausenuhr. Ohne Konto-Anmeldung.
 
 ## Pausenuhr auf dem iPhone
 Live-Aktivität ohne Push-Server. iOS hält die App im Hintergrund bald an, dann kann sie nichts mehr wegräumen. Darum zwei Wege:

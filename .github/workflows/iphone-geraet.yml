@@ -2,7 +2,7 @@
 name: iPhone-Testdatei
 on:
   push:
-    branches: [claude/project-thread-0n27ra]
+    branches: [claude/project-thread-0n27ra, claude/project-thread-pd430k]
     paths: [".github/workflows/iphone-geraet.yml"]
   workflow_dispatch:
 permissions:
