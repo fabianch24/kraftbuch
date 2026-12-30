@@ -1,4 +1,4 @@
-// Uhr über den ganzen Bildschirm (ab 3.260, ab 3.263 nur bei Übungen auf Zeit): klein und wieder groß, Satzpause bleibt klein,
+// Uhr über den ganzen Bildschirm (ab 3.260, ab 3.264 nur bei Übungen auf Zeit): klein und wieder groß, Satzpause bleibt klein,
 // Handy, kleines Handy, quer, Tablet, PC. Aufruf: node tests/vollbild_test.js (nach python3 bauen.py), Bilder mit BILDER=ordner
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const WURZEL = path.join(__dirname, '..', 'website');
