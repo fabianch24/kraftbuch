@@ -5,7 +5,12 @@ Fabian: mehrere Designs in den Einstellungen, unabhängig von der Farbe, zum Bei
 - Einstellungen, „Sprache und Aussehen“: Klassisch (wie bisher, bleibt voreingestellt), Edel (Vorschlag von Gemini: Gold, feine Linien, Zifferblatt), Kraft (große Farbfläche, riesige Schrift), Stimmung (Farbschimmer, Woche als Kreis). Startseite und Training sind je Design anders aufgebaut, alles andere übernimmt Schrift, Formen und Farben.
 - Jedes Design merkt sich seine eigene Farbe, „Original“ ist die aus dem Entwurf. Alle gibt es hell und dunkel.
 - Schriften liegen in der App, nichts kommt von Google. Geladen wird nur, was das gewählte Design braucht.
-- „Neu im Kraftbuch“ nennt die Neuerungen seit 3.257.
+- „Neu im Kraftbuch“ nennt die Neuerungen seit 3.259.
+
+## 3.260.0 (30.12.2026): Uhr über den ganzen Bildschirm
+Fabian: „wenn man gerade bei einer Übung ist, soll man dann wirklich nur das sehen“.
+- Satzpause und Stoppuhr füllen den Bildschirm, im Aussehen des Gemini-Entwurfs (dunkel, Gold, Strichkranz), mit Übung, −15/+15/Weiter, Reserve-Frage und „Als Nächstes“.
+- „Training ansehen“ macht daraus wieder die kleine Leiste; Antippen der Leiste (oder „Uhr groß zeigen“ bei der Stoppuhr) macht sie groß.
 
 ## 3.259.0 (30.12.2026): Lange drücken wie in einer App
 Fabian: mit langem Drücken soll viel mehr gehen, das Kraftbuch fühlt sich noch zu sehr nach Internetseite an.

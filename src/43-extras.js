@@ -430,12 +430,12 @@ function wochenRangliste() {
       h("span", { class: "rang-wert zahl" }, String(x.saetze), h("small", null, x.woche === 1 ? "1 Training" : x.woche + " Trainings")))));
 }
 
-// „Neu im Kraftbuch“ (ab 3.50): einmalige Karte auf der Startseite mit Neuerungen (ab 3.261: seit 3.257). Bei neuem Stand Liste UND stand ändern, jeden Weg in der App nachprüfen. Weg mit „Verstanden“
+// „Neu im Kraftbuch“ (ab 3.50): einmalige Karte auf der Startseite mit Neuerungen (ab 3.261: seit 3.259). Bei neuem Stand Liste UND stand ändern, jeden Weg in der App nachprüfen. Weg mit „Verstanden“
 // (einst.neuGesehen, geht auf andere Geräte mit). Wer das Kraftbuch neu anfängt (noch kein Training), sieht sie nicht.
 function neuKarte() {
   const E = S.db.einst, stand = "3.261"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand) return null;
   if (!trainingsNeu().length) { ls.set("kb-neu-gesehen", stand); return null; } /* ab 3.159: wer gerade anfängt, sieht auch nach dem ersten Training keine alten Neuigkeiten */
-  /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */   const punkte = [["stern", "Vier Designs zur Auswahl", "Einstellungen, „Sprache und Aussehen“"], ["punkte", "Lange drücken öffnet ein Menü", "bei Vorlagen, Sätzen, Übungen und den Reitern unten"], ["buch", "„So geht's“ im Training", "Bild und Anleitung bei Übungen, die du noch nicht gut kennst"]];
+  /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */   const punkte = [["stern", "Vier Designs zur Auswahl", "Einstellungen, „Sprache und Aussehen“"], ["punkte", "Lange drücken öffnet ein Menü", "bei Vorlagen, Sätzen, Übungen und den Reitern unten"], ["uhr", "Pausenuhr über den ganzen Bildschirm", "antippen macht sie klein und wieder groß"]];
   return h("section", { class: "karte stapel neu-karte", "data-k": "neu-karte" }, h("div", { class: "zeile" }, h("span", { class: "neu-marke" }, "Neu"), h("h2", { class: "dehn" }, "Neu im Kraftbuch")),
     h("ul", { class: "neu-liste" }, (S.neuAlle ? punkte : punkte.slice(0, 3)).map(([i, t, z]) => h("li", null, h("span", { class: "neu-symbol" }, ic(i)), h("span", { class: "stapel eng" }, h("strong", null, t), h("span", { class: "klein leise" }, z))))),
     S.neuAlle || punkte.length <= 3 ? null : h("button", { type: "button", class: "text-knopf klein links", "data-k": "neu-alle", onclick: () => { S.neuAlle = true; render(); } }, "Und " + (punkte.length - 3) + " weitere zeigen"), /* ab 3.69 kompakt */

@@ -62,12 +62,13 @@ async function beenden(p) { await p.click(k('beenden')); await p.click(k('beende
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
 const NEBENTESTS = [
+  ['vollbild_test', [], 'Uhr über den ganzen Bildschirm'], // ab 3.260
   ['wischen_test', [], 'Zurückwischen'], // ab 3.243
   ['empfang_test', [], 'ohne und mit totem Netz im Gym'], // ab 3.228
   ['ankommen_test', [], 'Ankommen über einen Link'], // ab 3.225
   ['eigennamen_test', [], 'eigene Namen auf Englisch'], // ab 3.223
   ['rueckgaengig_test', [], 'Gelöschtes zurückholen'], // ab 3.220
-  ['halten_test', [], 'Lange drücken'], // ab 3.259
+  ['halten_test', [], 'Lange drücken'], // ab 3.260
   ['eintragen_test', [], 'Sätze eintragen ohne Wischen'], // ab 3.209
   ['sonderfaelle_test', [], 'Supersatz, Dropsatz, Stoppuhr, Tauschen'], // ab 3.217
   ['loeschen_test', [], 'Alle Sätze einer Übung löschen'], // ab 3.245

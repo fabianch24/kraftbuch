@@ -485,6 +485,7 @@ function textSetzen(el, t) { if (el.textContent !== t) el.textContent = t; }
 function zeichneUhren() {
   const t = document.querySelector("[data-k=timer-zeit]"); if (t && S.timer) { textSetzen(t, S.timer.fertig ? enText("Weiter geht's") : uhr((S.timer.ende - jetzt()) / 1000)); const b = document.querySelector(".timer-balken i"), w = "scaleX(" + Math.max(0, Math.min(1, Math.ceil((S.timer.ende - jetzt()) / 1000) * 1000 / S.timer.dauer)).toFixed(3) + ")"; if (b && b.style.transform !== w) b.style.transform = w; }
   if (S.aktiv) for (const el of document.querySelectorAll("[data-k=dauer]")) textSetzen(el, uhr((jetzt() - S.aktiv.start) / 1000));
+  vollZeichnen(); // ab 3.260
   const su = document.querySelector("[data-k=stoppuhr-zeit]"); if (su && S.aktiv && S.aktiv.stoppuhr) textSetzen(su, uhr((jetzt() - S.aktiv.stoppuhr.start) / 1000));
 }
 let audio = null;
