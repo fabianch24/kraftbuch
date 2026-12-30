@@ -49,3 +49,4 @@ body::before { display: none; }
 .seite.im-training { padding-top: 0; } .im-training > .training-kopf { padding-top: max(24px, min(2 * var(--rand-oben), var(--rand-oben) + 34px)); }
 .hinweis { top: var(--kopf-ab); } .sortier { padding-top: var(--kopf-ab); }
 @media (min-width: 1000px) and (min-height: 600px) { .seite { padding-top: max(24px, var(--kopf-ab)); } .seite.im-training { padding-top: 14px; } }
+@media (max-width: 699px) { .dialog { --blatt-max: calc(100dvh - var(--rand-oben) - 24px); } .tastatur .dialog.ki-blatt { height: min(var(--ki-h) + var(--tast, 0px), 100dvh - var(--rand-oben) - 24px); } }

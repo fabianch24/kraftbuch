@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.264.0 (30.12.2026): Oben nichts mehr verschwommen, feineres Aussehen, Schalter wie am iPhone
+Fabian: „oben blurrt iPhone die Seite ein bisschen“, „sieht ein bisschen grob manchmal aus“, „dass das Abhaken so aussieht wie beim iPhone, wie in den Einstellungen“.
+- Auf allen Seiten und in allen Fenstern beginnt der Text unter dem Bereich, den iOS ab Version 26 weichzeichnet. Der Kopf im Training stand am Anfang zu tief und beim Scrollen im verwischten Bereich, beides behoben.
+- Alle vier Designs feiner: Haarlinien statt Rahmen, leichtere Schrift in Knöpfen und Reitern, ruhigere Zahlenfelder, KI-Knopf nicht mehr als heller Fleck im Dunkeln, Eingabefelder mit weichem Schein statt doppeltem Rahmen. „Kraft“ mit deutlich kleinerer Riesenschrift.
+- Ein- und Ausschalten überall als Schalter wie in den iPhone-Einstellungen, der Knopf gleitet und dehnt sich dabei. „Karten anzeigen“ ist nach Startseite, Fortschritt und Freunde geordnet.
+
 ## 3.262.0 (30.12.2026): Keine Lücke mehr über der Tastatur
 Fabian: „Dann entsteht auf einmal eine Lücke zwischen der Tastatur und Ding“, Vorbild Instagram.
 - Kommentare, KI, Übungssuche und alle anderen Fenster mit Eingabefeld sitzen direkt auf der Tastatur. Vorher blieb der Platz für den Home-Strich stehen (44 px unter dem Kommentarfeld).

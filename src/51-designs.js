@@ -89,3 +89,15 @@ function designSchritte(A) {
   return h("div", { class: "schritte", "aria-hidden": "true" }, j >= 0 ? h("span", { class: "schritt-text" }, zwei("Übung " + (j + 1) + " von " + A.uebungen.length, "Exercise " + (j + 1) + " of " + A.uebungen.length)) : null,
     h("span", { class: "schritt-striche" }, A.uebungen.map((x, i) => h("i", { class: i === j ? "jetzt" : x.saetze.length && x.saetze.every((s) => s.ok) ? "fertig" : "" }))));
 }
+
+// ab 3.264: Der Streifen unter der Statusleiste (#oben, fein.css) hat die Farbe des Seitengrunds, im Design „Kraft“ oben auf der Startseite die der Farbfläche.
+// iOS liest die Farbe nur neu, wenn das feste Element neu dazukommt, darum bei jedem Wechsel austauschen statt umfärben.
+let obenWar = "";
+function obenFarbe() {
+  const o = document.getElementById("oben"), b = document.querySelector(".kraft-block"); if (!o) return;
+  document.body.classList.toggle("runter", !!b && b.getBoundingClientRect().bottom < o.offsetHeight);
+  const f = getComputedStyle(o).backgroundColor; if (f === obenWar) return;
+  if (obenWar) o.replaceWith(o.cloneNode()); obenWar = f;
+}
+window.addEventListener("scroll", () => { if (document.querySelector(".kraft-block")) obenFarbe(); }, { passive: true });
+if (window.matchMedia) { const m = matchMedia("(prefers-color-scheme: dark)"); if (m.addEventListener) m.addEventListener("change", () => setTimeout(obenFarbe, 60)); }
