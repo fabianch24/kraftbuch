@@ -1,5 +1,13 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.257.0 (29.12.2026): „So geht's“ im Training
+Für Neue im Januar: Jede Übung, die man noch keine dreimal trainiert hat, hat im Training den Knopf „So geht's“. Er zeigt Bild und Anleitung über dem Training. Vorher führte nur der unauffällige Übungsname dorthin.
+
+## 3.256.0 (29.12.2026): Eigene Zustimmung für Gesundheitswerte
+- Gewicht, Zielgewicht, Körpermaße, Werte aus Apple Health und Läufe mit Puls gehen nur mit eigener Zustimmung online. Die App fragt einmal, beim ersten Eintrag oder beim Öffnen, wenn schon Werte da sind; nie im Training.
+- Ohne Zustimmung bleiben neue Werte auf dem Gerät, alles andere wird wie bisher abgeglichen. Was schon online ist, bleibt, bis man es löscht. Ein- und ausschalten unter Einstellungen, „Datenschutz und Regeln“; die Antwort gilt für das Konto auf allen Geräten.
+- Datenschutzseite deutsch und englisch dazu ergänzt, auch wer Kommentare und „Stark“ sieht (tests/gesund_test.js).
+
 ## 3.255.0 (28.12.2026): KI ohne Gemini
 - Kostenloses Gemini ist für Nutzer in der EU nicht erlaubt. Essensfotos gehen jetzt an Cloudflare (Ersatz Groq), Fragen und Pläne an Groq oder Cloudflare. Gemini läuft nur noch mit `KI_GEMINI=an` (ki/kern.mjs).
 - Vor dem nächsten Essensfoto fragt die App neu um Zustimmung, weil sich der Empfänger ändert. Datenschutzseite angepasst.

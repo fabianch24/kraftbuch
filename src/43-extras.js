@@ -222,7 +222,7 @@ function masseSpeichern(werte) {
   if (!Object.keys(masse).length) { S.hinweis = "Trag mindestens ein Maß zwischen 10 und 250 cm ein."; return render(); }
   const d = new Date(); d.setHours(12, 0, 0, 0); const id = "mass-" + tagSchluessel(d), alt = S.db.koerper[id];
   S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), masse: { ...((alt && !alt.weg && alt.masse) || {}), ...masse } };
-  S.masseAuf = false; S.masseWerte = null; sichern(); S.hinweis = "Maße für heute gespeichert."; render();
+  S.masseAuf = false; S.masseWerte = null; sichern(); S.hinweis = "Maße für heute gespeichert."; render(); gesundFragen();
 }
 // Einzelne Messungen ansehen und löschen (ab 3.190: ein Tippfehler von gestern verfälschte Kurve und Vergleich für immer)
 function koerperWeg(id) { const e = S.db.koerper[id]; if (!e) return; wegMitRueck("koerper", id, { datum: e.datum }, "Eintrag gelöscht."); sichern(); render(); }
@@ -730,7 +730,7 @@ function gewichtTempoTeil(kg) {
 function gewichtZielEingabe(ziel) {
   if (!S.gewichtZielAuf) return h("button", { type: "button", class: "text-knopf klein links", "data-k": "gewicht-ziel-auf", onclick: () => { S.gewichtZielAuf = true; render(); } }, ziel ? "Zielgewicht ändern" : "Zielgewicht festlegen");
   const f = h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "gewicht-ziel", placeholder: ziel ? kgText(ziel) : "kg", "aria-label": "Zielgewicht in kg" });
-  const setzen = (w) => { const E = S.db.einst; E.gewichtZiel = w; E.t = jetzt(); S.gewichtZielAuf = false; sichern(); render(); };
+  const setzen = (w) => { const E = S.db.einst; E.gewichtZiel = w; E.t = jetzt(); S.gewichtZielAuf = false; sichern(); render(); gesundFragen(); };
   return h("div", { class: "zeile" }, f, knopf("Speichern", () => { const z = zahl(f.value); if (!(z >= 30 && z <= 250)) { S.hinweis = "Trag ein Ziel zwischen 30 und 250 kg ein."; return render(); } setzen(Math.round(z * 10) / 10); }, "gewicht-ziel-ok", "klein haupt"),
     ziel ? knopf("Entfernen", () => setzen(null), "gewicht-ziel-weg", "klein text-knopf") : null);
 }

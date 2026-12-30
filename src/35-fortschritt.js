@@ -78,7 +78,7 @@ const gewichte = () => lebend(S.db.koerper || {}).filter((e) => e.kg > 0).sort((
 function gewichtEintragen(wert) {
   const kg = zahl(wert); if (!(kg >= 20 && kg <= 400)) { S.hinweis = "Bitte ein Gewicht zwischen 20 und 400 kg eintragen."; return render(); }
   const d = new Date(); d.setHours(12, 0, 0, 0); const id = "kg-" + tagSchluessel(d);
-  S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), kg }; sichern(); S.hinweis = kgText(kg) + " kg für heute eingetragen."; render();
+  S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), kg }; sichern(); S.hinweis = kgText(kg) + " kg für heute eingetragen."; render(); gesundFragen();
 }
 function gewichtKurve(daten) {
   const B = breit() ? diagrammBreite() : 340, H = breit() ? Math.round(B * 0.44) : 150, l = 40, r = 12, o = 12, u = 24, werte = daten.flatMap((d) => [d.kg, d.trend]), min = Math.min(...werte) - 0.5, max = Math.max(...werte) + 0.5, t0 = daten[0].datum, t1 = daten[daten.length - 1].datum;
@@ -240,7 +240,7 @@ function fsKoerper() {
       kg.length >= 2 ? gewichtKurve(kg.slice(-60)) : null,
       gewichtTempoTeil(kg), // ab 3.59
       h("div", { class: "zeile" }, eingabe, knopf("Eintragen", () => gewichtEintragen(eingabe.value), "gewicht-eintragen", "klein haupt")),
-      koerperEintraege("gewicht", gewichte(), (e) => kgText(e.kg) + " kg" + (e.hc ? " · Health Connect" : ""))),
+      koerperEintraege("gewicht", gewichte(), (e) => kgText(e.kg) + " kg" + (e.hc ? " · Health Connect" : "")), gesundZeile()),
     [masseTeil(), // ab 3.38
     bilderTeil(), // ab 3.51
     healthTeil()])]; // ab 3.115

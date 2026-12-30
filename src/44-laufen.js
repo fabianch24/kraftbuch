@@ -45,7 +45,7 @@ function laufSpeichern() {
   if (!(laufKm(l) > 0) && !(laufSek(l) > 0)) { S.hinweis = "Trag mindestens die Strecke oder die Zeit ein."; return render(); }
   const d = new Date((f.datum || tagSchluessel(new Date())) + "T12:00:00"); if (isNaN(d)) { S.hinweis = "Das Datum passt nicht."; return render(); }
   const id = f.id || "lauf-" + Date.now(); S.db.koerper[id] = { id, t: jetzt(), datum: d.getTime(), lauf: l };
-  S.laufForm = null; S.laufAuf = false; S.laufOffen = id; sichern(); S.hinweis = "Lauf gespeichert."; render();
+  S.laufForm = null; S.laufAuf = false; S.laufOffen = id; sichern(); S.hinweis = "Lauf gespeichert."; render(); gesundFragen();
 }
 function laufLoeschen(id) { wegMitRueck("koerper", id, {}, beitragDa(id) ? zwei("Lauf gelöscht. Der Beitrag im Feed bleibt.", "Run deleted. The feed post stays.") : "Lauf gelöscht.", () => { S.laufOffen = id; }); S.laufOffen = null; sichern(); render(); }
 // Intervalle erzeugen: n × (Belastung, Pause), wie bei der Uhr eingestellt; die Zeiten lassen sich danach einzeln anpassen
@@ -141,7 +141,7 @@ function viewLaufen() {
     S.laufAuf ? laufFormTeil() : h("section", { class: "karte stapel", "data-k": "lauf-start" }, liste.length ? [laufStatistik(liste), laufZusammen(liste), laufTrend(liste)] : h("p", { class: "klein leise" }, "Trag Läufe von deiner Uhr ein: Dauerläufe, Intervalle, Tempoläufe. Hier siehst du dann Kilometer pro Woche, dein Tempo und jede Runde."),
       knopf([ic("plus"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; render(); }, "lauf-neu", "haupt breit")),
     liste.length ? h("section", { class: "karte stapel", "data-k": "lauf-liste" }, h("h2", null, "Deine Läufe"), h("ul", { class: "verlauf-liste" }, liste.slice(0, S.laufMehr || 20).map(laufZeile)),
-      liste.length > (S.laufMehr || 20) ? knopf("Mehr zeigen", () => { S.laufMehr = (S.laufMehr || 20) + 20; render(); }, "lauf-mehr", "klein zweit") : null) : null];
+      liste.length > (S.laufMehr || 20) ? knopf("Mehr zeigen", () => { S.laufMehr = (S.laufMehr || 20) + 20; render(); }, "lauf-mehr", "klein zweit") : null, liste.some(istGesund) ? gesundZeile() : null) : null];
 }
 function laufenKarte() { // Fortschritt: kurze Übersicht und Weg in die Ansicht, nur mit aktiviertem Zusatz
   if (!laufenAn()) return null; const liste = laufListe(), w = laufWochen(liste), diese = w[7];
