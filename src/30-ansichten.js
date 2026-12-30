@@ -81,7 +81,7 @@ function zeige(ansicht, para, o) {
   S.richtung = S.ohneAuftritt ? "wisch" : o.zurueck ? "zurueck" : vor ? "vor" : "reiter";
   S.ansicht = ansicht; S.para = para || {}; S.dialog = null; S.neuAnsicht = !o.still; S.zielBearbeiten = false; merkeAnsicht(); render(); scrollZu(y || 0); posMerken();
 }
-// ab 3.262 (Fabian: „ein bisschen animierter“): Ein geschlossenes Fenster gleitet weg statt zu verschwinden. Die alte Fassung bleibt kurz als Abbild
+// ab 3.263 (Fabian: „ein bisschen animierter“): Ein geschlossenes Fenster gleitet weg statt zu verschwinden. Die alte Fassung bleibt kurz als Abbild
 // liegen, ohne data-k und Rollen, damit nichts sie anfasst oder vorliest.
 function fensterWeg(el) {
   if (!document.documentElement.classList.contains("bewegt") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -298,7 +298,7 @@ function zeichnen() {
   if (dlg) for (const t of neu) if (t !== dlg && t.tagName !== undefined && !t.classList.contains("hinweis")) t.inert = true; // ab 3.193: hinter dem Fenster nichts anwählbar
   if (voll) for (const t of neu) if (t !== voll) t.inert = true;
   const altDlg = $app.querySelector(".dialog-hg"), geist = document.querySelector(".dialog-geist");
-  if (dlg && dialogNeu && (altDlg || geist)) dlg.classList.add("nach"); // ab 3.262: Fenster folgt auf Fenster, der Hintergrund blendet nicht neu ein
+  if (dlg && dialogNeu && (altDlg || geist)) dlg.classList.add("nach"); // ab 3.263: Fenster folgt auf Fenster, der Hintergrund blendet nicht neu ein
   if (dlg && geist) geist.remove();
   $app.replaceChildren(...neu);
   if (!dlg && altDlg) fensterWeg(altDlg);

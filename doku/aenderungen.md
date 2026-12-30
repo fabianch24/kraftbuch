@@ -1,9 +1,17 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.262.0 (30.12.2026): Kein „Kopieren / Übersetzen“ beim Gedrückthalten
+## 3.263.0 (30.12.2026): Kein „Kopieren / Übersetzen“ beim Gedrückthalten
 - Menüs und Fenster gleiten weich auf und wieder zu; Menü nach langem Drücken feiner. Mit „Bewegung reduzieren“ ohne Animation.
 
 Fabian (iPhone): über unserem Menü ging manchmal das iOS-Menü auf. Jetzt ist außerhalb von Feldern und geschriebenen Texten nichts markierbar, beim Halten und bei offenem Menü gar nichts.
+
+## 3.262.0 (30.12.2026): Keine Lücke mehr über der Tastatur
+Fabian: „Dann entsteht auf einmal eine Lücke zwischen der Tastatur und Ding“, Vorbild Instagram.
+- Kommentare, KI, Übungssuche und alle anderen Fenster mit Eingabefeld sitzen direkt auf der Tastatur. Vorher blieb der Platz für den Home-Strich stehen (44 px unter dem Kommentarfeld).
+- Die Fenster fahren mit der Tastatur hoch und wieder herunter, statt zu springen. Hinter der Leiste mit Pfeilen und Haken und an den runden Ecken schaut nicht mehr die Seite (oder ein Foto) durch.
+- Das KI-Fenster dockt beim Tippen unten an und schwebt danach wieder in der Mitte.
+- „Kommentare“ rutscht beim Tippen nicht mehr unter die Uhrzeit.
+- „Posten“ sendet sofort beim Antippen, auch wenn die Tastatur dabei zugeht.
 
 ## 3.261.0 (30.12.2026): Vier Designs zur Auswahl
 Fabian: mehrere Designs in den Einstellungen, unabhängig von der Farbe, zum Beispiel der Vorschlag von Gemini.

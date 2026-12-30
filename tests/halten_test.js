@@ -42,11 +42,11 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   await halte(k('art-0-0')); ok(await menue() === 'art doppelt loeschen', 'Satz: Menü (' + await menue() + ')');
   const vorherZahl = await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.length); await p.tap(k('halt-doppelt')); await p.waitForTimeout(350); const nachher = await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.length); ok(nachher === vorherZahl + 1, 'Satz verdoppelt (' + vorherZahl + ' → ' + nachher + ')');
   await halte(k('kg-0-0')); ok(!(await p.$('.aktion-liste')), 'im Gewichtsfeld geht kein Menü auf');
-  // ab 3.262: nichts markierbar (sonst „Kopieren / Übersetzen“ auf dem iPhone), Felder schon
+  // ab 3.263: nichts markierbar (sonst „Kopieren / Übersetzen“ auf dem iPhone), Felder schon
   const wahl = (s) => p.$eval(s, (e) => getComputedStyle(e).userSelect);
   ok(await wahl('body') === 'none' && await wahl(k('kg-0-0')) !== 'none', 'Seite nicht markierbar, Gewichtsfeld schon');
   await halte(k('art-0-0')); ok(await wahl('.aktion-liste') === 'none' && await p.$eval('html', (e) => !e.classList.contains('haelt')), 'Menü nicht markierbar, Halten wieder beendet'); await zu();
-  // ab 3.262: Fenster gleitet weg (Abbild ohne data-k) und ist danach fort
+  // ab 3.263: Fenster gleitet weg (Abbild ohne data-k) und ist danach fort
   await p.evaluate(() => document.documentElement.classList.add('bewegt'));
   await halte(k('art-0-0')); await p.tap(k('aktion-abbrechen')); ok(!!(await p.$('.dialog-geist')), 'Fenster gleitet weg'); ok(!(await p.$(k('aktion-abbrechen'))), 'nach Abbrechen nichts mehr anwählbar'); await p.waitForTimeout(400); ok(!(await p.$('.dialog-hg')), 'Abbild entfernt');
   ok(!fehler.length, 'keine Programmfehler ' + fehler.slice(0, 2).join(' '));

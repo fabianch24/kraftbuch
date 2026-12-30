@@ -9,7 +9,7 @@
   const vib = (ms) => { if (navigator.vibrate) navigator.vibrate(ms); };
   let lang = null, langUhr = 0, langAus = false, tipp = { el: null, t: 0 };
   const langStop = () => { clearTimeout(langUhr); if (lang) lang.el.classList.remove("drueckt"); lang = null; };
-  // ab 3.262: iOS markiert sonst nach dem Öffnen des Menüs den Text darunter. Das Ende der Berührung kommt nur am berührten Element an (die Seite ist dann neu).
+  // ab 3.263: iOS markiert sonst nach dem Öffnen des Menüs den Text darunter. Das Ende der Berührung kommt nur am berührten Element an (die Seite ist dann neu).
   const los = () => document.documentElement.classList.remove("haelt");
   const halte = (ziel) => { document.documentElement.classList.add("haelt"); const weg = () => window.getSelection && window.getSelection().removeAllRanges(); weg();
     for (const n of ["touchend", "touchcancel"]) ziel.addEventListener(n, () => setTimeout(() => { weg(); los(); }, 350), { once: true }); };
