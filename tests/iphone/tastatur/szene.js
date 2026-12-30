@@ -16,6 +16,7 @@
     const { szene, nr, modus } = await (await fetch("/stand")).json();
     for (let i = 0; i < 100 && !(window.__kb && document.querySelector("nav.tabs, main")); i++) await new Promise((f) => setTimeout(f, 100));
     await new Promise((f) => setTimeout(f, 1200));
+    const intro = document.querySelector("#intro"); if (intro) intro.remove();
     try { window.__szene(szene); } catch (e) { melde("fehler", { text: String(e && e.stack || e) }); }
     const feld = () => document.querySelector(wahl[szene]);
     for (let i = 0; i < 100 && !(feld() && (szene !== "satz" || !document.querySelector(".dialog"))); i++) await new Promise((f) => setTimeout(f, 100));

@@ -12,15 +12,22 @@ final class Finger: XCTestCase {
     func testTastatur() throws {
         continueAfterFailure = true
         let szenen = (ProcessInfo.processInfo.environment["SZENEN"] ?? "komm:neu").split(separator: ",").map { $0.split(separator: ":").map(String.init) }
-        stand(1, szenen[0])
-        XCUIDevice.shared.system.open(URL(string: "http://localhost:8090/")!)
-        warte(12)
-        bild("00-safari"); aufbau("00-safari", safari)
-        let daheim = aufHomeBildschirm()
-        print("Home-Bildschirm:", daheim)
+        // Bricht die Verbindung zum Simulator ab, startet xcodebuild den Test neu: dann ist die App schon da, und es geht mit der nächsten Szene weiter
+        let merker = aus.appendingPathComponent("fertig-bis"), schon = Int((try? String(contentsOf: merker, encoding: .utf8)) ?? "") ?? -1
+        if schon < 0 {
+            stand(1, szenen[0])
+            XCUIDevice.shared.system.open(URL(string: "http://localhost:8090/")!)
+            warte(12)
+            bild("00-safari"); aufbau("00-safari", safari)
+            let daheim = aufHomeBildschirm()
+            print("Home-Bildschirm:", daheim)
+            if daheim { try? "0".write(to: merker, atomically: true, encoding: .utf8) }
+        } else { XCUIDevice.shared.press(.home); warte(2); handy.icons["Kraftbuch"].firstMatch.tap(); warte(6) }
         for (i, s) in szenen.enumerated() {
+            if i < schon { continue }
             let nr = i + 1, name = String(format: "%02d-", nr) + s.joined(separator: "-")
             stand(nr, s)
+            if schon >= 0 || nr > 1 { try? String(i).write(to: merker, atomically: true, encoding: .utf8) }
             guard let b = bereit(nr) else { print("FEHLER keine Meldung", name); bild(name + "-haengt"); continue }
             warte(1)
             bild(name + "-zu")

@@ -34,7 +34,7 @@ python3 "$HIER/server.py" "$ALT" "$NEU" "$AUS" & SERVER=$!
       kill -INT $R; wait $R 2>/dev/null || true
     done; sleep 0.2; done ) & FILM=$!
 gut=0
-TEST_RUNNER_AUS="$AUS" TEST_RUNNER_SZENEN="${SZENEN:-komm:neu,ki:neu,wahl:neu,satz:neu}" xcodebuild -project "$HIER/Finger.xcodeproj" -scheme Finger -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath /tmp/finger test-without-building > "$AUS/finger.log" 2>&1 || gut=1
+TEST_RUNNER_AUS="$AUS" TEST_RUNNER_SZENEN="${SZENEN:-komm:neu,ki:neu,wahl:neu,satz:neu}" xcodebuild -project "$HIER/Finger.xcodeproj" -scheme Finger -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath /tmp/finger -retry-tests-on-failure -test-iterations 5 test-without-building > "$AUS/finger.log" 2>&1 || gut=1
 touch "$AUS/ende"; sleep 2; kill $SERVER $FILM 2>/dev/null || true
 grep -E "^(Home|FEHLER)|error:|TEST .*(SUCCEEDED|FAILED)" "$AUS/finger.log" | head -30 || true
 exit $gut
