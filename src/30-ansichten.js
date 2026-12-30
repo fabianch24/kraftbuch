@@ -204,11 +204,14 @@ function uebersetzen(wurzel) {
 function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
   const E = (S.db && S.db.einst) || {}, r = document.documentElement;
   r.lang = E.sprache || "de";
-  if (E.farbe && E.farbe !== "blau") r.dataset.farbe = E.farbe; else delete r.dataset.farbe;
+  const D = designJetzt(), F = E[farbSchluessel()], dunkel = istDunkel(); // ab 3.259 Design (50-designs.js)
+  if (D === "klassisch") delete r.dataset.design; else r.dataset.design = D;
+  if (dunkel) r.dataset.dunkel = ""; else delete r.dataset.dunkel;
+  if (F && F !== (D === "klassisch" ? "blau" : "original")) r.dataset.farbe = F; else delete r.dataset.farbe;
   if (E.modus === "hell" || E.modus === "dunkel") r.dataset.modus = E.modus; else delete r.dataset.modus;
   if (E.notizStil === "zettel") r.dataset.notiz = "zettel"; else delete r.dataset.notiz; // ab 3.249
   const metas = document.querySelectorAll('meta[name="theme-color"]'); // Statusleiste passend zum festen Erscheinungsbild
-  if (metas.length === 2) { metas[0].content = E.modus === "dunkel" ? "#0F1114" : "#F5F4F0"; metas[1].content = E.modus === "hell" ? "#F5F4F0" : "#0F1114"; }
+  if (metas.length === 2) { const [hell, nacht] = DESIGN_GRUND[D]; metas[0].content = E.modus === "dunkel" ? nacht : hell; metas[1].content = E.modus === "hell" ? hell : nacht; }
 }
 const FARBEN = [["blau", "Blau", "#2F6BEA"], ["violett", "Violett", "#5856D6"], ["pink", "Pink", "#D11A5B"], ["orange", "Orange", "#C25400"], ["gruen", "Grün", "#1D7A3A"], ["tuerkis", "Türkis", "#00798A"], ["grafit", "Grafit", "#3A3A44"]];
 // ab 3.208: Ein Programmfehler kostet höchstens die eine Ansicht. Geht gar nichts mehr, kommt die Notfall-Seite (02-fehler.js) statt Weiß.
@@ -336,15 +339,16 @@ function viewStart() {
     : h("article", { class: "kachel held farbe-2", "data-k": "plan-cta" }, h("h2", { class: "gross-titel" }, "Dein Trainingsplan"),
       h("p", { class: "leise" }, "Zwei kurze Fragen, dann stellt das Kraftbuch dir Trainingstage mit Übungen, Sätzen und Wiederholungsbereichen zusammen."),
       h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "weiss")));
+  const D = ganzNeu() ? null : designStart(P, mitPlan ? naechste : null), planKarte = D && D.plan !== undefined ? D.plan : planTeil; // ab 3.259: Kopf und Plan-Karte je Design
   return [
-    h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training")),
+    D ? D.kopf : h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training")),
     fremdKarte(),
-    ...(breit() && !ganzNeu() ? [leichtKarte(true), spalten([wochenKarte(), ...(mitPlan ? [planTeil, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()] : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]), neuKarte(), laufStartKnopf(), einHinweis(speicherKarte(), handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte())],
+    ...(breit() && !ganzNeu() ? [leichtKarte(true), spalten([wochenKarte(), ...(mitPlan ? [planKarte, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()] : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]), neuKarte(), laufStartKnopf(), einHinweis(speicherKarte(), handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte())],
       [erholungKarte(), ...vorlagenTeil(vorlagen, mitPlan, false), h("div", { class: "neben" }, essenTeil(), mobilityTeil())])] : [...(ganzNeu() ? [einstiegKarte()] : [ // ab 3.150: beim ersten Öffnen nur die Frage, womit man anfangen will
     leichtKarte(true), // ab 3.54: laufende leichte Woche oben
     wochenKarte(), // ab 3.34 statt der Zeile „Diese Woche …“
     // ab 3.24: Mit Plan ist „Als Nächstes“ die Hauptaktion, ohne Plan das leere Training (vor der Plan-Karte)
-    ...(mitPlan ? [planTeil, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()]
+    ...(mitPlan ? [planKarte, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()]
       : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]) /* ab 3.80 Vorschlag für heute direkt unter dem Start-Knopf */ ]),
     neuKarte(), // ab 3.50; ab 3.130 unter der Hauptaktion, damit „Starten“ ohne Scrollen sichtbar ist
     laufStartKnopf(), // ab 3.125
@@ -446,15 +450,15 @@ function wochenText() {
 
 /* Laufendes Training */
 function viewAktiv() {
-  const A = S.aktiv;
+  const A = S.aktiv, dran = designJetzt() === "klassisch" ? null : naechsterSatz(); // ab 3.259: Übung und Satz, die dran sind, hebt nur ein gewähltes Design hervor
   return [
     h("header", { class: "kopf training-kopf" }, // ab 3.130 nur Name und „Fertig“ kleben oben, der Rest scrollt weg (vorher ein Viertel des Bildschirms)
       h("div", { class: "zeile" }, h("input", { class: "titel-eingabe dehn", "data-k": "name", value: nameZeigen(A.name), "aria-label": "Name des Trainings", oninput: (e) => { A.name = e.target.value; ls.set("kb-aktiv", A); } }),
         knopf("Fertig", () => { S.dialog = { art: "beenden" }; render(); }, "beenden", "klein gruen"))),
     h("div", { class: "stapel eng training-info" },
       h("p", { class: "leise klein" }, ic("uhr"), " ", h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - A.start) / 1000)), " · " + datumText(A.start, true) + liveSumme(A)),
-      kopfKnoepfe(A), leichtHinweis(A), A.sanft ? sanftBand("sanft-band") : null), /* ab 3.68: Mit wem, Notiz und Sprache als eine Reihe */ /* ab 3.58 Notiz und Spracheingabe in einer Zeile */ // ab 3.44 Notiz zum Training, ab 3.54 leichte Woche
-    A.uebungen.length ? A.uebungen.map((x, xi) => eingeklappt(x, xi) ? fertigZeile(x, xi) : uebungKarte(x, xi)) : leer("Füge deine erste Übung hinzu."),
+      kopfKnoepfe(A), leichtHinweis(A), A.sanft ? sanftBand("sanft-band") : null, designSchritte(A)), /* ab 3.68: Mit wem, Notiz und Sprache als eine Reihe */ /* ab 3.58 Notiz und Spracheingabe in einer Zeile */ // ab 3.44 Notiz zum Training, ab 3.54 leichte Woche
+    A.uebungen.length ? A.uebungen.map((x, xi) => eingeklappt(x, xi) ? fertigZeile(x, xi) : uebungKarte(x, xi, dran)) : leer("Füge deine erste Übung hinzu."),
     knopf([ic("plus"), "Übung hinzufügen"], () => { S.dialog = { art: "wahl", fuer: "training", gew: [] }; render(); }, "uebung-dazu", "zweit breit"),
     knopf("Training verwerfen", () => { S.dialog = { art: "verwerfen" }; render(); }, "verwerfen", "text-knopf rot breit"),
   ];
@@ -536,10 +540,10 @@ function fertigZeile(x, xi) {
 }
 // ab 3.155: an der Übung sichtbar, was eingetragen wird (Regel und Rechnung: 10-kern.js)
 const zaehlHinweis = (uid, k) => { const r = zaehlRegel(uid); return r.length ? h("p", { class: "klein zaehl-regel", "data-k": k }, r.map((t, i) => [i ? " · " : null, h("span", null, t)])) : null; };
-function uebungKarte(x, xi) {
+function uebungKarte(x, xi, dran) {
   const u = uebung(x.u), pk = planKg(x, S.aktiv.id), emp0 = empfehlung(x, S.aktiv.id), emp = emp0 && S.aktiv.leicht ? { text: "Leichte Woche: etwas weniger Gewicht und mit viel Luft aufhören. Danach geht es normal weiter." } : emp0; /* ab 3.195: Tipp und Feld nannten verschiedene Gewichte */ /* ab 3.128 (Fabian: „Was meinst du mit laut Plan. Mach das weg“): kein Hinweis „Laut Plan heute …“ mehr */
   const tipp = !!(emp && S.empAuf && S.empAuf[x.u]), tippUm = (auf) => { S.empAuf = { ...(S.empAuf || {}), [x.u]: auf }; render(); };
-  return h("article", { class: "karte uebung" + (x.ss ? " im-supersatz" : ""), "data-k": "ue-" + xi, "data-sort": "training" },
+  return h("article", { class: "karte uebung" + (x.ss ? " im-supersatz" : "") + (dran && dran.xi === xi ? " dran" : ""), "data-k": "ue-" + xi, "data-sort": "training" },
     x.ss ? h("button", { type: "button", class: "mini ss-marke", "data-k": "ss-" + xi, title: "Zur anderen Übung springen", onclick: () => { // ab 3.6: antippen springt zum Partner
       const a = S.aktiv.uebungen, j = a.findIndex((y, k) => k > xi && y.ss === x.ss), p = j >= 0 ? j : a.findIndex((y, k) => k !== xi && y.ss === x.ss), el = document.querySelector('[data-k="ue-' + p + '"]');
       if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.remove("zeigen"); void el.offsetWidth; el.classList.add("zeigen"); } } },
@@ -560,7 +564,7 @@ function uebungKarte(x, xi) {
     aufwaermZeile(x, xi), // ab 3.165
     h("div", { class: "saetze", role: "group", "aria-label": "Sätze " + u.name },
       h("div", { class: "satz kopfzeile" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : istHilfe(x.u) ? "Hilfe " : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", null, t))),
-      x.saetze.map((s, si) => satzZeile(x, xi, s, si))),
+      x.saetze.map((s, si) => { const z = satzZeile(x, xi, s, si); if (dran && dran.xi === xi && dran.si === si) z.classList.add("dran"); return z; })),
     h("div", { class: "zeile" }, knopf([ic("plus"), "Satz"], () => satzDazu(xi), "satz-dazu-" + xi, "klein zweit dehn")));
 }
 // ab 3.257: Wer eine Übung noch nicht kennt, sieht Bild und Anleitung, ohne das Training zu verlassen (vorher nur über den unauffälligen Namen).
@@ -1031,8 +1035,9 @@ function einstSeite(teil) {
   if (teil === "handy") return handySchritte();
   if (teil === "aussehen") return [karte(null,
     h("div", { class: "segment", role: "group", "aria-label": "Sprache", translate: "no" }, [["de", "Deutsch"], ["en", "English"]].map(([w, t]) => h("button", { type: "button", "data-k": "sprache-" + w, "aria-pressed": (E.sprache || "de") === w ? "true" : "false", onclick: () => { document.documentElement.lang = w; setz("sprache", w); } }, t))),
+    h("p", { class: "klein leise" }, "Design"), designWahl(E, setz), // ab 3.259 (Fabian)
     h("p", { class: "klein leise" }, "Farbe"),
-    h("div", { class: "farb-wahl", role: "group", "aria-label": "Farbe" }, FARBEN.map(([w, t, f]) => h("button", { type: "button", "data-k": "farbe-" + w, title: t, "aria-label": t, "aria-pressed": (E.farbe || "blau") === w ? "true" : "false", style: "--f:" + f, onclick: () => setz("farbe", w) }))),
+    h("div", { class: "farb-wahl", role: "group", "aria-label": "Farbe" }, farbListe().map(([w, t, f], i) => h("button", { type: "button", "data-k": "farbe-" + w, title: t, "aria-label": t, "aria-pressed": (E[farbSchluessel()] ? E[farbSchluessel()] === w : !i) ? "true" : "false", style: "--f:" + f, onclick: () => setz(farbSchluessel(), w) }))),
     wahl("Erscheinungsbild", "modus", ["auto", "hell", "dunkel"], E.modus || "auto", (w) => setz("modus", w), (w) => ({ auto: "Automatisch", hell: "Hell", dunkel: "Dunkel" })[w]),
     wahl("Notizen", "notizStil", ["klassisch", "zettel"], E.notizStil || "klassisch", (w) => setz("notizStil", w), (w) => ({ klassisch: "Schlicht", zettel: "Klebezettel" })[w]))]; // ab 3.249 (Fabian)
   if (teil === "plan") return [
@@ -1452,6 +1457,7 @@ function scheibenBild(sch) {
 
 /* Symbole (eigene Pfade, 24er Raster, Strich in currentColor) */
 const ICONS = {
+  start: "M8 5.5v13l10.5-6.5z",
   laufen: "M14 4.5a1.6 1.6 0 1 0 0 .01M9 21l2.5-5.5-3-2.5 2-5 4.5 2 3.5.5M10.5 8.5L7 11M13 15l3 2 1 3.5",
   funken: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z",
   herz: "M12 20s-7-4.4-8.5-9C2.5 7.8 4.6 5 7.6 5c1.9 0 3.4 1 4.4 2.6C13 6 14.5 5 16.4 5c3 0 5.1 2.8 4.1 6-1.5 4.6-8.5 9-8.5 9z", hantel: "M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10", uhr: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z", liste: "M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01",

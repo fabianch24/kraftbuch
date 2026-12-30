@@ -80,7 +80,7 @@ function wochenKarte() {
   const text = n >= ziel ? (n > ziel ? "Ziel übertroffen. Stark!" : "Wochenziel geschafft. Stark!") : null; // ab 3.218: „noch 2 bis zum Ziel“ sagt schon der Ring
   const gelaufen = tage.flatMap((t) => t.lauf || []), km = Math.round(gelaufen.reduce((a, e) => a + laufKm(e.lauf), 0) * 10) / 10;
   return h("section", { class: "karte woche-karte", "data-k": "woche" },
-    h("div", { class: "ring-box", role: "img", "aria-label": n + " von " + ziel + " Trainings diese Woche" }, zielRing(n, ziel), h("span", { class: "ring-zahl zahl" }, h("b", null, String(n)), "/" + ziel)),
+    wochenBild(n, ziel, tage) || h("div", { class: "ring-box", role: "img", "aria-label": n + " von " + ziel + " Trainings diese Woche" }, zielRing(n, ziel), h("span", { class: "ring-zahl zahl" }, h("b", null, String(n)), "/" + ziel)),
     h("div", { class: "stapel eng dehn" },
       h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Diese Woche"),
         h("button", { type: "button", class: "text-knopf klein ziel-knopf", "data-k": "wochenziel", "aria-label": "Ziel " + ziel + "×, Wochenziel ändern", onclick: () => { const E = S.db.einst; E.wochenziel = (wochenziel() % 7) + 1; E.t = jetzt(); sichern(); render(); } }, "Ziel " + ziel + "×")),
@@ -302,7 +302,7 @@ function naechsterSatz() {
   if (xi < 0) xi = A.uebungen.findIndex((x) => offen(x) >= 0); if (xi < 0) return null;
   const x = A.uebungen[xi], si = dn ? dn.si : offen(x), v = vorschlag(x, si) || {}, e = standardBereich(x.u).einheit;
   const wert = e === "wdh" ? (v.kg ? (istHilfe(x.u) ? "Hilfe " : "") + gewText(x.u, v.kg) + " × " : "") + (v.wdh || "") : (v.wdh || "") + (e === "s" ? " s" : " min");
-  return { name: uebung(x.u).name, wert: String(wert).trim() };
+  return { name: uebung(x.u).name, wert: String(wert).trim(), xi, si };
 }
 
 // Notiz zum ganzen Training (ab 3.44, wie in Strong und Hevy): gleiche Haftnotiz wie je Übung, im laufenden Training unter „Mit wem trainiert?“,

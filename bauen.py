@@ -278,7 +278,8 @@ def main():
         shutil.rmtree(ZIEL)
     os.makedirs(os.path.join(ZIEL, "firebase", FIREBASE_VERSION))
     src = os.path.join(HIER, "src")
-    stil = open(os.path.join(src, "stil.css"), encoding="utf-8").read()
+    stil = open(os.path.join(src, "stil.css"), encoding="utf-8").read() + "\n" + open(os.path.join(src, "designs.css"), encoding="utf-8").read()  # ab 3.259 Designs zur Auswahl
+    shutil.copytree(os.path.join(src, "schriften"), os.path.join(ZIEL, "schriften"))  # selbst ausgeliefert, nichts von Google; geladen wird nur, was das gewählte Design braucht
     app = "\n".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(os.path.join(src, "[0-9][0-9]-*.js"))))
     rumpf = open(os.path.join(src, "rumpf.html"), encoding="utf-8").read()
     html = rumpf.replace("/*STIL*/", stil).replace("/*APP*/", app)
@@ -358,7 +359,7 @@ self.addEventListener("fetch", (e) => {{
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin || /\\.mp4$/.test(u.pathname)) return; // Videos (Bereichsanfragen) lädt der Browser selbst
   if (e.request.cache === "no-store") return; // ab 3.179: Update-Suche geht am Speicher vorbei (jede Abfrage blieb sonst als eigene Kopie liegen)
-  if (/\\.(webp|png)$/.test(u.pathname) || u.pathname.includes("/anleitung/")) {{ // Bilder und Anleitungen: aus dem Speicher, sonst laden und merken
+  if (/\\.(webp|png|woff2)$/.test(u.pathname) || u.pathname.includes("/anleitung/")) {{ // Bilder und Anleitungen: aus dem Speicher, sonst laden und merken
     e.respondWith(caches.match(e.request).then((r) => r || caches.open(DAUER).then((c) => holen(e.request, c)))); return; }}
   if (u.pathname.includes("/firebase/")) {{ e.respondWith(caches.match(e.request, {{ ignoreSearch: true }}).then((r) => r || fetch(e.request))); return; }}
   const start = new URL("./", location).pathname, seite = e.request.mode === "navigate" && (u.pathname === start || u.pathname === start + "index.html"); // ab 3.147: datenschutz.html und andere Seiten sind nicht die App
@@ -395,6 +396,8 @@ self.addEventListener("fetch", (e) => {{
   Cache-Control: public, max-age=31536000, immutable
 /abb/*
   Cache-Control: public, max-age=2592000
+/schriften/*
+  Cache-Control: public, max-age=31536000, immutable
 """)
     print("Kraftbuch gebaut:", ", ".join(sorted(os.path.relpath(p, ZIEL) for p in glob.glob(os.path.join(ZIEL, "**", "*"), recursive=True) if os.path.isfile(p))), "· App", round(len(html) / 1024), "KB")
 

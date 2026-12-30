@@ -1,0 +1,180 @@
+
+/* ==================== Designs zur Auswahl (ab 3.259), Aufbau in src/50-designs.js ====================
+   Jedes Design setzt zuerst dieselben Werte wie oben in stil.css (Farben, Schrift), darunter seine Formen. data-dunkel setzt die App selbst,
+   auch bei „Automatisch“. Die eigene Farbe gilt nur ohne data-farbe; --block ist die kräftige Fläche mit weißer Schrift („Kraft“).
+   Regeln immer mit :root[data-design="…"] beginnen, damit das klassische Design unverändert bleibt. */
+@font-face { font-family: "Schibsted Grotesk"; src: url(schriften/schibsted.woff2) format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(schriften/plex-mono.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(schriften/plex-mono-500.woff2) format("woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Sofia Sans"; src: url(schriften/sofia.woff2) format("woff2"); font-weight: 1 1000; font-display: swap; }
+@font-face { font-family: "Sofia Sans Condensed"; src: url(schriften/sofia-schmal.woff2) format("woff2"); font-weight: 1 1000; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url(schriften/outfit.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+/* Farbe Blau gibt es in den Designs als eigene Wahl neben „Original“ */
+:root[data-design][data-farbe="blau"][data-dunkel] { --blau: #7BA4FA; }
+/* auf den getönten hellen Gründen etwas dunkler, sonst zu wenig Kontrast */
+:root[data-design]:not([data-dunkel]) { --rot: #BD0013; } :root[data-design][data-farbe="pink"]:not([data-dunkel]) { --blau: #BB114C; } :root[data-design][data-farbe="orange"]:not([data-dunkel]) { --blau: #A24500; } :root[data-design][data-farbe="tuerkis"]:not([data-dunkel]) { --blau: #006A78; }
+
+/* ---------- Auswahl in den Einstellungen ---------- */
+.design-wahl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.design-wahl button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 0 4px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: 16px; min-width: 0; }
+.design-name { font-size: .8125rem; font-weight: 600; color: var(--tinte-2); }
+.design-wahl button[aria-pressed="true"] .design-name { color: var(--tinte); }
+.design-wahl button[aria-pressed="true"] .probe { box-shadow: 0 0 0 2px var(--blatt), 0 0 0 4.5px var(--blau); }
+.probe { --g: #F5F4F0; --k: #FFF; --t: #121418; --l: #D3D0C7; --a: #2A62D8; --r: 5px; position: relative; display: flex; flex-direction: column; gap: 7px; width: 100%; max-width: 104px; aspect-ratio: 9 / 15; box-sizing: border-box; padding: 10px 8px 8px; border-radius: 14px;
+  background: var(--g); color: var(--t); box-shadow: 0 0 0 1px var(--linie-2); overflow: hidden; font-size: .6875rem; line-height: 1; text-align: left; }
+.probe i { display: block; font-style: normal; } .probe b { font-weight: 700; }
+.probe .p-ring { width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--l); border-top-color: var(--a); }
+.probe .p-karte { margin-top: auto; padding: 6px; border-radius: var(--r); background: var(--k); display: flex; flex-direction: column; gap: 4px; }
+.probe .p-karte > i:not(.p-knopf) { height: 3px; border-radius: 2px; background: var(--l); } .probe .p-karte > i:nth-child(2) { width: 65%; }
+.probe .p-knopf { height: 11px; border-radius: var(--r); background: var(--a); margin-top: 2px; }
+.probe.dunkel { --g: #0F1114; --k: #22262D; --t: #F1EFEA; --l: #3A3F48; --a: #5B8DF5; }
+.p-edel { --g: #F6F2E9; --k: #FDFBF6; --t: #1A1814; --l: #D8CFBB; --a: #D9A63F; font-family: "Schibsted Grotesk", sans-serif; } .p-edel.dunkel { --g: #0C0C0B; --k: #1A1916; --t: #F2EFE9; --l: #38352D; --a: #E8B858; }
+.p-edel .p-ring { width: 32px; height: 32px; border-width: 3px; outline: 1px dotted var(--l); outline-offset: -8px; } .p-edel .p-karte { box-shadow: 0 0 0 1px var(--l); }
+.p-kraft { --g: #F3F3F0; --t: #0A0A0B; --l: #D6D6D1; --a: #FFF; padding: 0; gap: 0; font-family: "Sofia Sans Condensed", sans-serif; } .p-kraft.dunkel { --g: #0A0A0B; --t: #FFF; --l: #2B2B30; --a: #FFF; }
+.p-kraft .p-block { flex: 1; display: flex; flex-direction: column; padding: 12px 8px 8px; background: #2459F5; color: #FFF; border-radius: 0 0 12px 12px; } .p-kraft b { font-size: 1.5rem; line-height: .86; font-weight: 800; letter-spacing: -.02em; }
+.p-kraft .p-knopf { margin-top: auto; height: 16px; border-radius: 5px; } .p-balken { display: flex !important; gap: 3px; padding: 8px; } .p-balken i { flex: 1; height: 9px; border-radius: 3px; background: var(--l); } .p-balken i:first-child { background: var(--t); }
+.p-stimmung { --g: radial-gradient(circle at 50% 38%, #CBE6E6, #E9F2F2 72%); --k: transparent; --t: #10272D; --l: #A9C7CA; --a: #0A6C72; --r: 8px; align-items: center; font-family: Outfit, sans-serif; } .p-stimmung.dunkel { --g: radial-gradient(circle at 50% 38%, #1F4857, #0A161C 78%); --t: #EAF4F5; --l: #35596A; --a: #7CD1D4; }
+.p-stimmung b { font-weight: 500; } .p-stimmung .p-ring { width: 44px; height: 44px; border-width: 2px; } .p-stimmung .p-karte { align-self: stretch; align-items: center; padding: 0; } .p-stimmung .p-karte > i:not(.p-knopf) { width: 70%; } .p-stimmung .p-karte > i:nth-child(2) { width: 45% !important; } .p-stimmung .p-knopf { align-self: stretch; }
+
+/* ---------- Gemeinsames der drei Designs ---------- */
+:root[data-design] { --violett: var(--blau) !important; }
+:root[data-design] .rueckblick-karte { background: color-mix(in srgb, var(--blau) 26%, #101013); box-shadow: none; } :root[data-design="kraft"] .rueckblick-karte { background: var(--block); }
+.farb-wahl:has(> :nth-child(8)) { grid-template-columns: repeat(8, minmax(0, 40px)); }
+:root[data-design][data-dunkel] .timer:not(.fertig) { background: var(--blatt-2); color: var(--tinte); }
+:root:is([data-design="edel"], [data-design="stimmung"]) body { background: none; } /* sonst liegt der Schimmer (#himmel) unter dem Seitengrund */
+:root[data-design] .schritte { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.schritt-text { font-size: .8125rem; color: var(--leise); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.schritt-striche { flex: 1; display: flex; gap: 4px; justify-content: flex-end; min-width: 0; }
+.schritt-striche i { flex: 0 1 20px; height: 3px; border-radius: 2px; background: var(--linie-2); } .schritt-striche i.fertig { background: var(--leise); } .schritt-striche i.jetzt { background: var(--blau); }
+.gross-name { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; }
+:root[data-design] .knopf.haupt .ic { flex: none; }
+:root[data-design] .text-knopf.hell { color: var(--blau); }
+
+/* ==================== Edel (Entwurf von Gemini): fast schwarz oder Elfenbein, Gold, feine Linien, Zifferblatt, Zahlen in Schreibmaschinenschrift ==================== */
+:root[data-design="edel"][data-design] { --papier: #F6F2E9; --blatt: #FDFBF6; --blatt-2: #ECE6D9; --tinte: #1A1814; --tinte-2: #48433A; --leise: #69624F; --linie: #E2DACA; --linie-2: #CFC5B1;
+  --gruen: #37702F; --gruen-hell: #E9EFDF; --glas: var(--blatt); --glas-rand: var(--linie); --zahl: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --font: "Schibsted Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --font-titel: var(--font); }
+:root[data-design="edel"]:not([data-farbe]) { --blau: #825900; --blau-tief: #6B4900; --blau-hell: #F6EBD0; --auf-blau: #FFF; --k1: var(--blau); --k2: var(--blau); --k3: var(--blau); --k4: var(--blau); --k5: var(--blau); --k6: var(--blau); }
+:root[data-design="edel"][data-design][data-dunkel] { --papier: #0C0C0B; --blatt: #141412; --blatt-2: #22211D; --tinte: #F2EFE9; --tinte-2: #C9C4BA; --leise: #A19C91; --linie: #26251F; --linie-2: #3B3932; --gruen: #A9C98A; --gruen-hell: #1B2016; --auf-gruen: #11160C; }
+:root[data-design="edel"][data-dunkel]:not([data-farbe]) { --blau: #E8B858; --blau-tief: #F2CB7A; --blau-hell: #2A2415; --auf-blau: #11100D; }
+:root[data-design="edel"] #himmel { display: block; background: radial-gradient(ellipse 340px 260px at 26% 200px, color-mix(in srgb, var(--blau) 9%, transparent), transparent 72%), var(--papier); } :root[data-design="edel"] #himmel i { display: none; }
+:root[data-design="edel"] h1 { font-size: 2.25rem; font-weight: 600; letter-spacing: -.036em; line-height: 1.06; }
+:root[data-design="edel"] h2, :root[data-design="edel"] h3 { font-weight: 600; letter-spacing: -.02em; }
+.marke { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 6px; font: 500 .6875rem/1 var(--zahl, inherit); letter-spacing: .16em; text-transform: uppercase; color: var(--leise); } .marke .ic { width: 17px; height: 17px; color: var(--blau); }
+.kicker { font: 500 .6875rem/1.3 var(--zahl, inherit); letter-spacing: .06em; text-transform: uppercase; color: var(--leise); } .kicker::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 8px 2px 0; border-radius: 50%; background: var(--blau); }
+:root[data-design="edel"] .karte, :root[data-design="edel"] .kachel { border-radius: 20px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045); }
+:root[data-design="edel"] .knopf { border-radius: 14px; font-weight: 600; } :root[data-design="edel"] .knopf.klein { border-radius: 12px; }
+:root[data-design="edel"]:not([data-farbe]):not([data-dunkel]) .knopf.haupt { background: #E3B04B; color: #1A1408; }
+:root[data-design="edel"] .knopf.haupt { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); }
+:root[data-design="edel"] .knopf .ic path[d^="M8 5.5v13"] { fill: currentColor; }
+:root[data-design="edel"] :is(.zahl, .vorher, .zahl-eingabe, .satz-nr, .timer strong, .rund, .mini) { font-family: var(--zahl); letter-spacing: -.02em; }
+/* Woche: ohne Karte, links das Zifferblatt */
+:root[data-design="edel"] .woche-karte { background: none; border: 0; box-shadow: none; padding: 4px; gap: 18px; }
+:root[data-design="edel"] .woche-karte .ring-box { width: 122px; height: 122px; } .uhr-bild { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.uhr-bild circle { fill: none; } .uhr-bild .striche { stroke: var(--linie-2); stroke-width: 3; stroke-dasharray: 1 6.854; } .uhr-bild .bogen { stroke: var(--linie-2); stroke-width: 6.5; stroke-linecap: round; opacity: .7; } .uhr-bild .bogen.an { stroke: var(--blau); opacity: 1; }
+:root[data-design="edel"]:not([data-farbe]):not([data-dunkel]) .uhr-bild .bogen.an { stroke: #D9A63F; }
+:root[data-design="edel"][data-dunkel] .uhr-bild .bogen.an { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--blau) 35%, transparent)); }
+:root[data-design="edel"] .ring-zahl { font-size: .9375rem; } :root[data-design="edel"] .ring-zahl b { font: 500 2.25rem/1 var(--font); letter-spacing: -.04em; margin-right: 2px; }
+:root[data-design="edel"] .woche-karte strong { font-size: 1.1875rem; font-weight: 600; letter-spacing: -.02em; }
+:root[data-design="edel"] .tag-punkt { font-family: var(--zahl); gap: 6px; } :root[data-design="edel"] .tag-punkt i { width: 12px; height: 12px; background: none; position: relative; } :root[data-design="edel"] .tag-punkt i .ic { display: none; }
+:root[data-design="edel"] .tag-punkt i::after { content: ""; position: absolute; inset: 3.5px; border-radius: 50%; background: var(--linie-2); } :root[data-design="edel"] .tag-punkt.an i::after { inset: 1px; background: var(--blau); } :root[data-design="edel"] .tag-punkt.lauf:not(.an) i::after { background: var(--gruen); }
+:root[data-design="edel"] .tag-punkt.heute:not(.an) i { box-shadow: inset 0 0 0 1.5px var(--blau); } :root[data-design="edel"] .tag-punkt.an { color: var(--blau); }
+:root[data-design="edel"] .serie-text { border-top: 1px solid var(--linie); padding-top: 8px; margin-top: 4px; }
+/* Plan als nummerierte Liste */
+.edel-plan { padding: 16px 18px 18px !important; gap: 6px; } .edel-plan .gross-titel { font-size: 1.625rem; margin: 0; } .edel-plan .knopf.haupt { margin-top: 10px; min-height: 52px; gap: 8px; }
+.edel-liste { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--linie); } .edel-liste li { display: flex; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--linie); font-size: .90625rem; color: var(--tinte-2); } .edel-liste li:last-child { border-bottom: 0; }
+.edel-liste .nr { font: 400 .75rem/1.4 var(--zahl, inherit); color: var(--leise); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Training */
+:root[data-design="edel"] .uebung h3 { font-size: 1.25rem; } :root[data-design="edel"] .uebung .daumen { border-radius: 12px; }
+:root[data-design="edel"] .schritt-text { font-family: var(--zahl); font-size: .71875rem; }
+:root[data-design="edel"] .saetze { gap: 0; } :root[data-design="edel"] .satz { border-radius: 0; padding: 5px 2px; } :root[data-design="edel"] .satz:not(.kopfzeile) + .satz { border-top: 1px solid var(--linie); }
+:root[data-design="edel"] .satz-nr { background: none; font-weight: 500; font-size: .875rem; } :root[data-design="edel"] .satz-nr.art-n { color: var(--leise); }
+:root[data-design="edel"] .zahl-eingabe { border-radius: 12px; border-color: var(--linie-2); background: var(--papier); } :root[data-design="edel"] .zahl-eingabe:disabled { background: none; border-color: transparent; }
+:root[data-design="edel"] .satz.ok { background: none; } :root[data-design="edel"] .haken { border-radius: 12px; } :root[data-design="edel"] .haken[aria-pressed="true"] { background: var(--blau-hell); color: var(--blau); }
+:root[data-design="edel"] .satz.dran { margin: 5px 0; padding: 7px 5px 7px 1px; border-radius: 16px; border: 0 !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blau) 50%, transparent); background: color-mix(in srgb, var(--blau) 6%, var(--blatt)); } :root[data-design="edel"] .satz.dran + .satz { border-top: 0; }
+:root[data-design="edel"] .satz.dran .haken { background: var(--blau); color: var(--auf-blau); } :root[data-design="edel"] .satz.dran .satz-nr.art-n { color: var(--blau); }
+:root[data-design="edel"] .tabs button[aria-current="page"] { position: relative; } :root[data-design="edel"] .segment button[aria-pressed="true"] { color: var(--blau); }
+@media (max-width: 999px), (max-height: 599px) { :root[data-design="edel"] .tabs button[aria-current="page"]::before { content: ""; position: absolute; top: -7px; left: 50%; width: 22px; height: 2px; margin-left: -11px; border-radius: 0 0 2px 2px; background: var(--blau); } }
+
+/* ==================== Kraft: eine große Farbfläche, riesige schmale Schrift, große Knöpfe ==================== */
+:root[data-design="kraft"][data-design] { --papier: #F3F3F0; --blatt: #FFFFFF; --blatt-2: #E8E8E4; --tinte: #0A0A0B; --tinte-2: #34343A; --leise: #5F5F68; --linie: transparent; --linie-2: #CFCFC9; --glas: var(--blatt); --glas-rand: transparent;
+  --font: "Sofia Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --font-titel: "Sofia Sans Condensed", "Arial Narrow", sans-serif; --block: #2459F5; --auf-block: #FFF; }
+:root[data-design="kraft"][data-design][data-dunkel] { --papier: #0A0A0B; --blatt: #19191C; --blatt-2: #2B2B30; --tinte: #FFFFFF; --tinte-2: #DADAE0; --leise: #ABABB3; --linie: transparent; --linie-2: #45454D; }
+:root[data-design="kraft"]:not([data-farbe]) { --blau: #1F50E0; --blau-tief: #1A46CC; --blau-hell: #E3EAFE; --auf-blau: #FFF; } :root[data-design="kraft"][data-dunkel]:not([data-farbe]) { --blau: #8DABFF; --blau-tief: #A9C0FF; --blau-hell: #1B2750; --auf-blau: #0A0A0B; }
+:root[data-design="kraft"][data-farbe="violett"] { --block: #5856D6 !important; } :root[data-design="kraft"][data-farbe="pink"] { --block: #C9144F !important; } :root[data-design="kraft"][data-farbe="orange"] { --block: #AC4900 !important; }
+:root[data-design="kraft"][data-farbe="gruen"] { --block: #1D7A3A !important; } :root[data-design="kraft"][data-farbe="tuerkis"] { --block: #007282 !important; } :root[data-design="kraft"][data-farbe="grafit"] { --block: #3A3A44 !important; }
+:root[data-design="kraft"] :is(h1, h2, h3, .gross-titel, .titel-eingabe) { font-family: var(--font-titel); font-weight: 800; letter-spacing: -.015em; }
+:root[data-design="kraft"] h1 { font-size: 3.5rem; line-height: .9; } :root[data-design="kraft"] h2, :root[data-design="kraft"] .gross-titel { font-size: 1.75rem; line-height: 1; } :root[data-design="kraft"] h3 { font-size: 1.5rem; line-height: 1.02; }
+:root[data-design="kraft"] .titel-klein { font-size: 2.25rem; }
+:root[data-design="kraft"] .karte, :root[data-design="kraft"] .kachel { border: 0; border-radius: 22px; } :root[data-design="kraft"] .kachel { padding-left: 18px; } :root[data-design="kraft"] .kachel::after { display: none; } :root[data-design="kraft"] .kennzahl { box-shadow: none; border-radius: 20px; }
+:root[data-design="kraft"] .kennzahl .zahl, :root[data-design="kraft"] .kennzahl strong { font-family: var(--font-titel); font-weight: 800; }
+:root[data-design="kraft"] .knopf { border-radius: 16px; min-height: 52px; box-shadow: none; font-family: var(--font-titel); font-size: 1.25rem; font-weight: 700; letter-spacing: 0; } :root[data-design="kraft"] .knopf.klein { min-height: 44px; font-size: 1.0625rem; border-radius: 13px; } :root[data-design="kraft"] .knopf.text-knopf { box-shadow: none; }
+:root[data-design="kraft"] .knopf.zweit { background: var(--blatt-2); color: var(--tinte); } :root[data-design="kraft"] .knopf:is(.haupt, .weiss) { background: var(--block); color: var(--auf-block); } :root[data-design="kraft"] .kachel.held[data-k="naechstes"] .knopf.weiss { background: var(--block); color: var(--auf-block); }
+/* Farbfläche oben auf der Startseite */
+.kraft-block { --tinte: #FFF; --leise: color-mix(in srgb, #FFF 90%, var(--block)); --blau: #FFF; margin: calc(-1 * max(14px, calc(env(safe-area-inset-top, 0px) + 6px))) calc(-1 * var(--rand-r)) 0 calc(-1 * var(--rand)) !important; max-width: none !important; padding: max(22px, calc(env(safe-area-inset-top, 0px) + 14px)) max(24px, var(--rand-r)) 12px max(24px, var(--rand));
+  background: var(--block); color: #FFF; border-radius: 0 0 32px 32px; display: flex; flex-direction: column; }
+.kraft-block p { margin: 0; } .kraft-oben { white-space: nowrap; font-size: .9375rem; display: flex; justify-content: space-between; gap: 12px; font-weight: 500; color: var(--leise); } .kraft-dauer { text-align: right; }
+.kraft-block .gross-name { margin: 20px 0 0 -3px; font-size: min(6.5rem, calc((100vw - 48px) / (var(--z) * .5))) !important; line-height: .84 !important; letter-spacing: -.03em !important; } .kraft-block .gross-name.lang { font-size: min(4.25rem, calc((100vw - 48px) / (var(--z) * .5))) !important; }
+.kraft-wann { margin-top: 12px !important; color: var(--leise); } .kraft-block [data-k="pause-hinweis"] { margin-top: 8px; }
+.kraft-liste { list-style: none; margin: 20px 0 22px; padding: 0; font: 600 1.3125rem/1.28 var(--font-titel); } .kraft-liste li { break-inside: avoid; }
+:root[data-design="kraft"] .kraft-block .kraft-start { display: flex; min-height: 72px; padding: 0 22px; border-radius: 20px; background: #FFF; color: #0A0A0B; font-size: 1.875rem; font-weight: 800; text-align: left; } .kraft-start .ic { width: 28px; height: 28px; stroke-width: 2.6; }
+.kraft-neben { min-height: 48px; } .kraft-block .text-knopf { color: #FFF !important; font-weight: 600; } .kraft-block .kurz-wahl { margin-bottom: 10px; } .kraft-block .kurz-chip { background: color-mix(in srgb, #000 22%, var(--block)); color: #FFF; border: 0; } .kraft-block .kurz-chip .mini { color: #FFF; }
+:root[data-design="kraft"] body:has(.kraft-block)::before { background: var(--block); }
+/* Woche als dicke Balken */
+:root[data-design="kraft"] .woche-karte { flex-direction: column; align-items: stretch; gap: 14px; } .kraft-woche { display: flex; align-items: center; gap: 16px; } .kraft-zahl { font: 800 1.75rem/.8 var(--font-titel); color: var(--leise); } .kraft-zahl b { font-size: 3.75rem; letter-spacing: -.03em; color: var(--tinte); font-weight: 800; }
+.wochen-balken { flex: 1; display: flex; gap: 6px; } .wochen-balken i { flex: 1; height: 34px; border-radius: 8px; background: var(--blatt-2); } .wochen-balken i.an { background: var(--tinte); }
+:root[data-design="kraft"] .tag-punkt i { width: 100%; height: 8px; border-radius: 4px; } :root[data-design="kraft"] .tag-punkt i .ic { display: none; } :root[data-design="kraft"] .tag-punkt.an i { background: var(--block); }
+/* Training: Die Übung, die dran ist, steht auf der Farbfläche */
+:root[data-design="kraft"] .training-kopf .titel-eingabe { font-size: 2rem; } :root[data-design="kraft"] .schritt-striche i { flex: 1 1 20px; height: 8px; border-radius: 3px; } :root[data-design="kraft"] .schritt-striche i.jetzt { background: var(--block); }
+:root[data-design="kraft"] .uebung.dran { --blatt: color-mix(in srgb, #000 20%, var(--block)); --blatt-2: color-mix(in srgb, #000 20%, var(--block)); --tinte: #FFF; --tinte-2: #FFF; --leise: color-mix(in srgb, #FFF 92%, var(--block)); --blau: #FFF; --blau-hell: color-mix(in srgb, #000 24%, var(--block)); --auf-blau: #0A0A0B; --linie: transparent; --linie-2: rgba(255, 255, 255, .5);
+  --gruen: #FFF; --gruen-hell: rgba(0, 0, 0, .16); --auf-gruen: var(--block); --gold: #FFF; --gold-hell: rgba(0, 0, 0, .22); --rot: #FFF; --g-gelb: #FFF; --g-lila: #FFF; background: var(--block); color: #FFF; }
+:root[data-design="kraft"] .uebung.dran select { background-color: var(--blatt) !important; color: #FFF !important; } :root[data-design="kraft"] .uebung.dran option { background: #FFF; color: #0A0A0B; }
+:root[data-design="kraft"] .uebung.dran h3 { font-size: 2.125rem; line-height: .95; } :root[data-design="kraft"] .uebung.dran .knopf.zweit { color: #FFF; }
+:root[data-design="kraft"] .satz .zahl-eingabe { font: 800 1.625rem/1 var(--font-titel); border-radius: 12px; border-color: transparent; background: var(--blatt-2); } :root[data-design="kraft"] .satz .zahl-eingabe::placeholder { font-weight: 700; opacity: .85; } :root[data-design="kraft"] .satz .zahl-eingabe:disabled { background: none; }
+:root[data-design="kraft"] .satz-nr { font: 800 1.25rem/1 var(--font-titel); background: none; } :root[data-design="kraft"] .vorher { font: 600 1.0625rem/1 var(--font-titel); } :root[data-design="kraft"] .haken { border-radius: 14px; }
+:root[data-design="kraft"] .satz.dran .zahl-eingabe { height: 60px; font-size: 2.25rem; } :root[data-design="kraft"] .satz.dran .haken { height: 60px; background: #FFF; color: #0A0A0B; } :root[data-design="kraft"] .haken .ic { stroke-width: 3; }
+:root[data-design="kraft"] .laeuft { background: var(--block); color: #FFF; } :root[data-design="kraft"] .segment { border-radius: 14px; } :root[data-design="kraft"] .tabs { border-top: 0; background: var(--papier); } :root[data-design="kraft"] .tabs button[aria-current="page"] { color: var(--tinte); }
+:root[data-design="kraft"] .chips button { border-color: transparent; font-weight: 600; } :root[data-design="kraft"] .ki-punkt { background: var(--block); color: #FFF; }
+@media (min-width: 700px) { .kraft-block .gross-name { font-size: 7.5rem !important; } .kraft-block .gross-name.lang { font-size: 5rem !important; } .kraft-liste { columns: 2; column-gap: 32px; } :root[data-design="kraft"] .kraft-block .kraft-start { max-width: 420px; } }
+@media (min-width: 600px) { .kraft-block { margin-left: calc(50% - 50vw) !important; margin-right: calc(50% - 50vw) !important; padding-left: max(24px, calc(50vw - 50%)); padding-right: max(24px, calc(50vw - 50%)); } }
+@media (min-width: 1000px) and (min-height: 600px) { .kraft-block { margin: 0 !important; border-radius: 32px; padding: 28px 32px 14px; } :root[data-design="kraft"] body:has(.kraft-block)::before { background: none; } }
+
+/* ==================== Stimmung: Farbschimmer, runde Formen, dünne Schrift, die Woche als Kreis ==================== */
+:root[data-design="stimmung"][data-design] { --papier: #E9F2F2; --blatt: #F8FCFC; --blatt-2: #DAE8E9; --tinte: #10272D; --tinte-2: #33505A; --leise: #48626A; --linie: #CFE0E2; --linie-2: #B2CBCF; --glas: var(--blatt); --glas-rand: var(--linie); --schein: #C2E2E2;
+  --font: Outfit, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; --font-titel: var(--font); }
+:root[data-design="stimmung"]:not([data-farbe]) { --blau: #0A666C; --blau-tief: #085359; --blau-hell: #D3EAEA; --auf-blau: #FFF; }
+:root[data-design="stimmung"][data-farbe] { --schein: color-mix(in srgb, var(--blau) 20%, #E9F2F2) !important; --papier: color-mix(in srgb, var(--blau) 6%, #F2F4F5) !important; --blatt: color-mix(in srgb, var(--blau) 2%, #FCFDFD) !important; --blatt-2: color-mix(in srgb, var(--blau) 10%, #EAEEEF) !important; --linie: color-mix(in srgb, var(--blau) 14%, #DDE3E5) !important; }
+:root[data-design="stimmung"][data-design][data-dunkel] { --papier: #0A161C; --blatt: #11242C; --blatt-2: #1C3742; --tinte: #EAF4F5; --tinte-2: #C9DDE1; --leise: #9DBAC2; --linie: #1D3843; --linie-2: #35596A; --schein: #1D4453; --gruen: #7FD8A6; --gruen-hell: #12332C; --auf-gruen: #06231A; }
+:root[data-design="stimmung"][data-dunkel]:not([data-farbe]) { --blau: #7CD1D4; --blau-tief: #A3E2E4; --blau-hell: #16404A; --auf-blau: #062024; }
+:root[data-design="stimmung"][data-farbe][data-dunkel] { --schein: color-mix(in srgb, var(--blau) 26%, #0B1318) !important; --papier: color-mix(in srgb, var(--blau) 5%, #0A1014) !important; --blatt: color-mix(in srgb, var(--blau) 8%, #121A1F) !important; --blatt-2: color-mix(in srgb, var(--blau) 14%, #1B262C) !important; --linie: color-mix(in srgb, var(--blau) 14%, #1B262C) !important; }
+:root[data-design="stimmung"] #himmel { display: block; background: radial-gradient(ellipse max(420px, 60vw) 480px at 50% 300px, var(--schein), transparent 78%), var(--papier); } :root[data-design="stimmung"] #himmel i { display: none; }
+:root[data-design="stimmung"] h1 { font-weight: 500; letter-spacing: -.01em; } :root[data-design="stimmung"] :is(h2, h3, .gross-titel) { font-weight: 500; letter-spacing: 0; } :root[data-design="stimmung"] .titel-eingabe { font-weight: 500; letter-spacing: 0; }
+:root[data-design="stimmung"] :is(strong, b, .fett) { font-weight: 550; }
+:root[data-design="stimmung"] .karte, :root[data-design="stimmung"] .kachel { border-color: transparent; border-radius: 28px; background: color-mix(in srgb, var(--blatt) 78%, transparent); padding: 18px; } :root[data-design="stimmung"] .kachel::after { display: none; } :root[data-design="stimmung"] .dialog .karte { background: var(--blatt); }
+:root[data-design="stimmung"] .kennzahl { box-shadow: none; border-radius: 24px; background: color-mix(in srgb, var(--blatt) 78%, transparent); }
+:root[data-design="stimmung"] .knopf { border-radius: 999px; font-weight: 500; box-shadow: none; } :root[data-design="stimmung"] .knopf.zweit { background: color-mix(in srgb, var(--blau) 13%, transparent); color: var(--tinte); } :root[data-design="stimmung"] .knopf.haupt { box-shadow: 0 10px 36px color-mix(in srgb, var(--blau) 28%, transparent); }
+:root[data-design="stimmung"] .segment, :root[data-design="stimmung"] .segment button, :root[data-design="stimmung"] .segment .gleit { border-radius: 999px; }
+.mittig { text-align: center; } .mittig p { margin: 0; }
+@media (min-width: 1000px) and (min-height: 600px) { .mittig { width: calc(50% - 8px); } }
+:root[data-design="stimmung"] body:has(.im-training) #himmel { background: radial-gradient(ellipse max(420px, 50vw) 420px at 50% 62%, var(--schein), transparent 78%), var(--papier); } /* sonst zeichnet sich der feste Kopf ab */
+/* Woche: Kreis ohne Karte */
+:root[data-design="stimmung"] .woche-karte { flex-direction: column; background: none; padding: 0; gap: 0; } :root[data-design="stimmung"] .woche-karte .ring-box { width: min(342px, 100%); height: auto; aspect-ratio: 342 / 304; } .tage-kreis { width: 100%; height: 100%; grid-area: 1 / 1; }
+.tage-kreis circle { fill: var(--linie-2); } .tage-kreis .bahn { fill: none; stroke: var(--linie-2); stroke-width: 2; } .tage-kreis .tag.heute { fill: var(--papier); stroke: var(--tinte); stroke-width: 2; } .tage-kreis .tag.an { fill: var(--blau); stroke: none; } .tage-kreis .schein { fill: var(--blau); opacity: .3; } .tage-kreis .lauf-ring { fill: none; stroke: var(--gruen); stroke-width: 2.5; }
+.bewegt .tage-kreis .schein { animation: atem 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; } @keyframes atem { 50% { opacity: .6; transform: scale(1.14); } }
+.tage-kreis text { font: 400 14px Outfit, sans-serif; fill: var(--leise); } .tage-kreis text.an { fill: var(--tinte); font-weight: 500; }
+:root[data-design="stimmung"] .ring-zahl { grid-area: 1 / 1; font-size: 3.5rem; font-weight: 300; line-height: 1; } :root[data-design="stimmung"] .ring-zahl b { font-size: 1em; font-weight: 300; }
+:root[data-design="stimmung"] .woche-karte > .stapel { width: 100%; align-items: center; text-align: center; } :root[data-design="stimmung"] .woche-karte .tage-reihe { display: none; } :root[data-design="stimmung"] .woche-karte .zeile { justify-content: center; } :root[data-design="stimmung"] .woche-karte .dehn { flex: none; } :root[data-design="stimmung"] .text-knopf.ziel-knopf { margin: 0; }
+.stimmung-plan { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; } .stimmung-plan p, .stimmung-plan h2 { margin: 0; } .stimmung-plan .gross-titel { font-size: 2.125rem !important; line-height: 1.1; } .stimmung-plan .held-uebungen { display: block; overflow: visible; -webkit-line-clamp: none; color: var(--tinte-2); margin: 8px 0 12px; line-height: 1.5; text-wrap: balance; max-width: 34rem; }
+.stimmung-plan .knopf.haupt { min-height: 58px; font-size: 1.125rem; max-width: 420px; } .stimmung-neben { gap: 20px; justify-content: center; } .stimmung-plan .kurz-wahl { justify-content: center; }
+/* Training */
+:root[data-design="stimmung"] .uebung .daumen { border-radius: 50%; } :root[data-design="stimmung"] .uebung h3 { font-size: 1.25rem; } :root[data-design="stimmung"] .schritt-striche i { flex: 0 0 7px; height: 7px; border-radius: 50%; } :root[data-design="stimmung"] .schritt-striche i.jetzt { box-shadow: 0 0 0 4px color-mix(in srgb, var(--blau) 28%, transparent); margin: 0 3px; }
+:root[data-design="stimmung"] .satz { border-radius: 999px; padding: 3px; } :root[data-design="stimmung"] .satz-nr { border-radius: 50%; width: 36px; background: none; font-weight: 500; } :root[data-design="stimmung"] .zahl-eingabe { border-radius: 999px; border-color: transparent; background: var(--blatt-2); font-weight: 500; } :root[data-design="stimmung"] .zahl-eingabe:disabled { background: none; } :root[data-design="stimmung"] .haken { border-radius: 50%; height: 44px; }
+:root[data-design="stimmung"] .satz:has(.reserve, .rekord-marke, .satz-marken, .runter-marke, .hoch-marke, .stoppuhr, .gew-schritte) { border-radius: 26px; }
+:root[data-design="stimmung"] .satz.dran .zahl-eingabe { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--blau) 60%, transparent); } :root[data-design="stimmung"] .satz.dran .haken { background: var(--blau); color: var(--auf-blau); box-shadow: 0 0 0 5px color-mix(in srgb, var(--blau) 20%, transparent); }
+:root[data-design="stimmung"] .uebung:not(.dran) { background: color-mix(in srgb, var(--blatt) 55%, transparent); }
+:root[data-design="stimmung"] .tabs { background: var(--papier); border-top-color: transparent; } :root[data-design="stimmung"] .laeuft { border-radius: 999px; } :root[data-design="stimmung"] .timer { border-radius: 26px; }
+:root[data-design="stimmung"] .rund { border-radius: 999px; } :root[data-design="stimmung"] .chips button { border-radius: 999px; }
+:root[data-design="kraft"] .rb-klein { opacity: 1; }
+:root[data-design]:not([data-design="kraft"]) .kurz-chip { background: var(--blatt-2); color: var(--tinte); }
+@media (max-width: 359px) { :root[data-design="edel"] .woche-karte { gap: 12px; } :root[data-design="edel"] .woche-karte .ring-box { width: 96px; height: 96px; } .kraft-oben { letter-spacing: -.02em; } }
