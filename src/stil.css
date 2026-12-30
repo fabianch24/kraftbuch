@@ -810,7 +810,7 @@ h2.abschnitt { font-size: 1.0625rem; color: var(--tinte); margin: 6px 0 0; font-
 
 /* KI-Popout auf dem Handy: mittig im sichtbaren Bereich, mit Abstand zum Rand und weichen Ecken (Fabian, 08.12.2026). Am PC bleibt es unten rechts. */
 @media (max-width: 699px) {
-  /* ab 3.260: beim Tippen dockt das Fenster unten an und fährt mit der Tastatur hoch, sonst steht es wie bisher mittig */
+  /* ab 3.261: beim Tippen dockt das Fenster unten an und fährt mit der Tastatur hoch, sonst steht es wie bisher mittig */
   .dialog-hg.ki-hg { align-items: flex-end; justify-content: center; padding: 0; --ki-h: min(560px, 64dvh); }
   .dialog.ki-blatt { width: calc(100% - max(32px, env(safe-area-inset-left) + env(safe-area-inset-right))); height: var(--ki-h); margin-bottom: calc((100dvh - var(--ki-h)) / 2); border-radius: 22px; box-shadow: 0 12px 40px rgba(0, 0, 0, .22); }
   .tastatur .dialog.ki-blatt { width: 100%; height: min(var(--ki-h) + var(--tast, 0px), 100dvh - env(safe-area-inset-top, 0px) - 10px); margin-bottom: 0; padding-bottom: var(--tast, 0px); border-radius: 22px 22px 0 0; }
@@ -1330,7 +1330,7 @@ label.knopf { text-align: center; justify-content: center; }
   .tastatur .dialog-hg:not(.ki-hg) .dialog { max-height: calc(var(--vv-h, 100%) - 8px); }
   .tastatur .dialog-hg:not(.ki-hg) .dialog.hoch { height: calc(var(--vv-h, 100%) - 8px); }
 }
-/* ab 3.260 (Fabian: Lücke zwischen Tastatur und Fenster, „auf Instagram sieht das viel besser aus“): Am Handy reicht das Blatt bis hinter die Tastatur
+/* ab 3.261 (Fabian: Lücke zwischen Tastatur und Fenster, „auf Instagram sieht das viel besser aus“): Am Handy reicht das Blatt bis hinter die Tastatur
    (sonst schaut an ihren runden Ecken und beim Hochfahren der Hintergrund durch), der Inhalt endet genau auf ihr und fährt mit ihr mit.
    Der Abstand für den Home-Strich fällt dabei weg: iOS meldet ihn auch bei offener Tastatur (WebKit-Fehler 217754), das war die Lücke. */
 :root { --home: env(safe-area-inset-bottom, 0px); }
@@ -1650,3 +1650,54 @@ input, textarea, .post-text, .post-titel, .recht, .studie, .studien-tipp, .empfe
 .kachel[data-lang].drueckt, button[data-lang].drueckt:not(:disabled), .essen-karte[data-lang].drueckt { transform: scale(.97); transition: transform .45s cubic-bezier(.2, .8, .3, 1); }
 .satz[data-lang].drueckt .satz-nr, .tabs button[data-lang].drueckt .ic { transform: scale(1.18); transition: transform .45s; }
 @media (prefers-reduced-motion: reduce) { [data-lang].drueckt { transform: none !important; } }
+
+/* ab 3.260: Uhr über den ganzen Bildschirm (Gemini-Entwurf, in jedem Design gleich, darum feste Farben) */
+.voll { --gold: #E8B858; --gold-hell: #2E2700; --tinte: #F2EFE9; --papier: #0C0C0B; --leise: #99948A; position: fixed; inset: 0; z-index: 30; display: flex; overflow: auto; overscroll-behavior: contain; color: #F2EFE9;
+  background: radial-gradient(ellipse 80% 34% at 50% 42%, rgba(232, 184, 88, .1), rgba(232, 184, 88, 0) 70%), #0C0C0B;
+  padding: max(14px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(14px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); color-scheme: dark; }
+.voll:focus { outline: none; }
+.voll-mitte { width: min(480px, 100%); margin: auto; min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.voll-kopf { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.voll-wer { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.voll-wer h2 { margin: 0; font-size: 1.75rem; line-height: 1.12; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.voll-stelle { font-size: .8125rem; color: #99948A; font-variant-numeric: tabular-nums; }
+.voll-uhr { position: relative; flex: none; width: min(100%, 52vh, 420px); width: min(100%, 52dvh, 420px); aspect-ratio: 1; margin: auto 0; color: #E8B858; }
+.voll-kranz { display: block; width: 100%; height: 100%; }
+.voll-zahlen { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.voll-uhr { container-type: inline-size; }
+.voll-wort { font-size: .8125rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #E8B858; }
+.voll-zeit { color: #F2EFE9; font-size: 4rem; font-size: 23cqw; line-height: 1.05; font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.voll-zeit.lang { font-size: 17cqw; }
+.voll.fertig .voll-zeit { font-size: 10cqw; color: #E8B858; }
+.voll.fertig .voll-zeit.lang:not(:empty) { letter-spacing: -.02em; }
+.voll-von { font-size: .875rem; color: #99948A; font-variant-numeric: tabular-nums; }
+.voll-tasten { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1.35fr; gap: 10px; }
+.voll-knopf { min-height: 56px; border-radius: 16px; background: #1D1C18; border: 1px solid #32302B; color: #F2EFE9; font: inherit; font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.voll-knopf.haupt { background: #E8B858; border-color: #E8B858; color: #11100D; }
+.voll-knopf.ganz { grid-column: 1 / -1; }
+.voll-knopf.klein { flex: none; min-height: 44px; border-radius: 999px; padding: 0 16px; font-size: .8125rem; font-weight: 550; background: #141412; }
+.voll-knopf:focus-visible, .voll .reserve button:focus-visible { outline: 2px solid #E8B858; outline-offset: 2px; }
+.voll .reserve { width: 100%; background: #141412; border: 1px solid #23221E; border-radius: 16px; padding: 12px; }
+.voll .reserve button { background: #1D1C18; color: #F2EFE9; border-color: #32302B; }
+.voll .leise { color: #99948A; }
+.voll .hinweis { position: static; transform: none; animation: none; margin: 0; max-width: 100%; background: #262520; color: #F2EFE9; }
+.voll-naechst { width: 100%; border-top: 1px solid #23221E; padding-top: 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; margin-top: auto; }
+.voll-naechst .voll-stelle { grid-column: 1 / -1; }
+.voll-naechst b { font-weight: 550; color: #C9C4BA; min-width: 0; }
+.voll-wert { font-variant-numeric: tabular-nums; color: #E8B858; white-space: nowrap; }
+.bewegt .voll.neu { animation: vollAuf .22s ease-out; }
+@keyframes vollAuf { from { opacity: 0; } }
+.voll:has(.reserve) .voll-uhr { width: min(100%, 37vh, 420px); width: min(100%, 37dvh, 420px); }
+@media (max-width: 360px) { .voll-wer h2 { font-size: 1.375rem; } .voll-knopf.klein { padding: 0 12px; } }
+@media (max-height: 700px) { .voll-mitte { gap: 8px; } .voll-knopf { min-height: 48px; } .voll .reserve { padding: 8px; gap: 6px; } .voll .reserve .mini { display: none; } .voll .reserve-knoepfe button { height: 44px; } .voll-naechst { padding-top: 8px; }
+  .voll-uhr { width: min(100%, 40vh); width: min(100%, 40dvh); } .voll:has(.reserve) .voll-uhr { width: min(100%, 27vh); width: min(100%, 27dvh); } .voll:has(.reserve) .voll-wort, .voll:has(.reserve) .voll-von { font-size: .6875rem; } }
+/* Handy quer: Uhr links, Knöpfe rechts */
+@media (max-height: 560px) and (orientation: landscape) {
+  .voll-mitte { width: min(860px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-auto-rows: min-content; align-content: center; column-gap: 24px; }
+  .voll-mitte > * { grid-column: 2; }
+  .voll-mitte > .voll-uhr, .voll:has(.reserve) .voll-uhr { grid-column: 1; grid-row: 1 / span 6; align-self: center; justify-self: center; width: min(100%, 76vh); width: min(100%, 76dvh); margin: 0; }
+  .voll-naechst { margin-top: 0; }
+}
+button.timer-gross { border: 0; background: none; color: inherit; font: inherit; padding: 0; align-items: center; cursor: pointer; }
+.stopp-gross { grid-column: 1 / -1; justify-self: center; }
+.voll { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }

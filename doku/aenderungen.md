@@ -1,11 +1,16 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.260.0 (30.12.2026): Keine Lücke mehr über der Tastatur
+## 3.261.0 (30.12.2026): Keine Lücke mehr über der Tastatur
 Fabian: „Dann entsteht auf einmal eine Lücke zwischen der Tastatur und Ding“, Vorbild Instagram.
 - Kommentare, KI, Übungssuche und alle anderen Fenster mit Eingabefeld sitzen direkt auf der Tastatur. Vorher blieb der Platz für den Home-Strich stehen (44 px unter dem Kommentarfeld).
 - Die Fenster fahren mit der Tastatur hoch und wieder herunter, statt zu springen. Hinter ihren runden Ecken schaut nicht mehr die Seite durch.
 - Das KI-Fenster dockt beim Tippen unten an und schwebt danach wieder in der Mitte.
 - „Posten“ sendet sofort beim Antippen, auch wenn die Tastatur dabei zugeht.
+
+## 3.260.0 (30.12.2026): Uhr über den ganzen Bildschirm
+Fabian: „wenn man gerade bei einer Übung ist, soll man dann wirklich nur das sehen“.
+- Satzpause und Stoppuhr füllen den Bildschirm, im Aussehen des Gemini-Entwurfs (dunkel, Gold, Strichkranz), mit Übung, −15/+15/Weiter, Reserve-Frage und „Als Nächstes“.
+- „Training ansehen“ macht daraus wieder die kleine Leiste; Antippen der Leiste (oder „Uhr groß zeigen“ bei der Stoppuhr) macht sie groß.
 
 ## 3.259.0 (30.12.2026): Lange drücken wie in einer App
 Fabian: mit langem Drücken soll viel mehr gehen, das Kraftbuch fühlt sich noch zu sehr nach Internetseite an.

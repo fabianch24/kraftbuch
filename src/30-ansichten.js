@@ -261,14 +261,18 @@ function zeichnen() {
   const dialogWar = !!$app.querySelector("[role=dialog]"), fokusWar = fokusMerken(); S.dialogZu = null;
   const dlg = S.dialog ? sicher(dialog, () => { S.dialog = null; return null; }) : null, tl = S.timer ? sicher(timerLeiste) : null;
   if (dlg && dialogNeu) dlg.classList.add("neu"); if (tl && timerNeu) tl.classList.add("neu");
+  // ab 3.260: große Uhr über allem; die Meldung steht dann in ihr
+  const meldung = S.hinweis ? h("div", { class: "hinweis" + (mitRueck ? " mit-rueck" : "") + (hinweisNeu ? " neu" : ""), "data-k": "hinweis" }, S.hinweis, mitRueck ? h("button", { type: "button", class: "rueck-knopf", "data-k": "rueckgaengig", onclick: rueckgaengig }, "Rückgängig") : null) : null;
+  const art = vollArt(), voll = art ? sicher(() => vollUhr(art, meldung), () => null) : null, vollWar = !!$app.querySelector("[data-k=voll]");
+  if (voll && !vollWar) voll.classList.add("neu"); S.voll = !!voll;
   // Ab 3.26: Scrollstellen in Dialogen und Listen und schon geladene Bilder bleiben beim Neuzeichnen erhalten (kein Springen, kein Flackern)
   const altScroll = new Map(); for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) if (el.scrollTop > 0 || el.scrollLeft > 0) altScroll.set(el.getAttribute("data-k") || el.className, [el.scrollTop, el.scrollLeft]);
   const altBilder = new Map(); for (const el of $app.querySelectorAll("img[src]")) if (el.complete && el.naturalWidth) altBilder.set(el.getAttribute("src"), el);
   const neu = [
     h("main", { class: "seite" + (S.aktiv && S.ansicht === "training" ? " im-training" : "") + (breit() ? " s-" + a + (["fortschritt", "verlauf", "uebungen", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "studien"].includes(a) || (a === "training" && !S.aktiv && !ganzNeu()) ? " weit" : "") : "") + (rein ? " rein r-" + (S.richtung || "reiter") : "") }, a === "training" && !S.aktiv ? defektKarte() : null, inhalt),
-    S.hinweis && !mitRueck ? h("div", { class: "hinweis" + (hinweisNeu ? " neu" : ""), "data-k": "hinweis" }, S.hinweis) : null,
+    !voll && !mitRueck ? meldung : null,
     h("div", { class: "unten" + (rein ? " rein" : "") },
-      mitRueck ? h("div", { class: "hinweis mit-rueck" + (hinweisNeu ? " neu" : ""), "data-k": "hinweis" }, S.hinweis, h("button", { type: "button", class: "rueck-knopf", "data-k": "rueckgaengig", onclick: rueckgaengig }, "Rückgängig")) : null, /* ab 3.88; ab 3.220 unten über den Leisten, oben lag er auf „Beenden“ */
+      !voll && mitRueck ? meldung : null, /* ab 3.88; ab 3.220 unten über den Leisten, oben lag er auf „Beenden“ */
       S.aktiv && S.ansicht !== "training" ? h("button", { type: "button", class: "laeuft", "data-k": "zum-training", onclick: () => zeige("training") }, h("span", { class: "punkt" }), h("span", { class: "dehn" }, S.aktiv.name), h("span", { class: "zahl", "data-k": "dauer" }, uhr((jetzt() - S.aktiv.start) / 1000))) : null,
       tl,
       // KI als kleiner runder Punkt unten rechts (ab 3.19, Fabian: „wie bei der KI von Mediamarkt als Icon“), nicht während des Trainings
@@ -276,14 +280,15 @@ function zeichnen() {
       h("nav", { class: "tabs", "aria-label": "Bereiche" }, tabs.map(([id, name, icon]) => h("button", { type: "button", "data-k": "tab-" + id, "aria-current": aktivTab === id ? "page" : null, onclick: () => reiterTippen(id, aktivTab), ...haltenReiter(id) },
         id === "profil" ? profilBildKlein() : ic(icon), h("span", null, name)))),
       S.aktiv && S.ansicht === "training" ? tastLeiste() : null),
-    dlg].filter(Boolean);
+    voll, dlg].filter(Boolean);
   requestAnimationFrame(() => { const u = $app.querySelector(".unten"); if (u) { document.documentElement.style.setProperty("--unten-h", u.offsetHeight + "px"); if (window.ResizeObserver && !window.__kbUntenRO) { window.__kbUntenRO = new ResizeObserver(() => { const x = document.querySelector(".unten"); if (x) document.documentElement.style.setProperty("--unten-h", x.offsetHeight + "px"); }); } if (window.__kbUntenRO) { window.__kbUntenRO.disconnect(); window.__kbUntenRO.observe(u); } } }); // ab 3.110.1: Platz unter dem Inhalt = Höhe der schwebenden Leisten
   for (const t of neu) for (const img of t.querySelectorAll ? t.querySelectorAll("img[src]") : []) { const alt = altBilder.get(img.getAttribute("src"));
     if (alt && alt !== img && !img.isConnected) { alt.className = img.className; alt.alt = img.alt; img.replaceWith(alt); altBilder.delete(img.getAttribute("src")); } }
   if (dlg) for (const t of neu) if (t !== dlg && t.tagName !== undefined && !t.classList.contains("hinweis")) t.inert = true; // ab 3.193: hinter dem Fenster nichts anwählbar
+  if (voll) for (const t of neu) if (t !== voll) t.inert = true;
   $app.replaceChildren(...neu);
   for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
-  sperreSetzen(!!S.dialog);
+  sperreSetzen(!!S.dialog || !!voll);
   if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(hinweisWeg, Array.isArray(S.hinweis) || String(S.hinweis).length > 70 ? 6000 : 3500) /* ab 3.227 lange Sätze länger */; } /* ab 3.88: mit Rückgängig länger */
   zeichneUhren(); wachHalten(); uebersetzen($app);
   fokusSetzen($app, fokusWar, !!rein, dialogWar);
@@ -316,7 +321,7 @@ function timerLeiste() {
   return h("div", { class: "timer" + (S.timer.fertig ? " fertig" : ""), "data-k": "timer", role: "timer" },
     h("div", { class: "timer-balken" }, h("i")),
     h("button", { type: "button", class: "rund", "data-k": "timer-minus", onclick: () => timerPlus(-15), "aria-label": "15 Sekunden weniger" }, "−15"),
-    h("div", { class: "dehn mitte" }, h("span", { class: "klein leise" }, "Pause"), h("strong", { class: "zahl gross", "data-k": "timer-zeit" }, "")),
+    h("button", { type: "button", class: "dehn mitte timer-gross", "data-k": "timer-gross", onclick: () => vollKlein(false) }, h("span", { class: "klein leise" }, "Pause"), h("strong", { class: "zahl gross", "data-k": "timer-zeit" }, "")),
     h("button", { type: "button", class: "rund", "data-k": "timer-plus", onclick: () => timerPlus(15), "aria-label": "15 Sekunden mehr" }, "+15"),
     h("button", { type: "button", class: "rund text", "data-k": "timer-weg", onclick: () => { stoppeTimer(); render(); } }, "Weiter"),
     (() => { const n = naechsterSatz(); return n ? h("span", { class: "timer-naechst", "data-k": "timer-naechst" }, h("span", { class: "tn-name" }, "Als Nächstes: ", h("b", null, n.name)), n.wert ? h("b", { class: "tn-wert" }, " · " + n.wert) : null) : null; })()); // ab 3.43; ab 3.159 wird nur der Name gekürzt, nie Gewicht und Wiederholungen
@@ -601,16 +606,21 @@ function satzZeile(x, xi, s, si) {
     v.hoch && !s.ok ? h("span", { class: "hoch-marke", "data-k": "hoch-" + xi + "-" + si }, "Satz davor mit viel Luft: jetzt etwas schwerer") : null, /* ab 3.91 */
     !s.ok && standardBereich(x.u).einheit !== "wdh" ? stoppuhrKnopf(xi, si) : null,
     S.db.einst.plusMinus && !s.ok && !ohneKg && standardBereich(x.u).einheit === "wdh" ? gewichtSchritte(x, xi, s, si, v) : null, /* ab 3.119 */
-    S.rirFrage && S.rirFrage.xi === xi && S.rirFrage.si === si && s.ok ? h("div", { class: "reserve", "data-k": "reserve-" + xi + "-" + si }, h("span", { class: "dehn stapel eng" }, h("span", null, "Wie viele Wiederholungen wären noch gegangen?"), trainingsNeu().length < 3 ? h("span", { class: "mini leise" }, "Steuert das Gewicht für den nächsten Satz und das nächste Training.") : null), /* ab 3.91; ab 3.159 Erklärung nur am Anfang */
-      h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : r === 1 ? "1 Wiederholung übrig" : r + " Wiederholungen übrig", onclick: () => reserveSetzen(xi, si, r) }, r === 0 ? [h("span", null, "0"), h("small", null, "Versagen")] : r === 4 ? "4+" : String(r))))) : null);
+    S.rirFrage && S.rirFrage.xi === xi && S.rirFrage.si === si && s.ok ? reserveFrage(xi, si, "") : null);
 }
 
+/* ab 3.91; ab 3.159 Erklärung nur am Anfang; ab 3.260 auch in der großen Uhr */
+function reserveFrage(xi, si, vor) {
+  return h("div", { class: "reserve", "data-k": vor + "reserve-" + xi + "-" + si }, h("span", { class: "dehn stapel eng" }, h("span", null, "Wie viele Wiederholungen wären noch gegangen?"), trainingsNeu().length < 3 ? h("span", { class: "mini leise" }, "Steuert das Gewicht für den nächsten Satz und das nächste Training.") : null),
+    h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": vor + "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : r === 1 ? "1 Wiederholung übrig" : r + " Wiederholungen übrig", onclick: () => reserveSetzen(xi, si, r) }, r === 0 ? [h("span", null, "0"), h("small", null, "Versagen")] : r === 4 ? "4+" : String(r)))));
+}
 function stoppuhrKnopf(xi, si) {
   const l = S.aktiv.stoppuhr, laeuft = l && l.xi === xi && l.si === si, andere = l && !laeuft;
   if (andere) return null;
-  return h("button", { type: "button", class: "stoppuhr" + (laeuft ? " laeuft" : ""), "data-k": "stoppuhr-" + xi + "-" + si, onclick: () => stoppuhr(xi, si) },
+  const b = h("button", { type: "button", class: "stoppuhr" + (laeuft ? " laeuft" : ""), "data-k": "stoppuhr-" + xi + "-" + si, onclick: () => stoppuhr(xi, si) },
     laeuft ? [h("span", { class: "stopp-punkt", "aria-hidden": "true" }), h("strong", { class: "zahl", "data-k": "stoppuhr-zeit" }, uhr((jetzt() - l.start) / 1000)), h("span", null, "Stopp, Satz fertig")]
       : [ic("uhr"), h("span", null, "Stoppuhr starten")]);
+  return laeuft && l.klein ? [b, h("button", { type: "button", class: "text-knopf stopp-gross", "data-k": "stopp-gross", onclick: () => vollKlein(false) }, "Uhr groß zeigen")] : b;
 }
 /* Mit wem trainiert (ab 3.11, Fabians Wunsch „eintragen, dass man mit einem Kollegen trainiert hat“, 3.11.1: vor allem Freunde aus der App auswählen).
    tr.mit = Liste von { n: Name, uid: Kennung des Freundes (fehlt bei Personen ohne Kraftbuch) }, ältere Einträge waren nur Namen. */
