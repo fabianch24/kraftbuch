@@ -20,7 +20,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
     const lage = (s) => p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { o: r.top, u: r.bottom, h: r.height, frei: document.querySelector('.unten').getBoundingClientRect().top, kopf: document.querySelector('.training-kopf').getBoundingClientRect().bottom }; }, s);
     const wo = `${breite}×${hoehe}, Reserve ${reserve ? 'an' : 'aus'}`, verdeckt = [], gesprungen = [];
     ok((await lage(k('kg-0-0'))).h >= 44 && (await lage(k('wdh-0-0'))).h >= 44, wo + ': Felder für kg und Wiederholungen sind 44 px hoch');
-    // ab 3.263: ein Tipp auf das Bild zeigt Bild und Anleitung im Training, einen zweiten Knopf gibt es nicht
+    // ab 3.264: ein Tipp auf das Bild zeigt Bild und Anleitung im Training, einen zweiten Knopf gibt es nicht
     await p.tap(k('so-gehts-0')); await p.waitForSelector('.dialog ol.anleitung li');
     ok(await p.locator('.dialog .clip').evaluate((e) => e.offsetHeight) > 100, wo + ': So geht’s zeigt Bild und Anleitung');
     await p.tap(k('dialog-zu')); await p.waitForTimeout(400);
