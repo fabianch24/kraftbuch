@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.259.0 (30.12.2026): Uhr über den ganzen Bildschirm
+Fabian: „wenn man gerade bei einer Übung ist, soll man dann wirklich nur das sehen“.
+- Satzpause und Stoppuhr füllen den Bildschirm, im Aussehen des Gemini-Entwurfs (dunkel, Gold, Strichkranz), mit Übung, −15/+15/Weiter, Reserve-Frage und „Als Nächstes“.
+- „Training ansehen“ macht daraus wieder die kleine Leiste; Antippen der Leiste (oder „Uhr groß zeigen“ bei der Stoppuhr) macht sie groß.
+
 ## 3.258.0 (30.12.2026): Zurück nach der Pause
 Im Januar kommen viele nach Wochen Pause zurück. Die Gewichte waren schon leichter, die Sätze nicht (über 20 an einem Plantag).
 - Nach 4 Wochen ohne Training beginnt jeder Trainingstag beim ersten Mal mit 2 Sätzen je Übung. „Alle Sätze“ gilt nur für heute und ändert weder Vorlage noch Plan.

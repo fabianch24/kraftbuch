@@ -81,7 +81,7 @@
   let z = null; const anzeige = document.createElement("div"); anzeige.id = "ziehen"; anzeige.setAttribute("aria-hidden", "true"); anzeige.innerHTML = '<i></i>';
   document.addEventListener("DOMContentLoaded", () => document.body.append(anzeige)); if (document.body) document.body.append(anzeige);
   const setzen = (y, laeuft) => { anzeige.style.transform = "translate(-50%, " + Math.min(y, 90) + "px) rotate(" + y * 3 + "deg)"; anzeige.style.opacity = laeuft ? 1 : Math.min(1, y / 70); anzeige.classList.toggle("laedt", !!laeuft); };
-  document.addEventListener("touchstart", (e) => { z = null; if (S.dialog || window.scrollY > 0 || e.touches.length !== 1 || anzeige.classList.contains("laedt")) return; z = { y: e.touches[0].clientY, dy: 0 }; }, { passive: true });
+  document.addEventListener("touchstart", (e) => { z = null; if (S.dialog || S.voll || window.scrollY > 0 || e.touches.length !== 1 || anzeige.classList.contains("laedt")) return; z = { y: e.touches[0].clientY, dy: 0 }; }, { passive: true });
   document.addEventListener("touchmove", (e) => { if (z && S.randWisch) { z = null; setzen(0); } if (!z) return; const dy = (e.touches[0].clientY - z.y) * 0.5; if (dy <= 0 || window.scrollY > 0) { z.dy = 0; setzen(0); return; } z.dy = dy; setzen(dy); }, { passive: true });
   document.addEventListener("touchend", () => {
     if (!z) return; const { dy } = z; z = null;
