@@ -48,7 +48,7 @@ const zuBreit = (p) => p.evaluate(() => document.documentElement.scrollWidth - i
   await p.click(k('farbe-original')); x = await E(); ok(!x.f, '„Original“ bringt die Farbe des Entwurfs zurück');
   await p.click(k('modus-hell')); ok(await p.evaluate(() => !('dunkel' in document.documentElement.dataset) && getComputedStyle(document.documentElement).getPropertyValue('--papier').trim() === '#F6F2E9'), 'fest auf Hell gestellt ist das Design hell, auch wenn das Handy dunkel ist');
   await p.waitForTimeout(700); await p.reload(); await p.waitForFunction(() => window.__kb && document.documentElement.dataset.design); ok(await p.evaluate(() => document.documentElement.dataset.design) === 'edel', 'nach dem Neuladen bleibt das Design');
-  // ab 3.264: iOS zeichnet bis 34 Punkte unter der Statusleiste (62) weich, dort darf am Seitenanfang nichts stehen
+  // ab 3.265: iOS zeichnet bis 34 Punkte unter der Statusleiste (62) weich, dort darf am Seitenanfang nichts stehen
   const oben = () => p.evaluate(() => { let y = 999, was = ''; const w = document.createTreeWalker(document.querySelector('.dialog, .voll') || document.querySelector('#app'), NodeFilter.SHOW_TEXT);
     while (w.nextNode()) { const t = w.currentNode; if (!t.data.trim() || !t.parentElement.checkVisibility() || t.parentElement.closest('.nur-vorlesen, .ansage')) continue; const r = document.createRange(); r.selectNodeContents(t); const q = r.getBoundingClientRect(); if (q.width > 2 && q.height > 2 && q.bottom > 0 && q.top < y) { y = q.top; was = t.data.trim().slice(0, 30); } } return [Math.round(y), was]; });
   const cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, bottom: 34 } });

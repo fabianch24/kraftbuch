@@ -1,5 +1,5 @@
 
-/* ==================== Feinschliff (ab 3.264, Fabian: „sieht ein bisschen grob manchmal aus“) ====================
+/* ==================== Feinschliff (ab 3.265, Fabian: „sieht ein bisschen grob manchmal aus“) ====================
    Gilt für alle Designs, die Formen der drei neuen stehen in designs.css. Haarlinien statt 1-px-Rahmen, leichtere Schrift in Bedienteilen, kleinere Flächen. */
 :root { --haar: 1px; }
 @media (min-resolution: 1.5dppx) { :root { --haar: .5px; } :root:not([data-design]) { --linie: #D6D3CA; } :root:not([data-design])[data-dunkel] { --linie: #383D47; } :root[data-design="edel"][data-design] { --linie: #D3C9B4; } :root[data-design="edel"][data-design][data-dunkel] { --linie: #36342C; } } /* halb so dick braucht etwas mehr Farbe */
@@ -23,7 +23,7 @@
 :root:not([data-design]) .satz.ok { background: color-mix(in srgb, var(--gruen-hell) 62%, transparent); } :root:not([data-design]) .satz { border-radius: 14px; }
 :root:not([data-design]) .haken { border-radius: 12px; }
 
-/* ---------- Schalter wie in den iPhone-Einstellungen (ab 3.264, Fabian). Bewegung: schalterGleiten in 49-gleiten.js ---------- */
+/* ---------- Schalter wie in den iPhone-Einstellungen (ab 3.265, Fabian). Bewegung: schalterGleiten in 49-gleiten.js ---------- */
 .schalter { min-height: 40px; gap: 14px; cursor: pointer; font-size: 1rem; }
 .schalter input { --weg: 24px; appearance: none; -webkit-appearance: none; display: block; position: relative; flex: none; width: 64px; height: 28px; margin: 0; border: 0; border-radius: 999px; background: var(--schalter-aus); cursor: pointer; transition: background-color .25s ease; touch-action: manipulation; }
 :root { --schalter-aus: color-mix(in srgb, var(--tinte) 17%, transparent); --schalter-an: #34C759; } :root[data-dunkel] { --schalter-aus: color-mix(in srgb, var(--tinte) 24%, transparent); --schalter-an: #30D158; }
@@ -38,7 +38,7 @@
 @media (prefers-reduced-motion: reduce) { .schalter input, .schalter input::after { transition: none; } }
 @media (forced-colors: active) { .schalter input { border: 1px solid ButtonText; } .schalter input::after { background: ButtonText; } }
 
-/* ---------- Oberer Rand am iPhone (ab 3.264, Fabian: „oben blurrt iPhone die Seite ein bisschen“) ----------
+/* ---------- Oberer Rand am iPhone (ab 3.265, Fabian: „oben blurrt iPhone die Seite ein bisschen“) ----------
    Ab iOS 26 zeichnet das System in der Home-Bildschirm-App den Inhalt bis 34 Punkte unter der Statusleiste weich (nachgemessen im Simulator, iOS 27.2, 30.12.2026).
    Abschalten geht nicht: Ein fester, deckender Streifen ändert daran nichts, also muss Text darunter anfangen.
    --kopf-ab ist dieser Abstand: für jede Seite, jeden festen Kopf und jedes bildschirmhohe Fenster diesen Wert nehmen, nie nur env(safe-area-inset-top). */

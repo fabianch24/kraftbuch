@@ -841,7 +841,7 @@ function kartenWahlTeil() {
     ["kraftniveau", "Kraftniveau", "Fortschritt"], ["bestwerte", "Alle Bestwerte", "Fortschritt"], ["masse", "Körpermaße", "Fortschritt"], ["health", "Apple Health", "Fortschritt und Einstellungen"], ["bilder", "Fortschrittsfotos", "Fortschritt"], ["rangliste", "Wochen-Rangliste", "Freunde"]];
   const zeile = ([k, t, wo]) => h("label", { class: "schalter" }, h("span", { class: "dehn stapel eng" }, h("span", null, t), k === "health" ? h("span", { class: "mini leise" }, wo) : null),
     h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "karte-" + k, checked: !karteAus(k), onchange: (e) => { const a = new Set(E.aus || []); if (e.target.checked) a.delete(k); else a.add(k); E.aus = [...a]; E.t = jetzt(); sichern(); render(); } }));
-  // ab 3.264 nach Ort geordnet, statt ihn unter jede Zeile zu schreiben
+  // ab 3.265 nach Ort geordnet, statt ihn unter jede Zeile zu schreiben
   return h("section", { class: "karte stapel", "data-k": "karten-wahl" }, h("h2", null, "Karten anzeigen"), h("p", { class: "klein leise" }, "Was du nicht brauchst, blendest du hier aus. Deine Daten bleiben erhalten."),
     ["Startseite", "Fortschritt", "Freunde"].map((ort) => [h("h3", { class: "karten-gruppe" }, ort), liste.filter((x) => x[2].startsWith(ort)).map(zeile)]));
 }
