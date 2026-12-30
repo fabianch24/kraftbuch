@@ -1339,7 +1339,7 @@ label.knopf { text-align: center; justify-content: center; }
 .tastatur { --home: 0px; }
 @media (max-width: 699px) {
   .tastatur .dialog-hg { top: var(--vv-top, 0px); bottom: auto; height: calc(var(--vv-h, 100%) + var(--tast, 0px)); }
-  .tastatur .dialog { --blatt-max: calc(var(--vv-h, 100dvh) + var(--tast, 0px) - env(safe-area-inset-top, 0px) - 10px); }
+  .tastatur .dialog { --blatt-max: calc(var(--vv-h, 100dvh) + var(--tast, 0px) - env(safe-area-inset-top, 0px) - 22px); }
   .tastatur .dialog { max-height: var(--blatt-max); padding-bottom: calc(18px + var(--tast, 0px)); scroll-padding-bottom: calc(18px + var(--tast, 0px)); }
   .tastatur .dialog.hoch, .tastatur .dialog.komm-blatt { height: var(--blatt-max); }
   .tastatur .dialog.komm-blatt { padding-bottom: var(--tast, 0px); }
