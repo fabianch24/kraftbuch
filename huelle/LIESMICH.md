@@ -15,8 +15,9 @@ Macht aus der fertigen Web-App (`website/`) eine Android- und eine iPhone-App. T
 | `android/…/Kalender.java` | öffnet die Kalender-App mit dem ausgefüllten Trainingstermin |
 | `bauen.mjs` | macht `www/` aus `website/` (nur storetaugliche Übungsvideos aus der Liste `VIDEOS`, ohne Offline-Hilfe), erzeugt den Pausenton, setzt die iPhone-Version |
 | `android/app/src/main/java/…/Pausenuhr.java` | laufende Pause als stille Mitteilung mit Uhr (nur Android). Ohne Vordergrunddienst: Uhr und Ende übernimmt das Betriebssystem |
+| `ios/App/App/Pausenuhr.swift`, `ios/App/Pausenuhr/` | dieselbe Pausenuhr auf dem iPhone als Live-Aktivität (Sperrbildschirm und Dynamic Island, ab iOS 16.2): Steuerung in der App, Anzeige als eigene Erweiterung `de.kraftbuch.app.pausenuhr` |
 | `android/app/src/main/kotlin/…/HealthConnect.kt` | Körpergewicht lesen, fertige Trainings schreiben (nur Android). Wann, entscheidet `../src/48-health-connect.js`. `DatenschutzActivity.kt` zeigt die Datenschutzseite, wenn Health Connect darauf verlinkt |
-| `pruefung/` | Durchlauf im iPhone-Simulator (`simulator.sh`, `pruefung.js`), siehe „iPhone ohne Mac“ |
+| `pruefung/` | Durchlauf im iPhone-Simulator (`simulator.sh`, `pruefung.js`, `finger/` sperrt und tippt), siehe „iPhone ohne Mac“ |
 | `symbole.py` | Symbole und Startbilder aus `symbol.png`, nur bei neuem Logo |
 | `android/`, `ios/` | die beiden Projekte. Von Hand angepasst: Manifest, `build.gradle`, `Info.plist`, `App.entitlements`, `PrivacyInfo.xcprivacy` |
 
@@ -44,11 +45,19 @@ Die Versionsnummer kommt immer aus `src/40-start.js`: 3.169.0 wird bei Android v
 Für den Store unterschreiben: `KB_KEYSTORE` (Pfad), `KB_KEYSTORE_PASSWORT`, `KB_KEY_ALIAS`, `KB_KEY_PASSWORT` als Umgebungsvariablen setzen, dann `./gradlew bundleRelease`. **Schlüssel und Passwörter nie ins Repo.**
 
 ## iPhone ohne Mac
-`.github/workflows/iphone.yml` baut die App auf einem Mac von GitHub für den Simulator (ohne Signatur, ohne Apple-Konto, veröffentlicht nichts) und spielt sie durch: Start, Training mit zwei Sätzen, App beenden und neu starten, Speicher leeren und aus der Kopie zurückholen. Er läuft bei Änderungen an `huelle/` auf dem Zweig oder von Hand. Bilder und Protokolle hängen 7 Tage am Lauf („iphone-simulator“). Das Repo ist öffentlich, darum kostet der Standard-Rechner `xcode-27` nichts; privat würde der Lauf gar nicht starten.
+`.github/workflows/iphone.yml` baut die App auf einem Mac von GitHub für den Simulator (ohne Signatur, ohne Apple-Konto, veröffentlicht nichts) und spielt sie durch: Start, Training mit zwei Sätzen, App beenden und neu starten, Speicher leeren und aus der Kopie zurückholen, dann die Pausenuhr (Verlängern, Überspringen, Insel, Sperrbildschirm, Pausenende bei gesperrtem Handy und in einer anderen App, Trainingsende). Er läuft bei Änderungen an `huelle/` auf dem Zweig oder von Hand. Bilder und Protokolle hängen 7 Tage am Lauf („iphone-simulator“). Das Repo ist öffentlich, darum kostet der Standard-Rechner `xcode-27` nichts; privat würde der Lauf gar nicht starten.
 - Zum ersten Mal durchgelaufen am 29.12.2026 (3.255.0, iPhone 17, iOS 27.2).
 - Dauert etwa 25 Minuten, davon 10 bis 15, bis der frische Simulator ruhig ist ([runner-images 15608](https://github.com/actions/runner-images/issues/15608)).
 - „The job was not acquired by Runner“: GitHub hatte keinen freien Rechner. Den Lauf neu starten.
-- Nicht geprüft, weil sich im Simulator nichts antippen lässt: die Frage von iOS nach Mitteilungen, die Mitteilung bei gesperrtem Bildschirm, Teilen-Menü, Wischen.
+- „Hinweis iOS hat die App im Hintergrund beendet“ (0x2182BAD2) ist kein Fehler im Ergebnis: Auf dem überlasteten Rechner bekommt die App im Hintergrund kaum Rechenzeit und gibt ihre Hintergrundzeit zu spät zurück (gemessen: 27 statt 15 Sekunden, sie hing dabei nicht). Die Uhr wird trotzdem weggeräumt. Auf einem echten iPhone nachsehen, ob das Kraftbuch nach einer Minute in einer anderen App noch offen ist.
+- Tippen, Sperren und Entsperren übernimmt `pruefung/finger/` (ein XCUITest). Nur auf einem echten iPhone prüfbar: Ton und Vibration, ob iOS der App das Sperren meldet (der Simulator hat keinen Code, dort sagt es der Test selbst), Teilen-Menü, Wischen.
+
+## Pausenuhr auf dem iPhone
+Live-Aktivität ohne Push-Server. iOS hält die App im Hintergrund bald an, dann kann sie nichts mehr wegräumen. Darum zwei Wege:
+- **Handy gesperrt:** Die App beendet die Aktivität sofort mit „am Pausenende entfernen“. Der Sperrbildschirm zählt weiter, iOS räumt sie bei 0 weg. Beim Entsperren mitten in der Pause legt die App sie neu an.
+- **Andere App vorne:** Die Aktivität bleibt, sonst verschwände sie sofort aus der Dynamic Island. Bei 0 steht dort erst 0:00, nach ein bis zwei Minuten ein Haken („Pause vorbei“). Weg ist sie, sobald man das Kraftbuch öffnet. Pünktlicher geht es nur mit einem Push-Server.
+- Beim ersten Mal fragt iOS auf dem Sperrbildschirm, ob Live-Aktivitäten erlaubt sind. Ohne Erlaubnis für Mitteilungen gibt es keine Uhr, wie auf Android.
+- Zum Signieren braucht die Anzeige eine eigene Kennung im Apple-Konto: `de.kraftbuch.app.pausenuhr`.
 
 ## Anmeldung einrichten
 Ohne Firebase-Datei läuft die App ohne Konto. Mit `android/app/google-services.json` schaltet `bauen.mjs` Google auf Android ein, mit `ios/App/App/GoogleService-Info.plist` Apple und Google auf dem iPhone. Woher die Dateien kommen: [doku/app-stores.md](../doku/app-stores.md), „Anmeldung“. In den zwei Dateien stehen nur öffentliche Kennungen wie in `cloud.json`. Den Apple-Schlüssel (.p8) nur in Firebase eintragen, nie ins Repo.

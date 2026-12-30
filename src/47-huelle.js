@@ -1,6 +1,6 @@
 /* ---------- App-Hülle für App Store und Google Play (Ordner huelle/) ----------
    Läuft nur, wenn huelle/bruecke.js window.KB_HUELLE gesetzt hat. Im Browser tut dieser Teil nichts.
-   HUELLE.pause(...)    Mitteilung mit Ton zum Pausenende einplanen, klappt auch bei gesperrtem Handy; auf Android dazu die laufende Pausenuhr
+   HUELLE.pause(...)    Mitteilung mit Ton zum Pausenende einplanen, klappt auch bei gesperrtem Handy; dazu die laufende Pausenuhr auf dem Sperrbildschirm
    HUELLE.pauseWeg()    wieder abbestellen
    HUELLE.anmeldung     womit man sich hier anmelden kann, z. B. ["apple", "google"]; leer, solange die Firebase-Datei der App fehlt
    HUELLE.nachweis(art) öffnet die Kontoauswahl des Handys, liefert den Nachweis für Firebase
@@ -32,7 +32,7 @@ function huelleNeu() { if (S.timer) huellePause(); renderLeise(); if (S.dialog) 
 function huelleKarte(karte, schalter, setz) { // Einstellungen › Training
   const R = HUELLE.rechte, an = S.db.einst.pauseMeldung !== false && R.mitteilung !== "denied" && R.mitteilung !== "prompt";
   return karte("Wenn das Handy gesperrt ist",
-    schalter("pause-meldung", "Pausenende melden", HUELLE.ios ? "Mit Ton und Mitteilung auf dem Sperrbildschirm" : "Uhr auf dem Sperrbildschirm, am Ende mit Ton", an, (x) => { setz("pauseMeldung", x); if (x && R.mitteilung !== "granted") huelleErlauben(); else huellePause(); }),
+    schalter("pause-meldung", "Pausenende melden", "Uhr auf dem Sperrbildschirm, am Ende mit Ton", an, (x) => { setz("pauseMeldung", x); if (x && R.mitteilung !== "granted") huelleErlauben(); else huellePause(); }),
     R.mitteilung === "denied" ? h("p", { class: "mini leise" }, "Mitteilungen sind für das Kraftbuch ausgeschaltet. Einschalten kannst du sie in den Einstellungen deines Handys.") : null,
     an && R.puenktlich === "denied" ? knopf("Pünktlichen Ton erlauben", async () => { await HUELLE.puenktlich(); huelleNeu(); }, "huelle-puenktlich-mehr", "klein zweit") : null);
 }
