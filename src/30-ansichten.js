@@ -273,7 +273,7 @@ function zeichnen() {
       tl,
       // KI als kleiner runder Punkt unten rechts (ab 3.19, Fabian: „wie bei der KI von Mediamarkt als Icon“), nicht während des Trainings
       (S.ansicht === "training" && S.aktiv) || (S.ansicht === "laufen" && S.laufAuf) || S.ansicht === "plan" /* ab 3.152: dort steht unten „Plan übernehmen“ */ || (S.ansicht === "vorlage" && breit()) /* ab 3.207: verdeckte die Sammlung */ || (S.ansicht === "training" && ganzNeu()) /* ab 3.164: verdeckte beim ersten Öffnen „Bearbeiten“ */ ? null : h("button", { type: "button", class: "ki-punkt", "data-k": "ki-punkt", "aria-label": "Frag die Studien (KI)", onclick: () => { S.dialog = { art: "ki" }; render(); setTimeout(() => { const f = document.querySelector("[data-k=studien-frage]"); if (f && matchMedia("(pointer: fine)").matches) f.focus(); }); } }, ic("funken")),
-      h("nav", { class: "tabs", "aria-label": "Bereiche" }, tabs.map(([id, name, icon]) => h("button", { type: "button", "data-k": "tab-" + id, "aria-current": aktivTab === id ? "page" : null, onclick: () => reiterTippen(id, aktivTab) },
+      h("nav", { class: "tabs", "aria-label": "Bereiche" }, tabs.map(([id, name, icon]) => h("button", { type: "button", "data-k": "tab-" + id, "aria-current": aktivTab === id ? "page" : null, onclick: () => reiterTippen(id, aktivTab), ...haltenReiter(id) },
         id === "profil" ? profilBildKlein() : ic(icon), h("span", null, name)))),
       S.aktiv && S.ansicht === "training" ? tastLeiste() : null),
     dlg].filter(Boolean);
@@ -327,7 +327,7 @@ function viewStart() {
   const vorlagen = lebend(S.db.vorlagen).sort((a, b) => (a.plan ? 0 : 1) - (b.plan ? 0 : 1) || a.name.localeCompare(b.name, "de"));
   const P = aktiverPlan(), naechste = P ? planNaechster(P) : null;
   const mitPlan = !!(naechste && !naechste.weg);
-  const planTeil = naechste && !naechste.weg ? h("article", { class: "kachel held farbe-" + farbeVon(naechste), "data-k": "naechstes" },
+  const planTeil = naechste && !naechste.weg ? h("article", { class: "kachel held farbe-" + farbeVon(naechste), "data-k": "naechstes", ...haltenVorlage(naechste) },
     h("div", { class: "zeile" }, h("span", { class: "klein fett leise dehn" }, heuteTrainiert() ? "Nächstes Mal (heute schon trainiert)" : "Als Nächstes"),
       h("button", { type: "button", class: "text-knopf hell", "data-k": "plan-ansehen", onclick: () => zeige("meinplan") }, "Ganzer Plan")), h("h2", { class: "gross-titel" }, naechste.name),
     h("p", { class: "klein leise", "data-k": "naechstes-wann" }, planStelle(P, naechste)), pausenZeile(naechste),
@@ -390,7 +390,7 @@ function mobilityTeil() {
 }
 function vorlageKachel(v) {
   const tr = trainingsNeu().find((x) => x.vorlage === v.id), namen = v.uebungen.map((x) => uebung(x.u).name);
-  return h("article", { class: "kachel vorlage farbe-" + farbeVon(v), "data-k": "vorlage-" + v.id },
+  return h("article", { class: "kachel vorlage farbe-" + farbeVon(v), "data-k": "vorlage-" + v.id, ...haltenVorlage(v) },
     h("div", { class: "zeile" }, h("h3", { class: "dehn" }, v.name), h("button", { type: "button", class: "text-knopf hell", "data-k": "vorlage-bearbeiten-" + v.id, onclick: () => zeige("vorlage", { id: v.id }) }, "Bearbeiten")),
     h("p", { class: "klein leise" }, namen.slice(0, 4).join(" · ") + (namen.length > 4 ? " und " + (namen.length - 4) + " mehr" : "")),
     h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, (tr ? "zuletzt " + datumText(tr.start) + " · " : "") + dauerSchaetzung(v)), kurzKnopf(v), knopf("Starten", () => starteTraining(v), "vorlage-start-" + v.id, "klein weiss")), kurzWahl(v)); /* ab 3.71 wenig Zeit */
@@ -590,7 +590,7 @@ function satzZeile(x, xi, s, si) {
     oninput: (e) => { const w = e.target.value; s[art] = art === "kg" && lb && zahl(w) >= 0 ? String(lbZuKg(zahl(w))) : w; ls.set("kb-aktiv", S.aktiv); }, onfocus: (e) => { const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (x) { /* ältere Browser */ } }, 0); } });
   const frisch = s.ok && S.frischJetzt === xi + "-" + si; // gerade abgehakt: einmal kurz aufleuchten (ab 3.6)
   // ab 3.26 (Fabian: „beliebigen Satz durch Wischen löschen, auch einen in der Mitte“)
-  return h("div", { class: "satz" + (s.ok ? " ok" : "") + (istRekord(x.u, s) ? " rekord" : "") + (frisch ? " frisch" : "") + (v.runter && !s.ok ? " runter" : "") + (v.hoch && !s.ok ? " hoch" : ""), "data-k": "satz-" + xi + "-" + si, "data-wisch": "", onwisch: () => satzWeg(xi, si) },
+  return h("div", { class: "satz" + (s.ok ? " ok" : "") + (istRekord(x.u, s) ? " rekord" : "") + (frisch ? " frisch" : "") + (v.runter && !s.ok ? " runter" : "") + (v.hoch && !s.ok ? " hoch" : ""), "data-k": "satz-" + xi + "-" + si, "data-wisch": "", onwisch: () => satzWeg(xi, si), ...haltenSatz(x, xi, s, si) },
     h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art und Pause ändern", onclick: () => { S.dialog = { art: "satzart", xi, si }; render(); } }, String(si + 1)),
     h("button", { type: "button", class: "vorher", "data-k": "vorher-" + xi + "-" + si, disabled: !v.alt || s.ok, onclick: () => { s.kg = v.alt.kg; s.wdh = v.alt.wdh; aktivSichern(); render(); } }, v.alt ? (ohneKg ? kgText(v.alt.wdh) + " min" : kgAnz(v.alt.kg) + " × " + v.alt.wdh) : "–"),
     ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", s.kg, v.kg != null ? v.kg : uebung(x.u).geraet === "kg" ? 0 : null, (uebung(x.u).geraet === "kg" ? "Zusatzgewicht Satz " : istHilfe(x.u) ? "Hilfe in kg Satz " : "Gewicht Satz ") + (si + 1)), feld("wdh", s.wdh, v.wdh, (ohneKg ? "Minuten Satz " : "Wiederholungen Satz ") + (si + 1)),
@@ -647,7 +647,7 @@ function viewVerlauf() {
   // ab 3.106 lädt die Liste beim Scrollen nach (mitMehr); die Suche ist seit 3.138 wieder weg (Fabian)
   const alle = trainingsNeu(), liste = h("div", { class: "stapel verlauf-liste", "data-k": "verlauf-liste" });
   const karte = (tr) => { const rek = tr.uebungen.reduce((a, x) => a + x.saetze.filter((s) => istRekord(x.u, s)).length, 0);
-    return h("button", { type: "button", class: "karte verlauf-karte", "data-k": "tr-" + tr.id, onclick: () => zeige("tr", { id: tr.id }) },
+    return h("button", { type: "button", class: "karte verlauf-karte", "data-k": "tr-" + tr.id, onclick: () => zeige("tr", { id: tr.id }), ...haltenTraining(tr) },
         h("div", { class: "zeile verlauf-kopf" }, h("h3", { class: "dehn" }, tr.name), h("span", { class: "verlauf-meta" }, h("span", { class: "klein leise" }, datumText(tr.start, true)), sterneText(tr))), /* ab 3.138 (Fabian: „gerade Zeile oder untereinander“): Name oben, darunter links Datum und Sterne */ /* ab 3.122 (Fabian: Name „Ganzkörper B“ überlappte die Sterne): Sterne und Datum als eine Gruppe, die bei Platzmangel unter den Namen rutscht */
         h("div", { class: "werte klein leise" }, h("span", null, ic("uhr"), " ", dauerText(tr.ende - tr.start)), volumen(tr) ? h("span", null, ic("hantel"), " ", kgText(volumen(tr)) + " kg") : null, /* ab 3.196: nicht „0 kg“ */ mitListe(tr).length ? h("span", { "data-k": "mit-" + tr.id }, ic("leute"), " mit " + mitText(mitListe(tr))) : null, rek ? h("span", { class: "gold" }, ic("pokal"), " " + rek) : null),
         h("ul", { class: "uebungsliste" }, tr.uebungen.map((x) => { const b = besterSatz(x); return h("li", null, h("span", { class: "zahl leise" }, (x.saetze.filter(zaehlt).length || x.saetze.length) + " ×"), " ", /* ab 3.196: Arbeitssätze, ohne Aufwärmen */ h("span", null, uebung(x.u).name, b ? h("span", { class: "leise nowrap" }, " · " + satzKurz(x.u, b)) /* ab 3.84 */ : null)); }))); };
@@ -736,7 +736,7 @@ function viewUebungen() {
   const liste = h("div", { class: "uebungen-liste", "data-k": "ue-liste" });
   const gemacht = S.para.gruppe === "Gemacht" ? gemachtZahlen() : S.para.gruppe === "Favoriten" ? favoritenZahlen() : null; /* ab 3.83: Filter „Gemacht“ */
   const fuellen = () => liste.replaceChildren(...mitMehr(gemacht ? gemachtTreffer(S.para.suche || "", gemacht) : uebungenTreffer(S.para.suche || "", S.para.gruppe), (u) => { const r = rekorde(bevorzugteVariante(u.id));
-    return h("button", { type: "button", class: "zeile ue-zeile", "data-k": "uebung-" + u.id, onclick: () => zeige("uebung", { id: gemacht ? bevorzugteVariante(u.id) : u.id }) }, daumen(u.id),
+    return h("button", { type: "button", class: "zeile ue-zeile", "data-k": "uebung-" + u.id, onclick: () => zeige("uebung", { id: gemacht ? bevorzugteVariante(u.id) : u.id }), ...haltenUebung(u) }, daumen(u.id),
       h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, gemacht ? gemachtUnter(gemacht[u.id]) : listenUnter(u))),
       r.kg ? h("span", { class: "klein zahl" }, kgText(r.kg) + (istHilfe(u.id) ? " kg Hilfe" : " kg")) : null, ic("rechts")); }), ...(gemacht ? (Object.keys(gemacht).length ? [] : [leer("Noch keine Übung trainiert.")]) : uebersetzt([nichtsGefunden(S.para.suche || "", S.para.gruppe, () => { S.para.gruppe = null; render(); }), seltenKnopf(S.para.suche || "", S.para.gruppe, () => fuellen())].filter(Boolean))));
   fuellen();

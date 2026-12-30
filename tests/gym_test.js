@@ -67,6 +67,7 @@ const NEBENTESTS = [
   ['ankommen_test', [], 'Ankommen über einen Link'], // ab 3.225
   ['eigennamen_test', [], 'eigene Namen auf Englisch'], // ab 3.223
   ['rueckgaengig_test', [], 'Gelöschtes zurückholen'], // ab 3.220
+  ['halten_test', [], 'Lange drücken'], // ab 3.259
   ['eintragen_test', [], 'Sätze eintragen ohne Wischen'], // ab 3.209
   ['sonderfaelle_test', [], 'Supersatz, Dropsatz, Stoppuhr, Tauschen'], // ab 3.217
   ['loeschen_test', [], 'Alle Sätze einer Übung löschen'], // ab 3.245
@@ -1758,7 +1759,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const unten = await p.evaluate(() => [...document.querySelectorAll('.dialog button')].find((x) => /Hinzufügen/.test(x.textContent)).getBoundingClientRect().bottom);
     ok(unten <= 500, 'Tastatur: „Hinzufügen“ liegt über der Tastatur (' + Math.round(unten) + ')');
     await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.click(k('dialog-zu'));
-    // ab 3.259 (Fabian: „eine Lücke zwischen der Tastatur und dem Fenster“): Kommentare und KI sitzen genau auf der Tastatur, das Blatt reicht dahinter bis nach unten, auch wenn iOS die Seite schon selbst hochgeschoben hat
+    // ab 3.260 (Fabian: „eine Lücke zwischen der Tastatur und dem Fenster“): Kommentare und KI sitzen genau auf der Tastatur, das Blatt reicht dahinter bis nach unten, auch wenn iOS die Seite schon selbst hochgeschoben hat
     await p.evaluate(() => { const S = window.__kb.S; S.nutzer = { uid: 'x', displayName: 'Fabian' }; S.feed = { t: Date.now(), posts: [{ id: 'p1', uid: 'x', name: 'Fabian', t: Date.now() }] }; S.komm = { p1: { t: Date.now(), liste: [] } }; });
     for (const [art, feld, leiste] of [['komm', '.komm-feld', '.komm-eingabe'], ['ki', k('studien-frage'), '.ki-fuss']]) for (const oben of [0, 300]) {
       await p.evaluate((a) => { window.__kb.S.dialog = { art: a, id: 'p1' }; window.__kb.render(); }, art); await p.focus(feld);

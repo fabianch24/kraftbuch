@@ -116,7 +116,7 @@ function laufTrend(liste) {
 function laufTage() { const m = {}; if (laufenAn()) for (const e of laufListe()) { const k = tagSchluessel(new Date(e.datum)); (m[k] = m[k] || []).push(e); } return m; } // ab 3.234: Läufe in Wochenkarte und Kalender
 function laufZeile(e) {
   const l = e.lauf, km = laufKm(l), sek = laufSek(l), offen = S.laufOffen === e.id, tempo = laufTempo(laufTempoSek(l), km);
-  const kopf = h("button", { type: "button", class: "zeile kraft-zeile", "data-k": "lauf-" + e.id, "aria-expanded": offen ? "true" : "false", onclick: () => { S.laufOffen = offen ? null : e.id; render(); } },
+  const kopf = h("button", { type: "button", class: "zeile kraft-zeile", "data-k": "lauf-" + e.id, "aria-expanded": offen ? "true" : "false", onclick: () => { S.laufOffen = offen ? null : e.id; render(); }, ...haltenLauf(e) },
     h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, (l.art || "Lauf") + (km ? ", " + kgText(Math.round(km * 100) / 100) + " km" : "")), h("span", { class: "klein leise" }, datumText(e.datum, true) + (sek ? " · " + laufZeitText(sek) : "") + (tempo ? " · " + tempo : ""))), ic(offen ? "haken" : "rechts"));
   if (!offen) return h("li", null, kopf);
   const werte = [l.puls ? ["Puls Ø", l.puls + " bpm"] : null, l.pmax ? ["Puls max", l.pmax + " bpm"] : null, l.hm ? ["Höhe", l.hm + " m"] : null, l.gef ? ["Gefühl", ["", "Schwer", "Zäh", "Okay", "Gut", "Stark"][l.gef]] : null].filter(Boolean);

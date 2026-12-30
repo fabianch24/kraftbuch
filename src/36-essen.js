@@ -208,11 +208,12 @@ function makroTeil(e) {
 const uhrzeitText = (t) => new Date(t).toLocaleTimeString(gebiet(), { hour: "2-digit", minute: "2-digit" });
 function essenKarte(e) {
   const bild = e.foto ? fotoFuer(e.id) : null, frage = S.essenLoeschFrage === e.id;
-  return h("article", { class: "karte stapel essen-karte", "data-k": "essen-" + e.id },
+  const bearbeiten = () => { S.dialog = { art: "essen", id: e.id, zeit: e.zeit, art2: e.art, notiz: e.notiz || "", bild: e.foto ? bild : null, bildVorher: e.foto ? bild : null, eiweiss: e.makros && e.makros.eiweiss != null ? String(e.makros.eiweiss) : "" }; render(); };
+  return h("article", { class: "karte stapel essen-karte", "data-k": "essen-" + e.id, ...haltenEssen(e, bearbeiten) },
     e.foto ? (bild ? h("img", { class: "essen-bild", src: bild, alt: (ESSEN_ART_NAME[e.art] || "Mahlzeit") + " am " + datumText(e.zeit), loading: "lazy", decoding: "async" })
       : h("div", { class: "essen-bild leer-bild klein leise" }, FOTOS.get(e.id) === "fehlt" ? "Foto nicht verfügbar" : "Foto lädt …")) : null,
     h("div", { class: "zeile" }, h("div", { class: "dehn stapel eng" }, h("strong", null, ESSEN_ART_NAME[e.art] || "Mahlzeit"), h("span", { class: "klein leise" }, uhrzeitText(e.zeit) + ((e.mit || []).length ? " · mit " + e.mit.map((m) => m.n).join(", ") : "") + (e.gepostet ? " · im Feed" : ""))),
-      h("button", { type: "button", class: "text-knopf klein", "data-k": "essen-bearbeiten-" + e.id, onclick: () => { S.dialog = { art: "essen", id: e.id, zeit: e.zeit, art2: e.art, notiz: e.notiz || "", bild: e.foto ? bild : null, bildVorher: e.foto ? bild : null, eiweiss: e.makros && e.makros.eiweiss != null ? String(e.makros.eiweiss) : "" }; render(); } }, "Bearbeiten"),
+      h("button", { type: "button", class: "text-knopf klein", "data-k": "essen-bearbeiten-" + e.id, onclick: bearbeiten }, "Bearbeiten"),
       h("button", { type: "button", class: "text-knopf klein" + (frage ? " fehler" : ""), "data-k": "essen-loeschen-" + e.id, onclick: () => { if (frage || !e.gepostet) essenLoeschen(e.id); else { S.essenLoeschFrage = e.id; render(); } } }, frage ? "Wirklich löschen?" : "Löschen")), // ab 3.218 Löschen in derselben Zeile; ab 3.220 nur noch Rückfrage, wenn ein Beitrag mit verschwindet
     e.notiz ? h("p", { class: "post-text", translate: "no" }, e.notiz) : null,
     makroTeil(e),
