@@ -1,4 +1,4 @@
-// Wird vom Prüfserver (server.py) in die Seite gehängt: baut die gewünschte Szene ohne Konto auf und meldet jedes Bild, was die Tastatur macht.
+// Wird vom Prüfserver (server.py) in die Seite gehängt: baut die gewünschte Szene ohne Konto auf und meldet jedes Bild, was die Tastatur macht. Stand 3.265.
 (() => {
   window.__kb_test = true;
   const melde = (was, daten) => fetch("/melden", { method: "POST", body: JSON.stringify({ was, ...daten }) }).catch(() => {});
