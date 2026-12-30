@@ -903,6 +903,7 @@ html.gesperrt, html.gesperrt body { overflow: hidden; } /* ab 3.28 ohne fixierte
 .komm-text { margin: 0; font-size: .84375rem; } .komm-inhalt { margin: 2px 0 0; font-size: .9375rem; line-height: 1.35; overflow-wrap: anywhere; }
 .komm-leer { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 0; text-align: center; }
 .komm-blatt .komm-eingabe { display: flex; align-items: flex-end; gap: 10px; padding: 10px 0 calc(10px + var(--home)); border-top: 1px solid var(--linie); margin: 0 calc(-1 * var(--rand-r)) 0 calc(-1 * var(--rand)); padding-left: var(--rand); padding-right: var(--rand-r); background: var(--papier); }
+.komm-blatt .komm-eingabe .avatar { margin-bottom: 6px; } /* ab 3.262: auf Höhe des Felds */
 .komm-blatt .komm-feld { flex: 1; min-height: 40px; max-height: 120px; border-radius: 20px; padding: 9px 14px; resize: none; font-size: 1rem; }
 .komm-senden { color: var(--blau); font-weight: 650; min-height: 40px; }
 .komm-senden:disabled { opacity: .5; }
