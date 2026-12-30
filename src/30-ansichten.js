@@ -81,6 +81,14 @@ function zeige(ansicht, para, o) {
   S.richtung = S.ohneAuftritt ? "wisch" : o.zurueck ? "zurueck" : vor ? "vor" : "reiter";
   S.ansicht = ansicht; S.para = para || {}; S.dialog = null; S.neuAnsicht = !o.still; S.zielBearbeiten = false; merkeAnsicht(); render(); scrollZu(y || 0); posMerken();
 }
+// ab 3.263 (Fabian: „ein bisschen animierter“): Ein geschlossenes Fenster gleitet weg statt zu verschwinden. Die alte Fassung bleibt kurz als Abbild
+// liegen, ohne data-k und Rollen, damit nichts sie anfasst oder vorliest.
+function fensterWeg(el) {
+  if (!document.documentElement.classList.contains("bewegt") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (const x of [el, ...el.querySelectorAll("*")]) for (const a of ["data-k", "role", "id", "aria-modal", "aria-label"]) x.removeAttribute(a);
+  el.classList.remove("neu", "nach"); el.classList.add("dialog-geist"); el.inert = true; document.body.appendChild(el);
+  setTimeout(() => el.remove(), 230);
+}
 // Reiter antippen wie in nativen Apps: in einer Unterseite zurück zur Wurzel des Reiters, auf der Wurzel nach oben scrollen
 function reiterTippen(id, aktivTab) {
   if (aktivTab !== id) return zeige(id);
@@ -289,7 +297,11 @@ function zeichnen() {
     if (alt && alt !== img && !img.isConnected) { alt.className = img.className; alt.alt = img.alt; img.replaceWith(alt); altBilder.delete(img.getAttribute("src")); } }
   if (dlg) for (const t of neu) if (t !== dlg && t.tagName !== undefined && !t.classList.contains("hinweis")) t.inert = true; // ab 3.193: hinter dem Fenster nichts anwählbar
   if (voll) for (const t of neu) if (t !== voll) t.inert = true;
+  const altDlg = $app.querySelector(".dialog-hg"), geist = document.querySelector(".dialog-geist");
+  if (dlg && dialogNeu && (altDlg || geist)) dlg.classList.add("nach"); // ab 3.263: Fenster folgt auf Fenster, der Hintergrund blendet nicht neu ein
+  if (dlg && geist) geist.remove();
   $app.replaceChildren(...neu);
+  if (!dlg && altDlg) fensterWeg(altDlg);
   for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
   sperreSetzen(!!S.dialog || !!voll);
   if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(hinweisWeg, Array.isArray(S.hinweis) || String(S.hinweis).length > 70 ? 6000 : 3500) /* ab 3.227 lange Sätze länger */; } /* ab 3.88: mit Rückgängig länger */

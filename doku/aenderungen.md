@@ -6,6 +6,11 @@ Fabian: „oben blurrt iPhone die Seite ein bisschen“, „sieht ein bisschen g
 - Alle vier Designs feiner: Haarlinien statt Rahmen, leichtere Schrift in Knöpfen und Reitern, ruhigere Zahlenfelder, KI-Knopf nicht mehr als heller Fleck im Dunkeln, Eingabefelder mit weichem Schein statt doppeltem Rahmen. „Kraft“ mit deutlich kleinerer Riesenschrift.
 - Ein- und Ausschalten überall als Schalter wie in den iPhone-Einstellungen, der Knopf gleitet und dehnt sich dabei. „Karten anzeigen“ ist nach Startseite, Fortschritt und Freunde geordnet.
 
+## 3.263.0 (30.12.2026): Kein „Kopieren / Übersetzen“ beim Gedrückthalten
+- Menüs und Fenster gleiten weich auf und wieder zu; Menü nach langem Drücken feiner. Mit „Bewegung reduzieren“ ohne Animation.
+
+Fabian (iPhone): über unserem Menü ging manchmal das iOS-Menü auf. Jetzt ist außerhalb von Feldern und geschriebenen Texten nichts markierbar, beim Halten und bei offenem Menü gar nichts.
+
 ## 3.262.0 (30.12.2026): Keine Lücke mehr über der Tastatur
 Fabian: „Dann entsteht auf einmal eine Lücke zwischen der Tastatur und Ding“, Vorbild Instagram.
 - Kommentare, KI, Übungssuche und alle anderen Fenster mit Eingabefeld sitzen direkt auf der Tastatur. Vorher blieb der Platz für den Home-Strich stehen (44 px unter dem Kommentarfeld).
