@@ -49,6 +49,7 @@ Für den Store unterschreiben: `KB_KEYSTORE` (Pfad), `KB_KEYSTORE_PASSWORT`, `KB
 - Zum ersten Mal durchgelaufen am 29.12.2026 (3.255.0, iPhone 17, iOS 27.2).
 - Dauert etwa 25 Minuten, davon 10 bis 15, bis der frische Simulator ruhig ist ([runner-images 15608](https://github.com/actions/runner-images/issues/15608)).
 - „The job was not acquired by Runner“: GitHub hatte keinen freien Rechner. Den Lauf neu starten.
+- „Hinweis iOS hat die App im Hintergrund beendet“ (0x2182BAD2) ist kein Fehler im Ergebnis: Auf dem überlasteten Rechner bekommt die App im Hintergrund kaum Rechenzeit und gibt ihre Hintergrundzeit zu spät zurück (gemessen: 27 statt 15 Sekunden, sie hing dabei nicht). Die Uhr wird trotzdem weggeräumt. Auf einem echten iPhone nachsehen, ob das Kraftbuch nach einer Minute in einer anderen App noch offen ist.
 - Tippen, Sperren und Entsperren übernimmt `pruefung/finger/` (ein XCUITest). Nur auf einem echten iPhone prüfbar: Ton und Vibration, ob iOS der App das Sperren meldet (der Simulator hat keinen Code, dort sagt es der Test selbst), Teilen-Menü, Wischen.
 
 ## Pausenuhr auf dem iPhone

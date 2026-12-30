@@ -133,8 +133,8 @@ final class LaufendeUhr {
         freigeben()
         zeit = UIApplication.shared.beginBackgroundTask(withName: "Pausenuhr") { MainActor.assumeIsolated { LaufendeUhr.eine.freigeben() } }
         // Endet die Pause bald, räumt die App selbst auf. Sonst die Zeit von allein zurückgeben, bevor iOS sie nach etwa 30 Sekunden einfordert:
-        // Wer zu spät dran ist, wird beendet (im Simulator passiert). 15 Sekunden reichen, um das Sperren mitzubekommen (iOS meldet es nach etwa zehn).
-        // Streng, weil das System gewöhnliche Wecker im Hintergrund nach hinten schieben darf.
+        // Wer zu spät dran ist, wird beendet (im überlasteten Simulator passiert, siehe LIESMICH.md). 15 Sekunden reichen, um das Sperren mitzubekommen (iOS meldet es nach etwa zehn).
+        // Strenger Wecker, weil das System gewöhnliche im Hintergrund nach hinten schieben darf.
         let wecker = DispatchSource.makeTimerSource(flags: .strict, queue: .main)
         wecker.schedule(deadline: .now() + min(15, max(0, bis.timeIntervalSinceNow) + 0.1), leeway: .nanoseconds(0))
         wecker.setEventHandler { Task { @MainActor in await LaufendeUhr.eine.zeitUm() } }
