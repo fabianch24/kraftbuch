@@ -53,6 +53,9 @@ Für den Store unterschreiben: `KB_KEYSTORE` (Pfad), `KB_KEYSTORE_PASSWORT`, `KB
 - „Hinweis iOS hat die App im Hintergrund beendet“ (0x2182BAD2) ist kein Fehler im Ergebnis: Auf dem überlasteten Rechner bekommt die App im Hintergrund kaum Rechenzeit und gibt ihre Hintergrundzeit zu spät zurück (gemessen: 27 statt 15 Sekunden, sie hing dabei nicht). Die Uhr wird trotzdem weggeräumt. Auf einem echten iPhone nachsehen, ob das Kraftbuch nach einer Minute in einer anderen App noch offen ist.
 - Tippen, Sperren und Entsperren übernimmt `pruefung/finger/` (ein XCUITest). Nur auf einem echten iPhone prüfbar: Ton und Vibration, ob iOS der App das Sperren meldet (der Simulator hat keinen Code, dort sagt es der Test selbst), Teilen-Menü, Wischen.
 
+## Auf dem eigenen iPhone ausprobieren
+`.github/workflows/iphone-geraet.yml` baut eine unsignierte `kraftbuch.ipa` (Artefakt „kraftbuch-ipa“). Aufgespielt wird sie am Windows-PC mit Sideloadly und kostenloser Apple-ID: läuft 7 Tage, danach neu aufspielen (Daten bleiben, wenn man nicht löscht). App-Erweiterungen nicht entfernen, sonst fehlt die Pausenuhr. Ohne Konto-Anmeldung.
+
 ## Pausenuhr auf dem iPhone
 Live-Aktivität ohne Push-Server. iOS hält die App im Hintergrund bald an, dann kann sie nichts mehr wegräumen. Darum zwei Wege:
 - **Handy gesperrt:** Die App beendet die Aktivität sofort mit „am Pausenende entfernen“. Der Sperrbildschirm zählt weiter, iOS räumt sie bei 0 weg. Beim Entsperren mitten in der Pause legt die App sie neu an.

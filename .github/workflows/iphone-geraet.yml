@@ -1,0 +1,48 @@
+# Unsignierte .ipa für ein echtes iPhone, zum Selbst-Aufspielen (Sideloadly, kostenlose Apple-ID). Veröffentlicht nichts.
+name: iPhone-Testdatei
+on:
+  push:
+    branches: [claude/project-thread-0n27ra]
+    paths: [".github/workflows/iphone-geraet.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    if: github.event.repository.private == false # privat würden Mac-Minuten zehnfach zählen
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/cache@v4
+        with:
+          path: .cache
+          key: kraftbuch-repdb-f12da458
+      - name: Web-App und Hülle bauen
+        run: |
+          pip install --quiet pillow
+          python3 bauen.py > /dev/null
+          cd huelle
+          npm ci --no-audit --no-fund
+          node bauen.mjs --sync
+      - name: Fürs iPhone bauen und als .ipa packen
+        run: |
+          cd huelle
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination "generic/platform=iOS" \
+            -derivedDataPath build/geraet CODE_SIGNING_ALLOWED=NO build > bau.log 2>&1 || { grep -E "error:|BUILD FAILED" bau.log | head -40; tail -30 bau.log; exit 1; }
+          mkdir -p build/ipa/Payload
+          cp -R build/geraet/Build/Products/Release-iphoneos/App.app build/ipa/Payload/
+          test -d build/ipa/Payload/App.app/PlugIns/PausenuhrAnzeige.appex
+          cd build/ipa && zip -qry kraftbuch.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kraftbuch-ipa
+          path: huelle/build/ipa/kraftbuch.ipa
+          retention-days: 7
+          if-no-files-found: error
