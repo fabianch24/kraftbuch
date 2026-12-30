@@ -1,5 +1,5 @@
 
-/* ==================== Designs zur Auswahl (ab 3.259), Aufbau in src/50-designs.js ====================
+/* ==================== Designs zur Auswahl (ab 3.261), Aufbau in src/51-designs.js ====================
    Jedes Design setzt zuerst dieselben Werte wie oben in stil.css (Farben, Schrift), darunter seine Formen. data-dunkel setzt die App selbst,
    auch bei „Automatisch“. Die eigene Farbe gilt nur ohne data-farbe; --block ist die kräftige Fläche mit weißer Schrift („Kraft“).
    Regeln immer mit :root[data-design="…"] beginnen, damit das klassische Design unverändert bleibt. */

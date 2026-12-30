@@ -204,7 +204,7 @@ function uebersetzen(wurzel) {
 function aussehenSetzen() { // ab 3.20: Akzentfarbe und Erscheinungsbild
   const E = (S.db && S.db.einst) || {}, r = document.documentElement;
   r.lang = E.sprache || "de";
-  const D = designJetzt(), F = E[farbSchluessel()], dunkel = istDunkel(); // ab 3.259 Design (50-designs.js)
+  const D = designJetzt(), F = E[farbSchluessel()], dunkel = istDunkel(); // ab 3.261 Design (51-designs.js)
   if (D === "klassisch") delete r.dataset.design; else r.dataset.design = D;
   if (dunkel) r.dataset.dunkel = ""; else delete r.dataset.dunkel;
   if (F && F !== (D === "klassisch" ? "blau" : "original")) r.dataset.farbe = F; else delete r.dataset.farbe;
@@ -339,7 +339,7 @@ function viewStart() {
     : h("article", { class: "kachel held farbe-2", "data-k": "plan-cta" }, h("h2", { class: "gross-titel" }, "Dein Trainingsplan"),
       h("p", { class: "leise" }, "Zwei kurze Fragen, dann stellt das Kraftbuch dir Trainingstage mit Übungen, Sätzen und Wiederholungsbereichen zusammen."),
       h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "weiss")));
-  const D = ganzNeu() ? null : designStart(P, mitPlan ? naechste : null), planKarte = D && D.plan !== undefined ? D.plan : planTeil; // ab 3.259: Kopf und Plan-Karte je Design
+  const D = ganzNeu() ? null : designStart(P, mitPlan ? naechste : null), planKarte = D && D.plan !== undefined ? D.plan : planTeil; // ab 3.261: Kopf und Plan-Karte je Design
   return [
     D ? D.kopf : h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training")),
     fremdKarte(),
@@ -450,7 +450,7 @@ function wochenText() {
 
 /* Laufendes Training */
 function viewAktiv() {
-  const A = S.aktiv, dran = designJetzt() === "klassisch" ? null : naechsterSatz(); // ab 3.259: Übung und Satz, die dran sind, hebt nur ein gewähltes Design hervor
+  const A = S.aktiv, dran = designJetzt() === "klassisch" ? null : naechsterSatz(); // ab 3.261: Übung und Satz, die dran sind, hebt nur ein gewähltes Design hervor
   return [
     h("header", { class: "kopf training-kopf" }, // ab 3.130 nur Name und „Fertig“ kleben oben, der Rest scrollt weg (vorher ein Viertel des Bildschirms)
       h("div", { class: "zeile" }, h("input", { class: "titel-eingabe dehn", "data-k": "name", value: nameZeigen(A.name), "aria-label": "Name des Trainings", oninput: (e) => { A.name = e.target.value; ls.set("kb-aktiv", A); } }),
@@ -1035,7 +1035,7 @@ function einstSeite(teil) {
   if (teil === "handy") return handySchritte();
   if (teil === "aussehen") return [karte(null,
     h("div", { class: "segment", role: "group", "aria-label": "Sprache", translate: "no" }, [["de", "Deutsch"], ["en", "English"]].map(([w, t]) => h("button", { type: "button", "data-k": "sprache-" + w, "aria-pressed": (E.sprache || "de") === w ? "true" : "false", onclick: () => { document.documentElement.lang = w; setz("sprache", w); } }, t))),
-    h("p", { class: "klein leise" }, "Design"), designWahl(E, setz), // ab 3.259 (Fabian)
+    h("p", { class: "klein leise" }, "Design"), designWahl(E, setz), // ab 3.261 (Fabian)
     h("p", { class: "klein leise" }, "Farbe"),
     h("div", { class: "farb-wahl", role: "group", "aria-label": "Farbe" }, farbListe().map(([w, t, f], i) => h("button", { type: "button", "data-k": "farbe-" + w, title: t, "aria-label": t, "aria-pressed": (E[farbSchluessel()] ? E[farbSchluessel()] === w : !i) ? "true" : "false", style: "--f:" + f, onclick: () => setz(farbSchluessel(), w) }))),
     wahl("Erscheinungsbild", "modus", ["auto", "hell", "dunkel"], E.modus || "auto", (w) => setz("modus", w), (w) => ({ auto: "Automatisch", hell: "Hell", dunkel: "Dunkel" })[w]),

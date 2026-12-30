@@ -1,4 +1,4 @@
-Schriften der Designs (ab 3.259), nur lateinische Zeichen, alle unter der SIL Open Font License 1.1 (Text unten).
+Schriften der Designs (ab 3.261), nur lateinische Zeichen, alle unter der SIL Open Font License 1.1 (Text unten).
 
 Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
 Copyright 2023 The Schibsted-Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)

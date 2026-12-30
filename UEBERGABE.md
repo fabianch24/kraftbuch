@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 30.12.2026, Version 3.258.0)
+# Übergabe Kraftbuch (Stand 30.12.2026, Version 3.261.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -36,6 +36,7 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 - KEIN „Satz per Sprache“ und KEINE Erfolge/Medaillen/„Erfolge feiern“ (ab 3.108 entfernt).
 - Strong-Import legt nie still eigene englische Übungen ohne Bilder an (ab 3.110). Seit 3.177 wird bei Unsicherheit mit deutschem Vorschlag gefragt; importReparatur() zieht alte eigen-imp-… nur bei sicherem Treffer um. Strong exportiert bei ihm als Textdatei: Import nimmt .txt und eingefügten Text.
 - Alle Vorlagen/Akzente in EINEM Blau (Akzentton --blau), keine bunten Vorlagenfarben. Kontrast WCAG AA (Blau hell #2A62D8).
+- Vier Designs zur Auswahl (Fabian, 30.12.): Klassisch bleibt voreingestellt, Edel ist der Gemini-Vorschlag.
 - Abstände: einheitlich, bei neuen Karten 8 px halten (ihm war es zu eng).
 - Notiz je Übung hinter einem Symbol; kein Sitzposition-Beispiel. Seit 3.249 schlicht, Haftnotiz (Klebezettel) nur als Wahl in den Einstellungen (Fabian, 27.12.).
 - Reserve (RIR) soll spürbar wirken. KI-Makros per Foto (nur Gemini, Schritt essen in ki/kern.mjs) hat er gewollt.

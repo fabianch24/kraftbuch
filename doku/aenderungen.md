@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.261.0 (30.12.2026): Vier Designs zur Auswahl
+Fabian: mehrere Designs in den Einstellungen, unabhängig von der Farbe, zum Beispiel der Vorschlag von Gemini.
+- Einstellungen, „Sprache und Aussehen“: Klassisch (wie bisher, bleibt voreingestellt), Edel (Vorschlag von Gemini: Gold, feine Linien, Zifferblatt), Kraft (große Farbfläche, riesige Schrift), Stimmung (Farbschimmer, Woche als Kreis). Startseite und Training sind je Design anders aufgebaut, alles andere übernimmt Schrift, Formen und Farben.
+- Jedes Design merkt sich seine eigene Farbe, „Original“ ist die aus dem Entwurf. Alle gibt es hell und dunkel.
+- Schriften liegen in der App, nichts kommt von Google. Geladen wird nur, was das gewählte Design braucht.
+- „Neu im Kraftbuch“ nennt die Neuerungen seit 3.257.
+
 ## 3.259.0 (30.12.2026): Lange drücken wie in einer App
 Fabian: mit langem Drücken soll viel mehr gehen, das Kraftbuch fühlt sich noch zu sehr nach Internetseite an.
 - Lange drücken (am PC rechte Maustaste) öffnet ein Menü von unten: Vorlage und „Als Nächstes“, Training im Verlauf, Übung in der Liste, Satz im laufenden Training, Essen, Lauf.

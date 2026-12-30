@@ -1,4 +1,4 @@
-/* ---------- Designs zur Auswahl (ab 3.259, Fabian: „mehrere Designs aussuchen, unabhängig von der Farbe“) ----------
+/* ---------- Designs zur Auswahl (ab 3.261, Fabian: „mehrere Designs aussuchen, unabhängig von der Farbe“) ----------
    Einstellungen › Sprache und Aussehen. einst.design = "edel" (Entwurf von Gemini), "kraft" oder "stimmung"; fehlt es, gilt das bisherige („klassisch“).
    Aussehen in src/designs.css (hängt an data-design und data-dunkel am html-Element), hier nur, was anders aufgebaut ist: Kopf und Plan-Karte
    der Startseite, das Wochenbild und die Striche „Übung 2 von 7“ im Training. Alle data-k bleiben dieselben wie im klassischen Design.
@@ -28,7 +28,7 @@ function designWahl(E, setz) {
 function designStart(P, naechste) {
   const d = designJetzt(); if (d === "klassisch") return null;
   const datum = datumText(jetzt(), true), v = naechste && sanftVorlage(naechste);
-  if (d === "kraft") return { kopf: h("header", { class: "kopf kraft-block" }, h("p", { class: "kraft-oben" }, h("span", null, datum), v ? h("span", { class: "kraft-dauer" }, dauerSchaetzung(v)) : null), ...(v ? kraftPlan(P, naechste, v) : [grossName("Training", "h1")])), plan: v ? null : undefined };
+  if (d === "kraft") return { kopf: h("header", { class: "kopf kraft-block", ...(v ? haltenVorlage(naechste) : {}) }, h("p", { class: "kraft-oben" }, h("span", null, datum), v ? h("span", { class: "kraft-dauer" }, dauerSchaetzung(v)) : null), ...(v ? kraftPlan(P, naechste, v) : [grossName("Training", "h1")])), plan: v ? null : undefined };
   const kopf = d === "edel" ? h("header", { class: "kopf" }, h("p", { class: "marke", translate: "no" }, ic("hantel"), "Kraftbuch"), h("h1", null, "Training"), h("p", { class: "klein leise" }, datum))
     : h("header", { class: "kopf mittig" }, h("h1", { class: "nur-vorlesen" }, "Training"), h("p", { class: "leise" }, datum));
   return { kopf, plan: v ? (d === "edel" ? edelPlan : stimmungPlan)(P, naechste, v) : undefined };
@@ -43,7 +43,7 @@ function grossName(name, tag) {
   return h(tag, { class: "gross-name" + (text.length > 20 ? " lang" : ""), translate: "no", style: "--z:" + Math.max(6, z) }, text);
 }
 function edelPlan(P, n, v) {
-  return h("article", { class: "karte stapel edel-plan", "data-k": "naechstes" },
+  return h("article", { class: "karte stapel edel-plan", "data-k": "naechstes", ...haltenVorlage(n) },
     h("div", { class: "zeile" }, h("span", { class: "kicker dehn" }, planWann()), planLink()), h("h2", { class: "gross-titel" }, n.name),
     h("p", { class: "klein leise" }, dauerSchaetzung(v) + (sanftFuer(n) ? " · sanfter Anfang" : "")), h("p", { class: "klein leise", "data-k": "naechstes-wann" }, planStelle(P, n)), pausenZeile(n),
     h("ol", { class: "edel-liste" }, v.uebungen.map((x, i) => h("li", null, h("span", { class: "nr", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")), h("span", { class: "dehn" }, uebung(x.u).name), h("span", { class: "nr" }, satzZiel(x))))),
@@ -56,7 +56,7 @@ function kraftPlan(P, n, v) {
     h("div", { class: "zeile kraft-neben" }, planLink(), h("span", { class: "dehn" }), kurzKnopf(v)), kurzWahl(v)];
 }
 function stimmungPlan(P, n, v) {
-  return h("article", { class: "stimmung-plan", "data-k": "naechstes" }, h("p", { class: "leise klein" }, planWann()), h("h2", { class: "gross-titel" }, n.name),
+  return h("article", { class: "stimmung-plan", "data-k": "naechstes", ...haltenVorlage(n) }, h("p", { class: "leise klein" }, planWann()), h("h2", { class: "gross-titel" }, n.name),
     h("p", { class: "leise klein", "data-k": "naechstes-wann" }, planStelle(P, n)), h("p", { class: "leise klein" }, dauerSchaetzung(v) + (sanftFuer(n) ? " · sanfter Anfang" : "")), pausenZeile(n),
     h("p", { class: "held-uebungen" }, v.uebungen.map((x) => uebung(x.u).name).join(", ")), planStart(n, "Training starten", ""),
     h("div", { class: "zeile stimmung-neben" }, planLink(), kurzKnopf(v)), kurzWahl(v));

@@ -13,7 +13,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   const p = await ctx.newPage(), fehler = []; p.setDefaultTimeout(6000); p.on('pageerror', (e) => fehler.push(e.message));
   const cdp = await ctx.newCDPSession(p);
   await p.goto('http://localhost:' + server.address().port + '/'); await p.waitForFunction(() => window.__kb && window.__kb.zeige);
-  await p.evaluate(() => { const K = window.__kb; Object.assign(K.S.db.einst, { kiOk: 1, regelnOk: 1, neuGesehen: '3.212' });
+  await p.evaluate(() => { const K = window.__kb; Object.assign(K.S.db.einst, { kiOk: 1, regelnOk: 1, neuGesehen: '3.261' });
     const v = { id: 'v', name: 'Probe', t: 1, uebungen: [{ u: 'bankdruecken', saetze: 3, ziel: 8, bis: 12 }] };
     K.S.db.vorlagen.v = v; K.starteTraining(v); for (const s of K.S.aktiv.uebungen[0].saetze) Object.assign(s, { kg: 40, wdh: 9, ok: true });
     K.S.aktiv.start -= 3 * 864e5; K.trainingBeenden(true); K.S.dialog = null; K.S.vorlagenAuf = true; localStorage.setItem('kb-vorlagen-auf', 'true'); K.zeige('training'); });

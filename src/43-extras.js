@@ -430,16 +430,15 @@ function wochenRangliste() {
       h("span", { class: "rang-wert zahl" }, String(x.saetze), h("small", null, x.woche === 1 ? "1 Training" : x.woche + " Trainings")))));
 }
 
-// „Neu im Kraftbuch“ (ab 3.50): einmalige Karte auf der Startseite mit Neuerungen (ab 3.212: seit 3.150). Bei neuem Stand Liste UND stand ändern, jeden Weg in der App nachprüfen. Weg mit „Verstanden“
+// „Neu im Kraftbuch“ (ab 3.50): einmalige Karte auf der Startseite mit Neuerungen (ab 3.261: seit 3.257). Bei neuem Stand Liste UND stand ändern, jeden Weg in der App nachprüfen. Weg mit „Verstanden“
 // (einst.neuGesehen, geht auf andere Geräte mit). Wer das Kraftbuch neu anfängt (noch kein Training), sieht sie nicht.
 function neuKarte() {
-  const E = S.db.einst, stand = "3.212"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand) return null;
+  const E = S.db.einst, stand = "3.261"; if (E.neuGesehen === stand || ls.get("kb-neu-gesehen", "") === stand) return null;
   if (!trainingsNeu().length) { ls.set("kb-neu-gesehen", stand); return null; } /* ab 3.159: wer gerade anfängt, sieht auch nach dem ersten Training keine alten Neuigkeiten */
-  /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */   const punkte = [["haken", "Weniger wischen beim Training", "der abgehakte Satz bleibt stehen, der nächste kommt von selbst"], ["pfeil", "Nach dem Training auf einen Blick", "je Übung letztes Mal und heute, und was beim nächsten Mal ansteht"], ["plus", "Gewichtsschritt je Übung", "über die drei Punkte, zum Beispiel 5 kg am Latzug"], ["teilen", "Vorlage oder Plan verschicken", "als Link, unten in der Vorlage oder in „Mein Plan“"],
-    ["liste", "Neuer Plan behält deine Änderungen", "und in „Mein Plan“ holst du den alten zurück"], ["buch", "Studien sagen, was du tun sollst", "je Thema ein Satz ganz oben"], ["notiz", "Notizen, die wiederkommen", "die vom letzten Mal steht oben, dazu eine feste Notiz je Vorlage"]];
+  /* ab 3.125: auch lokal gemerkt, denn ein anderes Gerät mit neuerem Stand konnte „Verstanden“ überschreiben */   const punkte = [["stern", "Vier Designs zur Auswahl", "Einstellungen, „Sprache und Aussehen“"], ["punkte", "Lange drücken öffnet ein Menü", "bei Vorlagen, Sätzen, Übungen und den Reitern unten"], ["buch", "„So geht's“ im Training", "Bild und Anleitung bei Übungen, die du noch nicht gut kennst"]];
   return h("section", { class: "karte stapel neu-karte", "data-k": "neu-karte" }, h("div", { class: "zeile" }, h("span", { class: "neu-marke" }, "Neu"), h("h2", { class: "dehn" }, "Neu im Kraftbuch")),
     h("ul", { class: "neu-liste" }, (S.neuAlle ? punkte : punkte.slice(0, 3)).map(([i, t, z]) => h("li", null, h("span", { class: "neu-symbol" }, ic(i)), h("span", { class: "stapel eng" }, h("strong", null, t), h("span", { class: "klein leise" }, z))))),
-    S.neuAlle ? null : h("button", { type: "button", class: "text-knopf klein links", "data-k": "neu-alle", onclick: () => { S.neuAlle = true; render(); } }, "Und " + (punkte.length - 3) + " weitere zeigen"), /* ab 3.69 kompakt */
+    S.neuAlle || punkte.length <= 3 ? null : h("button", { type: "button", class: "text-knopf klein links", "data-k": "neu-alle", onclick: () => { S.neuAlle = true; render(); } }, "Und " + (punkte.length - 3) + " weitere zeigen"), /* ab 3.69 kompakt */
     knopf("Verstanden", () => { ls.set("kb-neu-gesehen", stand); E.neuGesehen = stand; E.t = jetzt(); sichern(); render(); }, "neu-ok", "zweit breit"));
 }
 
