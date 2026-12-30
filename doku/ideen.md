@@ -16,7 +16,6 @@ Schon da: Plantag wird nachgeholt, „Kürzer?“, leichtere Vorschläge nach Pa
 
 Offene Ideen, nach Nutzen:
 - Nach 2 bis 3 Wochen Pause ein Satz an der Karte „Als Nächstes“: „Schön, dass du wieder da bist. Kurz reicht.“ mit „Kürzer?“ vorgewählt. Erst wenn die App echte Nutzer hat.
-- Echte Erinnerung nur an ausgelassenen Tagen (statt jede Woche): geht erst mit der Store-App (örtliche Mitteilungen, ohne Server).
 
 ## Wartet auf Fabians Ja
 
