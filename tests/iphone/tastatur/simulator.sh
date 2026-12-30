@@ -19,7 +19,7 @@ for r in ios:
 defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
 xcodebuild -project "$HIER/Finger.xcodeproj" -scheme Finger -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath /tmp/finger build-for-testing > "$AUS/bau.log" 2>&1 || { grep "error:" "$AUS/bau.log" | head -20; tail -20 "$AUS/bau.log"; exit 1; }
 xcrun simctl boot "$UDID" || true; xcrun simctl bootstatus "$UDID" -b > /dev/null
-for _ in $(seq 1 60); do last=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$last" -lt 15 ] && break; sleep 10; done
+for _ in $(seq 1 24); do last=$(sysctl -n vm.loadavg | awk '{print int($2)}'); [ "$last" -lt 15 ] && break; sleep 10; done
 echo "Last: $last ($(date +%T))"
 xcrun simctl spawn "$UDID" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
 xcrun simctl spawn "$UDID" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true

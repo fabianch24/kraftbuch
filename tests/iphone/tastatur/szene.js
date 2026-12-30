@@ -4,7 +4,7 @@
   const melde = (was, daten) => fetch("/melden", { method: "POST", body: JSON.stringify({ was, ...daten }) }).catch(() => {});
   const wahl = { komm: "textarea.komm-feld", ki: "[data-k=studien-frage]", wahl: "[data-k=wahl-suche]", satz: ".satz input.zahl-eingabe", essen: "[data-k=essen-notiz]" };
   window.__szene = (szene) => {
-    const K = window.__kb, S = K.S; S.nutzer = { uid: "ichUid12345", displayName: "Fabian" }; S.freunde = { t: Date.now() + 1e12, liste: [] };
+    const K = window.__kb, S = K.S; S.nutzer = { uid: "ichUid12345", displayName: "Fabian" }; S.freunde = { t: Date.now() + 1e12, liste: [] }; S.db.einst.kiOk = S.db.einst.regelnOk = Date.now(); S.db.einst.einheit = "kg";
     if (szene === "komm") { const t = Date.now() - 4 * 3600e3; S.feed = { t: Date.now(), posts: [{ id: "p1", uid: "ichUid12345", name: "Fabian", t, text: "Oberkörper" }] };
       S.komm = { p1: { t: Date.now(), liste: ["Stark, das sind schon wieder mehr Kilos als letzte Woche!", "Nächstes Mal komme ich mit.", "Wie viele Sätze waren das?", "Respekt", "Welche Bank nimmst du?", "Bin morgen auch da.", "Sauber!", "Und das nach dem Laufen?"].map((text, i) => ({ id: "k" + i, uid: "u" + i, name: ["Jonas", "Mia", "Ben", "Lena"][i % 4], t: t + i * 6e5, text })) } }; S.dialog = { art: "komm", id: "p1" }; K.render(); }
     if (szene === "ki") { S.dialog = { art: "ki" }; K.render(); }
@@ -17,8 +17,10 @@
     for (let i = 0; i < 100 && !(window.__kb && document.querySelector("nav.tabs, main")); i++) await new Promise((f) => setTimeout(f, 100));
     await new Promise((f) => setTimeout(f, 1200));
     try { window.__szene(szene); } catch (e) { melde("fehler", { text: String(e && e.stack || e) }); }
+    const feld = () => document.querySelector(wahl[szene]);
+    for (let i = 0; i < 100 && !(feld() && (szene !== "satz" || !document.querySelector(".dialog"))); i++) await new Promise((f) => setTimeout(f, 100));
     await new Promise((f) => setTimeout(f, 1500));
-    const feld = () => document.querySelector(wahl[szene]), zahlen = () => { const f = feld(), r = f && f.getBoundingClientRect(), d = document.querySelector(".dialog"), q = d && d.getBoundingClientRect(), vv = visualViewport;
+    const zahlen = () => { const f = feld(), r = f && f.getBoundingClientRect(), d = document.querySelector(".dialog"), q = d && d.getBoundingClientRect(), vv = visualViewport;
       return { ih: innerHeight, vh: +vv.height.toFixed(1), vt: +vv.offsetTop.toFixed(1), sy: Math.round(scrollY), fo: r && +(r.top - vv.offsetTop).toFixed(1), fu: r && +(r.bottom - vv.offsetTop).toFixed(1), do: q && +(q.top - vv.offsetTop).toFixed(1), du: q && +(q.bottom - vv.offsetTop).toFixed(1), k: document.documentElement.className }; };
     let bis = 0, t0 = 0, liste = [];
     const lauf = () => { const t = performance.now(); liste.push({ t: Math.round(t - t0), ...zahlen() }); if (t < bis) requestAnimationFrame(lauf); else { melde("reihe", { nr, szene, liste }); liste = []; bis = 0; } };

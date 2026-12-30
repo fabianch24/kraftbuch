@@ -41,14 +41,17 @@ final class Finger: XCTestCase {
     private func tippe(_ b: Bereit, _ x: Double, _ y: Double) {
         if b.allein { handy.coordinate(withNormalizedOffset: CGVector(dx: x / b.schirm[0], dy: y / b.schirm[1])).tap(); return }
         let w = safari.webViews.firstMatch.frame
-        safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: w.minX + x, dy: w.minY + y)).tap()
+        safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: w.minX + x, dy: w.minY + y + (w.minY < 1 ? 62 : 0))).tap() // Safari zeichnet hinter die Statusleiste (iPhone 17: 62 Punkte)
     }
 
     /// Teilen-Menü von Safari: je nach iOS liegt „Teilen“ in der Leiste oder hinter „…“
     @MainActor
     private func aufHomeBildschirm() -> Bool {
-        if !druecke(safari, ["Share"], 5) {
-            _ = druecke(safari, ["More", "MoreButton", "PageFormatMenuButton", "Page Menu"], 5); warte(2); bild("01-mehr"); aufbau("01-mehr", safari)
+        if !druecke(safari, ["Share"], 3) {
+            let mehr = ["MoreMenuButton", "More"]
+            _ = druecke(safari, mehr, 5); warte(2)
+            if druecke(safari, ["xmark.circle.fill", "Close"], 3) { warte(1); _ = druecke(safari, mehr, 5); warte(2) } // Safari zeigt beim ersten Mal nur einen Tipp
+            bild("01-mehr"); aufbau("01-mehr", safari)
             _ = druecke(safari, ["Share", "Share…"], 5)
         }
         warte(3); bild("02-teilen"); aufbau("02-teilen", safari)
