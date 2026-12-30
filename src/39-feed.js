@@ -321,7 +321,7 @@ function kommDialog(D, zu) {
           K.liste && !K.liste.length ? h("div", { class: "komm-leer" }, h("strong", null, "Noch keine Kommentare"), h("span", { class: "klein leise" }, "Schreib den ersten.")) : null],
       K.fehler ? h("p", { class: "klein fehler" }, K.fehler) : null),
     K.regeln === false ? null : h("div", { class: "komm-eingabe" }, avatarVon(meinName(), "klein-avatar", S.nutzer && S.nutzer.uid), feld,
-      h("button", { type: "button", class: "text-knopf komm-senden", "data-k": "komm-senden-" + p.id, disabled: K.sendet ? true : null, onclick: () => kommentieren(p.id) }, K.sendet ? "…" : "Posten"))];
+      h("button", { type: "button", class: "text-knopf komm-senden", "data-k": "komm-senden-" + p.id, disabled: K.sendet ? true : null, ontouchend: (e) => { if (K.sendet) return; e.preventDefault(); kommentieren(p.id); }, /* ab 3.259: sofort, bevor die Tastatur zugeht und der Knopf wegfährt */ onclick: () => kommentieren(p.id) }, K.sendet ? "…" : "Posten"))];
 }
 // Vorschau unter dem Post wie bei Instagram: „Alle N Kommentare ansehen“ und die letzten zwei
 function kommVorschau(p) {

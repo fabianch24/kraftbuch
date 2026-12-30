@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.259.0 (30.12.2026): Keine Lücke mehr über der Tastatur
+Fabian: „Dann entsteht auf einmal eine Lücke zwischen der Tastatur und Ding“, Vorbild Instagram.
+- Kommentare, KI, Übungssuche und alle anderen Fenster mit Eingabefeld sitzen direkt auf der Tastatur. Vorher blieb der Platz für den Home-Strich stehen (44 px unter dem Kommentarfeld).
+- Die Fenster fahren mit der Tastatur hoch und wieder herunter, statt zu springen. Hinter ihren runden Ecken schaut nicht mehr die Seite durch.
+- Das KI-Fenster dockt beim Tippen unten an und schwebt danach wieder in der Mitte.
+- „Posten“ sendet sofort beim Antippen, auch wenn die Tastatur dabei zugeht.
+
 ## 3.258.0 (30.12.2026): Zurück nach der Pause
 Im Januar kommen viele nach Wochen Pause zurück. Die Gewichte waren schon leichter, die Sätze nicht (über 20 an einem Plantag).
 - Nach 4 Wochen ohne Training beginnt jeder Trainingstag beim ersten Mal mit 2 Sätzen je Übung. „Alle Sätze“ gilt nur für heute und ändert weder Vorlage noch Plan.

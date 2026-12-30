@@ -1758,6 +1758,16 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const unten = await p.evaluate(() => [...document.querySelectorAll('.dialog button')].find((x) => /Hinzufügen/.test(x.textContent)).getBoundingClientRect().bottom);
     ok(unten <= 500, 'Tastatur: „Hinzufügen“ liegt über der Tastatur (' + Math.round(unten) + ')');
     await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.click(k('dialog-zu'));
+    // ab 3.259 (Fabian: „eine Lücke zwischen der Tastatur und dem Fenster“): Kommentare und KI sitzen genau auf der Tastatur, das Blatt reicht dahinter bis nach unten, auch wenn iOS die Seite schon selbst hochgeschoben hat
+    await p.evaluate(() => { const S = window.__kb.S; S.nutzer = { uid: 'x', displayName: 'Fabian' }; S.feed = { t: Date.now(), posts: [{ id: 'p1', uid: 'x', name: 'Fabian', t: Date.now() }] }; S.komm = { p1: { t: Date.now(), liste: [] } }; });
+    for (const [art, feld, leiste] of [['komm', '.komm-feld', '.komm-eingabe'], ['ki', k('studien-frage'), '.ki-fuss']]) for (const oben of [0, 300]) {
+      await p.evaluate((a) => { window.__kb.S.dialog = { art: a, id: 'p1' }; window.__kb.render(); }, art); await p.focus(feld);
+      await p.evaluate((o) => { window.__vv.height = 508; window.__vv.offsetTop = o; window.__vv.dispatchEvent(new Event('resize')); }, oben); await p.waitForTimeout(600);
+      const m = await p.evaluate((l) => [document.querySelector(l).getBoundingClientRect().bottom, document.querySelector('.dialog').getBoundingClientRect().bottom, document.querySelector('.dialog').getBoundingClientRect().top], leiste);
+      ok(Math.abs(m[0] - oben - 508) < 1.5 && m[1] - oben >= 843 && m[2] >= oben, 'Tastatur: ' + art + ' ohne Lücke darüber (Seite ' + oben + ' px geschoben) ' + JSON.stringify(m));
+      await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.offsetTop = 0; window.__vv.dispatchEvent(new Event('resize')); window.__kb.S.dialog = null; window.__kb.render(); }); await p.waitForTimeout(500);
+    }
+    await p.evaluate(() => { window.__kb.S.nutzer = null; window.__kb.S.feed = null; window.__kb.S.komm = {}; window.__kb.render(); });
     // ab 3.189: getauschte Übung nimmt ihre Aufwärmsätze mit in die Vorlage
     await p.click(k('ue-menue-1')); await p.click(k('ue-tauschen')); await p.fill(k('wahl-suche'), 'Langhantelrudern'); await p.click(k('wahl-lh-rudern')); await p.click(k('tausch-alle')); // ab 3.217: es waren schon Sätze fertig
     await p.click(k('ue-menue-1')); await p.click(k('ue-aufwaermen')); await satz(p, 1, 0, '20', '8'); // der neue Aufwärmsatz steht vorn
