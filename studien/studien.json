@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-29T04:29:34.311Z",
+ "stand": "2026-12-30T03:10:09.318Z",
  "gesucht": "2026-12-28T08:57:55.357Z",
  "eintraege": [
   {
@@ -1839,6 +1839,27 @@
    }
   },
   {
+   "pmid": "42765482",
+   "doi": "10.1080/15502783.2026.2718316",
+   "titel": "Resistance training combined with creatine supplementation: a three-level meta-analysis of multidimensional outcomes from strength enhancement to body composition remodeling.",
+   "autoren": "Wang H, Wang H, Xin X u. a.",
+   "jahr": 2026,
+   "journal": "J Int Soc Sports Nutr",
+   "art": "Metaanalyse",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Kreatin zusätzlich zum Krafttraining steigert die Kraft und die fettfreie Masse mehr als Krafttraining allein.",
+   "ergebnis": "Die Arbeit fasste 63 Studien mit 1489 Teilnehmenden zusammen, um die Wirkung von Krafttraining mit Kreatin gegenüber reinem Krafttraining zu vergleichen. Die Einnahme von Kreatin steigerte die Kraft im Ober- und Unterkörper sowie die fettfreie Masse und das Körpergewicht im Schnitt etwas mehr. Der Körperfettanteil sank leicht, während die reine Fettmasse keinen klaren Unterschied zeigte.",
+   "praxis": "Wenn du Kraft aufbauen und fettfreie Masse zulegen möchtest, deuten die Daten darauf hin, dass Kreatin diese Anpassungen im Vergleich zu reinem Training verstärkt, wobei jüngere Personen möglicherweise etwas mehr profitieren.",
+   "grenzen": "Die Studien berichteten Ernährung und Trainingserfahrung oft nur lückenhaft, und die Altersgruppen waren ungleichmäßig verteilt.",
+   "studien": 63,
+   "teilnehmer": 1489,
+   "aufgenommen": "2026-12-30",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
    "pmid": "41433021",
    "doi": "10.1080/15502783.2025.2586523",
    "titel": "Creatine supplementation and resistance training: a comparison between novice and experienced lifters - a systematic review and dose-response meta-analysis.",
@@ -2001,6 +2022,27 @@
    }
   },
   {
+   "pmid": "34772342",
+   "doi": "10.1186/s12877-021-02491-5",
+   "titel": "Does the combination of resistance training and a nutritional intervention have a synergic effect on muscle mass, strength, and physical function in older adults? A systematic review and meta-analysis.",
+   "autoren": "Choi M, Kim H, Bae J",
+   "jahr": 2021,
+   "journal": "BMC Geriatr",
+   "art": "Metaanalyse",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Zusätzliche Ernährung bringt älteren Menschen im Krafttraining meist keine Extra-Vorteile, außer bei Kreatin für Muskelmasse.",
+   "ergebnis": "Untersucht wurde anhand von 22 Studien, ob Ernährungseingriffe kombiniert mit Krafttraining bei älteren Erwachsenen bessere Ergebnisse bringen als Krafttraining allein. Insgesamt gab es keine klaren Unterschiede bei Muskelmasse, Muskelkraft oder Alltagsfunktionen. Lediglich bei der Einnahme von Kreatin zeigte sich in 4 Studien ein deutlicher Zusatznutzen für die fettfreie Körpermasse.",
+   "praxis": "Wenn du im Alter trainierst, reicht Krafttraining allein meist schon völlig aus. Überlege dir aber die Einnahme von Kreatin, da es als einziges Mittel den Muskelaufbau zusätzlich unterstützen konnte.",
+   "grenzen": "",
+   "studien": 22,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-30",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
    "pmid": "28729308",
    "doi": "10.1136/bmjopen-2016-014619",
    "titel": "The effect of combined resistance exercise training and vitamin D3 supplementation on musculoskeletal health and function in older adults: a systematic review and meta-analysis.",
@@ -2053,6 +2095,27 @@
     "praxis": "If you train as an older adult or coach older people, taking creatine alongside resistance training can help build more muscle and further increase strength in basic exercises.",
     "grenzen": "The researchers point out that the number of existing studies is limited and further research is needed."
    }
+  },
+  {
+   "pmid": "24190049",
+   "doi": "10.1007/s12020-013-0070-4",
+   "titel": "Creatine supplementation and aging musculoskeletal health.",
+   "autoren": "Candow DG, Chilibeck PD, Forbes SC",
+   "jahr": 2014,
+   "journal": "Endocrine",
+   "art": "Metaanalyse",
+   "thema": "supplemente",
+   "kern": false,
+   "kurz": "Kreatin zusammen mit Krafttraining verbessert Muskelmasse und Oberkörperkraft im Alter deutlicher als Krafttraining allein.",
+   "ergebnis": "Die Übersichtsarbeit untersuchte den Einfluss von Krafttraining mit und ohne die Einnahme von Kreatin auf Muskeln und Knochen bei älteren Menschen. Im Vergleich zu reinem Krafttraining führte die Kombination mit Kreatin zu besseren Zuwächsen bei der Muskelmasse und der Kraft im Oberkörper. Zudem deutet die Datenlage darauf hin, dass Kreatin auch für die Knochendichte im Alter vielversprechend ist.",
+   "praxis": "Die Kombination aus Krafttraining und Kreatin könnte eine wirksame Maßnahme sein, um Muskel- und Knochengesundheit im Alter zu verbessern.",
+   "grenzen": "",
+   "studien": null,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-30",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
   },
   {
    "pmid": "42421917",
@@ -2242,6 +2305,48 @@
     "praxis": "You can use Nordic walking as an additional cardio workout; it strengthens the heart-and-lung system as well as the leg and arm muscles and improves coordination.",
     "grenzen": ""
    }
+  },
+  {
+   "pmid": "29658408",
+   "doi": "10.1080/02640414.2018.1464636",
+   "titel": "The compatibility of concurrent high intensity interval training and resistance training for muscular strength and hypertrophy: a systematic review and meta-analysis.",
+   "autoren": "Sabag A, Najafi A, Michael S u. a.",
+   "jahr": 2018,
+   "journal": "J Sports Sci",
+   "art": "Metaanalyse",
+   "thema": "ausdauer",
+   "kern": false,
+   "kurz": "HIIT bremst den Muskelaufbau und die Oberkörperkraft nicht aus, kann aber den Kraftzuwachs in den Beinen leicht verringern.",
+   "ergebnis": "Die Übersichtsarbeit verglich Krafttraining allein mit gleichzeitigem Krafttraining und hochintensivem Intervalltraining (kurze, sehr anstrengende Belastungsphasen im Wechsel mit Pausen, abgekürzt HIIT). Beide Trainingsformen führten zu ähnlichem Muskelwachstum und ähnlichen Kraftzuwächsen im Oberkörper. Das kombinierte Training führte jedoch zu einem etwas geringeren Kraftaufbau in den Beinen als reines Krafttraining, wobei dieser Nachteil vor allem beim Radfahren und nicht beim Laufen auftrat.",
+   "praxis": "Du kannst HIIT mit deinem Krafttraining kombinieren, ohne Muskelaufbau oder Oberkörperkraft zu gefährden. Wenn du deine Beinkraft maximal steigern willst, könntest du eher auf Lauf-HIIT setzen und möglicherweise längere Pausen zwischen den Einheiten einplanen.",
+   "grenzen": "",
+   "studien": null,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-30",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
+   "pmid": "28917030",
+   "doi": "10.1007/s40279-017-0784-1",
+   "titel": "The Role of Intra-Session Exercise Sequence in the Interference Effect: A Systematic Review with Meta-Analysis.",
+   "autoren": "Eddens L, van Someren K, Howatson G",
+   "jahr": 2018,
+   "journal": "Sports Med",
+   "art": "Metaanalyse",
+   "thema": "ausdauer",
+   "kern": false,
+   "kurz": "Wenn du Kraft vor Ausdauer in einer Einheit trainierst, steigert das deine Beinkraft im Vergleich zur umgekehrten Reihenfolge.",
+   "ergebnis": "Untersucht wurde an gesunden Erwachsenen in 10 Studien, wie sich die Reihenfolge von Kraft- und Ausdauertraining innerhalb einer Einheit über mindestens 5 Wochen auswirkt. Krafttraining vor Ausdauertraining führte zu einem deutlichen Zuwachs bei der dynamischen Beinkraft mit rund 6,9 % mehr Steigerung als die umgekehrte Abfolge. Für das Muskelwachstum der Beine, die statische Kraft, die Ausdauerleistung oder den Körperfettanteil machte die Reihenfolge keinen klaren Unterschied.",
+   "praxis": "Möchtest du Kraft und Ausdauer in derselben Einheit trainieren, solltest du zuerst die Kraftübungen machen. So holst du mehr dynamische Kraft aus deinen Beinen heraus, ohne Einbußen beim Muskelwachstum.",
+   "grenzen": "",
+   "studien": 10,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-30",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
   },
   {
    "pmid": "22002517",
@@ -2487,6 +2592,27 @@
    }
   },
   {
+   "pmid": "34702909",
+   "doi": "10.1038/s41598-021-00600-3",
+   "titel": "Exercise effects on muscle quality in older adults: a systematic review and meta-analysis.",
+   "autoren": "Radaelli R, Taaffe DR, Newton RU u. a.",
+   "jahr": 2021,
+   "journal": "Sci Rep",
+   "art": "Metaanalyse",
+   "thema": "personen",
+   "kern": false,
+   "kurz": "Gezieltes Training kann bei älteren Erwachsenen die Muskelqualität leicht bis moderat verbessern, besonders durch Krafttraining.",
+   "ergebnis": "Die Übersichtsarbeit fasste 21 Studien mit insgesamt 973 Personen ab 60 Jahren zusammen. Untersucht wurden die Auswirkungen von Training auf den Muskelaufbau im Gewebe und das Zusammenspiel von Nerven und Muskeln. Das Training verbesserte die Muskelqualität insgesamt leicht bis moderat, unter anderem durch eine höhere Muskeldichte und weniger Fetteinlagerungen. Bei der neuromuskulären Qualität zeigten sich die Verbesserungen vor allem bei gesunden Personen und durch gezieltes Krafttraining.",
+   "praxis": "Wenn du älter wirst, kann dir Krafttraining dabei helfen, deine Muskelqualität leicht bis moderat zu steigern. Beachte aber, dass diese Verbesserungen nicht bei jedem Trainingsansatz und nicht bei allen Personen gleichermaßen auftreten.",
+   "grenzen": "Die positiven Effekte fielen insgesamt klein bis moderat aus und zeigten sich nicht einheitlich über alle untersuchten Gruppen, Trainingsformen und Messmethoden hinweg.",
+   "studien": 21,
+   "teilnehmer": 973,
+   "aufgenommen": "2026-12-30",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
    "pmid": "29471456",
    "doi": "10.1093/ageing/afy009",
    "titel": "Effects of resistance training, endurance training and whole-body vibration on lean body mass, muscle strength and physical performance in older people: a systematic review and network meta-analysis.",
@@ -2512,6 +2638,48 @@
     "praxis": "If you want to increase your muscle strength and physical performance in old age, the study suggests that resistance training is the most effective method.",
     "grenzen": ""
    }
+  },
+  {
+   "pmid": "24151875",
+   "doi": "10.1111/sms.12123",
+   "titel": "Responsiveness of muscle size and strength to physical training in very elderly people: a systematic review.",
+   "autoren": "Stewart VH, Saunders DH, Greig CA",
+   "jahr": 2014,
+   "journal": "Scand J Med Sci Sports",
+   "art": "Metaanalyse",
+   "thema": "personen",
+   "kern": false,
+   "kurz": "Auch bei über 75-Jährigen kann körperliches Training die Muskeln wachsen lassen und die Kraft steigern.",
+   "ergebnis": "Untersucht wurden vier Studien mit gesunden Erwachsenen über 75 Jahren, die körperliches Training mit Inaktivität verglichen. In drei von vier Studien wuchs die Muskelgröße um 1,5 bis 15,6 Prozent, während eine Studie eine Abnahme um 3 Prozent feststellte. Die zusammenfassende Auswertung zeigte eine Zunahme der Muskelquerschnittsfläche am Oberschenkel um durchschnittlich 2,31 Quadratzentimeter sowie einen deutlichen Kraftanstieg.",
+   "praxis": "Die Ergebnisse zeigen dir, dass gezieltes Krafttraining selbst im sehr hohen Alter von über 75 Jahren noch zu Muskelwachstum und mehr Kraft führen kann.",
+   "grenzen": "",
+   "studien": 4,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-30",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
+   "pmid": "20476841",
+   "doi": "10.3109/09638288.2010.487145",
+   "titel": "Can progressive resistance strength training reduce physical disability in older adults? A meta-analysis study.",
+   "autoren": "Liu CJ, Latham N",
+   "jahr": 2011,
+   "journal": "Disabil Rehabil",
+   "art": "Metaanalyse",
+   "thema": "personen",
+   "kern": false,
+   "kurz": "Progressives Krafttraining kann körperliche Einschränkungen bei älteren Menschen leicht verringern.",
+   "ergebnis": "Untersucht wurde, wie sich progressives Krafttraining (Training mit schrittweise gesteigerten Gewichten) auf körperliche Einschränkungen im Alter ab 60 Jahren auswirkt. Insgesamt wurden 33 Studien ausgewertet. Im Vergleich zu Kontrollgruppen ohne dieses Training verringerte das Krafttraining die körperlichen Einschränkungen geringfügig.",
+   "praxis": "Wenn du älteren Menschen in deinem Umfeld helfen willst, mobil zu bleiben, ist regelmäßiges Krafttraining mit steigenden Gewichten ein wirksamer Baustein. Für den besten Erfolg empfehlen die Forschenden, das Training mit weiteren Maßnahmen zu kombinieren.",
+   "grenzen": "",
+   "studien": 33,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-30",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
   },
   {
    "pmid": "42977993",
@@ -2739,18 +2907,6 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistischer Fachausdruck „SMD“ wird verwendet, aber nicht erklärt."
   },
-  "20476841": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird.; Der Praxistipp richtet sich an einzelne ältere Personen, während das Abstract nur Therapeuten zu responsive Messungen und Multi-Komponenten-Ansatz rät – der Tipp stammt nicht aus dem Abstract.; Die …"
-  },
-  "24151875": {
-   "versuche": 2,
-   "grund": "Prüfung nicht bestanden: Angabe der Teilnehmerzahl mit 0 ist falsch; im Abstract wird keine Gesamtzahl der Teilnehmenden genannt.; Formulierung \"deutliche Zunahme\" übertrieben – der Abstract berichtet nur von einer sehr kleinen Zunahme (0,2 % bzw. 2,31 cm²) und nennt keinen Hinweis auf eine deutliche Veränderung."
-  },
-  "24190049": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Angabe von 0 Studien und 0 Teilnehmenden, obwohl im Abstract von Meta-Analysen mehrerer Studien die Rede ist."
-  },
   "26359066": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Ein Tipp, der nicht aus dem Abstract folgt (besonders wenn du noch nicht regelmäßig trainierst)."
@@ -2802,10 +2958,6 @@
   "29527137": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe im Abstract wurden vermieden, aber die Zusammenfassung enthält keine verbotenen Begriffe. Allerdings enthält sie unerlaubte Angaben, die nicht im Abstract stehen: „kleinen, aber klaren Anstieg“ (im Abstract steht SMD = 0.20/0.17); Enthält Tipp, der so direkt nicht aus dem …"
-  },
-  "29658408": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Angabe \"studien\": 0 – es wird eine Zahl genannt, die im Abstract nicht steht (es gibt mindestens einige eingeschlossene Studien).; Angabe \"teilnehmer\": 0 – ebenfalls eine falsche Zahl, die im Abstract nicht angegeben wird.; Verwendung der Abkürzungen \"HIIT\" und \"RT\" ohne vorherige Erklärung im …"
   },
   "31797219": {
    "versuche": 1,
@@ -2862,6 +3014,14 @@
   "33774145": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Teilnehmerzahl genannt wird und 0 falsch ist; Formulierung \"deutlich\" übertreibt die Stärke des Effekts, der im Abstract nur als moderat (SMD 0.54) beschrieben wird"
+  },
+  "33951310": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Praxis-Abschnitt gibt eine Handlungs-Empfehlung (Vermeidung von längeren Trainingspausen oder Ruhigstellungen), die im Abstract nicht erwähnt wird."
+  },
+  "33977848": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Tipp für junge Erwachsene: Empfehlung, mindestens 3 Sätze pro Übung einzuplanen – geht über die im Abstract berichteten Befunde hinaus.; Tipp für ältere Erwachsene: Empfehlung, mindestens 3 Trainingstage pro Woche, exakt 3 Sätze pro Übung, kein Muskelversagen und Programme ≥12 Wochen zu wählen – …"
   },
   "34176406": {
    "versuche": 1,
@@ -2974,6 +3134,10 @@
   "39579806": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl wird mit 0 angegeben, obwohl im Abstract keine Angabe dazu erfolgt und 0 offensichtlich falsch ist.; Formulierung \"deutlichen Muskelwachstum\" übertreibt den im Abstract berichteten kleinen Effekt (SMD=0.34) und geht damit über die dortige Aussage hinaus."
+  },
+  "39651571": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Angabe 'teilnehmer': 0 – im Abstract wird keine Teilnehmerzahl genannt, die Angabe ist somit falsch bzw. nicht aus dem Abstract übernommen."
   },
   "39903375": {
    "versuche": 1,
@@ -3099,7 +3263,9 @@
   "20974785": "Patienten, Kinder oder Tiere",
   "22765281": "KI: Die Arbeit untersucht Atemmuskeltraining zur Steigerung der Ausdauerleistung und nicht klassisches Krafttraining oder Muskelaufbau.",
   "23562413": "KI: Die Übersichtsarbeit untersucht auch ältere Menschen mit Krankheiten und gesundheitlichen Störungen.",
+  "23932804": "Patienten, Kinder oder Tiere",
   "24065550": "Patienten, Kinder oder Tiere",
+  "24291625": "Patienten, Kinder oder Tiere",
   "24362925": "KI: Die Arbeit untersucht Personen mit der Krankheit Fibromyalgle und nicht gesunde Erwachsene.",
   "24696049": "Patienten, Kinder oder Tiere",
   "24719508": "Patienten, Kinder oder Tiere",
@@ -3132,6 +3298,7 @@
   "31233069": "Patienten, Kinder oder Tiere",
   "31345646": "Patienten, Kinder oder Tiere",
   "31505890": "Patienten, Kinder oder Tiere",
+  "31628720": "Patienten, Kinder oder Tiere",
   "31666220": "KI: Die Studie untersucht Menschen mit chronischen Rückenschmerzen und nicht gesunde Erwachsene.",
   "31867068": "KI: Die Studie untersucht ältere Menschen mit funktionellen Einschränkungen oder Behinderungen und keine gesunden Erwachsenen.",
   "31914039": "Patienten, Kinder oder Tiere",
@@ -3141,6 +3308,7 @@
   "32750124": "Patienten, Kinder oder Tiere",
   "32772865": "Patienten, Kinder oder Tiere",
   "32889774": "KI: Die Arbeit untersucht Tierversuche an Nagetieren und keine Menschen.",
+  "32890199": "Patienten, Kinder oder Tiere",
   "32943392": "kein Abstract",
   "33530715": "Patienten, Kinder oder Tiere",
   "33592324": "Patienten, Kinder oder Tiere",
@@ -3297,7 +3465,7 @@
   "43227353": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-29",
-  "start": 160
+  "tag": "2026-12-30",
+  "start": 240
  }
 }
