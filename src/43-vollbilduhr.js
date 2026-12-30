@@ -1,5 +1,5 @@
 /* Uhr über den ganzen Bildschirm (ab 3.260, Fabian: „wenn man gerade bei einer Übung ist, soll man dann wirklich nur das sehen“).
-   Ab 3.262 nur bei Übungen auf Zeit (Plank, Ausdauer), die Satzpause bleibt die kleine Leiste. Fein gezeichnet, Gold auf Dunkel,
+   Ab 3.263 nur bei Übungen auf Zeit (Plank, Ausdauer), die Satzpause bleibt die kleine Leiste. Fein gezeichnet, Gold auf Dunkel,
    in jedem Design gleich. Oben steht nichts: dort verwischt das iPhone (Fabian, Bild vom 30.12.).
    „Training ansehen“ macht sie klein (S.aktiv.stoppuhr.klein, gilt für diese eine Uhr, übersteht Neuladen).
    In den Tests aus, außer window.__kb_voll ist gesetzt. */

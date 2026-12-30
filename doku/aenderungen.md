@@ -1,9 +1,17 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.262.0 (30.12.2026): Große Uhr nur bei Übungen auf Zeit
+## 3.263.0 (30.12.2026): Große Uhr nur bei Übungen auf Zeit
 Fabian: die große Uhr nur bei Plank und anderen Ausdauerübungen, nicht als Pause; oben verwischt das iPhone; sie sah grob aus.
 - Die Satzpause ist wieder nur die kleine Leiste.
 - Die Stoppuhr ist feiner gezeichnet (dünner Kranz, schmale Ziffern, ein Knopf) und fängt tiefer an; „Training ansehen“ steht unten.
+
+## 3.262.0 (30.12.2026): Keine Lücke mehr über der Tastatur
+Fabian: „Dann entsteht auf einmal eine Lücke zwischen der Tastatur und Ding“, Vorbild Instagram.
+- Kommentare, KI, Übungssuche und alle anderen Fenster mit Eingabefeld sitzen direkt auf der Tastatur. Vorher blieb der Platz für den Home-Strich stehen (44 px unter dem Kommentarfeld).
+- Die Fenster fahren mit der Tastatur hoch und wieder herunter, statt zu springen. Hinter der Leiste mit Pfeilen und Haken und an den runden Ecken schaut nicht mehr die Seite (oder ein Foto) durch.
+- Das KI-Fenster dockt beim Tippen unten an und schwebt danach wieder in der Mitte.
+- „Kommentare“ rutscht beim Tippen nicht mehr unter die Uhrzeit.
+- „Posten“ sendet sofort beim Antippen, auch wenn die Tastatur dabei zugeht.
 
 ## 3.261.0 (30.12.2026): Vier Designs zur Auswahl
 Fabian: mehrere Designs in den Einstellungen, unabhängig von der Farbe, zum Beispiel der Vorschlag von Gemini.
