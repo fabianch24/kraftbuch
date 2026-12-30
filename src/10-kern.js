@@ -520,11 +520,11 @@ if (typeof window !== "undefined" && window.visualViewport) {
     wurzel.classList.toggle("tastatur", auf); wurzel.classList.toggle("tast-fokus", tipptGerade() && /^(numeric|decimal)$/.test(document.activeElement.getAttribute("inputmode") || ""))  /* ab 3.110.2: auch wenn Safari die Fensterhöhe selbst verkleinert */; };
   // ab 3.185: das Feld, in das getippt wird, bleibt über den Leisten sichtbar (nur beim Antippen und beim Aufgehen der Tastatur, nicht beim Scrollen)
   const feldZeigen = () => { anpassen(); if (vv.height > voll - 120) return; /* keine Tastatur: nichts verschieben */ const el = document.activeElement, u = document.querySelector("#app .unten"), blatt = el && el.closest && tipptGerade() && el.closest(".dialog");
-    if (blatt) { if (wurzel.classList.contains("tast-geht")) return; /* erst, wenn das Fenster steht */ const mehr = el.getBoundingClientRect().bottom + 12 - vv.offsetTop - vv.height; if (mehr > 0 && blatt.scrollHeight > blatt.clientHeight + 1) blatt.scrollBy({ top: mehr, behavior: "smooth" }); return; } // ab 3.266: im Fenster scrollt das Fenster, nicht die Seite
+    if (blatt) { if (wurzel.classList.contains("tast-geht")) return; /* erst, wenn das Fenster steht */ const mehr = el.getBoundingClientRect().bottom + 12 - vv.offsetTop - vv.height; if (mehr > 0 && blatt.scrollHeight > blatt.clientHeight + 1) blatt.scrollBy({ top: mehr, behavior: "smooth" }); return; } // ab 3.267: im Fenster scrollt das Fenster, nicht die Seite
     if (!u || !el || !el.matches || !el.matches(".satz input.zahl-eingabe") || !wurzel.classList.contains("tast-fokus") || !grob.matches) return;
     const leiste = vv.offsetTop + vv.height - u.offsetHeight; /* ab 3.189: gerechnet statt gemessen, mit „Bewegung reduzieren“ stand die Leiste beim Messen noch an der alten Stelle */
     const zuviel = el.getBoundingClientRect().bottom + 8 - leiste; if (zuviel > 0) window.scrollBy(0, zuviel); };
-  // ab 3.266: iOS schiebt beim Antippen eines Felds die ganze Seite hoch, das Fenster rutschte unter die Uhr und darunter blieb eine Lücke. Bekommt das Feld den Fokus,
+  // ab 3.267: iOS schiebt beim Antippen eines Felds die ganze Seite hoch, das Fenster rutschte unter die Uhr und darunter blieb eine Lücke. Bekommt das Feld den Fokus,
   // während es kurz weit oben steht, lässt iOS das bleiben (so macht es auch react-aria). Nur in Fenstern und nur bei einem kurzen Tipp: Wischen, Halten und die Cursor-Stelle bleiben beim System.
   if (window.CSS && CSS.supports("-webkit-touch-callout", "none") || window.__kb_ios) { let tipp = null;
     const feldBei = (e) => { const f = e.target.closest && e.target.closest(".dialog textarea, .dialog input"); return f && f !== document.activeElement && !f.disabled && !f.readOnly && !/^(checkbox|radio|button|submit|range|file|date|time|month|week|datetime-local|color)$/.test(f.type) ? f : null; };
@@ -532,7 +532,7 @@ if (typeof window !== "undefined" && window.visualViewport) {
     document.addEventListener("touchend", (e) => { const a = tipp, t = e.changedTouches[0]; tipp = null; if (!a || !a.f || !t || e.defaultPrevented || feldBei(e) !== a.f || Date.now() - a.t > 400 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 10) return;
       e.preventDefault(); const f = a.f, war = f.style.transform; f.style.transform = "translateY(-2000px)"; f.focus(); requestAnimationFrame(() => { f.style.transform = war; }); }, { capture: true, passive: false }); }
   document.addEventListener("focusin", () => { if (tipptGerade()) zuBis = 0; setTimeout(feldZeigen, 50); });
-  document.addEventListener("focusout", () => { setTimeout(() => { if (tastWar && !tipptGerade()) { zuBis = Date.now() + 700; setTimeout(anpassen, 720); } anpassen(); }); /* ab 3.266: gleich mit der Tastatur herunter, iOS meldet die neue Höhe erst später */ setTimeout(anpassen, 50); });
+  document.addEventListener("focusout", () => { setTimeout(() => { if (tastWar && !tipptGerade()) { zuBis = Date.now() + 700; setTimeout(anpassen, 720); } anpassen(); }); /* ab 3.267: gleich mit der Tastatur herunter, iOS meldet die neue Höhe erst später */ setTimeout(anpassen, 50); });
   vv.addEventListener("resize", () => { feldZeigen(); setTimeout(feldZeigen, 480); }); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ feldZeigen();
 }
 // Ab 3.25 (Fabian: „manchmal verschwinden die Kommentare und Posts, bis man wieder auf den Reiter geht“): Safari meldet kein focusout,

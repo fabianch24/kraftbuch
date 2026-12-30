@@ -305,7 +305,7 @@ function zeichnen() {
   for (const el of $app.querySelectorAll(".dialog, .dialog [data-k], [data-k].quer, .md-liste, .sam-liste")) { const w = altScroll.get(el.getAttribute("data-k") || el.className); if (w) { el.scrollTop = w[0]; el.scrollLeft = w[1]; } }
   sperreSetzen(!!S.dialog || !!voll);
   if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(hinweisWeg, Array.isArray(S.hinweis) || String(S.hinweis).length > 70 ? 6000 : 3500) /* ab 3.227 lange Sätze länger */; } /* ab 3.88: mit Rückgängig länger */
-  zeichneUhren(); wachHalten(); uebersetzen($app);
+  zeichneUhren(); wachHalten(); uebersetzen($app); if (designJetzt() === "kraft") requestAnimationFrame(kraftRunter);
   fokusSetzen($app, fokusWar, !!rein, dialogWar);
   if (hinweisNeu) { const el = $app.querySelector("[data-k=hinweis]"); if (el) { const t = [...el.childNodes].filter((n) => !(n.classList && n.classList.contains("rueck-knopf"))).map((n) => n.textContent).join(" "); ansage(mitRueck ? enText(t) + " " + enText("Rückgängig ist möglich.") : t); } }
   if (S.startY != null) { const y = S.startY; S.startY = null; scrollZu(y); } // nach dem Neuladen an dieselbe Stelle
@@ -1026,7 +1026,7 @@ function einstSeite(teil) {
   const wahl = (titel, pre, werte, ist, klick, text) => [h("p", { class: "klein leise" }, titel),
     h("div", { class: "segment", role: "group", "aria-label": titel }, werte.map((w) => h("button", { type: "button", "data-k": pre + "-" + w, "aria-pressed": ist === w ? "true" : "false", onclick: () => klick(w) }, text(w))))];
   const schalter = (k, titel, hilfe, an, klick) => h("label", { class: "schalter" }, h("span", { class: "dehn stapel eng" }, h("span", null, titel), hilfe ? h("span", { class: "mini leise" }, hilfe) : null),
-    h("input", { type: "checkbox", "data-k": k, checked: an, onchange: (e) => klick(e.target.checked) }));
+    h("input", { type: "checkbox", role: "switch", switch: "", "data-k": k, checked: an, onchange: (e) => klick(e.target.checked) }));
   if (teil === "training") return [
     karte("Pause", schalter("pause-auto", "Je Übung automatisch", "1:15 bis 2:30, je nach Übung", E.pauseAuto !== false, (x) => setz("pauseAuto", x)),
       wahl(E.pauseAuto !== false ? "Pause für eigene Übungen" : "Pause nach jedem Satz", "pause", [60, 90, 120, 180], E.pause, (w) => setz("pause", w), uhr),

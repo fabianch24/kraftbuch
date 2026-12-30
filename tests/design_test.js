@@ -48,5 +48,19 @@ const zuBreit = (p) => p.evaluate(() => document.documentElement.scrollWidth - i
   await p.click(k('farbe-original')); x = await E(); ok(!x.f, '„Original“ bringt die Farbe des Entwurfs zurück');
   await p.click(k('modus-hell')); ok(await p.evaluate(() => !('dunkel' in document.documentElement.dataset) && getComputedStyle(document.documentElement).getPropertyValue('--papier').trim() === '#F6F2E9'), 'fest auf Hell gestellt ist das Design hell, auch wenn das Handy dunkel ist');
   await p.waitForTimeout(700); await p.reload(); await p.waitForFunction(() => window.__kb && document.documentElement.dataset.design); ok(await p.evaluate(() => document.documentElement.dataset.design) === 'edel', 'nach dem Neuladen bleibt das Design');
+  // ab 3.266: iOS zeichnet bis 34 Punkte unter der Statusleiste (62) weich, dort darf am Seitenanfang nichts stehen
+  const oben = () => p.evaluate(() => { let y = 999, was = ''; const w = document.createTreeWalker(document.querySelector('.dialog, .voll') || document.querySelector('#app'), NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { const t = w.currentNode; if (!t.data.trim() || !t.parentElement.checkVisibility() || t.parentElement.closest('.nur-vorlesen, .ansage')) continue; const r = document.createRange(); r.selectNodeContents(t); const q = r.getBoundingClientRect(); if (q.width > 2 && q.height > 2 && q.bottom > 0 && q.top < y) { y = q.top; was = t.data.trim().slice(0, 30); } } return [Math.round(y), was]; });
+  const cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, bottom: 34 } });
+  for (const d of DESIGNS) { const zuHoch = []; await p.evaluate((d) => { const S = window.__kb.S; S.db.einst.design = d; S.aktiv = S.timer = S.dialog = null; }, d);
+    for (const [v, o] of [['training'], ['fortschritt'], ['fortschritt', { teil: 'verlauf' }], ['feed'], ['uebungen'], ['uebung', { id: 'bankdruecken' }], ['profil'], ['mehr'], ['mehr', { teil: 'anzeige' }], ['studien'], ['essen'], ['laufen'], ['mobility'], ['plan'], ['vorlage', { id: 'a' }]]) {
+      await p.evaluate(([v, o]) => { window.__kb.zeige(v, o || {}); scrollTo(0, 0); }, [v, o]); await p.waitForTimeout(260); const [y, was] = await oben(); if (y < 96) zuHoch.push(v + (o ? JSON.stringify(o) : '') + ' ' + y + ' ' + was); }
+    await p.evaluate(() => window.__kb.zeige('training')); await p.click(k('naechstes-start')); await p.waitForSelector(k('ok-0-0')); await p.evaluate(() => scrollTo(0, 400)); await p.waitForTimeout(150);
+    const kopf = await p.evaluate(() => Math.round(document.querySelector('.training-kopf ' + '[data-k="beenden"]').getBoundingClientRect().top)); if (kopf < 96) zuHoch.push('Kopf im Training ' + kopf);
+    await p.click(k('uebung-dazu')); await p.waitForTimeout(500); const [y, was] = await oben(); if (y < 96) zuHoch.push('Fenster ' + y + ' ' + was);
+    ok(!zuHoch.length, d + ': oben steht nichts im verwischten Bereich ' + zuHoch.join(', ')); }
+  // Schalter wie am iPhone: umlegen merkt sich die Wahl und bewegt sich
+  await p.evaluate(() => { const S = window.__kb.S; S.aktiv = S.dialog = null; document.documentElement.classList.add('bewegt'); window.__kb.zeige('mehr', { teil: 'anzeige' }); }); await p.waitForTimeout(300); await p.click(k('karte-monat')); await p.waitForTimeout(60);
+  ok(await p.evaluate(() => { const e = document.querySelector('[data-k="karte-monat"]'); return !e.checked && window.__kb.S.db.einst.aus.includes('monat') && document.getAnimations().some((a) => a.effect.target === e && a.effect.pseudoElement === '::after'); }), 'Schalter: umgelegt, gemerkt, Knopf gleitet');
   await b.close(); server.close(); console.log(schlecht ? schlecht + ' Fehler' : 'Alles in Ordnung'); process.exit(schlecht ? 1 : 0);
 })();

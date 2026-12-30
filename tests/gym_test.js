@@ -1763,7 +1763,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.click(k('dialog-zu'));
     // ab 3.262 (Fabian: „eine Lücke zwischen der Tastatur und dem Fenster“): Kommentare und KI sitzen genau auf der Tastatur, das Blatt reicht dahinter bis nach unten, auch wenn iOS die Seite schon selbst hochgeschoben hat
     await p.evaluate(() => { const S = window.__kb.S; S.nutzer = { uid: 'x', displayName: 'Fabian' }; S.feed = { t: Date.now(), posts: [{ id: 'p1', uid: 'x', name: 'Fabian', t: Date.now() }] }; S.komm = { p1: { t: Date.now(), liste: [] } }; });
-    for (const [art, feld, leiste] of [['komm', '.komm-feld', '.komm-eingabe'], ['ki', k('studien-frage'), '.ki-fuss']]) for (const [oben, ih] of [[0, 844], [300, 844], [341, 518]]) { // ab 3.266: iOS verkleinert manchmal auch innerHeight
+    for (const [art, feld, leiste] of [['komm', '.komm-feld', '.komm-eingabe'], ['ki', k('studien-frage'), '.ki-fuss']]) for (const [oben, ih] of [[0, 844], [300, 844], [341, 518]]) { // ab 3.267: iOS verkleinert manchmal auch innerHeight
       await p.evaluate((a) => { window.__kb.S.dialog = { art: a, id: 'p1' }; window.__kb.render(); }, art); await p.focus(feld);
       await p.evaluate(([o, i]) => { Object.defineProperty(window, 'innerHeight', { value: i, configurable: true, writable: true }); window.__vv.height = 508; window.__vv.offsetTop = o; window.__vv.dispatchEvent(new Event('resize')); }, [oben, ih]); await p.waitForTimeout(600);
       const m = await p.evaluate((l) => [document.querySelector(l).getBoundingClientRect().bottom, document.querySelector('.dialog').getBoundingClientRect().bottom, document.querySelector('.dialog').getBoundingClientRect().top], leiste);
@@ -1772,7 +1772,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       ok(zu, 'Tastatur: ' + art + ' fährt beim Schließen gleich mit herunter');
       await p.evaluate(() => { Object.defineProperty(window, 'innerHeight', { value: 844, configurable: true, writable: true }); window.__vv.height = 844; window.__vv.offsetTop = 0; window.__vv.dispatchEvent(new Event('resize')); window.__kb.S.dialog = null; window.__kb.render(); }); await p.waitForTimeout(500);
     }
-    // ab 3.266: kurzer Tipp aufs Feld im Fenster gibt den Fokus, während es oben steht (sonst schiebt iOS die Seite hoch); Halten und Wischen nicht
+    // ab 3.267: kurzer Tipp aufs Feld im Fenster gibt den Fokus, während es oben steht (sonst schiebt iOS die Seite hoch); Halten und Wischen nicht
     await p.evaluate(() => { window.__kb.S.dialog = { art: 'komm', id: 'p1' }; window.__kb.render(); });
     const tipp = await p.evaluate(async () => { const f = document.querySelector('.komm-feld'), aus = []; f.addEventListener('focus', () => aus.push(f.getBoundingClientRect().top < -500));
       const ev = (n, y) => { const e = new Event(n, { bubbles: true, cancelable: true }), t = [{ clientX: 100, clientY: y }]; Object.defineProperty(e, 'touches', { value: n === 'touchend' ? [] : t }); Object.defineProperty(e, 'changedTouches', { value: t }); f.dispatchEvent(e); return e.defaultPrevented; };

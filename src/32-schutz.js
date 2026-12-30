@@ -157,7 +157,7 @@ function kontoWegDialog(D, zu) {
     h("p", null, "Gelöscht werden dein Kraftbuch-Konto, alle Trainings, Pläne, Mahlzeiten, Fotos und Körperwerte, deine Beiträge und Kommentare und alle Freundschaften. Das lässt sich nicht rückgängig machen."),
     h("p", { class: "klein leise" }, "Dein Google-Konto bleibt. Melde dich vorher auf anderen Geräten ab, sonst laden sie ihren Stand wieder hoch."),
     h("div", null, knopf("Vorher Sicherung speichern", sicherungSpeichern, "konto-sicherung", "klein zweit")),
-    h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Auch die Daten auf diesem Gerät löschen"), h("input", { type: "checkbox", "data-k": "konto-lokal", checked: D.lokal, onchange: (e) => { D.lokal = e.target.checked; } })),
+    h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Auch die Daten auf diesem Gerät löschen"), h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "konto-lokal", checked: D.lokal, onchange: (e) => { D.lokal = e.target.checked; } })),
     D.fehler ? h("p", { class: "fehler klein", role: "alert", "data-k": "konto-fehler" }, D.fehler) : null,
     sicherKnopf("Konto löschen", () => kontoLoeschen(D), "konto-los", "rot breit", "konto", "Endgültig löschen?"), knopf("Abbrechen", zu, "konto-zu", "zweit breit")];
 }
@@ -188,8 +188,8 @@ async function kontoLoeschen(D) {
 function schutzTeil() {
   const E = S.db.einst, block = Object.entries(schutzStand().blockiert || {});
   return h("section", { class: "karte stapel", "data-k": "schutz-teil" }, h("h2", null, "Datenschutz und Regeln"),
-    h("label", { class: "schalter" }, h("span", { class: "dehn" }, "KI darf Fragen, Pläne und Essensfotos verarbeiten, wenn ich sie abschicke"), h("input", { type: "checkbox", "data-k": "ki-schalter", checked: !!E.kiOk, onchange: (e) => (e.target.checked ? (e.target.checked = false, kiDarf()) : kiAusschalten(false)) })),
-    S.nutzer ? h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Gewicht, Körpermaße, Health-Werte und Läufe mit Puls online sichern"), h("input", { type: "checkbox", "data-k": "gesund-schalter", checked: gesundDarf(), onchange: (e) => (e.target.checked ? (e.target.checked = false, zustimmungFragen("gesund-ok")) : gesundNein()) })) : null,
+    h("label", { class: "schalter" }, h("span", { class: "dehn" }, "KI darf Fragen, Pläne und Essensfotos verarbeiten, wenn ich sie abschicke"), h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "ki-schalter", checked: !!E.kiOk, onchange: (e) => (e.target.checked ? (e.target.checked = false, kiDarf()) : kiAusschalten(false)) })),
+    S.nutzer ? h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Gewicht, Körpermaße, Health-Werte und Läufe mit Puls online sichern"), h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "gesund-schalter", checked: gesundDarf(), onchange: (e) => (e.target.checked ? (e.target.checked = false, zustimmungFragen("gesund-ok")) : gesundNein()) })) : null,
     S.nutzer && !gesundDarf() ? h("p", { class: "klein leise", "data-k": "gesund-stand" }, "Was davon schon online ist, bleibt dort, bis du den Eintrag löschst.") : null,
     h("div", { class: "zeile umbruch" }, knopf("Datenschutz", () => rechtOeffnen("datenschutz"), "zu-datenschutz", "klein zweit"), knopf("Regeln und Hinweise", () => rechtOeffnen("regeln"), "zu-regeln", "klein zweit"),
       KONTAKT ? knopf("Problem melden", problemMelden, "problem-melden", "klein zweit") : null),

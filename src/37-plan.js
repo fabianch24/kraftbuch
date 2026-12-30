@@ -414,7 +414,7 @@ function viewPlan() {
     h("div", { class: "plan-los stapel eng" },
       aktiverPlan() ? h("p", { class: "klein fehler" }, "Ersetzt deinen Plan „" + aktiverPlan().name + "“.", " ", "Verlauf und Gewichte bleiben.") : null,
       sanftMoeglich() ? h("label", { class: "karte schalter plan-sanft" }, h("span", { class: "dehn stapel eng" }, h("span", null, "Sanft anfangen"), h("span", { class: "mini leise" }, "2 Wochen lang nur 2 Sätze je Übung")),
-        h("input", { type: "checkbox", "data-k": "plan-sanft", checked: S.planSanft !== false, onchange: (e) => { S.planSanft = e.target.checked; } })) : null,
+        h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "plan-sanft", checked: S.planSanft !== false, onchange: (e) => { S.planSanft = e.target.checked; } })) : null,
       knopf("Plan übernehmen", () => { planUebernehmen(plan); S.planEntwurf = null; S.planTausch = null; }, "plan-uebernehmen", "haupt breit"))];
 }
 

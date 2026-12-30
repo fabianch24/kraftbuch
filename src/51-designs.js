@@ -89,3 +89,7 @@ function designSchritte(A) {
   return h("div", { class: "schritte", "aria-hidden": "true" }, j >= 0 ? h("span", { class: "schritt-text" }, zwei("Übung " + (j + 1) + " von " + A.uebungen.length, "Exercise " + (j + 1) + " of " + A.uebungen.length)) : null,
     h("span", { class: "schritt-striche" }, A.uebungen.map((x, i) => h("i", { class: i === j ? "jetzt" : x.saetze.length && x.saetze.every((s) => s.ok) ? "fertig" : "" }))));
 }
+
+// ab 3.266: „Kraft“ hat oben auf der Startseite die Farbfläche bis unter die Uhrzeit. Ist sie weggescrollt, bekommt der Streifen dort wieder die Seitenfarbe.
+const kraftRunter = () => { const b = document.querySelector(".kraft-block"); document.body.classList.toggle("runter", !!b && b.getBoundingClientRect().bottom < 50); };
+window.addEventListener("scroll", () => { if (document.querySelector(".kraft-block")) kraftRunter(); }, { passive: true });

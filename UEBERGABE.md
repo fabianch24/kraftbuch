@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 30.12.2026, Version 3.266.0)
+# Übergabe Kraftbuch (Stand 30.12.2026, Version 3.267.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 

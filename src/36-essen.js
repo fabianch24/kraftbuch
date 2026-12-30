@@ -272,7 +272,7 @@ function essenDialog(D, zu) {
     eiweissFeld(D), /* ab 3.53 */
     mitWemTeil(D),
     S.nutzer && !(D.id && S.db.essen[D.id] && S.db.essen[D.id].gepostet) ? h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Auch im Feed posten (nur deine Freunde sehen es)"),
-      h("input", { type: "checkbox", "data-k": "essen-posten", checked: !!D.posten, onchange: (e) => { D.posten = e.target.checked; } })) : null,
+      h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "essen-posten", checked: !!D.posten, onchange: (e) => { D.posten = e.target.checked; } })) : null,
     D.fehler ? h("p", { class: "klein fehler", "data-k": "essen-fehler" }, D.fehler) : null,
     knopf(D.laeuft ? "Wird gespeichert …" : "Speichern", () => essenSpeichern(D).catch(() => { D.laeuft = false; S.hinweis = "Speichern hat nicht geklappt."; render(); }), "essen-speichern", "haupt breit"),
     knopf("Abbrechen", zu, "essen-zu", "zweit breit")];
