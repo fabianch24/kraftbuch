@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.262.0 (30.12.2026): Kein „Kopieren / Übersetzen“ beim Gedrückthalten
+- Menüs und Fenster gleiten weich auf und wieder zu; Menü nach langem Drücken feiner. Mit „Bewegung reduzieren“ ohne Animation.
+
+Fabian (iPhone): über unserem Menü ging manchmal das iOS-Menü auf. Jetzt ist außerhalb von Feldern und geschriebenen Texten nichts markierbar, beim Halten und bei offenem Menü gar nichts.
+
 ## 3.261.0 (30.12.2026): Vier Designs zur Auswahl
 Fabian: mehrere Designs in den Einstellungen, unabhängig von der Farbe, zum Beispiel der Vorschlag von Gemini.
 - Einstellungen, „Sprache und Aussehen“: Klassisch (wie bisher, bleibt voreingestellt), Edel (Vorschlag von Gemini: Gold, feine Linien, Zifferblatt), Kraft (große Farbfläche, riesige Schrift), Stimmung (Farbschimmer, Woche als Kreis). Startseite und Training sind je Design anders aufgebaut, alles andere übernimmt Schrift, Formen und Farben.

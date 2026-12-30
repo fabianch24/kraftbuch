@@ -9,11 +9,16 @@
   const vib = (ms) => { if (navigator.vibrate) navigator.vibrate(ms); };
   let lang = null, langUhr = 0, langAus = false, tipp = { el: null, t: 0 };
   const langStop = () => { clearTimeout(langUhr); if (lang) lang.el.classList.remove("drueckt"); lang = null; };
+  // ab 3.262: iOS markiert sonst nach dem Öffnen des Menüs den Text darunter. Das Ende der Berührung kommt nur am berührten Element an (die Seite ist dann neu).
+  const los = () => document.documentElement.classList.remove("haelt");
+  const halte = (ziel) => { document.documentElement.classList.add("haelt"); const weg = () => window.getSelection && window.getSelection().removeAllRanges(); weg();
+    for (const n of ["touchend", "touchcancel"]) ziel.addEventListener(n, () => setTimeout(() => { weg(); los(); }, 350), { once: true }); };
+  document.addEventListener("selectstart", (e) => { if (document.documentElement.classList.contains("haelt") || document.querySelector(".aktion-liste")) e.preventDefault(); });
   document.addEventListener("touchstart", (e) => {
-    const t = e.touches[0], el = e.touches.length === 1 && e.target.closest && e.target.closest("[data-lang]"); langStop(); langAus = false;
+    const t = e.touches[0], el = e.touches.length === 1 && e.target.closest && e.target.closest("[data-lang]"); langStop(); langAus = false; los();
     if (!el || e.target.closest("input, textarea, select")) return; // in Feldern bleibt langes Drücken beim Markieren
     lang = { el, x: t.clientX, y: t.clientY }; el.classList.add("drueckt");
-    langUhr = setTimeout(() => { if (!lang) return; const z = lang.el; langStop(); langAus = true; vib(15); z.dispatchEvent(new Event("lang")); }, 450);
+    langUhr = setTimeout(() => { if (!lang) return; const z = lang.el; langStop(); langAus = true; halte(e.target); vib(15); z.dispatchEvent(new Event("lang")); }, 450);
   }, { passive: true });
   document.addEventListener("touchmove", (e) => { if (!lang) return; const t = e.touches[0]; if (Math.abs(t.clientX - lang.x) > 8 || Math.abs(t.clientY - lang.y) > 8) langStop(); }, { passive: true });
   document.addEventListener("touchend", (e) => { langStop(); if (langAus) { e.preventDefault(); } }, { passive: false });
