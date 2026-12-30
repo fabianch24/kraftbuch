@@ -620,22 +620,27 @@ const sanftFrisch = () => { const erst = ersterTrainingstag(); return !erst || j
 function sanftAktiv() { const P = aktiverPlan(); return !!(P && P.sanft && sanftFrisch()); }
 function sanftMoeglich() { const P = aktiverPlan(); return !trainingsNeu().length || !!(P && P.sanft && sanftFrisch()); } // beim Plan erstellen anbieten
 const sanftFuer = (v) => !!(v && v.plan && sanftAktiv() && v.plan === S.db.plan.id);
-function sanftVorlage(v) { return sanftFuer(v) ? { ...v, uebungen: v.uebungen.map((x) => ({ ...x, saetze: Math.min(x.saetze || 3, SANFT_SAETZE) })) } : v; }
+/* ab 3.258 (Wiedereinstieg durchgespielt): Nach 4 Wochen ohne Training standen die Gewichte leichter da, aber weiter alle Sätze, bei einem Plantag über 20. Das schreckt ab
+   und gibt viel Muskelkater, weil die Gewöhnung nach einer langen Pause weg ist. Jeder Trainingstag beginnt darum beim ersten Mal danach mit 2 Sätzen je Übung. */
+const PAUSE_TAGE = 28;
+const nachPause = (v) => { if (!v || v.mobility) return false; const l = trainingsNeu().find((tr) => tr.vorlage === v.id); return !!l && trainingsLuecke(l.start) >= PAUSE_TAGE; };
+function sanftVorlage(v) { return sanftFuer(v) || nachPause(v) ? { ...v, uebungen: v.uebungen.map((x) => ({ ...x, saetze: Math.min(x.saetze || 3, SANFT_SAETZE) })) } : v; }
 function sanftAnwenden(A) {
-  const v = A && A.vorlage && S.db.vorlagen[A.vorlage]; if (!v || A.leicht || !sanftFuer(v)) return;
-  for (const x of A.uebungen) while (x.saetze.filter((s) => s.art !== "w").length > SANFT_SAETZE) { x.saetze.splice(x.saetze.map((s) => s.art !== "w").lastIndexOf(true), 1); A.sanft = true; }
+  const v = A && A.vorlage && S.db.vorlagen[A.vorlage], wieder = nachPause(v); if (!v || A.leicht || !(wieder || sanftFuer(v))) return;
+  for (const x of A.uebungen) while (x.saetze.filter((s) => s.art !== "w").length > SANFT_SAETZE) { x.saetze.splice(x.saetze.map((s) => s.art !== "w").lastIndexOf(true), 1); A.sanft = true; if (wieder) A.wieder = true; }
 }
-function sanftAus() {
-  const P = aktiverPlan(), A = S.aktiv; if (!P) return; P.sanft = false; P.t = jetzt();
+function sanftAus(wieder) { // nach einer Pause gilt „Alle Sätze“ nur für heute und lässt den Plan, wie er ist
+  const P = aktiverPlan(), A = S.aktiv; if (!wieder) { if (!P) return; P.sanft = false; P.t = jetzt(); }
   const v = A && A.sanft && A.vorlage && S.db.vorlagen[A.vorlage];
   if (v) for (const x of A.uebungen) { const p = x.vi != null && v.uebungen[x.vi]; if (!p) continue;
     for (let n = x.saetze.filter((s) => s.art !== "w").length; n < (p.saetze || 3); n++) { x.saetze.push(neuerSatz()); if (dropVon(p).includes(n)) x.saetze[x.saetze.length - 1].art = "d"; delete x.offen; } }
-  if (A) delete A.sanft;
-  sichern(); S.hinweis = "Ab jetzt alle Sätze."; render();
+  if (A) { delete A.sanft; delete A.wieder; }
+  sichern(); S.hinweis = wieder ? zwei("Heute alle Sätze.", "All sets today.") : "Ab jetzt alle Sätze."; render();
 }
 function sanftBand(k) {
-  return h("div", { class: "zeile leicht-band sanft-band", "data-k": k }, h("span", { class: "klein dehn" }, "Sanfter Anfang: 2 Wochen lang 2 Sätze je Übung."),
-    h("button", { type: "button", class: "text-knopf klein", "data-k": k + "-aus", onclick: sanftAus }, "Alle Sätze"));
+  const wieder = k === "sanft-band" && !!(S.aktiv && S.aktiv.wieder);
+  return h("div", { class: "zeile leicht-band sanft-band", "data-k": k }, h("span", { class: "klein dehn" }, wieder ? zwei("Nach der Pause: heute 2 Sätze je Übung.", "Back from a break: 2 sets per exercise today.") : "Sanfter Anfang: 2 Wochen lang 2 Sätze je Übung."),
+    h("button", { type: "button", class: "text-knopf klein", "data-k": k + "-aus", onclick: () => sanftAus(wieder) }, "Alle Sätze"));
 }
 
 // Trainingszeiten im Kalender (ab 3.55, Ideenliste „Erinnerung“). Eine Web-App kann ohne Server keine verlässlichen Erinnerungen schicken,
@@ -751,7 +756,7 @@ function monatKarte() {
   return h("section", { class: "karte stapel monat-karte", "data-k": "monat-karte" },
     h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Dein " + name), h("button", { type: "button", class: "text-knopf klein", "data-k": "monat-zu", onclick: () => { E.monatGesehen = schl; E.t = jetzt(); sichern(); render(); } }, "Schließen")),
     h("div", { class: "monat-raster" }, kachel("n", String(m.n), m.n === 1 ? "Training" : "Trainings"), kachel("t", kgText(Math.round(m.tonnen * 10) / 10), "Tonnen"), kachel("rek", String(m.rek), m.rek === 1 ? "Rekord" : "Rekorde")),
-    h("p", { class: "klein" }, (vv.n ? (diff > 0 ? diff + " Trainings mehr als im " : diff < 0 ? -diff + " Trainings weniger als im " : "Genauso viele Trainings wie im ") + new Date(v.getFullYear(), v.getMonth() - 1, 1).toLocaleDateString(gebiet(), { month: "long" }) + ". " : "")
+    h("p", { class: "klein" }, (vv.n && diff >= 0 ? (diff > 0 ? diff + " Trainings mehr als im " : "Genauso viele Trainings wie im ") + new Date(v.getFullYear(), v.getMonth() - 1, 1).toLocaleDateString(gebiet(), { month: "long" }) + ". " : "")
       + (m.top ? "Am häufigsten: " + uebung(m.top).name + "." : "")));
 }
 

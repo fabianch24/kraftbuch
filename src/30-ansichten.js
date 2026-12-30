@@ -330,7 +330,7 @@ function viewStart() {
   const planTeil = naechste && !naechste.weg ? h("article", { class: "kachel held farbe-" + farbeVon(naechste), "data-k": "naechstes" },
     h("div", { class: "zeile" }, h("span", { class: "klein fett leise dehn" }, heuteTrainiert() ? "Nächstes Mal (heute schon trainiert)" : "Als Nächstes"),
       h("button", { type: "button", class: "text-knopf hell", "data-k": "plan-ansehen", onclick: () => zeige("meinplan") }, "Ganzer Plan")), h("h2", { class: "gross-titel" }, naechste.name),
-    h("p", { class: "klein leise", "data-k": "naechstes-wann" }, planStelle(P, naechste)), pausenZeile(),
+    h("p", { class: "klein leise", "data-k": "naechstes-wann" }, planStelle(P, naechste)), pausenZeile(naechste),
     h("p", { class: "klein leise held-uebungen" }, naechste.uebungen.map((x) => uebung(x.u).name).join(" · ")),
     h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, dauerSchaetzung(sanftVorlage(naechste)) + (sanftFuer(naechste) ? " · sanfter Anfang" : "")), kurzKnopf(sanftVorlage(naechste)), knopf("Starten", () => starteTraining(naechste), "naechstes-start", "weiss")), kurzWahl(sanftVorlage(naechste)))
     : h("article", { class: "kachel held farbe-2", "data-k": "plan-cta" }, h("h2", { class: "gross-titel" }, "Dein Trainingsplan"),
@@ -430,9 +430,12 @@ function planStelle(P, v) {
   const tage = planTage(P), tr = trainingsNeu().find((x) => x.vorlage === v.id);
   return tagWort(tage.indexOf(v)) + " von " + tage.length + (tr ? " · zuletzt " + datumText(tr.start) : ""); // ab 3.218 ohne „noch nicht gemacht“
 }
-function pausenZeile() { // ab 3.197: nach 4 Wochen ohne Training gleich sagen, warum die Vorschläge leichter sind (Rechnung in empfehlung, ab 3.195)
+function pausenZeile(v) { // ab 3.197: nach 4 Wochen ohne Training gleich sagen, warum die Vorschläge leichter sind (Rechnung in empfehlung, ab 3.195); ab 3.258 mit Begrüßung
   const l = trainingsNeu().find((tr) => !tr.mobility), tage = l ? (jetzt() - l.start) / TAG : 0;
-  return tage >= 28 ? h("p", { class: "klein", "data-k": "pause-hinweis" }, "Pause seit " + Math.floor(tage / 7) + " Wochen. Beim ersten Mal sind die Vorschläge etwas leichter.") : null;
+  if (tage < PAUSE_TAGE) return null;
+  const n = Math.floor(tage / 7), kurz = nachPause(v);
+  return h("p", { class: "klein", "data-k": "pause-hinweis" }, zwei("Schön, dass du wieder da bist. Pause seit " + n + " Wochen, darum beim ersten Mal etwas leichter" + (kurz ? " und nur 2 Sätze je Übung." : "."),
+    "Good to have you back. " + n + " weeks off, so the first time is a bit lighter" + (kurz ? " with only 2 sets per exercise." : ".")));
 }
 const daumen = (uid) => { const b = bildVon(uid); return b ? h("img", { class: "daumen", src: b[2], alt: "", loading: "lazy" }) : h("span", { class: "daumen ohne", "aria-hidden": "true" }, ic("hantel")); };
 const zielText = (x) => [x.ziel ? (x.bis > x.ziel ? x.ziel + " bis " + x.bis : x.ziel) + " " + EINHEIT_NAME[standardBereich(x.u).einheit] : null, "Pause\u00a0" + uhr(pauseVon(x))].filter(Boolean).join(" · "); // ab 3.92: „Pause 2:30“ bricht nicht mehr auseinander

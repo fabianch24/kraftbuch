@@ -206,7 +206,8 @@ function trainingRueckmeldung(tr) {
       : alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? rund(jetzt1.wdh ? jetzt1.wert - alt.wert : gewZahl(x.u, jetzt1.wert) - gewZahl(x.u, alt.wert)) : null;
     const gruppe = gruppen && gruppen.find((g) => g.xs.has(x));
     // ab 3.211: gezeigt werden die echten Sätze (letztes Mal → heute). Die Zahl aus dem geschätzten Maximum („+3,5 kg“ bei 2,5 kg mehr) verwirrte; sie entscheidet nur noch die Farbe.
-    const urteil = alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? Math.sign(rund(jetzt1.wert - alt.wert)) : null;
+    let urteil = alt && alt.wdh === jetzt1.wdh && alt.wert > 0 ? Math.sign(rund(jetzt1.wert - alt.wert)) : null;
+    if (urteil < 0 && trainingsLuecke(vor.tr.start) >= PAUSE_TAGE) urteil = null; // ab 3.258: nach einer Pause ist weniger geplant, kein roter Pfeil
     return { uid: x.u, heute: besterSatz(x), vorher: alt ? besterSatz(vor.x) : null, urteil, rekord: x.saetze.some((s) => istRekord(x.u, s)), kurz: e ? naechstesKurz(x, e) : null,
       name: uebung(x.u).name, wdh: jetzt1.wdh, hilfe, diff, neuerBereich, einheit: gewEinheit(x.u), bereich: gruppe ? gruppe.name : null,
       stillstand: !!stehtStill(tr, x, gruppen),

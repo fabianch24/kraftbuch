@@ -40,6 +40,13 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(await dran() === 0, 'Gelöschtes Training: sein Tag ist wieder dran');
   await ctx.clock.setSystemTime(new Date('2026-10-20T18:00:00+02:00')); await zeige('training');
   ok(/Pause seit 5 Wochen/.test(await karte()) && !/heute schon/.test(await karte()), 'Nach langer Pause steht, warum es leichter wird');
+  // ab 3.258: erstes Training nach der Pause mit 2 Sätzen, „Alle Sätze“ nur für heute
+  const saetze = () => p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.saetze.filter((s) => s.art !== 'w').length));
+  await p.click(k('naechstes-start'));
+  ok((await saetze()).every((n) => n <= 2) && await p.locator(k('sanft-band')).count() === 1, 'Nach der Pause beginnt der Plantag mit 2 Sätzen je Übung');
+  await p.click(k('sanft-band-aus'));
+  ok(await p.evaluate(() => { const K = window.__kb, v = K.S.db.vorlagen[K.S.aktiv.vorlage]; return K.S.aktiv.uebungen.every((x) => x.saetze.filter((s) => s.art !== 'w').length === (v.uebungen[x.vi].saetze || 3)) && !!K.S.db.plan.tage.length; }) && await p.locator(k('sanft-band')).count() === 0, '„Alle Sätze“ holt sie für heute zurück');
+  await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.zeige('training'); });
   await zeige('meinplan'); await p.click(k('mp-bearbeiten-0')); await p.click(k('v-loeschen')); await p.click(k('v-loeschen')); await zeige('training');
   ok(/Tag 1 von 2/.test(await karte()), 'Gelöschter Plantag: der nächste rückt nach');
   await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'en'; }); await zeige('meinplan');

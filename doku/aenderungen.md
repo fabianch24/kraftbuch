@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.258.0 (30.12.2026): Zurück nach der Pause
+Im Januar kommen viele nach Wochen Pause zurück. Die Gewichte waren schon leichter, die Sätze nicht (über 20 an einem Plantag).
+- Nach 4 Wochen ohne Training beginnt jeder Trainingstag beim ersten Mal mit 2 Sätzen je Übung. „Alle Sätze“ gilt nur für heute und ändert weder Vorlage noch Plan.
+- „Als Nächstes“ begrüßt („Schön, dass du wieder da bist“) und sagt, was heute anders ist.
+- Nach dem Training steht kein roter „weniger“-Pfeil, wenn die Pause der Grund ist. Der Monatsrückblick zählt nicht mehr vor, wie viele Trainings weniger es waren.
+
 ## 3.257.0 (29.12.2026): „So geht's“ im Training
 Für Neue im Januar: Jede Übung, die man noch keine dreimal trainiert hat, hat im Training den Knopf „So geht's“. Er zeigt Bild und Anleitung über dem Training. Vorher führte nur der unauffällige Übungsname dorthin.
 
