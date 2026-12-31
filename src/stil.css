@@ -1352,6 +1352,7 @@ label.knopf { text-align: center; justify-content: center; }
 @media (max-width: 699px) {
   .tastatur:is(:has(.dialog-hg), :has(.unten > .timer), .tast-fokus) body::after, .tast-geht:has(.dialog-hg) body::after { content: ""; position: absolute; left: 0; right: 0; top: var(--grund-ende, 0px); height: calc(var(--grund-h, 0px) + var(--grund-mehr, 0px)); transform: translateY(-100%); z-index: 19; background: var(--papier); pointer-events: none; }
   .tastatur:has(.dialog-hg), .tast-geht:has(.dialog-hg) { --grund-mehr: 60px; } /* ein Stück hinter das Fenster, damit beim Bewegen kein Spalt aufgeht */
+  .tast-geht:not(.tastatur):has(.ki-hg) { --grund-mehr: 0px; } /* die KI schwebt ohne Tastatur wieder mittig */
   .tast-geht body::after { transition: height .38s cubic-bezier(.38, .7, .125, 1); } .tastatur.tast-geht body::after { animation: grund-hoch .38s cubic-bezier(.38, .7, .125, 1); }
 }
 @keyframes grund-hoch { from { height: var(--grund-mehr, 0px); } }
