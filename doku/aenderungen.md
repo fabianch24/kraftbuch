@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.269.0 (31.12.2026): Tastatur, vierter Teil
+Im Simulator mit heller, gescrollter Seite gefilmt (Kommentare, KI, Suche, kg-Feld): 3.267.0 riss beim Antippen den Feed fast ganz nach oben, das Fenster verschwand dabei kurz.
+- Fenster und Feed bleiben beim Aufgehen der Tastatur stehen (1 px statt 1400 px).
+- Das Kommentarfenster fährt gleichmäßig hoch, statt erst zusammenzusacken.
+
 ## 3.268.0 (31.12.2026): Tastatur, dritter Teil
 Fabians Bild vom echten iPhone: Das Kommentarfenster endete an der Tastaturkante, darunter schien der Feed durch. iOS schneidet alles Feste (`position: fixed`) dort ab, auch wenn es weiter reicht. Der Simulator zeigte es am 30.12. nicht, weil die Seite dahinter leer und genauso dunkel war wie das Fenster.
 - Hinter der Tastatur und der durchsichtigen Leiste mit Pfeilen und Haken liegt jetzt die Farbe des Fensters, bei allen Fenstern mit Eingabefeld und bei der Leiste im Training.
