@@ -26,15 +26,15 @@ jobs:
         with:
           path: .cache
           key: kraftbuch-repdb-f12da458
-      - name: Beide Stände bauen (main und dieser Zweig)
+      - name: Beide Stände bauen (3.267.0 zum Vergleich und dieser Zweig)
         run: |
           pip install --quiet pillow
           python3 bauen.py > /dev/null && cp -R website /tmp/neu
-          git checkout -q origin/main -- src bauen.py && python3 bauen.py > /dev/null && cp -R website /tmp/alt
+          git checkout -q 3124864 -- src bauen.py && python3 bauen.py > /dev/null && cp -R website /tmp/alt
       - name: Im Simulator durchspielen
         run: bash tests/iphone/tastatur/simulator.sh /tmp/alt /tmp/neu /tmp/aus
         env:
-          SZENEN: "komm:alt,komm:neu,ki:neu,wahl:neu,satz:neu"
+          SZENEN: "wahl:neu,komm:alt,komm:neu,komm:neu:null,ki:neu"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

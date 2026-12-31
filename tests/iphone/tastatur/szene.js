@@ -4,7 +4,7 @@
   const melde = (was, daten) => fetch("/melden", { method: "POST", body: JSON.stringify({ was, ...daten }) }).catch(() => {});
   const wahl = { komm: "textarea.komm-feld", ki: "[data-k=studien-frage]", wahl: "[data-k=wahl-suche]", satz: ".satz input.zahl-eingabe", essen: "[data-k=essen-notiz]" };
   // ab 3.268: weiße Streifen auf der Seite dahinter. Auf dunklem, leerem Grund sah man am 30.12. nicht, dass iOS die Fenster an der Tastatur abschneidet (Seite und Fenster haben dieselbe Farbe).
-  const hell = () => { const s = document.createElement("style"); s.textContent = "#app::after { content: ''; display: block; height: 3000px; background: repeating-linear-gradient(#fff 0 40px, #f0f 40px 60px); } #app > main { max-height: 300px; overflow: hidden; }"; document.head.append(s); setTimeout(() => window.scrollTo(0, 500), 300); };
+  const hell = () => { const s = document.createElement("style"); s.textContent = "#app::after { content: ''; display: block; height: 3000px; background: repeating-linear-gradient(#fff 0 40px, #f0f 40px 60px); } #app > main { max-height: 300px; overflow: hidden; }"; document.head.append(s); setTimeout(() => window.scrollTo(0, 1500), 300); };
   window.__szene = (szene) => {
     const K = window.__kb, S = K.S; S.nutzer = { uid: "ichUid12345", displayName: "Fabian" }; S.freunde = { t: Date.now() + 1e12, liste: [] }; S.db.einst.kiOk = S.db.einst.regelnOk = Date.now(); S.db.einst.einheit = "kg";
     if (szene === "komm") { const t = Date.now() - 4 * 3600e3; S.feed = { t: Date.now(), posts: [{ id: "p1", uid: "ichUid12345", name: "Fabian", t, text: "Oberkörper" }] };
@@ -32,6 +32,8 @@
     for (const n of ["resize", "scroll"]) visualViewport.addEventListener(n, () => { if (bis) liste.push({ t: Math.round(performance.now() - t0), was: "vv-" + n }); });
     // Versuche: "vor" = Fenster fährt schon beim Antippen los (gemerkte Höhe), "still" = iOS am eigenen Hochschieben hindern (Feld beim Fokus kurz oben)
     if (modus === "vor") document.addEventListener("focusin", () => { const w = document.documentElement; w.style.setProperty("--tast", (localStorage.getItem("t-hoch") || 336) + "px"); w.classList.add("tastatur", "tast-geht"); }, true);
+    // "null" = Seite steht beim Tippen auf 0 und ist per Rand verschoben (so sperrt react-aria die Seite): dann hat iOS nichts zu scrollen
+    if (modus === "null") document.addEventListener("touchstart", (e) => { if (!e.target.closest("textarea, input") || !scrollY) return; document.querySelector("#app").style.marginTop = -scrollY + "px"; window.scrollTo(0, 0); }, { capture: true, passive: true });
     if (modus === "still") document.addEventListener("touchend", (e) => { const f = e.target.closest("textarea, input"); if (!f || f === document.activeElement) return; e.preventDefault(); f.style.transform = "translateY(-2000px)"; f.focus(); requestAnimationFrame(() => { f.style.transform = ""; }); }, { capture: true, passive: false });
     visualViewport.addEventListener("resize", () => { const h = innerHeight - visualViewport.height; if (h > 120) localStorage.setItem("t-hoch", Math.round(h)); });
     const f = feld(), r = f && f.getBoundingClientRect();

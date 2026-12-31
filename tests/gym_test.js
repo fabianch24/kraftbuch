@@ -1777,7 +1777,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     }
     // ab 3.267: kurzer Tipp aufs Feld im Fenster gibt den Fokus, während es oben steht (sonst schiebt iOS die Seite hoch); Halten und Wischen nicht
     await p.evaluate(() => { window.__kb.S.dialog = { art: 'komm', id: 'p1' }; window.__kb.render(); });
-    const tipp = await p.evaluate(async () => { const f = document.querySelector('.komm-feld'), aus = []; f.addEventListener('focus', () => aus.push(f.getBoundingClientRect().top < -500));
+    const tipp = await p.evaluate(async () => { const f = document.querySelector('.komm-feld'), aus = []; f.addEventListener('focus', () => aus.push(Math.abs(f.getBoundingClientRect().top - 110) < 3));
       const ev = (n, y) => { const e = new Event(n, { bubbles: true, cancelable: true }), t = [{ clientX: 100, clientY: y }]; Object.defineProperty(e, 'touches', { value: n === 'touchend' ? [] : t }); Object.defineProperty(e, 'changedTouches', { value: t }); f.dispatchEvent(e); return e.defaultPrevented; };
       ev('touchstart', 800); aus.push(ev('touchend', 760)); ev('touchstart', 800); aus.push(ev('touchend', 801)); await new Promise((r) => setTimeout(r, 60)); aus.push(document.activeElement === f && !f.style.transform); f.blur(); return aus.join(); });
     ok(tipp === 'false,true,true,true', 'Tastatur: Tipp ins Feld ohne Hochschieben (' + tipp + ')'); await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.render(); });

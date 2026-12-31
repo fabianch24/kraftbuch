@@ -527,12 +527,14 @@ if (typeof window !== "undefined" && window.visualViewport) {
     const leiste = vv.offsetTop + vv.height - u.offsetHeight; /* ab 3.189: gerechnet statt gemessen, mit „Bewegung reduzieren“ stand die Leiste beim Messen noch an der alten Stelle */
     const zuviel = el.getBoundingClientRect().bottom + 8 - leiste; if (zuviel > 0) window.scrollBy(0, zuviel); };
   // ab 3.267: iOS schiebt beim Antippen eines Felds die ganze Seite hoch, das Fenster rutschte unter die Uhr und darunter blieb eine Lücke. Bekommt das Feld den Fokus,
-  // während es kurz weit oben steht, lässt iOS das bleiben (so macht es auch react-aria). Nur in Fenstern und nur bei einem kurzen Tipp: Wischen, Halten und die Cursor-Stelle bleiben beim System.
+  // während es kurz oben steht, lässt iOS das bleiben (ähnlich react-aria). Nur in Fenstern und nur bei einem kurzen Tipp: Wischen, Halten und die Cursor-Stelle bleiben beim System.
   if (window.CSS && CSS.supports("-webkit-touch-callout", "none") || window.__kb_ios) { let tipp = null;
     const feldBei = (e) => { const f = e.target.closest && e.target.closest(".dialog textarea, .dialog input"); return f && f !== document.activeElement && !f.disabled && !f.readOnly && !/^(checkbox|radio|button|submit|range|file|date|time|month|week|datetime-local|color)$/.test(f.type) ? f : null; };
     document.addEventListener("touchstart", (e) => { const t = e.touches[0]; tipp = e.touches.length === 1 && t ? { f: feldBei(e), x: t.clientX, y: t.clientY, t: Date.now() } : null; }, { capture: true, passive: true });
     document.addEventListener("touchend", (e) => { const a = tipp, t = e.changedTouches[0]; tipp = null; if (!a || !a.f || !t || e.defaultPrevented || feldBei(e) !== a.f || Date.now() - a.t > 400 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 10) return;
-      e.preventDefault(); const f = a.f, war = f.style.transform; f.style.transform = "translateY(-2000px)"; f.focus(); requestAnimationFrame(() => { f.style.transform = war; }); }, { capture: true, passive: false }); }
+      e.preventDefault(); const f = a.f, st = f.style, war = [st.transform, st.opacity, st.transition], lage = f.getBoundingClientRect().top - vv.offsetTop;
+      // ab 3.269: nicht mehr 2000 px darüber. War die Seite dahinter gescrollt, holte iOS das Feld von dort und riss Feed und Fenster mit (im Simulator gefilmt). Jetzt steht es kurz da, wo die Tastatur nie hinkommt: nichts zu holen.
+      if (lage > 300) { st.transition = "none"; st.opacity = ".1"; st.transform = "translateY(" + Math.round(110 - lage) + "px)"; } f.focus(); requestAnimationFrame(() => { [st.transform, st.opacity, st.transition] = war; }); }, { capture: true, passive: false }); }
   document.addEventListener("focusin", () => { if (tipptGerade()) zuBis = 0; setTimeout(feldZeigen, 50); });
   document.addEventListener("focusout", () => { setTimeout(() => { if (tastWar && !tipptGerade()) { zuBis = Date.now() + 700; setTimeout(anpassen, 720); } anpassen(); }); /* ab 3.267: gleich mit der Tastatur herunter, iOS meldet die neue Höhe erst später */ setTimeout(anpassen, 50); });
   vv.addEventListener("resize", () => { feldZeigen(); setTimeout(feldZeigen, 480); }); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ feldZeigen();
