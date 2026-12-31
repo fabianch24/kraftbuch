@@ -34,7 +34,7 @@ jobs:
       - name: Im Simulator durchspielen
         run: bash tests/iphone/tastatur/simulator.sh /tmp/alt /tmp/neu /tmp/aus
         env:
-          SZENEN: "wahl:neu,komm:alt,komm:neu,komm:neu:null,ki:neu"
+          SZENEN: "komm:alt,komm:neu,komm:neu:2,ki:neu,wahl:neu,satz:neu"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
