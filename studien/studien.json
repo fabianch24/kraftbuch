@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-30T20:24:03.897Z",
+ "stand": "2026-12-31T03:19:58.641Z",
  "gesucht": "2026-12-28T08:57:55.357Z",
  "eintraege": [
   {
@@ -1164,6 +1164,27 @@
    }
   },
   {
+   "pmid": "35886409",
+   "doi": "10.3390/ijerph19148559",
+   "titel": "Effects of Variable-Resistance Training Versus Constant-Resistance Training on Maximum Strength: A Systematic Review and Meta-Analysis.",
+   "autoren": "Lin Y, Xu Y, Hong F u. a.",
+   "jahr": 2022,
+   "journal": "Int J Environ Res Public Health",
+   "art": "Metaanalyse",
+   "thema": "uebungen",
+   "kern": false,
+   "kurz": "Training mit variablem Widerstand steigert die Maximalkraft im Schnitt deutlicher als Training mit gleichbleibendem Widerstand.",
+   "ergebnis": "Die Übersichtsarbeit fasste 14 Studien zusammen und verglich Training mit variablem Widerstand (wie Bändern oder Ketten) mit klassischem Training mit konstantem Widerstand. Insgesamt steigerte der variable Widerstand die Maximalkraft (das höchste Gewicht für genau eine Wiederholung) sowohl bei trainierten als auch bei untrainierten Personen deutlicher. Bei Trainierten zeigte sich der klare Vorteil vor allem bei schweren Gewichten ab 80 Prozent der Maximalkraft, während Untrainierte besonders bei leichteren Lasten unter 80 Prozent davon profitierten.",
+   "praxis": "Wenn du deine Maximalkraft steigern willst und schon Trainingserfahrung hast, kannst du Bänder oder Ketten mit schweren Gewichten ab 80 Prozent deiner Maximalkraft kombinieren. Als Trainingsanfänger erzielst du diesen Vorteil eher mit Gewichten unter 80 Prozent.",
+   "grenzen": "",
+   "studien": 14,
+   "teilnehmer": null,
+   "aufgenommen": "2026-12-31",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
    "pmid": "28032811",
    "doi": "10.1123/jpah.2016-0415",
    "titel": "Effects of Elastic Resistance Exercise on Muscle Strength and Functional Performance in Healthy Adults: A Systematic Review and Meta-Analysis.",
@@ -1323,6 +1344,33 @@
     "ergebnis": "The study compared complex training (combining strength exercises and explosive exercises) with strength training alone across 32 studies with 726 participants. Both forms of training improved maximum strength (the heaviest weight for one repetition) in squats and bench press similarly well. However, complex training led to slightly better results in sprinting over 5 and 20 meters, in changes of direction, and in countermovement jumps.",
     "praxis": "You can combine strength exercises with explosive jumping or sprinting exercises to improve your speed and jumping power in an even more targeted way. It is best to schedule about 3 sessions per week for at least 7 weeks for this.",
     "grenzen": "According to the researchers, the reliability of the results is low to very low."
+   }
+  },
+  {
+   "pmid": "36525533",
+   "doi": "10.1519/JSC.0000000000004400",
+   "titel": "Does Stretching Training Influence Muscular Strength? A Systematic Review With Meta-Analysis and Meta-Regression.",
+   "autoren": "Thomas E, Ficarra S, Nunes JP u. a.",
+   "jahr": 2023,
+   "journal": "J Strength Cond Res",
+   "art": "Metaanalyse",
+   "thema": "programm",
+   "kern": false,
+   "kurz": "Regelmäßiges Dehnen steigert die dynamische Kraft leicht, kann aber vor dem Krafttraining den Kraftzuwachs beeinträchtigen.",
+   "ergebnis": "Untersucht wurden die Auswirkungen von Dehnübungen auf die Muskelkraft anhand von 35 Studien mit 1.179 Teilnehmenden. Ein reines Dehntraining von durchschnittlich 8 Wochen steigerte die dynamische Kraft leicht. Wurde Dehnen direkt vor dem Krafttraining ausgeführt, verringerte das den Kraftzuwachs leicht bis mittelstark.",
+   "praxis": "Wenn du dich dehnen möchtest, mache das am besten zeitlich getrennt von deinen Krafttrainingseinheiten, um deine Kraftfortschritte nicht zu bremsen.",
+   "grenzen": "",
+   "studien": 35,
+   "teilnehmer": 1179,
+   "aufgenommen": "2026-12-31",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Regular stretching slightly increases dynamic strength, but it can impair strength gains if done before strength training.",
+    "ergebnis": "The effects of stretching on muscle strength were examined across 35 studies with 1,179 participants. Pure stretching training lasting on average 8 weeks slightly increased dynamic strength. When stretching was performed directly before strength training, it reduced strength gains slightly to moderately.",
+    "praxis": "If you want to stretch, do it at a different time from your strength-training sessions so you don’t slow down your strength progress.",
+    "grenzen": ""
    }
   },
   {
@@ -2649,6 +2697,33 @@
    }
   },
   {
+   "pmid": "34022464",
+   "doi": "10.1016/j.arr.2021.101368",
+   "titel": "Unsupervised home-based resistance training for community-dwelling older adults: A systematic review and meta-analysis of randomized controlled trials.",
+   "autoren": "Mañas A, Gómez-Redondo P, Valenzuela PL u. a.",
+   "jahr": 2021,
+   "journal": "Ageing Res Rev",
+   "art": "Metaanalyse",
+   "thema": "personen",
+   "kern": false,
+   "kurz": "Unbetreutes Krafttraining zu Hause kann bei älteren Menschen die Beinkraft, Muskelleistung und das Gleichgewicht leicht verbessern.",
+   "ergebnis": "Untersucht wurde ein unbetreutes Krafttraining zu Hause bei älteren Menschen ab 60 Jahren. In die Auswertung flossen 21 Studien mit insgesamt 4.053 Teilnehmenden ein. Es traten keine schweren Nebenwirkungen auf und die Teilnahmequote lag im Schnitt bei 67 Prozent. Das Training zeigte leichte Verbesserungen bei der Muskelkraft der Beine, der Muskelleistung beim Aufstehen von einem Stuhl sowie beim Gleichgewicht.",
+   "praxis": "Wenn du ältere Angehörige hast oder älter bist, deutet die Studie darauf hin, dass einfaches Krafttraining zu Hause ohne Aufsicht leicht die Beinkraft und das Gleichgewicht verbessern kann. Du solltest jedoch auf eine regelmäßige Durchführung achten, da die Teilnahmequote in den Studien schwankte.",
+   "grenzen": "Die Ergebnisse sind laut den Forschenden nur vorläufig, weshalb mehr Untersuchungen für sichere Aussagen nötig sind.",
+   "studien": 21,
+   "teilnehmer": 4053,
+   "aufgenommen": "2026-12-31",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Unsupervised strength training at home can slightly improve leg strength, muscle power and balance in older adults.",
+    "ergebnis": "The review looked at unsupervised home strength training for people aged 60 and older. It included 21 studies with a total of 4053 participants. No serious adverse events occurred and the average attendance rate was 67 percent. The training produced slight improvements in leg muscle strength, power when rising from a chair, and balance.",
+    "praxis": "If you have older relatives or are getting older yourself, the study suggests that simple, unsupervised strength training at home can slightly boost leg strength and balance. You should keep the workouts regular, because attendance varied in the studies.",
+    "grenzen": "The researchers say the findings are still preliminary, so more research is needed before drawing firm conclusions."
+   }
+  },
+  {
    "pmid": "29471456",
    "doi": "10.1093/ageing/afy009",
    "titel": "Effects of resistance training, endurance training and whole-body vibration on lean body mass, muscle strength and physical performance in older people: a systematic review and network meta-analysis.",
@@ -2838,6 +2913,27 @@
    }
   },
   {
+   "pmid": "40084178",
+   "doi": "10.3389/fphys.2025.1511833",
+   "titel": "A meta-analysis of the effects of strength training on physical fitness in dancers.",
+   "autoren": "Yang Y, Deng N, Yang X",
+   "jahr": 2025,
+   "journal": "Front Physiol",
+   "art": "Metaanalyse",
+   "thema": "sonstiges",
+   "kern": false,
+   "kurz": "Krafttraining verbessert Muskelkraft und Schnellkraft bei Tänzern deutlich, verändert aber Körperfett oder Ausdauer kaum.",
+   "ergebnis": "Untersucht wurden die Auswirkungen verschiedener Formen von Krafttraining auf die Fitness von Tänzern anhand von 15 Studien mit insgesamt 351 Teilnehmenden. Krafttraining führte zu deutlichen Verbesserungen bei der Muskelkraft und der Schnellkraft. Auf das Körpergewicht, den Körperfettanteil, die Ausdauer und die Beweglichkeit hatte das Training hingegen keine klaren Effekte.",
+   "praxis": "Wenn du Sportarten wie Tanz ausübst, kannst du mit gezieltem Kraft- oder Sprungtraining deine Kraft und Schnellkraft steigern. Auf deine Beweglichkeit oder deinen Körperfettanteil hat dieses Training allein aber wahrscheinlich keinen nennenswerten Einfluss.",
+   "grenzen": "Welche genaue Trainingsgestaltung wie Häufigkeit, Dauer oder Intensität am besten wirkt, muss erst noch genauer erforscht werden.",
+   "studien": 15,
+   "teilnehmer": 351,
+   "aufgenommen": "2026-12-31",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
    "pmid": "39484808",
    "doi": "10.1139/apnm-2024-0128",
    "titel": "Resistance training, skeletal muscle hypertrophy, and glucose homeostasis: how related are they? A Systematic review and Meta-analysis.",
@@ -2963,6 +3059,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Verwendung des Statistikbegriffs 'Effektgröße'; Verwendung des englischen Fachworts 'Set'"
   },
+  "26589515": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Teilnehmerzahl ist mit 0 angegeben, obwohl im Abstract keine Angabe zur Gesamtzahl der Teilnehmenden gemacht wird."
+  },
   "27102172": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Statistikbegriff verwendet: Effektgröße; Statistikbegriff verwendet: Effektgröße 0,49 vs. 0,30"
@@ -2972,8 +3072,8 @@
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie „Set“ oder „Hypertrophie“ (im Abstract kommen diese vor, aber in der deutschen Zusammenfassung wurde 'Sätze' verwendet, jedoch enthält die Zusammenfassung den englischen Fachbegriff nicht, prüfe auf verbotene Begriffe wie p-Wert etc.: 'Effektstärke' …"
   },
   "27681867": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Angabe \"studien\": 0 – im Abstract wird eine Meta-Analyse mehrerer Studien erwähnt, daher ist die Zahl 0 falsch bzw. nicht angegeben.; Angabe \"teilnehmer\": 0 – der Abstract gibt keine Teilnehmerzahl an, aber die Angabe 0 ist nicht aus dem Abstract ableitbar und widerspricht der Tatsache, dass Daten …"
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Angabe von \"studien\": 0, obwohl im Abstract keine Zahl genannt wird und implizit mehrere Studien eingeschlossen wurden; Angabe von \"teilnehmer\": 0, obwohl im Abstract keine Teilnehmerzahl steht und ein Meta-Analyse-Design typischerweise mehr als 0 Teilnehmende umfasst"
   },
   "28105573": {
    "versuche": 1,
@@ -3130,6 +3230,10 @@
   "36235862": {
    "versuche": 3,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder Effektstärken-Erklärungen im Text (etwa 0,68 Einheiten stärker, etwa 1,10-fache Zunahme)"
+  },
+  "36497769": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Teilnehmerzahl mit 0 angegeben, obwohl im Abstract keine Angabe zur Teilnehmerzahl gemacht wird"
   },
   "36862831": {
    "versuche": 1,
@@ -3320,8 +3424,11 @@
   "25691582": "Patienten, Kinder oder Tiere",
   "25936252": "Patienten, Kinder oder Tiere",
   "26015595": "Patienten, Kinder oder Tiere",
+  "26146840": "Patienten, Kinder oder Tiere",
+  "26378794": "Patienten, Kinder oder Tiere",
   "26690738": "Patienten, Kinder oder Tiere",
   "26770345": "Patienten, Kinder oder Tiere",
+  "27077991": "Patienten, Kinder oder Tiere",
   "27748503": "KI: Die Übersichtsarbeit untersucht Menschen mit schweren chronischen Krankheiten und nicht gesunde Erwachsene.",
   "27843045": "Patienten, Kinder oder Tiere",
   "28040292": "Patienten, Kinder oder Tiere",
@@ -3329,7 +3436,9 @@
   "28366821": "Patienten, Kinder oder Tiere",
   "28431618": "Patienten, Kinder oder Tiere",
   "28438380": "Patienten, Kinder oder Tiere",
+  "28578612": "Patienten, Kinder oder Tiere",
   "28602046": "Patienten, Kinder oder Tiere",
+  "28610637": "Patienten, Kinder oder Tiere",
   "28814401": "KI: Die Arbeit untersucht ältere Menschen mit Blick auf die Vorbeugung von altersbedingtem Muskelverlust und die Behandlung von Patienten.",
   "29023317": "KI: Die Studie untersucht ältere Menschen mit bereits eingeschränkter körperlicher Leistungsfähigkeit und erhöhtem Pflegebedürftigkeitsrisiko.",
   "29508691": "KI: Die Übersichtsarbeit untersucht ältere Menschen mit akuten oder chronischen Erkrankungen, Mangelernährung oder Gebrechlichkeit und keine gesunden Erwachsenen.",
@@ -3355,6 +3464,7 @@
   "32483625": "KI: Die Arbeit untersucht ältere Menschen mit Sarkopenie (einer Muskelerkrankung) und richtet sich nicht an gesunde Erwachsene.",
   "32750124": "Patienten, Kinder oder Tiere",
   "32772865": "Patienten, Kinder oder Tiere",
+  "32815096": "Patienten, Kinder oder Tiere",
   "32889774": "KI: Die Arbeit untersucht Tierversuche an Nagetieren und keine Menschen.",
   "32890199": "Patienten, Kinder oder Tiere",
   "32943392": "kein Abstract",
@@ -3379,6 +3489,7 @@
   "35160137": "KI: Die Arbeit untersucht Menschen mit Schluckstörungen (Oropharyngeale Dysphagie) und ist damit eine medizinische Untersuchung an Patienten.",
   "35183490": "Patienten, Kinder oder Tiere",
   "35248264": "Patienten, Kinder oder Tiere",
+  "35250604": "Patienten, Kinder oder Tiere",
   "35273011": "Patienten, Kinder oder Tiere",
   "35409505": "Patienten, Kinder oder Tiere",
   "35411694": "Patienten, Kinder oder Tiere",
@@ -3389,6 +3500,7 @@
   "35705350": "Patienten, Kinder oder Tiere",
   "35754291": "Patienten, Kinder oder Tiere",
   "35968662": "Patienten, Kinder oder Tiere",
+  "35977113": "Patienten, Kinder oder Tiere",
   "36091394": "Patienten, Kinder oder Tiere",
   "36192838": "KI: Die Arbeit untersucht erwachsene Lebertransplantations-Patienten, nicht gesunde Erwachsene.",
   "36326018": "Patienten, Kinder oder Tiere",
@@ -3513,7 +3625,7 @@
   "43227353": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-30",
-  "start": 240
+  "tag": "2026-12-31",
+  "start": 320
  }
 }
