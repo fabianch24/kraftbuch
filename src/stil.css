@@ -1347,8 +1347,16 @@ label.knopf { text-align: center; justify-content: center; }
   .tast-geht .dialog, .tast-geht .ki-blatt .ki-fuss, .tast-geht .komm-eingabe { transition: height .38s cubic-bezier(.38, .7, .125, 1), max-height .38s cubic-bezier(.38, .7, .125, 1), padding .38s cubic-bezier(.38, .7, .125, 1), margin .38s cubic-bezier(.38, .7, .125, 1), width .38s cubic-bezier(.38, .7, .125, 1), border-radius .38s cubic-bezier(.38, .7, .125, 1); }
   .tastatur.tast-geht .unten { animation: tast-hoch .38s cubic-bezier(.38, .7, .125, 1); }
 }
+/* ab 3.268 (Fabian: am echten iPhone war die Lücke noch da): iOS schneidet alles mit position: fixed an der Oberkante der Tastatur ab, egal wie weit es reicht. Darunter und durch
+   die durchsichtige Leiste sah man die Seite. Nur die Seite selbst wird dort gezeichnet, darum liegt die Fensterfarbe jetzt als Fläche in ihr (absolute, nicht fixed), hinter dem Fenster. */
+@media (max-width: 699px) {
+  .tastatur:is(:has(.dialog-hg), :has(.unten > .timer), .tast-fokus) body::after, .tast-geht:has(.dialog-hg) body::after { content: ""; position: absolute; left: 0; right: 0; top: var(--grund-ende, 0px); height: calc(var(--grund-h, 0px) + var(--grund-mehr, 0px)); transform: translateY(-100%); z-index: 19; background: var(--papier); pointer-events: none; }
+  .tastatur:has(.dialog-hg), .tast-geht:has(.dialog-hg) { --grund-mehr: 60px; } /* ein Stück hinter das Fenster, damit beim Bewegen kein Spalt aufgeht */
+  .tast-geht body::after { transition: height .38s cubic-bezier(.38, .7, .125, 1); } .tastatur.tast-geht body::after { animation: grund-hoch .38s cubic-bezier(.38, .7, .125, 1); }
+}
+@keyframes grund-hoch { from { height: var(--grund-mehr, 0px); } }
 @keyframes tast-hoch { from { transform: translateY(calc(-100% + var(--tast, 0px))); } }
-@media (prefers-reduced-motion: reduce) { .tast-geht .dialog, .tast-geht .dialog * { transition: none !important; } .tastatur.tast-geht .unten { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tast-geht .dialog, .tast-geht .dialog * { transition: none !important; } .tastatur.tast-geht .unten, .tast-geht body::after { animation: none !important; transition: none !important; } }
 /* ab 3.110.1 (Fabian: Datumszeile oben verschwommen): Streifen unter der Statusleiste nie mit Weichzeichner, Inhalt beginnt sicher darunter */
 body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .seite { padding-top: max(14px, calc(env(safe-area-inset-top, 0px) + 12px)); }

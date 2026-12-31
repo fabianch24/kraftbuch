@@ -3,11 +3,13 @@
   window.__kb_test = true;
   const melde = (was, daten) => fetch("/melden", { method: "POST", body: JSON.stringify({ was, ...daten }) }).catch(() => {});
   const wahl = { komm: "textarea.komm-feld", ki: "[data-k=studien-frage]", wahl: "[data-k=wahl-suche]", satz: ".satz input.zahl-eingabe", essen: "[data-k=essen-notiz]" };
+  // ab 3.268: weiße Streifen auf der Seite dahinter. Auf dunklem, leerem Grund sah man am 30.12. nicht, dass iOS die Fenster an der Tastatur abschneidet (Seite und Fenster haben dieselbe Farbe).
+  const hell = () => { const s = document.createElement("style"); s.textContent = "#app::after { content: ''; display: block; height: 3000px; background: repeating-linear-gradient(#fff 0 40px, #f0f 40px 60px); } #app > main { max-height: 300px; overflow: hidden; }"; document.head.append(s); setTimeout(() => window.scrollTo(0, 500), 300); };
   window.__szene = (szene) => {
     const K = window.__kb, S = K.S; S.nutzer = { uid: "ichUid12345", displayName: "Fabian" }; S.freunde = { t: Date.now() + 1e12, liste: [] }; S.db.einst.kiOk = S.db.einst.regelnOk = Date.now(); S.db.einst.einheit = "kg";
     if (szene === "komm") { const t = Date.now() - 4 * 3600e3; S.feed = { t: Date.now(), posts: [{ id: "p1", uid: "ichUid12345", name: "Fabian", t, text: "Oberkörper" }] };
-      S.komm = { p1: { t: Date.now(), liste: ["Stark, das sind schon wieder mehr Kilos als letzte Woche!", "Nächstes Mal komme ich mit.", "Wie viele Sätze waren das?", "Respekt", "Welche Bank nimmst du?", "Bin morgen auch da.", "Sauber!", "Und das nach dem Laufen?"].map((text, i) => ({ id: "k" + i, uid: "u" + i, name: ["Jonas", "Mia", "Ben", "Lena"][i % 4], t: t + i * 6e5, text })) } }; S.dialog = { art: "komm", id: "p1" }; K.render(); }
-    if (szene === "ki") { S.dialog = { art: "ki" }; K.render(); }
+      S.komm = { p1: { t: Date.now(), liste: ["Stark, das sind schon wieder mehr Kilos als letzte Woche!", "Nächstes Mal komme ich mit.", "Wie viele Sätze waren das?", "Respekt", "Welche Bank nimmst du?", "Bin morgen auch da.", "Sauber!", "Und das nach dem Laufen?"].map((text, i) => ({ id: "k" + i, uid: "u" + i, name: ["Jonas", "Mia", "Ben", "Lena"][i % 4], t: t + i * 6e5, text })) } }; K.zeige("feed"); S.dialog = { art: "komm", id: "p1" }; K.render(); hell(); }
+    if (szene === "ki") { S.dialog = { art: "ki" }; K.render(); hell(); }
     if (szene === "satz" || szene === "wahl") { S.aktiv = null; K.zeige("training"); const b = document.querySelector("[data-k=start-leer]"); if (b) b.click(); setTimeout(() => { document.querySelector("[data-k=uebung-dazu]").click();
       if (szene === "satz") setTimeout(() => { const f = document.querySelector("[data-k=wahl-suche]"); f.value = "Bankdrücken"; f.dispatchEvent(new Event("input", { bubbles: true })); setTimeout(() => { document.querySelector(".dialog [data-k^=wahl-bank]").click(); setTimeout(() => { const x = [...document.querySelectorAll(".dialog button")].find((y) => /Hinzufügen/.test(y.textContent)); if (x) x.click(); }, 300); }, 300); }, 300); }, 300); }
     if (szene === "essen") { K.zeige("essen"); }
