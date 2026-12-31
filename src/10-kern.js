@@ -513,10 +513,12 @@ if (typeof window !== "undefined" && window.visualViewport) {
   // ab 3.262 (Fabian: „dann entsteht auf einmal eine Lücke zwischen der Tastatur und dem Fenster, auf Instagram sieht das cleaner aus“): --tast = Höhe der Tastatur.
   // Gemessen im iPhone-Simulator (iOS 26.5, App vom Home-Bildschirm): innerHeight schrumpft bei offener Tastatur manchmal mit, darum gilt die größte Höhe ohne Tastatur.
   // „tast-geht“ läuft kurz beim Auf- und Zugehen (stil.css bewegt die Fenster mit).
-  const anpassen = () => { const r = wurzel.style, hoch = vv.height * (vv.scale || 1); if (vv.width !== breit) { breit = vv.width; voll = 0; } if (!tipptGerade() && Date.now() >= zuBis && window.innerHeight - hoch < 1) voll = 0; voll = Math.max(voll, hoch, grob.matches ? window.innerHeight : 0);
+  const zahlFeld = (el) => +/^(numeric|decimal|tel)$/.test((el && el.getAttribute("inputmode")) || ""), frei = []; // frei = sichtbare Höhe bei offener Tastatur, je Art
+  const anpassen = () => { const seite = document.body.offsetHeight, /* zuerst lesen: mittendrin rechnete der Browser mit halb gesetzten Werten */ r = wurzel.style, hoch = vv.height * (vv.scale || 1); if (vv.width !== breit) { breit = vv.width; voll = 0; } if (!tipptGerade() && Date.now() >= zuBis && window.innerHeight - hoch < 1) voll = 0; voll = Math.max(voll, hoch, grob.matches ? window.innerHeight : 0);
     const tief = (grob.matches ? voll : window.innerHeight) - hoch, auf = tief > 120 && !(Date.now() < zuBis); r.setProperty("--vv-h", (auf || tief <= 120 ? vv.height : voll) + "px"); r.setProperty("--vv-top", vv.offsetTop + "px"); r.setProperty("--tast", (auf ? tief : 0) + "px");
     // ab 3.268: --grund-ende/--grund-h = wo in der Seite (nicht im Fenster) die Fläche hinter der Tastatur liegt (stil.css, body::after). Höchstens bis zum Seitenende, sonst würde die Seite immer länger.
-    const oben = vv.pageTop === undefined ? window.scrollY + vv.offsetTop : vv.pageTop, ab = oben + vv.height, ende = auf ? Math.max(ab, Math.min(oben + voll, document.body.offsetHeight)) : oben + voll; r.setProperty("--grund-ende", ende + "px"); r.setProperty("--grund-h", (auf ? ende - ab : 0) + "px");
+    const oben = vv.pageTop === undefined ? window.scrollY + vv.offsetTop : vv.pageTop, ab = oben + vv.height, ende = auf ? Math.max(ab, Math.min(oben + voll, seite)) : oben + voll; r.setProperty("--grund-ende", ende + "px"); r.setProperty("--grund-h", (auf ? ende - ab : 0) + "px");
+    if (auf && tipptGerade()) frei[zahlFeld(document.activeElement)] = vv.height;
     if (auf !== tastWar) { tastWar = auf; wurzel.classList.add("tast-geht"); clearTimeout(tastUhr); tastUhr = setTimeout(() => wurzel.classList.remove("tast-geht"), 450); }
     // ab 3.110.1 (Fabian: Tab-Leiste schwebte bei offenem Ziffernblock mitten im Bild): bei offener Tastatur sitzt die untere Leiste unten im sichtbaren Bereich, Tabs und KI-Knopf ausgeblendet
     wurzel.classList.toggle("tastatur", auf); wurzel.classList.toggle("tast-fokus", tipptGerade() && /^(numeric|decimal)$/.test(document.activeElement.getAttribute("inputmode") || ""))  /* ab 3.110.2: auch wenn Safari die Fensterhöhe selbst verkleinert */; };
@@ -527,12 +529,16 @@ if (typeof window !== "undefined" && window.visualViewport) {
     const leiste = vv.offsetTop + vv.height - u.offsetHeight; /* ab 3.189: gerechnet statt gemessen, mit „Bewegung reduzieren“ stand die Leiste beim Messen noch an der alten Stelle */
     const zuviel = el.getBoundingClientRect().bottom + 8 - leiste; if (zuviel > 0) window.scrollBy(0, zuviel); };
   // ab 3.267: iOS schiebt beim Antippen eines Felds die ganze Seite hoch, das Fenster rutschte unter die Uhr und darunter blieb eine Lücke. Bekommt das Feld den Fokus,
-  // während es kurz weit oben steht, lässt iOS das bleiben (so macht es auch react-aria). Nur in Fenstern und nur bei einem kurzen Tipp: Wischen, Halten und die Cursor-Stelle bleiben beim System.
+  // während es kurz oben steht, lässt iOS das bleiben (ähnlich react-aria). Nur in Fenstern und nur bei einem kurzen Tipp: Wischen, Halten und die Cursor-Stelle bleiben beim System.
   if (window.CSS && CSS.supports("-webkit-touch-callout", "none") || window.__kb_ios) { let tipp = null;
     const feldBei = (e) => { const f = e.target.closest && e.target.closest(".dialog textarea, .dialog input"); return f && f !== document.activeElement && !f.disabled && !f.readOnly && !/^(checkbox|radio|button|submit|range|file|date|time|month|week|datetime-local|color)$/.test(f.type) ? f : null; };
     document.addEventListener("touchstart", (e) => { const t = e.touches[0]; tipp = e.touches.length === 1 && t ? { f: feldBei(e), x: t.clientX, y: t.clientY, t: Date.now() } : null; }, { capture: true, passive: true });
     document.addEventListener("touchend", (e) => { const a = tipp, t = e.changedTouches[0]; tipp = null; if (!a || !a.f || !t || e.defaultPrevented || feldBei(e) !== a.f || Date.now() - a.t > 400 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 10) return;
-      e.preventDefault(); const f = a.f, war = f.style.transform; f.style.transform = "translateY(-2000px)"; f.focus(); requestAnimationFrame(() => { f.style.transform = war; }); }, { capture: true, passive: false }); }
+      e.preventDefault(); const f = a.f, st = f.style, war = [st.transform, st.opacity, st.transition];
+      // ab 3.269: nicht mehr 2000 px darüber. War die Seite dahinter gescrollt, holte iOS das Feld von dort und riss Feed und Fenster mit (im Simulator gefilmt). iOS stellt das Feld in die
+      // Mitte über der Tastatur; steht es beim Fokus schon dort, bewegt sich nichts. Höhe vom letzten Mal, beim ersten Mal geschätzt.
+      const q = f.getBoundingClientRect(), z = zahlFeld(f), mitte = (frei[z] || (voll || vv.height) * (z ? .59 : .54)) / 2;
+      st.transition = "none"; st.opacity = ".1"; st.transform = "translateY(" + Math.round(mitte - (q.top + q.bottom) / 2 + vv.offsetTop) + "px)"; f.focus(); requestAnimationFrame(() => { [st.transform, st.opacity, st.transition] = war; }); }, { capture: true, passive: false }); }
   document.addEventListener("focusin", () => { if (tipptGerade()) zuBis = 0; setTimeout(feldZeigen, 50); });
   document.addEventListener("focusout", () => { setTimeout(() => { if (tastWar && !tipptGerade()) { zuBis = Date.now() + 700; setTimeout(anpassen, 720); } anpassen(); }); /* ab 3.267: gleich mit der Tastatur herunter, iOS meldet die neue Höhe erst später */ setTimeout(anpassen, 50); });
   vv.addEventListener("resize", () => { feldZeigen(); setTimeout(feldZeigen, 480); }); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ feldZeigen();
