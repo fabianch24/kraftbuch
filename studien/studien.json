@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-31T03:19:58.641Z",
+ "stand": "2026-12-31T10:40:02.596Z",
  "gesucht": "2026-12-28T08:57:55.357Z",
  "eintraege": [
   {
@@ -1182,7 +1182,13 @@
    "aufgenommen": "2026-12-31",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Training with variable resistance increases maximum strength on average more significantly than training with constant resistance.",
+    "ergebnis": "The review summarized 14 studies and compared training with variable resistance (such as bands or chains) with classic training with constant resistance. Overall, variable resistance increased maximum strength (the highest weight for exactly one repetition) more significantly in both trained and untrained individuals. For trained individuals, the clear advantage was shown primarily with heavy weights from 80 percent of maximum strength, while untrained individuals benefited particularly with lighter loads below 80 percent.",
+    "praxis": "If you want to increase your maximum strength and already have training experience, you can combine bands or chains with heavy weights from 80 percent of your maximum strength. As a training beginner, you achieve this advantage more with weights below 80 percent.",
+    "grenzen": ""
+   }
   },
   {
    "pmid": "28032811",
@@ -2931,7 +2937,13 @@
    "aufgenommen": "2026-12-31",
    "ki": "gemini-flash-latest",
    "pruefer": "cloudflare/gpt-oss-120b",
-   "fassung": 2
+   "fassung": 2,
+   "en": {
+    "kurz": "Strength training significantly improves muscle strength and explosive power in dancers, but barely changes body fat or endurance.",
+    "ergebnis": "The effects of different forms of strength training on dancers' fitness were examined based on 15 studies with a total of 351 participants. Strength training led to significant improvements in muscle strength and explosive power. In contrast, the training had no clear effects on body weight, body fat percentage, endurance, and flexibility.",
+    "praxis": "If you practice sports like dance, you can increase your strength and explosive power with targeted strength or jump training. However, this training alone likely has no significant influence on your flexibility or your body fat percentage.",
+    "grenzen": "The exact training design—such as frequency, duration, or intensity—that works best still needs to be researched in more detail."
+   }
   },
   {
    "pmid": "39484808",
