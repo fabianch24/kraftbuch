@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.270.0 (01.01.2027): Keine Umbrüche in den Satzzeilen
+Fabian: „Ich hasse generell Zeilenumbrüche.“
+- Aufwärm-, Drop- und Maximalsatz stehen als „Warm“, „Drop“, „Max“ an der Stelle der Nummer statt als Schild darunter. Nummeriert werden nur die Arbeitssätze.
+- Kurze Beschriftungen, die am Handy umbrachen, sind gekürzt oder haben mehr Platz (Kennzahlen, Muskelnamen, „Maximum“, Link zu den Studien).
+- War das Wochenziel (oder das Eiweißziel) erreicht, legte sich der Ring unsichtbar über die ganze Seite und „Starten“ ging nicht (seit 3.260, Namensgleichheit mit der großen Uhr).
+- Eine eigene Pause an einem Satz zeigt eine kleine Uhr an der Nummer statt einer zweiten Zeile.
+
 ## 3.269.0 (31.12.2026): Tastatur, vierter Teil
 Im Simulator mit heller, gescrollter Seite gefilmt (Kommentare, KI, Suche, kg-Feld): 3.267.0 riss beim Antippen den Feed fast ganz nach oben, das Fenster verschwand dabei kurz.
 - Fenster und Feed bleiben beim Aufgehen der Tastatur stehen (1 px statt 1400 px).

@@ -70,7 +70,7 @@ function wocheStand() {
   return { n, tage: tage.map((k) => ({ k, an: trainiert.has(k), lauf: laeufe[k] || null, heute: k === heute })) };
 }
 function zielRing(n, ziel) {
-  const r = 26, u = 2 * Math.PI * r, anteil = Math.min(1, n / ziel), svg = svgEl("svg", { viewBox: "0 0 64 64", class: "ziel-ring" + (n >= ziel ? " voll" : ""), "aria-hidden": "true" });
+  const r = 26, u = 2 * Math.PI * r, anteil = Math.min(1, n / ziel), svg = svgEl("svg", { viewBox: "0 0 64 64", class: "ziel-ring" + (n >= ziel ? " geschafft" : ""), "aria-hidden": "true" });
   svg.append(svgEl("circle", { cx: 32, cy: 32, r, class: "ring-spur" }), svgEl("circle", { cx: 32, cy: 32, r, class: "ring-wert", "stroke-dasharray": (u * anteil).toFixed(1) + " " + u.toFixed(1), transform: "rotate(-90 32 32)" }));
   return svg;
 }
@@ -1417,8 +1417,8 @@ function trEditSatz(tr, x, xi, s, si) {
     return h("label", { class: "edit-feld" }, el, h("span", { class: "leise klein" }, einheit));
   };
   return h("div", { class: "satz-edit", "data-k": "edit-satz-" + xi + "-" + si },
-    h("button", { type: "button", class: "satz-nr art-" + (s.art || "n"), "data-k": "edit-art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art ändern",
-      onclick: () => { const f = ["n", "w", "d", "f"]; s.art = f[(f.indexOf(s.art || "n") + 1) % f.length]; trEditSpeichern(tr); render(); } }, String(si + 1)),
+    h("button", { type: "button", class: "satz-nr art-" + (s.art || "n") + (ART_KURZ[s.art] ? " wort" : ""), "data-k": "edit-art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art ändern",
+      onclick: () => { const f = ["n", "w", "d", "f"]; s.art = f[(f.indexOf(s.art || "n") + 1) % f.length]; trEditSpeichern(tr); render(); } }, satzZeichen(x, si)),
     ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", "Gewicht", "kg"), feld("wdh", ohneKg ? "Minuten" : e === "s" ? "Sekunden" : "Wiederholungen", ohneKg ? "min" : e === "s" ? "s" : "Wdh"),
     h("button", { type: "button", class: "edit-weg", "data-k": "edit-satz-weg-" + xi + "-" + si, "aria-label": "Satz " + (si + 1) + " löschen",
       onclick: () => { if (tr.uebungen.length === 1 && x.saetze.length === 1) { S.hinweis = "Der letzte Satz bleibt. Zum Entfernen das ganze Training löschen."; return render(); }

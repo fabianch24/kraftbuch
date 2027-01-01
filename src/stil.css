@@ -324,10 +324,11 @@ textarea.titel-eingabe { display: block; resize: none; overflow: hidden; line-he
 .saeule.jetzt { fill: var(--blau); }
 .wert-klein { fill: var(--tinte-2); font-size: .6875rem; font-weight: 700; }
 .muskel-liste { display: flex; flex-direction: column; gap: 9px; }
-.muskel-zeile { display: grid; grid-template-columns: minmax(0, 9em) minmax(64px, 1fr) auto; align-items: center; gap: 10px; }
+.muskel-zeile { display: grid; grid-template-columns: minmax(0, 12em) minmax(64px, 1fr) auto; align-items: center; gap: 10px; }
 .balken .band { position: absolute; top: -4px; bottom: -4px; border-left: 2px solid var(--tinte-2); border-right: 2px solid var(--tinte-2); border-radius: 2px; opacity: .5; }
-.satz-marken { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; } .art-marke { grid-column: 1 / -1; justify-self: start; font-size: .75rem; font-weight: 650; border-radius: 8px; padding: 2px 8px; background: var(--blatt-2); }
-.art-marke.art-w, .wahl-art .art-w { color: var(--g-gelb); } .art-marke.art-d, .wahl-art .art-d { color: var(--g-lila); } .art-marke.art-f, .wahl-art .art-f { color: var(--rot); }
+.satz-nr { position: relative; white-space: nowrap; } .satz-nr.wort { font-size: .75rem !important; letter-spacing: 0 !important; padding: 0; }
+.pause-zeichen { position: absolute; top: 1px; right: 1px; display: flex; font-size: .625rem; color: var(--leise); } .pause-zeichen .ic { width: 1em; height: 1em; }
+.wahl-art .art-w { color: var(--g-gelb); } .wahl-art .art-d { color: var(--g-lila); } .wahl-art .art-f { color: var(--rot); }
 .wahl-art { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--linie); background: var(--blatt); color: var(--tinte); }
 .rueck-zeile { border-top: 1px solid var(--linie); padding-top: 8px; }
 .sicherung-ergebnis { border-top: 1px solid var(--linie); padding-top: 10px; }
@@ -1035,7 +1036,7 @@ h2.abschnitt:has(+ .post-raster), h2.abschnitt:has(+ [data-k=raster-leer]) { mar
 .ziel-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ring-spur { fill: none; stroke: var(--blatt-2); stroke-width: 7; }
 .ring-wert { fill: none; stroke: var(--blau); stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray .5s ease; }
-.ziel-ring.voll .ring-wert { stroke: #1f9d55; }
+.ziel-ring.geschafft .ring-wert { stroke: #1f9d55; }
 .ring-zahl { position: relative; font-size: .8125rem; color: var(--leise); }
 .ring-zahl b { font-size: 1.375rem; color: var(--tinte); font-weight: 650; }
 .text-knopf.ziel-knopf { min-height: 28px; padding: 2px 8px; margin: -4px -6px -4px 0; font-size: .8125rem; }
@@ -1488,7 +1489,7 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
    waren die Wiederholungs-Felder unsichtbar), „Zuletzt“ im Training auch bei 320 px lesbar, Feld Gym/Gerät im Stil der App,
    KI-Knopf auf breiten Schirmen neben statt über dem Inhalt */
 @media (max-width: 480px) { .vorlage-werte { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
-@media (max-width: 359px) { .satz { grid-template-columns: 28px minmax(0, 1fr) 60px 46px 44px; gap: 4px; } .vorher { font-size: .75rem; padding-inline: 0; } .vorlage-werte .pause-wahl { padding: 0 2px; font-size: .875rem; } }
+@media (max-width: 359px) { .satz-nr.wort { font-size: .625rem !important; } .satz { grid-template-columns: 28px minmax(0, 1fr) 60px 46px 44px; gap: 4px; } .vorher { font-size: .75rem; padding-inline: 0; } .vorlage-werte .pause-wahl { padding: 0 2px; font-size: .875rem; } }
 @media (min-width: 820px) { .ki-punkt { right: calc((100% - 680px) / 2 - 56px); } }
 [data-k="anmelde-datenschutz"] { padding: 6px 0; }
 .vergleich-diff.plus { color: var(--gruen); }

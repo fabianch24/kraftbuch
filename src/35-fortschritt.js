@@ -194,7 +194,7 @@ function fsUeberblick() {
   const alle = trainingsNeu(), wochenBeginn = montag(jetzt()).setHours(0, 0, 0, 0), dieseWoche = alle.filter((tr) => tr.start >= wochenBeginn).length;
   const tonnen = alle.reduce((a, tr) => a + volumen(tr), 0) / 1000, rekorde = alle.reduce((a, tr) => a + tr.uebungen.reduce((b, x) => b + x.saetze.filter((s) => istRekord(x.u, s)).length, 0), 0);
   const [links, rechts] = [[
-    h("div", { class: "kennzahlen" }, [[dieseWoche, dieseWoche === 1 ? "Training diese Woche" : "Trainings diese Woche"], [serieWochen(), "Wochen in Folge"], [fsRekorde30().length, "Rekorde in 30 Tagen"]].map(([z, t]) => h("div", { class: "kennzahl" }, h("strong", null, z), h("span", null, t)))),
+    h("div", { class: "kennzahlen" }, [[dieseWoche, "Diese Woche"], [serieWochen(), "Wochenserie"], [fsRekorde30().length, "Neue Rekorde"]].map(([z, t]) => h("div", { class: "kennzahl" }, h("strong", null, z), h("span", null, t)))),
     rueckblickKarte(), // ab 3.35
     alle.length ? null : leer("Nach deinem ersten Training siehst du hier deine Woche."),
     kalender()], [
@@ -209,7 +209,7 @@ function fsMuskeln() {
   const { n, quellen } = saetzeProMuskel(jetzt() - 7 * TAG);
   return [spalten(
     h("section", { class: "karte stapel", "data-k": "fs-muskeln" }, h("h2", null, "Sätze pro Muskel"), h("p", { class: "klein leise" }, trainingsNeu().length ? "Letzte 7 Tage, Hilfsmuskeln zählen halb." : "Nach deinem ersten Training färben sich hier die trainierten Muskeln."),
-      muskelKarte(n), muskelBalken(n, quellen), h("button", { type: "button", class: "text-knopf links", "data-k": "fs-volumen", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Was Studien zum Trainingsvolumen sagen")),
+      muskelKarte(n), muskelBalken(n, quellen), h("button", { type: "button", class: "text-knopf links", "data-k": "fs-volumen", onclick: () => zeige("studien", { thema: "volumen" }) }, ic("buch"), "Studien zum Trainingsvolumen")),
     [muskelVerlaufTeil(), // ab 3.52
     balanceTeil()])]; // ab 3.72
 }
