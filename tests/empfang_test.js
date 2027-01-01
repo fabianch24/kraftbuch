@@ -17,7 +17,7 @@ const warte = async (p, f, ms = 8000) => { try { await p.waitForFunction(f, null
   const neu = async () => { modus = 'ok'; ersatz = {}; const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'de-DE' });
     await ctx.addInitScript(() => { window.__kb_intro = true; }); const p = await ctx.newPage(); p.setDefaultTimeout(8000); p.fehler = []; p.on('pageerror', (e) => p.fehler.push(e.message));
     await p.goto(URL_); await p.evaluate(() => navigator.serviceWorker.ready); await warte(p, () => !!navigator.serviceWorker.controller && !!window.__kb.FB.auth); return [ctx, p]; };
-  const kalt = async (p, m) => { modus = m; await p.context().setOffline(m === 'tot'); await p.reload({ waitUntil: 'commit' }); await p.waitForSelector('[data-k=tab-training]'); };
+  const kalt = async (p, m) => { modus = m; await p.context().setOffline(m === 'tot'); await p.reload({ waitUntil: 'commit' }); await p.waitForSelector('[data-k=tab-training], main.im-training'); };
   const training = (p) => p.evaluate(() => { const K = window.__kb; K.starteTraining(null); K.S.aktiv.uebungen.push({ u: 'latziehen', ziel: 8, saetze: [{ kg: 50, wdh: 8, art: 'n', ok: true }] }); K.sichern(); K.zeige('training'); });
   const neueVersion = () => { const html = fs.readFileSync(path.join(WURZEL, 'index.html'), 'utf8').replace(/const VERSION = "[^"]+"/, 'const VERSION = "99.0.0"');
     ersatz = { '/index.html': html, '/version.json': '{"version":"99.0.0"}', '/sw.js': fs.readFileSync(path.join(WURZEL, 'sw.js'), 'utf8').replace(/"kraftbuch-[0-9a-f]{10}"/, '"kraftbuch-neu"') }; };

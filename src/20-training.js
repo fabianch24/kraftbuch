@@ -42,7 +42,7 @@ function satzPause(gruppe, x, si) {
   return Math.max(...(eigene.length ? eigene : gruppe.map(pauseVon)));
 }
 function starteTraining(vorlage) {
-  if (S.aktiv) return zeige("training");
+  if (S.aktiv) return trainingOeffnen();
   const t = jetzt();
   if (S.tabPos) delete S.tabPos["training:aktiv"]; // neues Training beginnt oben
   S.trNotizAuf = null; // ab 3.44: Notiz zum Training beginnt zu
@@ -52,7 +52,7 @@ function starteTraining(vorlage) {
   sanftAnwenden(S.aktiv); // ab 3.154: die ersten 2 Wochen höchstens 2 Sätze
   aufwaermAutomatik(S.aktiv); // ab 3.112
   for (const x of S.aktiv.uebungen) if (x.vi != null) { pausenSetzen(x.saetze, vorlage.uebungen[x.vi]); dropSetzen(x.saetze, vorlage.uebungen[x.vi]); } // ab 3.158 und 3.232, nach den Aufwärmsätzen
-  sichern(); zeige("training"); tick(); /* ab 3.226: sonst stand die Dauer bis zum ersten Haken */
+  sichern(); trainingOeffnen(); tick(); /* ab 3.226: sonst stand die Dauer bis zum ersten Haken */
 }
 // ab 3.238: Eingabefelder übersetzt das Wörterbuch nicht. Den selbst vergebenen Namen dort übersetzt zeigen, gespeichert bleibt er, wie er ist.
 const nameZeigen = (n) => (/^Training am (Morgen|Mittag|Abend)$/.test(n) ? enText(n) : n);
@@ -251,7 +251,7 @@ function supersatzMit(xi, j) {
 }
 function trainingVerwerfen() {
   const A = S.aktiv; S.aktiv = null; stoppeTimer(); S.dialog = null;
-  if (A) rueckMerken("Training verworfen.", () => { if (!S.aktiv) { S.aktiv = A; sichern(); zeige("training"); } }); // ab 3.220
+  if (A) rueckMerken("Training verworfen.", () => { if (!S.aktiv) { S.aktiv = A; sichern(); trainingOeffnen(); } }); // ab 3.220
   sichern(); render();
 }
 // Vergessenes Beenden (ab 3.160): Liegt der letzte Haken über eine halbe Stunde zurück, endet das Training dort und nicht beim Tippen auf „Fertig“.

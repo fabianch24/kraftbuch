@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.272.0 (01.01.2027): Training als eigener Modus (Umbau Schritt 1)
+- Das laufende Training liegt als Blatt über der App: keine untere Leiste, kein KI-Knopf. Kopf mit Verkleinern, Name, Dauer und „Übung 1 von 6“, „Fertig“.
+- Die Pause sitzt fest am unteren Rand über die ganze Breite. „Als Nächstes“ steht nur noch da, wenn es zu einer anderen Übung geht.
+- Verkleinern (Pfeil oder Wischen vom linken Rand) zeigt die App mit einer schmalen Leiste (Name, Zeit, Pause). Nach dem Neuladen ist das Training wieder offen.
+
 ## 3.271.1 (01.01.2027): „Weiter“ zeigt das nächste Feld ganz
 - Nach „Weiter“ konnte das nächste Feld bei laufender Pause unter dem Pausenbalken liegen: `feldZeigen` lief, während das Feld für iOS noch kurz verschoben war. Läuft jetzt danach noch einmal.
 - Bei jedem „Weiter“ verschob iOS die Seite etwas mehr (9, 18, 37 Punkte), der Kopf zuckte. Im Rahmen wird jetzt ab dessen Oberkante gerechnet statt mit `visualViewport.offsetTop`.

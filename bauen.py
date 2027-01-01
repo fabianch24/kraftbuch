@@ -278,7 +278,7 @@ def main():
         shutil.rmtree(ZIEL)
     os.makedirs(os.path.join(ZIEL, "firebase", FIREBASE_VERSION))
     src = os.path.join(HIER, "src")
-    stil = open(os.path.join(src, "stil.css"), encoding="utf-8").read() + "\n" + open(os.path.join(src, "fein.css"), encoding="utf-8").read() + "\n" + open(os.path.join(src, "designs.css"), encoding="utf-8").read()  # ab 3.266 Feinschliff, ab 3.261 Designs zur Auswahl
+    stil = open(os.path.join(src, "stil.css"), encoding="utf-8").read() + "\n" + open(os.path.join(src, "fein.css"), encoding="utf-8").read() + "\n" + open(os.path.join(src, "designs.css"), encoding="utf-8").read() + "\n" + open(os.path.join(src, "umbau.css"), encoding="utf-8").read()  # ab 3.266 Feinschliff, ab 3.261 Designs zur Auswahl
     shutil.copytree(os.path.join(src, "schriften"), os.path.join(ZIEL, "schriften"))  # selbst ausgeliefert, nichts von Google; geladen wird nur, was das gewählte Design braucht
     app = "\n".join(open(f, encoding="utf-8").read() for f in sorted(glob.glob(os.path.join(src, "[0-9][0-9]-*.js"))))
     rumpf = open(os.path.join(src, "rumpf.html"), encoding="utf-8").read()

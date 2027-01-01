@@ -47,7 +47,7 @@ async function neueSeite(b, breite, schema) {
   ok(!!(await p.$(k('mobility'))), 'Mobility-Bereich auf der Trainingsseite');
   await p.click(k('mob-ham-start')); await p.waitForSelector(k('ok-0-0'));
   ok(await p.locator('.uebung').count() === 5 && /Sek/.test(await p.textContent('.satz.kopfzeile')) && /30 bis 60 Sekunden/.test(await p.textContent(k('ziel-0'))), 'Mobility startet mit Zeitbereich in Sekunden');
-  await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.zeige('training'); });
+  await p.evaluate(() => { window.__kb.S.aktiv = null; localStorage.removeItem('kb-aktiv'); window.__kb.zeige('training'); });
   await p.click(k('tab-uebungen')); await p.fill(k('suche'), 'bench press');
   ok(await p.locator('[data-k="uebung-bankdruecken"]').count() === 1, 'Suche findet mit englischem Begriff (bench press) Bankdrücken');
   await p.evaluate(() => { window.__kb.S.db.einst.sprache = 'en'; window.__kb.render(); });
@@ -129,7 +129,12 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.locator('.uebung').count() === 5 && await p.locator('[data-k^="satz-0-"]').count() === 3, 'Push startet mit 5 Übungen zu je 3 Sätzen');
     await satz(p, 0, 0, '60', '8');
     ok(await p.isVisible(k('reserve-0-0')), 'Nach dem Haken fragt das Kraftbuch nach der Reserve');
-    ok(!!(await p.$(k('timer-naechst'))), 'Pausenleiste zeigt nach dem ersten Satz „Als Nächstes“ und wächst um eine Zeile');
+    ok(!(await p.$(k('timer-naechst'))), 'Pausenleiste ohne „Als Nächstes“, solange es bei derselben Übung weitergeht (ab 3.272)');
+    ok(!(await p.$('.tabs')) && !(await p.$(k('ki-punkt'))), 'Training offen: keine untere Leiste, kein KI-Knopf (ab 3.272)');
+    { await p.click(k('tr-klein')); await p.waitForSelector(k('zum-training'));
+      ok(!!(await p.$(k('tab-training'))) && !!(await p.$(k('weiter-training'))) && /Pause \d+:\d\d/.test(await p.textContent(k('zum-training'))), 'Verkleinert: untere Leiste da, Mini-Leiste mit Pausenzeit und „Weiter trainieren“');
+      await p.click(k('tab-uebungen')); await p.click(k('tab-training')); ok(!!(await p.$(k('weiter-training'))), 'Reiter Training bleibt verkleinert');
+      await p.click(k('zum-training')); await p.waitForSelector(k('ok-0-0')); ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze[0].ok), 'Mini-Leiste holt das Training zurück, Sätze unverändert'); }
     await p.waitForTimeout(700); { const lage = await p.evaluate(() => { const r = document.querySelector('[data-k="reserve-0-0"]').getBoundingClientRect(), u = document.querySelector('.unten').getBoundingClientRect(); return [Math.round(r.bottom), Math.round(u.top)]; });
       ok(lage[0] <= lage[1], 'Reserve-Frage steht über der Pausenleiste (ab 3.104) ' + JSON.stringify(lage)); }
     await p.click(k('rir-0-0-2'));
@@ -988,7 +993,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok((await layout(p)).length === 0 && !/Sitzposition/.test(await p.getAttribute(k('notiz-0'), 'placeholder')), breite + ' px: Haftnotiz offen, passt, kein Sitzpositions-Beispiel ' + JSON.stringify(await layout(p)));
     await p.click(k('notiz-0-zu'));
     await p.click(k('ok-0-0')); await p.waitForSelector(k('timer'));
-    ok(/Als Nächstes: Bankdrücken/.test(await p.textContent(k('timer-naechst'))) && (await layout(p)).length === 0, breite + ' px: Pausenleiste nennt den nächsten Satz ' + (await p.textContent(k('timer-naechst'))));
+    ok(!(await p.$(k('timer-naechst'))) && (await layout(p)).length === 0, breite + ' px: Pausenleiste passt, kein „Als Nächstes“ bei derselben Übung');
     await p.evaluate(() => { window.__kb.S.timer = null; window.__kb.S.rirFrage = null; window.__kb.render(); });
     ok(!(await p.$(k('notiz-0-zettel'))) && await p.evaluate(() => /hat/.test(document.querySelector('[data-k="notiz-0-knopf"]').className)) && await p.evaluate(() => window.__kb.S.db.notizen[window.__kb.S.aktiv.uebungen[0].u].text) === 'Bank auf Stufe 3', breite + ' px: Notiz zugeklappt, bleibt gespeichert, Symbol markiert');
     ok(/Bank auf Stufe 3/.test(await p.textContent('.notiz-streifen')), breite + ' px: vorhandene Notiz steht als Streifen auf der Karte (3.161)');
@@ -1243,9 +1248,9 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       const tr = K.S.db.trainings[id], r = !!tr && !('letzter' in tr) && !tr.uebungen.some((x) => 'offen' in x); delete K.S.db.trainings[id]; K.S.dialog = null; K.S.planAend = null; K.S.aktiv = JSON.parse(alt); K.S.timer = null; K.render(); return r; });
     ok(sauber, breite + ' px: Anzeige-Merker nicht im Verlauf gespeichert');
     // ab 3.132: „Als Nächstes“ folgt dem zuletzt abgehakten Satz (nicht dem übersprungenen Aufwärmsatz davor)
-    const nx = await p.evaluate(() => { const K = window.__kb, A = K.S.aktiv, alt = JSON.stringify(A); K.S.aktiv.uebungen[1].saetze[1] && (A.uebungen[1].saetze[1].ok = true); A.letzter = [1, 1]; K.S.timer = { ende: Date.now() + 60000, dauer: 60000 }; K.render();
-      const t = (document.querySelector('[data-k="timer-naechst"]') || {}).textContent || ''; const n = document.querySelector('[data-k="ue-1"] h3').textContent; K.S.aktiv = JSON.parse(alt); K.S.timer = null; K.render(); return [t, n]; });
-    ok(nx[0].includes(nx[1]), breite + ' px: „Als Nächstes“ bleibt bei der laufenden Übung ' + JSON.stringify(nx));
+    const nx = await p.evaluate(() => { const K = window.__kb, A = K.S.aktiv, alt = JSON.stringify(A); for (const s of A.uebungen[1].saetze) { s.ok = true; s.kg = 40; s.wdh = 8; } A.letzter = [1, A.uebungen[1].saetze.length - 1]; K.S.timer = { ende: Date.now() + 60000, dauer: 60000 }; K.render();
+      const t = (document.querySelector('[data-k="timer-naechst"]') || {}).textContent || ''; const n = K.uebung(A.uebungen[2].u).name; K.S.aktiv = JSON.parse(alt); K.S.timer = null; K.render(); return [t, n]; });
+    ok(nx[0].includes(nx[1]), breite + ' px: „Als Nächstes“ nennt die nächste Übung nach der laufenden ' + JSON.stringify(nx));
     // ab 3.132: fertige Übung klappt ein, sobald bei einer anderen abgehakt wird
     const zu = await p.evaluate(async () => { const K = window.__kb, A = K.S.aktiv, alt = JSON.stringify(A.uebungen), frisch = A.letzter;
       A.uebungen[0].saetze.forEach((s) => { s.ok = true; s.kg = 40; s.wdh = 8; }); K.S.rirFrage = null; A.letzter = [1, 0]; K.render(); const zeile = !!document.querySelector('[data-k="auf-0"]');
@@ -1415,9 +1420,9 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
     await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
     await satz(p, 0, 0, '60', '8');
-    ok(!!(await p.$(k('timer'))) && await p.locator('.tn-wert').count() === 1, 'Pausenleiste läuft, Gewicht und Wiederholungen ungekürzt');
+    ok(!!(await p.$(k('timer'))), 'Pausenleiste läuft');
     await p.reload(); await p.waitForSelector(k('timer'));
-    ok(!!(await p.$(k('timer-naechst'))), 'Pause läuft nach dem Neuladen weiter (3.159)');
+    ok(!!(await p.$(k('timer'))) && !!(await p.$(k('ok-0-0'))) && !(await p.$('.tabs')), 'Pause läuft nach dem Neuladen weiter, das Training ist wieder offen (3.159, 3.272)');
     await beenden(p); await p.click(k('fertig-zu'));
     ok(!(await p.$(k('neu-karte'))), 'Nach dem allerersten Training keine Karte „Neu im Kraftbuch“ (3.159)');
     ok(!fehler.length, 'keine Fehler ' + fehler.join(' | '));

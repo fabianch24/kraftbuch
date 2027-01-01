@@ -117,7 +117,7 @@ function seitenBildMerken(eintrag) {
 }
 function zurueckWischen() {
   if (S.dialog) { S.dialog = null; render(); return; }
-  const b = $app.querySelector("[data-k=zurueck]"); if (b) b.click();
+  const b = $app.querySelector("[data-k=zurueck]") || $app.querySelector("main.im-training [data-k=tr-klein]"); /* ab 3.272: im Training verkleinern, nie beenden */ if (b) b.click();
 }
 (() => {
   if (typeof document === "undefined") return;

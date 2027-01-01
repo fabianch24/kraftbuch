@@ -1319,7 +1319,7 @@ function weiterSichtbar(xi, si) {
   function aufraeumen() { for (const art of eingaben) window.removeEventListener(art, abbruch, true); }
   for (const art of eingaben) window.addEventListener(art, abbruch, { capture: true, passive: true, once: true });
   const ruecken = () => {
-    if (finger || !S.aktiv || S.dialog || S.ansicht !== "training") return;
+    if (finger || S.dialog || !trainingOffen()) return;
     const el = (k) => document.querySelector('[data-k="' + k + '"]'), hier = el("satz-" + xi + "-" + si), unten = document.querySelector(".unten"); if (!hier || !unten) return;
     const kopf = document.querySelector(".training-kopf"), oben = (kopf ? Math.max(0, kopf.getBoundingClientRect().bottom) : 0) + 8, frei = unten.getBoundingClientRect().top - 12;
     const r = hier.getBoundingClientRect(), n = S.aktiv.uebungen[xi] && S.aktiv.uebungen[xi].saetze[si] && S.aktiv.uebungen[xi].saetze[si].ok ? satzDanach(xi, si) : null;

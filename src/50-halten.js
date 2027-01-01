@@ -27,7 +27,7 @@ function haltenUebung(u) {
   return halten(u.name, () => { const id = bevorzugteVariante(u.id), fav = !!((S.db.einst.fav || {})[u.id]);
     return [
       ["Ansehen", () => zeige("uebung", { id }), "halt-ansehen"],
-      S.aktiv ? ["Ins laufende Training", () => { uebungenDazu([id]); zeige("training"); }, "halt-dazu"]
+      S.aktiv ? ["Ins laufende Training", () => { uebungenDazu([id]); trainingOeffnen(); }, "halt-dazu"]
         : ["Damit Training starten", () => { starteTraining(null); uebungenDazu([id]); }, "halt-dazu"],
       [fav ? "Aus Favoriten entfernen" : "Zu Favoriten", () => { const f = { ...(S.db.einst.fav || {}) }; if (fav) delete f[u.id]; else f[u.id] = true; S.db.einst.fav = f; S.db.einst.t = jetzt(); sichern(); render(); }, "halt-fav"]];
   });
@@ -47,7 +47,7 @@ const haltenLauf = (e) => halten((e.lauf.art || "Lauf") + " · " + datumText(e.d
 // Schnellwahl auf den Reitern, wie beim Gedrückthalten eines App-Symbols
 function haltenReiter(id) {
   if (id === "training") return halten("Training", () => { const P = aktiverPlan(), n = P && planNaechster(P);
-    return S.aktiv ? [["Zum laufenden Training", () => zeige("training"), "halt-laeuft"]] : [
+    return S.aktiv ? [["Zum laufenden Training", trainingOeffnen, "halt-laeuft"]] : [
       n ? [zwei(n.name + " starten", "Start " + n.name), () => starteTraining(n), "halt-plantag"] : null,
       ["Leeres Training starten", () => starteTraining(null), "halt-leer"],
       laufenAn() ? ["Lauf eintragen", () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "halt-lauf"] : null]; });
