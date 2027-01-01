@@ -358,9 +358,7 @@ function viewStart() {
   const mitPlan = !!(naechste && !naechste.weg);
   const D = ganzNeu() ? null : designStart(P, mitPlan ? naechste : null); // ab 3.261: Kopf und Plan-Karte je Design
   const kopf = D ? D.kopf : h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training"));
-  if (ganzNeu()) return [kopf, S.aktiv ? knopf("Weiter trainieren", trainingOeffnen, "weiter-training", "haupt breit") : null, fremdKarte(), einstiegKarte(), // ab 3.150
-    neuKarte(), laufStartKnopf(), einHinweis(speicherKarte(), handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte()), erholungKarte(),
-    ...vorlagenTeil(vorlagen, mitPlan, vorlagen.every((v) => v.id.startsWith("start-"))), h("div", { class: "neben" }, essenTeil(), mobilityTeil())];
+  if (ganzNeu()) return [kopf, fremdKarte(), speicherKarte(), einstiegKarte()]; // ab 3.277: Vorlagen, Essen, Mobility und Hinweise erst nach dem ersten Training
   const leeres = (klasse) => knopf([ic("plus"), "Leeres Training"], () => starteTraining(null), "start-leer", klasse);
   const planKarte = !mitPlan ? null : D && D.plan !== undefined ? D.plan : naechsteGruppe(P, naechste);
   const oben = mitPlan
@@ -440,7 +438,7 @@ function mehrListe(mitPlan) {
 }
 // Blatt mit einer Karte, die früher auf der Startseite lag. Ist sie erledigt (etwa „Verstanden“), schließt sich das Blatt.
 function karteTeil(D, zu) {
-  const el = D.was === "erholung" ? erholungKarte() : D.was === "neu" ? neuKarte() : D.was === "mobility" ? mobilityTeil(true) : einHinweis(handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte());
+  const el = D.was === "erholung" ? erholungKarte() : D.was === "neu" ? neuKarte() : D.was === "mobility" ? mobilityTeil(true) : D.was === "handy" ? handyKarte() : einHinweis(handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte());
   return el ? [el, knopf("Schließen", zu, "karte-zu", "zweit breit")] : null;
 }
 // ab 3.276: Vorlagen haben ihre eigene Seite, sobald ein Plan da ist
@@ -1375,6 +1373,8 @@ function dialog() {
       liste, D.einzeln ? null : los];
   } else if (D.art === "anders") {
     inhalt = andersTeil(zu);
+  } else if (D.art === "daten") {
+    inhalt = datenTeil(zu);
   } else if (D.art === "karte") {
     inhalt = karteTeil(D, zu); if (!inhalt) { S.dialog = null; return null; }
   } else if (D.art === "wochenziel") {

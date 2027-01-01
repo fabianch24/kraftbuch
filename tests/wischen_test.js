@@ -65,7 +65,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
 
   // Laufendes Training: Eingaben bleiben
   await p.click(k('tab-training')); await p.evaluate(() => { scrollTo(0, 0); window.__kb.zeige('training'); });
-  await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('kg-0-0'));
+  await p.evaluate(() => window.__kb.zeige('vorlagen')); await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('kg-0-0'));
   await p.fill(k('kg-0-0'), '62,5'); await p.fill(k('wdh-0-0'), '7'); await p.evaluate(() => document.activeElement.blur());
   await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' })); await p.waitForTimeout(300);
   await ziehen(p, 120, { los: false, pause: 40 });

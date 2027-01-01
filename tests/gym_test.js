@@ -40,9 +40,8 @@ async function neueSeite(b, breite, schema) {
   p.on('pageerror', (e) => fehler.push(e.message + ' @ ' + (e.stack || '').split('\n').slice(1, 4).join(' '))); p.on('console', (m) => { if (m.type() === 'error') fehler.push(m.text()); });
   await p.goto('http://localhost:' + PORT + '/'); await p.waitForSelector(k('start-leer'));
   await p.evaluate(() => { const E = window.__kb.S.db.einst; E.kiOk = E.regelnOk = 1; E.kiFoto = 2; }); // ab 3.147: Zustimmungen prüft tests/schutz_test.js
-  ok(await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 0 && !!(await p.$(k('vorlagen-auf'))), 'Erstes Öffnen: die mitgelieferten Vorlagen sind eine Zeile zum Aufklappen (ab 3.200)');
-  await p.click(k('vorlagen-auf'));
-  ok(!(await p.$(k('mob-ham'))), 'Mobility ist zugeklappt (ab 3.28)'); await p.click(k('mobility-auf'));
+  ok(await p.locator('article.vorlage').count() === 0 && !(await p.$(k('vorlagen-auf'))) && !(await p.$(k('mobility-auf'))) && !(await p.$(k('essen-heute'))), 'Erstes Öffnen: Vorlagen, Essen und Mobility kommen erst nach dem ersten Training (ab 3.277)');
+  await p.evaluate(() => { window.__kb.S.dialog = { art: 'karte', was: 'mobility' }; window.__kb.render(); });
   await p.waitForFunction(() => !/Unbekannte/.test((document.querySelector('[data-k="mob-ham"]') || {}).textContent || 'x'));
   ok(!!(await p.$(k('mobility'))), 'Mobility-Bereich auf der Trainingsseite');
   await p.click(k('mob-ham-start')); await p.waitForSelector(k('ok-0-0'));
@@ -59,6 +58,7 @@ const oeffne = async (p, xi) => { const a = await p.$(k('auf-' + xi)); if (a) aw
 async function satz(p, xi, si, kg, wdh) { await oeffne(p, xi); if (kg != null) await p.fill(k('kg-' + xi + '-' + si), kg); if (wdh != null) await p.fill(k('wdh-' + xi + '-' + si), wdh); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.click(k('ok-' + xi + '-' + si)); }
 // Erst das Feld verlassen, dann tippen: Mit Feld im Fokus steht unten auch die Tastatur-Leiste. Playwright traf den Haken dann manchmal nur durch den
 // schmalen Spalt zwischen ihr und der Pausenleiste, beim Verlassen rutschte die Pausenleiste darüber („Hilfe: viel zu schwer“, 320 px, etwa jedes 20. Mal rot).
+const vs = async (p, id) => { if (!(await p.$(k('vorlage-start-' + id)))) await p.evaluate(() => window.__kb.zeige('vorlagen')); await p.click(k('vorlage-start-' + id)); }; // ab 3.277: beim ersten Öffnen stehen keine Vorlagen auf der Startseite
 const hinweis = async (p) => { if (await p.$(k('hinweis-zeile')) && !(await p.$('.dialog'))) await p.click(k('hinweis-zeile')); }; // ab 3.276: Hinweise sind eine Zeile unter „Mehr“
 const tipp0 = async (p) => { if (await p.$(k('empfehlung-0'))) return; await p.click(k('ue-menue-0')); const b = await p.$(k('empfehlung-auf-0')); if (b) await b.click(); else await p.click(k('ue-zu')); }; // ab 3.275: der Tipp steht im Menü „…“
 async function beenden(p) { await p.click(k('beenden')); await p.click(k('beenden-ja')); await p.waitForSelector(k('fertig-zu')); }
@@ -107,8 +107,10 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   // Ablauf auf dem Handy (390 px, hell)
   {
     const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
+    await p.evaluate(() => window.__kb.zeige('vorlagen'));
     ok(await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 3, 'Drei Vorlagen zum Start (Push, Pull, Beine)');
-    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
+    await p.evaluate(() => window.__kb.zeige('training'));
+    await vs(p, 'start-push'); await p.waitForSelector(k('ok-0-0'));
     ok(await p.evaluate(() => { const K = window.__kb; return K.naechstesGewicht(100, 'lh', 1) === 102.5 && K.naechstesGewicht(22.5, 'kh', 1) === 25 && K.standardBereich('kniebeugen').ziel === 6 && K.scheibenFuer(140).seite.every((s) => s !== 25) && K.bilder['sz-schraeg-skull'] === 2 && K.standardBereich('sz-schraeg-skull').ziel === 10; }), 'Machbare Gewichte (2,5-kg-Kurzhanteln, keine 25-kg-Scheiben) und Wiederholungsbereich');
     { const erst = await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u), g = await p.locator(k('ue-0') + ' .ue-kopf').boundingBox();
       ok(!(await p.$(k('griff-training-0'))), 'Kein Griff mehr an der Übung (ab 3.111)');
@@ -172,7 +174,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(/1\.440/.test(await p.textContent(k('dialog-fertig'))), 'Zusammenfassung: 1.440 kg bewegt');
     await p.click(k('fertig-zu'));
     // ab 3.111: automatische Aufwärmsätze vor großen Grundübungen, Einstellung je Übung in der Vorlage, Übernahme aus dem Training
-    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ue-0')); await tipp0(p); await p.waitForSelector(k('empfehlung-0'));
+    await vs(p, 'start-push'); await p.waitForSelector(k('ue-0')); await tipp0(p); await p.waitForSelector(k('empfehlung-0'));
     const aw = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => ({ u: x.u, w: x.saetze.filter((s) => s.art === 'w').length, a: x.saetze.filter((s) => s.art !== 'w').length, aw0: x.aw0 || 0, kg: x.saetze.filter((s) => s.art === 'w').map((s) => s.kg) })));
     ok(aw[0].w === 2 && aw[0].a === 3 && aw[0].aw0 === 2 && aw[0].kg[0] < aw[0].kg[1] && aw[0].kg[1] < 62.5, 'Automatik: große Grundübung (Bankdrücken) startet mit 2 Aufwärmsätzen vor 3 Arbeitssätzen ' + JSON.stringify(aw[0]));
     ok(aw.slice(1).every((x) => x.w === 0 || ['schraegbank', 'schulterdruecken', 'kh-schulter'].includes(x.u)), 'Automatik: Isolationsübungen bekommen keine Aufwärmsätze ' + JSON.stringify(aw.map((x) => x.u + ':' + x.w)));
@@ -186,14 +188,14 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.evaluate(() => window.__kb.S.db.vorlagen['start-push'].uebungen[0].aw) === 2, 'Vorlage: 2 Aufwärmsätze gespeichert');
     await p.evaluate(() => window.__kb.zeige('training'));
     await p.evaluate(() => { window.__kb.S.db.einst.aufwaermAuto = false; });
-    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ue-0')); await tipp0(p); await p.waitForSelector(k('empfehlung-0'));
+    await vs(p, 'start-push'); await p.waitForSelector(k('ue-0')); await tipp0(p); await p.waitForSelector(k('empfehlung-0'));
     ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.filter((s) => s.art === 'w').length) === 2, 'Aufwärmsätze aus der Vorlage gelten auch bei ausgeschalteter Automatik');
     await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.S.db.vorlagen['start-push'].uebungen[0].aw = 0; window.__kb.S.db.einst.aufwaermAuto = true; window.__kb.zeige('training'); });
-    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ue-0')); await tipp0(p); await p.waitForSelector(k('empfehlung-0'));
+    await vs(p, 'start-push'); await p.waitForSelector(k('ue-0')); await tipp0(p); await p.waitForSelector(k('empfehlung-0'));
     ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.filter((s) => s.art === 'w').length) === 0, 'Vorlage „Keine“ schlägt die Automatik');
     await p.evaluate(() => { const S = window.__kb.S; S.aktiv = null; delete S.db.vorlagen['start-push'].uebungen[0].aw; S.db.einst.aufwaermAuto = false; window.__kb.zeige('training'); });
     // zweites Training: Empfehlung und Rekord
-    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ue-0')); await tipp0(p); await p.waitForSelector(k('empfehlung-0'));
+    await vs(p, 'start-push'); await p.waitForSelector(k('ue-0')); await tipp0(p); await p.waitForSelector(k('empfehlung-0'));
     ok(/62,5 kg/.test(await p.textContent(k('empfehlung-0'))), 'Empfehlung nach allen Zielwiederholungen: 62,5 kg');
     ok(await p.getAttribute(k('kg-0-0'), 'placeholder') === '62,5' && /60 × 8/.test(await p.textContent(k('vorher-0-0'))), 'Vorschlag 62,5 kg, daneben „Vorher 60 × 8“');
     await satz(p, 0, 0, null, '8');
@@ -268,7 +270,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.locator('article.studie').count() === 1 && await p.getAttribute(k('thema-pausen'), 'aria-pressed') === 'true', 'Aus den Einstellungen direkt zu den Studien über Satzpausen');
     await p.click(k('tab-training'));
     // Speicherung im Browser und Laden nach Neustart, laufendes Training bleibt
-    await p.click(k('vorlage-start-start-beine')); await satz(p, 0, 0, '100', '5');
+    await vs(p, 'start-beine'); await satz(p, 0, 0, '100', '5');
     await p.click(k('ue-menue-0'));
     ok(/100 kg/.test(await p.textContent(k('scheiben'))) && /20, 20/.test(await p.textContent(k('scheiben'))), 'Scheibenrechner ohne 25-kg-Scheiben: 100 kg sind 20 und 20 pro Seite');
     await p.click(k('ue-aufwaermen')); ok(await p.locator('[data-k^="ue-0"] .satz-nr.art-w').count() === 1, 'Aufwärmsatz hinzufügen fügt genau einen Satz ein (3.26)');
@@ -395,7 +397,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const { ctx, p, fehler } = await neueSeite(b, breite, schema), funde = [];
     const pruef = async (wo) => { for (const f of await layout(p)) funde.push(wo + ': ' + f); };
     await pruef('Start');
-    await p.click(k('vorlage-start-start-pull')); await satz(p, 0, 0, '120', '5'); await pruef('Training mit Pause');
+    await vs(p, 'start-pull'); await satz(p, 0, 0, '120', '5'); await pruef('Training mit Pause');
     await p.click(k('ue-menue-0')); await pruef('Übungsmenü'); await p.click(k('ue-zu'));
     await p.click(k('uebung-dazu')); await pruef('Übungen wählen'); await p.click(k('dialog-zu'));
     await p.click(k('beenden')); await p.click(k('mit')); await p.fill(k('mit-name'), 'Maximilian Mustermann'); await p.click(k('mit-dazu')); await p.click(k('mit-dazu')); await pruef('Mit wem trainiert'); await p.click(k('mit-zu')); await pruef('Abschluss-Blatt'); await p.click(k('beenden-nein'));
@@ -423,7 +425,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.click(k('gruppe-Arme')); await p.click(k('selten-zeigen')); ok(await p.locator('[data-k="uebung-drag-curl"]').count() === 1 && /ausblenden/.test(await p.textContent(k('selten-zeigen'))), 'Seltene Übungen lassen sich einblenden');
     await p.click(k('selten-zeigen')); await p.click(k('gruppe-Alle'));
     await p.fill(k('suche'), 'Zusatzgewicht'); ok(!(await p.$(k('uebung-weighted-dips'))), 'Dips mit Zusatzgewicht ausgeblendet');
-    await p.click(k('tab-training')); await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
+    await p.click(k('tab-training')); await vs(p, 'start-push'); await p.waitForSelector(k('ok-0-0'));
     await satz(p, 0, 0, '60', '8');
     ok(await p.evaluate(() => [...document.querySelectorAll('[data-k^="rir-0-0-"]')].every((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height >= 44)), 'Reserve-Knöpfe passen auf 360 px (Versagen klein darunter)');
     await p.click(k('rir-0-0-0'));
@@ -478,7 +480,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(true, 'Wochenstand mit neuem Namen');
     await p.evaluate(() => { const E = window.__kb.S.db.einst; delete E.profilName; delete E.profilBild; window.__kb.render(); });
     // Freund als Trainingspartner auswählen (3.11.1)
-    await p.click(k('tab-training')); await p.click(k('vorlage-start-start-push')); await satz(p, 0, 0, '40', '8');
+    await p.click(k('tab-training')); await vs(p, 'start-push'); await satz(p, 0, 0, '40', '8');
     await p.click(k('beenden')); await p.click(k('mit')); await p.waitForSelector(k('mit-freund-leaUid123456'));
     ok((await layout(p)).length === 0, 'Freunde-Auswahl passt in die Breite ' + JSON.stringify(await layout(p)));
     await p.click(k('mit-freund-leaUid123456'));
@@ -560,7 +562,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => { window.__kommRegeln = false; window.__kb.S.komm = {}; window.__kb.S.dialog = null; window.__kb.render(); }); await p.click(k('komm-auf-leaUid123456_1')); await p.waitForSelector(k('komm-regeln'));
     ok(true, 'Ohne veröffentlichte Regel: Hinweis „Kommentare werden gerade eingerichtet“'); await p.evaluate(() => { window.__kommRegeln = true; window.__kb.S.dialog = null; window.__kb.render(); });
     // Eigenes Training beenden und mit Foto posten
-    await p.click(k('tab-training')); await p.click(k('vorlage-start-start-push')); await satz(p, 0, 0, '40', '8'); await beenden(p);
+    await p.click(k('tab-training')); await vs(p, 'start-push'); await satz(p, 0, 0, '40', '8'); await beenden(p);
     await p.click(k('fertig-posten')); await p.waitForSelector(k('posten-foto'));
     ok((await layout(p)).length === 0, breite + ' px: Posten-Blatt passt in die Breite ' + JSON.stringify(await layout(p)));
     await p.setInputFiles(k('posten-datei'), path.join(WURZEL, 'icon-192.png')); await p.waitForSelector(k('posten-vorschau'));
@@ -609,9 +611,9 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   for (const [breite, schema] of [[390, 'light'], [360, 'dark']]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, schema);
     // ab 3.150: Beim ersten Öffnen steht statt Wochenziel und leerem Training die Frage, womit man anfangen will. Danach gilt die Reihenfolge von 3.24.
-    const e = await p.evaluate(() => { const q = (x) => document.querySelector('[data-k="' + x + '"]'); return { karte: !!q('einstieg'), haupt: q('plan-erstellen').classList.contains('haupt'), woche: !!q('woche'), import: !!q('einstieg-import'), konto: !!q('einstieg-anmelden') }; });
+    const e = await p.evaluate(() => { const q = (x) => document.querySelector('[data-k="' + x + '"]'); const a = { karte: !!q('einstieg'), haupt: q('plan-erstellen').classList.contains('haupt'), nurEiner: document.querySelectorAll('main .knopf.haupt').length === 1, ohne: !!q('start-leer'), woche: !!q('woche'), nichts: !q('vorlagen-auf') && !q('essen-heute') && !q('mobility-auf') }; q('einstieg-daten').click(); a.import = !!q('einstieg-import'); a.link = !!q('einstieg-link'); a.konto = !!q('einstieg-anmelden'); return a; });
     ok(!(await p.$(k('ki-punkt'))), 'Erstes Öffnen: KI-Punkt verdeckt nichts (3.164)');
-    ok(e.karte && e.haupt && !e.woche && e.import && e.konto && (await layout(p)).length === 0, 'Erstes Öffnen (' + breite + ', ' + schema + '): Einstieg mit Plan als Hauptknopf ' + JSON.stringify(e));
+    ok(e.karte && e.haupt && e.nurEiner && e.ohne && !e.woche && e.nichts && e.import && e.link && e.konto && (await layout(p)).length === 0, 'Erstes Öffnen (' + breite + ', ' + schema + '): Einstieg mit Plan als Hauptknopf ' + JSON.stringify(e));
     await p.click(k('einstieg-import')); ok(!!(await p.$(k('import-csv-knopf'))), 'Einstieg: „Von Strong oder Hevy wechseln“ führt zum Import');
     await p.evaluate(() => { const K = window.__kb, t = Date.now() - 864e5; K.S.db.trainings.alt = { id: 'alt', name: 'A', t, start: t, ende: t + 36e5, uebungen: [{ u: 'liegestuetze', saetze: [{ kg: 0, wdh: 8, art: 'n', ok: true }] }] }; K.zeige('training'); });
     ok(!(await p.$(k('einstieg'))) && !!(await p.$(k('woche'))), 'Nach dem ersten Training ist der Einstieg weg');
@@ -625,9 +627,8 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   // Ab 3.23: Essen mit Foto (Fabian: „Essen tracken und fotografieren, gerne das Foto vom Essen in den Feed stellen“), Makros noch nicht
   for (const [breite, schema] of [[390, 'light'], [360, 'dark']]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, schema);
-    await p.waitForSelector(k('essen-heute'));
-    ok(/Noch nichts/.test(await p.textContent(k('essen-heute'))), breite + ' px: Zeile „Essen“ auf der Trainingsseite');
-    await p.click(k('essen-tagebuch')); await p.setInputFiles(k('essen-neu-datei'), path.join(WURZEL, 'icon-512.png')); await p.waitForSelector(k('essen-vorschau'));
+    await p.evaluate(() => window.__kb.zeige('essen'));
+    await p.setInputFiles(k('essen-neu-datei'), path.join(WURZEL, 'icon-512.png')); await p.waitForSelector(k('essen-vorschau'));
     ok(!(await p.$(k('essen-posten'))), 'Ohne Anmeldung kein Schalter „Auch im Feed posten“');
     ok((await layout(p)).length === 0, breite + ' px: Blatt „Mahlzeit eintragen“ passt in die Breite ' + JSON.stringify(await layout(p)));
     await p.click(k('essen-art-mittag')); await p.fill(k('essen-notiz'), 'Reis mit Hähnchen und Brokkoli'); await p.click(k('essen-speichern'));
@@ -715,7 +716,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.locator(k('uebung-preacher-curl')).count() === 1, 'Suche nach einer Variante findet die Übung');
     await p.click(k('uebung-preacher-curl')); await p.selectOption(k('variante-uebung'), 'barbell-preacher-curl');
     ok(/Langhantel/.test(await p.textContent('h1')) && await p.inputValue(k('variante-uebung')) === 'barbell-preacher-curl' && !(await p.$(k('ort-uebung'))), 'In der Übung die Variante als Auswahl wählen, kein Feld Gym/Gerät (ab 3.185)');
-    await p.click(k('tab-training')); await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
+    await p.click(k('tab-training')); await vs(p, 'start-push'); await p.waitForSelector(k('ok-0-0'));
     const dazu = async () => { await p.click(k('uebung-dazu')); await p.fill(k('wahl-suche'), 'Scott'); await p.click(k('wahl-preacher-curl')); await p.click(k('wahl-los'));
       return p.evaluate(() => window.__kb.S.aktiv.uebungen.length - 1); };
     const xi = await dazu(); await oeffne(p, xi);
@@ -723,7 +724,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.selectOption(k('varianten-' + xi), 'db-preacher-curl');
     ok(await p.evaluate((i) => window.__kb.S.aktiv.uebungen[i].u, xi) === 'db-preacher-curl' && /Kurzhantel/.test(await p.textContent(k('ue-' + xi))), 'Im Training die Variante wechseln');
     await satz(p, xi, 0, '12', '10'); await beenden(p); await p.click(k('fertig-zu'));
-    await p.click(k('tab-training')); await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
+    await p.click(k('tab-training')); await vs(p, 'start-push'); await p.waitForSelector(k('ok-0-0'));
     const xi2 = await dazu();
     ok(await p.evaluate((i) => window.__kb.S.aktiv.uebungen[i].u, xi2) === 'db-preacher-curl', 'Beim nächsten Mal kommt die zuletzt trainierte Variante');
     ok(!fehler.length, 'Varianten: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
@@ -791,7 +792,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.click(k(ziel)); await p.waitForSelector('h1'); await p.click(k('zurueck')); await p.waitForTimeout(200);
     ok(Math.abs((await p.evaluate(() => scrollY)) - y0) < 5 && !!(await p.$(k(ziel))), 'Zurück aus der Übung landet an derselben Stelle der Liste (' + y0 + ')');
     // Stoppuhr für Zeitübungen, keine Reserve-Frage
-    await p.click(k('tab-training')); if (!(await p.$(k('mob-ham-start')))) await p.click(k('mobility-auf')); await p.click(k('mob-ham-start')); await p.waitForSelector(k('stoppuhr-0-0'));
+    await p.click(k('tab-training')); if (!(await p.$(k('mob-ham-start')))) { if (await p.$(k('mobility-auf'))) await p.click(k('mobility-auf')); else await p.evaluate(() => { window.__kb.S.dialog = { art: 'karte', was: 'mobility' }; window.__kb.render(); }); } await p.click(k('mob-ham-start')); await p.waitForSelector(k('stoppuhr-0-0'));
     await p.click(k('stoppuhr-0-0')); await p.waitForTimeout(1200); ok(/0:0[1-2]/.test(await p.textContent(k('stoppuhr-zeit'))), 'Stoppuhr läuft');
     await p.click(k('stoppuhr-0-0'));
     ok(await p.evaluate(() => { const s = window.__kb.S.aktiv.uebungen[0].saetze[0]; return s.ok && s.wdh >= 1 && s.wdh <= 3; }) && !(await p.$(k('reserve-0-0'))), 'Stopp trägt die Sekunden ein, hakt ab und fragt nicht nach Reserve');
@@ -977,12 +978,12 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => { const E = window.__kb.S.db.einst; E.leicht = { ab: Date.now(), bis: Date.now() + 7 * 864e5 }; window.__kb.render(); });
     ok(/Noch 7 Tage/.test(await p.textContent(k('leicht-karte'))) && (await layout(p)).length === 0, breite + ' px: Karte „Leichte Woche“ auf der Startseite');
     ok(await p.evaluate(() => getComputedStyle(document.querySelector('[data-k="leicht-karte"]')).flexDirection) === 'row', breite + ' px: Karte „Leichte Woche“ steht in einer Zeile'); // ab 3.254
-    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('leicht-band'));
+    await vs(p, 'start-push'); await p.waitForSelector(k('leicht-band'));
     const leichtKg = Number((await p.getAttribute(k('kg-0-0'), 'placeholder')).replace(',', '.')), leichtN = await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.filter((s) => s.art !== 'w').length);
     ok(leichtN === Math.ceil(saetzeNormal / 2) && leichtKg > 0 && leichtKg < 70 && (await layout(p)).length === 0, breite + ' px: Leichte Woche: ' + leichtN + ' statt ' + saetzeNormal + ' Sätze, Vorschlag ' + leichtKg + ' statt 70 kg');
     await p.evaluate(() => { const K = window.__kb; K.S.aktiv = null; K.zeige('training'); });
     await p.click(k('leicht-ende')); ok(!(await p.$(k('leicht-karte'))) && await p.evaluate(() => window.__kb.S.db.einst.leicht.bis < Date.now()), breite + ' px: Leichte Woche beenden');
-    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
+    await vs(p, 'start-push'); await p.waitForSelector(k('ok-0-0'));
     ok(!(await p.$(k('notiz-0-zettel'))) && !!(await p.$(k('notiz-0-knopf'))), breite + ' px: Notiz ist zu, das Symbol ist da');
     await p.click(k('beenden')); await p.click(k('tr-notiz-knopf')); await p.fill(k('tr-notiz'), 'Schulter etwas müde');
     ok(await p.evaluate(() => window.__kb.S.aktiv.notiz) === 'Schulter etwas müde' && (await layout(p)).length === 0, breite + ' px: Notiz zum Training im laufenden Training');
@@ -1243,7 +1244,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(/Dein /.test(monat) && /\d+\s*Trainings/.test(monat) && /Tonnen/.test(monat) && /Kniebeugen/.test(monat), breite + ' px: Monatsrückblick ' + monat);
     await p.evaluate(() => window.__kb.render());
     // ab 3.108: „Satz sagen“ entfernt (Fabian will es nicht)
-    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
+    await vs(p, 'start-push'); await p.waitForSelector(k('ok-0-0'));
     ok(!(await p.$(k('sprach-knopf'))), breite + ' px: Kein Knopf „Satz sagen“ im Training (ab 3.108)');
     // ab 3.115: Live-Summe im Kopf des Trainings
     ok(!/Sätze? ·|\d Sätze?$/.test(await p.textContent('.training-info p')), breite + ' px: Live-Summe erst nach dem ersten Satz');
@@ -1343,7 +1344,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     // ab 3.119: Plus-/Minus-Knöpfe am Gewicht
     {
       await p.evaluate(() => { window.__kb.S.db.einst.plusMinus = true; });
-      await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('plus-0-0'));
+      await vs(p, 'start-push'); await p.waitForSelector(k('plus-0-0'));
       await p.fill(k('kg-0-0'), '60'); await p.evaluate(() => window.__kb.render()); await p.click(k('plus-0-0')); await p.click(k('plus-0-0')); await p.click(k('minus-0-0'));
       const w = await p.inputValue(k('kg-0-0'));
       ok(w === '62,5', breite + ' px: Plus/Minus ändert das Gewicht (' + w + ')');
@@ -1369,7 +1370,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   // ab 3.150: das erste Mal mit einer Übung (Startgewicht, größere Schritte, kein Satz ohne Gewicht)
   for (const [breite, schema] of [[390, 'light'], [320, 'dark'], [1280, 'light']]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, schema), platz = (x) => p.getAttribute(k(x), 'placeholder');
-    await p.click(k('vorlage-start-start-push'));
+    await vs(p, 'start-push');
     await oeffne(p, 2); await oeffne(p, 4); ok(await platz('kg-0-0') === '20' && /leeren Stange/.test(await p.textContent(k('erstes-mal-0'))) && /je Hantel/.test(await p.textContent(k('erstes-mal-2'))) && !(await platz('kg-4-0')) && !(await layout(p)).length, breite + ' px: Erstes Mal: leere Stange, leichte Hanteln, am Kabel keine Zahl');
     await oeffne(p, 4); await p.click(k('ok-4-0'));
     ok(await p.evaluate(() => !window.__kb.S.aktiv.uebungen[4].saetze[0].ok && document.activeElement.dataset.k === 'kg-4-0') && /Gewicht/.test(await p.textContent(k('hinweis'))), breite + ' px: Haken ohne Gewicht: Satz bleibt offen, das Feld ist bereit');
@@ -1396,7 +1397,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       K.S.db.vorlagen.hilfe = { id: 'hilfe', name: 'Hilfe', t: 1, uebungen: [{ u, saetze: 3, ziel: 8, bis: 12 }] };
       K.zeige('training'); return true;
     });
-    await p.click(k('vorlage-start-hilfe'));
+    await vs(p, 'hilfe');
     const platz = (x) => p.getAttribute(k(x), 'placeholder');
     ok(w && await platz('kg-0-0') === '37,5' && /Hilfe/.test(await p.textContent('.satz.kopfzeile')), breite + ' px: Hilfe: alle Sätze geschafft → weniger Hilfe (' + await platz('kg-0-0') + ')');
     await satz(p, 0, 0, '45', '12');
@@ -1431,7 +1432,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   // ab 3.159: laufende Pause übersteht Neuladen; wer neu anfängt, bekommt nach dem ersten Training keine „Neu“-Karte
   {
     const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
-    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
+    await vs(p, 'start-push'); await p.waitForSelector(k('ok-0-0'));
     await satz(p, 0, 0, '60', '8');
     ok(!!(await p.$(k('timer'))), 'Pausenleiste läuft');
     await p.reload(); await p.waitForSelector(k('timer'));
@@ -1476,7 +1477,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const { ctx, p, fehler } = await neueSeite(b, breite, breite === 390 ? 'light' : 'dark');
     const bild = async (n) => { ok(!(await layout(p)).length, breite + ' px zählen ' + n + ': ' + (await layout(p)).join(', ')); if (process.env.BILDER) await p.screenshot({ path: process.env.BILDER + '/zaehl-' + n + '-' + breite + '.png' }); };
     await p.evaluate(() => { const K = window.__kb; K.S.db.vorlagen.zaehl = { id: 'zaehl', name: 'Zählen', t: 1, uebungen: ['ausfall', 'kh-bank', 'kh-rudern', 'goblet', 'bankdruecken'].map((u) => ({ u, saetze: 1, ziel: 8 })) }; K.zeige('training'); });
-    await p.click(k('vorlage-start-zaehl')); await p.waitForSelector(k('ok-0-0'));
+    await vs(p, 'zaehl'); await p.waitForSelector(k('ok-0-0'));
     const regel = async (i) => { await oeffne(p, i); return (await p.$(k('zaehl-' + i))) ? p.textContent(k('zaehl-' + i)) : ''; };
     ok((await regel(0)) === 'Gewicht je Hantel · Wiederholungen je Seite' && (await regel(1)) === 'Gewicht je Hantel' && (await regel(2)) === 'Wiederholungen je Seite' && !(await regel(3)) && !(await regel(4)), breite + ' px: Regel steht an den richtigen Übungen');
     await bild('training');
@@ -1575,7 +1576,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const { ctx, p, fehler } = await neueSeite(b, 390, 'light');
     for (const bisJetzt of [false, true]) {
       await p.evaluate(() => window.__kb.zeige('training'));
-      await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0'));
+      await vs(p, 'start-push'); await p.waitForSelector(k('ok-0-0'));
       await satz(p, 0, 0, '40', '8');
       // 50 Minuten trainiert, letzter Haken vor 5 Stunden
       await p.evaluate(() => { const A = window.__kb.S.aktiv, x = A.uebungen[0].saetze[0]; A.start = Date.now() - 5 * 36e5 - 50 * 6e4; if (x.am) x.am = Date.now() - 5 * 36e5; });
@@ -1589,7 +1590,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       await p.click(k('fertig-zu'));
     }
     await p.evaluate(() => window.__kb.zeige('training'));
-    await p.click(k('vorlage-start-start-push')); await p.waitForSelector(k('ok-0-0')); await satz(p, 0, 0, '40', '8');
+    await vs(p, 'start-push'); await p.waitForSelector(k('ok-0-0')); await satz(p, 0, 0, '40', '8');
     await p.click(k('beenden'));
     ok(!(await p.$(k('beenden-jetzt'))) && !/letzter Satz/.test(await p.textContent('.dialog')), 'Direkt nach dem Satz kein Hinweis');
     ok(!fehler.length, 'Vergessenes Beenden ohne Fehler ' + fehler.join(' | '));
@@ -1643,7 +1644,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.evaluate(() => window.__kb.S.db.einst.smStange) === 11.5, 'Unsinniges Stangengewicht wird nicht gespeichert');
     // Gym je Übung: eigene Stange nur dort, 0 kg erlaubt
     await p.evaluate(() => { const K = window.__kb; K.S.db.einst.ort = { 'smith-machine-squat': 'Studio B' }; K.zeige('training'); });
-    await p.click(k('vorlage-start-sm')); await p.waitForSelector(k('ok-0-0'));
+    await vs(p, 'sm'); await p.waitForSelector(k('ok-0-0'));
     ok(/Aufwärmen/.test(await p.textContent(k('aufwaerm-tipp'))), 'Aufwärmsätze werden an der ersten großen Übung erklärt (3.165)');
     await p.click(k('ue-menue-0')); await p.fill(k('sm-stange'), '7'); await p.press(k('sm-stange'), 'Tab');
     const orte = await p.evaluate(() => ({ e: window.__kb.S.db.einst.smOrte, standard: window.__kb.S.db.einst.smStange }));
@@ -1758,7 +1759,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       S.db.trainings.alt = { id: 'alt', t, start: t, ende: t + 3600e3, name: 'B', vorlage: 'vb', uebungen: [{ u: 'rdl', ziel: 6, bis: 10, saetze: [s(60, 12, 'w'), s(100, 10, 'w'), s(130, 8, 'n'), s(130, 7, 'n')] }] };
       S.db.vorlagen.vb = { id: 'vb', name: 'B', t: 1, uebungen: [{ u: 'rdl', saetze: 2, ziel: 6, bis: 10, aw: 2 }, { u: 'kabelrudern', saetze: 3, ziel: 8, bis: 12, aw: 0 }] };
       K.zeige('training'); });
-    await p.click(k('vorlage-start-vb'));
+    await vs(p, 'vb');
     const warm = () => p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze.filter((s) => s.art === 'w').map((s) => s.kg + 'x' + s.wdh).join(' '));
     ok(await warm() === '60x12 100x10', 'Aufwärmsätze mit Gewicht und Wiederholungen vom letzten Mal (' + await warm() + ')');
     await p.click(k('ue-menue-0')); await p.click(k('ue-aufwaermen')); // dritter Aufwärmsatz im Training -> Angebot für die Vorlage
@@ -1827,7 +1828,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.evaluate(() => window.__kb.S.db.vorlagen.vb.uebungen[0].aw === 3), 'Übernehmen schreibt die Aufwärmsätze in die Vorlage');
     const getauscht = await p.evaluate(() => window.__kb.S.db.vorlagen.vb.uebungen[1]);
     ok(getauscht.u === 'lh-rudern' && getauscht.aw === 1, 'Getauschte Übung behält ihren Aufwärmsatz (' + JSON.stringify(getauscht) + ')');
-    await p.click(k('fertig-zu')); await p.evaluate(() => window.__kb.zeige('training')); await p.click(k('vorlage-start-vb'));
+    await p.click(k('fertig-zu')); await p.evaluate(() => window.__kb.zeige('training')); await vs(p, 'vb');
     ok((await warm()).split(' ').length === 3 && (await warm()).startsWith('60x12 100x10'), 'Nächstes Training hat drei Aufwärmsätze wie zuletzt (' + await warm() + ')');
     ok(!fehler.length, 'Training mit Aufwärmsätzen ohne Fehler ' + fehler.join(' | ')); await ctx.close(); }
   await b.close(); server.close();

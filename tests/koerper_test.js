@@ -61,7 +61,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   await p.evaluate(() => window.__kb.zeige('training'));
   const sicht = (s) => p.evaluate((s) => { Object.defineProperty(document, 'visibilityState', { value: s, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, s);
   await sicht('hidden'); await p.clock.fastForward('20:00'); await sicht('visible'); await p.waitForTimeout(100);
-  ok(/Noch nichts/.test(await text(k('essen-heute'))), 'Nach Mitternacht ist „Essen heute“ leer');
+  ok(/Noch nichts|heute noch nichts/.test(await text(k('essen-heute'))), 'Nach Mitternacht ist „Essen heute“ leer');
 
   // Laufen: Unlesbares wird gemeldet, Runden zählen ohne Pausen, Tempo ohne Trabpausen
   await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = true; K.zeige('laufen'); });

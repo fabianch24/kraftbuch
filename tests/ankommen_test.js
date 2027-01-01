@@ -22,9 +22,9 @@ const IOS = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/
     return { p, ctx, fehler };
   };
   let { p, ctx, fehler } = await oeffne(IOS, '');
-  ok(await p.isVisible(k('handy-karte')) && !(await p.$(k('fremd-browser'))), 'iPhone in Safari: Karte „aufs Handy“, kein Hinweis zum Browser');
+  await p.tap(k('einstieg-handy')); ok(await p.isVisible(k('handy-karte')) && !(await p.$(k('fremd-browser'))), 'iPhone in Safari: Karte „aufs Handy“, kein Hinweis zum Browser');
   await p.tap(k('handy-zeigen')); ok(/Zum Home-Bildschirm/.test(await p.textContent(k('handy-seite'))), 'Anleitung für iPhone');
-  await p.evaluate(() => window.__kb.zeige('training')); await p.tap(k('handy-weg')); ok(!(await p.$(k('handy-karte'))), '„Nicht jetzt“ blendet die Karte aus');
+  await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.zeige('training'); }); await p.tap(k('einstieg-handy')); await p.tap(k('handy-weg')); ok(!(await p.$(k('handy-karte'))), '„Nicht jetzt“ blendet die Karte aus');
   const plan = await p.evaluate(async () => { const K = window.__kb; return K.teilenLink(K.teilPaket('v', 'Push', [K.S.db.vorlagen['start-push']])); });
   ok(plan.startsWith(basis + 'teilen.html#teilen='), 'geteilte Vorlage läuft über teilen.html');
   ok(!fehler.length, 'keine Programmfehler ' + fehler.join(' ')); await ctx.close();
