@@ -2296,6 +2296,7 @@
 "text-knopf stopp-gross": "text-button stop-large",
 "text/calendar;charset=utf-8": "text/calendar;charset=utf-8",
 "text/csv;charset=utf-8": "text/csv;charset=utf-8",
+"textarea, input": "textarea, input",
 "tipp-liste klein": "tip list small",
 "titel-eingabe dehn": "titel-eingabe dehn",
 "transform ": "transform ",
