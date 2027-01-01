@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.271.1 (01.01.2027): „Weiter“ zeigt das nächste Feld ganz
+- Nach „Weiter“ konnte das nächste Feld bei laufender Pause unter dem Pausenbalken liegen: `feldZeigen` lief, während das Feld für iOS noch kurz verschoben war. Läuft jetzt danach noch einmal.
+- Bei jedem „Weiter“ verschob iOS die Seite etwas mehr (9, 18, 37 Punkte), der Kopf zuckte. Im Rahmen wird jetzt ab dessen Oberkante gerechnet statt mit `visualViewport.offsetTop`.
+
 ## 3.271.0 (01.01.2027): Training steht beim Scrollen still
 - Fabians Aufnahme vom iPhone: Mit offener Tastatur wanderten „Weiter / Satz fertig“ und der Kopf beim Scrollen mit. iOS verschiebt dann den Ausschnitt samt allem Festen und meldet es zu spät. Im Training scrollt darum bei offenem Feld nur die Liste in einem Rahmen (`rahmenAn`, src/10-kern.js).
 

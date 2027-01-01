@@ -1766,8 +1766,13 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       await p.evaluate(() => { window.__vv.height = 500; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(900); const auf = await lage();
       await p.evaluate(() => document.getElementById('app').scrollBy(0, -50)); await p.waitForTimeout(60); const roll = await lage();
       ok(!auf.kopf && !roll.kopf && auf.leiste === 500 && roll.leiste === 500 && gleich(roll.feld, auf.feld + 50) && !roll.seite, 'Tastatur im Training: Kopf und Leiste stehen beim Scrollen still ' + JSON.stringify([auf, roll]));
+      // ab 3.271.1: „Weiter“ holt das nächste Feld ganz über die Leiste, auch wenn das nächste Bild spät kommt (im Simulator lag es unter der Pause)
+      const weiter = await p.evaluate(async () => { const warte = (ms) => new Promise((f) => setTimeout(f, ms)), raf = window.requestAnimationFrame, a = document.getElementById('app'), alle = [...document.querySelectorAll('.satz:not(.ok) input.zahl-eingabe')], n = alle[alle.length - 1], u = () => document.querySelector('.unten').getBoundingClientRect().top;
+        alle[alle.length - 2].focus({ preventScroll: true }); await warte(900); a.scrollBy(0, n.getBoundingClientRect().top - u() + 20); await warte(60); const vorher = Math.round(n.getBoundingClientRect().bottom - u()), war = a.scrollTop; window.requestAnimationFrame = (f) => setTimeout(() => raf(f), 200);
+        document.querySelector('[data-k=tast-weiter]').click(); await warte(1100); window.requestAnimationFrame = raf; const r = { dran: document.activeElement === n, vorher, danach: Math.round(n.getBoundingClientRect().bottom - u()) }; return r; });
+      ok(weiter.dran && weiter.vorher > 0 && weiter.danach <= 0, 'Tastatur im Training: „Weiter“ zeigt das nächste Feld über der Leiste ' + JSON.stringify(weiter)); const roll2 = await lage();
       await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(1500); const zu = await lage();
-      ok(!zu.da && gleich(zu.seite, Math.min(roll.innen, zu.max)), 'Tastatur im Training: danach normale Seite an derselben Stelle ' + JSON.stringify([roll, zu]));
+      ok(!zu.da && gleich(zu.seite, Math.min(roll2.innen, zu.max)), 'Tastatur im Training: danach normale Seite an derselben Stelle ' + JSON.stringify([roll2, zu]));
       await p.evaluate(() => { document.querySelector('[data-k=wdh-1-2]').focus(); document.querySelector('[data-k=ue-menue-1]').click(); }); ok(!(await lage()).da && !!(await p.$('.dialog')), 'Tastatur im Training: ein Fenster beendet den Rahmen');
       await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.render(); document.activeElement.blur(); }); await p.waitForTimeout(900); }
     // ab 3.189: beim Übungen-Wählen mit offener Tastatur bleibt „Hinzufügen“ über der Tastatur
