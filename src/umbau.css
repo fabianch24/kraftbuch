@@ -74,3 +74,26 @@
 .timer .reserve-folge { text-align: center; font-size: .9375rem; font-weight: 600; padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 :root .satz input.zahl-eingabe.blink { animation: kb-blink .6s ease-out 2; }
 @keyframes kb-blink { 30% { background: color-mix(in srgb, var(--blau) 24%, var(--blatt-2)); } }
+
+/* Schritt 4 (ab 3.275): Übungsblock offen und als Zeile, Abschluss-Blatt */
+.uebung.offen .daumen { width: 56px; height: 56px; }
+.uebung.offen .ue-kopf h3 { font-size: 1.25rem; font-weight: 700; }
+.uebung.offen .ue-kopf .ziel-text { color: var(--leise); font-weight: 400; }
+.ue-kopf.schliessbar { cursor: pointer; }
+.karte.uebung.zu-zeile { padding: 0; }
+.zu-zeile .fertig-auf { padding: 8px 12px; min-height: 56px; align-items: center; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.zu-zeile .daumen { width: 40px; height: 40px; border-radius: 12px; }
+.zu-name { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.zu-wert { flex: none; white-space: nowrap; }
+.ue-werkzeug > .text-knopf.notiz-knopf { width: 44px; min-width: 44px; height: 44px; padding: 0; justify-content: center; margin-left: auto; border-radius: 12px; }
+.ue-werkzeug > .text-knopf.notiz-knopf > span { display: none; }
+.ue-werkzeug > .text-knopf.notiz-knopf .ic { width: 20px; height: 20px; }
+.ue-werkzeug > .text-knopf.notiz-knopf.hat::before { content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--blau); }
+.ue-werkzeug .varianten-auswahl select { min-height: 44px; }
+.abschluss-zeilen { display: flex; flex-direction: column; border-radius: 16px; background: var(--blatt); overflow: hidden; }
+.abschluss-zeilen > .abschluss-zeile { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.abschluss-zeilen > * + * { border-top: 1px solid var(--linie-2); }
+.abschluss-zeile > .dehn { flex: 1 0 auto; }
+.abschluss-wert { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.abschluss-zeile .ic { flex: none; width: 16px; height: 16px; color: var(--leise); }
+.abschluss-zeilen .notiz-zettel { margin: 8px; }

@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.275.0 Übungsblock und Abschluss-Blatt (Umbau Schritt 4)
+- Im Training ist nur noch die Übung offen, die dran ist (bei Supersätzen mit Partnern). Alle anderen sind eine Zeile: Bild, Name, „4 × 6–10“; fertige zeigen „letztes Mal → heute“ und einen Haken. Antippen öffnet und schließt.
+- Offener Block: größeres Bild, Name, eine graue Zeile, darunter Variante und Notiz-Symbol. „Tipp zur Steigerung“ und „KI fragen“ stehen im Menü „…“.
+- „Mit wem trainiert“ und die Notiz zum Training stehen jetzt im Blatt hinter „Fertig“, darunter „Speichern“.
+- Die Zählregel („je Hantel“, „je Seite“) steht an jeder offenen Übung, die sie betrifft.
+
 ## 3.274.0 (01.01.2027): Reserve in der Pausenleiste (Umbau Schritt 3)
 - Die Frage „Wie viele Wiederholungen gingen noch?“ steht mit fünf Tasten in der Pausenleiste. Danach steht dort, was sich ändert („Reserve 3: nächster Satz 80 kg“ oder „passt so“), und das Feld blinkt.
 - 3 in Reserve: mindestens eine Wiederholung mehr, an der Obergrenze schon der nächste Gewichtsschritt.

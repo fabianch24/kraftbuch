@@ -20,7 +20,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   const neu = (uebungen) => p.evaluate((uebungen) => { const K = window.__kb; K.S.aktiv = null; K.S.dialog = null; K.S.hinweis = null; K.zeige('training');
     K.starteTraining({ id: null, name: 'Probe', uebungen }); for (const x of K.S.aktiv.uebungen) x.saetze = x.saetze.filter((s) => s.art !== 'w'); K.zeige('training'); }, uebungen);
   const A = () => p.evaluate(() => JSON.parse(JSON.stringify(window.__kb.S.aktiv))), S = (x) => p.evaluate(x);
-  const tipp = async (x) => { await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.click(k(x)); await p.waitForTimeout(120); };
+  const tipp = async (x) => { const m = /^(?:stoppuhr|ok|kg|wdh)-(\d+)-/.exec(x); if (m && await p.$(k('auf-' + m[1]))) await p.click(k('auf-' + m[1])); /* ab 3.275 ist nur die aktuelle Übung offen */ await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.click(k(x)); await p.waitForTimeout(120); };
   const UE = (u, saetze, mehr) => ({ u, saetze, ziel: 8, bis: 12, aw: 0, ...mehr });
 
   // Dropsatz
