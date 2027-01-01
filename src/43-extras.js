@@ -76,18 +76,25 @@ function zielRing(n, ziel) {
 }
 function wochenKarte() {
   if (karteAus("woche")) return null; // ab 3.67 ausblendbar
-  const { n, tage } = wocheStand(), ziel = wochenziel(), serie = serieWochen();
+  const { n, tage } = wocheStand(), ziel = wochenziel();
   const text = n >= ziel ? (n > ziel ? "Ziel übertroffen. Stark!" : "Wochenziel geschafft. Stark!") : null; // ab 3.218: „noch 2 bis zum Ziel“ sagt schon der Ring
+  const bild = wochenBild(n, ziel, tage);
+  // ab 3.276 (Umbau Schritt 5): ohne Kasten, Antippen öffnet das Wochenziel
+  return h("section", { class: "woche-karte" + (bild ? " woche-bild" : ""), "data-k": "woche" },
+    h("button", { type: "button", class: "woche-knopf", "data-k": "wochenziel", "aria-label": zwei("Diese Woche " + n + " von " + ziel + " Trainings, Wochenziel ändern", n + " of " + ziel + " workouts this week, change weekly goal"), onclick: () => { S.dialog = { art: "wochenziel" }; render(); } },
+      bild || h("span", { class: "ring-box" }, zielRing(n, ziel), h("span", { class: "ring-zahl zahl" }, h("b", null, String(n)), "/" + ziel)),
+      h("span", { class: "woche-rest" },
+        text ? h("span", { class: "klein fett", "data-k": "woche-text" }, text) : h("span", { class: "fett" }, "Diese Woche"),
+        h("span", { class: "tage-reihe" }, tage.map((t, i) => h("span", { class: "tag-punkt" + (t.an ? " an" : "") + (t.lauf ? " lauf" : "") + (t.heute ? " heute" : ""), title: tagKurz()[i] + (t.lauf ? zwei(", Lauf", ", run") : "") }, h("i", null, t.an ? ic("haken") : null), tagKurz()[i]))))));
+}
+function wochenzielTeil(zu) {
+  const { tage } = wocheStand(), ziel = wochenziel(), serie = serieWochen();
   const gelaufen = tage.flatMap((t) => t.lauf || []), km = Math.round(gelaufen.reduce((a, e) => a + laufKm(e.lauf), 0) * 10) / 10;
-  return h("section", { class: "karte woche-karte", "data-k": "woche" },
-    wochenBild(n, ziel, tage) || h("div", { class: "ring-box", role: "img", "aria-label": n + " von " + ziel + " Trainings diese Woche" }, zielRing(n, ziel), h("span", { class: "ring-zahl zahl" }, h("b", null, String(n)), "/" + ziel)),
-    h("div", { class: "stapel eng dehn" },
-      h("div", { class: "zeile" }, h("strong", { class: "dehn" }, "Diese Woche"),
-        h("button", { type: "button", class: "text-knopf klein ziel-knopf", "data-k": "wochenziel", "aria-label": "Ziel " + ziel + "×, Wochenziel ändern", onclick: () => { const E = S.db.einst; E.wochenziel = (wochenziel() % 7) + 1; E.t = jetzt(); sichern(); render(); } }, "Ziel " + ziel + "×")),
-      text ? h("span", { class: "klein leise", "data-k": "woche-text" }, text) : null,
-      h("div", { class: "tage-reihe" }, tage.map((t, i) => h("span", { class: "tag-punkt" + (t.an ? " an" : "") + (t.lauf ? " lauf" : "") + (t.heute ? " heute" : ""), title: tagKurz()[i] + (t.lauf ? zwei(", Lauf", ", run") : "") }, h("i", null, t.an ? ic("haken") : null), tagKurz()[i]))),
-      gelaufen.length ? h("span", { class: "klein leise lauf-legende", "data-k": "woche-lauf" }, zwei((gelaufen.length === 1 ? "1 Lauf" : gelaufen.length + " Läufe") + (km ? ", " + kgText(km) + " km" : ""), (gelaufen.length === 1 ? "1 run" : gelaufen.length + " runs") + (km ? ", " + kgText(km) + " km" : ""))) : null,
-      serie > 1 ? h("span", { class: "klein serie-text" }, serie + " Wochen in Folge trainiert") : null));
+  return [h("h2", null, "Wochenziel"), h("p", { class: "klein leise" }, "Trainings pro Woche"),
+    h("div", { class: "segment", role: "group", "aria-label": "Wochenziel" }, [1, 2, 3, 4, 5, 6, 7].map((z) => h("button", { type: "button", "data-k": "ziel-" + z, "aria-pressed": ziel === z ? "true" : "false", onclick: () => { const E = S.db.einst; E.wochenziel = z; E.t = jetzt(); sichern(); render(); } }, String(z)))),
+    serie > 1 ? h("p", { class: "klein serie-text" }, serie + " Wochen in Folge trainiert") : null,
+    gelaufen.length ? h("p", { class: "klein leise lauf-legende", "data-k": "woche-lauf" }, zwei((gelaufen.length === 1 ? "1 Lauf" : gelaufen.length + " Läufe") + (km ? ", " + kgText(km) + " km" : ""), (gelaufen.length === 1 ? "1 run" : gelaufen.length + " runs") + (km ? ", " + kgText(km) + " km" : ""))) : null,
+    knopf("Fertig", zu, "wochenziel-zu", "haupt breit")];
 }
 
 // Jahresrückblick (ab 3.35, Vorbild: Spotify Wrapped und Strava „Year in Sport“): eigene Seite „rueckblick“ aus dem Fortschritt. Alles aus den
@@ -861,7 +868,7 @@ function kurzVorlage(v, min) {
   }
   return { ...v, uebungen: ue };
 }
-function kurzStarten(v, min) { S.kurzFuer = null; starteTraining(kurzVorlage(v, min)); if (S.aktiv) { S.aktiv.kurz = min; sichern(); } }
+function kurzStarten(v, min) { S.kurzFuer = null; S.dialog = null; starteTraining(kurzVorlage(v, min)); if (S.aktiv) { S.aktiv.kurz = min; sichern(); } }
 function kurzKnopf(v) {
   if (!v || v.mobility || kurzSek(v.uebungen) <= 35 * 60) return null;
   return h("button", { type: "button", class: "text-knopf hell klein kurz-knopf", "data-k": "kurz-" + v.id, "aria-label": "Wenig Zeit: kürzer trainieren", "aria-expanded": S.kurzFuer === v.id ? "true" : "false",
@@ -1095,13 +1102,16 @@ function heuteTeil() {
   if (S.aktiv || karteAus("heute")) return null;
   const knopfEl = h("button", { type: "button", class: "text-knopf heute-knopf", "data-k": "heute-auf", "aria-expanded": S.heuteAuf ? "true" : "false", onclick: () => { S.heuteAuf = !S.heuteAuf; render(); } }, ic("funken"), "Vorschlag für heute");
   if (!S.heuteAuf) return knopfEl;
+  return h("div", { class: "stapel eng" }, knopfEl, heuteKarte());
+}
+function heuteKarte() {
   const V = heuteVorschlag();
-  return h("div", { class: "stapel eng" }, knopfEl, h("section", { class: "karte stapel eng heute-karte", "data-k": "heute" },
+  return h("section", { class: "karte stapel eng heute-karte", "data-k": "heute" },
     V.ids.length ? [h("p", { class: "klein leise" }, "Erholt und diese Woche noch unter dem Richtwert: " + V.muskeln.map((k) => MUSKEL_NAME[k]).join(", ") + "."),
       h("ul", { class: "heute-liste" }, V.ids.map((id) => h("li", { class: "zeile", "data-k": "heute-" + id }, daumen(id), h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, uebung(id).name), h("span", { class: "mini leise" }, "3 Sätze · für " + MUSKEL_NAME[V.je[id]])))),
       ),
-      knopf("Vorschlag starten", heuteStarten, "heute-start", "haupt breit")]
-      : h("p", { class: "klein leise" }, "Alle erholten Muskeln haben diese Woche schon genug Sätze. Gönn dir Pause oder mach Mobility.")));
+      knopf("Vorschlag starten", () => { S.dialog = null; heuteStarten(); }, "heute-start", "haupt breit")]
+      : h("p", { class: "klein leise" }, "Alle erholten Muskeln haben diese Woche schon genug Sätze. Gönn dir Pause oder mach Mobility."));
 }
 
 // ab 3.83 (wie „nach Häufigkeit“ in Strong): Filter „Gemacht“ in der Übungsliste, deine Übungen nach Anzahl Trainings, Varianten zusammengefasst

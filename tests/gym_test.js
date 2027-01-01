@@ -59,6 +59,7 @@ const oeffne = async (p, xi) => { const a = await p.$(k('auf-' + xi)); if (a) aw
 async function satz(p, xi, si, kg, wdh) { await oeffne(p, xi); if (kg != null) await p.fill(k('kg-' + xi + '-' + si), kg); if (wdh != null) await p.fill(k('wdh-' + xi + '-' + si), wdh); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.click(k('ok-' + xi + '-' + si)); }
 // Erst das Feld verlassen, dann tippen: Mit Feld im Fokus steht unten auch die Tastatur-Leiste. Playwright traf den Haken dann manchmal nur durch den
 // schmalen Spalt zwischen ihr und der Pausenleiste, beim Verlassen rutschte die Pausenleiste darüber („Hilfe: viel zu schwer“, 320 px, etwa jedes 20. Mal rot).
+const hinweis = async (p) => { if (await p.$(k('hinweis-zeile')) && !(await p.$('.dialog'))) await p.click(k('hinweis-zeile')); }; // ab 3.276: Hinweise sind eine Zeile unter „Mehr“
 const tipp0 = async (p) => { if (await p.$(k('empfehlung-0'))) return; await p.click(k('ue-menue-0')); const b = await p.$(k('empfehlung-auf-0')); if (b) await b.click(); else await p.click(k('ue-zu')); }; // ab 3.275: der Tipp steht im Menü „…“
 async function beenden(p) { await p.click(k('beenden')); await p.click(k('beenden-ja')); await p.waitForSelector(k('fertig-zu')); }
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
@@ -327,7 +328,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => { localStorage.removeItem('kb-vorlagen-auf'); window.__kb.render(); });
     ok(await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 0, 'Mit Plan sind die Vorlagen eingeklappt (ab 3.153)');
     await p.click(k('vorlagen-auf'));
-    ok(/Oberkörper A/.test(await p.textContent(k('naechstes'))) && await p.locator('article.vorlage:not([data-k^="mob-"])').count() === 7, 'Plan übernommen: nächstes Training oben, vier neue Vorlagen');
+    { const n = await p.locator('article.vorlage:not([data-k^="mob-"])').count(); await p.click(k('zurueck')); ok(/Oberkörper A/.test(await p.textContent(k('naechstes'))) && n === 7, 'Plan übernommen: nächstes Training oben, vier neue Vorlagen auf der Vorlagen-Seite'); }
     await p.click(k('naechstes-start')); await satz(p, 0, 0, '50', '5'); await beenden(p); await p.click(k('fertig-zu'));
     ok(/Unterkörper A/.test(await p.textContent(k('naechstes'))), 'Nach dem Training rückt der Plan zum nächsten Tag');
     // Ab 3.16: Änderungen aus dem Training in den Plan übernehmen (Gewicht, Sätze, Wiederholungen, Übung weg und dazu)
@@ -625,17 +626,17 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   for (const [breite, schema] of [[390, 'light'], [360, 'dark']]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, schema);
     await p.waitForSelector(k('essen-heute'));
-    ok(/Noch nichts eingetragen/.test(await p.textContent(k('essen-heute'))), breite + ' px: Karte „Essen heute“ auf der Trainingsseite');
-    await p.setInputFiles(k('essen-foto-datei'), path.join(WURZEL, 'icon-512.png')); await p.waitForSelector(k('essen-vorschau'));
+    ok(/Noch nichts/.test(await p.textContent(k('essen-heute'))), breite + ' px: Zeile „Essen“ auf der Trainingsseite');
+    await p.click(k('essen-tagebuch')); await p.setInputFiles(k('essen-neu-datei'), path.join(WURZEL, 'icon-512.png')); await p.waitForSelector(k('essen-vorschau'));
     ok(!(await p.$(k('essen-posten'))), 'Ohne Anmeldung kein Schalter „Auch im Feed posten“');
     ok((await layout(p)).length === 0, breite + ' px: Blatt „Mahlzeit eintragen“ passt in die Breite ' + JSON.stringify(await layout(p)));
     await p.click(k('essen-art-mittag')); await p.fill(k('essen-notiz'), 'Reis mit Hähnchen und Brokkoli'); await p.click(k('essen-speichern'));
-    await p.waitForSelector('[data-k^="essen-mini-"] img');
+    await p.waitForSelector('img.essen-bild');
     const e1 = await p.evaluate(() => Object.values(window.__kb.S.db.essen)[0]);
     const lsGross = await p.evaluate(() => localStorage.getItem('kb-db').length), idb = await p.evaluate((id) => window.__kb.fotoDaten(id), e1.id);
     ok(e1.art === 'mittag' && e1.foto === true && e1.notiz === 'Reis mit Hähnchen und Brokkoli' && !e1.bild && !e1.makros && lsGross < 60000 && /^data:image\/jpeg;base64,/.test(idb),
       'Mahlzeit gespeichert: Art, Notiz, Foto im Browser (IndexedDB), nicht in localStorage, keine Makros');
-    await p.click(k('essen-tagebuch')); await p.waitForSelector(k('essen-' + e1.id) + ' img.essen-bild');
+    await p.waitForSelector(k('essen-' + e1.id) + ' img.essen-bild');
     ok(/Heute/.test(await p.textContent('main')) && /Mittagessen/.test(await p.textContent(k('essen-' + e1.id))) && /Brokkoli/.test(await p.textContent(k('essen-' + e1.id))), 'Tagebuch zeigt die Mahlzeit unter „Heute“ mit Foto und Notiz');
     ok(!(await p.$(k('essen-posten-' + e1.id))), 'Ohne Anmeldung kein Knopf „Im Feed posten“');
     await p.click(k('essen-neu-ohne')); await p.click(k('essen-art-snack')); await p.fill(k('essen-notiz'), 'Apfel'); await p.click(k('essen-speichern'));
@@ -906,7 +907,8 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       S.db.einst.aus = ['monat']; // in den ersten sieben Tagen eines Monats stünde sonst der Rückblick statt der Sicherungs-Karte da
       for (let i = 0; i < 7; i++) { const st = n - (40 - i * 5) * T; S.db.trainings['ex' + i] = { id: 'ex' + i, t: st, start: st, ende: st + 3600e3, name: 'Push', uebungen: [{ u: 'bankdruecken', saetze: [{ kg: i < 2 ? 60 + i * 5 : 70, wdh: 8, art: 'n', ok: true }] }] }; } });
     await p.evaluate(() => { localStorage.removeItem('kb-neu-gesehen'); window.__kb.render(); }); // wie jemand, der schon länger dabei ist (3.159)
-    ok(/Ziel 3×/.test(await p.textContent(k('wochenziel'))) && /0\/3/.test(await p.textContent(k('woche'))) && await p.locator('.tag-punkt').count() === 7, breite + ' px: Wochenziel-Karte mit Ring und sieben Tagen');
+    ok(/0\/3/.test(await p.textContent(k('woche'))) && await p.locator('.tag-punkt').count() === 7, breite + ' px: Wochenzeile mit Ring und sieben Tagen');
+    await p.click(k('neu-zeile'));
     ok(!!(await p.$(k('neu-karte'))) && (await layout(p)).length === 0, breite + ' px: Karte „Neu im Kraftbuch“ bei vorhandenen Trainings');
     ok(await p.locator('.neu-liste li').count() === 3, breite + ' px: Neu-Karte zeigt erst 3 Punkte'); ok(!(await p.$(k('neu-alle'))), breite + ' px: mehr gibt es nicht aufzuklappen');
     await p.click(k('neu-ok'));
@@ -919,16 +921,20 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       await p.evaluate((id) => window.__kb.zeige('uebung', { id }), id); await p.waitForSelector(k('anleitung'));
       ok(await p.locator('[data-k="anleitung"] ol li').count() >= 4 && (await layout(p)).length === 0, breite + ' px: ' + id + ' hat eine Anleitung'); }
     await p.evaluate(() => window.__kb.zeige('training'));
-    ok(!(await p.$(k('erholung'))), breite + ' px: ohne Training in den letzten Tagen keine Erholungs-Karte');
+    ok(!(await p.$(k('erholung-auf'))), breite + ' px: ohne Training in den letzten Tagen keine Erholungs-Karte');
+    await hinweis(p);
     ok(/7 Trainings liegen nur auf diesem Handy/.test(await p.textContent(k('sicherung-karte'))) && (await layout(p)).length === 0, breite + ' px: Erinnerung an eine Sicherung ohne Anmeldung');
     const [sich] = await Promise.all([p.waitForEvent('download'), p.click(k('sicherung-datei'))]);
     await p.evaluate(() => { delete window.__kb.S.db.einst.aus; });
     ok(/Sicherung/.test(sich.suggestedFilename()) && !(await p.$(k('sicherung-karte'))), breite + ' px: Sicherung als Datei, Karte weg');
     await p.evaluate(() => { const S = window.__kb.S, n = Date.now(); S.db.trainings.er1 = { id: 'er1', t: n, start: n - 3 * 36e5, ende: n - 2 * 36e5, name: 'Beine', uebungen: [{ u: 'kniebeugen', saetze: [1, 2, 3, 4].map(() => ({ kg: 60, wdh: 8, art: 'n', ok: true })) }] }; window.__kb.render(); });
+    await p.click(k('erholung-auf'));
     ok(!!(await p.$(k('erholt-quad'))) && /Tage| h$/.test(await p.textContent(k('erholt-quad'))) && (await layout(p)).length === 0, breite + ' px: Erholung zeigt den vorderen Oberschenkel nach Kniebeugen vor 2 Stunden');
+    await p.click(k('karte-zu'));
     await p.evaluate(() => { delete window.__kb.S.db.trainings.er1; window.__kb.render(); });
     await p.click(k('wochenziel'));
-    ok(/Ziel 4×/.test(await p.textContent(k('wochenziel'))) && await p.evaluate(() => window.__kb.S.db.einst.wochenziel) === 4 && (await layout(p)).length === 0, breite + ' px: Wochenziel änderbar und gespeichert, Startseite passt ' + JSON.stringify(await layout(p)));
+    await p.click(k('ziel-4')); await p.click(k('wochenziel-zu'));
+    ok(/\/4/.test(await p.textContent(k('woche'))) && await p.evaluate(() => window.__kb.S.db.einst.wochenziel) === 4 && (await layout(p)).length === 0, breite + ' px: Wochenziel änderbar und gespeichert, Startseite passt ' + JSON.stringify(await layout(p)));
     // ab 3.75: fertige Vorlagen
     await p.click(k('vorlagen-bib')); await p.waitForSelector(k('bib-zuhause'));
     ok(!/Unbekannt/.test(await p.textContent(k('bibliothek'))) && (await layout(p)).length === 0, breite + ' px: Fertige Vorlagen ohne unbekannte Übungen ' + JSON.stringify(await layout(p)));
@@ -945,7 +951,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.click(k('vorlagen-bib')); await p.waitForSelector(k('prog-gzclp'));
     ok((await layout(p)).length === 0, breite + ' px: Programme in der Bibliothek passen ' + JSON.stringify(await layout(p)));
     await p.click(k('prog-gzclp'));
-    if (await p.$(k('vorlagen-auf') + '[aria-expanded="false"]')) await p.click(k('vorlagen-auf'));
+    await p.evaluate(() => { const P = window.__kb.S.db.plan; if (P && !P.weg) window.__kb.zeige('vorlagen'); });
     { const fs = await p.evaluate(() => [...document.querySelectorAll('.kachel.vorlage, .kachel.held[data-k="naechstes"]')].filter((e) => !e.closest('[data-k="mobility"]')).map((e) => (e.className.match(/farbe-(\d)/) || [])[1]));
       const leisten = await p.evaluate(() => [...document.querySelectorAll('.kachel.vorlage, .kachel.held')].filter((e) => !e.closest('[data-k="mobility"]')).map((e) => getComputedStyle(e, '::after').backgroundColor));
       const akzent = await p.evaluate(() => getComputedStyle(document.querySelector('[data-k^="vorlage-bearbeiten-"]')).color);
@@ -954,6 +960,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(gz.length === 4 && gz.find((v) => v.name === 'GZCLP A1').uebungen.map((x) => x.saetze + 'x' + x.ziel).join() === '5x3,3x10,3x15', breite + ' px: GZCLP legt 4 Vorlagen mit T1 5×3, T2 3×10, T3 3×15 an');
     const gzPlan = await p.evaluate(() => { const P = window.__kb.S.db.plan; return P && !P.weg ? { name: P.name, n: P.tage.length, vorher: P.t } : null; });
     const hatteKeinenPlan = gzPlan && gzPlan.name === 'GZCLP';
+    await p.evaluate(() => window.__kb.zeige('training'));
     if (hatteKeinenPlan) { await p.waitForSelector(k('naechstes')); ok(/GZCLP A1/.test(await p.textContent(k('naechstes'))) && gzPlan.n === 4 && (await layout(p)).length === 0, breite + ' px: Ohne eigenen Plan wird GZCLP der Plan, A1 ist als Nächstes dran'); }
     else ok(gz.every((v) => !v.plan), breite + ' px: Mit eigenem Plan bleibt der Plan, GZCLP kommt nur zu den Vorlagen');
     await p.evaluate(([ids, weg]) => { const S = window.__kb.S; for (const id of ids) delete S.db.vorlagen[id]; if (weg) delete S.db.plan; window.__kb.render(); }, [gz.map((v) => v.id), hatteKeinenPlan]);
@@ -1052,7 +1059,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.fill(k('suche'), 'bank'); await p.waitForTimeout(100);
     ok((await p.locator('[data-k="ue-liste"] .ue-zeile').allTextContents()).every((t) => /bank/i.test(t)), breite + ' px: Suche im Filter „Gemacht“');
     await p.fill(k('suche'), ''); await p.click(k('gruppe-Alle'));
-    await p.evaluate(() => window.__kb.zeige('training')); await p.click(k('heute-auf')); await p.waitForSelector(k('heute'));
+    await p.evaluate(() => window.__kb.zeige('training')); await p.click(k('heute-anders')); await p.waitForSelector(k('heute'));
     const heuteN = await p.locator('[data-k="heute"] li').count();
     ok(heuteN >= 3 && heuteN <= 5 && /Richtwert/.test(await p.textContent(k('heute'))) && (await layout(p)).length === 0, breite + ' px: Vorschlag für heute ' + heuteN + ' ' + (await p.textContent(k('heute'))).slice(0, 140));
     await p.click(k('heute-start'));
@@ -1231,8 +1238,8 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const monat = await p.evaluate(() => { const K = window.__kb, S = K.S, d = new Date(); d.setDate(3); d.setHours(10); const echt = Date.now, t0 = d.getTime(); Date.now = () => t0;
       const v = new Date(d.getFullYear(), d.getMonth() - 1, 10).getTime();
       for (let i = 0; i < 3; i++) S.db.trainings['mo' + i] = { id: 'mo' + i, t: v, start: v + i * 864e5, ende: v + i * 864e5 + 3600e3, name: 'X', uebungen: [{ u: 'kniebeugen', saetze: Array.from({ length: 12 }, () => ({ kg: 100, wdh: 10, art: 'n', ok: true })) }] };
-      S.db.einst.monatGesehen = null; K.zeige('training'); const el = document.querySelector('[data-k="monat-karte"]'), txt = el ? el.textContent : '';
-      Date.now = echt; for (let i = 0; i < 3; i++) delete S.db.trainings['mo' + i]; return txt; });
+      S.db.einst.monatGesehen = null; K.zeige('training'); const z = document.querySelector('[data-k="hinweis-zeile"]'); if (z) z.click(); const el = document.querySelector('[data-k="monat-karte"]'), txt = el ? el.textContent : '';
+      Date.now = echt; for (let i = 0; i < 3; i++) delete S.db.trainings['mo' + i]; S.dialog = null; return txt; });
     ok(/Dein /.test(monat) && /\d+\s*Trainings/.test(monat) && /Tonnen/.test(monat) && /Kniebeugen/.test(monat), breite + ' px: Monatsrückblick ' + monat);
     await p.evaluate(() => window.__kb.render());
     // ab 3.108: „Satz sagen“ entfernt (Fabian will es nicht)

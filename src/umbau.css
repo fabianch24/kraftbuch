@@ -97,3 +97,44 @@
 .abschluss-wert { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .abschluss-zeile .ic { flex: none; width: 16px; height: 16px; color: var(--leise); }
 .abschluss-zeilen .notiz-zettel { margin: 8px; }
+
+/* Schritt 5 (ab 3.276): Startseite */
+.gruppe { border-radius: 16px; background: var(--blatt); overflow: hidden; display: flex; flex-direction: column; }
+.gr-zeile { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.gruppe > * + * { border-top: 1px solid var(--linie); }
+.gr-zeile > .dehn { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-wert { flex: none; max-width: 55%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--leise); font-size: .9375rem; }
+.gr-zeile .ic { flex: none; width: 16px; height: 16px; color: var(--leise); }
+.gruppe-titel { font-size: .8125rem; font-weight: 600; color: var(--leise); margin: 0 0 8px 16px; text-transform: none; letter-spacing: 0; }
+.mehr-liste { margin-top: 12px; }
+.neu-punkt { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--blau); }
+.naechstes-gruppe { padding: 16px; gap: 8px; overflow: visible; }
+.naechstes-gruppe > * + * { border-top: 0; }
+.naechstes-gruppe p { margin: 0; }
+.naechstes-gruppe .knopf { margin-top: 8px; min-height: 52px; }
+.naechstes-titel { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.naechstes-titel > h1, .naechstes-titel > h2 { margin: 0; min-width: 0; }
+.naechstes-titel > h2 { font-size: 1.375rem; line-height: 1.27; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.naechstes-titel .ic { flex: none; width: 18px; height: 18px; color: var(--leise); }
+.naechstes-titel.mittig { justify-content: center; text-align: center; }
+.kraft-titel { color: inherit; } .kraft-titel .ic { color: currentColor; margin-left: auto; }
+.namen-zeile { white-space: nowrap; overflow: hidden; font-size: .9375rem; }
+.zwei-knoepfe { display: flex; gap: 8px; }
+.zwei-knoepfe > .knopf { flex: 1 1 0; min-width: 0; min-height: 52px; padding-left: 8px; padding-right: 8px; }
+.woche-knopf { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.woche-rest { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.woche-karte:not(.woche-bild) .ring-box { width: 48px; height: 48px; flex: none; }
+.woche-karte:not(.woche-bild) .ring-box svg { width: 48px; height: 48px; }
+.woche-karte:not(.woche-bild) .tag-punkt { font-size: .6875rem; gap: 2px; }
+.woche-karte:not(.woche-bild) .tag-punkt i { width: 14px; height: 14px; }
+.woche-karte:not(.woche-bild) .tag-punkt i .ic { width: 10px; height: 10px; }
+.woche-bild .woche-knopf { flex-direction: column; gap: 12px; }
+.woche-bild .woche-rest { width: 100%; align-items: center; }
+.woche-bild .woche-rest .tage-reihe { width: 100%; }
+.edel-plan .knopf { min-height: 52px; }
+.edel-plan .edel-liste li { min-height: 44px; align-items: center; }
+:root[data-design="edel"] .woche-bild .woche-knopf { flex-direction: row; gap: 16px; }
+:root[data-design="edel"] .woche-bild .woche-knopf .ring-box { width: 92px; height: 92px; flex: none; margin: 0; }
+:root[data-design="edel"] .woche-bild .woche-knopf .ring-box svg { width: 92px; height: 92px; }
+:root[data-design="edel"] .woche-bild .woche-knopf .ring-zahl { font-size: 1rem; }
+:root[data-design="edel"] .woche-bild .woche-knopf .ring-zahl b { font-size: 1.5rem; }
