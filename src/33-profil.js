@@ -131,7 +131,7 @@ function viewProfil() {
         h("button", { type: "button", class: "symbol-knopf", "data-k": "profil-menue", "aria-label": "Menü", title: "Menü", onclick: profilMenue }, ic("menue"))),
       h("div", { class: "profil-oben" },
         h("button", { type: "button", class: "profil-bild-knopf", "data-k": "profil-bild-oben", "aria-label": "Profil bearbeiten", onclick: () => { S.dialog = { art: "profil" }; render(); } }, ich ? avatarVon(meinName(), "gross", ich.uid) : h("span", { class: "avatar gross", "aria-hidden": "true" }, ic("person"))),
-        profilZahlen([[alle.length, alle.length === 1 ? "Training" : "Trainings", "profil-trainings", () => zeige("fortschritt")], [st.serie || 0, (st.serie || 0) === 1 ? "Woche in Folge" : "Wochen in Folge", "profil-serie"],
+        profilZahlen([[alle.length, alle.length === 1 ? "Training" : "Trainings", "profil-trainings", () => zeige("fortschritt")], [st.serie || 0, "Wochenserie", "profil-serie"],
           [freunde.length, freunde.length === 1 ? "Freund" : "Freunde", "profil-freunde", ich ? () => zeige("feed") : null]])),
       h("p", { class: "klein leise", "data-k": "profil-woche" }, st.woche ? "Diese Woche " + st.woche + (st.woche === 1 ? " Training" : " Trainings") + ", " + (st.saetze || 0) + ((st.saetze || 0) === 1 ? " Satz" : " Sätze") : "Diese Woche noch kein Training"),
       ich ? h("div", { class: "zeile" }, knopf("Profil bearbeiten", () => { S.dialog = { art: "profil" }; render(); }, "profil-bearbeiten", "klein zweit dehn"), knopf("Freund einladen", einladen, "profil-einladen", "klein zweit dehn"))
@@ -157,7 +157,7 @@ function viewFreundProfil() {
       h("div", { class: "zeile" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("feed") }, ic("links"), "Freunde"), h("span", { class: "dehn" }),
         h("button", { type: "button", class: "symbol-knopf", "data-k": "freund-menue", "aria-label": "Mehr", onclick: () => { S.dialog = { art: "aktion", aktionen: [...fremdAktionen({ art: "person", uid, name: x.name }), ["Als Freund entfernen", async () => { S.dialog = null; const weg = gymEntfreunden(uid); zurueck("feed"); if (!(await baldDa(weg))) { S.hinweis = spaeterText("Entfernt wird, sobald es wieder reicht.", "Removal happens as soon as it improves."); render(); } }, "entfernen-" + uid, true]] }; render(); } }, ic("punkte"))),
       h("div", { class: "profil-oben" }, h("span", { class: "freund-blase gross" + freundeRing(x) }, h("span", { class: "blase-bild" }, avatarVon(x.name, "gross", uid))),
-        profilZahlen([[x.woche || 0, (x.woche || 0) === 1 ? "Training" : "Trainings", "freund-woche"], [x.saetze || 0, "Sätze", "freund-saetze"], [x.serie || 0, (x.serie || 0) === 1 ? "Woche in Folge" : "Wochen in Folge", "freund-serie"]])),
+        profilZahlen([[x.woche || 0, (x.woche || 0) === 1 ? "Training" : "Trainings", "freund-woche"], [x.saetze || 0, "Sätze", "freund-saetze"], [x.serie || 0, "Wochenserie", "freund-serie"]])),
       h("h1", { class: "titel-klein", translate: "no" }, x.name || "Freund"),
       h("p", { class: "klein leise" }, x.leer ? "Noch nicht im Kraftbuch aktiv." : x.letztes && x.letztes.d ? "Diese Woche · zuletzt " + x.letztes.n + ", " + wannText(x.letztes.d) : "Noch kein Training eingetragen")),
     (x.rek || []).length ? h("section", { class: "stapel eng" }, h("h2", { class: "abschnitt" }, "Neue Rekorde"), h("ul", { class: "schlicht-liste" }, x.rek.map((r) => h("li", { translate: "no" }, ic("pokal"), " " + r.u + " ", h("span", { class: "leise" }, r.w))))) : null,

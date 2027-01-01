@@ -190,10 +190,10 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.click(k('vorher-0-1'));
     ok(await p.inputValue(k('kg-0-1')) === '60', '„Vorher“ übernimmt die Werte vom letzten Mal');
     await p.click(k('art-0-2')); await p.click(k('satzart-w'));
-    ok((await p.textContent(k('artmarke-0-2'))).trim() === 'Aufwärmsatz' && (await p.textContent(k('art-0-2'))).trim() === '3', 'Satzart in Worten wählen (Aufwärmsatz), Nummer bleibt');
+    ok((await p.textContent(k('art-0-2'))).trim() === 'Warm' && await p.evaluate(() => { const z = document.querySelector('[data-k="satz-0-2"]'); return z.offsetHeight === document.querySelector('[data-k="satz-0-1"]').offsetHeight; }), 'Aufwärmsatz steht als „Warm“ in der Zeile, ohne sie höher zu machen');
     // Pause je Satz (ab 3.158)
     await p.click(k('art-0-1')); await p.selectOption(k('satz-pause'), '180'); await p.click(k('satzart-zu'));
-    ok((await p.textContent(k('pausemarke-0-1'))).trim() === 'Pause 3:00' && !(await p.$(k('pausemarke-0-0'))), 'Eigene Pause nur an diesem Satz sichtbar');
+    ok(await p.getAttribute(k('pausemarke-0-1'), 'aria-label') === 'Pause 3:00' && !(await p.$(k('pausemarke-0-0'))), 'Eigene Pause nur an diesem Satz sichtbar');
     await satz(p, 0, 1, null, null);
     ok(await p.evaluate(() => window.__kb.S.timer.dauer) === 180000, 'Pausentimer nimmt die Pause des Satzes');
     ok(await p.evaluate(() => { const S = window.__kb.S, a = window.__kb.planAenderungen(S.aktiv).liste.find((z) => z.typ === 'satzpause'); return !!a && a.neu.pausen[1] === 180 && !a.neu.pausen[0]; }), 'Pause je Satz wird für die Vorlage vorgeschlagen');
@@ -445,7 +445,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(!!(await p.$(k('freund-tomUid1234567'))) && !(await p.$(k('freund-fremdUid1234'))), 'Freunde-Leiste: Lea und Tom, Fremde nicht sichtbar (3.26)');
     await p.click(k('freund-leaUid123456')); await p.waitForSelector(k('freund-woche'));
     const lea = await p.textContent('main');
-    ok(/Lea/.test(lea) && /3\s*Trainings/.test(await p.textContent(k('freund-woche'))) && /54\s*Sätze/.test(await p.textContent(k('freund-saetze'))) && /4\s*Wochen in Folge/.test(await p.textContent(k('freund-serie'))) && /Push, heute/.test(lea) && /Bankdrücken\s*60 kg × 8/.test(lea), 'Profil von Lea: Trainings, Sätze, Serie, zuletzt, Rekord (3.26)');
+    ok(/Lea/.test(lea) && /3\s*Trainings/.test(await p.textContent(k('freund-woche'))) && /54\s*Sätze/.test(await p.textContent(k('freund-saetze'))) && /4\s*Wochenserie/.test(await p.textContent(k('freund-serie'))) && /Push, heute/.test(lea) && /Bankdrücken\s*60 kg × 8/.test(lea), 'Profil von Lea: Trainings, Sätze, Serie, zuletzt, Rekord (3.26)');
     const alt = await p.evaluate(async () => { const K = window.__kb, g = window.__fsDB['gym/leaUid123456'], t = g.t; g.t = 1; await K.freundeLaden(); const x = K.S.freunde.liste.find((f) => f.uid === 'leaUid123456'); g.t = t; await K.freundeLaden(); return [x.woche, x.saetze, x.serie]; });
     ok(String(alt) === '0,0,0', 'Wochenstand aus einer früheren Woche zählt nicht als diese Woche (3.178)');
     ok(/Zusammen trainiert: 1 Mal/.test(lea), 'Zusammen trainiert zählt auch, wenn nur Lea mich eingetragen hat (3.17)');
@@ -785,7 +785,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.evaluate(() => { const s = window.__kb.S.aktiv.uebungen[0].saetze[0]; return s.ok && s.wdh >= 1 && s.wdh <= 3; }) && !(await p.$(k('reserve-0-0'))), 'Stopp trägt die Sekunden ein, hakt ab und fragt nicht nach Reserve');
     await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.zeige('training'); });
     // Durchschnittsdauer, Kalender, Muskelkarte
-    await p.evaluate(() => { const K = window.__kb, t = Date.now() - 86400000; for (const [i, min] of [[1, 50], [2, 70]]) { const id = 'dz' + i; K.S.db.trainings[id] = { id, name: 'Push', vorlage: 'start-push', start: t - i * 86400000, ende: t - i * 86400000 + min * 60000, t: 1, uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }, { kg: 60, wdh: 8, art: 'n', ok: true }] }] }; } K.zeige('training'); });
+    await p.evaluate(() => { const K = window.__kb, t = Date.now() + (new Date().getDate() === 1 ? 86400000 - 120000 : -86400000); /* am Monatsersten läge gestern im alten Monat */ for (const [i, min] of [[1, 50], [2, 70]]) { const id = 'dz' + i; K.S.db.trainings[id] = { id, name: 'Push', vorlage: 'start-push', start: t - i * 86400000, ende: t - i * 86400000 + min * 60000, t: 1, uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }, { kg: 60, wdh: 8, art: 'n', ok: true }] }] }; } K.zeige('training'); });
     ok(/im Schnitt 1 h 00 min/.test(await p.textContent(k('vorlage-start-push'))), 'Vorlage zeigt die durchschnittliche Dauer');
     await p.click(k('tab-fortschritt')); await p.waitForSelector(k('kalender'));
     const tage = await p.locator('.kal-tag.an').count();
@@ -892,6 +892,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   for (const [breite, schema] of [[360, 'dark'], [390, 'light']]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, schema);
     await p.evaluate(() => { const S = window.__kb.S, T = 864e5, n = Date.now();
+      S.db.einst.aus = ['monat']; // in den ersten sieben Tagen eines Monats stünde sonst der Rückblick statt der Sicherungs-Karte da
       for (let i = 0; i < 7; i++) { const st = n - (40 - i * 5) * T; S.db.trainings['ex' + i] = { id: 'ex' + i, t: st, start: st, ende: st + 3600e3, name: 'Push', uebungen: [{ u: 'bankdruecken', saetze: [{ kg: i < 2 ? 60 + i * 5 : 70, wdh: 8, art: 'n', ok: true }] }] }; } });
     await p.evaluate(() => { localStorage.removeItem('kb-neu-gesehen'); window.__kb.render(); }); // wie jemand, der schon länger dabei ist (3.159)
     ok(/Ziel 3×/.test(await p.textContent(k('wochenziel'))) && /0\/3/.test(await p.textContent(k('woche'))) && await p.locator('.tag-punkt').count() === 7, breite + ' px: Wochenziel-Karte mit Ring und sieben Tagen');
@@ -910,6 +911,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(!(await p.$(k('erholung'))), breite + ' px: ohne Training in den letzten Tagen keine Erholungs-Karte');
     ok(/7 Trainings liegen nur auf diesem Handy/.test(await p.textContent(k('sicherung-karte'))) && (await layout(p)).length === 0, breite + ' px: Erinnerung an eine Sicherung ohne Anmeldung');
     const [sich] = await Promise.all([p.waitForEvent('download'), p.click(k('sicherung-datei'))]);
+    await p.evaluate(() => { delete window.__kb.S.db.einst.aus; });
     ok(/Sicherung/.test(sich.suggestedFilename()) && !(await p.$(k('sicherung-karte'))), breite + ' px: Sicherung als Datei, Karte weg');
     await p.evaluate(() => { const S = window.__kb.S, n = Date.now(); S.db.trainings.er1 = { id: 'er1', t: n, start: n - 3 * 36e5, ende: n - 2 * 36e5, name: 'Beine', uebungen: [{ u: 'kniebeugen', saetze: [1, 2, 3, 4].map(() => ({ kg: 60, wdh: 8, art: 'n', ok: true })) }] }; window.__kb.render(); });
     ok(!!(await p.$(k('erholt-quad'))) && /Tage| h$/.test(await p.textContent(k('erholt-quad'))) && (await layout(p)).length === 0, breite + ' px: Erholung zeigt den vorderen Oberschenkel nach Kniebeugen vor 2 Stunden');
