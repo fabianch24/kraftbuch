@@ -1277,7 +1277,7 @@ for (const art of ["focusin", "input"]) document.addEventListener(art, (e) => {
 function tastWeiter() {
   const el = tastFeld(); if (!el) return;
   const alle = [...document.querySelectorAll(".satz:not(.ok) input.zahl-eingabe")], n = alle[alle.indexOf(el) + 1];
-  if (n) { n.focus(); n.scrollIntoView({ block: "nearest" }); } else el.blur();
+  if (n && rahmenEl) fokusRuhig(n); else if (n) { n.focus(); n.scrollIntoView({ block: "nearest" }); } else el.blur();
 }
 function tastFertig() {
   const el = tastFeld(); if (!el) return;
@@ -1303,7 +1303,7 @@ function jeWdhTeil(uid, ort) {
 function satzHalten(xi, si, tun) {
   const zeile = () => document.querySelector('[data-k="satz-' + xi + "-" + si + '"]'), vor = zeile(), oben = vor && vor.getBoundingClientRect().top;
   tun();
-  const nach = zeile(); if (vor && nach) window.scrollBy(0, nach.getBoundingClientRect().top - oben);
+  const nach = zeile(); if (vor && nach) rollen(nach.getBoundingClientRect().top - oben);
 }
 // Der nächste offene Satz nach diesem: im Supersatz beim Partner, sonst in derselben Übung, dann in den Übungen darunter.
 function satzDanach(xi, si) {
@@ -1336,7 +1336,7 @@ function weiterSichtbar(xi, si) {
         const halt = Math.max(0, r.top - oben); if (dy > halt) dy = fertigMit && z.bottom - halt > frei ? Math.min(dy, z.bottom - frei) : halt;
       }
     }
-    if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: document.documentElement.classList.contains("bewegt") ? "smooth" : "auto" });
+    if (Math.abs(dy) > 2) rollen(dy, document.documentElement.classList.contains("bewegt") ? "smooth" : "auto");
   };
   requestAnimationFrame(() => requestAnimationFrame(ruecken));
   setTimeout(() => { ruecken(); aufraeumen(); }, 700); // Pausenleiste und Tastatur ändern die Höhe noch

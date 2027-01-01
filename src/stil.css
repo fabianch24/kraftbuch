@@ -1367,6 +1367,11 @@ body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !
   .tast-fokus .unten::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 45vh; background: var(--papier); }
   .tast-fokus .unten > .timer { margin-top: 6px; }
   .tast-fokus .seite.im-training { padding-bottom: 60vh; } }
+/* ab 3.271: im Training mit offenem Feld scrollt #app in einem Rahmen über der Tastatur statt der Seite, siehe rahmenAn in 10-kern.js */
+html.rahmen, html.rahmen body { overflow: hidden; }
+html.rahmen #app { position: fixed; left: 0; right: 0; top: var(--vv-top, 0px); height: var(--vv-h, 100%); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+html.rahmen .seite.im-training { min-height: calc(100% + 1px); padding-bottom: calc(max(190px, var(--unten-h, 0px) + 24px) + 20px); } /* immer scrollbar, sonst gibt iOS die Geste an die Seite weiter */
+html.rahmen .unten, html.rahmen .unten * { touch-action: none; } /* wischen auf der Leiste würde sonst doch den Ausschnitt verschieben */
 /* ab 3.111: kompakte Liste zum Verschieben der Übungen per Langdruck */
 .ue-kopf { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .sortier { position: fixed; inset: 0; z-index: 80; overflow-y: auto; overscroll-behavior: contain; touch-action: none; background: color-mix(in srgb, var(--papier) 94%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: calc(env(safe-area-inset-top, 0px) + 14px) 14px calc(env(safe-area-inset-bottom, 0px) + 28px); }

@@ -788,7 +788,9 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => { const K = window.__kb, t = Date.now() - 86400000; for (const [i, min] of [[1, 50], [2, 70]]) { const id = 'dz' + i; K.S.db.trainings[id] = { id, name: 'Push', vorlage: 'start-push', start: t - i * 86400000, ende: t - i * 86400000 + min * 60000, t: 1, uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }, { kg: 60, wdh: 8, art: 'n', ok: true }] }] }; } K.zeige('training'); });
     ok(/im Schnitt 1 h 00 min/.test(await p.textContent(k('vorlage-start-push'))), 'Vorlage zeigt die durchschnittliche Dauer');
     await p.click(k('tab-fortschritt')); await p.waitForSelector(k('kalender'));
+    await p.evaluate(() => { const S = window.__kb.S, t = Date.now() - 1000; S.db.trainings.dzheute = { ...S.db.trainings.dz1, id: 'dzheute', start: t, ende: t + 500 }; window.__kb.render(); }); // am Monatsersten lag sonst kein Training im Monat
     const tage = await p.locator('.kal-tag.an').count();
+    await p.evaluate(() => { delete window.__kb.S.db.trainings.dzheute; });
     ok(tage >= 1 && /Trainingstag/.test(await p.textContent(k('kal-zahl'))), 'Kalender markiert Trainingstage (' + tage + ')');
     await p.click(k('kal-zurueck')); await p.click(k('kal-vor'));
     await p.click(k('fs-muskeln'));
@@ -908,6 +910,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       ok(await p.locator('[data-k="anleitung"] ol li').count() >= 4 && (await layout(p)).length === 0, breite + ' px: ' + id + ' hat eine Anleitung'); }
     await p.evaluate(() => window.__kb.zeige('training'));
     ok(!(await p.$(k('erholung'))), breite + ' px: ohne Training in den letzten Tagen keine Erholungs-Karte');
+    { const m = await p.$(k('monat-zu')); if (m) await m.click(); } // in der ersten Woche des Monats steht dort zuerst der Monatsrückblick
     ok(/7 Trainings liegen nur auf diesem Handy/.test(await p.textContent(k('sicherung-karte'))) && (await layout(p)).length === 0, breite + ' px: Erinnerung an eine Sicherung ohne Anmeldung');
     const [sich] = await Promise.all([p.waitForEvent('download'), p.click(k('sicherung-datei'))]);
     ok(/Sicherung/.test(sich.suggestedFilename()) && !(await p.$(k('sicherung-karte'))), breite + ' px: Sicherung als Datei, Karte weg');
@@ -1755,6 +1758,19 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       ok(Math.abs(m.u - hoch - oben) < 2 && m.f <= m.ob, 'Tastatur: Leisten sitzen am unteren Rand des Sichtbaren, das Feld bleibt darüber ' + JSON.stringify(m));
       await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.offsetTop = 0; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(150);
     }
+    // ab 3.271 (Fabians Aufnahme): mit offener Tastatur scrollt im Training der Rahmen statt der Seite, Kopf und Leiste stehen still, danach steht alles wieder an derselben Stelle
+    { await p.waitForTimeout(1200); const lage = () => p.evaluate(() => { const r = (q) => Math.round(document.querySelector(q).getBoundingClientRect().top), a = document.getElementById('app'), da = document.documentElement.classList.contains('rahmen');
+        return { da, kopf: r('.training-kopf'), leiste: Math.round(document.querySelector('.unten').getBoundingClientRect().bottom), feld: r('[data-k=wdh-1-2]'), seite: Math.round(window.scrollY), innen: da ? Math.round(a.scrollTop) : 0, max: document.documentElement.scrollHeight - innerHeight }; }), gleich = (a, b) => Math.abs(a - b) <= 1;
+      await p.evaluate(() => window.scrollTo(0, 60)); await p.waitForTimeout(700); const vor = await lage();
+      await p.evaluate(() => document.querySelector('[data-k=wdh-1-2]').focus({ preventScroll: true })); const an = await lage();
+      ok(!vor.da && vor.seite === 60 && an.da && !an.seite && an.innen === 60 && an.feld === vor.feld, 'Tastatur im Training: Umschalten verschiebt nichts ' + JSON.stringify([vor, an]));
+      await p.evaluate(() => { window.__vv.height = 500; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(900); const auf = await lage();
+      await p.evaluate(() => document.getElementById('app').scrollBy(0, -50)); await p.waitForTimeout(60); const roll = await lage();
+      ok(!auf.kopf && !roll.kopf && auf.leiste === 500 && roll.leiste === 500 && gleich(roll.feld, auf.feld + 50) && !roll.seite, 'Tastatur im Training: Kopf und Leiste stehen beim Scrollen still ' + JSON.stringify([auf, roll]));
+      await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(1500); const zu = await lage();
+      ok(!zu.da && gleich(zu.seite, Math.min(roll.innen, zu.max)), 'Tastatur im Training: danach normale Seite an derselben Stelle ' + JSON.stringify([roll, zu]));
+      await p.evaluate(() => { document.querySelector('[data-k=wdh-1-2]').focus(); document.querySelector('[data-k=ue-menue-1]').click(); }); ok(!(await lage()).da && !!(await p.$('.dialog')), 'Tastatur im Training: ein Fenster beendet den Rahmen');
+      await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.render(); document.activeElement.blur(); }); await p.waitForTimeout(900); }
     // ab 3.189: beim Übungen-Wählen mit offener Tastatur bleibt „Hinzufügen“ über der Tastatur
     await p.click(k('uebung-dazu')); await p.focus(k('wahl-suche'));
     await p.evaluate(() => { window.__vv.height = 500; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(300);

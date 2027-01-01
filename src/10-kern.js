@@ -507,6 +507,28 @@ function abmelden() { if (FB.auth) FB.au.signOut(FB.auth); }
 // Ab 3.20 (Fabian: „Manchmal bugged die App beim Eintragen, die Tastatur geht nach einem Moment wieder zu“): render() baut alles neu,
 // ein Neuzeichnen im Hintergrund (Abgleich fertig, Pause vorbei) nahm dem Eingabefeld den Fokus. Solange getippt wird, wartet es bis zum Verlassen des Felds.
 function tipptGerade() { const el = document.activeElement; return !!(el && el.closest && el.closest("#app") && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file)$/.test(el.type)))); }
+// ab 3.271 (Fabians Aufnahme vom iPhone: beim Scrollen mit offener Tastatur wanderten „Weiter / Satz fertig“ und der Kopf mit): iOS verschiebt dann nicht die Seite, sondern den Ausschnitt
+// über allem Festen, und meldet das erst hinterher. Nachführen per Skript hinkt darum immer. Im Training scrollt jetzt, solange ein Feld offen ist, #app selbst in einem Rahmen genau so hoch
+// wie der freie Platz (.rahmen in stil.css). Die Seite hat dann nichts zu scrollen, Kopf und Leiste stehen still. Nur iPhone, nur schmal. Scrollen im Training daher immer über seitenRoll/rollen.
+let rahmenEl = null, rahmenRoll = 0, rahmenUhr = 0, rahmenGeht = false, fokusRuhig = (f) => f.focus();
+const textFeld = (el) => !!(el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/^(checkbox|radio|button|submit|range|file|date|time|month|week|datetime-local|color)$/.test(el.type))));
+const trainingsFeld = (el) => textFeld(el) && !!el.closest("#app .im-training");
+function seitenRoll() { return rahmenEl ? rahmenEl.scrollTop : window.scrollY; }
+function rollen(top, behavior) { (rahmenEl || window).scrollBy({ top, behavior: behavior || "auto" }); }
+function rahmenAn() {
+  if (rahmenEl || !rahmenGeht || innerWidth >= 700 || S.dialog) return; const app = document.getElementById("app"), y = window.scrollY;
+  if (!app.rahmenHorcht) { app.rahmenHorcht = true; app.addEventListener("scroll", () => { if (!rahmenEl) return; rahmenRoll = Date.now(); window.dispatchEvent(new Event("rahmenscroll")); }, { passive: true }); }
+  document.documentElement.classList.add("rahmen"); rahmenEl = app; app.scrollTop = y;
+}
+function rahmenAus() { if (!rahmenEl) return; const y = rahmenEl.scrollTop; rahmenEl = null; document.documentElement.classList.remove("rahmen"); window.scrollTo(0, y); }
+// zurück zur normalen Seite: gleich, wenn das Training weg ist oder ein Fenster aufgeht, sonst erst, wenn die Tastatur unten ist und nichts mehr rollt
+function rahmenPruefen() {
+  clearTimeout(rahmenUhr); if (!rahmenEl) return;
+  if (S.dialog || !rahmenEl.querySelector(".im-training")) return rahmenAus();
+  if (trainingsFeld(document.activeElement)) return;
+  if (document.documentElement.classList.contains("tastatur") || window.innerHeight - window.visualViewport.height > 120 || fingerDran() || Date.now() - rahmenRoll < 250) { rahmenUhr = setTimeout(rahmenPruefen, 150); return; }
+  rahmenAus();
+}
 // iPhone-Tastatur (3.20): Dialoge passen sich dem sichtbaren Bereich an, damit das Eingabefeld der KI über der Tastatur bleibt.
 if (typeof window !== "undefined" && window.visualViewport) {
   const vv = window.visualViewport, wurzel = document.documentElement, grob = matchMedia("(pointer: coarse)"); let tastWar = false, tastUhr = 0, zuBis = 0, voll = 0, breit = 0; // voll = Höhe ohne Tastatur, neu nach Drehen
@@ -526,21 +548,23 @@ if (typeof window !== "undefined" && window.visualViewport) {
   const feldZeigen = () => { anpassen(); if (vv.height > voll - 120) return; /* keine Tastatur: nichts verschieben */ const el = document.activeElement, u = document.querySelector("#app .unten"), blatt = el && el.closest && tipptGerade() && el.closest(".dialog");
     if (blatt) { if (wurzel.classList.contains("tast-geht")) return; /* erst, wenn das Fenster steht */ const mehr = el.getBoundingClientRect().bottom + 12 - vv.offsetTop - vv.height; if (mehr > 0 && blatt.scrollHeight > blatt.clientHeight + 1) blatt.scrollBy({ top: mehr, behavior: "smooth" }); return; } // ab 3.267: im Fenster scrollt das Fenster, nicht die Seite
     if (!u || !el || !el.matches || !el.matches(".satz input.zahl-eingabe") || !wurzel.classList.contains("tast-fokus") || !grob.matches) return;
+    if (rahmenEl) { const q = el.getBoundingClientRect(), k = document.querySelector(".training-kopf"), auf = k ? k.getBoundingClientRect().bottom + 8 - q.top : 0; if (auf > 0) return rollen(-auf, "smooth"); }
     const leiste = vv.offsetTop + vv.height - u.offsetHeight; /* ab 3.189: gerechnet statt gemessen, mit „Bewegung reduzieren“ stand die Leiste beim Messen noch an der alten Stelle */
-    const zuviel = el.getBoundingClientRect().bottom + 8 - leiste; if (zuviel > 0) window.scrollBy(0, zuviel); };
+    const zuviel = el.getBoundingClientRect().bottom + 8 - leiste; if (zuviel > 0) rollen(zuviel, rahmenEl ? "smooth" : "auto"); };
   // ab 3.267: iOS schiebt beim Antippen eines Felds die ganze Seite hoch, das Fenster rutschte unter die Uhr und darunter blieb eine Lücke. Bekommt das Feld den Fokus,
   // während es kurz oben steht, lässt iOS das bleiben (ähnlich react-aria). Nur in Fenstern und nur bei einem kurzen Tipp: Wischen, Halten und die Cursor-Stelle bleiben beim System.
-  if (window.CSS && CSS.supports("-webkit-touch-callout", "none") || window.__kb_ios) { let tipp = null;
-    const feldBei = (e) => { const f = e.target.closest && e.target.closest(".dialog textarea, .dialog input"); return f && f !== document.activeElement && !f.disabled && !f.readOnly && !/^(checkbox|radio|button|submit|range|file|date|time|month|week|datetime-local|color)$/.test(f.type) ? f : null; };
-    document.addEventListener("touchstart", (e) => { const t = e.touches[0]; tipp = e.touches.length === 1 && t ? { f: feldBei(e), x: t.clientX, y: t.clientY, t: Date.now() } : null; }, { capture: true, passive: true });
-    document.addEventListener("touchend", (e) => { const a = tipp, t = e.changedTouches[0]; tipp = null; if (!a || !a.f || !t || e.defaultPrevented || feldBei(e) !== a.f || Date.now() - a.t > 400 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 10) return;
-      e.preventDefault(); const f = a.f, st = f.style, war = [st.transform, st.opacity, st.transition];
+  if (window.CSS && CSS.supports("-webkit-touch-callout", "none") || window.__kb_ios) { let tipp = null; rahmenGeht = true;
+    const feldBei = (e) => { const f = e.target.closest && e.target.closest("textarea, input"); return f && f !== document.activeElement && !f.disabled && !f.readOnly && textFeld(f) && (f.closest(".dialog") || (innerWidth < 700 && trainingsFeld(f) && !document.querySelector(".wisch-offen"))) ? f : null; };
+    fokusRuhig = (f) => { if (trainingsFeld(f)) rahmenAn(); const st = f.style, war = [st.transform, st.opacity, st.transition];
       // ab 3.269: nicht mehr 2000 px darüber. War die Seite dahinter gescrollt, holte iOS das Feld von dort und riss Feed und Fenster mit (im Simulator gefilmt). iOS stellt das Feld in die
       // Mitte über der Tastatur; steht es beim Fokus schon dort, bewegt sich nichts. Höhe vom letzten Mal, beim ersten Mal geschätzt.
       const q = f.getBoundingClientRect(), z = zahlFeld(f), mitte = (frei[z] || (voll || vv.height) * (z ? .59 : .54)) / 2;
-      st.transition = "none"; st.opacity = ".1"; st.transform = "translateY(" + Math.round(mitte - (q.top + q.bottom) / 2 + vv.offsetTop) + "px)"; f.focus(); requestAnimationFrame(() => { [st.transform, st.opacity, st.transition] = war; }); }, { capture: true, passive: false }); }
-  document.addEventListener("focusin", () => { if (tipptGerade()) zuBis = 0; setTimeout(feldZeigen, 50); });
-  document.addEventListener("focusout", () => { setTimeout(() => { if (tastWar && !tipptGerade()) { zuBis = Date.now() + 700; setTimeout(anpassen, 720); } anpassen(); }); /* ab 3.267: gleich mit der Tastatur herunter, iOS meldet die neue Höhe erst später */ setTimeout(anpassen, 50); });
+      st.transition = "none"; st.opacity = ".1"; st.transform = "translateY(" + Math.round(mitte - (q.top + q.bottom) / 2 + vv.offsetTop) + "px)"; f.focus(); requestAnimationFrame(() => { [st.transform, st.opacity, st.transition] = war; }); };
+    document.addEventListener("touchstart", (e) => { const t = e.touches[0]; tipp = e.touches.length === 1 && t ? { f: feldBei(e), x: t.clientX, y: t.clientY, t: Date.now() } : null; }, { capture: true, passive: true });
+    document.addEventListener("touchend", (e) => { const a = tipp, t = e.changedTouches[0]; tipp = null; if (!a || !a.f || !t || e.defaultPrevented || feldBei(e) !== a.f || Date.now() - a.t > 400 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 10) return;
+      e.preventDefault(); fokusRuhig(a.f); }, { capture: true, passive: false }); }
+  document.addEventListener("focusin", () => { if (tipptGerade()) zuBis = 0; if (trainingsFeld(document.activeElement)) rahmenAn(); setTimeout(feldZeigen, 50); });
+  document.addEventListener("focusout", () => { if (rahmenEl) { clearTimeout(rahmenUhr); rahmenUhr = setTimeout(rahmenPruefen, 760); } setTimeout(() => { if (tastWar && !tipptGerade()) { zuBis = Date.now() + 700; setTimeout(anpassen, 720); } anpassen(); }); /* ab 3.267: gleich mit der Tastatur herunter, iOS meldet die neue Höhe erst später */ setTimeout(anpassen, 50); });
   vv.addEventListener("resize", () => { feldZeigen(); setTimeout(feldZeigen, 480); }); vv.addEventListener("scroll", anpassen); window.addEventListener("scroll", anpassen, { passive: true }); /* ab 3.110.2 */ feldZeigen();
 }
 // Ab 3.25 (Fabian: „manchmal verschwinden die Kommentare und Posts, bis man wieder auf den Reiter geht“): Safari meldet kein focusout,
@@ -556,7 +580,7 @@ if (typeof document !== "undefined") {
   document.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch" || e.pointerType === "pen") fingerBis = performance.now() + 450; }, { passive: true, capture: true }); // Maus: kein Warten
 }
 let rollBis = 0; // ab 3.146: auch während die Seite nach dem Loslassen noch ausrollt, nicht neu zeichnen (das stoppte den Schwung)
-if (typeof window !== "undefined") window.addEventListener("scroll", () => { const t = performance.now(); if (fingerBis && (t < fingerBis + 1500 || t < rollBis + 100)) rollBis = t + 200; }, { passive: true });
+if (typeof window !== "undefined") for (const art of ["scroll", "rahmenscroll"]) window.addEventListener(art, () => { const t = performance.now(); if (fingerBis && (t < fingerBis + 1500 || t < rollBis + 100)) rollBis = t + 200; }, { passive: true });
 const fingerDran = () => (fingerAuf && performance.now() - fingerAuf < 1500) || performance.now() < fingerBis || performance.now() < rollBis; // performance.now: unabhängig von der Uhrzeit // höchstens 1,5 s, falls ein touchend verloren geht
 function renderLeise() {
   if (fingerDran()) { if (S.renderNachFinger) return; S.renderNachFinger = true;
