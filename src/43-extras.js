@@ -312,12 +312,6 @@ function trainingsZettel(k, wert, setzen, zu, wozu = "Notiz zum Training", beisp
     zu ? h("button", { type: "button", class: "notiz-zu", "data-k": k + "-zu", "aria-label": "Notiz schließen", onclick: zu }, ic("x")) : null,
     h("textarea", { class: "notiz-feld", rows: "3", maxlength: String(max), "data-k": k, "aria-label": wozu, placeholder: beispiel, value: wert || "", oninput: (e) => setzen(e.target.value) }));
 }
-function trainingsNotizAktiv(A) {
-  const offen = S.trNotizAuf != null ? S.trNotizAuf : !!(A.notiz || "").trim();
-  const knopfEl = h("button", { type: "button", class: "text-knopf klein notiz-knopf" + ((A.notiz || "").trim() ? " hat" : "") + (offen ? " an" : ""), "data-k": "tr-notiz-knopf", "aria-pressed": offen ? "true" : "false",
-    onclick: () => { S.trNotizAuf = !offen; render(); if (!offen) setTimeout(() => { const f = document.querySelector('[data-k="tr-notiz"]'); if (f) f.focus(); }); } }, ic("notiz"), h("span", null, "Notiz"));
-  return [knopfEl, offen ? trainingsZettel("tr-notiz", A.notiz, (v) => { A.notiz = v; ls.set("kb-aktiv", A); }, () => { S.trNotizAuf = false; render(); }) : null];
-}
 // ab 3.182 (Wunsch bei Strong und Hevy): feste Notiz je Vorlage (v.notiz, höchstens 300 Zeichen), steht in jedem Training mit ihr oben.
 const vorlageNotiz = (id) => { const v = id && S.db.vorlagen[id]; return v && !v.weg ? (v.notiz || "").trim() : ""; };
 function notizZurVorlage(A) {
@@ -705,7 +699,15 @@ function kalenderTeil(zu) {
     h("p", { class: "mini leise" }, "Dauer der Termine: " + kalenderDauer() + " Minuten (Schnitt deiner letzten Trainings)." + (aktiverPlan() ? " Wählst du so viele Tage wie dein Plan hat (" + aktiverPlan().tage.length + "), heißt jeder Termin wie sein Plantag." : "") + " Ändern sich die Zeiten, die alten Termine im Kalender löschen."));
 }
 
-function kopfKnoepfe(A) { const [notizK, zettel] = trainingsNotizAktiv(A); return [h("div", { class: "kopf-knoepfe" }, mitKnopf(A, "aktiv"), notizK), zettel, notizZurVorlage(A), notizVomLetzten(A)]; } /* ab 3.108 ohne „Satz sagen“ (Fabian will es nicht) */
+function kopfKnoepfe(A) { return [notizZurVorlage(A), notizVomLetzten(A)]; } /* ab 3.275 stehen „Mit wem“ und die Trainingsnotiz im Abschluss-Blatt (Umbau Schritt 4) */
+// Zeilen im Abschluss-Blatt: Mit wem trainiert und Notiz zum Training
+function abschlussZeilen(A) {
+  const mit = mitListe(A), notiz = (A.notiz || "").trim(), offen = S.trNotizAuf != null ? S.trNotizAuf : !!notiz;
+  return h("div", { class: "abschluss-zeilen" },
+    h("button", { type: "button", class: "abschluss-zeile", "data-k": "mit", onclick: () => mitOeffnen("aktiv") }, h("span", { class: "dehn" }, "Mit wem trainiert"), h("span", { class: "leise abschluss-wert", translate: "no" }, mit.length ? mitText(mit) : ""), ic("rechts")),
+    h("button", { type: "button", class: "abschluss-zeile", "data-k": "tr-notiz-knopf", "aria-expanded": offen ? "true" : "false", onclick: () => { S.trNotizAuf = !offen; render(); if (!offen) setTimeout(() => { const f = document.querySelector('[data-k="tr-notiz"]'); if (f) f.focus(); }); } }, h("span", { class: "dehn" }, "Notiz"), h("span", { class: "leise abschluss-wert", translate: "no" }, offen ? "" : notiz.split("\n")[0]), ic("rechts")),
+    offen ? trainingsZettel("tr-notiz", A.notiz, (v) => { A.notiz = v; ls.set("kb-aktiv", A); }, null) : null);
+}
 
 // Gewichtstempo und Zielgewicht (ab 3.59, Vorbild: MacroFactor zeigt das Tempo des geglätteten Gewichts). Tempo = Änderung des Trends über
 // die letzten bis zu 4 Wochen, umgerechnet auf eine Woche (mindestens 14 Tage Abstand). Einordnung nach gängigen Empfehlungen (Helms u. a. 2014:
@@ -1312,8 +1314,13 @@ function weiterSichtbar(xi, si) {
   for (const art of eingaben) window.addEventListener(art, abbruch, { capture: true, passive: true, once: true });
   const ruecken = () => {
     if (finger || S.dialog || !trainingOffen()) return;
-    const el = (k) => document.querySelector('[data-k="' + k + '"]'), hier = el("satz-" + xi + "-" + si), unten = document.querySelector(".unten"); if (!hier || !unten) return;
+    const el = (k) => document.querySelector('[data-k="' + k + '"]'), hier = el("satz-" + xi + "-" + si) || el("ue-" + xi), unten = document.querySelector(".unten"); if (!hier || !unten) return;
     const kopf = document.querySelector(".training-kopf"), oben = (kopf ? Math.max(0, kopf.getBoundingClientRect().bottom) : 0) + 8, frei = unten.getBoundingClientRect().top - 12;
+    if (hier.classList.contains("zu-zeile")) { // ab 3.275: die eben fertige Übung ist eingeklappt, dann steht ihre Zeile oben und darunter die nächste
+      const o = hier.getBoundingClientRect().top, n2 = satzDanach(xi, si), s2 = n2 && el("satz-" + n2.xi + "-" + n2.si);
+      if (o < oben || (s2 && s2.getBoundingClientRect().bottom > frei)) rollen(o - oben, document.documentElement.classList.contains("bewegt") ? "smooth" : "auto");
+      return;
+    }
     const r = hier.getBoundingClientRect(), n = S.aktiv.uebungen[xi] && S.aktiv.uebungen[xi].saetze[si] && S.aktiv.uebungen[xi].saetze[si].ok ? satzDanach(xi, si) : null;
     const ziel = n && el("satz-" + n.xi + "-" + n.si), z = ziel && ziel.getBoundingClientRect();
     let dy = 0;
@@ -1354,7 +1361,7 @@ function importReparatur() {
 // ab 3.111 (Fabian: „Wenn man lange auf eine Übung drückt, sollen alle Übungen klein werden wie bei Strong und man schiebt sie an die Stelle“):
 // Langdruck auf den Kopf einer Übungskarte öffnet eine kompakte Liste (Bild und Name), die gedrückte Übung hängt am Finger, Loslassen übernimmt die Reihenfolge.
 function sortierWarten(e, xi) {
-  if (S.aktiv == null || S.aktiv.uebungen.length < 2 || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button:not(.link):not(.daumen-knopf), input, textarea, a")) return; /* ab 3.265: Langdruck auf dem Bild sortiert weiter */
+  if (S.aktiv == null || S.aktiv.uebungen.length < 2 || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button:not(.link):not(.daumen-knopf):not(.fertig-auf), input, textarea, a")) return; /* ab 3.265: Langdruck auf dem Bild sortiert weiter */
   const x0 = e.clientX, y0 = e.clientY, id = e.pointerId; let fertig = false;
   const weg = () => { fertig = true; clearTimeout(t); document.removeEventListener("pointermove", bew); document.removeEventListener("pointerup", weg); document.removeEventListener("pointercancel", weg); };
   const bew = (ev) => { if (ev.pointerId === id && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 9) weg(); };

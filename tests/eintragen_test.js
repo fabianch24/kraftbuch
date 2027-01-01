@@ -31,7 +31,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
       if (n && (vor.u > vor.frei || vor.o < vor.kopf)) verdeckt.push(xi + '-' + si);
       if (!n) await p.locator(haken).scrollIntoViewIfNeeded();
       await p.tap(haken); n++; await p.waitForTimeout(850);
-      const da = await lage(haken); if (breite >= 360 && da.o < da.kopf - 2) gesprungen.push(xi + '-' + si); // der eben abgehakte Satz bleibt zu sehen
+      const da = await lage(await p.$(haken) ? haken : k('ue-' + xi)); /* ab 3.275: die fertige Übung ist eingeklappt, dann zählt ihre Zeile */ if (breite >= 360 && da.o < da.kopf - 2) gesprungen.push(xi + '-' + si); // der eben abgehakte Satz bleibt zu sehen
       if (reserve && await p.$(k('rir-' + xi + '-' + si + '-2'))) { await p.tap(k('rir-' + xi + '-' + si + '-2')); await p.waitForTimeout(850); }
     }
     ok(n >= 9 && !verdeckt.length, wo + ': ' + n + ' Sätze nacheinander abgehakt, ohne zu wischen' + (verdeckt.length ? ' (verdeckt: ' + verdeckt.join(', ') + ')' : ''));
