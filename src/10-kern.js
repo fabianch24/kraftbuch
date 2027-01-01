@@ -549,7 +549,7 @@ if (typeof window !== "undefined" && window.visualViewport) {
     if (blatt) { if (wurzel.classList.contains("tast-geht")) return; /* erst, wenn das Fenster steht */ const mehr = el.getBoundingClientRect().bottom + 12 - vv.offsetTop - vv.height; if (mehr > 0 && blatt.scrollHeight > blatt.clientHeight + 1) blatt.scrollBy({ top: mehr, behavior: "smooth" }); return; } // ab 3.267: im Fenster scrollt das Fenster, nicht die Seite
     if (!u || !el || !el.matches || !el.matches(".satz input.zahl-eingabe") || !wurzel.classList.contains("tast-fokus") || !grob.matches) return;
     if (rahmenEl) { const q = el.getBoundingClientRect(), k = document.querySelector(".training-kopf"), auf = k ? k.getBoundingClientRect().bottom + 8 - q.top : 0; if (auf > 0) return rollen(-auf, "smooth"); }
-    const leiste = rahmenEl && !wurzel.classList.contains("tast-geht") ? u.getBoundingClientRect().top /* im Rahmen messen: iOS rechnet den verschobenen Ausschnitt dort anders, das Feld lag sonst 9 Punkte zu tief, halb unter der Pause */ : vv.offsetTop + vv.height - u.offsetHeight; /* ab 3.189: gerechnet statt gemessen, mit „Bewegung reduzieren“ stand die Leiste beim Messen noch an der alten Stelle */
+    const leiste = (rahmenEl ? rahmenEl.getBoundingClientRect().top : vv.offsetTop) + vv.height - u.offsetHeight; /* im Rahmen ab dessen Oberkante: iOS verschiebt dort die Seite, die Zahlen von visualViewport passen dann nicht zu den gemessenen */ /* ab 3.189: gerechnet statt gemessen, mit „Bewegung reduzieren“ stand die Leiste beim Messen noch an der alten Stelle */
     const zuviel = el.getBoundingClientRect().bottom + 8 - leiste; if (zuviel > 0) rollen(zuviel, rahmenEl ? "smooth" : "auto"); };
   // ab 3.267: iOS schiebt beim Antippen eines Felds die ganze Seite hoch, das Fenster rutschte unter die Uhr und darunter blieb eine Lücke. Bekommt das Feld den Fokus,
   // während es kurz oben steht, lässt iOS das bleiben (ähnlich react-aria). Nur in Fenstern und nur bei einem kurzen Tipp: Wischen, Halten und die Cursor-Stelle bleiben beim System.
@@ -558,8 +558,9 @@ if (typeof window !== "undefined" && window.visualViewport) {
     fokusRuhig = (f) => { if (trainingsFeld(f)) rahmenAn(); const st = f.style, war = [st.transform, st.opacity, st.transition];
       // ab 3.269: nicht mehr 2000 px darüber. War die Seite dahinter gescrollt, holte iOS das Feld von dort und riss Feed und Fenster mit (im Simulator gefilmt). iOS stellt das Feld in die
       // Mitte über der Tastatur; steht es beim Fokus schon dort, bewegt sich nichts. Höhe vom letzten Mal, beim ersten Mal geschätzt.
-      const q = f.getBoundingClientRect(), z = zahlFeld(f), mitte = (frei[z] || (voll || vv.height) * (z ? .59 : .54)) / 2;
-      st.transition = "none"; st.opacity = ".1"; st.transform = "translateY(" + Math.round(mitte - (q.top + q.bottom) / 2 + vv.offsetTop) + "px)"; f.focus(); requestAnimationFrame(() => { [st.transform, st.opacity, st.transition] = war; }); };
+      const q = f.getBoundingClientRect(), z = zahlFeld(f), mitte = (frei[z] || (voll || vv.height) * (z ? .57 : .54)) / 2;
+      st.transition = "none"; st.opacity = ".1"; st.transform = "translateY(" + Math.round(mitte - (q.top + q.bottom) / 2 + (rahmenEl ? rahmenEl.getBoundingClientRect().top : vv.offsetTop)) + "px)"; f.focus();
+      requestAnimationFrame(() => { [st.transform, st.opacity, st.transition] = war; if (rahmenEl) feldZeigen(); /* erst jetzt steht das Feld an seinem echten Platz */ }); };
     document.addEventListener("touchstart", (e) => { const t = e.touches[0]; tipp = e.touches.length === 1 && t ? { f: feldBei(e), x: t.clientX, y: t.clientY, t: Date.now() } : null; }, { capture: true, passive: true });
     document.addEventListener("touchend", (e) => { const a = tipp, t = e.changedTouches[0]; tipp = null; if (!a || !a.f || !t || e.defaultPrevented || feldBei(e) !== a.f || Date.now() - a.t > 400 || Math.hypot(t.clientX - a.x, t.clientY - a.y) > 10) return;
       e.preventDefault(); fokusRuhig(a.f); }, { capture: true, passive: false }); }
