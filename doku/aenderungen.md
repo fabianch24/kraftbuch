@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.271.0 (01.01.2027): Training steht beim Scrollen still, Ring über der Startseite weg
+- Fabians Aufnahme vom iPhone: Mit offener Tastatur wanderten „Weiter / Satz fertig“ und der Kopf beim Scrollen mit. iOS verschiebt dann den Ausschnitt samt allem Festen und meldet es zu spät. Im Training scrollt darum bei offenem Feld nur die Liste in einem Rahmen (`rahmenAn`, src/10-kern.js).
+- Fehler seit 3.260: War das Wochenziel oder das Eiweißziel erreicht, lag der Ring im klassischen Design über der ganzen Seite, weil die Klasse `voll` auch die große Uhr meint. Heißt jetzt `geschafft`.
+- Zwei Tests scheiterten in der ersten Woche eines Monats.
+
 ## 3.269.0 (31.12.2026): Tastatur, vierter Teil
 Im Simulator mit heller, gescrollter Seite gefilmt (Kommentare, KI, Suche, kg-Feld): 3.267.0 riss beim Antippen den Feed fast ganz nach oben, das Fenster verschwand dabei kurz.
 - Fenster und Feed bleiben beim Aufgehen der Tastatur stehen (1 px statt 1400 px).

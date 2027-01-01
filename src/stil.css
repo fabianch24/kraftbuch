@@ -1035,7 +1035,7 @@ h2.abschnitt:has(+ .post-raster), h2.abschnitt:has(+ [data-k=raster-leer]) { mar
 .ziel-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ring-spur { fill: none; stroke: var(--blatt-2); stroke-width: 7; }
 .ring-wert { fill: none; stroke: var(--blau); stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray .5s ease; }
-.ziel-ring.voll .ring-wert { stroke: #1f9d55; }
+.ziel-ring.geschafft .ring-wert { stroke: #1f9d55; }
 .ring-zahl { position: relative; font-size: .8125rem; color: var(--leise); }
 .ring-zahl b { font-size: 1.375rem; color: var(--tinte); font-weight: 650; }
 .text-knopf.ziel-knopf { min-height: 28px; padding: 2px 8px; margin: -4px -6px -4px 0; font-size: .8125rem; }

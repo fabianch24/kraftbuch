@@ -18,6 +18,7 @@ async function seite(b, breite, modus) {
     S.db.vorlagen.a = { id: 'a', name: 'Ganzkörper A', t: 1, plan: 'p', uebungen: ue }; S.db.vorlagen.b = { id: 'b', name: 'Oberkörper mit einem langen Namen', t: 1, plan: 'p', uebungen: ue };
     S.db.plan = { id: 'p', name: 'Plan', t: 1, tage: ['a', 'b'], naechster: 0 };
     for (let i = 1; i < 5; i++) { const start = Date.now() - i * 2 * 864e5; S.db.trainings['t' + i] = { id: 't' + i, t: 1, name: 'Probe', start, ende: start + 36e5, uebungen: ue.map((x) => ({ u: x.u, saetze: [0, 1, 2].map(() => ({ kg: 40, wdh: 9, ok: true })) })) }; }
+    for (let i = 0; i < 4; i++) S.db.trainings['h' + i] = { ...S.db.trainings.t1, id: 'h' + i, start: Date.now() - 6e4 - i * 1e3, ende: Date.now() - 3e4 }; // Wochenziel immer erreicht: bis 3.269 lag der Ring dann über der ganzen Startseite (Klasse „voll“ doppelt vergeben)
     K.zeige('mehr', { teil: 'aussehen' }); });
   return p;
 }
@@ -32,6 +33,7 @@ const zuBreit = (p) => p.evaluate(() => document.documentElement.scrollWidth - i
       await p.click(k('design-' + d)); const breit = [await zuBreit(p)];
       ok(await p.getAttribute(k('design-' + d), 'aria-pressed') === 'true' && await p.locator('.farb-wahl [aria-pressed="true"]').count() === 1, wo + d + ': gewählt, genau eine Farbe markiert');
       await p.waitForTimeout(150); await p.evaluate(() => window.__kb.zeige('training')); await p.waitForSelector(k('naechstes-start'));
+      { const r = await p.evaluate(() => { const e = document.querySelector('.ziel-ring'), q = e && e.getBoundingClientRect(); return e ? [e.classList.contains('geschafft'), Math.round(q.width)] : null; }); if (d === 'klassisch' || r) ok(r && r[0] && r[1] < 120, wo + d + ': Wochenziel erreicht, der Ring bleibt klein ' + JSON.stringify(r)); }
       if (SCHRIFT[d]) { await p.evaluate(() => document.fonts.ready); ok((await p.evaluate(() => getComputedStyle(document.body).fontFamily)).includes(SCHRIFT[d]) && await p.evaluate((s) => [...document.fonts].some((f) => f.family.replace(/"/g, '') === s && f.status === 'loaded'), SCHRIFT[d]), wo + d + ': eigene Schrift ist geladen'); }
       for (const x of ['naechstes', 'plan-ansehen', 'naechstes-wann', 'wochenziel', 'start-leer']) if (await p.locator(k(x)).count() !== 1) ok(false, wo + d + ': ' + x + ' fehlt oder ist doppelt');
       titel.push(await p.evaluate(() => getComputedStyle(document.querySelector('[data-k="naechstes-start"]')).borderRadius + getComputedStyle(document.body).fontFamily)); breit.push(await zuBreit(p));
