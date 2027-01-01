@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.277.0 Erster Start (Umbau Schritt 6)
+- Ohne Training und Plan: ein Satz, „Plan erstellen“, „Ohne Plan starten“ und unten „Ich habe schon Daten“ (Strong oder Hevy, Link, Anmelden).
+- Vorlagen, Essen, Mobility und Hinweise kommen erst mit dem ersten Training. Eigene Vorlagen, eingetragene Mahlzeiten und auf dem iPhone „Aufs Handy holen“ bleiben als Zeile erreichbar.
+
 ## 3.276.0 Neue Startseite (Umbau Schritt 5)
 - Eine Aufgabe pro Bildschirm: die Woche als eine Zeile (Antippen öffnet das Wochenziel), das nächste Training mit „Starten“, darunter „Heute anders“ und „Leeres Training“.
 - „Heute anders“ bündelt kürzer trainieren, Vorschlag für heute und andere Plantage.

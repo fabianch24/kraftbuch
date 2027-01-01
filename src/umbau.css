@@ -138,3 +138,9 @@
 :root[data-design="edel"] .woche-bild .woche-knopf .ring-box svg { width: 92px; height: 92px; }
 :root[data-design="edel"] .woche-bild .woche-knopf .ring-zahl { font-size: 1rem; }
 :root[data-design="edel"] .woche-bild .woche-knopf .ring-zahl b { font-size: 1.5rem; }
+
+/* Schritt 6 (ab 3.277): Erster Start */
+.einstieg { display: flex; flex-direction: column; gap: 24px; min-height: calc(100vh - 220px); min-height: calc(100dvh - 220px); }
+.einstieg-mitte { display: flex; flex-direction: column; gap: 8px; margin: auto 0; width: 100%; }
+.einstieg-satz { font-size: 1.375rem; line-height: 1.35; font-weight: 700; text-align: center; margin: 0 0 16px; text-wrap: balance; }
+.einstieg-mitte .knopf { min-height: 52px; }

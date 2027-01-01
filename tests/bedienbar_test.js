@@ -11,7 +11,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   const seite = async (breite, hoehe) => {
     const ctx = await b.newContext({ viewport: { width: breite, height: hoehe }, hasTouch: true, locale: 'de-DE', serviceWorkers: 'block', reducedMotion: 'reduce' });
     await ctx.addInitScript(() => { window.__kb_test = true; }); await ctx.route(/\/firebase\//, (r) => r.abort());
-    const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => fehler.push(e.message)); await p.goto('http://localhost:' + server.address().port + '/'); await p.waitForFunction(() => window.__kb && window.__kb.zeige); await p.click('[data-k="vorlagen-auf"]'); // ab 3.200 beim ersten Öffnen eingeklappt
+    const p = await ctx.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', (e) => fehler.push(e.message)); await p.goto('http://localhost:' + server.address().port + '/'); await p.waitForFunction(() => window.__kb && window.__kb.zeige); await p.evaluate(() => window.__kb.zeige('vorlagen')); // ab 3.200 beim ersten Öffnen eingeklappt
    
     return p; };
   const p = await seite(390, 844);
@@ -55,12 +55,12 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(await gr() > vorher * 1.4, 'Schrift wächst mit der Schriftgröße des Browsers (' + vorher + ' → ' + await gr() + ' px)');
 
   // Sehr schmal (stark vergrößerte Anzeige)
-  const q = await seite(260, 560); await q.click(k('vorlage-start-start-push'));
+  const q = await seite(260, 560); await q.evaluate(() => window.__kb.zeige('vorlagen')); await q.click(k('vorlage-start-start-push'));
   await q.fill(k('kg-0-0'), '60'); await q.fill(k('wdh-0-0'), '8'); await q.evaluate(() => { document.activeElement.blur(); document.querySelector('[data-k="ok-0-0"]').click(); });
   const ueber = await q.evaluate(() => { const r = [...document.querySelectorAll('.timer > button, .timer > .dehn')].map((e) => e.getBoundingClientRect());
     return r.some((a, i) => r.some((c, j) => j > i && a.left < c.right - 1 && c.left < a.right - 1 && a.top < c.bottom - 1 && c.top < a.bottom - 1)); });
   ok(!ueber, 'Pausenleiste überlappt bei 260 px nicht');
-  const flach = await seite(640, 360); await flach.click(k('vorlage-start-start-push'));
+  const flach = await seite(640, 360); await flach.evaluate(() => window.__kb.zeige('vorlagen')); await flach.click(k('vorlage-start-start-push'));
   ok(await flach.evaluate(() => getComputedStyle(document.querySelector('.training-kopf')).position === 'static'), 'Bei sehr niedriger Höhe scrollt der Trainingskopf mit');
 
   ok(!fehler.length, 'Keine Fehler in der Seite ' + fehler.slice(0, 3).join(' | '));

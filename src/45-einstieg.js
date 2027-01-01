@@ -72,19 +72,29 @@ function gewichtFehlt(xi, si) {
 const englischKnopf = () => ((S.db.einst.sprache || "de") === "de" && !/^de\b/i.test(navigator.language || "de")
   ? h("button", { type: "button", class: "text-knopf links", "data-k": "start-englisch", translate: "no", lang: "en", onclick: () => { document.documentElement.lang = "en"; S.db.einst.sprache = "en"; S.db.einst.t = jetzt(); sichern(); render(); } }, "Show in English") : null);
 
-// Startseite, solange es weder Training noch Plan gibt: eine Frage, ein klarer Hauptknopf, die anderen Wege als Zeilen
+// Startseite, solange es weder Training noch Plan gibt: ein Satz, ein klarer Hauptknopf, ein ruhiger zweiter Weg.
+// ab 3.277 (Umbau Schritt 6, Fable): ohne Kasten, die Wege für Leute mit Daten stecken hinter „Ich habe schon Daten“.
 const ganzNeu = () => !trainingsNeu().length && !aktiverPlan();
+const unterZeile = (k, text, klick) => h("button", { type: "button", class: "gr-zeile", "data-k": k, onclick: klick }, h("span", { class: "dehn" }, text), ic("rechts"));
 function einstiegKarte() {
-  const zeile = (k, titel, text, klick) => h("button", { type: "button", class: "zeile einst-zeile", "data-k": k, onclick: klick },
-    h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, titel), h("span", { class: "klein leise" }, text)), ic("rechts"));
-  return h("section", { class: "karte stapel einstieg", "data-k": "einstieg" }, h("h2", null, "Womit willst du anfangen?"),
-    h("p", { class: "leise" }, "Trag deine Sätze ein, das Kraftbuch sagt dir, wann du steigern kannst. Ein Plan braucht nur zwei Fragen und keine Anmeldung."),
-    englischKnopf(),
-    knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "haupt breit"),
-    h("div", { class: "einstieg-wege" },
-      zeile("start-leer", "Leeres Training starten", "Übungen selbst wählen", () => starteTraining(null)),
-      zeile("einstieg-import", "Von Strong oder Hevy wechseln", "Deine bisherigen Trainings kommen mit", () => { zeige("mehr", { teil: "daten" }); const z = document.querySelector('[data-k="import-csv"]'); if (z) z.scrollIntoView({ block: "center" }); }),
-      zeile("einstieg-link", "Ich habe einen Link bekommen", "Plan oder Vorlage übernehmen", teilenEinfuegen),
-      ichVorab() ? null : zeile("einstieg-anmelden", "Ich habe schon ein Konto", "Anmelden holt deine Trainings zurück", () => zeige("profil"))));
+  return h("section", { class: "einstieg", "data-k": "einstieg" },
+    h("div", { class: "einstieg-mitte" }, h("p", { class: "einstieg-satz" }, "Trag deine Sätze ein. Das Kraftbuch sagt dir, wann du steigern kannst."),
+      S.aktiv ? knopf("Weiter trainieren", trainingOeffnen, "weiter-training", "haupt breit") : knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "haupt breit"),
+      S.aktiv ? null : knopf("Ohne Plan starten", () => starteTraining(null), "start-leer", "zweit breit"),
+      laufStartKnopf(), englischKnopf()),
+    h("div", { class: "gruppe einstieg-unten" },
+      // wer schon eigene Vorlagen oder Mahlzeiten hat, kommt auch ohne Training heran
+      lebend(S.db.vorlagen).some((v) => !v.id.startsWith("start-")) ? unterZeile("vorlagen-auf", "Vorlagen", () => zeige("vorlagen")) : null,
+      mahlzeiten().length ? h("div", { "data-k": "essen-heute" }, unterZeile("essen-tagebuch", mahlzeiten().some((e) => new Date(e.zeit).toDateString() === new Date(jetzt()).toDateString()) ? "Essen" : "Essen · heute noch nichts", () => zeige("essen"))) : null,
+      handyKarte() ? unterZeile("einstieg-handy", "Aufs Handy holen", () => { S.dialog = { art: "karte", was: "handy" }; render(); }) : null, // auf dem iPhone wichtig, bevor Daten im Browser liegen
+      unterZeile("einstieg-daten", "Ich habe schon Daten", () => { S.dialog = { art: "daten" }; render(); })));
+}
+function datenTeil(zu) {
+  const dann = (tun) => () => { S.dialog = null; render(); tun(); };
+  return [h("h2", null, "Ich habe schon Daten"), h("div", { class: "gruppe" },
+    unterZeile("einstieg-import", "Von Strong oder Hevy", dann(() => { zeige("mehr", { teil: "daten" }); const z = document.querySelector('[data-k="import-csv"]'); if (z) z.scrollIntoView({ block: "center" }); })),
+    unterZeile("einstieg-link", "Link bekommen", dann(teilenEinfuegen)),
+    ichVorab() ? null : unterZeile("einstieg-anmelden", "Anmelden", dann(() => zeige("profil")))),
+    knopf("Schließen", zu, "daten-zu", "zweit breit")];
 }
 Object.assign(window.__kb, { startGewicht, erstesMal, passtDaheim, ersatzListe }); // für die Tests (40-start.js läuft vor dieser Datei)
