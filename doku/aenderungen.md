@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.278.0 Kein schwebender KI-Knopf (Umbau Schritt 7)
+- Der runde Punkt unten rechts ist weg. „Fragen“ sitzt als Symbol oben rechts auf Training, Fortschritt, Freunde und Übungen.
+- Auf der Übungsseite steht „KI fragen“ im „…“-Menü (wie schon im laufenden Training).
+
 ## 3.277.0 Erster Start (Umbau Schritt 6)
 - Ohne Training und Plan: ein Satz, „Plan erstellen“, „Ohne Plan starten“ und unten „Ich habe schon Daten“ (Strong oder Hevy, Link, Anmelden).
 - Vorlagen, Essen, Mobility und Hinweise kommen erst mit dem ersten Training. Eigene Vorlagen, eingetragene Mahlzeiten und auf dem iPhone „Aufs Handy holen“ bleiben als Zeile erreichbar.

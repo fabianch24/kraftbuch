@@ -585,13 +585,6 @@ button.kal-tag { cursor: pointer; }
 .komm-text { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .komm-eingabe { align-items: flex-end; } .komm-feld { flex: 1; min-width: 0; min-height: 44px; }
 
-/* KI als kleiner runder Punkt unten rechts über der Reiterleiste (ab 3.19), öffnet „Frag die Studien“ als Blatt */
-.ki-punkt { position: absolute; right: max(var(--rand-r), calc((100% - 560px) / 2)); bottom: calc(100% + 10px); width: 52px; height: 52px; border-radius: 50%; border: 1px solid var(--glas-rand);
-  display: grid; place-items: center; color: var(--auf-blau); background: linear-gradient(140deg, var(--blau), color-mix(in srgb, var(--blau) 55%, #8b5cf6));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 10px 26px -6px color-mix(in srgb, var(--blau) 70%, transparent); transition: transform .18s cubic-bezier(.3, 1.5, .5, 1); }
-.ki-punkt .ic { width: 25px; height: 25px; }
-.ki-punkt:active { transform: scale(.88); }
-.bewegt .unten.rein .ki-punkt { animation: tipp .5s cubic-bezier(.3, 1.6, .5, 1); }
 /* KI als Chat-Popout (3.20, ab 3.21 wieder kleiner: Fabian „soll weiterhin nur ein Popout sein und nicht das ganze Fenster einnehmen“).
    Schwebt unten (auf großen Bildschirmen unten rechts), der Verlauf scrollt, die Eingabe bleibt unten über der Tastatur. */
 .dialog-hg.ki-hg { background: rgba(4, 8, 24, .22); padding: 0 10px calc(10px + env(safe-area-inset-bottom)); }
@@ -724,9 +717,6 @@ h3 { font-weight: 650; }
 .tabs button { font-size: .6875rem; font-weight: 550; gap: 3px; }
 .tabs button[aria-current="page"] { background: none; color: var(--blau); font-weight: 650; }
 .tabs button .ic { width: 24px; height: 24px; stroke-width: 1.8; }
-.ki-punkt { width: 48px; height: 48px; border: 0; background: var(--tinte); color: var(--blau); bottom: calc(100% + 12px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, .2); }
-.ki-punkt .ic { width: 22px; height: 22px; stroke-width: 1.8; }
 
 /* ===== ab 3.25: ruhigere Bewegung und Schrift (Leitlinien aus „unslop“), Reiter Freunde wie Instagram, KI-Popout auf dem Handy mittig ===== */
 /* Schrift: höchstens 650 für Überschriften, sonst 600 */
@@ -735,13 +725,12 @@ h1 { font-weight: 650; } h2, h3 { font-weight: 600; } strong, b { font-weight: 6
 /* ohne „both“: bleibt die Animation auf dem iPhone stehen (Seite im Hintergrund), ist der Inhalt trotzdem sichtbar */
 .bewegt .seite.rein > * { animation: rein .2s cubic-bezier(.2, .8, .2, 1) none; animation-delay: 0s !important; }
 @keyframes rein { from { opacity: 0; transform: translateY(6px); } }
-.bewegt .unten.rein .tabs [aria-current="page"] .ic, .bewegt .unten.rein .ki-punkt, .bewegt .satz.frisch .haken { animation: none; }
+.bewegt .unten.rein .tabs [aria-current="page"] .ic, .bewegt .satz.frisch .haken { animation: none; }
 .bewegt .satz.frisch .rekord-marke, .bewegt .satz.frisch .reserve { animation: sanft .2s cubic-bezier(.2, .8, .2, 1); }
 @keyframes sanft { from { opacity: 0; } }
 .bewegt .dialog-hg.neu .dialog { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 .bewegt .timer.neu, .bewegt .hinweis.neu { animation-duration: .22s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
 .punkt { animation: none; }
-.ki-punkt { transition: transform .15s cubic-bezier(.2, .8, .2, 1); } .ki-punkt:active { transform: scale(.94); }
 .chips button:not(:disabled):active, .segment button:not(:disabled):active, .haken:not(:disabled):active, .reserve-knoepfe button:active { transform: scale(.97); }
 
 /* Einheitliche Profilbilder: ruhige Fläche statt Farbverlauf */
@@ -1310,8 +1299,6 @@ label.knopf { text-align: center; justify-content: center; }
 /* ab 3.100 Drei-Punkte-Menü der Übung gut sichtbar (war im Dunkeln kaum zu sehen) */
 [data-k^="ue-menue-"] svg { stroke-width: 3.4; width: 24px; height: 24px; }
 /* ab 3.102 KI-Punkt weicht beim Runterscrollen aus */
-.ki-punkt { transition: opacity .2s ease, transform .2s cubic-bezier(.2, .8, .2, 1); }
-.ki-weg .ki-punkt { opacity: 0; transform: scale(.6); pointer-events: none; }
 [data-k="essen-vorschau"] { max-height: 260px; width: 100%; object-fit: cover; } /* ab 3.102 hohes Handyfoto drückt den KI-Knopf nicht mehr aus dem Bild */
 /* ab 3.105 alle 7 Farben in einer Reihe, auch auf 360 px */
 .farb-wahl { display: grid; grid-template-columns: repeat(7, minmax(0, 40px)); justify-content: space-between; gap: 6px; }
@@ -1326,7 +1313,7 @@ label.knopf { text-align: center; justify-content: center; }
 .tastatur .unten { top: calc(var(--vv-top, 0px) + var(--vv-h, 100%)); bottom: auto; transform: translateY(-100%); animation: none; background: var(--papier); }
 .tastatur .unten::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 45vh; background: var(--papier); }
 .tastatur .unten > .timer { margin-top: 6px; }
-.tastatur .unten .tabs, .tastatur .unten .ki-punkt, .tastatur .unten .laeuft { display: none; }
+.tastatur .unten .tabs, .tastatur .unten .laeuft { display: none; }
 /* ab 3.189: Fenster mit Eingabefeld enden über der Tastatur (ab 700 px Breite schweben sie, dort bleibt es dabei) */
 @media (min-width: 700px) {
   .tastatur .dialog-hg:not(.ki-hg) { top: var(--vv-top, 0px); bottom: auto; height: var(--vv-h, 100%); }
@@ -1363,7 +1350,7 @@ label.knopf { text-align: center; justify-content: center; }
 /* ab 3.110.1 (Fabian: Datumszeile oben verschwommen): Streifen unter der Statusleiste nie mit Weichzeichner, Inhalt beginnt sicher darunter */
 body::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .seite { padding-top: max(14px, calc(env(safe-area-inset-top, 0px) + 12px)); }
-@media (pointer: coarse) { .tast-fokus .unten .tabs, .tast-fokus .unten .ki-punkt, .tast-fokus .unten .laeuft { display: none; }
+@media (pointer: coarse) { .tast-fokus .unten .tabs, .tast-fokus .unten .laeuft { display: none; }
   .tast-fokus .unten { top: calc(var(--vv-top, 0px) + var(--vv-h, 100%)); bottom: auto; transform: translateY(-100%); animation: none; background: var(--papier); }
   .tast-fokus .unten::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 45vh; background: var(--papier); }
   .tast-fokus .unten > .timer { margin-top: 6px; }
@@ -1495,7 +1482,6 @@ html.rahmen .unten, html.rahmen .unten * { touch-action: none; } /* wischen auf 
    KI-Knopf auf breiten Schirmen neben statt über dem Inhalt */
 @media (max-width: 480px) { .vorlage-werte { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 359px) { .satz-nr.wort { font-size: .625rem !important; } .satz { grid-template-columns: 28px minmax(0, 1fr) 60px 46px 44px; gap: 4px; } .vorher { font-size: .75rem; padding-inline: 0; } .vorlage-werte .pause-wahl { padding: 0 2px; font-size: .875rem; } }
-@media (min-width: 820px) { .ki-punkt { right: calc((100% - 680px) / 2 - 56px); } }
 [data-k="anmelde-datenschutz"] { padding: 6px 0; }
 .vergleich-diff.plus { color: var(--gruen); }
 @media (prefers-color-scheme: dark) { :root:not([data-modus="hell"]) .niveau-stufe.s3 { color: color-mix(in srgb, var(--blau) 65%, #fff); } }
@@ -1588,7 +1574,6 @@ main.seite:focus, .dialog:focus { outline: none; }
   .tabs button[aria-current="page"] { background: var(--tab-pille); }
   @media (hover: hover) { .tabs button:hover:not([aria-current="page"]) { background: var(--blatt-2); } }
   .unten > .laeuft, .unten > .timer { margin-bottom: 14px; }
-  .ki-punkt { right: 24px; bottom: calc(100% + 20px); }
   .hinweis { left: calc(50% + var(--leiste) / 2); }
   .seite { padding-top: 24px; }
   .seite.weit { max-width: 1240px; width: 100%; }

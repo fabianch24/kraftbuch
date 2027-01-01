@@ -45,10 +45,6 @@ function scrollZu(y) {
 if (typeof window !== "undefined") {
   let uhrPos = 0;
   for (const art of ["scroll", "rahmenscroll"]) window.addEventListener(art, () => { clearTimeout(uhrPos); uhrPos = setTimeout(posMerken, 250); }, { passive: true });
-  // ab 3.102 (Fabians Screenshot: der KI-Punkt lag über „Starten“): beim Runterscrollen weg, beim Hochscrollen, oben und am Seitenende wieder da
-  let kiY = 0;
-  window.addEventListener("scroll", () => { const y = scrollY, w = document.documentElement, unten = innerHeight + y >= w.scrollHeight - 40;
-    if (y <= 80 || unten || y < kiY - 6) w.classList.remove("ki-weg"); else if (y > kiY + 6) w.classList.add("ki-weg"); kiY = y; }, { passive: true });
   for (const t of ["touchstart", "wheel"]) window.addEventListener(t, () => { S.scrollZiel = null; }, { passive: true }); // eigenes Scrollen beendet das Nachscrollen
   window.addEventListener("pagehide", posMerken);
 }
@@ -289,8 +285,6 @@ function zeichnen() {
       !voll && mitRueck ? meldung : null, /* ab 3.88; ab 3.220 unten über den Leisten, oben lag er auf „Beenden“ */
       S.aktiv && !imTraining ? miniLeiste() : null,
       imTraining ? tl : null, // ab 3.272: die Pause steht nur im Training, sonst zeigt sie die Mini-Leiste
-      // KI als kleiner runder Punkt unten rechts (ab 3.19, Fabian: „wie bei der KI von Mediamarkt als Icon“), nicht während des Trainings
-      imTraining || (S.ansicht === "laufen" && S.laufAuf) || S.ansicht === "plan" /* ab 3.152: dort steht unten „Plan übernehmen“ */ || (S.ansicht === "vorlage" && breit()) /* ab 3.207: verdeckte die Sammlung */ || (S.ansicht === "training" && ganzNeu()) /* ab 3.164: verdeckte beim ersten Öffnen „Bearbeiten“ */ ? null : h("button", { type: "button", class: "ki-punkt", "data-k": "ki-punkt", "aria-label": "Frag die Studien (KI)", onclick: () => { S.dialog = { art: "ki" }; render(); setTimeout(() => { const f = document.querySelector("[data-k=studien-frage]"); if (f && matchMedia("(pointer: fine)").matches) f.focus(); }); } }, ic("funken")),
       imTraining ? null : h("nav", { class: "tabs", "aria-label": "Bereiche" }, tabs.map(([id, name, icon]) => h("button", { type: "button", "data-k": "tab-" + id, "aria-current": aktivTab === id ? "page" : null, onclick: () => reiterTippen(id, aktivTab), ...haltenReiter(id) },
         id === "profil" ? profilBildKlein() : ic(icon), h("span", null, name)))),
       imTraining ? tastLeiste() : null),
@@ -352,6 +346,13 @@ function timerLeiste() {
 /* Start: Vorlagen und leeres Training */
 // ab 3.276 (Umbau Schritt 5, Fable): eine Aufgabe pro Bildschirm. Oben Woche und nächstes Training, darunter zwei ruhige Knöpfe und die Liste „Mehr“.
 // Was früher als Karte unter dem Startknopf stand, ist jetzt eine Zeile, die die Karte als Blatt öffnet.
+// ab 3.278 (Umbau Schritt 7): „Frag die Studien“ hat einen festen Platz statt des schwebenden Punkts: oben rechts auf den vier Hauptseiten und in den „…“-Menüs
+function kiOeffnen() {
+  S.dialog = { art: "ki" }; render();
+  setTimeout(() => { const f = document.querySelector("[data-k=studien-frage]"); if (f && matchMedia("(pointer: fine)").matches) f.focus(); });
+}
+function fragenKnopf() { return h("button", { type: "button", class: "symbol-knopf fragen", "data-k": "fragen", "aria-label": "Frag die Studien (KI)", title: "Fragen", onclick: kiOeffnen }, ic("funken")); }
+function mitFragen(kopf) { kopf.classList.add("mit-fragen"); kopf.appendChild(fragenKnopf()); return kopf; }
 function viewStart() {
   const vorlagen = lebend(S.db.vorlagen).sort((a, b) => (a.plan ? 0 : 1) - (b.plan ? 0 : 1) || a.name.localeCompare(b.name, "de"));
   const P = aktiverPlan(), naechste = P ? planNaechster(P) : null;
@@ -359,6 +360,7 @@ function viewStart() {
   const D = ganzNeu() ? null : designStart(P, mitPlan ? naechste : null); // ab 3.261: Kopf und Plan-Karte je Design
   const kopf = D ? D.kopf : h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training"));
   if (ganzNeu()) return [kopf, fremdKarte(), speicherKarte(), einstiegKarte()]; // ab 3.277: Vorlagen, Essen, Mobility und Hinweise erst nach dem ersten Training
+  mitFragen(kopf); // beim ersten Öffnen (oben) bleibt die Seite ohne: ein Satz und die Knöpfe
   const leeres = (klasse) => knopf([ic("plus"), "Leeres Training"], () => starteTraining(null), "start-leer", klasse);
   const planKarte = !mitPlan ? null : D && D.plan !== undefined ? D.plan : naechsteGruppe(P, naechste);
   const oben = mitPlan
@@ -851,7 +853,7 @@ function viewUebungen() {
       h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, listenName(u)), h("span", { class: "klein leise" }, gemacht ? gemachtUnter(gemacht[u.id]) : listenUnter(u))),
       r.kg ? h("span", { class: "klein zahl" }, kgText(r.kg) + (istHilfe(u.id) ? " kg Hilfe" : " kg")) : null, ic("rechts")); }), ...(gemacht ? (Object.keys(gemacht).length ? [] : [leer("Noch keine Übung trainiert.")]) : uebersetzt([nichtsGefunden(S.para.suche || "", S.para.gruppe, () => { S.para.gruppe = null; render(); }), seltenKnopf(S.para.suche || "", S.para.gruppe, () => fuellen())].filter(Boolean))));
   fuellen();
-  return [h("header", { class: "kopf" }, h("h1", null, "Übungen")),
+  return [mitFragen(h("header", { class: "kopf" }, h("h1", null, "Übungen"))),
     h("input", { class: "suche", type: "search", "data-k": "suche", placeholder: "Übung suchen", value: S.para.suche || "", oninput: (e) => { S.para.suche = e.target.value; fuellen(); } }),
     h("div", { class: "chips", role: "group", "aria-label": "Muskelgruppe" }, ["Alle", ...(trainingsNeu().length ? ["Gemacht"] : []), ...(favoritenListe().length ? ["Favoriten"] : []), ...sichtbareGruppen()].map((g) => h("button", { type: "button", "data-k": "gruppe-" + g, "aria-pressed": (S.para.gruppe || "Alle") === g ? "true" : "false", onclick: () => { S.para.gruppe = g === "Alle" ? null : g; render(); } }, g))),
     liste, knopf([ic("plus"), "Eigene Übung anlegen"], () => { const q = (S.para.suche || "").trim(); S.dialog = { art: "neu-uebung", gruppe: S.para.gruppe || "Brust", geraet: "lh", name: q && !uebungenTreffer(q, null).length ? q : undefined }; render(); }, "eigene-uebung", "zweit breit")];
@@ -946,7 +948,7 @@ function viewUebung() {
   const bild = () => (bildVon(u.id) ? clipTeil(u) : null);
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("uebungen") }, ic("links"), "Übungen"),
       h("h1", null, u.name), h("p", { class: "zeile" }, chip(u.gruppe), favKnopf(u.id), variantenVon(u).length ? null : h("span", { class: "leise klein" }, GERAETE[u.geraet] || ""),
-      geuebt ? h("button", { type: "button", class: "text-knopf klein rechts-raus", "data-k": "ueb-menue", "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uebmenue", uid: u.id }; render(); } }, ic("punkte")) : null),
+      h("button", { type: "button", class: "text-knopf klein rechts-raus", "data-k": "ueb-menue", "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uebmenue", uid: u.id }; render(); } }, ic("punkte"))),
     ),
     // ab 3.185 (Fabian): Bewegung immer ganz oben, Variante als Auswahl wie im Training, kein Feld „Gym/Gerät“ mehr
     bild(),
@@ -1406,7 +1408,8 @@ function dialog() {
     inhalt = [h("div", { class: "zeile" }, h("h2", { class: "dehn" }, u.name), h("button", { type: "button", class: "text-knopf", "data-k": "dialog-zu", onclick: zu }, "Schließen")),
       bildVon(u.id) ? clipTeil(u) : null, anleitungTeil(u.id)];
   } else if (D.art === "uebmenue") { // ab 3.245
-    inhalt = [h("h2", null, uebung(D.uid).name), knopf("Alle Sätze löschen", () => { S.dialog = { art: "ueloeschen", uid: D.uid }; render(); }, "ueb-alle-loeschen", "zweit breit rot-text"), knopf("Abbrechen", zu, "ueb-menue-zu", "zweit breit")];
+    inhalt = [h("h2", null, uebung(D.uid).name), knopf("KI fragen", kiOeffnen, "ueb-ki", "zweit breit"),
+      trainingsNeu().some((tr) => tr.uebungen.some((x) => x.u === D.uid)) ? knopf("Alle Sätze löschen", () => { S.dialog = { art: "ueloeschen", uid: D.uid }; render(); }, "ueb-alle-loeschen", "zweit breit rot-text") : null, knopf("Abbrechen", zu, "ueb-menue-zu", "zweit breit")];
   } else if (D.art === "ueloeschen") {
     const u = loeschUmfang(D.uid), laeuft = S.aktiv && S.aktiv.uebungen.some((x) => x.u === D.uid);
     inhalt = [h("h2", null, "Alle Sätze löschen?"),
@@ -1476,7 +1479,7 @@ function dialog() {
     inhalt = [h("h2", null, u.name),
       knopf("Übung tauschen", () => { S.dialog = { art: "wahl", fuer: "tausch", xi: D.xi, gew: [], gruppe: u.gruppe, einzeln: true }; render(); }, "ue-tauschen", "zweit breit"),
       emp ? knopf("Tipp zur Steigerung", () => { S.empAuf = { ...(S.empAuf || {}), [x.u]: true }; x.offen = true; S.dialog = null; render(); const p = document.querySelector('[data-k="empfehlung-' + D.xi + '"]'); if (p) p.scrollIntoView({ block: "center" }); }, "empfehlung-auf-" + D.xi, "zweit breit") : null,
-      knopf("KI fragen", () => { S.dialog = { art: "ki" }; render(); }, "ue-ki", "zweit breit"),
+      knopf("KI fragen", kiOeffnen, "ue-ki", "zweit breit"),
       knopf("Aufwärmsatz hinzufügen", () => { aufwaermen(D.xi); S.dialog = null; render(); }, "ue-aufwaermen", "zweit breit"),
       h("p", { class: "klein leise" }, "Wiederholungsbereich"),
       h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Wiederholungsbereich" }, [[3, 5], [5, 8], [6, 10], [8, 12], [10, 15], [15, 20]].map(([a, b]) => h("button", { type: "button", "data-k": "bereich-" + a + "-" + b, "aria-pressed": x.ziel === a && (x.bis || a) === b ? "true" : "false", onclick: () => { x.ziel = a; x.bis = b; sichern(); render(); } }, a + "–" + b))),

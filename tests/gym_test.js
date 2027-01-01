@@ -135,7 +135,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await satz(p, 0, 0, '60', '8');
     ok(await p.isVisible(k('reserve-0-0')), 'Nach dem Haken fragt das Kraftbuch nach der Reserve');
     ok(!(await p.$(k('timer-naechst'))), 'Pausenleiste ohne „Als Nächstes“, solange es bei derselben Übung weitergeht (ab 3.272)');
-    ok(!(await p.$('.tabs')) && !(await p.$(k('ki-punkt'))), 'Training offen: keine untere Leiste, kein KI-Knopf (ab 3.272)');
+    ok(!(await p.$('.tabs')) && !(await p.$('.ki-punkt')), 'Training offen: keine untere Leiste, kein schwebender KI-Knopf (ab 3.272)');
     { await p.click(k('tr-klein')); await p.waitForSelector(k('zum-training'));
       ok(!!(await p.$(k('tab-training'))) && !!(await p.$(k('weiter-training'))) && /Pause \d+:\d\d/.test(await p.textContent(k('zum-training'))), 'Verkleinert: untere Leiste da, Mini-Leiste mit Pausenzeit und „Weiter trainieren“');
       await p.click(k('tab-uebungen')); await p.click(k('tab-training')); ok(!!(await p.$(k('weiter-training'))), 'Reiter Training bleibt verkleinert');
@@ -612,16 +612,16 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const { ctx, p, fehler } = await neueSeite(b, breite, schema);
     // ab 3.150: Beim ersten Öffnen steht statt Wochenziel und leerem Training die Frage, womit man anfangen will. Danach gilt die Reihenfolge von 3.24.
     const e = await p.evaluate(() => { const q = (x) => document.querySelector('[data-k="' + x + '"]'); const a = { karte: !!q('einstieg'), haupt: q('plan-erstellen').classList.contains('haupt'), nurEiner: document.querySelectorAll('main .knopf.haupt').length === 1, ohne: !!q('start-leer'), woche: !!q('woche'), nichts: !q('vorlagen-auf') && !q('essen-heute') && !q('mobility-auf') }; q('einstieg-daten').click(); a.import = !!q('einstieg-import'); a.link = !!q('einstieg-link'); a.konto = !!q('einstieg-anmelden'); return a; });
-    ok(!(await p.$(k('ki-punkt'))), 'Erstes Öffnen: KI-Punkt verdeckt nichts (3.164)');
+    ok(!(await p.$('.ki-punkt')), 'Erstes Öffnen: kein schwebender KI-Knopf (ab 3.278)');
     ok(e.karte && e.haupt && e.nurEiner && e.ohne && !e.woche && e.nichts && e.import && e.link && e.konto && (await layout(p)).length === 0, 'Erstes Öffnen (' + breite + ', ' + schema + '): Einstieg mit Plan als Hauptknopf ' + JSON.stringify(e));
     await p.click(k('einstieg-import')); ok(!!(await p.$(k('import-csv-knopf'))), 'Einstieg: „Von Strong oder Hevy wechseln“ führt zum Import');
     await p.evaluate(() => { const K = window.__kb, t = Date.now() - 864e5; K.S.db.trainings.alt = { id: 'alt', name: 'A', t, start: t, ende: t + 36e5, uebungen: [{ u: 'liegestuetze', saetze: [{ kg: 0, wdh: 8, art: 'n', ok: true }] }] }; K.zeige('training'); });
     ok(!(await p.$(k('einstieg'))) && !!(await p.$(k('woche'))), 'Nach dem ersten Training ist der Einstieg weg');
-    const d = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), t = r('.tabs'), ki = r('.ki-punkt'), leer = document.querySelector('[data-k="start-leer"]'), plan = document.querySelector('[data-k="plan-cta"]');
-      return { himmel: getComputedStyle(document.getElementById('himmel')).display, links: t.left, rechts: innerWidth - t.right, unten: innerHeight - t.bottom, kiUeber: ki.bottom <= t.top,
+    const d = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), t = r('.tabs'), leer = document.querySelector('[data-k="start-leer"]'), plan = document.querySelector('[data-k="plan-cta"]');
+      return { himmel: getComputedStyle(document.getElementById('himmel')).display, links: t.left, rechts: innerWidth - t.right, unten: innerHeight - t.bottom,
         haupt: leer.classList.contains('haupt'), vorPlan: !!plan && !!(leer.compareDocumentPosition(plan) & Node.DOCUMENT_POSITION_FOLLOWING) }; });
-    ok(d.himmel === 'none' && Math.abs(d.links) < 1 && Math.abs(d.rechts) < 1 && Math.abs(d.unten) < 1 && d.kiUeber && d.haupt && d.vorPlan && !fehler.length,
-      'Design 3.24 (' + breite + ', ' + schema + '): Reiter unten über die ganze Breite, KI-Punkt darüber, leeres Training als Hauptaktion vor dem Plan ' + JSON.stringify(d) + (fehler.length ? ' ' + fehler.join(' | ') : ''));
+    ok(d.himmel === 'none' && Math.abs(d.links) < 1 && Math.abs(d.rechts) < 1 && Math.abs(d.unten) < 1  && d.haupt && d.vorPlan && !fehler.length,
+      'Design 3.24 (' + breite + ', ' + schema + '): Reiter unten über die ganze Breite, leeres Training als Hauptaktion vor dem Plan ' + JSON.stringify(d) + (fehler.length ? ' ' + fehler.join(' | ') : ''));
     await ctx.close();
   }
   // Ab 3.23: Essen mit Foto (Fabian: „Essen tracken und fotografieren, gerne das Foto vom Essen in den Feed stellen“), Makros noch nicht
@@ -822,12 +822,10 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.click(k('tab-profil')); await p.click(k('profil-menue')); await p.click(k('profil-studien')); await p.waitForSelector(k('studie-27433992'));
     ok(!(await p.isVisible(k('studie-text-27433992'))), 'Studie: Text erst nach dem Antippen sichtbar');
     await p.click(k('studie-mehr-27433992')); ok(await p.isVisible(k('studie-text-27433992')), '„Ergebnis und Tipp lesen“ klappt auf');
-    // ab 3.19: KI als runder Punkt unten rechts, öffnet „Frag die Studien“ als Blatt
-    ok(await p.isVisible(k('ki-punkt')), 'KI-Punkt unten rechts sichtbar');
-    { const weg = await p.evaluate(async () => { const z = (ms) => new Promise((r) => setTimeout(r, ms)), w = document.documentElement; document.querySelector('.seite').style.minHeight = '3000px';
-        scrollTo(0, 300); await z(80); scrollTo(0, 600); await z(80); const a = w.classList.contains('ki-weg'); scrollTo(0, 400); await z(80); const b = w.classList.contains('ki-weg'); scrollTo(0, 0); await z(80); document.querySelector('.seite').style.minHeight = ''; return [a, b]; });
-      ok(weg[0] === true && weg[1] === false, 'KI-Punkt weicht beim Runterscrollen aus und kommt beim Hochscrollen zurück (ab 3.102) ' + JSON.stringify(weg)); }
-    await p.click(k('ki-punkt')); await p.waitForSelector(k('dialog-ki'));
+    // ab 3.278: „Frag die Studien“ als Symbol oben rechts statt schwebendem Punkt, öffnet das Blatt
+    ok(!(await p.$('.ki-punkt')), 'Kein schwebender KI-Knopf mehr (ab 3.278)');
+    for (const tab of ['tab-fortschritt', 'tab-feed', 'tab-uebungen', 'tab-training']) { await p.click(k(tab)); ok(await p.isVisible(k('fragen')), 'Symbol „Fragen“ oben rechts: ' + tab); }
+    await p.click(k('fragen')); await p.waitForSelector(k('dialog-ki'));
     ok(await p.evaluate(() => document.documentElement.classList.contains('gesperrt') && getComputedStyle(document.documentElement).overflow === 'hidden' && getComputedStyle(document.body).position !== 'fixed'
       && Math.abs(document.querySelector('.unten').getBoundingClientRect().bottom - innerHeight) < 2), 'KI offen: Seite dahinter steht fest, Reiterleiste bleibt unten (3.28)');
     ok(await p.locator(k('studien-ki-anmelden')).count() === 1, 'Frag die Studien: ohne Anmeldung ein Hinweis');
@@ -835,6 +833,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.fill(k('studien-frage'), '8 oder 15 Wiederholungen?'); await p.click(k('studien-fragen')); await p.waitForSelector(k('studien-antwort-0'));
     ok(/Schoenfeld 2017/.test(await p.textContent(k('studien-antwort-0'))) && !/\[S\d/.test(await p.textContent(k('studien-antwort-0'))), 'Frag die Studien: Beleg beim Namen');
     await p.click(k('dialog-zu')); ok(!(await p.$(k('dialog-ki'))), 'KI-Blatt schließt');
+    await p.evaluate(() => window.__kb.zeige('studien'));
     await p.evaluate(() => { const K = window.__kb; K.S.nutzer = null; K.S.db.einst.sprache = 'en'; const e = K.S.studien.eintraege[0]; e.en = { kurz: 'More sets bring more growth.', ergebnis: 'Fifteen studies.', praxis: 'Add sets slowly.', grenzen: 'Mostly young men.' }; K.render(); });
     ok(/Add sets slowly/.test(await p.textContent(k('studie-27433992'))) && /More sets/.test(await p.textContent(k('studie-27433992'))), 'Englisch: Studie mit englischem Tipp');
     // 3.19: bekannte Namen (Plank bleibt auf Englisch Plank, Preacher Curl auf Deutsch), Freunde im Reiter mit dem Feed
@@ -855,7 +854,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       const txt = (document.querySelector('[data-k="sterne-text-st1"]') || {}).textContent; delete S.db.trainings.st1; K.render(); return [a, txt]; });
     ok(sterne[0] === 4 && sterne[1] === '★★★★☆', 'Training mit 4 Sternen bewertet, im Verlauf sichtbar (' + JSON.stringify(sterne) + ')');
     // 3.20: KI als Chat (Frage als Blase, Feld leer), Farbe und Erscheinungsbild, Tastatur bleibt offen, Wiederholungsvorschlag je Satz
-    await p.click(k('ki-punkt')); await p.waitForSelector(k('dialog-ki'));
+    await p.click(k('fragen')); await p.waitForSelector(k('dialog-ki'));
     await p.evaluate(() => { const K = window.__kb; K.S.nutzer = { uid: 'ichUid12345', displayName: 'Fabian', getIdToken: async () => 'x' }; K.S.kiFragen = []; K.render(); });
     ok(!!(await p.$('.ki-leer .ki-chip')), 'KI-Chat: leer mit Vorschlägen');
     await p.fill(k('studien-frage'), 'Wie lange Pause?'); await p.press(k('studien-frage'), 'Enter'); await p.waitForSelector(k('studien-antwort-0'));
