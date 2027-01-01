@@ -27,7 +27,7 @@ function ansichtWiederherstellen() {
 // (mit Teil und Kennung) merkt sich Scrollstelle und Länge der Liste, auch über das Neuladen hinweg (sessionStorage kb-pos).
 S.tabPos = (() => { try { return JSON.parse(sessionStorage.getItem("kb-pos") || "{}") || {}; } catch (e) { return {}; } })();
 function posKey(a, p) { a = a || S.ansicht; p = a === S.ansicht && !arguments.length ? S.para || {} : p || {}; return a + (a === "training" && S.aktiv ? ":aktiv" : "") + (p.teil ? ":" + p.teil : "") + (p.id ? ":" + p.id : ""); }
-function seitenY() { return S.sperrY != null ? S.sperrY : window.scrollY; }
+function seitenY() { return S.sperrY != null ? S.sperrY : seitenRoll(); }
 function listenZahl() { return $app.querySelectorAll("[data-k=ue-liste] > .zeile").length; }
 function posMerken() {
   S.tabPos[S.posKeyAktuell || posKey()] = { y: Math.round(seitenY()), n: listenZahl() }; // Schlüssel des gerade gezeichneten Bildschirms
@@ -44,7 +44,7 @@ function scrollZu(y) {
 }
 if (typeof window !== "undefined") {
   let uhrPos = 0;
-  window.addEventListener("scroll", () => { clearTimeout(uhrPos); uhrPos = setTimeout(posMerken, 250); }, { passive: true });
+  for (const art of ["scroll", "rahmenscroll"]) window.addEventListener(art, () => { clearTimeout(uhrPos); uhrPos = setTimeout(posMerken, 250); }, { passive: true });
   // ab 3.102 (Fabians Screenshot: der KI-Punkt lag über „Starten“): beim Runterscrollen weg, beim Hochscrollen, oben und am Seitenende wieder da
   let kiY = 0;
   window.addEventListener("scroll", () => { const y = scrollY, w = document.documentElement, unten = innerHeight + y >= w.scrollHeight - 40;
@@ -307,6 +307,7 @@ function zeichnen() {
   if (S.hinweis && (hinweisNeu || rueckNeu)) { clearTimeout(S.hinweisUhr); /* ab 3.159: nur ein neuer Hinweis startet die Uhr, sonst blieb er beim Weitertippen stehen */ S.hinweisUhr = setTimeout(hinweisWeg, Array.isArray(S.hinweis) || String(S.hinweis).length > 70 ? 6000 : 3500) /* ab 3.227 lange Sätze länger */; } /* ab 3.88: mit Rückgängig länger */
   zeichneUhren(); wachHalten(); uebersetzen($app); if (designJetzt() === "kraft") requestAnimationFrame(kraftRunter);
   fokusSetzen($app, fokusWar, !!rein, dialogWar);
+  rahmenPruefen(); // ab 3.271
   if (hinweisNeu) { const el = $app.querySelector("[data-k=hinweis]"); if (el) { const t = [...el.childNodes].filter((n) => !(n.classList && n.classList.contains("rueck-knopf"))).map((n) => n.textContent).join(" "); ansage(mitRueck ? enText(t) + " " + enText("Rückgängig ist möglich.") : t); } }
   if (S.startY != null) { const y = S.startY; S.startY = null; scrollZu(y); } // nach dem Neuladen an dieselbe Stelle
   S.posKeyAktuell = posKey();

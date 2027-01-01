@@ -37,6 +37,14 @@ final class Finger: XCTestCase {
             tippe(b, x, y)
             warte(3.5)
             bild(name + "-auf")
+            if s[0] == "satz" { // ab 3.271: mit offener Tastatur hin und her wischen, Kopf und Leiste müssen stehen bleiben (im Video messen)
+                let o = handy.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.24)), u = handy.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.44))
+                for hoch in [true, false, true, true, false] { (hoch ? u : o).press(forDuration: 0.02, thenDragTo: hoch ? o : u); warte(0.4) }
+                bild(name + "-gewischt")
+                warte(2.5) // ein Tipp in den Schwung hinein hält nur das Rollen an
+                for i in 1...2 { tippe(b, b.breite * 0.26, 0.535 * b.schirm[1]); warte(2); bild(name + "-weiter\(i)") } // Wdh, dann kg im nächsten Satz
+                tippe(b, b.breite * 0.72, 0.535 * b.schirm[1]); warte(2.5); bild(name + "-satz-fertig")
+            }
             if s[0] == "komm" || s[0] == "ki" { tippe(b, b.breite * 0.5, 230); warte(2.5); bild(name + "-wieder-zu") }
             datei("video-aus")
             warte(3)

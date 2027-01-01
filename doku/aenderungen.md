@@ -1,5 +1,8 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.271.0 (01.01.2027): Training steht beim Scrollen still
+- Fabians Aufnahme vom iPhone: Mit offener Tastatur wanderten „Weiter / Satz fertig“ und der Kopf beim Scrollen mit. iOS verschiebt dann den Ausschnitt samt allem Festen und meldet es zu spät. Im Training scrollt darum bei offenem Feld nur die Liste in einem Rahmen (`rahmenAn`, src/10-kern.js).
+
 ## 3.270.0 (01.01.2027): Keine Umbrüche in den Satzzeilen
 Fabian: „Ich hasse generell Zeilenumbrüche.“
 - Aufwärm-, Drop- und Maximalsatz stehen als „Warm“, „Drop“, „Max“ an der Stelle der Nummer statt als Schild darunter. Nummeriert werden nur die Arbeitssätze.

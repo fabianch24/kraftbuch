@@ -1757,6 +1757,19 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       ok(Math.abs(m.u - hoch - oben) < 2 && m.f <= m.ob, 'Tastatur: Leisten sitzen am unteren Rand des Sichtbaren, das Feld bleibt darüber ' + JSON.stringify(m));
       await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.offsetTop = 0; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(150);
     }
+    // ab 3.271 (Fabians Aufnahme): mit offener Tastatur scrollt im Training der Rahmen statt der Seite, Kopf und Leiste stehen still, danach steht alles wieder an derselben Stelle
+    { await p.waitForTimeout(1200); const lage = () => p.evaluate(() => { const r = (q) => Math.round(document.querySelector(q).getBoundingClientRect().top), a = document.getElementById('app'), da = document.documentElement.classList.contains('rahmen');
+        return { da, kopf: r('.training-kopf'), leiste: Math.round(document.querySelector('.unten').getBoundingClientRect().bottom), feld: r('[data-k=wdh-1-2]'), seite: Math.round(window.scrollY), innen: da ? Math.round(a.scrollTop) : 0, max: document.documentElement.scrollHeight - innerHeight }; }), gleich = (a, b) => Math.abs(a - b) <= 1;
+      await p.evaluate(() => window.scrollTo(0, 60)); await p.waitForTimeout(700); const vor = await lage();
+      await p.evaluate(() => document.querySelector('[data-k=wdh-1-2]').focus({ preventScroll: true })); const an = await lage();
+      ok(!vor.da && vor.seite === 60 && an.da && !an.seite && an.innen === 60 && an.feld === vor.feld, 'Tastatur im Training: Umschalten verschiebt nichts ' + JSON.stringify([vor, an]));
+      await p.evaluate(() => { window.__vv.height = 500; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(900); const auf = await lage();
+      await p.evaluate(() => document.getElementById('app').scrollBy(0, -50)); await p.waitForTimeout(60); const roll = await lage();
+      ok(!auf.kopf && !roll.kopf && auf.leiste === 500 && roll.leiste === 500 && gleich(roll.feld, auf.feld + 50) && !roll.seite, 'Tastatur im Training: Kopf und Leiste stehen beim Scrollen still ' + JSON.stringify([auf, roll]));
+      await p.evaluate(() => { document.activeElement.blur(); window.__vv.height = 844; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(1500); const zu = await lage();
+      ok(!zu.da && gleich(zu.seite, Math.min(roll.innen, zu.max)), 'Tastatur im Training: danach normale Seite an derselben Stelle ' + JSON.stringify([roll, zu]));
+      await p.evaluate(() => { document.querySelector('[data-k=wdh-1-2]').focus(); document.querySelector('[data-k=ue-menue-1]').click(); }); ok(!(await lage()).da && !!(await p.$('.dialog')), 'Tastatur im Training: ein Fenster beendet den Rahmen');
+      await p.evaluate(() => { window.__kb.S.dialog = null; window.__kb.render(); document.activeElement.blur(); }); await p.waitForTimeout(900); }
     // ab 3.189: beim Übungen-Wählen mit offener Tastatur bleibt „Hinzufügen“ über der Tastatur
     await p.click(k('uebung-dazu')); await p.focus(k('wahl-suche'));
     await p.evaluate(() => { window.__vv.height = 500; window.__vv.dispatchEvent(new Event('resize')); }); await p.waitForTimeout(300);
