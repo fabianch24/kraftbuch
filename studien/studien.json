@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-31T10:40:02.596Z",
+ "stand": "2027-01-01T03:05:54.411Z",
  "gesucht": "2026-12-28T08:57:55.357Z",
  "eintraege": [
   {
@@ -1407,6 +1407,33 @@
    }
   },
   {
+   "pmid": "33417154",
+   "doi": "10.1007/s40279-020-01423-4",
+   "titel": "The Effects of Set Structure Manipulation on Chronic Adaptations to Resistance Training: A Systematic Review and Meta-Analysis.",
+   "autoren": "Jukic I, Van Hooren B, Ramos AG u. a.",
+   "jahr": 2021,
+   "journal": "Sports Med",
+   "art": "Metaanalyse",
+   "thema": "programm",
+   "kern": false,
+   "kurz": "Veränderungen der Satzstruktur haben kaum Einfluss auf Muskelwachstum und Maximalkraft, verändern aber andere Anpassungen.",
+   "ergebnis": "Die Studie untersuchte traditionelle Sätze im Vergleich zu alternativen Satzstrukturen wie Cluster-Sätzen oder Sätzen mit umverteilten Pausen anhand von 17 Studien. Die Wahl der Satzstruktur zeigte nur einen sehr geringen, vernachlässigbaren Einfluss auf den Zuwachs an Muskelwachstum und Maximalkraft. Traditionelle Sätze waren etwas effektiver für die Muskelausdauer, während alternative Satzstrukturen zu besseren Verbesserungen bei der Bewegungsschnelligkeit und Leistung führten.",
+   "praxis": "Wenn du Muskeln aufbauen oder stärker werden willst, kannst du die Satzstruktur wählen, die dir am besten passt. Möchtest du gezielt deine Muskelausdauer verbessern, sind traditionelle Sätze etwas besser geeignet.",
+   "grenzen": "Die Analysen einzelner Satzstrukturen ergaben gemischte Ergebnisse, was vermutlich an der geringen Anzahl an verfügbaren Studien für manche Ergebnisse lag.",
+   "studien": 17,
+   "teilnehmer": null,
+   "aufgenommen": "2027-01-01",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Changes in set structure have little effect on muscle growth and maximum strength, but alter other adaptations.",
+    "ergebnis": "The study examined traditional sets compared to alternative set structures, such as cluster sets or rest-redistribution sets, across 17 studies. The choice of set structure showed only a very small, negligible effect on gains in muscle growth and maximum strength. Traditional sets were slightly more effective for muscular endurance, while alternative set structures led to better improvements in movement velocity and power.",
+    "praxis": "If you want to build muscle or get stronger, you can choose the set structure that suits you best. If you specifically want to improve your muscular endurance, traditional sets are slightly better suited.",
+    "grenzen": "The analyses of individual set structures showed mixed results, which was likely due to the small number of available studies for some outcomes."
+   }
+  },
+  {
    "pmid": "28457933",
    "doi": "10.1016/j.arr.2017.04.003",
    "titel": "Circuit resistance training is an effective means to enhance muscle strength in older and middle aged adults: A systematic review and meta-analysis.",
@@ -2271,6 +2298,33 @@
    }
   },
   {
+   "pmid": "36231929",
+   "doi": "10.3390/ijerph191912629",
+   "titel": "Effects of the Ketogenic Diet on Muscle Hypertrophy in Resistance-Trained Men and Women: A Systematic Review and Meta-Analysis.",
+   "autoren": "Vargas-Molina S, Gómez-Urquiza JL, García-Romero J u. a.",
+   "jahr": 2022,
+   "journal": "Int J Environ Res Public Health",
+   "art": "Metaanalyse",
+   "thema": "ernaehrung",
+   "kern": false,
+   "kurz": "Eine ketogene Ernährung zeigt beim Krafttraining keinen klaren Unterschied beim Muskelwachstum im Vergleich zu einer normalen Ernährung.",
+   "ergebnis": "Die Übersichtsarbeit untersuchte den Einfluss einer ketogenen Ernährung (sehr wenig Kohlenhydrate, viel Fett) auf das Muskelwachstum bei krafttrainierten Personen. Es wurden 5 Studien mit insgesamt 111 trainierten Teilnehmenden (87 Männer und 24 Frauen) ausgewertet. Zwischen der ketogenen Ernährung und den Kontrolldiäten gab es keinen klaren Unterschied beim Aufbau von fettfreier Masse.",
+   "praxis": "Du kannst dich ketogen ernähren und trotzdem Muskeln aufbauen, solange du genug Kalorien zuführst. Allerdings ist eine ketogene Diät über 8 Wochen oder länger schwer durchzuhalten, da sie sehr satt macht.",
+   "grenzen": "Es sind mehr Untersuchungen mit ähnlicher Ernährungsweise und besser vergleichbaren Kontrollgruppen nötig.",
+   "studien": 5,
+   "teilnehmer": 111,
+   "aufgenommen": "2027-01-01",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "A ketogenic diet shows no clear difference in muscle growth during strength training compared to a normal diet.",
+    "ergebnis": "The review looked at how a ketogenic diet (very low carbs, high fat) affects muscle growth in strength-trained people. It evaluated 5 studies with a total of 111 trained participants (87 men and 24 women). There was no clear difference between the ketogenic diet and the control diets in the gain of lean (fat-free) mass.",
+    "praxis": "You can eat keto and still build muscle as long as you get enough calories. However, staying on a keto diet for 8 weeks or longer is hard to keep up with because it makes you feel very full.",
+    "grenzen": "More studies with similar eating patterns and better matched control groups are needed."
+   }
+  },
+  {
    "pmid": "34757594",
    "doi": "10.1007/s40279-021-01587-7",
    "titel": "Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function: An Updated Systematic Review and Meta-Analysis.",
@@ -2730,6 +2784,33 @@
    }
   },
   {
+   "pmid": "33880736",
+   "doi": "10.1007/s40520-021-01853-8",
+   "titel": "The effect of resistance training programs on lean body mass in postmenopausal and elderly women: a meta-analysis of observational studies.",
+   "autoren": "Thomas E, Gentile A, Lakicevic N u. a.",
+   "jahr": 2021,
+   "journal": "Aging Clin Exp Res",
+   "art": "Metaanalyse",
+   "thema": "personen",
+   "kern": false,
+   "kurz": "Krafttraining führt bei Frauen nach den Wechseljahren und im höheren Alter zu einem leichten bis mittleren Zuwachs an magerer Körpermasse.",
+   "ergebnis": "Die Arbeit untersuchte die Wirkung von Krafttraining auf das Muskelwachstum bei gesunden Frauen im Alter von 50 bis 80 Jahren. Insgesamt wurden 26 Studien mit 745 Teilnehmerinnen ausgewertet. Das Training führte unabhängig von Alter, Trainingsdauer, Häufigkeit pro Woche und Übungsanzahl zu mehr magerer Körpermasse, während die Fettmasse unverändert blieb.",
+   "praxis": "Wenn du ältere Frauen oder Frauen nach den Wechseljahren trainierst, hilft regelmäßiges Krafttraining dabei, Muskelmasse aufzubauen.",
+   "grenzen": "Die eingeschlossenen Studien wiesen Unterschiede im Design und der Trainingsgestaltung auf und hatten insgesamt eine mittlere Qualität.",
+   "studien": 26,
+   "teilnehmer": 745,
+   "aufgenommen": "2027-01-01",
+   "ki": "gemini-3.6-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2,
+   "en": {
+    "kurz": "Strength training leads to a slight to moderate increase in lean body mass in postmenopausal women and older age.",
+    "ergebnis": "The review investigated the effect of strength training on muscle growth in healthy women aged 50 to 80 years. A total of 26 studies with 745 participants were evaluated. The training led to more lean body mass regardless of age, training duration, frequency per week, and number of exercises, while fat mass remained unchanged.",
+    "praxis": "If you train older women or postmenopausal women, regular strength training helps to build muscle mass.",
+    "grenzen": "The included studies showed differences in design and training structure and overall had a moderate quality."
+   }
+  },
+  {
    "pmid": "29471456",
    "doi": "10.1093/ageing/afy009",
    "titel": "Effects of resistance training, endurance training and whole-body vibration on lean body mass, muscle strength and physical performance in older people: a systematic review and network meta-analysis.",
@@ -3063,6 +3144,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistischer Fachausdruck „SMD“ wird verwendet, aber nicht erklärt."
   },
+  "20072044": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Angabe \"teilnehmer\": 0 ist nicht im Abstract enthalten und impliziert fälschlicherweise, dass keine Probanden untersucht wurden."
+  },
   "26359066": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Ein Tipp, der nicht aus dem Abstract folgt (besonders wenn du noch nicht regelmäßig trainierst)."
@@ -3279,6 +3364,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Übertreibung: Formulierung \"Ein höheres Trainingsvolumen bringt ... mehr Muskelwachstum\" ist sicherer als das im Abstract nur als \"suggests\" dargestellte Ergebnis.; Tipp, der nicht aus dem Abstract folgt: Hinweis auf \"mehr Gesamtwiederholungen und Sätze\" wird im Abstract nicht erwähnt."
   },
+  "38773002": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Übertreibung: Der Abstract formuliert die Vorteile von BFR-RT bei Trainierten und von HL-RT bei Untrainierten als mögliche bzw. signifikante Effekte („may gain“, „experienced superior“); die Zusammenfassung stellt diese Effekte jedoch als gesichert dar („führte zu mehr ... als das schwere …"
+  },
   "39063580": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Typo: '系统ischen Blutdruck' enthält chinesische Zeichen und ist kein Begriff aus dem Abstract; Falsche Bezeichnung: 'systemischen Blutdruck' statt 'systolischer Blutdruck', weicht vom Abstract ab"
@@ -3292,12 +3381,16 @@
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie „Concurrent Resistance Training“ oder „Power Training“ im Fließtext verwendet; Aussage in den Untergruppenanalysen weicht vom Abstract ab („profitierten nur [...] von den Leistungszuwächsen“ statt „improved swimming performance by increasing the …"
   },
   "39235953": {
-   "versuche": 1,
-   "grund": "Prüfung nicht bestanden: Statistikbegriffe (Effektstärke) bzw. falsche Interpretation der SMD („0,6-mal höher“ statt standardisierter Mittelwertunterschied)"
+   "versuche": 2,
+   "grund": "Prüfung nicht bestanden: Teilnehmerzahl: Im Abstract wird keine Gesamtzahl der Teilnehmenden angegeben, dennoch steht in der Zusammenfassung 'teilnehmer': 0 – das ist eine falsche Angabe."
   },
   "39579806": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Teilnehmerzahl wird mit 0 angegeben, obwohl im Abstract keine Angabe dazu erfolgt und 0 offensichtlich falsch ist.; Formulierung \"deutlichen Muskelwachstum\" übertreibt den im Abstract berichteten kleinen Effekt (SMD=0.34) und geht damit über die dortige Aussage hinaus."
+  },
+  "39598240": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Die Angaben \"studien\": 0 und \"teilnehmer\": 0 sind falsch – im Abstract wird keine Zahl von Studien oder Teilnehmenden angegeben, und 0 ist offensichtlich keine korrekte Angabe."
   },
   "39651571": {
    "versuche": 1,
@@ -3366,6 +3459,10 @@
   "41963141": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Statistikbegriffe oder englische Fachwörter wie Hypertrophie"
+  },
+  "41995957": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Angabe der Teilnehmenden mit '0' ist nicht im Abstract enthalten und falsch; die Studie gibt nur die Anzahl der analysierten Artikel (157) an, nicht die Zahl der Teilnehmenden."
   },
   "42141930": {
    "versuche": 1,
@@ -3485,7 +3582,9 @@
   "33709647": "Patienten, Kinder oder Tiere",
   "33715964": "Patienten, Kinder oder Tiere",
   "33789068": "Patienten, Kinder oder Tiere",
+  "33870804": "KI: Die Studie untersucht Erwachsene mit einer geistigen Behinderung und nicht die allgemeine gesunde Bevölkerung.",
   "33921356": "Patienten, Kinder oder Tiere",
+  "34069512": "KI: Die Studie untersucht Patienten mit einer Erkrankung (periphere arterielle Verschlusskrankheit) und keine gesunden Erwachsenen.",
   "34115344": "KI: Die Studie untersucht den Verlust von Muskelmasse und Kraft während der Raumfahrt in Schwerelosigkeit.",
   "34174085": "KI: Untersucht wird nur Personen mit chronischen Krankheiten, nicht gesunde Erwachsene.",
   "34385687": "KI: Die Arbeit untersucht ältere Menschen mit Bluthochdruck (einer Krankheit) und konzentriert sich auf die Senkung des Blutdrucks.",
@@ -3508,12 +3607,15 @@
   "35514534": "Patienten, Kinder oder Tiere",
   "35577407": "Patienten, Kinder oder Tiere",
   "35619569": "Patienten, Kinder oder Tiere",
+  "35654981": "Patienten, Kinder oder Tiere",
   "35687555": "Patienten, Kinder oder Tiere",
   "35705350": "Patienten, Kinder oder Tiere",
   "35754291": "Patienten, Kinder oder Tiere",
+  "35777245": "Patienten, Kinder oder Tiere",
   "35968662": "Patienten, Kinder oder Tiere",
   "35977113": "Patienten, Kinder oder Tiere",
   "36091394": "Patienten, Kinder oder Tiere",
+  "36121177": "KI: Die Arbeit untersucht überwiegend Kinder und Jugendliche unter 18 Jahren.",
   "36192838": "KI: Die Arbeit untersucht erwachsene Lebertransplantations-Patienten, nicht gesunde Erwachsene.",
   "36326018": "Patienten, Kinder oder Tiere",
   "36326999": "Patienten, Kinder oder Tiere",
@@ -3543,6 +3645,7 @@
   "38350303": "Patienten, Kinder oder Tiere",
   "38374703": "Patienten, Kinder oder Tiere",
   "38428290": "Patienten, Kinder oder Tiere",
+  "38568267": "Patienten, Kinder oder Tiere",
   "38592200": "Patienten, Kinder oder Tiere",
   "38612975": "Patienten, Kinder oder Tiere",
   "38633989": "Patienten, Kinder oder Tiere",
@@ -3573,6 +3676,7 @@
   "40455786": "Patienten, Kinder oder Tiere",
   "40456518": "Patienten, Kinder oder Tiere",
   "40469857": "Patienten, Kinder oder Tiere",
+  "40490858": "KI: Die Studie untersucht Menschen mit Down-Syndrom und keine gesunden Erwachsenen.",
   "40493599": "kein Abstract",
   "40506733": "kein Abstract",
   "40623648": "KI: Die Untersuchung stützt sich hauptsächlich auf Tierversuche, und es gibt laut Abstract zu wenige Daten für Schlussfolgerungen beim Menschen.",
@@ -3637,7 +3741,7 @@
   "43227353": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2026-12-31",
-  "start": 320
+  "tag": "2027-01-01",
+  "start": 400
  }
 }
