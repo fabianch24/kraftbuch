@@ -182,7 +182,7 @@ function muskelKarte(n) {
 const FS_TEILE = [["ueberblick", "Überblick"], ["muskeln", "Muskeln"], ["kraft", "Kraft"], ["koerper", "Körper"], ["verlauf", "Verlauf"]];
 function viewFortschritt() {
   const teil = S.ansicht === "verlauf" ? "verlauf" : FS_TEILE.some((t) => t[0] === S.para.teil) ? S.para.teil : "ueberblick";
-  const kopf = h("header", { class: "kopf" }, h("h1", null, "Fortschritt"),
+  const kopf = h("header", { class: "kopf mit-fragen" }, h("h1", null, "Fortschritt"), fragenKnopf(),
     h("div", { class: "segment fs-reiter", role: "group", "aria-label": "Ansicht" }, FS_TEILE.map(([k, t]) => h("button", { type: "button", "data-k": "fs-" + k, "aria-pressed": teil === k ? "true" : "false", onclick: () => zeige(k === "verlauf" ? "verlauf" : "fortschritt", { teil: k }) }, t))));
   if (teil === "verlauf") return verlaufBreit(kopf);
   if (teil === "muskeln") return [kopf, fsMuskeln()];

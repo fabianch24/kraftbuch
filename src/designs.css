@@ -137,7 +137,7 @@
 :root[data-design="kraft"] .satz-nr { font: 650 1.125rem/1 var(--font-titel); background: none; } :root[data-design="kraft"] .vorher { font: 500 1.0625rem/1 var(--font-titel); } :root[data-design="kraft"] .haken { border-radius: 14px; }
 :root[data-design="kraft"] .satz.dran .zahl-eingabe { height: 54px; font-size: 1.875rem; font-weight: 700; } :root[data-design="kraft"] .satz.dran .haken { height: 54px; background: #FFF; color: #0A0A0B; } :root[data-design="kraft"] .haken .ic { stroke-width: 2.3; }
 :root[data-design="kraft"] .laeuft { background: var(--block); color: #FFF; } :root[data-design="kraft"] .segment { border-radius: 14px; } :root[data-design="kraft"] .tabs { border-top: 0; background: var(--papier); } :root[data-design="kraft"] .tabs button[aria-current="page"] { color: var(--tinte); }
-:root[data-design="kraft"] .chips button { border-color: transparent; font-weight: 600; } :root[data-design="kraft"] .ki-punkt { background: var(--block); color: #FFF; }
+:root[data-design="kraft"] .chips button { border-color: transparent; font-weight: 600; }
 @media (min-width: 700px) { .kraft-block .gross-name { font-size: 6rem !important; } .kraft-block .gross-name.lang { font-size: 4.25rem !important; } .kraft-liste { columns: 2; column-gap: 32px; } :root[data-design="kraft"] .kraft-block .kraft-start { max-width: 420px; } }
 @media (min-width: 600px) { .kraft-block { margin-left: calc(50% - 50vw) !important; margin-right: calc(50% - 50vw) !important; padding-left: max(24px, calc(50vw - 50%)); padding-right: max(24px, calc(50vw - 50%)); } }
 @media (min-width: 1000px) and (min-height: 600px) { .kraft-block { margin: 0 !important; border-radius: 32px; padding: 28px 32px 14px; } }

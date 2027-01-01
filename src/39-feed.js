@@ -424,7 +424,8 @@ function freundeKopf(teil) {
   return h("header", { class: "kopf freunde-kopf" },
     h("div", { class: "zeile" }, h("h1", { class: "dehn" }, "Freunde"),
       S.nutzer ? h("button", { type: "button", class: "symbol-knopf", "data-k": "feed-posten", "aria-label": "Posten", title: "Posten", onclick: posten }, ic("plus")) : null,
-      S.nutzer ? h("button", { type: "button", class: "symbol-knopf", "data-k": "kopf-einladen", "aria-label": "Freund einladen", title: "Freund einladen", onclick: einladen }, ic("leute")) : null),
+      S.nutzer ? h("button", { type: "button", class: "symbol-knopf", "data-k": "kopf-einladen", "aria-label": "Freund einladen", title: "Freund einladen", onclick: einladen }, ic("leute")) : null,
+      fragenKnopf()),
     leiste);
 }
 // Ab 3.19 (Fabian: „Feed und Freunde kombinieren, nicht bei Fortschritt“): ein Reiter „Freunde“ mit Feed und Wochenstand

@@ -73,7 +73,7 @@ const LAUF = {
     { name: 'einstellungen-training', gehe: zeige('mehr', { teil: 'training' }) },
     { name: 'studien', gehe: zeige('studien') },
     { name: 'plan-erstellen', gehe: zeige('plan') },
-    { name: 'ki-dialog', scroll: false, gehe: async (p) => { await zeige('training')(p); await p.click(k('ki-punkt')); } },
+    { name: 'ki-dialog', scroll: false, gehe: async (p) => { await zeige('training')(p); await p.click(k('fragen')); } },
   ],
 };
 // eigener Server, damit niemand vorher etwas starten muss
