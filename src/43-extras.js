@@ -1164,14 +1164,6 @@ function trainingMerken(id) {
 }
 
 // ab 3.91 (Fabian: „bringt das anklicken von RiR etwas?“): sofortige Rückmeldung, was die Angabe bewirkt
-function reserveHinweis(xi, si, r) {
-  const x = S.aktiv && S.aktiv.uebungen[xi], s = x && x.saetze[si]; if (!s) return null;
-  const ziel = x.ziel || standardBereich(x.u).ziel, weiter = x.saetze.slice(si + 1).some((y) => !y.ok);
-  // ab 3.159: nur noch melden, wenn die Reserve wirklich etwas ändert (vorher auch Lob und Ratschläge, die nur im Weg standen)
-  if (r === 0 && zahl(s.wdh) < ziel && weiter) return "Am Limit und unter dem Bereich: der nächste Satz ist " + (istHilfe(x.u) ? "mit mehr Hilfe" : "etwas leichter") + " vorgeschlagen.";
-  if (r >= 4) return zahl(s.wdh) >= ziel && weiter && zahl(s.kg) > 0 ? "Viel Luft: der nächste Satz ist " + (istHilfe(x.u) ? "mit weniger Hilfe" : "schwerer") + " vorgeschlagen." : "Viel Luft: beim nächsten Mal geht es einen größeren Schritt hoch.";
-  return null;
-}
 
 /* ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit aus dem Foto schätzen.
    Das Foto geht verkleinert (640 px, JPEG) an die eigene KI (Schritt „essen“ in ki/kern.mjs, seit 3.255 Cloudflare, Ersatz Groq).

@@ -135,11 +135,14 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       ok(!!(await p.$(k('tab-training'))) && !!(await p.$(k('weiter-training'))) && /Pause \d+:\d\d/.test(await p.textContent(k('zum-training'))), 'Verkleinert: untere Leiste da, Mini-Leiste mit Pausenzeit und „Weiter trainieren“');
       await p.click(k('tab-uebungen')); await p.click(k('tab-training')); ok(!!(await p.$(k('weiter-training'))), 'Reiter Training bleibt verkleinert');
       await p.click(k('zum-training')); await p.waitForSelector(k('ok-0-0')); ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze[0].ok), 'Mini-Leiste holt das Training zurück, Sätze unverändert'); }
-    await p.waitForTimeout(700); { const lage = await p.evaluate(() => { const r = document.querySelector('[data-k="reserve-0-0"]').getBoundingClientRect(), u = document.querySelector('.unten').getBoundingClientRect(); return [Math.round(r.bottom), Math.round(u.top)]; });
-      ok(lage[0] <= lage[1], 'Reserve-Frage steht über der Pausenleiste (ab 3.104) ' + JSON.stringify(lage)); }
+    ok(await p.evaluate(() => !!document.querySelector('.unten .timer [data-k="reserve-0-0"]') && document.querySelectorAll('.timer [data-k^="rir-0-0-"]').length === 5), 'Reserve-Frage steht mit fünf Tasten in der Pausenleiste (ab 3.274)');
     await p.click(k('rir-0-0-2'));
     ok(!(await p.$(k('reserve-0-0'))) && await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze[0].rir === 2), 'Reserve 2 gespeichert, Frage verschwindet');
-    ok(!(await p.$(k('hinweis'))), 'Reserve 2 ändert nichts, also auch kein Hinweis (3.159)');
+    ok(!(await p.$(k('hinweis'))) && /^Reserve 2: passt so$/.test(await p.textContent(k('reserve-folge'))), 'Reserve 2 ändert nichts: „passt so“ in der Pausenleiste');
+    { const drei = await p.evaluate(() => { const K = window.__kb, A = K.S.aktiv, alt = JSON.stringify(A), timer = JSON.stringify(K.S.timer); delete A.uebungen[0].saetze[0].rir; K.S.rirFrage = { xi: 0, si: 0 }; K.render(); document.querySelector('[data-k="rir-0-0-3"]').click();
+        const r = { folge: (document.querySelector('[data-k="reserve-folge"]') || {}).textContent, platz: document.querySelector('[data-k="kg-0-1"]').placeholder, marke: (document.querySelector('[data-k="rir-marke-0-0"]') || {}).textContent, blink: document.querySelector('[data-k="kg-0-1"]').classList.contains('blink') };
+        K.S.aktiv = JSON.parse(alt); K.S.timer = JSON.parse(timer); K.S.rirFolge = null; K.render(); return r; });
+      ok(/^Reserve 3: nächster Satz /.test(drei.folge) && drei.marke === 'R3' && drei.blink, 'Reserve 3: nächster Vorschlag ändert sich, Folge als Satz, „R3“ am Satz, Feld blinkt ' + JSON.stringify(drei)); }
     ok(!!(await p.$(k('timer'))) && /2:(2\d|30)/.test(await p.textContent(k('timer-zeit'))), 'Nach dem Haken läuft die Pause der Vorlage (2:30)');
     ok(await p.getAttribute(k('kg-0-1'), 'placeholder') === '60' && await p.getAttribute(k('wdh-0-1'), 'placeholder') === '8', 'Nächster Satz schlägt 60 × 8 vor');
     { await p.click(k('ue-menue-0'));
@@ -195,7 +198,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.click(k('vorher-0-1'));
     ok(await p.inputValue(k('kg-0-1')) === '60', '„Vorher“ übernimmt die Werte vom letzten Mal');
     await p.click(k('art-0-2')); await p.click(k('satzart-w'));
-    ok((await p.textContent(k('art-0-2'))).trim() === 'Warm' && await p.evaluate(() => { const z = document.querySelector('[data-k="satz-0-2"]'); return z.offsetHeight === document.querySelector('[data-k="satz-0-1"]').offsetHeight; }), 'Aufwärmsatz steht als „Warm“ in der Zeile, ohne sie höher zu machen');
+    ok((await p.textContent(k('art-0-2'))).trim() === 'W' && await p.evaluate(() => { const z = document.querySelector('[data-k="satz-0-2"]'); return z.offsetHeight === document.querySelector('[data-k="satz-0-1"]').offsetHeight; }), 'Aufwärmsatz steht als „Warm“ in der Zeile, ohne sie höher zu machen');
     // Pause je Satz (ab 3.158)
     await p.click(k('art-0-1')); await p.selectOption(k('satz-pause'), '180'); await p.click(k('satzart-zu'));
     ok(await p.getAttribute(k('pausemarke-0-1'), 'aria-label') === 'Pause 3:00' && !(await p.$(k('pausemarke-0-0'))), 'Eigene Pause nur an diesem Satz sichtbar');

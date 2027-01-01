@@ -3,7 +3,7 @@ const ART = { n: "", w: "A", d: "D", f: "V" }; // normal, Aufwärmen, Drop, bis 
 const ART_NAME = { n: "Normaler Satz", w: "Aufwärmsatz", d: "Dropsatz", f: "Bis zum Versagen" };
 /* ab 3.270 (Fabian hasst Zeilenumbrüche): die Satzart steht als Wort an der Stelle der Nummer statt als Schild darunter.
    Gezählt werden nur Arbeitssätze, wie bei den Pausen („Satz 1“ ist der erste nach dem Aufwärmen). */
-const ART_KURZ = { w: "Warm", d: "Drop", f: "Max" };
+const ART_KURZ = { w: "W", d: "Drop", f: "Max" };
 const satzZahl = (x, si) => x.saetze.slice(0, si + 1).filter((y) => y.art !== "w").length;
 const satzZeichen = (x, si) => ART_KURZ[x.saetze[si].art] || String(satzZahl(x, si));
 function neuerSatz() { return { kg: null, wdh: null, art: "n", ok: false }; }
@@ -113,17 +113,19 @@ function vorschlag(x, i) {
     if (hilfe) { kg = Math.max(naechstesGewicht(zahl(oben.kg) / f, g, 0, x.u), naechstesGewicht(zahl(oben.kg), g, 1, x.u)); runter = true; }
     else { kg = naechstesGewicht(zahl(oben.kg) * f, g, 0, x.u); if (!(kg < zahl(oben.kg))) kg = naechstesGewicht(zahl(oben.kg), g, -1, x.u); runter = kg < zahl(oben.kg);
       if (runter && kg > 0 && kg < zahl(oben.kg) * 0.85) wdh = Math.max(ziel0, Math.min(x.bis || ziel0, Math.floor(30 * (e1rm(zahl(oben.kg), zahl(oben.wdh)) / kg - 1)) - 2)); } } // ab 3.195: großer Schritt nach unten, dann auch mehr Wiederholungen
-  else if (oben && oben.ok && oben.art !== "w" && !warm && !leichteW && zahl(oben.kg) > 0 && ziel0 && oben.rir >= 4 && zahl(oben.wdh) >= ziel0 && standardBereich(x.u).einheit === "wdh"
+  else if (oben && oben.ok && oben.art !== "w" && !warm && !leichteW && zahl(oben.kg) > 0 && ziel0 && (oben.rir >= 4 || (oben.rir === 3 && zahl(oben.wdh) >= grenze)) && zahl(oben.wdh) >= ziel0 && standardBereich(x.u).einheit === "wdh"
     // ab 3.195: nicht in der leichten Woche (da soll Luft bleiben) und nicht, wenn der nächste Schritt viel zu groß ist. Beim ersten Mal darf weiter probiert werden.
     && (erstesMal(x.u, ohne) || zahl(oben.wdh) + oben.rir >= sprungWdh(x.u, zahl(oben.kg), naechstesGewicht(zahl(oben.kg), g, 1, x.u), ziel0))) {
     if (hilfe) { kg = naechstesGewicht(zahl(oben.kg), g, -1, x.u); wdh = ziel0; hoch = kg < zahl(oben.kg); }
-    else { kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, 1, x.u); if (erstesMal(x.u, ohne)) kg = Math.max(kg, naechstesGewicht(zahl(oben.kg) * 1.2, uebung(x.u).geraet, 0, x.u)); /* ab 3.150 */ wdh = ziel0; hoch = kg > zahl(oben.kg); } } /* ab 3.91 (Fabian: Reserve soll etwas bringen): 4+ in Reserve im Bereich → nächster Satz schwerer (Helms u. a. 2016) */
+    else { kg = naechstesGewicht(zahl(oben.kg), uebung(x.u).geraet, 1, x.u); if (erstesMal(x.u, ohne)) kg = Math.max(kg, naechstesGewicht(zahl(oben.kg) * 1.2, uebung(x.u).geraet, 0, x.u)); /* ab 3.150 */ wdh = ziel0; hoch = kg > zahl(oben.kg); } } /* ab 3.91 (Fabian: Reserve soll etwas bringen): 4+ in Reserve im Bereich, ab 3.274 auch 3 an der Obergrenze → nächster Satz schwerer (Helms u. a. 2016) */
   else if (oben && oben.ok && oben.art !== "w" && !warm) { kg = oben.kg;
     // ab 3.20 (Fabian: „letztes Mal 10, dann 11 vorschlagen“): auch die weiteren Sätze je eine Wiederholung mehr, solange das Gewicht gleich bleibt
     // ab 3.195: Bei anderem Gewicht als letztes Mal zählt der Satz eben (sonst hieß es nach 62,5 × 6 „62,5 × 10“, weil es letztes Mal 60 × 10 waren),
     // und mehr als eben plus die angegebene Reserve wird nie vorgeschlagen.
     wdh = von && zahl(oben.kg) === zahl(von.kg) ? mehrWdh(oben.kg) : oben.wdh;
-    if (zahl(oben.wdh) > 0 && oben.rir != null) wdh = Math.min(wdh, zahl(oben.wdh) + oben.rir); }
+    if (zahl(oben.wdh) > 0 && oben.rir != null) wdh = Math.min(wdh, zahl(oben.wdh) + oben.rir);
+    // ab 3.274: 3 in Reserve heißt mindestens eine Wiederholung mehr als eben, bis zur Obergrenze
+    if (oben.rir >= 3 && !leichteW && zahl(oben.wdh) > 0 && standardBereich(x.u).einheit === "wdh") wdh = Math.max(wdh || 0, Math.min(zahl(oben.wdh) + 1, grenze)); }
   else if (!warm && pk != null && !(emp && emp.kg === pk)) { kg = pk; wdh = x.ziel || (alt ? alt.wdh : null); } // ab 3.16: ins Plan übernommenes Gewicht
   else if (!warm && emp && emp.kg != null) { kg = emp.kg; wdh = emp.mehr || emp.wieVor ? mehrWdh(emp.kg) : emp.wdh; wdh = wdh || x.ziel || (von ? von.wdh : null); }
   else if (!warm && emp && von) { kg = von.kg; wdh = emp.vorsicht ? Math.min(emp.wdh, von.wdh) : mehrWdh(von.kg); } // ab 3.195: ohne Gewicht (Klimmzüge) stand hier jedes Mal dieselbe Zahl
@@ -136,6 +138,7 @@ function vorschlag(x, i) {
 }
 function satzAbhaken(xi, si) {
   const x = S.aktiv.uebungen[xi], s = x.saetze[si];
+  S.rirFolge = null;
   if (s.ok) { s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; aktivSichern(); return satzHalten(xi, si, render); }
   const uhrHier = S.aktiv.stoppuhr; if (uhrHier && uhrHier.xi === xi && uhrHier.si === si) return stoppuhr(xi, si); // ab 3.217: Haken bei laufender Stoppuhr nimmt die Zeit (sonst lief sie unsichtbar weiter)
   const ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer (ab 3.19): nur Minuten, kein Gewicht
@@ -456,14 +459,35 @@ function stoppuhr(xi, si) {
   }
   A.stoppuhr = { xi, si, start: jetzt() }; stoppeTimer(); sichern(); render(); tick();
 }
-function reserveSetzen(xi, si, r) { const s = S.aktiv.uebungen[xi].saetze[si]; if (s) s.rir = r; S.rirFrage = null; S.hinweis = reserveHinweis(xi, si, r); aktivSichern(); satzHalten(xi, si, render); weiterSichtbar(xi, si); } /* ab 3.91 mit Rückmeldung */
+// ab 3.274 (Fabian: Reserve soll spürbar wirken): Nach dem Tipp steht in der Pausenleiste, was sich am nächsten Satz ändert, und das Feld blinkt.
+// Felder, in denen schon etwas Eigenes steht, bleiben unberührt und zählen nicht als Änderung.
+function reserveFolge(xi, si, r, vorher) {
+  const x = S.aktiv.uebungen[xi], ni = vorher ? vorher.ni : -1, vor = "Reserve " + (r >= 4 ? "4+" : r) + ": ", n = ni >= 0 ? x.saetze[ni] : null;
+  if (!n) return { text: zwei(vor + "fürs nächste Mal gemerkt", "Reps in reserve " + (r >= 4 ? "4+" : r) + ": saved for next time"), felder: [] };
+  const v = vorschlag(x, ni), leer = (a) => n[a] == null || n[a] === "", kgNeu = leer("kg") && v.kg != null && zahl(v.kg) !== zahl(vorher.kg), wdhNeu = leer("wdh") && v.wdh != null && zahl(v.wdh) !== zahl(vorher.wdh);
+  const was = [kgNeu ? (istHilfe(x.u) ? zwei("Hilfe ", "assist ") : "") + gewText(x.u, v.kg) : null, wdhNeu ? v.wdh + " " + zwei("Wdh", "reps") : null].filter(Boolean).join(" × ");
+  const en = "Reps in reserve " + (r >= 4 ? "4+" : r) + ": ";
+  return { text: was ? zwei(vor + "nächster Satz " + was, en + "next set " + was) : zwei(vor + "passt so", en + "keep it"), felder: [kgNeu ? "kg-" + xi + "-" + ni : null, wdhNeu ? "wdh-" + xi + "-" + ni : null].filter(Boolean) };
+}
+// Der nächste Arbeitssatz derselben Übung und sein Vorschlag vor der Antwort
+function reserveVorher(xi, si) {
+  const x = S.aktiv.uebungen[xi], ni = x.saetze.findIndex((y, i) => i > si && !y.ok && y.art !== "w" && y.art !== "d");
+  if (ni < 0) return { ni };
+  const v = vorschlag(x, ni); return { ni, kg: v.kg, wdh: v.wdh };
+}
+function reserveSetzen(xi, si, r) {
+  const s = S.aktiv.uebungen[xi].saetze[si]; if (!s) return;
+  const vorher = reserveVorher(xi, si); s.rir = r; S.rirFrage = null;
+  const f = reserveFolge(xi, si, r, vorher); S.rirFolge = f.text; S.blink = f.felder; ansage(f.text);
+  aktivSichern(); satzHalten(xi, si, render); weiterSichtbar(xi, si);
+}
 function trainingLoeschen(id) { trainingMerken(id); /* ab 3.88 */ planZurueck(S.db.trainings[id]); /* ab 3.197 */ S.db.trainings[id] = { id, weg: true, t: jetzt(), start: S.db.trainings[id].start }; sichern("t-" + monatVon(S.db.trainings[id].start)); zeige("verlauf"); }
 
 /* Pausentimer: rechnet mit der Endzeit, stimmt also auch nach dem Sperren des Handys */
 /* ab 3.159: die laufende Pause übersteht das Neuladen (iPhone beendet die App im Hintergrund), 90-los.js holt sie zurück */
 function timerMerken() { ls.set("kb-timer", S.timer); }
 function starteTimer(sek) { S.timer = { ende: jetzt() + sek * 1000, dauer: sek * 1000, fertig: false }; timerMerken(); tick(); }
-function stoppeTimer() { S.timer = null; timerMerken(); }
+function stoppeTimer() { S.timer = null; S.rirFrage = null; S.rirFolge = null; /* ab 3.274: die Frage gehört zur Pause */ timerMerken(); }
 function timerPlus(sek) { if (!S.timer) return; S.timer.ende += sek * 1000; S.timer.dauer = Math.max(1000, S.timer.dauer + sek * 1000); if (S.timer.ende <= jetzt()) stoppeTimer(); else timerMerken(); render(); }
 let tickUhr = null;
 function tick() {

@@ -38,3 +38,39 @@
 .blatt-geist.weg { z-index: 30; animation: blatt-weg .3s cubic-bezier(.32, .72, 0, 1) forwards; }
 .blatt-geist > .unten { position: absolute; }
 @keyframes blatt-weg { to { transform: translateY(100%); } }
+
+/* Satzzeilen und Farbregel (ab 3.273): Akzent = jetzt tun, Grün = nur erledigt, keine dritte Farbe */
+@media (min-width: 360px) { .satz { grid-template-columns: 44px minmax(0, 1fr) 72px 52px 48px; column-gap: 8px; padding-inline: 0; } }
+.satz .haken { width: 100%; height: 44px; }
+:root .satz .satz-nr { height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; }
+:root .satz .satz-nr:is(.art-w, .art-d, .art-f) { color: var(--leise); }
+.satz-nr.wort.art-w { font-size: 1rem !important; }
+.satz-rir { font-size: .6875rem; font-weight: 550; color: var(--leise); }
+:root .satz input.zahl-eingabe { height: 44px; border-color: transparent; background: var(--blatt-2); }
+:root .satz input.zahl-eingabe:disabled { background: transparent; }
+:root .satz input.zahl-eingabe[data-k]::placeholder { color: var(--leise); opacity: 1; font-weight: 500; }
+.mit-pfeil { position: relative; min-width: 0; display: block; }
+:root .satz .mit-pfeil input.zahl-eingabe { padding-left: 14px; width: 100%; }
+.hoch-pfeil { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 700; font-size: .875rem; color: var(--blau); pointer-events: none; }
+.mit-pfeil input:not(:placeholder-shown) + .hoch-pfeil { display: none; }
+:root .satz .mit-pfeil input.zahl-eingabe:not(:placeholder-shown) { padding-left: 4px; }
+/* der Satz, der dran ist (Klassisch; die anderen Designs haben ihre eigene Hervorhebung in designs.css) */
+:root:not([data-design]) .satz.dran:not(.ok) { background: var(--blatt-2); border-radius: 12px; }
+:root:not([data-design]) .satz.dran:not(.ok) input.zahl-eingabe { background: var(--papier); }
+:root:not([data-design]) .satz.dran:not(.ok) .haken { background: var(--blau); color: var(--auf-blau); }
+:root:not([data-design]) .satz.ok { background: none; }
+:root[data-design="edel"] .satz .haken[aria-pressed="true"] { background: none; color: var(--blau); }
+.rekord-marke { color: var(--tinte-2); background: var(--blatt-2); }
+.runter-marke, .hoch-marke { color: var(--leise); }
+:root .knopf.satz-dazu { flex: none; min-height: 44px; padding: 0 12px 0 10px; border: 0; background: none; box-shadow: none; color: var(--tinte); }
+
+/* Reserve in der Pausenleiste (ab 3.274) */
+.timer.mit-reserve { flex-wrap: wrap; }
+.timer .reserve, .timer .reserve-folge { flex: 1 0 100%; order: 10; margin: 0; min-width: 0; }
+.timer .reserve { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 6px; background: none; padding: 4px 0 0; border-radius: 0; }
+.reserve-frage { font-size: .8125rem; text-align: center; opacity: .85; display: flex; flex-direction: column; }
+:root .timer .reserve-knoepfe { display: flex; gap: 8px; }
+:root .timer .reserve-knoepfe button { flex: 1 1 0; min-width: 0; height: 44px; border-radius: 12px; border: 0; background: rgba(127, 127, 127, .2); color: inherit; font-weight: 700; font-size: 1.0625rem; box-shadow: none; }
+.timer .reserve-folge { text-align: center; font-size: .9375rem; font-weight: 600; padding: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root .satz input.zahl-eingabe.blink { animation: kb-blink .6s ease-out 2; }
+@keyframes kb-blink { 30% { background: color-mix(in srgb, var(--blau) 24%, var(--blatt-2)); } }
