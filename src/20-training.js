@@ -1,6 +1,11 @@
 /* ---------- Training: starten, Sätze eintragen, Pause, beenden ---------- */
 const ART = { n: "", w: "A", d: "D", f: "V" }; // normal, Aufwärmen, Drop, bis zum Versagen
 const ART_NAME = { n: "Normaler Satz", w: "Aufwärmsatz", d: "Dropsatz", f: "Bis zum Versagen" };
+/* ab 3.270 (Fabian hasst Zeilenumbrüche): die Satzart steht als Wort an der Stelle der Nummer statt als Schild darunter.
+   Gezählt werden nur Arbeitssätze, wie bei den Pausen („Satz 1“ ist der erste nach dem Aufwärmen). */
+const ART_KURZ = { w: "Warm", d: "Drop", f: "Max" };
+const satzZahl = (x, si) => x.saetze.slice(0, si + 1).filter((y) => y.art !== "w").length;
+const satzZeichen = (x, si) => ART_KURZ[x.saetze[si].art] || String(satzZahl(x, si));
 function neuerSatz() { return { kg: null, wdh: null, art: "n", ok: false }; }
 // Bildschirm während des Trainings anlassen (ab 3.1): Ist das iPhone gesperrt, pausiert iOS die Web-App, dann kommt der Pausenton erst beim Entsperren
 let wachSperre = null;

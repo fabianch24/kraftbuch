@@ -38,7 +38,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   await zeige('tr', { id: await p.evaluate(() => window.__alt) }); await p.click(k('tr-loeschen')); await p.click(k('loeschen-ja'));
   ok(await gold('t3') === 1, 'Nach dem Löschen ist 65 kg wieder Rekord');
   await zeige('fortschritt');
-  ok(/1\nRekorde in 30 Tagen|1\nRekord/.test(await text('body')), '„Rekorde in 30 Tagen“ rechnet mit');
+  ok(/1\nNeue Rekorde|1\nRekord/.test(await text('body')), '„Rekorde in 30 Tagen“ rechnet mit');
   // ohne Zusatzgewicht
   await zeige('uebung', { id: 'chin-ups' }); let t = await text('body');
   ok(/Bester Satz\n12 Wdh\./.test(t) && /Bestes Training\n15 Wdh\./.test(t) && !/0 kg/.test(t), 'Klimmzüge: Wiederholungen statt „0 kg“');

@@ -97,7 +97,7 @@ async function freundesDaten(b) {
   const zeigt = async (wo) => {
     await p.evaluate(() => window.__kb.zeige('feed')); await p.waitForSelector(k('post-leaUid123456_1'));
     ok(!!(await p.$(k('post-maxUid123456_2'))) && !!(await p.$(k('rangliste'))), wo + ': Feed und Rangliste stehen');
-    for (const u of ['leaUid123456', 'maxUid123456']) { await p.evaluate((x) => window.__kb.zeige('freund', { id: x }), u); await p.waitForSelector(k('freund-menue')); ok(/in Folge/.test(await p.textContent('#app')) && !/undefined|NaN|Invalid|\[object/.test(await p.textContent('#app')), wo + ': Profil von ' + u.slice(0, 3) + ' geht auf'); }
+    for (const u of ['leaUid123456', 'maxUid123456']) { await p.evaluate((x) => window.__kb.zeige('freund', { id: x }), u); await p.waitForSelector(k('freund-menue')); ok(/Wochenserie/.test(await p.textContent('#app')) && !/undefined|NaN|Invalid|\[object/.test(await p.textContent('#app')), wo + ': Profil von ' + u.slice(0, 3) + ' geht auf'); }
   };
   await p.evaluate(() => { window.__heil = JSON.stringify(window.__fsDB); });
   for (const w of krumm) {
