@@ -1,5 +1,15 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.274.0 (01.01.2027): Reserve in der Pausenleiste (Umbau Schritt 3)
+- Die Frage „Wie viele Wiederholungen gingen noch?“ steht mit fünf Tasten in der Pausenleiste. Danach steht dort, was sich ändert („Reserve 3: nächster Satz 80 kg“ oder „passt so“), und das Feld blinkt.
+- 3 in Reserve: mindestens eine Wiederholung mehr, an der Obergrenze schon der nächste Gewichtsschritt.
+- Ohne Antwort verschwindet die Frage mit der Pause.
+
+## 3.273.0 (01.01.2027): Satzzeilen und Farben (Umbau Schritt 2)
+- In allen vier Designs ist der Satz, der dran ist, hervorgehoben. Grün gibt es nur noch an erledigten Sätzen.
+- Vorschläge stehen grau im Feld, ↑ in der Akzentfarbe heißt mehr als letztes Mal. „Warm“ ist ein graues „W“, erledigte Sätze zeigen die Reserve („R2“).
+- „+ Satz“ ist eine schlichte Zeile.
+
 ## 3.272.0 (01.01.2027): Training als eigener Modus (Umbau Schritt 1)
 - Das laufende Training liegt als Blatt über der App: keine untere Leiste, kein KI-Knopf. Kopf mit Verkleinern, Name, Dauer und „Übung 1 von 6“, „Fertig“.
 - Die Pause sitzt fest am unteren Rand über die ganze Breite. „Als Nächstes“ steht nur noch da, wenn es zu einer anderen Übung geht.

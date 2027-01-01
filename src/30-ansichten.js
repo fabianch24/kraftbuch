@@ -257,6 +257,7 @@ function zeichnen() {
   rekFrisch = false; // ab 3.196: Rekorde neu prüfen
   aussehenSetzen(); S.aktualisieren = null; // Ziehen zum Aktualisieren setzt die Ansicht selbst (Feed, Profil)
   S.frischJetzt = S.frisch; S.frisch = null; // gerade abgehakter Satz leuchtet nur in diesem Durchgang auf (ab 3.6)
+  S.blinkJetzt = S.blink; S.blink = null; // ab 3.274: durch die Reserve geänderte Felder blinken einmal
   if (S.ansicht === "fortschritt" && S.para.teil === "freunde") { S.ansicht = "feed"; } // ab 3.19 gehören Freunde zum Feed
   if (S.ansicht === "feed" && S.para.teil === "freunde") { S.ansicht = "profil"; S.para = {}; } // ab 3.26: statt „Aktivität“ das Profil
   const a = S.ansicht, inhalt = sicher(() => a === "verlauf" || a === "fortschritt" ? viewFortschritt() : a === "tr" ? viewTraining() : a === "uebungen" ? uebungenBreit() : a === "uebung" ? viewUebung()
@@ -272,7 +273,7 @@ function zeichnen() {
   const dialogWar = !!$app.querySelector("[role=dialog]"), fokusWar = fokusMerken(); S.dialogZu = null;
   const imTraining = trainingOffen(), altMain = $app.querySelector("main.seite"), blattAuf = imTraining && rein && !!altMain && !altMain.classList.contains("im-training") && blattBewegt(); // ab 3.272
   if (blattAuf) blattAbbild(altMain, $app.querySelector(".unten"), "blatt-geist unter");
-  const dlg = S.dialog ? sicher(dialog, () => { S.dialog = null; return null; }) : null, tl = S.timer ? sicher(timerLeiste) : null;
+  const dlg = S.dialog ? sicher(dialog, () => { S.dialog = null; return null; }) : null, tl = S.timer || (S.aktiv && (S.rirFrage || S.rirFolge)) ? sicher(timerLeiste) : null;
   if (dlg && dialogNeu) dlg.classList.add("neu"); if (tl && timerNeu) tl.classList.add("neu");
   // ab 3.260: große Uhr über allem; die Meldung steht dann in ihr
   const meldung = S.hinweis ? h("div", { class: "hinweis" + (mitRueck ? " mit-rueck" : "") + (hinweisNeu ? " neu" : ""), "data-k": "hinweis" }, S.hinweis, mitRueck ? h("button", { type: "button", class: "rueck-knopf", "data-k": "rueckgaengig", onclick: rueckgaengig }, "Rückgängig") : null) : null;
@@ -336,12 +337,15 @@ if (typeof document !== "undefined") document.addEventListener("touchmove", (e) 
   e.preventDefault();
 }, { passive: false });
 function timerLeiste() {
-  return h("div", { class: "timer" + (S.timer.fertig ? " fertig" : ""), "data-k": "timer", role: "timer" },
+  const reserve = reserveZeile(); // ab 3.274
+  if (!S.timer) return reserve ? h("div", { class: "timer nur-reserve", "data-k": "reserve-leiste" }, reserve) : null;
+  return h("div", { class: "timer" + (S.timer.fertig ? " fertig" : "") + (reserve ? " mit-reserve" : ""), "data-k": "timer", role: "timer" },
     h("div", { class: "timer-balken" }, h("i")),
     h("button", { type: "button", class: "rund", "data-k": "timer-minus", onclick: () => timerPlus(-15), "aria-label": "15 Sekunden weniger" }, "−15"),
     h("div", { class: "dehn mitte" }, h("span", { class: "klein leise" }, "Pause"), h("strong", { class: "zahl gross", "data-k": "timer-zeit" }, "")),
     h("button", { type: "button", class: "rund", "data-k": "timer-plus", onclick: () => timerPlus(15), "aria-label": "15 Sekunden mehr" }, "+15"),
     h("button", { type: "button", class: "rund text", "data-k": "timer-weg", onclick: () => { stoppeTimer(); render(); } }, "Weiter"),
+    reserve,
     (() => { const n = naechsterSatz(), le = S.aktiv && S.aktiv.letzter; return n && (!le || n.xi !== le[0]) /* ab 3.272: nur, wenn es zu einer anderen Übung geht */ ? h("span", { class: "timer-naechst", "data-k": "timer-naechst" }, h("span", { class: "tn-name" }, "Als Nächstes: ", h("b", null, n.name)), n.wert ? h("b", { class: "tn-wert" }, " · " + n.wert) : null) : null; })()); // ab 3.43; ab 3.159 wird nur der Name gekürzt, nie Gewicht und Wiederholungen
 }
 
@@ -471,7 +475,7 @@ function wochenText() {
 
 /* Laufendes Training */
 function viewAktiv() {
-  const A = S.aktiv, dran = designJetzt() === "klassisch" ? null : naechsterSatz(); // ab 3.261: Übung und Satz, die dran sind, hebt nur ein gewähltes Design hervor
+  const A = S.aktiv, dran = naechsterSatz(); // ab 3.273 in allen Designs: der Satz, der dran ist, hebt sich ab
   return [
     trainingKopf(A), // ab 3.272
     h("div", { class: "stapel eng training-info" },
@@ -583,7 +587,7 @@ function uebungKarte(x, xi, dran) {
     h("div", { class: "saetze", role: "group", "aria-label": "Sätze " + u.name },
       h("div", { class: "satz kopfzeile" }, ["Satz", "Zuletzt", standardBereich(x.u).einheit === "min" ? "" : lbKnopf(x.u, u.geraet === "kg" ? "+" : istHilfe(x.u) ? "Hilfe " : ""), { wdh: "Wdh", s: "Sek", min: "Min" }[standardBereich(x.u).einheit], ""].map((t) => h("span", null, t))),
       x.saetze.map((s, si) => { const z = satzZeile(x, xi, s, si); if (dran && dran.xi === xi && dran.si === si) z.classList.add("dran"); return z; })),
-    h("div", { class: "zeile" }, knopf([ic("plus"), "Satz"], () => satzDazu(xi), "satz-dazu-" + xi, "klein zweit dehn")));
+    h("div", { class: "zeile" }, knopf([ic("plus"), "Satz"], () => satzDazu(xi), "satz-dazu-" + xi, "satz-dazu")));
 }
 // ab 3.257: Bild und Anleitung als Fenster, ohne das Training zu verlassen. Seit 3.265 nur über das Bild (Fabian: ein Knopf „So geht's“ daneben war doppelt);
 // ohne Bild steht dort die Hantel und öffnet die Anleitung.
@@ -600,14 +604,15 @@ function satzZeile(x, xi, s, si) {
   const v = vorschlag(x, si), ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer: kein kg-Feld (ab 3.19)
   // ab 3.20: Vorschlag gegenüber dem letzten Mal farbig (grün = mehr, orange = weniger Gewicht), damit man ihn auf einen Blick sieht
   const richtung = (art) => { if (!v.alt || s.ok) return ""; const a = zahl(v.alt[art]), n = zahl(v[art]); if (!(a >= 0) || !(n >= 0) || a === n) return ""; return art === "wdh" && zahl(v.kg) !== zahl(v.alt.kg) ? "" : (n > a) !== (art === "kg" && istHilfe(x.u)) ? " steigt" : " sinkt"; };
-  const feld = (art, wert, platz, label) => h("input", { class: "zahl-eingabe" + richtung(art), inputmode: art === "kg" ? "decimal" : "numeric", "data-k": art + "-" + xi + "-" + si, "aria-label": label + (art === "kg" && lb ? " in Pfund" : ""),
+  const pfeil = (art, el) => (richtung(art) === " steigt" ? h("span", { class: "mit-pfeil" }, el, h("i", { class: "hoch-pfeil", "aria-hidden": "true" }, "↑")) : el); // ab 3.273: ↑ statt grüner Zahl
+  const feld = (art, wert, platz, label) => pfeil(art, h("input", { class: "zahl-eingabe" + richtung(art) + (S.blinkJetzt && S.blinkJetzt.includes(art + "-" + xi + "-" + si) ? " blink" : ""), inputmode: art === "kg" ? "decimal" : "numeric", "data-k": art + "-" + xi + "-" + si, "aria-label": label + (art === "kg" && lb ? " in Pfund" : ""),
     value: wert == null ? "" : art === "kg" && lb && zahl(wert) >= 0 ? kgEingabe(kgZuLb(zahl(wert))) : String(wert).replace(".", englisch() ? "." : ","), placeholder: platz == null ? "" : art === "kg" ? kgAnz(platz) : kgText(platz), disabled: s.ok,
-    oninput: (e) => { const w = e.target.value; s[art] = art === "kg" && lb && zahl(w) >= 0 ? String(lbZuKg(zahl(w))) : w; ls.set("kb-aktiv", S.aktiv); }, onfocus: (e) => { const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (x) { /* ältere Browser */ } }, 0); } });
+    oninput: (e) => { const w = e.target.value; s[art] = art === "kg" && lb && zahl(w) >= 0 ? String(lbZuKg(zahl(w))) : w; ls.set("kb-aktiv", S.aktiv); }, onfocus: (e) => { const el = e.target; setTimeout(() => { try { el.setSelectionRange(0, el.value.length); } catch (x) { /* ältere Browser */ } }, 0); } }));
   const pause = s.pause && !s.ok && s.pause !== pauseVon(x); // ab 3.158: nur, wenn sie von der Übung abweicht
   const frisch = s.ok && S.frischJetzt === xi + "-" + si; // gerade abgehakt: einmal kurz aufleuchten (ab 3.6)
   // ab 3.26 (Fabian: „beliebigen Satz durch Wischen löschen, auch einen in der Mitte“)
   return h("div", { class: "satz" + (s.ok ? " ok" : "") + (istRekord(x.u, s) ? " rekord" : "") + (frisch ? " frisch" : "") + (v.runter && !s.ok ? " runter" : "") + (v.hoch && !s.ok ? " hoch" : ""), "data-k": "satz-" + xi + "-" + si, "data-wisch": "", onwisch: () => satzWeg(xi, si), ...haltenSatz(x, xi, s, si) },
-    h("button", { type: "button", class: "satz-nr art-" + (s.art || "n") + (ART_KURZ[s.art] ? " wort" : ""), "data-k": "art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art und Pause ändern", onclick: () => { S.dialog = { art: "satzart", xi, si }; render(); } }, satzZeichen(x, si), pause ? h("span", { class: "pause-zeichen", "data-k": "pausemarke-" + xi + "-" + si, role: "img", "aria-label": "Pause " + uhr(s.pause) }, ic("uhr")) : null),
+    h("button", { type: "button", class: "satz-nr art-" + (s.art || "n") + (ART_KURZ[s.art] ? " wort" : ""), "data-k": "art-" + xi + "-" + si, title: ART_NAME[s.art || "n"] + " (tippen zum Ändern)", "aria-label": "Satz " + (si + 1) + ", " + ART_NAME[s.art || "n"] + ", Art und Pause ändern", onclick: () => { S.dialog = { art: "satzart", xi, si }; render(); } }, satzZeichen(x, si), s.ok && s.rir != null ? h("small", { class: "satz-rir", "data-k": "rir-marke-" + xi + "-" + si }, "R" + (s.rir >= 4 ? "4+" : s.rir)) : null, pause ? h("span", { class: "pause-zeichen", "data-k": "pausemarke-" + xi + "-" + si, role: "img", "aria-label": "Pause " + uhr(s.pause) }, ic("uhr")) : null),
     h("button", { type: "button", class: "vorher", "data-k": "vorher-" + xi + "-" + si, disabled: !v.alt || s.ok, onclick: () => { s.kg = v.alt.kg; s.wdh = v.alt.wdh; aktivSichern(); render(); } }, v.alt ? (ohneKg ? kgText(v.alt.wdh) + " min" : kgAnz(v.alt.kg) + " × " + v.alt.wdh) : "–"),
     ohneKg ? h("span", { class: "kein-kg", "aria-hidden": "true" }) : feld("kg", s.kg, v.kg != null ? v.kg : uebung(x.u).geraet === "kg" ? 0 : null, (uebung(x.u).geraet === "kg" ? "Zusatzgewicht Satz " : istHilfe(x.u) ? "Hilfe in kg Satz " : "Gewicht Satz ") + (si + 1)), feld("wdh", s.wdh, v.wdh, (ohneKg ? "Minuten Satz " : "Wiederholungen Satz ") + (si + 1)),
     h("button", { type: "button", class: "haken", "data-k": "ok-" + xi + "-" + si, "aria-pressed": s.ok ? "true" : "false", "aria-label": "Satz " + (si + 1) + (s.ok ? " wieder öffnen" : " abhaken"), onclick: () => satzAbhaken(xi, si) }, ic("haken")),
@@ -616,13 +621,19 @@ function satzZeile(x, xi, s, si) {
     v.hoch && !s.ok ? h("span", { class: "hoch-marke", "data-k": "hoch-" + xi + "-" + si }, "Satz davor mit viel Luft: jetzt etwas schwerer") : null, /* ab 3.91 */
     !s.ok && standardBereich(x.u).einheit !== "wdh" ? stoppuhrKnopf(xi, si) : null,
     S.db.einst.plusMinus && !s.ok && !ohneKg && standardBereich(x.u).einheit === "wdh" ? gewichtSchritte(x, xi, s, si, v) : null, /* ab 3.119 */
-    S.rirFrage && S.rirFrage.xi === xi && S.rirFrage.si === si && s.ok ? reserveFrage(xi, si) : null);
+    null);
 }
 
-/* ab 3.91; ab 3.159 Erklärung nur am Anfang */
+/* ab 3.91; ab 3.274 zweite Zeile der Pausenleiste: fünf Tasten, danach steht dort, was sich ändert */
 function reserveFrage(xi, si) {
-  return h("div", { class: "reserve", "data-k": "reserve-" + xi + "-" + si }, h("span", { class: "dehn stapel eng" }, h("span", null, "Wie viele Wiederholungen wären noch gegangen?"), trainingsNeu().length < 3 ? h("span", { class: "mini leise" }, "Steuert das Gewicht für den nächsten Satz und das nächste Training.") : null),
-    h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : r === 1 ? "1 Wiederholung übrig" : r + " Wiederholungen übrig", onclick: () => reserveSetzen(xi, si, r) }, r === 0 ? [h("span", null, "0"), h("small", null, "Versagen")] : r === 4 ? "4+" : String(r)))));
+  return h("div", { class: "reserve", "data-k": "reserve-" + xi + "-" + si }, h("span", { class: "reserve-frage" }, "Wie viele Wiederholungen gingen noch?", trainingsNeu().length < 3 ? h("span", { class: "mini leise" }, "Steuert das Gewicht für den nächsten Satz und das nächste Training.") : null),
+    h("div", { class: "reserve-knoepfe" }, [0, 1, 2, 3, 4].map((r) => h("button", { type: "button", "data-k": "rir-" + xi + "-" + si + "-" + r, "aria-label": r === 0 ? "0, Versagen" : r === 4 ? "4 oder mehr" : r === 1 ? "1 Wiederholung übrig" : r + " Wiederholungen übrig", onclick: () => reserveSetzen(xi, si, r) }, r === 4 ? "4+" : String(r)))));
+}
+// Zeile in der Pausenleiste: offene Frage, sonst die Folge der Antwort
+function reserveZeile() {
+  const f = S.rirFrage, x = f && S.aktiv && S.aktiv.uebungen[f.xi], s = x && x.saetze[f.si];
+  if (s && s.ok) return reserveFrage(f.xi, f.si);
+  return S.rirFolge && S.aktiv ? h("p", { class: "reserve-folge", "data-k": "reserve-folge", role: "status" }, S.rirFolge) : null;
 }
 function stoppuhrKnopf(xi, si) {
   const l = S.aktiv.stoppuhr, laeuft = l && l.xi === xi && l.si === si, andere = l && !laeuft;
