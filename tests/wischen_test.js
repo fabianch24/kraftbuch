@@ -74,6 +74,8 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   await finger(p, 'touchmove', 300, 406); await p.waitForTimeout(150); await finger(p, 'touchend', 300, 406); await ruhe(p); s = await stand(p);
   ok(s.ansicht === 'training' && (await p.inputValue(k('kg-0-0'))) === '62,5' && (await p.inputValue(k('wdh-0-0'))) === '7', 'Zurück ins Training, Eingaben da');
   // Einstellungen: aus dem Bereich in die Übersicht, nicht weiter
+  // ab 3.272: Wischen im Training verkleinert nur, beendet nie
+  await ziehen(p, 320); await ruhe(p); ok(await p.evaluate(() => window.__kb.S.trKlein === true && !!window.__kb.S.aktiv) && !!(await p.$(k('zum-training'))), 'Im Training verkleinert der Wisch vom Rand, das Training läuft weiter');
   await p.click(k('tab-profil')); await p.evaluate(() => window.__kb.zeige('mehr')); await p.click(k('einst-daten')); await p.waitForTimeout(200);
   await ziehen(p, 320); await ruhe(p); s = await stand(p); ok(s.ansicht === 'mehr', 'Einstellungen: ein Schritt zurück ' + s.ansicht);
   // Reiter: kein Zurück, keine Ebene

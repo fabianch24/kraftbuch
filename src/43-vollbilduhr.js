@@ -6,7 +6,7 @@
 const VOLL_UMFANG = 2 * Math.PI * 80;
 function vollDa() {
   const A = S.aktiv, l = A && A.stoppuhr;
-  return !!(l && !l.klein && A.uebungen[l.xi] && S.ansicht === "training" && !S.dialog && (!window.__kb_test || window.__kb_voll));
+  return !!(l && !l.klein && A.uebungen[l.xi] && trainingOffen() && !S.dialog && (!window.__kb_test || window.__kb_voll));
 }
 function vollKlein(klein) {
   if (!S.aktiv || !S.aktiv.stoppuhr) return;

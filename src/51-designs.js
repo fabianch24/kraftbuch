@@ -86,8 +86,7 @@ function wochenBild(n, ziel, tage) {
 function designSchritte(A) {
   if (designJetzt() === "klassisch" || A.uebungen.length < 2) return null;
   const n = naechsterSatz(), j = n ? n.xi : -1;
-  return h("div", { class: "schritte", "aria-hidden": "true" }, j >= 0 ? h("span", { class: "schritt-text" }, zwei("Übung " + (j + 1) + " von " + A.uebungen.length, "Exercise " + (j + 1) + " of " + A.uebungen.length)) : null,
-    h("span", { class: "schritt-striche" }, A.uebungen.map((x, i) => h("i", { class: i === j ? "jetzt" : x.saetze.length && x.saetze.every((s) => s.ok) ? "fertig" : "" }))));
+  return h("div", { class: "schritte", "aria-hidden": "true" }, /* „Übung 1 von 6“ steht seit 3.272 im Kopf */ h("span", { class: "schritt-striche" }, A.uebungen.map((x, i) => h("i", { class: i === j ? "jetzt" : x.saetze.length && x.saetze.every((s) => s.ok) ? "fertig" : "" }))));
 }
 
 // ab 3.266: „Kraft“ hat oben auf der Startseite die Farbfläche bis unter die Uhrzeit. Ist sie weggescrollt, bekommt der Streifen dort wieder die Seitenfarbe.

@@ -1,0 +1,40 @@
+/* ==================== ab 3.272: Umbau nach dem Bauplan vom 01.01.2027 (doku/code.md, „Aufbau ab 3.272“) ==================== */
+/* Training als Blatt: Kopf 52 hoch */
+.tk-zeile { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 52px; max-width: 640px; margin: 0 auto; width: 100%; }
+.tk-ab { width: 44px; height: 44px; margin-left: -10px; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; }
+.tk-ab .ic { width: 28px; height: 28px; }
+.tk-mitte { min-width: 0; display: flex; flex-direction: column; align-items: stretch; text-align: center; }
+:root .tk-mitte .titel-eingabe { height: 44px; min-height: 44px; margin: 0 0 -10px; padding: 0 0 8px; width: 100%; text-align: center; font-size: 1.0625rem; line-height: 1.4; letter-spacing: 0; text-overflow: ellipsis; }
+.tk-unter { margin: 0; font-size: .8125rem; line-height: 18px; color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; font-variant-numeric: tabular-nums; }
+:root .tk-fertig { min-height: 44px; min-width: 64px; }
+:root .seite.im-training > .training-kopf { padding-top: max(8px, var(--kopf-ab)); padding-bottom: 6px; }
+.training-info p:empty { display: none; }
+.training-info:not(:has(> :not(p:empty))) { display: none; }
+
+/* Mini-Leiste beim verkleinerten Training */
+:root .laeuft { min-height: 52px; }
+.laeuft .dehn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; min-width: 0; }
+.mini-pause { white-space: nowrap; font-weight: 550; opacity: .9; } .mini-pause b { font-variant-numeric: tabular-nums; }
+
+/* Pausenleiste: am unteren Rand, über die ganze Breite */
+:root .unten.training { left: 0; right: 0; width: auto; padding: 0; gap: 0; }
+:root .unten.training > .timer, :root[data-design] .unten.training > .timer:not(.fertig) { width: 100%; max-width: none; margin: 0; border-radius: 0; box-shadow: 0 -1px 0 var(--linie); background: var(--blatt); color: var(--tinte);
+  padding: 8px max(var(--rand-r), calc((100% - 640px) / 2)) max(8px, env(safe-area-inset-bottom, 0px)) max(var(--rand), calc((100% - 640px) / 2)); row-gap: 4px; }
+:root .unten.training > .timer.fertig { background: var(--blau); color: var(--auf-blau); }
+.unten.training > .timer .rund { height: 48px; border-radius: 12px; min-width: 56px; }
+.unten.training > .timer strong.gross { font-size: 1.75rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.unten.training > .timer > .dehn { flex-direction: row; align-items: baseline; justify-content: center; gap: 8px; min-width: 0; }
+.unten.training > .hinweis { margin-bottom: 8px; }
+.tastatur .unten.training > .timer, .tast-fokus .unten.training > .timer { margin-top: 0; padding-bottom: 8px; }
+@media (min-width: 1000px) and (min-height: 600px) { body:has(.seite.im-training) { padding-left: 0; } :root .unten.training > .timer { margin: 0; } }
+
+/* Auf- und Zuschieben */
+.bewegt .seite.blatt-auf { position: relative; z-index: 2; min-height: 100vh; background: var(--papier); animation: blatt-auf .3s cubic-bezier(.32, .72, 0, 1); }
+.bewegt .seite.blatt-auf > * { animation: none !important; }
+.bewegt .unten.blatt-auf { animation: blatt-auf .3s cubic-bezier(.32, .72, 0, 1); }
+@keyframes blatt-auf { from { transform: translateY(100vh); } }
+.blatt-geist { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: var(--papier); }
+.blatt-geist.unter { z-index: 1; }
+.blatt-geist.weg { z-index: 30; animation: blatt-weg .3s cubic-bezier(.32, .72, 0, 1) forwards; }
+.blatt-geist > .unten { position: absolute; }
+@keyframes blatt-weg { to { transform: translateY(100%); } }
