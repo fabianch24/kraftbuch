@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.276.0 Neue Startseite (Umbau Schritt 5)
+- Eine Aufgabe pro Bildschirm: die Woche als eine Zeile (Antippen öffnet das Wochenziel), das nächste Training mit „Starten“, darunter „Heute anders“ und „Leeres Training“.
+- „Heute anders“ bündelt kürzer trainieren, Vorschlag für heute und andere Plantage.
+- Alles Weitere steht als Liste „Mehr“: Hinweise, Vorlagen (eigene Seite), Essen, Erholung, Lauf, Mobility. Antippen öffnet das Blatt oder die Seite.
+- Edel zeigt alle Übungen als nummerierte Liste ohne Kasten, Kraft und Stimmung behalten ihren Aufbau. „Ganzer Plan“ ist jetzt der Name des Trainings.
+
 ## 3.275.0 Übungsblock und Abschluss-Blatt (Umbau Schritt 4)
 - Im Training ist nur noch die Übung offen, die dran ist (bei Supersätzen mit Partnern). Alle anderen sind eine Zeile: Bild, Name, „4 × 6–10“; fertige zeigen „letztes Mal → heute“ und einen Haken. Antippen öffnet und schließt.
 - Offener Block: größeres Bild, Name, eine graue Zeile, darunter Variante und Notiz-Symbol. „Tipp zur Steigerung“ und „KI fragen“ stehen im Menü „…“.

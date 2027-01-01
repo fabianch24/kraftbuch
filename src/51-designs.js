@@ -33,8 +33,6 @@ function designStart(P, naechste) {
     : h("header", { class: "kopf mittig" }, h("h1", { class: "nur-vorlesen" }, "Training"), h("p", { class: "leise" }, datum));
   return { kopf, plan: v ? (d === "edel" ? edelPlan : stimmungPlan)(P, naechste, v) : undefined };
 }
-const planWann = () => (heuteTrainiert() ? "Nächstes Mal (heute schon trainiert)" : "Als Nächstes");
-const planLink = () => h("button", { type: "button", class: "text-knopf hell", "data-k": "plan-ansehen", onclick: () => zeige("meinplan") }, "Ganzer Plan");
 const planStart = (n, inhalt, klasse) => h("button", { type: "button", class: "knopf haupt breit " + klasse, "data-k": "naechstes-start", onclick: () => starteTraining(n) }, inhalt);
 const satzZiel = (x) => x.saetze + " × " + (x.ziel ? (x.bis > x.ziel ? x.ziel + "–" + x.bis : x.ziel) : "–");
 // Große Überschrift, die immer in die Breite passt: --z = längstes Wortstück. Zusammengesetzte Wörter bekommen eine Trennstelle („Ganz-körper“).
@@ -42,24 +40,22 @@ function grossName(name, tag) {
   const text = enText(name).replace(/(Ganz|Ober|Unter)(körper)/g, "$1\u00AD$2"), z = Math.max(...text.split(/[\s\u00AD-]+/).map((w) => w.length));
   return h(tag, { class: "gross-name" + (text.length > 20 ? " lang" : ""), translate: "no", style: "--z:" + Math.max(6, z) }, text);
 }
+// ab 3.276 (Umbau Schritt 5): „Ganzer Plan“ ist der Name, „Kürzer?“ steht unter „Heute anders“
 function edelPlan(P, n, v) {
-  return h("article", { class: "karte stapel edel-plan", "data-k": "naechstes", ...haltenVorlage(n) },
-    h("div", { class: "zeile" }, h("span", { class: "kicker dehn" }, planWann()), planLink()), h("h2", { class: "gross-titel" }, n.name),
-    h("p", { class: "klein leise" }, dauerSchaetzung(v) + (sanftFuer(n) ? " · sanfter Anfang" : "")), h("p", { class: "klein leise", "data-k": "naechstes-wann" }, planStelle(P, n)), pausenZeile(n),
+  return h("article", { class: "stapel edel-plan", "data-k": "naechstes", ...haltenVorlage(n) },
+    planHeute(), planTitel(n), h("p", { class: "klein leise", "data-k": "naechstes-wann" }, planWo(P, n)), pausenZeile(n),
     h("ol", { class: "edel-liste" }, v.uebungen.map((x, i) => h("li", null, h("span", { class: "nr", "aria-hidden": "true" }, String(i + 1).padStart(2, "0")), h("span", { class: "dehn" }, uebung(x.u).name), h("span", { class: "nr" }, satzZiel(x))))),
-    planStart(n, [ic("start"), "Training starten"], ""), kurzKnopf(v), kurzWahl(v));
+    startOderWeiter(n, [ic("start"), "Training starten"], ""));
 }
 function kraftPlan(P, n, v) {
-  return [grossName(n.name, "h1"), h("p", { class: "kraft-wann", "data-k": "naechstes-wann" }, (heuteTrainiert() ? zwei("Nächstes Mal, ", "Next time, ") : "") + enText(planStelle(P, n))), pausenZeile(n),
+  return [h("button", { type: "button", class: "naechstes-titel kraft-titel", "data-k": "plan-ansehen", "aria-label": "Ganzer Plan: " + n.name, onclick: () => zeige("meinplan") }, grossName(n.name, "h1")), h("p", { class: "kraft-wann", "data-k": "naechstes-wann" }, (heuteTrainiert() ? zwei("Nächstes Mal, ", "Next time, ") : "") + enText(planStelle(P, n))), pausenZeile(n),
     h("ol", { class: "kraft-liste" }, v.uebungen.map((x) => h("li", null, uebung(x.u).name))),
-    h("div", { "data-k": "naechstes" }, planStart(n, [h("span", { class: "dehn" }, "Training starten"), ic("rechts")], "kraft-start")),
-    h("div", { class: "zeile kraft-neben" }, planLink(), h("span", { class: "dehn" }), kurzKnopf(v)), kurzWahl(v)];
+    h("div", { "data-k": "naechstes" }, startOderWeiter(n, [h("span", { class: "dehn" }, "Training starten"), ic("rechts")], "kraft-start"))];
 }
 function stimmungPlan(P, n, v) {
-  return h("article", { class: "stimmung-plan", "data-k": "naechstes", ...haltenVorlage(n) }, h("p", { class: "leise klein" }, planWann()), h("h2", { class: "gross-titel" }, n.name),
-    h("p", { class: "leise klein", "data-k": "naechstes-wann" }, planStelle(P, n)), h("p", { class: "leise klein" }, dauerSchaetzung(v) + (sanftFuer(n) ? " · sanfter Anfang" : "")), pausenZeile(n),
-    h("p", { class: "held-uebungen" }, v.uebungen.map((x) => uebung(x.u).name).join(", ")), planStart(n, "Training starten", ""),
-    h("div", { class: "zeile stimmung-neben" }, planLink(), kurzKnopf(v)), kurzWahl(v));
+  return h("article", { class: "stimmung-plan", "data-k": "naechstes", ...haltenVorlage(n) }, planHeute(), planTitel(n, "h2", "mittig"),
+    h("p", { class: "leise klein", "data-k": "naechstes-wann" }, planWo(P, n)), pausenZeile(n),
+    h("p", { class: "held-uebungen" }, v.uebungen.map((x) => uebung(x.u).name).join(", ")), startOderWeiter(n, "Training starten", ""));
 }
 
 /* Wochenbild statt des Rings (wochenKarte in 43-extras.js). null = klassischer Ring */

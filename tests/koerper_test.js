@@ -61,7 +61,7 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   await p.evaluate(() => window.__kb.zeige('training'));
   const sicht = (s) => p.evaluate((s) => { Object.defineProperty(document, 'visibilityState', { value: s, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, s);
   await sicht('hidden'); await p.clock.fastForward('20:00'); await sicht('visible'); await p.waitForTimeout(100);
-  ok(/Noch nichts eingetragen/.test(await text(k('essen-heute'))), 'Nach Mitternacht ist „Essen heute“ leer');
+  ok(/Noch nichts/.test(await text(k('essen-heute'))), 'Nach Mitternacht ist „Essen heute“ leer');
 
   // Laufen: Unlesbares wird gemeldet, Runden zählen ohne Pausen, Tempo ohne Trabpausen
   await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = true; K.zeige('laufen'); });
@@ -84,7 +84,8 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
     for (const [vor, sek] of [[0, 1740], [3, 1740], [10, 1740], [35, 1800], [42, 1800]]) K.S.db.koerper['lauf-t' + vor] = { id: 'lauf-t' + vor, t: 1, datum: tag(vor), lauf: { art: 'Dauerlauf', km: 5, sek } }; K.render(); });
   ok(/letzte 4 Wochen: \d:\d\d \/km, \d+ s schneller/.test(await text(k('lauf-trend'))), 'Tempo-Vergleich sagt „schneller“: ' + await text(k('lauf-trend')));
   await p.evaluate(() => { const K = window.__kb, t = Date.now() - 36e5; K.S.db.trainings.lt = { id: 'lt', t: 1, start: t, ende: t + 18e5, name: 'Beine', uebungen: [{ u: 'kniebeugen', saetze: [{ kg: 60, wdh: 8, ok: true }] }] }; K.zeige('training'); });
-  ok(await p.locator('.tag-punkt.lauf').count() >= 1 && /Lauf|Läufe/.test(await text(k('woche-lauf'))), 'Wochenkarte zeigt die Läufe');
+  const punkte = await p.locator('.tag-punkt.lauf').count(); await p.click(k('wochenziel'));
+  ok(punkte >= 1 && /Lauf|Läufe/.test(await text(k('woche-lauf'))), 'Wochenzeile zeigt die Läufe'); await p.click(k('wochenziel-zu'));
   await p.evaluate(() => window.__kb.zeige('fortschritt'));
   ok(await p.locator('button.kal-tag.lauf').count() >= 1 && /mit Lauf/.test(await text(k('kal-lauf'))), 'Kalender zeigt Lauftage');
   await p.locator('button.kal-tag.lauf').first().click();

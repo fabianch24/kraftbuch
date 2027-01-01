@@ -13,7 +13,7 @@ const sicherKnopf = (text, tun, k, cls, id, frage) => (S.wegFrage === id ? knopf
 const GRUPPE_KLASSE = { Brust: "g-rot", "Rücken": "g-blau", Beine: "g-gelb", Schultern: "g-gruen", Arme: "g-lila", Bauch: "g-grau" };
 const chip = (gruppe) => h("span", { class: "muskel-chip haupt" }, gruppe || "Eigene"); // ab 3.103 im selben Akzentton wie die Muskel-Chips weiter unten (vorher Rot für Brust, Blau unten)
 // Nach dem Neuladen auf derselben Seite bleiben (ab 2.2, Fabian): Ansicht in der Adresse (#…), Angaben dazu in sessionStorage
-const ANSICHTEN = ["training", "fortschritt", "verlauf", "tr", "uebungen", "uebung", "vorlage", "mehr", "studien", "plan", "feed", "essen", "profil", "freund", "meinplan", "recht"];
+const ANSICHTEN = ["vorlagen", "training", "fortschritt", "verlauf", "tr", "uebungen", "uebung", "vorlage", "mehr", "studien", "plan", "feed", "essen", "profil", "freund", "meinplan", "recht"];
 function merkeAnsicht() { try { sessionStorage.setItem("kb-ansicht", JSON.stringify({ a: S.ansicht, p: S.para || {} })); history.replaceState(null, "", "#" + S.ansicht); } catch (e) {} }
 function ansichtWiederherstellen() {
   try {
@@ -58,7 +58,7 @@ if (typeof window !== "undefined") {
 // ab 3.172 (Fabian: aus einem Bereich der Einstellungen landete er beim Zurück auf dem Profil): In der App vom iPhone-Home-Bildschirm wischt nur noch
 // die App selbst, ohne Einträge im Verlauf. Vorher gingen bei einem Wisch iOS und die App je einen Schritt zurück, also zwei Seiten.
 const HOME_APP_IOS = typeof navigator !== "undefined" && navigator.standalone === true;
-const DETAIL = new Set(["rueckblick", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "mehr", "studien", "freund", "recht"]);
+const DETAIL = new Set(["vorlagen", "rueckblick", "uebung", "tr", "vorlage", "meinplan", "plan", "essen", "mehr", "studien", "freund", "recht"]);
 S.stapel = [];
 // ab 3.146 (Fabian: „soll sich wie eine App anfühlen“): Die Scrollstelle setzt nur die App. Vorher hat Safari beim Zurückwischen zusätzlich selbst gescrollt, die Seite zuckte.
 try { history.scrollRestoration = "manual"; } catch (e) {}
@@ -261,11 +261,11 @@ function zeichnen() {
   if (S.ansicht === "fortschritt" && S.para.teil === "freunde") { S.ansicht = "feed"; } // ab 3.19 gehören Freunde zum Feed
   if (S.ansicht === "feed" && S.para.teil === "freunde") { S.ansicht = "profil"; S.para = {}; } // ab 3.26: statt „Aktivität“ das Profil
   const a = S.ansicht, inhalt = sicher(() => a === "verlauf" || a === "fortschritt" ? viewFortschritt() : a === "tr" ? viewTraining() : a === "uebungen" ? uebungenBreit() : a === "uebung" ? viewUebung()
-    : a === "vorlage" ? viewVorlage() : a === "mehr" ? viewMehr() : a === "studien" ? viewStudien() : a === "plan" ? viewPlan() : a === "meinplan" ? viewMeinPlan() : a === "feed" ? viewFeed() : a === "essen" ? viewEssen() : a === "profil" ? viewProfil() : a === "freund" ? viewFreundProfil() : a === "rueckblick" ? viewRueckblick() : a === "laufen" ? viewLaufen() : a === "recht" ? viewRecht() : trainingOffen() ? viewAktiv() : viewStart(), fehlerKarte);
+    : a === "vorlage" ? viewVorlage() : a === "mehr" ? viewMehr() : a === "studien" ? viewStudien() : a === "plan" ? viewPlan() : a === "meinplan" ? viewMeinPlan() : a === "feed" ? viewFeed() : a === "essen" ? viewEssen() : a === "profil" ? viewProfil() : a === "vorlagen" ? viewVorlagen() : a === "freund" ? viewFreundProfil() : a === "rueckblick" ? viewRueckblick() : a === "laufen" ? viewLaufen() : a === "recht" ? viewRecht() : trainingOffen() ? viewAktiv() : viewStart(), fehlerKarte);
   // Ab 3.26 fünf Reiter wie in den großen Apps (Instagram, Strava, Hevy): Studien und Einstellungen stehen im Profil
   const tabs = [["training", "Training", "hantel"], ["fortschritt", "Fortschritt", "kurve"], ["feed", "Freunde", "leute"], ["uebungen", "Übungen", "liste"], ["profil", "Profil", "person"]];
   if (laufenAn() || a === "laufen") tabs.splice(2, 0, ["laufen", "Laufen", "laufen"]); // ab 3.125: Zusatz „Laufen“ als eigener Bereich im Menü
-  const aktivTab = { rueckblick: "fortschritt", tr: "fortschritt", verlauf: "fortschritt", uebung: "uebungen", vorlage: "training", plan: "training", meinplan: "training", essen: "training", mehr: "profil", recht: "profil", studien: "profil", freund: "feed" }[a] || a;
+  const aktivTab = { rueckblick: "fortschritt", tr: "fortschritt", verlauf: "fortschritt", uebung: "uebungen", vorlage: "training", vorlagen: "training", plan: "training", meinplan: "training", essen: "training", mehr: "profil", recht: "profil", studien: "profil", freund: "feed" }[a] || a;
   // Bewegung (ab 3.6): Auftritte nur beim Wechsel, nicht bei jedem Neuzeichnen (render baut alles neu)
   const rein = S.neuAnsicht, rueckNeu = !!S.rueck && S.rueck !== S.rueckVorher, dialogNeu = !!S.dialog && S.dialog !== S.dialogVorher, timerNeu = !!S.timer && S.timer !== S.timerVorher, hinweisNeu = !!S.hinweis && S.hinweis !== S.hinweisVorher;
   S.neuAnsicht = false; S.dialogVorher = S.dialog; S.timerVorher = S.timer; S.hinweisVorher = S.hinweis; S.rueckVorher = S.rueck;
@@ -350,49 +350,115 @@ function timerLeiste() {
 }
 
 /* Start: Vorlagen und leeres Training */
+// ab 3.276 (Umbau Schritt 5, Fable): eine Aufgabe pro Bildschirm. Oben Woche und nächstes Training, darunter zwei ruhige Knöpfe und die Liste „Mehr“.
+// Was früher als Karte unter dem Startknopf stand, ist jetzt eine Zeile, die die Karte als Blatt öffnet.
 function viewStart() {
   const vorlagen = lebend(S.db.vorlagen).sort((a, b) => (a.plan ? 0 : 1) - (b.plan ? 0 : 1) || a.name.localeCompare(b.name, "de"));
   const P = aktiverPlan(), naechste = P ? planNaechster(P) : null;
   const mitPlan = !!(naechste && !naechste.weg);
-  const planTeil = naechste && !naechste.weg ? h("article", { class: "kachel held farbe-" + farbeVon(naechste), "data-k": "naechstes", ...haltenVorlage(naechste) },
-    h("div", { class: "zeile" }, h("span", { class: "klein fett leise dehn" }, heuteTrainiert() ? "Nächstes Mal (heute schon trainiert)" : "Als Nächstes"),
-      h("button", { type: "button", class: "text-knopf hell", "data-k": "plan-ansehen", onclick: () => zeige("meinplan") }, "Ganzer Plan")), h("h2", { class: "gross-titel" }, naechste.name),
-    h("p", { class: "klein leise", "data-k": "naechstes-wann" }, planStelle(P, naechste)), pausenZeile(naechste),
-    h("p", { class: "klein leise held-uebungen" }, naechste.uebungen.map((x) => uebung(x.u).name).join(" · ")),
-    h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, dauerSchaetzung(sanftVorlage(naechste)) + (sanftFuer(naechste) ? " · sanfter Anfang" : "")), kurzKnopf(sanftVorlage(naechste)), knopf("Starten", () => starteTraining(naechste), "naechstes-start", "weiss")), kurzWahl(sanftVorlage(naechste)))
-    : h("article", { class: "kachel held farbe-2", "data-k": "plan-cta" }, h("h2", { class: "gross-titel" }, "Dein Trainingsplan"),
-      h("p", { class: "leise" }, "Zwei kurze Fragen, dann stellt das Kraftbuch dir Trainingstage mit Übungen, Sätzen und Wiederholungsbereichen zusammen."),
-      h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "weiss")));
-  const D = ganzNeu() ? null : designStart(P, mitPlan ? naechste : null), planKarte = D && D.plan !== undefined ? D.plan : planTeil; // ab 3.261: Kopf und Plan-Karte je Design
+  const D = ganzNeu() ? null : designStart(P, mitPlan ? naechste : null); // ab 3.261: Kopf und Plan-Karte je Design
+  const kopf = D ? D.kopf : h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training"));
+  if (ganzNeu()) return [kopf, S.aktiv ? knopf("Weiter trainieren", trainingOeffnen, "weiter-training", "haupt breit") : null, fremdKarte(), einstiegKarte(), // ab 3.150
+    neuKarte(), laufStartKnopf(), einHinweis(speicherKarte(), handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte()), erholungKarte(),
+    ...vorlagenTeil(vorlagen, mitPlan, vorlagen.every((v) => v.id.startsWith("start-"))), h("div", { class: "neben" }, essenTeil(), mobilityTeil())];
+  const leeres = (klasse) => knopf([ic("plus"), "Leeres Training"], () => starteTraining(null), "start-leer", klasse);
+  const planKarte = !mitPlan ? null : D && D.plan !== undefined ? D.plan : naechsteGruppe(P, naechste);
+  const oben = mitPlan
+    ? [wochenKarte(), planKarte, h("div", { class: "zwei-knoepfe" }, andersKnopf(naechste), S.aktiv ? null : leeres("zweit"))]
+    : [wochenKarte(), S.aktiv ? null : leeres("haupt breit"), andersKnopf(null),
+      h("article", { class: "kachel held farbe-2", "data-k": "plan-cta" }, h("h2", { class: "gross-titel" }, "Dein Trainingsplan"),
+        h("p", { class: "leise" }, "Zwei kurze Fragen, dann stellt das Kraftbuch dir Trainingstage mit Übungen, Sätzen und Wiederholungsbereichen zusammen."),
+        h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-erstellen", "weiss")))];
+  const unten = [mehrListe(mitPlan), ...(mitPlan ? [] : vorlagenTeil(vorlagen, false, false))];
   return [
-    D ? D.kopf : h("header", { class: "kopf" }, h("p", { class: "klein fett leise" }, datumText(jetzt(), true)), h("h1", null, "Training")),
-    S.aktiv ? knopf("Weiter trainieren", trainingOeffnen, "weiter-training", "haupt breit") : null, // ab 3.272
+    kopf,
+    S.aktiv && !mitPlan ? knopf("Weiter trainieren", trainingOeffnen, "weiter-training", "haupt breit") : null, // ab 3.272
     fremdKarte(),
-    ...(breit() && !ganzNeu() ? [leichtKarte(true), spalten([wochenKarte(), ...(mitPlan ? [planKarte, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()] : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]), neuKarte(), laufStartKnopf(), einHinweis(speicherKarte(), handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte())],
-      [erholungKarte(), ...vorlagenTeil(vorlagen, mitPlan, false), h("div", { class: "neben" }, essenTeil(), mobilityTeil())])] : [...(ganzNeu() ? [einstiegKarte()] : [ // ab 3.150: beim ersten Öffnen nur die Frage, womit man anfangen will
+    speicherKarte(), // voller Speicher ist eine Warnung, sie bleibt offen sichtbar
     leichtKarte(true), // ab 3.54: laufende leichte Woche oben
-    wochenKarte(), // ab 3.34 statt der Zeile „Diese Woche …“
-    // ab 3.24: Mit Plan ist „Als Nächstes“ die Hauptaktion, ohne Plan das leere Training (vor der Plan-Karte)
-    ...(mitPlan ? [planKarte, knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "zweit breit"), heuteTeil()]
-      : [knopf([ic("plus"), "Leeres Training starten"], () => starteTraining(null), "start-leer", "haupt breit"), heuteTeil(), planTeil]) /* ab 3.80 Vorschlag für heute direkt unter dem Start-Knopf */ ]),
-    neuKarte(), // ab 3.50; ab 3.130 unter der Hauptaktion, damit „Starten“ ohne Scrollen sichtbar ist
-    laufStartKnopf(), // ab 3.125
-    einHinweis(speicherKarte(), handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte()), /* ab 3.78: höchstens ein Hinweis (leichte Woche 3.55, Monat 3.60, Sicherung 3.63) */
-    erholungKarte(), // ab 3.39: nach der Hauptaktion, vor den Vorlagen
-    ...vorlagenTeil(vorlagen, mitPlan, ganzNeu() && vorlagen.every((v) => v.id.startsWith("start-"))), // ab 3.24 vor „Essen heute“ (Training ist die Hauptsache der Seite), ab 3.153 mit Plan eingeklappt, ab 3.200 auch beim ersten Öffnen
-    h("div", { class: "neben" }, essenTeil(), mobilityTeil())]),
+    ...(breit() ? [spalten(oben, unten)] : [...oben, ...unten]),
   ];
+}
+const planDauer = (v) => { const s = dauerSchnitt(v); return s ? "etwa " + Math.round(s.ms / 60000) + " Min" : dauerGrob(v).replace("Minuten", "Min"); };
+const planHeute = () => (heuteTrainiert() ? h("p", { class: "klein leise" }, "Nächstes Mal, heute schon trainiert") : null);
+const planWo = (P, n) => tagWort(planTage(P).indexOf(n)) + zwei(" von ", " of ") + planTage(P).length + " · " + enText(planDauer(sanftVorlage(n))) + (sanftFuer(n) ? zwei(" · sanfter Anfang", " · easy start") : "");
+// Name des nächsten Trainings: Antippen zeigt den ganzen Plan
+const planTitel = (n, tag, klasse) => h("button", { type: "button", class: "naechstes-titel " + (klasse || ""), "data-k": "plan-ansehen", "aria-label": "Ganzer Plan: " + n.name, onclick: () => zeige("meinplan") }, h(tag || "h2", { class: "gross-titel", translate: "no" }, enText(n.name)), ic("rechts"));
+// ab 3.272 steht hier „Weiter trainieren“, wenn ein Training läuft
+const startOderWeiter = (n, inhalt, klasse) => (S.aktiv ? knopf("Weiter trainieren", trainingOeffnen, "weiter-training", "haupt breit " + (klasse || "")) : planStart(n, inhalt, klasse || ""));
+// Übungsnamen in einer Zeile: so viele ganze Namen, wie passen, dann „+4“ (namenPassen läuft nach dem Zeichnen)
+function namenZeile(namen) {
+  const el = h("p", { class: "namen-zeile leise", "data-k": "naechstes-uebungen", translate: "no" }, namen.join(" · "));
+  requestAnimationFrame(() => namenPassen(el, namen));
+  return el;
+}
+function namenPassen(el, namen) {
+  if (!el.isConnected) return;
+  for (let n = namen.length; n > 0; n--) {
+    el.textContent = namen.slice(0, n).join(" · ") + (n < namen.length ? " +" + (namen.length - n) : "");
+    if (el.scrollWidth <= el.clientWidth) return;
+  }
+}
+function naechsteGruppe(P, n) {
+  const v = sanftVorlage(n);
+  return h("section", { class: "gruppe naechstes-gruppe", "data-k": "naechstes", ...haltenVorlage(n) },
+    planHeute(), planTitel(n), h("p", { class: "leise", "data-k": "naechstes-wann" }, planWo(P, n)), pausenZeile(n),
+    namenZeile(v.uebungen.map((x) => uebung(x.u).name)), startOderWeiter(n, "Starten", ""));
+}
+const andersKnopf = (n) => (S.aktiv ? null : knopf("Heute anders", () => { S.dialog = { art: "anders" }; render(); }, "heute-anders", "zweit" + (n ? "" : " breit")));
+// Blatt „Heute anders“: kürzer, Vorschlag für heute, anderer Plantag
+function andersTeil(zu) {
+  const P = aktiverPlan(), n = P ? planNaechster(P) : null, v = n && !n.weg ? sanftVorlage(n) : null;
+  const andere = P ? planTage(P).filter((t) => !n || t.id !== n.id) : [];
+  const offenWar = S.kurzFuer; S.kurzFuer = v ? v.id : null;
+  const kurz = v && !v.mobility && kurzSek(v.uebungen) > 35 * 60 ? kurzWahl(v) : null;
+  S.kurzFuer = offenWar;
+  return [h("h2", null, "Heute anders"), kurz, karteAus("heute") ? null : heuteKarte(),
+    andere.length ? h("p", { class: "klein leise" }, "Anderer Plantag") : null,
+    andere.length ? h("div", { class: "gruppe" }, andere.map((t) => h("button", { type: "button", class: "gr-zeile", "data-k": "vorlage-start-" + t.id, onclick: () => { S.dialog = null; starteTraining(t); } },
+      h("span", { class: "dehn", translate: "no" }, t.name), h("span", { class: "gr-wert" }, planDauer(t)), ic("rechts")))) : null,
+    knopf("Schließen", zu, "anders-zu", "zweit breit")];
+}
+// Liste „Mehr“: alles Weitere als Zeile
+function mehrListe(mitPlan) {
+  const zeile = (k, text, wert, tun) => h("button", { type: "button", class: "gr-zeile", "data-k": k, onclick: tun }, h("span", { class: "dehn" }, text), wert ? h("span", { class: "gr-wert zahl" }, wert) : null, ic("rechts"));
+  const karte = (was) => () => { S.dialog = { art: "karte", was }; render(); };
+  const heute = new Date(jetzt()); heute.setHours(0, 0, 0, 0);
+  const essen = mahlzeiten().filter((e) => e.zeit >= heute.getTime()), eiweiss = eiweissHeute(essen);
+  const rest = erholung(), namen = rest.map((e) => zwei(MUSKEL_NAME[e.k], enText(MUSKEL_NAME[e.k]))), zahlN = namen.slice(0, 2).join(", ").length > 18 ? 1 : 2; // nie abgeschnitten, dann „+3“
+  const erholt = karteAus("erholung") || !rest.length ? null : namen.slice(0, zahlN).join(", ") + (namen.length > zahlN ? " +" + (namen.length - zahlN) : "");
+  const hinweis = einHinweis(handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte()), titel = (el) => { const t = el.querySelector("h2, h3, strong"); return t ? t.textContent.split(". ")[0].replace(/[.?:]$/, "") : "Hinweis"; };
+  const neu = neuKarte();
+  return h("section", { class: "mehr-liste" }, h("h2", { class: "gruppe-titel" }, "Mehr"), h("div", { class: "gruppe" },
+    hinweis ? h("button", { type: "button", class: "gr-zeile hinweis-zeile", "data-k": "hinweis-zeile", onclick: karte("hinweis") }, h("span", { class: "neu-punkt", "aria-hidden": "true" }), h("span", { class: "dehn", translate: "no" }, titel(hinweis)), ic("rechts")) : null,
+    neu ? h("button", { type: "button", class: "gr-zeile hinweis-zeile", "data-k": "neu-zeile", onclick: karte("neu") }, h("span", { class: "neu-punkt", "aria-hidden": "true" }), h("span", { class: "dehn" }, "Neu im Kraftbuch"), ic("rechts")) : null,
+    mitPlan ? zeile("vorlagen-auf", "Vorlagen", null, () => zeige("vorlagen")) : null,
+    h("div", { "data-k": "essen-heute" }, zeile("essen-tagebuch", "Essen", eiweiss ? eiweiss + " / " + eiweissZiel().g + " g" : essen.length ? essen.length + (essen.length === 1 ? " Mahlzeit" : " Mahlzeiten") : "Noch nichts", () => zeige("essen"))),
+    erholt ? zeile("erholung-auf", "Erholung", erholt, karte("erholung")) : null,
+    laufenAn() ? zeile("start-lauf", "Lauf eintragen", null, () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }) : null,
+    zeile("mobility-auf", "Mobility", null, karte("mobility"))));
+}
+// Blatt mit einer Karte, die früher auf der Startseite lag. Ist sie erledigt (etwa „Verstanden“), schließt sich das Blatt.
+function karteTeil(D, zu) {
+  const el = D.was === "erholung" ? erholungKarte() : D.was === "neu" ? neuKarte() : D.was === "mobility" ? mobilityTeil(true) : einHinweis(handyKarte(), leichtKarte(false), monatKarte(), sicherungKarte(), kalenderKarte());
+  return el ? [el, knopf("Schließen", zu, "karte-zu", "zweit breit")] : null;
+}
+// ab 3.276: Vorlagen haben ihre eigene Seite, sobald ein Plan da ist
+function viewVorlagen() {
+  const vorlagen = lebend(S.db.vorlagen).sort((a, b) => (a.plan ? 0 : 1) - (b.plan ? 0 : 1) || a.name.localeCompare(b.name, "de"));
+  return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("training") }, ic("links"), "Training"), h("h1", null, "Vorlagen")),
+    ...vorlagenTeil(vorlagen, false, false, true)];
 }
 function laufStartKnopf() { return laufenAn() ? knopf([ic("laufen"), "Lauf eintragen"], () => { S.laufForm = laufLeer(); S.laufAuf = true; zeige("laufen"); }, "start-lauf", "zweit breit") : null; }
 // ab 3.153 (Fabian: „was zu viel ist, was verwirrend ist“): Mit Plan steht der nächste Tag schon oben, die Vorlagen (dieselben Plan-Tage noch einmal) sind
 // deshalb eine Zeile zum Aufklappen. Ob offen oder zu, merkt sich das Gerät (kb-vorlagen-auf). Ohne Plan wie bisher.
 // ab 3.200: ebenso beim allerersten Öffnen, solange es nur die drei mitgelieferten gibt (sie standen neben „Womit willst du anfangen?“ als weitere Wahl).
-function vorlagenTeil(vorlagen, mitPlan, neu) {
-  const auf = !(mitPlan || neu) || ls.get("kb-vorlagen-auf", false), um = () => { ls.set("kb-vorlagen-auf", !auf); if (auf) S.bibAuf = false; render(); };
+function vorlagenTeil(vorlagen, mitPlan, neu, seite) {
+  const auf = seite || !(mitPlan || neu) || ls.get("kb-vorlagen-auf", false), um = () => { ls.set("kb-vorlagen-auf", !auf); if (auf) S.bibAuf = false; render(); };
   if (!auf) return [h("div", { class: "neben" }, h("section", { class: "neben-zeile" }, h("button", { type: "button", class: "neben-haupt", "data-k": "vorlagen-auf", "aria-expanded": "false", onclick: um },
     h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Vorlagen"), h("span", { class: "klein leise" }, neu ? "Eigene anlegen oder fertige nehmen" : "Deine Trainingstage, eigene und fertige Vorlagen")), ic("rechts"))))];
   return [h("div", { class: "zeile abstand umbruch" }, /* ab 3.233: auf 320 px lag „Finished“ über „Templates“ */
-    mitPlan || neu ? h("h2", { class: "dehn" }, h("button", { type: "button", class: "titel-klapp", "data-k": "vorlagen-auf", "aria-expanded": "true", onclick: um }, h("span", null, "Vorlagen"), ic("hoch"))) : h("h2", { class: "dehn" }, "Vorlagen"),
+    seite ? h("span", { class: "dehn" }) : mitPlan || neu ? h("h2", { class: "dehn" }, h("button", { type: "button", class: "titel-klapp", "data-k": "vorlagen-auf", "aria-expanded": "true", onclick: um }, h("span", null, "Vorlagen"), ic("hoch"))) : h("h2", { class: "dehn" }, "Vorlagen"),
     h("button", { type: "button", class: "text-knopf", "data-k": "vorlagen-bib", onclick: () => { S.bibAuf = !S.bibAuf; render(); } }, "Fertige"), h("button", { type: "button", class: "text-knopf", "data-k": "vorlage-neu", onclick: () => neueVorlage() }, "Neue Vorlage")),
     bibliothekTeil(), // ab 3.75
     vorlagen.length ? vorlagenGruppiert(vorlagen) : leer("Noch keine Vorlagen. Erstell einen Plan, leg eine Vorlage an oder speichere ein Training als Vorlage.")];
@@ -406,16 +472,16 @@ const MOBILITY = [
   { id: "mob-ham", name: "Mobility Oberschenkelrückseite", farbe: 3, text: "Für die Oberschenkelrückseite und das Beugen aus der Hüfte.",
     uebungen: [["banded-hamstring-stretch", 3, 30, 60], ["wall-hamstring-stretch", 2, 30, 60], ["worlds-greatest-stretch", 2, 30, 45], ["bodyweight-good-morning", 2, 10, 12], ["standing-forward-fold", 2, 30, 45]] },
 ];
-function mobilityTeil() {
+function mobilityTeil(offen) {
   const kopf = h("button", { type: "button", class: "neben-haupt", "data-k": "mobility-auf", "aria-expanded": S.mobAuf ? "true" : "false", onclick: () => { S.mobAuf = !S.mobAuf; render(); } },
     h("span", { class: "stapel eng dehn" }, h("span", { class: "fett" }, "Mobility"), h("span", { class: "klein leise" }, "Optional, für Schulter und Oberschenkelrückseite")), ic("rechts"));
-  if (!S.mobAuf) return h("section", { class: "neben-zeile", "data-k": "mobility" }, kopf);
-  return h("section", { class: "stapel", "data-k": "mobility" }, h("div", { class: "neben-zeile" }, kopf),
+  if (!S.mobAuf && !offen) return h("section", { class: "neben-zeile", "data-k": "mobility" }, kopf);
+  return h("section", { class: "stapel", "data-k": "mobility" }, offen ? h("h2", null, "Mobility") : h("div", { class: "neben-zeile" }, kopf),
     h("p", { class: "klein leise" }, "Ruhig und nur im schmerzfreien Bereich bewegen, ohne Wippen. Bei Schmerzen, Kribbeln oder Taubheit abbrechen. Das ersetzt keine ärztliche oder physiotherapeutische Abklärung."),
     h("div", { class: "raster" }, MOBILITY.map((m) => h("article", { class: "kachel vorlage farbe-" + m.farbe, "data-k": m.id }, h("h3", null, m.name), h("p", { class: "klein leise" }, m.text),
       h("p", { class: "klein leise" }, m.uebungen.map(([u]) => uebung(u).name).join(" · ")),
       h("div", { class: "zeile" }, h("span", { class: "klein leise dehn" }, "etwa " + Math.round(m.uebungen.reduce((a, [, n, , bis]) => a + n * (bis + 20), 0) / 60) + " Minuten"),
-        knopf("Starten", () => starteTraining({ id: m.id, name: m.name, mobility: true, uebungen: m.uebungen.map(([u, saetze, ziel, bis]) => ({ u, saetze, ziel, bis, pause: 20 })) }), m.id + "-start", "weiss"))))));
+        knopf("Starten", () => { S.dialog = null; starteTraining({ id: m.id, name: m.name, mobility: true, uebungen: m.uebungen.map(([u, saetze, ziel, bis]) => ({ u, saetze, ziel, bis, pause: 20 })) }); }, m.id + "-start", "weiss"))))));
 }
 function vorlageKachel(v) {
   const tr = trainingsNeu().find((x) => x.vorlage === v.id), namen = v.uebungen.map((x) => uebung(x.u).name);
@@ -1307,6 +1373,12 @@ function dialog() {
       h("input", { class: "suche", type: "search", "data-k": "wahl-suche", placeholder: "Übung suchen", value: D.suche || "", oninput: (e) => { D.suche = e.target.value; fuellen(); } }),
       h("div", { class: "chips" }, ["Alle", ...sichtbareGruppen()].map((g) => h("button", { type: "button", "aria-pressed": (D.gruppe || "Alle") === g ? "true" : "false", onclick: (e) => { D.gruppe = g === "Alle" ? null : g; for (const b of e.target.parentNode.children) b.setAttribute("aria-pressed", b === e.target ? "true" : "false"); fuellen(); } }, g))),
       liste, D.einzeln ? null : los];
+  } else if (D.art === "anders") {
+    inhalt = andersTeil(zu);
+  } else if (D.art === "karte") {
+    inhalt = karteTeil(D, zu); if (!inhalt) { S.dialog = null; return null; }
+  } else if (D.art === "wochenziel") {
+    inhalt = wochenzielTeil(zu);
   } else if (D.art === "problem") {
     inhalt = problemTeil(zu);
   } else if (D.art === "beenden") {
