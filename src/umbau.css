@@ -151,3 +151,42 @@
 .kopf .fragen { color: var(--blau); }
 .kopf.kraft-block.mit-fragen > .fragen { color: inherit; right: 10px; }
 .kopf.kraft-block.mit-fragen > .kraft-oben { padding-right: 36px; }
+
+/* Schritt 8: Flächen auf Übungsseite, Essen, Einstellungen, Freunde */
+.ue-seite-kopf > .zeile { align-items: center; gap: 4px; }
+.ue-titel { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.ue-titel h1 { margin: 0; font-size: 1.75rem; line-height: 1.15; }
+.ue-titel p { margin: 0; gap: 8px; }
+.ue-titel > .stapel { min-width: 0; flex: 1 1 160px; }
+.ue-bild { position: relative; width: 96px; flex: none; cursor: pointer; }
+.ue-bild figure.clip { margin: 0; border-radius: 16px; overflow: hidden; }
+.ue-bild:not(.gross) figure.clip { height: 96px; }
+.ue-bild:not(.gross) figcaption { display: none; }
+.ue-bild:not(.gross) .clip-bild { height: 96px; aspect-ratio: 1; }
+.ue-bild:not(.gross) .clip-bild > * { width: 100%; height: 100%; object-fit: cover; }
+.ue-bild.gross { width: 100%; order: -1; }
+.ue-bild-zu { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #FFF; display: none; place-items: center; cursor: pointer; }
+.ue-bild.gross .ue-bild-zu { display: grid; }
+.fav-knopf.an { color: var(--blau); } .fav-knopf.an .ic { fill: currentColor; }
+.rekorde { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; align-items: stretch; gap: 12px; }
+.rekord-karte { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+button.rekord-karte { cursor: pointer; }
+.gruppe-fuss { margin: 0 16px; }
+.konto-zeile { cursor: default; } .konto-zeile .knopf { min-height: 44px; flex: none; }
+.gruppe-titel-zeile { align-items: baseline; } .gruppe-titel-zeile .gruppe-titel { margin: 0 16px; }
+.gruppe .rang-zeile { grid-template-columns: none; }
+.rang-zeile .rang-platz { flex: none; width: 16px; background: none; color: var(--leise); box-shadow: none; font-weight: 600; }
+.rang-zeile.ich > .dehn { font-weight: 700; }
+.eiweiss-karte p { margin: 0; }
+.eiweiss-karte .eiweiss-kopf { font-size: 1.0625rem; } .eiweiss-karte .eiweiss-kopf b { font-size: 1.75rem; }
+.eiweiss-balken { height: 8px; border-radius: 999px; background: var(--linie); overflow: hidden; } .eiweiss-balken i { display: block; height: 100%; border-radius: 999px; background: var(--blau); }
+.wisch { position: relative; overflow: hidden; }
+.wisch-hinten { position: absolute; top: 0; bottom: 0; right: 0; width: 96px; border: 0; background: var(--rot, #D33); color: #FFF; font: inherit; font-weight: 600; visibility: hidden; cursor: pointer; }
+.wisch.offen > .wisch-hinten, .wisch.zieht > .wisch-hinten { visibility: visible; }
+.essen-vorne { position: relative; background: var(--blatt); touch-action: pan-y; transition: transform .2s ease; min-height: 64px; padding-top: 8px; padding-bottom: 8px; user-select: none; -webkit-user-select: none; }
+.wisch.zieht > .essen-vorne { transition: none; } .wisch.offen > .essen-vorne { transform: translateX(-96px); }
+.essen-vorne .essen-bild { width: 48px; height: 48px; aspect-ratio: 1; flex: none; border-radius: 12px; display: grid; place-items: center; }
+.essen-text { gap: 2px; } .essen-text > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.essen-karte[data-lang].drueckt { transform: none; }
+.eiweiss-karte.stapel { align-items: stretch; text-align: left; }
+@media (max-width: 359px) { .ue-titel h1 { font-size: 1.5rem; } }

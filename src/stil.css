@@ -840,7 +840,7 @@ html.gesperrt, html.gesperrt body { overflow: hidden; } /* ab 3.28 ohne fixierte
 .wisch-bild, .wisch-dunkel { position: absolute; inset: 0; overflow: hidden; }
 .wisch-dunkel { background: #000; opacity: 0; }
 /* Reiterleiste: durchscheinend mit Unschärfe wie bei iOS */
-.tabs { background: color-mix(in srgb, var(--papier) 82%, transparent); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+.tabs { background: color-mix(in srgb, var(--papier) 94%, transparent); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); padding-bottom: max(6px, env(safe-area-inset-bottom)); }
 .tabs button { min-height: 50px; }
 .tab-bild { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1px var(--linie-2); }
 .tab-bild img { width: 100%; height: 100%; object-fit: cover; }

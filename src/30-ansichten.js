@@ -945,19 +945,25 @@ function viewUebung() {
   const ohne = geuebt && nurWdh(u.id), zeit = standardBereich(u.id).einheit !== "wdh"; // ab 3.196: Wiederholungen bzw. Zeit statt „0 kg“
   const zaehl = () => (zaehlRegel(u.id).length ? h("div", { class: "stapel eng" }, zaehlHinweis(u.id, "zaehl-uebung"), h("p", { class: "klein leise" }, "Trag es so ein. Beim bewegten Gewicht zählt beides mit.")) : null);
   const muskeln = () => h("div", { class: "muskeln", "data-k": "muskeln" }, muskelnVon(u.id).haupt.map((k) => h("span", { class: "muskel-chip haupt" }, MUSKEL_NAME[k])), muskelnVon(u.id).hilf.map((k) => h("span", { class: "muskel-chip" }, MUSKEL_NAME[k] + " hilft mit")), weitereMuskeln(u.id).map((n) => h("span", { class: "muskel-chip haupt" }, n)));
-  const bild = () => (bildVon(u.id) ? clipTeil(u) : null);
-  return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("uebungen") }, ic("links"), "Übungen"),
-      h("h1", null, u.name), h("p", { class: "zeile" }, chip(u.gruppe), favKnopf(u.id), variantenVon(u).length ? null : h("span", { class: "leise klein" }, GERAETE[u.geraet] || ""),
-      h("button", { type: "button", class: "text-knopf klein rechts-raus", "data-k": "ueb-menue", "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uebmenue", uid: u.id }; render(); } }, ic("punkte"))),
-    ),
-    // ab 3.185 (Fabian): Bewegung immer ganz oben, Variante als Auswahl wie im Training, kein Feld „Gym/Gerät“ mehr
-    bild(),
+  // ab 3.279 (Umbau Schritt 8): Bewegung 96 Punkt neben dem Namen, antippen macht sie groß. Wer die Übung noch nie gemacht hat, sieht sie gleich groß.
+  const bildKlein = () => {
+    if (!bildVon(u.id)) return null;
+    const gross = S.para.gross != null ? S.para.gross : !geuebt;
+    const box = h("div", { class: "ue-bild" + (gross ? " gross" : ""), "data-k": "ue-bild" }, clipTeil(u),
+      h("button", { type: "button", class: "ue-bild-zu", "data-k": "ue-bild-zu", "aria-label": "Bild verkleinern", onclick: () => { S.para.gross = false; box.classList.remove("gross"); } }, ic("x")));
+    box.addEventListener("click", (e) => { if (box.classList.contains("gross") || e.target.closest(".ue-bild-zu")) return; e.stopPropagation(); S.para.gross = true; box.classList.add("gross"); }, true);
+    return box;
+  };
+  return [h("header", { class: "kopf ue-seite-kopf" },
+      h("div", { class: "zeile" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("uebungen") }, ic("links"), "Übungen"), h("span", { class: "dehn" }), favKnopf(u.id),
+        h("button", { type: "button", class: "symbol-knopf", "data-k": "ueb-menue", "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uebmenue", uid: u.id }; render(); } }, ic("punkte")))),
+    h("div", { class: "ue-titel" }, bildKlein(), h("div", { class: "stapel eng dehn" }, h("h1", null, u.name), h("p", { class: "zeile umbruch" }, chip(u.gruppe), variantenVon(u).length ? null : h("span", { class: "leise klein" }, GERAETE[u.geraet] || "")))),
     variantenAuswahl(u, (id) => zeige("uebung", { id }), "variante-uebung"),
     // Vor dem ersten Training steht die Anleitung offen oben. Danach zählen Bestwerte und Kurve, der Rest ist eine Zeile zum Aufklappen.
     geuebt ? null : [zaehl(), anleitungTeil(u.id), muskeln()],
-    !verlauf.length ? null : ohne ? wdhRekorde(u.id, v, r) : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg", "kg"], ["Meiste Wiederholungen", r.wdh, "", "wdh"], ["Bester Satz", r.satz, "", "satz"]] : [["Höchstgewicht", r.kg, "kg", "kg"], ["Maximum", r.e1rm, "kg", "e1rm"], ["Bester Satz", r.satz, "", "satz"]]).map(([t, w, e, k]) =>
+    !verlauf.length ? null : ohne ? wdhRekorde(u.id, v, r) : h("div", { class: "rekorde" }, (istHilfe(u.id) ?  /* ab 3.163: ohne einen einzigen Satz keine leeren Kästen */ [["Wenigste Hilfe", r.kg, "kg", "kg"], ["Meiste Wiederholungen", r.wdh, "", "wdh"], ["Bester Satz", r.satz, "", "satz"]] : [["Höchstgewicht", r.kg, "kg", "kg"], ["Geschätztes Maximum", r.e1rm, "kg", "e1rm"], ["Bester Satz", r.satz, "", "satz"]]).map(([t, w, e, k]) =>
       rekordKarte(k, r.wo[k], h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w == null || (!w && !(istHilfe(u.id) && r.satz)) ? "–" : typeof w === "object" ? satzKurz(u.id, w, true).replace("Hilfe ", "") : e ? kgText(Math.round(gewZahl(u.id, w) * 2) / 2) : kgText(w), w != null && (w || r.satz) && e ? h("small", null, " " + gewEinheit(u.id)) : null)))),
-    !verlauf.length ? h("p", { class: "leise", "data-k": "noch-nie" }, "Noch keine Sätze mit dieser Übung. Nach dem ersten Training stehen hier Bestwerte und Kurve.") : h("section", { class: "karte" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
+    !verlauf.length ? h("p", { class: "leise", "data-k": "noch-nie" }, "Noch keine Sätze mit dieser Übung. Nach dem ersten Training stehen hier Bestwerte und Kurve.") : h("section", { class: "stapel eng verlauf-flach" }, h("div", { class: "zeile umbruch" }, h("h2", { class: "dehn" }, "Verlauf"),
       istHilfe(u.id) || ohne ? null : h("div", { class: "segment", role: "group", "aria-label": "Kurve" }, [["e1rm", "Maximum"], ["kg", "Gewicht"], ["vol", "Volumen"]].map(([k, t]) => h("button", { type: "button", "data-k": "mass-" + k, "aria-pressed": mass === k ? "true" : "false", onclick: () => { S.para.mass = k; render(); } }, t)))),
       v.length >= 2 ? (ohne ? kurve(v, "wdh", false, wdhEinheit(u.id)) : verlaufKurve(u.id, ort, v, mass)) : leer(v.length ? "Nach dem nächsten Training mit dieser Übung siehst du hier die Kurve." : "Noch keine Sätze mit dieser Übung."),
       h("p", { class: "klein leise", "data-k": "kurve-erklaerung" }, istHilfe(u.id) ? "Wenigste Hilfe je Training. Weniger ist besser: Die Kurve geht nach unten, wenn du stärker wirst."
@@ -967,7 +973,7 @@ function viewUebung() {
     stagnationTeil(u.id),
     geuebt ? letzteTeil(u.id, verlauf) : null,
     notizVon(u.id).trim() || (S.notizAuf || {})[u.id] ? h("section", { class: "stapel" }, h("h2", null, "Notiz"), notizFeld(u.id, "notiz-uebung"), h("p", { class: "klein leise" }, "Gilt für diese Übung in jedem Training.")) /* ab 3.92: leer nur als Knopf (Fabians Haftnotiz-Wunsch) */
-      : h("button", { type: "button", class: "text-knopf links notiz-knopf-fertig", "data-k": "notiz-uebung-knopf", onclick: () => { S.notizAuf = S.notizAuf || {}; S.notizAuf[u.id] = true; render(); setTimeout(() => { const f = document.querySelector('[data-k="notiz-uebung"]'); if (f) f.focus(); }); } }, ic("notiz"), "Notiz zur Übung hinzufügen"),
+      : h("button", { type: "button", class: "knopf zweit breit notiz-knopf-fertig", "data-k": "notiz-uebung-knopf", onclick: () => { S.notizAuf = S.notizAuf || {}; S.notizAuf[u.id] = true; render(); setTimeout(() => { const f = document.querySelector('[data-k="notiz-uebung"]'); if (f) f.focus(); }); } }, ic("notiz"), "Notiz zur Übung hinzufügen"),
     geuebt || (S.db.einst.ziele || {})[u.id] ? zielTeil(u, r) : null, // ab 3.46
     jeWdhTeil(u.id, ort), // ab 3.135
     kraftRechner(u, r),
@@ -978,20 +984,20 @@ function viewUebung() {
 }
 // ab 3.244 (Fabian: „Das ist auf jeden Fall falsch“): jeder Bestwert nennt seinen Tag, antippen öffnet das Training zum Nachsehen und Ändern
 function rekordKarte(k, tr, ...inhalt) {
-  return tr ? h("button", { type: "button", class: "karte rekord-karte", "data-k": "rekord-" + k, onclick: () => zeige("tr", { id: tr.id }) }, inhalt, h("span", { class: "klein leise rekord-tag" }, datumText(tr.start), ic("rechts")))
-    : h("div", { class: "karte rekord-karte" }, inhalt);
+  return tr ? h("button", { type: "button", class: "rekord-karte", "data-k": "rekord-" + k, onclick: () => zeige("tr", { id: tr.id }) }, inhalt, h("span", { class: "klein leise rekord-tag" }, datumText(tr.start), ic("rechts")))
+    : h("div", { class: "rekord-karte" }, inhalt);
 }
 function wdhRekorde(uid, v, r) {
   const e = " " + wdhEinheit(uid), zeit = standardBereich(uid).einheit !== "wdh", summe = Math.max(0, ...trainingsNeu().map((tr) => tr.uebungen.reduce((a, x) => a + (x.u === uid ? x.saetze.filter(zaehlt).reduce((b, s) => b + s.wdh, 0) : 0), 0)));
   return h("div", { class: "rekorde" }, [[zeit ? "Längste Zeit" : "Bester Satz", r.wdh ? kgText(r.wdh) + e : "–"], ["Bestes Training", summe ? kgText(summe) + e : "–"], r.kg ? ["Höchstgewicht", gewText(uid, r.kg)] : ["Trainings", String(v.length)]]
-    .map(([t, w]) => h("div", { class: "karte rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w))));
+    .map(([t, w]) => h("div", { class: "rekord-karte" }, h("span", { class: "klein leise" }, t), h("strong", { class: "zahl gross" }, w))));
 }
 // Die letzten vier Trainings, die älteren (bis zwölf) auf Wunsch
 function letzteTeil(uid, verlauf) {
   const alle = !!(S.para.auf && S.para.auf.letzte), mehr = verlauf.length - 4;
   return h("section", { class: "karte", "data-k": "letzte" }, h("h2", null, "Letzte Trainings"), h("ul", { class: "verlauf-liste" }, (alle ? verlauf : verlauf.slice(0, 4)).map((tr) => h("li", null, h("span", { class: "leise klein" }, datumText(tr.start)), " ",
     tr.uebungen.filter((x) => x.u === uid).flatMap((x) => x.saetze.filter((s) => s.art !== "w")).map((s) => satzKurz(uid, s, true)).join(", ")))),
-    mehr > 0 ? h("button", { type: "button", class: "text-knopf klein links", "data-k": "letzte-auf", "aria-expanded": alle ? "true" : "false", onclick: () => { S.para.auf = { ...(S.para.auf || {}), letzte: !alle }; render(); } }, alle ? "Weniger zeigen" : [String(mehr), " ältere zeigen"]) : null);
+    mehr > 0 ? h("button", { type: "button", class: "knopf zweit klein", "data-k": "letzte-auf", "aria-expanded": alle ? "true" : "false", onclick: () => { S.para.auf = { ...(S.para.auf || {}), letzte: !alle }; render(); } }, alle ? "Weniger zeigen" : [String(mehr), " ältere zeigen"]) : null);
 }
 // ab 3.167: Kurve in der Einheit der Übung; bei mehreren Wiederholungsbereichen eine Linie je Bereich mit Legende, ohne zusätzliche Knöpfe.
 function verlaufKurve(uid, ort, v, mass) {
@@ -1095,17 +1101,18 @@ function viewVorlage() {
 
 /* Einstellungen. Ab 3.148 (Fabian: „zu voll, man findet nichts“): eine kurze Übersicht, jeder Bereich ist eine eigene Seite (S.para.teil). */
 function einstBereiche() {
-  const E = S.db.einst, an = (b) => (englisch() ? (b ? "on" : "off") : b ? "an" : "aus"), plan = aktiverPlan();
+  const E = S.db.einst, plan = aktiverPlan();
+  // ab 3.279 (Umbau Schritt 8): eine Zeile je Bereich, rechts nur ein kurzer Wert
   return [
-    ["training", "Training", "Pause " + (E.pauseAuto !== false ? "automatisch" : uhr(E.pause)) + ", Aufwärmsätze " + an(E.aufwaermAuto !== false)],
-    ["gewichte", "Gewichte und Hanteln", "Stange " + kgText(E.stange ?? 20) + " kg, Kurzhanteln in " + kgText(E.khSchritt || 2.5) + "-kg-Schritten"],
-    ["aussehen", "Sprache und Aussehen", (E.sprache === "en" ? "English" : "Deutsch") + ", " + ({ hell: "hell", dunkel: "dunkel" }[E.modus] || "Farbschema wie das Handy")],
-    ["plan", "Plan und Kalender", plan ? plan.name : "Noch kein Plan"],
-    ["anzeige", "Karten und Zusatzfunktionen", "Ausblenden, Laufen dazuschalten"],
-    ["daten", "Daten", "Sichern, exportieren, aus Strong oder Hevy"],
-    karteAus("health") ? null : ["health", "Apple Health", "Gewicht und Schritte übernehmen"],
-    handyMoeglich() ? ["handy", zwei("Auf den Home-Bildschirm", "Add to Home Screen"), zwei("Wie eine App öffnen", "Open it like an app")] : null,
-    ["recht", "Datenschutz und Regeln", "KI, Freunde, Konto"]].filter(Boolean);
+    ["training", "Training", E.pauseAuto !== false ? "Pause automatisch" : "Pause " + uhr(E.pause)],
+    ["gewichte", "Gewichte und Hanteln", kgText(E.stange ?? 20) + " kg"],
+    ["aussehen", "Sprache und Aussehen", E.sprache === "en" ? "English" : "Deutsch"],
+    ["plan", "Plan und Kalender", plan ? plan.name : "Kein Plan"],
+    ["anzeige", "Karten und Zusatzfunktionen", ""],
+    ["daten", "Daten", ""],
+    karteAus("health") ? null : ["health", "Apple Health", ""],
+    handyMoeglich() ? ["handy", zwei("Auf den Home-Bildschirm", "Add to Home Screen"), ""] : null,
+    ["recht", "Datenschutz und Regeln", ""]].filter(Boolean);
 }
 function einstSeite(teil) {
   const E = S.db.einst;
@@ -1119,7 +1126,7 @@ function einstSeite(teil) {
     karte("Pause", schalter("pause-auto", "Je Übung automatisch", "1:15 bis 2:30, je nach Übung", E.pauseAuto !== false, (x) => setz("pauseAuto", x)),
       wahl(E.pauseAuto !== false ? "Pause für eigene Übungen" : "Pause nach jedem Satz", "pause", [60, 90, 120, 180], E.pause, (w) => setz("pause", w), uhr),
       h("p", { class: "mini leise" }, "Hat eine Übung in deiner Vorlage oder deinem Plan eine eigene Pause, gilt diese."), // ab 3.199
-      h("button", { type: "button", class: "text-knopf links", "data-k": "zu-pausen", onclick: () => zeige("studien", { thema: "pausen" }) }, ic("buch"), "Was Studien zu Satzpausen sagen")),
+      h("button", { type: "button", class: "knopf zweit breit", "data-k": "zu-pausen", onclick: () => zeige("studien", { thema: "pausen" }) }, ic("buch"), "Was Studien zu Satzpausen sagen")),
     karte("Beim Training",
       schalter("aufwaerm-auto", "Aufwärmsätze automatisch", "Vor großen Grundübungen wie Bankdrücken", E.aufwaermAuto !== false, (x) => setz("aufwaermAuto", x)),
       schalter("reserve-schalter", "Nach jedem Satz nach der Reserve fragen", "Wie viele Wiederholungen noch gegangen wären", E.reserve !== false, (x) => setz("reserve", x)),
@@ -1151,7 +1158,7 @@ function einstSeite(teil) {
     wahl("Notizen", "notizStil", ["klassisch", "zettel"], E.notizStil || "klassisch", (w) => setz("notizStil", w), (w) => ({ klassisch: "Schlicht", zettel: "Klebezettel" })[w]))]; // ab 3.249 (Fabian)
   if (teil === "plan") return [
     karte("Trainingsplan", aktiverPlan() ? [h("p", null, h("strong", null, aktiverPlan().name), h("span", { class: "leise" }, ", " + aktiverPlan().tage.length + " Trainingstage im Wechsel")),
-      h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), sicherKnopf("Plan beenden", planBeenden, "plan-beenden", "klein text-knopf rot", "plan", "Wirklich beenden?"))]
+      h("div", { class: "zeile umbruch" }, knopf("Neuen Plan erstellen", () => zeige("plan"), "plan-neu", "klein zweit"), sicherKnopf("Plan beenden", planBeenden, "plan-beenden", "klein zweit rot-text", "plan", "Wirklich beenden?"))]
       : [h("p", { class: "leise klein" }, "Noch kein Plan. Er richtet sich nach deinen Trainingstagen und deiner Zeit, auch nur mit Kurzhanteln."), h("div", null, knopf("Plan erstellen", () => zeige("plan"), "plan-mehr", "klein haupt"))]),
     kalenderTeil()]; // ab 3.55
   if (teil === "anzeige") return [laufenEinstellungTeil(), kartenWahlTeil()]; // ab 3.124, ab 3.67
@@ -1172,15 +1179,16 @@ function einstSeite(teil) {
 function viewMehr() {
   const bereiche = einstBereiche(), offen = bereiche.find((b) => b[0] === S.para.teil);
   if (offen) return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("mehr", {}) }, ic("links"), "Einstellungen"), h("h1", null, offen[1])), einstSeite(offen[0])];
-  const syncText = { aus: "", laeuft: "Gleicht ab …", ok: "Gesichert", fehler: "Abgleich gerade nicht möglich, alles bleibt im Browser." }[S.sync] || "";
+  const syncText = { aus: "", laeuft: "Gleicht ab …", ok: "Gesichert", fehler: "Abgleich gerade nicht möglich, alles bleibt auf diesem Gerät." }[S.sync] || "";
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("profil") }, ic("links"), "Profil"), h("h1", null, "Einstellungen")),
-    h("section", { class: "karte stapel" }, h("h2", null, "Sichern mit Google"),
-      S.nutzer ? [h("p", null, "Angemeldet als ", h("strong", null, S.nutzer.displayName || S.nutzer.email || "du"), ". ", h("span", { class: "leise", "data-k": "sync" }, syncText)), knopf("Abmelden", abmelden, "abmelden", "klein zweit")]
-        : [h("p", { class: "leise klein" }, "Ohne Anmeldung bleiben deine Trainings nur in diesem Browser."),
-          knopf("Mit Google anmelden", anmelden, "anmelden", "haupt"), anmeldeHinweis(), S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null]),
+    h("div", { class: "stapel eng" }, h("section", { class: "gruppe" }, h("div", { class: "gr-zeile konto-zeile" },
+        h("span", { class: "dehn", translate: S.nutzer ? "no" : null }, S.nutzer ? S.nutzer.displayName || S.nutzer.email || "Angemeldet" : "Sichern mit Google"),
+        S.nutzer ? knopf("Abmelden", abmelden, "abmelden", "klein zweit") : knopf("Anmelden", anmelden, "anmelden", "klein haupt"))),
+      S.nutzer ? h("p", { class: "klein leise gruppe-fuss", "data-k": "sync" }, syncText) : h("p", { class: "klein leise gruppe-fuss" }, "Deine Trainings sind nur auf diesem Gerät."),
+      S.nutzer ? null : [anmeldeHinweis(), S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null]),
     uebernahmeKarte(),
-    h("nav", { class: "karte einst-liste", "aria-label": "Bereiche der Einstellungen" }, bereiche.map(([k, t, stand]) => h("button", { type: "button", class: "zeile einst-zeile", "data-k": "einst-" + k, onclick: () => zeige("mehr", { teil: k }) },
-      h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, t), h("span", { class: "mini leise" }, stand)), ic("rechts")))),
+    h("nav", { class: "gruppe einst-liste", "aria-label": "Bereiche der Einstellungen" }, bereiche.map(([k, t, stand]) => h("button", { type: "button", class: "gr-zeile einst-zeile", "data-k": "einst-" + k, onclick: () => zeige("mehr", { teil: k }) },
+      h("span", { class: "dehn" }, t), stand ? h("span", { class: "gr-wert" }, stand) : null, ic("rechts")))),
     knopf(S.neueVersion ? "Version " + S.neueVersion + " laden" : "Nach Update suchen", () => (S.neueVersion ? updateLaden() : updatePruefen("knopf")), "update-knopf", (S.neueVersion ? "haupt" : "zweit") + " breit"),
     h("p", { class: "klein leise mitte" }, "Kraftbuch · Version " + VERSION + " · Exercise data by ", h("a", { href: "https://repdb.co", target: "_blank", rel: "noopener", "data-k": "repdb" }, "RepDB (repdb.co)"))];
 }

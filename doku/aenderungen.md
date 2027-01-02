@@ -1,5 +1,12 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.279.0 Ruhigere Seiten (Umbau Schritt 8)
+- Übungsseite: Bewegung klein neben dem Namen (antippen macht sie groß, vor dem ersten Training ist sie groß), Stern und „…“ oben, drei Zahlen ohne Kästen.
+- Essen: oben Eiweiß mit Balken und Kalorien, jede Mahlzeit eine Zeile. Antippen bearbeitet, nach links wischen löscht, lange drücken öffnet das Menü. Posten und volle Nährwerte stehen in der Bearbeiten-Ansicht.
+- Einstellungen: eine Zeile je Bereich, „Sichern mit Google“ als erste Zeile.
+- Freunde: statt der runden Bilder eine Liste mit Wochen-Rangliste, antippen öffnet die Person.
+- Untere Leiste fast deckend, damit kein Text durchscheint.
+
 ## 3.278.0 Kein schwebender KI-Knopf (Umbau Schritt 7)
 - Der runde Punkt unten rechts ist weg. „Fragen“ sitzt als Symbol oben rechts auf Training, Fortschritt, Freunde und Übungen.
 - Auf der Übungsseite steht „KI fragen“ im „…“-Menü (wie schon im laufenden Training).

@@ -49,8 +49,13 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(await p.evaluate(() => { const e = window.__kb.S.db.essen.x; return e.notiz === 'Pizza Salami' && e.foto === true; }), 'Bearbeiten ohne geladenes Foto behält das Foto');
   // ab 3.219: „Wirklich löschen?“ (ab 3.220 nur noch bei geposteten Mahlzeiten) gilt nur, solange man auf der Seite bleibt
   await p.evaluate(() => { window.__kb.S.db.essen.x.gepostet = 1; window.__kb.render(); });
-  await p.click(k('essen-loeschen-x')); await p.evaluate(() => window.__kb.zeige('training')); await p.waitForTimeout(200); await p.evaluate(() => window.__kb.zeige('essen')); await p.waitForTimeout(100);
-  ok((await text(k('essen-loeschen-x'))) === 'Löschen', 'Nach dem Verlassen fragt Löschen wieder neu');
+  await p.click(k('essen-bearbeiten-x')); await p.click(k('essen-loeschen-x')); await p.click(k('essen-zu')); await p.evaluate(() => window.__kb.zeige('training')); await p.waitForTimeout(200); await p.evaluate(() => window.__kb.zeige('essen')); await p.waitForTimeout(100);
+  await p.click(k('essen-bearbeiten-x')); ok((await text(k('essen-loeschen-x'))) === 'Löschen', 'Nach dem Verlassen fragt Löschen wieder neu');
+  await p.click(k('essen-zu'));
+  // ab 3.279: nach links wischen zeigt „Löschen“ (der Beitrag im Feed geht mit, darum zweimal)
+  { await p.waitForTimeout(400); const b = await p.locator(k('essen-bearbeiten-x')).boundingBox(); await p.mouse.move(b.x + b.width - 30, b.y + b.height / 2); await p.mouse.down(); for (let i = 1; i <= 8; i++) await p.mouse.move(b.x + b.width - 30 - i * 14, b.y + b.height / 2); await p.mouse.up();
+    ok(await p.locator('.wisch.offen').count() === 1 && await p.locator(k('essen-speichern')).count() === 0, 'Wischen nach links öffnet „Löschen“, nicht die Mahlzeit');
+    await p.click(k('essen-wisch-loeschen-x')); ok((await text(k('essen-wisch-loeschen-x'))) === 'Wirklich?', 'Gepostete Mahlzeit: erst nachfragen'); }
   // unmögliche Zahl, Mahlzeit folgt der Zeit
   await p.click(k('essen-neu-ohne')); await p.fill(k('essen-zeit'), '2026-12-20T07:30'); await p.dispatchEvent(k('essen-zeit'), 'change');
   ok(await p.getAttribute(k('essen-art-fruehstueck'), 'aria-pressed') === 'true', 'Nachgetragen um 7:30 ist Frühstück');

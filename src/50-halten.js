@@ -39,7 +39,8 @@ const haltenSatz = (x, xi, s, si) => halten(uebung(x.u).name + " · " + zwei("Sa
 const haltenEssen = (e, bearbeiten) => halten((ESSEN_ART_NAME[e.art] || "Mahlzeit") + " · " + datumText(e.zeit), () => [
   ["Bearbeiten", bearbeiten, "halt-bearbeiten"],
   ["Nochmal essen", () => essenNochmal(e), "halt-nochmal"],
-  e.gepostet ? null : ["Löschen", () => essenLoeschen(e.id), "halt-loeschen", true]]);
+  e.foto && S.nutzer && !e.gepostet ? ["Im Feed posten", () => essenPosten(e.id), "halt-posten"] : null,
+  [e.gepostet ? "Löschen (auch im Feed)" : "Löschen", () => essenLoeschen(e.id), "halt-loeschen", true]]);
 const haltenLauf = (e) => halten((e.lauf.art || "Lauf") + " · " + datumText(e.datum), () => [
   ["Bearbeiten", () => laufBearbeiten(e), "halt-bearbeiten"],
   ["Im Feed posten", () => { S.dialog = { art: "posten", id: e.id }; render(); }, "halt-posten"],

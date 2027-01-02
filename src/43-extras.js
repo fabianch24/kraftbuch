@@ -416,19 +416,22 @@ function wochenVergleich() {
 }
 
 // Wochen-Rangliste unter Freunden (ab 3.49, wie die Bestenliste in Strava-Clubs): aus dem Wochenstand, den jede Person ohnehin teilt
-// (gym/<uid>: woche, saetze, t). Stände von vor diesem Montag zählen als 0. Nur mit mindestens einem Freund, im Reiter Freunde über dem Feed.
+// (gym/<uid>: woche, saetze, t). Stände von vor diesem Montag zählen als 0. Ab 3.279 (Umbau Schritt 8) ist sie zugleich die Liste der
+// Freunde (die runden Bilder oben sind weg): antippen öffnet die Person. Ohne Wochenstand oder mit ausgeblendeter Rangliste ohne Ziffer.
 function wochenRangliste() {
-  if (karteAus("rangliste")) return null; // ab 3.67 ausblendbar
-  const freunde = ((S.freunde || {}).liste || []).filter((f) => !f.leer && !f.gesperrt); if (!freunde.length || !S.nutzer) return null;
-  const ab = new Date(montag(jetzt())); ab.setHours(0, 0, 0, 0); const ich = gymStand();
-  const alle = [{ uid: S.nutzer.uid, name: meinName(), woche: ich.woche, saetze: ich.saetze, ich: true }, ...freunde.map((f) => ({ uid: f.uid, name: f.name || "Freund", woche: (f.t || 0) >= ab.getTime() ? f.woche || 0 : 0, saetze: (f.t || 0) >= ab.getTime() ? f.saetze || 0 : 0 }))]
+  const freunde = ((S.freunde || {}).liste || []), ich0 = ichVorab(); if (!freunde.length || !(S.nutzer || ich0)) return null;
+  const ab = new Date(montag(jetzt())); ab.setHours(0, 0, 0, 0); const ich = gymStand(), ohne = karteAus("rangliste");
+  const wertbar = (f) => !f.leer && !f.gesperrt, mit = ohne ? [] : freunde.filter(wertbar);
+  const rang = !mit.length ? [] : [{ uid: (S.nutzer || ich0).uid, name: meinName(), woche: ich.woche, saetze: ich.saetze, ich: true }, ...mit.map((f) => ({ uid: f.uid, name: f.name || "Freund", woche: (f.t || 0) >= ab.getTime() ? f.woche || 0 : 0, saetze: (f.t || 0) >= ab.getTime() ? f.saetze || 0 : 0 }))]
     .sort((a, b) => b.saetze - a.saetze || b.woche - a.woche || String(a.name).localeCompare(String(b.name)));
-  const max = Math.max(1, ...alle.map((x) => x.saetze));
-  return h("section", { class: "karte stapel rangliste", "data-k": "rangliste" }, h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Diese Woche"), h("span", { class: "klein leise" }, "Arbeitssätze")),
-    alle.slice(0, 8).map((x, i) => h("div", { class: "rang-zeile" + (x.ich ? " ich" : ""), "data-k": "rang-" + (x.ich ? "ich" : i) },
-      h("span", { class: "rang-platz zahl" + (i < 3 && x.saetze ? " p" + (i + 1) : "") }, String(i + 1)), avatarVon(x.name, "", x.uid),
-      h("span", { class: "stapel eng dehn rang-mitte" }, h("span", { class: "fett", translate: "no" }, x.ich ? zwei("Du", "You") : x.name), h("span", { class: "rang-balken" }, h("i", { style: "width:" + Math.round((x.saetze / max) * 100) + "%" }))),
-      h("span", { class: "rang-wert zahl" }, String(x.saetze), h("small", null, x.woche === 1 ? "1 Training" : x.woche + " Trainings")))));
+  const rest = freunde.filter((f) => !mit.includes(f)).map((f) => ({ uid: f.uid, name: f.name || "Freund" }));
+  const zeile = (x, platz) => h("button", { type: "button", class: "gr-zeile rang-zeile" + (x.ich ? " ich" : ""), "data-k": x.ich ? "freund-ich" : "freund-" + x.uid, onclick: () => zuFreund(x.ich ? "ich" : x.uid) },
+    rang.length ? h("span", { class: "rang-platz zahl" }, platz ? String(platz) : "") : null, avatarVon(x.name, "", x.uid),
+    h("span", { class: "dehn", translate: x.ich ? null : "no" }, x.ich ? zwei("Du", "You") : x.name),
+    x.saetze != null ? h("span", { class: "gr-wert zahl" }, String(x.saetze)) : null, ic("rechts"));
+  return h("section", { class: "stapel eng rangliste", "data-k": "rangliste" },
+    h("div", { class: "zeile gruppe-titel-zeile" }, h("h2", { class: "gruppe-titel dehn" }, rang.length ? "Diese Woche" : "Freunde"), rang.length ? h("span", { class: "gruppe-titel" }, "Arbeitssätze") : null),
+    h("div", { class: "gruppe" }, rang.slice(0, 8).map((x, i) => zeile(x, i + 1)), [...rang.slice(8), ...rest].map((x) => zeile({ ...x, saetze: null }))));
 }
 
 // „Neu im Kraftbuch“ (ab 3.50): einmalige Karte auf der Startseite mit Neuerungen (ab 3.261: seit 3.259). Bei neuem Stand Liste UND stand ändern, jeden Weg in der App nachprüfen. Weg mit „Verstanden“
@@ -557,12 +560,13 @@ function eiweissKarte(alle) {
   const n = eiweissHeute(alle.filter((e) => e.zeit >= heute.getTime())), ziel = eiweissZiel();
   const tage = []; for (let i = 6; i >= 1; i--) { const ab = heute.getTime() - i * TAG; tage.push(eiweissHeute(alle.filter((e) => e.zeit >= ab && e.zeit < ab + TAG))); }
   const mitWert = tage.filter((x) => x > 0), schnitt = mitWert.length ? Math.round(mitWert.reduce((a, b) => a + b, 0) / mitWert.length) : 0;
-  return h("section", { class: "karte zeile eiweiss-karte", "data-k": "eiweiss-karte" },
-    h("div", { class: "ring-box", role: "img", "aria-label": n + " von " + ziel.g + " g Eiweiß heute" }, zielRing(n, ziel.g), h("span", { class: "ring-zahl zahl" }, h("b", { class: "eiweiss-zahl" }, String(n)), "g")),
-    h("div", { class: "stapel eng dehn" }, h("strong", null, "Eiweiß heute: " + n + " von " + ziel.g + " g"),
-      h("span", { class: "klein leise", "data-k": "eiweiss-info" }, n >= ziel.g ? "Ziel erreicht. Mehr bringt für die Muskeln kaum noch etwas." : "Noch " + (ziel.g - n) + " g. " + (ziel.geschaetzt ? "Ziel für 75 kg, trag im Fortschritt dein Gewicht ein." : "Ziel: 1,6 g pro kg Körpergewicht.")),
-      schnitt ? h("span", { class: "mini leise" }, "Schnitt der letzten Tage mit Einträgen: " + schnitt + " g") : null,
-      (() => { const k = tagSumme(alle.filter((e) => e.zeit >= heute.getTime())); return k.kcal ? h("span", { class: "mini leise", "data-k": "kcal-heute" }, "Kalorien heute: " + k.kcal.toLocaleString(gebiet()) + " kcal") : null; })())); /* ab 3.105 */
+  const kcal = tagSumme(alle.filter((e) => e.zeit >= heute.getTime())).kcal; /* ab 3.105 */
+  return h("section", { class: "eiweiss-karte stapel eng", "data-k": "eiweiss-karte" }, // ab 3.279 (Umbau Schritt 8): ohne Kasten und Ring
+    h("p", { class: "eiweiss-kopf zahl" }, h("b", { class: "eiweiss-zahl" }, String(n)), " von " + ziel.g + " g Eiweiß"),
+    h("div", { class: "eiweiss-balken", role: "img", "aria-label": n + " von " + ziel.g + " g Eiweiß heute" }, h("i", { style: "width:" + Math.min(100, Math.round((n / ziel.g) * 100)) + "%" })),
+    kcal ? h("p", { class: "zahl", "data-k": "kcal-heute" }, kcal.toLocaleString(gebiet()) + " kcal") : null,
+    h("p", { class: "mini leise", "data-k": "eiweiss-info" }, n >= ziel.g ? "Ziel erreicht. Mehr bringt für die Muskeln kaum noch etwas." : "Noch " + (ziel.g - n) + " g. " + (ziel.geschaetzt ? "Ziel für 75 kg, trag im Fortschritt dein Gewicht ein." : "Ziel: 1,6 g pro kg Körpergewicht.")),
+    schnitt ? h("p", { class: "mini leise" }, "Schnitt der letzten Tage mit Einträgen: " + schnitt + " g") : null);
 }
 
 // Leichte Woche (Deload, ab 3.54, Ideenliste). Vorbild: RP Hypertrophy und Juggernaut planen Deloads ein, Strong und Hevy kennen sie nicht.
@@ -1503,8 +1507,8 @@ function favoritenZahlen() {
 }
 function favKnopf(id) {
   const an = !!((S.db.einst.fav || {})[id]);
-  return h("button", { type: "button", class: "fav-knopf" + (an ? " an" : ""), "data-k": "fav-" + id, "aria-pressed": an ? "true" : "false", title: an ? "Aus Favoriten entfernen" : "Zu Favoriten",
-    onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; S.db.einst.t = jetzt(); sichern(); render(); } }, ic("stern"), an ? "Favorit" : "Favorit?");
+  return h("button", { type: "button", class: "symbol-knopf fav-knopf" + (an ? " an" : ""), "data-k": "fav-" + id, "aria-pressed": an ? "true" : "false", "aria-label": "Favorit", title: an ? "Aus Favoriten entfernen" : "Zu Favoriten",
+    onclick: () => { const f = { ...(S.db.einst.fav || {}) }; if (an) delete f[id]; else f[id] = true; S.db.einst.fav = f; S.db.einst.t = jetzt(); sichern(); render(); } }, ic("stern"));
 }
 
 // ab 3.117: Vorlage duplizieren (zum Abwandeln, z. B. Push A → Push B). Kopie ohne Planzugehörigkeit, Name + „(Kopie)“.
