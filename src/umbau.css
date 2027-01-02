@@ -5,6 +5,7 @@
 .tk-ab .ic { width: 28px; height: 28px; }
 .tk-mitte { min-width: 0; display: flex; flex-direction: column; align-items: stretch; text-align: center; }
 :root .tk-mitte .titel-eingabe { height: 44px; min-height: 44px; margin: 0 0 calc(-1 * var(--a12)); padding: 0 0 var(--a8); width: 100%; text-align: center; font-size: 1.0625rem; line-height: 1.4; letter-spacing: 0; text-overflow: ellipsis; }
+:root .tk-mitte .titel-eingabe:focus { border-bottom-color: transparent; background: linear-gradient(var(--blau), var(--blau)) center 31px / 100% 1px no-repeat; } /* ab 3.282: die Linie lief sonst durch die Zeitzeile darunter */
 .tk-unter { margin: 0; font-size: .8125rem; line-height: 18px; color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; font-variant-numeric: tabular-nums; }
 :root .tk-fertig { min-height: 44px; min-width: 64px; }
 :root .seite.im-training > .training-kopf { padding-top: max(var(--a8), var(--kopf-ab)); padding-bottom: var(--a8); }
@@ -167,7 +168,6 @@
 .ue-bild.gross { width: 100%; order: -1; }
 .ue-bild-zu { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #FFF; display: none; place-items: center; cursor: pointer; }
 .ue-bild.gross .ue-bild-zu { display: grid; }
-.fav-knopf.an { color: var(--blau); } .fav-knopf.an .ic { fill: currentColor; }
 .rekorde { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; align-items: stretch; gap: var(--a12); }
 .rekord-karte { display: flex; flex-direction: column; align-items: flex-start; gap: var(--a4); min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 button.rekord-karte { cursor: pointer; }
@@ -223,3 +223,15 @@ button.gruppe.dran { border: 0; padding: 0; color: inherit; font: inherit; text-
   .unten.training > .timer .rund { min-width: 48px; }
   .unten.training > .timer { column-gap: var(--a4); }
 }
+
+/* ab 3.282 Übungsseite ruhiger: Seltenes als Zeilen in einer Gruppe, die Kurven-Erklärung hinter einem Info-Zeichen */
+.ue-weiteres { display: flex; flex-direction: column; flex-shrink: 0; border: 1px solid var(--linie); border-radius: 16px; background: var(--blatt); overflow: hidden; }
+.ue-weiteres:empty { display: none; }
+:root .ue-weiteres > .karte { border: 0; border-radius: 0; background: none; box-shadow: none; margin: 0; }
+:root .ue-weiteres > * + * { border-top: 1px solid var(--linie); }
+:root .ue-weiteres > .klapp[aria-expanded="true"] + * { border-top: 0; padding-top: 0; }
+.ue-weiteres > :not(.karte) { padding: var(--a12) var(--a16); }
+.verlauf-titel { display: flex; align-items: center; min-width: max-content; }
+:root .kurve-info { color: var(--leise); min-width: 32px; }
+.kurve-info[aria-expanded="true"] { color: var(--blau); }
+.kurve-info .ic { width: 20px; height: 20px; }

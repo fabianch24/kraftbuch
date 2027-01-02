@@ -313,10 +313,18 @@ function verlaufUebung(uid, ort, nur) {
   for (const tr of trainingsNeu().slice().reverse()) {
     let best = 0, kg = 0, vol = 0, n = 0, wdh = 0; const hilfe = istHilfe(uid); // mit Hilfe: e1rm ist nur der Vergleichswert, kg die wenigste Hilfe
     for (const x of tr.uebungen) if (x.u === uid && (ort === undefined || ortVon(x) === ort) && (!nur || nur.has(x))) for (const s of x.saetze) if (zaehlt(s)) { best = Math.max(best, leistung(uid, s.kg, s.wdh)); kg = hilfe ? (n ? Math.min(kg, s.kg) : s.kg) : Math.max(kg, s.kg); if (!hilfe) vol += s.kg * s.wdh; wdh = Math.max(wdh, s.wdh); n++; }
-    if (n) aus.push({ t: tr.start, e1rm: best, kg, vol, wdh });
+    if (n) aus.push({ t: tr.start, id: tr.id, e1rm: best, kg, vol, wdh });
   }
   return aus;
 }
+// ab 3.282 (Fabian, Kurve mit Zacken): einzelne Tage weit unter dem Niveau davor UND danach (unter 70 Prozent), etwa ein leichter Tag oder nur
+// Aufwärmgewicht. Die Einträge bleiben, die Linie lässt sie aus. Das neueste Training zählt immer, ein echter Rückgang also auch.
+function leichteTage(werte) {
+  const aus = new Set();
+  werte.forEach((w, i) => { const davor = werte.slice(Math.max(0, i - 3), i), danach = werte.slice(i + 1, i + 4); if (davor.length && danach.length && w < 0.7 * Math.min(Math.max(...davor), Math.max(...danach))) aus.add(i); });
+  return aus;
+}
+const ohneLeichte = (liste, wert) => { const l = leichteTage(liste.map(wert)); return l.size ? liste.filter((_, i) => !l.has(i)) : liste; };
 // ab 3.196: Ohne Zusatzgewicht (Klimmzüge, Liegestütze) und bei Zeit-Übungen sagt ein „geschätztes Maximum“ in kg nichts (überall 0 kg).
 // Dort zählen die Wiederholungen oder die Zeit des besten Satzes.
 const nurWdh = (uid) => !istHilfe(uid) && (standardBereich(uid).einheit !== "wdh" || !trainingsNeu().some((tr) => tr.uebungen.some((x) => x.u === uid && x.saetze.some((s) => zaehlt(s) && s.kg > 0))));

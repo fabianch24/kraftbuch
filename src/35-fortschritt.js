@@ -209,12 +209,12 @@ function fsKraftKurz() {
   const kurven = kraftKurven(); if (!kurven.length) return h("p", { class: "klein leise gruppe-fuss" }, "Sobald du eine Übung öfter trainiert hast, siehst du hier deine Kraftkurven.");
   const vor4 = jetzt() - 28 * TAG, ab = jetzt() - 90 * TAG;
   return h("section", { class: "stapel eng", "data-k": "fs-kraft-kurz" }, fsTitel("Kraft", "in 4 Wochen"), h("div", { class: "gruppe" }, kurven.map(([u, v]) => {
-    const ohne = nurWdh(u), hilfe = istHilfe(u), alle = verlaufUebung(u, undefined, hauptBereich(u, ab)), neu = alle[alle.length - 1], alt = [...alle].reverse().find((p) => p.t <= vor4) || alle[0];
+    const ohne = nurWdh(u), hilfe = istHilfe(u), roh = verlaufUebung(u, undefined, hauptBereich(u, ab)), alle = ohne || hilfe ? roh : ohneLeichte(roh, (p) => p.kg), neu = alle[alle.length - 1], alt = [...alle].reverse().find((p) => p.t <= vor4) || alle[0];
     const wert = (p) => (ohne ? p.wdh : gewZahl(u, p.kg)), d = Math.round((wert(neu) - wert(alt)) * 2) / 2, e = ohne ? wdhEinheit(u) : gewEinheit(u);
     const r = rekorde(u), bester = ohne ? r.wdh + " " + e : kgText(Math.round(gewZahl(u, r.kg) * 2) / 2) + " " + e, gut = hilfe ? d <= 0 : d >= 0;
     return h("button", { type: "button", class: "gr-zeile kraft-kurz", "data-k": "kraft-" + u, onclick: () => zeige("uebung", { id: u }) },
       h("span", { class: "dehn stapel kraft-text" }, h("strong", null, uebung(u).name), h("span", { class: "klein leise" }, (hilfe ? "Wenigste Hilfe " : ohne ? "Bestwert " : "Höchstgewicht ") + bester)),
-      funkel(v.map((p) => (ohne ? p.wdh : p.kg)), gut ? "hoch" : "runter"),
+      funkel((ohne || hilfe ? v : ohneLeichte(v, (p) => p.kg)).map((p) => (ohne ? p.wdh : p.kg)), gut ? "hoch" : "runter"),
       h("span", { class: "kraft-diff zahl " + (!d ? "leise" : gut ? "plus" : "minus") }, d ? (d > 0 ? "+" : "−") + kgText(Math.abs(d)) + " " + e : "±0"));
   })));
 }
@@ -258,9 +258,9 @@ function fsKraft() {
       kurven.map(([u, v]) => { if (nurWdh(u)) { const w = v.map((p) => p.wdh), d = w[w.length - 1] - w[0];
           return h("button", { type: "button", class: "zeile kraft-zeile", "data-k": "kraft-" + u, onclick: () => zeige("uebung", { id: u }) }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, uebung(u).name),
             h("span", { class: "klein leise" }, w[w.length - 1] + " " + wdhEinheit(u) + (d ? ", " + (d > 0 ? "+" : "") + d + " " + wdhEinheit(u) : ""))), funkel(w, d >= 0 ? "hoch" : "runter")); }
-        const hilfe = istHilfe(u), wert = (p) => (hilfe ? p.kg : p.e1rm), a = gewZahl(u, wert(v[0])), b = gewZahl(u, wert(v[v.length - 1])), d = Math.round((b - a) * 2) / 2, e = " " + gewEinheit(u), g = bereiche(u, undefined, jetzt() - 90 * TAG), gn = g && g.reduce((p, z) => (z.tage.size > p.tage.size ? z : p)).name;
+        const hilfe = istHilfe(u), wert = (p) => (hilfe ? p.kg : p.e1rm), linie = hilfe ? v : ohneLeichte(v, wert), a = gewZahl(u, wert(linie[0])), b = gewZahl(u, wert(v[v.length - 1])), d = Math.round((b - a) * 2) / 2, e = " " + gewEinheit(u), g = bereiche(u, undefined, jetzt() - 90 * TAG), gn = g && g.reduce((p, z) => (z.tage.size > p.tage.size ? z : p)).name;
         return h("button", { type: "button", class: "zeile kraft-zeile", "data-k": "kraft-" + u, onclick: () => zeige("uebung", { id: u }) }, h("span", { class: "dehn stapel eng" }, h("span", { class: "fett" }, uebung(u).name),
-          h("span", { class: "klein leise" }, kgText(Math.round(b * 2) / 2) + e + (hilfe ? " Hilfe" : "") + (d ? ", " + (d > 0 ? "+" : "") + kgText(d) + e : "") + (gn ? " · " + gn : ""))), funkel(v.map(wert), (hilfe ? d <= 0 : d >= 0) ? "hoch" : "runter")); }))
+          h("span", { class: "klein leise" }, kgText(Math.round(b * 2) / 2) + e + (hilfe ? " Hilfe" : "") + (d ? ", " + (d > 0 ? "+" : "") + kgText(d) + e : "") + (gn ? " · " + gn : ""))), funkel(linie.map(wert), (hilfe ? d <= 0 : d >= 0) ? "hoch" : "runter")); }))
       : leer("Sobald du eine Übung öfter trainiert hast, siehst du hier deine Kraftkurven."),
     zieleUebersicht(), // ab 3.47
     rekorde30.length ? h("section", { class: "karte stapel", "data-k": "fs-rekorde" }, h("h2", null, "Neue Rekorde"), h("ul", { class: "verlauf-liste" }, rekorde30.slice(0, 5).map(({ tr, x, s }) => h("li", null, h("span", { class: "gold" }, ic("pokal")), " " + uebung(x.u).name + ", " + satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ") + ", " + datumText(tr.start))))) : null,

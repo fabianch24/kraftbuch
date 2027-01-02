@@ -15,7 +15,7 @@
 :root[data-dunkel] .timer:not(.fertig) { background: var(--blatt-2); color: var(--tinte); box-shadow: 0 0 0 var(--haar) var(--linie-2), 0 8px 24px rgba(0, 0, 0, .35); } /* Pausenleiste im Dunkeln nicht mehr weiß */
 /* Eingabefelder: ein weicher Schein statt des doppelten Rahmens */
 :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), textarea, select):focus-visible { outline: none; border-color: var(--blau); box-shadow: 0 0 0 3px color-mix(in srgb, var(--blau) 22%, transparent); }
-:is(.titel-eingabe, .notiz-feld):focus-visible { box-shadow: none; }
+:is(input.titel-eingabe, textarea.titel-eingabe, textarea.notiz-feld):focus-visible { box-shadow: none; } /* ab 3.282: braucht dieselbe Stärke wie die Regel darüber, sonst bleibt der eckige Rahmen */
 /* Klassisch */
 :root:not([data-design]) .kachel::after { width: 3px; left: 15px; }
 :root:not([data-design]) .satz-nr { background: none; font-weight: 600; color: var(--tinte-2); } :root:not([data-design]) .satz-nr.art-w { color: var(--g-gelb); } :root:not([data-design]) .satz-nr.art-d { color: var(--g-lila); } :root:not([data-design]) .satz-nr.art-f { color: var(--rot); }
