@@ -31,6 +31,16 @@ final class Finger: XCTestCase {
             guard let b = bereit(nr) else { print("FEHLER keine Meldung", name); bild(name + "-haengt"); continue }
             warte(1)
             bild(name + "-zu")
+            if s.count > 2 && s[2] == "rand" { // Wischen vom linken Rand: verkleinert das Training, danach noch einmal (darf nichts beenden)
+                datei("video-" + name)
+                warte(5)
+                for i in 1...2 {
+                    handy.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).press(forDuration: 0.05, thenDragTo: handy.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)))
+                    warte(2); bild(name + "-wisch\(i)")
+                }
+                datei("video-aus"); warte(3)
+                continue
+            }
             guard let x = b.x, let y = b.y else { print("FEHLER kein Feld", name); continue }
             datei("video-" + name)
             warte(7)
