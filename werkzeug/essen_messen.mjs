@@ -48,38 +48,30 @@ async function schaetze(art, modell, daten) {
   return { fehler: (r.log && (r.log.versucht || r.log.fehler)) || r.status };
 }
 
+// Runde 2: zwei Antwortformate vergleichen. Die Anweisung wird im Abruf ausgetauscht, die rohe Antwort gespeichert und später ausgewertet.
+const basis = neu.essenAnweisung(false, true), regel4 = basis.split("\n").find((z) => z.startsWith("4.")), beispiel = basis.slice(basis.indexOf('{"name": "Reis"'), basis.indexOf("}]", basis.indexOf('{"name": "Reis"')) + 1);
+const mengen = " Nennt die NOTIZ Mengen, übernimm jede Zutat der Notiz mit genau diesen Gramm und lass keine weg.";
+const FORMATE = {
+  portion: basis.replace(regel4, '4. Je Zutat "kcal", "eiweiss", "kh" (Kohlenhydrate) und "fett" für genau die genannte Menge, nicht für 100 g. Beispiel: 180 g gekochter Reis haben etwa 210 kcal.' + mengen).replace(beispiel, '{"name": "Reis", "gramm": 180, "kcal": 210, "eiweiss": 6, "kh": 45, "fett": 0.5}').replace("höchstens 8", "höchstens 10"),
+  je100: basis.replace(regel4, '4. Je Zutat die Nährwerte von 100 g dieses Lebensmittels, nicht der Portion: "kcal_100g", "eiweiss_100g", "kh_100g" (Kohlenhydrate) und "fett_100g".' + mengen).replace(beispiel, '{"name": "Reis", "gramm": 180, "kcal_100g": 117, "eiweiss_100g": 3.3, "kh_100g": 25, "fett_100g": 0.3}').replace("höchstens 8", "höchstens 10"),
+};
+let format = "portion";
+const echt = globalThis.fetch;
+const tausch = async (url, o) => { const b = JSON.parse(o.body); b.messages[0].content = FORMATE[format]; const r = await echt(url, { ...o, body: JSON.stringify(b) }); if (r.ok) { const j = await r.clone().json().catch(() => null); roh = (j && j.choices && j.choices[0].message.content) || ""; } return r; };
+const kiNeu = neu.erstelle({ env, fetch: tausch, studienUrl: "", pruefeToken: async () => ({ uid: "messung", email: "" }) });
 const zeilen = [];
-for (const modell of MODELLE_MESSEN) {
+for (const [modell, fmt, mitNotiz] of [["cf-foto", "portion", false], ["cf-foto", "portion", true], ["cf-foto", "je100", false], ["cf-foto", "je100", true], ["cf-foto2", "portion", false], ["cf-foto2", "portion", true]]) {
+  format = fmt; neu.MODELLE.splice(0, neu.MODELLE.length, ...alle.neu.filter((m) => m.id === modell));
   for (const g of gerichte) {
-    for (const [art, mitNotiz] of [["alt", false], ["neu", false], ["alt", true], ["neu", true]]) {
-      if (mitNotiz && modell !== MODELLE_MESSEN[0]) continue;
-      roh = "";
-      const r = await schaetze(art, modell, { bild: g.bild, ...(mitNotiz ? { notiz: g.notiz } : {}) });
-      const merke = (variante, w) => zeilen.push({ modell, variante: variante + (mitNotiz ? "+notiz" : ""), id: g.id, wahr: { kcal: Math.round(g.kcal), eiweiss: Math.round(g.eiweiss) }, ...(w ? { kcal: w.kcal, eiweiss: w.eiweiss, ms: r.ms } : { fehler: r.fehler || "kein Essen" }) });
-      const ok = r.essen === true;
-      if (art === "alt") merke("alt", ok ? r : null);
-      else {
-        merke("zutaten+tabelle", ok ? r : null);
-        const ohne = ok && neu.ausZutaten(neu.jsonAus(roh), false);
-        merke("zutaten", ok ? ohne || r : null);
-        if (ok) zeilen[zeilen.length - 2].zutaten = (r.zutaten || []).map((z) => z.name + " " + z.g + (z.tabelle ? " T" : ""));
-      }
-      console.log(modell, art, mitNotiz ? "notiz" : "", g.id, ok ? r.kcal + "/" + Math.round(g.kcal) + " kcal, " + r.ms + " ms" : JSON.stringify(r.fehler || "kein Essen"));
-      await warte(modell.startsWith("groq") ? 9000 : 1000);
+    let r, ms = 0;
+    for (let versuch = 1; versuch <= 2; versuch++) {
+      roh = ""; r = await kiNeu.bearbeite({ token: "x", daten: { was: "essen", bild: g.bild, ...(mitNotiz ? { notiz: g.notiz } : {}) } });
+      if (r.status === 200) { ms = r.body.ms; break; }
+      await warte(15000);
     }
-  }
-  writeFileSync(ordner + "/ergebnis.json", JSON.stringify(zeilen, null, 1));
-}
-
-// Nur Gerichte vergleichen, bei denen alle Varianten eines Modells geantwortet haben
-const mittel = (a) => a.reduce((x, y) => x + y, 0) / a.length, median = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
-console.log("\n| Modell | Notiz | Variante | Gerichte | Kalorien daneben (Mittel) | Kalorien daneben (Mitte) | Eiweiß daneben (Mittel) | Sekunden |\n|---|---|---|---|---|---|---|---|");
-for (const modell of MODELLE_MESSEN) for (const notiz of ["", "+notiz"]) {
-  const z = zeilen.filter((x) => x.modell === modell && x.variante.endsWith("+notiz") === !!notiz); if (!z.length) continue;
-  const raus = new Set(z.filter((x) => x.fehler != null).map((x) => x.id));
-  for (const variante of ["alt", "zutaten", "zutaten+tabelle"]) {
-    const l = z.filter((x) => x.variante === variante + notiz && !raus.has(x.id)); if (!l.length) continue;
-    const k = l.map((x) => (Math.abs(x.kcal - x.wahr.kcal) / x.wahr.kcal) * 100), e = l.map((x) => Math.abs(x.eiweiss - x.wahr.eiweiss));
-    console.log("|", [modell, notiz ? "Mengen" : "ohne", variante, l.length + " von " + gerichte.length, mittel(k).toFixed(0) + " %", median(k).toFixed(0) + " %", mittel(e).toFixed(1) + " g", (mittel(l.map((x) => x.ms)) / 1000).toFixed(1)].join(" | "), "|");
+    zeilen.push({ modell, format: fmt, notiz: mitNotiz, id: g.id, wahr: { kcal: Math.round(g.kcal), eiweiss: Math.round(g.eiweiss) }, ms, roh, ...(r.status === 200 ? {} : { fehler: String((r.log && (r.log.versucht || r.log.fehler)) || r.status) }) });
+    console.log(modell, fmt, mitNotiz ? "notiz" : "", g.id, r.status, ms);
+    writeFileSync(ordner + "/ergebnis.json", JSON.stringify(zeilen, null, 1));
+    await warte(500);
   }
 }
