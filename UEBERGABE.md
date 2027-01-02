@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 02.01.2027, Version 3.281.0)
+# Übergabe Kraftbuch (Stand 02.01.2027, Version 3.282.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -50,6 +50,7 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 - Zweites Konto auf einem Gerät: Die App fragt, „Getrennt halten“ löscht nichts (Fabian ließ Claude entscheiden, 26.12.; seit 3.247, Lücken zu seit 3.251).
 
 ## Offen
+- Gmail-App-Passwort ungültig (SMTP 535, seit spätestens 02.01.2027): Fabian legt ein neues an und trägt es als GitHub-Secret MAIL_PASSWORT ein. Danach Ablauf „Kraftbuch“ starten und „Kraftbuch-Rundmail“ (test, willkommen) prüfen. Bis dahin warten Meldungen bei Netlify Blobs (Speicher „meldungen“).
 - Am echten iPhone nur noch ungeprüft: Wischen vom linken Rand im neuen Training (Tastatur und Pausenleiste prüft der GitHub-Lauf „iPhone-Tastatur“ im Simulator).
 - `abgleich_test` (zufälliger Abgleich zwischen Geräten) ist einmal gescheitert („Lauf 9: alte Fassung gewinnt: 1 plan“), danach immer bestanden. Bei erneutem Auftreten den Fall nachstellen.
 Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand (Einzelheiten in doku/app-stores.md):

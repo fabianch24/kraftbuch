@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "playwright": "^1.63.0"
   }
 }

@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.282.0 Melden geht auch bei Mail-Ausfall
+- Gmail lehnte das App-Passwort ab (SMTP 535), jedes Melden endete mit einem Fehler. Jetzt wird die Meldung bei Netlify zwischengelagert (höchstens 90 Tage) und alle 3 Stunden nachgeschickt.
+- Kürzere Hinweise nach dem Melden.
+
 ## 3.281.0 Wörter, Reste und feste Abstände (Umbau Schritt 10)
 - Keine Fragezeichen mehr auf Beschriftungs-Knöpfen („Kürzer“, „Mit wem trainiert“). Rückfragen vor dem Löschen bleiben Fragen.
 - Edel: Festbreitenschrift nur für Zahlen. Im dunklen Erscheinungsbild dunklere Fläche hinter den Übungsbildern.
