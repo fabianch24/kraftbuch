@@ -23,7 +23,7 @@ for (const id of GERICHTE) {
   const png = ordner + "/" + id + ".png", jpg = ordner + "/" + id + ".jpg";
   await laden("imagery/realsense_overhead/dish_" + id + "/rgb.png", png);
   // wie die App: höchstens 640 Pixel, JPEG 72
-  execFileSync("python3", ["-I", "-c", "import sys\nfrom PIL import Image\ni=Image.open(sys.argv[1]).convert('RGB'); i.thumbnail((640,640)); i.save(sys.argv[2],quality=72)", png, jpg]);
+  execFileSync("python3", ["-P", "-c", "import sys\nfrom PIL import Image\ni=Image.open(sys.argv[1]).convert('RGB'); i.thumbnail((640,640)); i.save(sys.argv[2],quality=72)", png, jpg]);
   const w = meta.get("dish_" + id);
   const notiz = w.zutaten.filter((z) => Math.round(z.g) >= 3).sort((a, b) => b.g - a.g).map((z) => Math.round(z.g) + " g " + (DEUTSCH[z.name] || z.name)).join(", ").slice(0, 300);
   gerichte.push({ id, ...w, notiz, bild: "data:image/jpeg;base64," + readFileSync(jpg).toString("base64") });
