@@ -89,6 +89,7 @@ const NEBENTESTS = [
   ['abgleich_test', ['12'], 'Abgleich zwischen drei Geräten'], // ab 3.191
   ['konto_test', [], 'Zweites Konto auf demselben Gerät'], // ab 3.247
   ['gesund_test', [], 'Zustimmung für Gesundheitswerte'], // ab 3.256
+  ['abstand_test', [], 'Abstände in festen Stufen'], // ab 3.282
 ];
 const ergebnisse = [], laeuft = new Set();
 process.on('exit', () => laeuft.forEach((k) => k.kill()));
