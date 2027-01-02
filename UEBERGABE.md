@@ -51,7 +51,8 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 
 ## Offen
 - Gmail-App-Passwort ungültig (SMTP 535, seit spätestens 02.01.2027): Fabian legt ein neues an und trägt es als GitHub-Secret MAIL_PASSWORT ein. Danach Ablauf „Kraftbuch“ starten und „Kraftbuch-Rundmail“ (test, willkommen) prüfen. Bis dahin warten Meldungen bei Netlify Blobs (Speicher „meldungen“).
-- Am echten iPhone nur noch ungeprüft: Wischen vom linken Rand im neuen Training (Tastatur und Pausenleiste prüft der GitHub-Lauf „iPhone-Tastatur“ im Simulator).
+- Wischen vom linken Rand im Training: am 02.01. im iPhone-Simulator geprüft (verkleinert, beendet nichts; Szene `satz:neu:rand` im Lauf „iPhone-Tastatur“). Am echten iPhone noch nicht.
+- Kleine Ideen aus dem Durchspielen mit vier Nutzern (02.01., kein Auftrag): Bei großer Schrift auf kleinem Handy verdecken „Sanft anfangen“ und „Plan übernehmen“ fast ein Drittel des Schirms, und die fünf Reiter in Fortschritt kleben aneinander.
 - `abgleich_test` (zufälliger Abgleich zwischen Geräten) ist einmal gescheitert („Lauf 9: alte Fassung gewinnt: 1 plan“), danach immer bestanden. Bei erneutem Auftreten den Fall nachstellen.
 Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand (Einzelheiten in doku/app-stores.md):
 - KI ohne Gemini ist seit 3.255 live (Fabians Ja, 28.12.). Noch ein echtes Essensfoto prüfen (Funktionslog `ki`: `"von":"cf-foto"`).

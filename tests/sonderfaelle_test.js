@@ -128,6 +128,18 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   const altCsv = await S(() => window.__kb.importLesen(window.__csv.replace(/;(Supersatz|1)?(?=\r|$)/gm, '')).trainings.length);
   ok(altCsv > 0, 'Alte Tabelle ohne die Spalte geht weiter');
 
+  // ab 3.281.1: Haken zurück stoppt die Pause, Plantage heißen auch auf Englisch englisch, „Bearbeiten“ beginnt oben
+  await neu([UE('bankdruecken', 2)]); await p.fill(k('kg-0-0'), '50'); await p.fill(k('wdh-0-0'), '8'); await tipp('ok-0-0');
+  ok(await S(() => !!window.__kb.S.timer), 'Pause läuft nach dem Haken'); await tipp('ok-0-0');
+  ok(await S(() => !window.__kb.S.timer), 'Haken zurück: die Pause dieses Satzes ist weg');
+  await S(() => { const K = window.__kb; K.S.hinweis = 'Dein Plan steht.'; K.S.aktiv = null; K.starteTraining({ id: null, name: 'Ganzkörper A', uebungen: [] }); });
+  ok(await S(() => window.__kb.S.hinweis !== 'Dein Plan steht.'), 'Meldung „Dein Plan steht“ liegt nicht über dem Training');
+  await S(() => { const K = window.__kb; K.S.db.einst.sprache = 'en'; document.documentElement.lang = 'en'; K.zeige('training'); });
+  ok(await p.inputValue(k('name')) === 'Full Body A', 'Plantag im Training auf Englisch: ' + await p.inputValue(k('name')));
+  await S(() => { const K = window.__kb; K.S.db.einst.sprache = 'de'; document.documentElement.lang = 'de'; K.S.aktiv = null; K.zeige('tr', { id: 'alt' }); });
+  await p.click(k('tr-edit')); await p.waitForTimeout(200);
+  ok(await S(() => { const t = document.querySelector('[data-k="edit-kopf"]').getBoundingClientRect().top; return t >= -2 && t < 200; }), '„Bearbeiten“ zeigt den Anfang der Bearbeitung');
+
   ok(!fehler.length, 'keine Programmfehler ' + fehler.slice(0, 2).join(' '));
   await b.close(); server.close(); console.log(schlecht ? schlecht + ' Fehler' : 'Alle Prüfungen bestanden'); process.exit(schlecht ? 1 : 0);
 })();
