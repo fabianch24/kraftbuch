@@ -76,11 +76,20 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - **Lange drücken** (ab 3.259, `50-halten.js`): `...halten(titel, eintraege)` in die Attribute von `h()` (setzt `data-lang` und `onlang`), Menü ist der Dialog `aktion`. Neue Aktionen müssen auch sichtbar erreichbar sein. In Eingabefeldern löst nichts aus. Übungskopf im Training gehört dem Verschieben (`sortierWarten`). Test: `tests/halten_test.js`.
 - **Zurück-Übergang** (ab 3.243, `34-gesten.js`): wischt selbst nur, wenn die App vom Home-Bildschirm offen ist (Safari hat die eigene Bewegung). Darunter liegt ein Abbild (`cloneNode`) der vorigen Seite, gemerkt in `zeige()`; neue Seiten brauchen nur einen Knopf `data-k="zurueck"` mit `zurueck()`. Ebene `.wisch-unter` über `body` (z-index 0, nicht -1: body deckt sonst). Test: `tests/wischen_test.js` (auch `webkit`).
 - Ruhig halten (ab 3.218): Hinweise und Einleitungen nur beim ersten Mal (Zählregel je Text einmal pro Training, Essen-Einleitung nur ohne Mahlzeit, `kb-video-tipp`); Studien unter „Alle“ je Thema zwei (`P.auf`, `P.zeig` für „Ansehen“ aus der KI).
-- Startseite: `ganzNeu()` und ein laufender Plan klappen die Vorlagen ein (`vorlagenTeil`, `kb-vorlagen-auf`).
+- Startseite (ab 3.276): eine Aufgabe (`viewStart`), darunter die Liste „Mehr“ (`mehrListe`); Vorlagen sind eine eigene Ansicht `vorlagen`.
 - **PC und Tablet quer** (ab 1000×600, `src/47-breit.js`): Spalten mit `spalten()`, breite Ansichten in die `weit`-Liste in `render()`, Stile nur im Media-Block am Ende von `stil.css`. „tr“/„uebung“ wird dort zu „verlauf“/„uebungen“ mit `para.id`. Am PC: `vorlageBreit`, `sammlungTeil`; „Übung hinzufügen“ gibt es dort nicht; laufendes Training bleibt einspaltig. Test: `tests/breit_test.js`.
 - Startanimation (`src/01-startbild.js`): Einzelbilder prüfen mit `window.__kb_intro = "halt"`. Einfarbige Silhouette, keine Gesichter, Haut, Kleidung oder Umrisse.
 - Update-Suche fragt nur `version.json` (schreibt `bauen.py`); Abfragen mit `cache: "no-store"` lässt der Service Worker durch.
 - **Laufen** (`src/44-laufen.js`, Einträge `lauf-…` in `db.koerper`): Wochenkarte und Kalender holen Läufe über `laufTage()` (leer ohne den Zusatz). Formular: Alltagsfelder offen, Rest hinter „lauf-alles“. Apple Health bringt keine Läufe.
+
+## Aufbau ab 3.272 (Umbau nach Fables Bauplan, neue Stile in `src/umbau.css`)
+- **Training** ist ein Vollbild ohne Reiter und KI (`im-training`), Kopf mit Verkleinern und „Fertig“, Pause als Leiste unten, verkleinert als Mini-Leiste (`miniLeiste`).
+- **Übungsblock**: nur die aktuelle Übung ist offen (`istOffen`), der Rest eine Zeile (`zuZeile`). „Mit wem“ und Notiz stehen im Abschluss-Blatt (`abschlussZeilen`). Reserve als Tasten in der Pausenleiste.
+- **KI** nur noch über `fragenKnopf()` (oben rechts auf den vier Hauptseiten) und die „…“-Menüs, kein schwebender Knopf.
+- **Listen** statt Kästen: `.gruppe` mit `.gr-zeile` (Wert rechts `.gr-wert`), eine Zeile je Eintrag. Mahlzeiten: Antippen bearbeitet, Wischen nach links löscht (`wischZeile`).
+- **Fortschritt › Überblick**: `fsKraftKurz`, `fsDranbleiben`, `fsLetzteRekorde`; Kalender steht im Reiter „Verlauf“, Wochenvergleich im Dialog `vergleich`.
+- **Tablet hochkant** (ab 768×600): `zweiSpalten()` auf Startseite und Überblick; `spalten()` bleibt ab 1000×600.
+- **Abstände** nur `var(--a4|8|12|16|24|32|48)` (in `stil.css` unter `:root`), Test `tests/abstand_test.js`.
 
 ## KI (`ki/kern.mjs`)
 - Studienfragen antworten immer, ohne Studie aus Trainingswissen (`wissen`), nie erfundene Quellen (`ohneErfundenes`). Studienauswahl über `THEMA_WORT` (neues Studienthema dort eintragen). Neue Server-Meldungen in `src/i18n_fix.json`.
