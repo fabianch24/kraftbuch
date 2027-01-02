@@ -60,8 +60,8 @@ async function satz(p, xi, si, kg, wdh) { await oeffne(p, xi); if (kg != null) a
 // schmalen Spalt zwischen ihr und der Pausenleiste, beim Verlassen rutschte die Pausenleiste darüber („Hilfe: viel zu schwer“, 320 px, etwa jedes 20. Mal rot).
 const vs = async (p, id) => { if (!(await p.$(k('vorlage-start-' + id)))) await p.evaluate(() => window.__kb.zeige('vorlagen')); await p.click(k('vorlage-start-' + id)); }; // ab 3.277: beim ersten Öffnen stehen keine Vorlagen auf der Startseite
 const hinweis = async (p) => { if (await p.$(k('hinweis-zeile')) && !(await p.$('.dialog'))) await p.click(k('hinweis-zeile')); }; // ab 3.276: Hinweise sind eine Zeile unter „Mehr“
-const tipp0 = async (p) => { if (await p.$(k('empfehlung-0'))) return; const b = await p.$(k('empfehlung-auf-0')); if (b) await b.click(); }; // ab 3.284: der Tipp hat seinen Knopf an der Übung
-const menue = async (p, zeile) => { const z = await p.$(k('menue-' + zeile)); if (z && (await z.getAttribute('aria-expanded')) !== 'true') await z.click(); }; // ab 3.284: Einstellungen im Übungsmenü klappen einzeln auf
+const tipp0 = async (p) => { if (await p.$(k('empfehlung-0'))) return; const b = await p.$(k('empfehlung-auf-0')); if (b) await b.click(); }; // ab 3.285: der Tipp hat seinen Knopf an der Übung
+const menue = async (p, zeile) => { const z = await p.$(k('menue-' + zeile)); if (z && (await z.getAttribute('aria-expanded')) !== 'true') await z.click(); }; // ab 3.285: Einstellungen im Übungsmenü klappen einzeln auf
 async function beenden(p) { await p.click(k('beenden')); await p.click(k('beenden-ja')); await p.waitForSelector(k('fertig-zu')); }
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
@@ -90,7 +90,7 @@ const NEBENTESTS = [
   ['abgleich_test', ['12'], 'Abgleich zwischen drei Geräten'], // ab 3.191
   ['konto_test', [], 'Zweites Konto auf demselben Gerät'], // ab 3.247
   ['gesund_test', [], 'Zustimmung für Gesundheitswerte'], // ab 3.256
-  ['abstand_test', [], 'Abstände in festen Stufen'], // ab 3.282
+  ['abstand_test', [], 'Abstände in festen Stufen'], // ab 3.284
   ['uebersicht_test', [], 'Blätter, Varianten, Kurve, Rahmen'], // ab 3.283
 ];
 const ergebnisse = [], laeuft = new Set();
@@ -299,7 +299,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       await p.fill(k('wahl-suche'), 'bank'); ok(await p.locator(k('wahl-ersatz')).count() === 0, 'Beim Suchen verschwindet „Passt als Ersatz“'); await p.fill(k('wahl-suche'), ''); }
     await p.click(k('wahl-hipthrust'));
     ok(/Hip Thrust/.test(await p.textContent(k('ue-1'))), 'Übung getauscht (Rumänisches Kreuzheben gegen Hip Thrust)');
-    await p.reload(); await p.waitForSelector(k('ue-0')); await oeffne(p, 0); // ab 3.284: offen bleibt nach dem Neuladen die zuletzt geöffnete Übung
+    await p.reload(); await p.waitForSelector(k('ue-0')); await oeffne(p, 0); // ab 3.285: offen bleibt nach dem Neuladen die zuletzt geöffnete Übung
     ok(await p.locator('.satz.ok').count() === 1 && await p.evaluate(() => Object.keys(window.__kb.S.db.trainings).length === 2), 'Nach dem Neuladen: laufendes Training und Verlauf sind noch da');
     await p.click(k('verwerfen')); await p.click(k('verwerfen-ja'));
     ok(!(await p.$(k('ok-0-0'))), 'Training verworfen');
@@ -749,7 +749,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const { ctx, p, fehler } = await neueSeite(b, 390, 'light'), anfragen = [];
     await ctx.route('**/.netlify/functions/ki', async (route) => {
       anfragen.push({ body: JSON.parse(route.request().postData() || '{}'), auth: route.request().headers()['authorization'] });
-      if (anfragen[anfragen.length - 1].body.was === 'essen') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, essen: true, name: 'Hähnchen mit Reis', kcal: 650, eiweiss: 48, kohlenhydrate: 70, fett: 14, sicher: 'mittel', hinweis: 'Öl ist schwer zu sehen.' }) });
+      if (anfragen[anfragen.length - 1].body.was === 'essen') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, essen: true, name: 'Hähnchen mit Reis', kcal: 650, eiweiss: 48, kohlenhydrate: 70, fett: 14, sicher: 'mittel', hinweis: 'Öl ist schwer zu sehen.', zutaten: [{ name: 'Hähnchenbrust, gebraten mit einem sehr langen Namen', g: 150, kcal100: 145, eiweiss100: 30.7, kh100: 0, fett100: 2.4 }, { name: 'Reis', g: 200, kcal100: 117, eiweiss100: 3.3, kh100: 24.8, fett100: 0.3 }] }) });
       route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, urteil: 'Solider Plan (Pelland u. a. 2026).', gut: ['Jeder Muskel zweimal pro Woche.'],
         aendern: ['Mehr Sätze für den Rücken an Tag 2 (Pelland u. a. 2026).'], studien: [{ nr: 1, name: 'Pelland u. a. 2026', titel: 'Dose Response', autoren: 'Pelland u. a.', jahr: 2026, art: 'Metaanalyse', thema: 'volumen', doi: '10.1/x' }], von: { name: 'GPT-OSS 120B' } }) });
     });
@@ -772,6 +772,17 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(ea.body.was === 'essen' && /^data:image\/jpeg;base64,/.test(ea.body.bild) && ea.body.bild.length < 300000 && ea.auth === 'Bearer test-ausweis', 'KI-Makros: Foto geht verkleinert mit Ausweis an die KI');
     ok(await p.inputValue(k('essen-eiweiss')) === '48' && await p.inputValue(k('essen-kcal')) === '650' && await p.inputValue(k('essen-fett')) === '14' && /Hähnchen mit Reis/.test(await p.textContent(k('essen-ki-ergebnis'))) && (await layout(p)).length === 0,
       'KI-Makros: Zahlen stehen in den Feldern ' + JSON.stringify(await layout(p)));
+    // ab 3.284: Zutaten mit Gramm, eine Zeile je Zutat, die Summe rechnet sofort mit
+    const zz = await p.evaluate(() => [...document.querySelectorAll('[data-k="essen-zutaten"] .zutat')].map((z) => Math.round(z.getBoundingClientRect().height)));
+    ok(zz.length === 2 && zz.every((x) => x <= 48) && await p.inputValue(k('zutat-g-1')) === '200' && /234 kcal/.test(await p.textContent(k('zutat-kcal-1'))), 'KI-Makros: Zutatenliste, auch lange Namen in einer Zeile ' + zz);
+    await p.fill(k('zutat-g-1'), '100');
+    ok(await p.inputValue(k('essen-kcal')) === '335' && await p.inputValue(k('essen-eiweiss')) === '49' && await p.inputValue(k('essen-kh')) === '25' && /117 kcal/.test(await p.textContent(k('zutat-kcal-1'))), 'Menge geändert: Summe rechnet sofort mit ' + await p.inputValue(k('essen-kcal')));
+    await p.click(k('essen-portion-2'));
+    ok(await p.inputValue(k('zutat-g-1')) === '200' && await p.inputValue(k('essen-kcal')) === '670', 'Portion 2: auch die Gramm verdoppeln sich');
+    await p.fill(k('zutat-g-0'), '150');
+    ok(await p.inputValue(k('essen-kcal')) === '452' && await p.getAttribute(k('essen-portion-1'), 'aria-pressed') === 'true', 'Danach eine Menge geändert: gilt als eine Portion ' + await p.inputValue(k('essen-kcal')));
+    await p.fill(k('zutat-g-0'), '150'); await p.fill(k('zutat-g-1'), '200');
+    await p.fill(k('essen-eiweiss'), '48'); await p.fill(k('essen-kh'), '70'); await p.fill(k('essen-fett'), '14');
     await p.fill(k('essen-kcal'), '700'); await p.click(k('essen-speichern'));
     await p.waitForFunction(() => Object.values(window.__kb.S.db.essen).some((e) => e.makros && e.makros.kcal === 700));
     const em = await p.evaluate(() => Object.values(window.__kb.S.db.essen).find((e) => e.makros && e.makros.kcal === 700).makros);
@@ -795,7 +806,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     r = await sucht('unterarmstütz'); ok(r.includes('plank'), 'Deutscher Begriff Unterarmstütz findet Plank');
     r = await sucht('curl'); ok(!r.some((x) => /^(kh-curls|kabelcurls|machine-bicep-curl|close-grip-ez-bar-curl|kabelcurl-einarmig)$/.test(x)), 'Bizepscurl-Varianten stehen nicht einzeln in der Liste');
     await p.fill(k('suche'), 'bizepscurl'); await p.click(k('uebung-lh-curls'));
-    await p.selectOption(k('variante-uebung'), 'alle'); // ab 3.282: alle Varianten im eigenen Blatt
+    await p.selectOption(k('variante-uebung'), 'alle'); // ab 3.284: alle Varianten im eigenen Blatt
     const v = await p.evaluate(() => [...document.querySelectorAll('.dialog [data-k^="variante-"]')].map((e) => e.dataset.k.slice(9))); await p.click(k('varianten-zu'));
     ok(['kh-curls', 'kabelcurls', 'machine-bicep-curl', 'close-grip-ez-bar-curl', 'kabelcurl-einarmig', 'ez-bar-curl'].every((x) => v.includes(x)), 'Bizepscurl: alle Varianten zusammen, auch Maschine, SZ eng und Kabel einarmig');
     await p.selectOption(k('variante-uebung'), 'ez-bar-curl');
@@ -1386,7 +1397,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   for (const [breite, schema] of [[390, 'light'], [320, 'dark'], [1280, 'light']]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, schema), platz = (x) => p.getAttribute(k(x), 'placeholder');
     await vs(p, 'start-push');
-    const stange = await platz('kg-0-0') === '20' && /leeren Stange/.test(await p.textContent(k('erstes-mal-0'))); await oeffne(p, 2); const hantel = /je Hantel/.test(await p.textContent(k('erstes-mal-2'))); await oeffne(p, 4); // ab 3.284 nacheinander: nur eine Übung ist offen
+    const stange = await platz('kg-0-0') === '20' && /leeren Stange/.test(await p.textContent(k('erstes-mal-0'))); await oeffne(p, 2); const hantel = /je Hantel/.test(await p.textContent(k('erstes-mal-2'))); await oeffne(p, 4); // ab 3.285 nacheinander: nur eine Übung ist offen
     ok(stange && hantel && !(await platz('kg-4-0')) && !(await layout(p)).length, breite + ' px: Erstes Mal: leere Stange, leichte Hanteln, am Kabel keine Zahl');
     await oeffne(p, 4); await p.click(k('ok-4-0'));
     ok(await p.evaluate(() => !window.__kb.S.aktiv.uebungen[4].saetze[0].ok && document.activeElement.dataset.k === 'kg-4-0') && /Gewicht/.test(await p.textContent(k('hinweis'))), breite + ' px: Haken ohne Gewicht: Satz bleibt offen, das Feld ist bereit');

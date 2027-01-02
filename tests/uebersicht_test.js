@@ -48,7 +48,7 @@ let falsch = 0; const ok = (w, t) => { if (!w) { falsch++; console.log('FEHLER '
   await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' })); await p.click(k('notiz-uebung-knopf')); await p.waitForTimeout(100); await p.focus(k('notiz-uebung'));
   const r = await p.evaluate((s) => { const f = document.querySelector(s), z = f.closest('.notiz-zettel'); return [getComputedStyle(f).boxShadow, getComputedStyle(f).outlineStyle, getComputedStyle(z).outlineStyle]; }, k('notiz-uebung'));
   ok(r.join() === 'none,none,none', 'Notizfeld hat nur den Rahmen der Karte ' + JSON.stringify(r));
-  // ab 3.284: laufendes Training: nur eine Übung offen, Tipp mit eigenem Knopf, Notiz an einer Stelle, ruhiges Menü
+  // ab 3.285: laufendes Training: nur eine Übung offen, Tipp mit eigenem Knopf, Notiz an einer Stelle, ruhiges Menü
   await p.evaluate(() => { const K = window.__kb; K.S.db.notizen = {}; K.starteTraining(K.S.db.vorlagen.a); });
   await p.waitForSelector(k('ue-1'));
   const offen = () => p.evaluate(() => [...document.querySelectorAll('.karte.uebung.offen')].map((e) => e.dataset.k).join());

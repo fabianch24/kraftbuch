@@ -1,10 +1,15 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.284.0 Training übersichtlicher
+## 3.285.0 Training übersichtlicher
 - Immer nur eine Übung (oder ein Supersatz) ist aufgeklappt. Öffnest du eine andere, klappt die vorige zu; ein blauer Rand zeigt, wo es weitergeht. Eingetragenes bleibt.
 - Drei-Punkte-Menü: ruhige Zeilen. Wiederholungsbereich, Pause, Supersatz und Gewichte zeigen ihren Wert und klappen erst beim Antippen auf.
 - Der Tipp zur Steigerung hat einen Knopf direkt an der Übung und steht nicht mehr im Menü.
 - Notiz an einer Stelle: ohne Notiz ein Knopf, mit Notiz nur der Text (antippen ändert), kein Punkt mehr.
+
+## 3.284.0 Essen schätzen mit Zutaten
+- Die KI nennt die Zutaten einzeln mit Gramm. Wer eine Menge ändert, sieht die Summe sofort neu.
+- Geht auch ohne Foto, nur aus der Beschreibung.
+- Gemessen an 18 gewogenen Mahlzeiten (doku/essen-messung.md): mit Mengen in der Notiz im Schnitt 6 statt 15 % daneben, ohne Notiz etwa wie vorher (35 statt 32 %). Das Ersatzmodell liegt ohne Notiz 41 statt 57 % daneben.
 
 ## 3.283.0 Volles Blatt, ein Rahmen, ruhigere Übungsseite
 - „Heute anders“: Die anderen Plantage waren in einem vollen Blatt zusammengedrückt und nicht zu sehen. Das ist in allen Blättern behoben.

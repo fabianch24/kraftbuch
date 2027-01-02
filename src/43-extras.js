@@ -1181,9 +1181,10 @@ function trainingMerken(id) {
 
 // ab 3.91 (Fabian: „bringt das anklicken von RiR etwas?“): sofortige Rückmeldung, was die Angabe bewirkt
 
-/* ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit aus dem Foto schätzen.
+/* ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit schätzen.
    Das Foto geht verkleinert (640 px, JPEG) an die eigene KI (Schritt „essen“ in ki/kern.mjs, seit 3.255 Cloudflare, Ersatz Groq).
-   Die Zahlen landen in den Feldern des Blatts und lassen sich vor dem Speichern ändern. Gespeichert in e.makros mit quelle "ki". */
+   ab 3.284: Es kommt eine Zutatenliste mit Gramm zurück (auch ohne Foto, nur aus der Beschreibung). Ändert man eine Menge, rechnet die Summe sofort mit.
+   Die Zahlen landen in den Feldern des Blatts und lassen sich vor dem Speichern ändern. Gespeichert in e.makros mit quelle "ki", die Zutaten nicht. */
 function kiBildKlein(url) {
   return new Promise((ok, nein) => { const i = new Image(); i.onerror = () => nein(new Error("Bild")); i.onload = () => {
     const f = Math.min(1, 640 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas");
@@ -1192,38 +1193,61 @@ function kiBildKlein(url) {
     ok(c.toDataURL("image/jpeg", 0.72)); }; i.src = url; });
 }
 async function essenKiSchaetzen(D) {
-  if (!S.nutzer || !D.bild || D.kiLaeuft) return;
+  if (!S.nutzer || D.kiLaeuft) return;
+  if (!D.bild && String(D.notiz || "").trim().length < 3) { D.kiFehler = "Schreib zuerst auf, was es gab."; return render(); }
   if (!kiDarf(() => essenKiSchaetzen(D), true)) return; // ab 3.147
   D.kiLaeuft = true; D.kiFehler = null; render();
   try {
-    const bild = await kiBildKlein(D.bild), token = await S.nutzer.getIdToken();
+    const bild = D.bild ? await kiBildKlein(D.bild) : "", token = await S.nutzer.getIdToken();
     const r = await fetch(KI_URL, { signal: kiFrist(), method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + token },
       body: JSON.stringify({ was: "essen", bild, notiz: String(D.notiz || "").slice(0, 300), sprache: S.db.einst.sprache === "en" ? "en" : "de" }) });
     const j = await r.json().catch(() => null);
     if (!j || !j.ok) throw { meldung: (j && j.meldung) || "Die KI ist gerade nicht erreichbar." };
-    if (j.essen === false) D.kiFehler = "Auf dem Foto erkennt die KI kein Essen.";
+    if (j.essen === false) D.kiFehler = bild ? "Auf dem Foto erkennt die KI kein Essen." : "Darin erkennt die KI kein Essen.";
     else {
       essenPortionVergessen(D); D.eiweiss = String(j.eiweiss); D.kcal = String(j.kcal); D.kh = String(j.kohlenhydrate); D.fett = String(j.fett); D.kiQuelle = true;
-      D.ki = { name: j.name || "", sicher: j.sicher || "mittel", hinweis: j.hinweis || "" };
+      D.ki = { name: j.name || "", sicher: j.sicher || "mittel", hinweis: j.hinweis || "", zutaten: (Array.isArray(j.zutaten) ? j.zutaten : []).map((z) => ({ ...z })) };
       if (!String(D.notiz || "").trim() && j.name) D.notiz = j.name;
     }
   } catch (e) { D.kiFehler = (e && e.meldung) || "Keine Verbindung zur KI. Bist du online?"; }
   D.kiLaeuft = false; render();
+}
+// ab 3.284: Zutaten der Schätzung. Die Anzeige rechnet die gewählte Portion mit; wer eine Menge ändert, legt sie damit fest.
+function zutatKcal(z, f) { return Math.round((Math.round(z.g * f) * z.kcal100) / 100); }
+function zutatAendern(D, i, wert) {
+  essenPortionVergessen(D);
+  document.querySelectorAll('[data-k^="essen-portion-"]').forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-k") === "essen-portion-1" ? "true" : "false"));
+  const g = zahl(wert), liste = D.ki.zutaten; liste[i].g = g > 0 ? Math.min(Math.round(g), 2000) : 0;
+  const summe = (k, max) => String(Math.min(max, Math.round(liste.reduce((s, z) => s + (z.g * z[k]) / 100, 0))));
+  D.kcal = summe("kcal100", 5000); D.eiweiss = summe("eiweiss100", 400); D.kh = summe("kh100", 600); D.fett = summe("fett100", 400);
+  for (const k of ["kcal", "eiweiss", "kh", "fett"]) { const f = document.querySelector('[data-k="essen-' + k + '"]'); if (f) f.value = D[k]; }
+  const t = document.querySelector('[data-k="zutat-kcal-' + i + '"]'); if (t) t.textContent = zutatKcal(liste[i], 1) + " kcal";
+}
+function zutatenTeil(D) {
+  const liste = (D.ki && D.ki.zutaten) || []; if (!liste.length) return null;
+  const f = D.portion || 1;
+  return h("div", { class: "stapel eng", "data-k": "essen-zutaten" }, liste.map((z, i) => {
+    const feld = h("input", { class: "zahl-eingabe", inputmode: "numeric", "data-k": "zutat-g-" + i, "aria-label": z.name + " in Gramm", onfocus: (e) => e.target.select(), oninput: (e) => zutatAendern(D, i, e.target.value) });
+    feld.value = String(Math.round(z.g * f));
+    return h("div", { class: "zutat" }, h("span", { class: "zutat-name", translate: "no" }, z.name), feld, h("span", { class: "klein leise" }, "g"),
+      h("span", { class: "zutat-kcal klein leise zahl", "data-k": "zutat-kcal-" + i }, zutatKcal(z, f) + " kcal"));
+  }));
 }
 function essenKiTeil(D) { // ab 3.230: die Felder auch ohne Foto, wenn es schon Werte gibt (vorher ließen sich Kalorien dann nicht ändern)
   if (D.kcal == null && D.id && S.db.essen[D.id] && S.db.essen[D.id].makros) { const m = S.db.essen[D.id].makros; D.kcal = m.kcal != null ? String(m.kcal) : ""; D.kh = m.kohlenhydrate != null ? String(m.kohlenhydrate) : ""; D.fett = m.fett != null ? String(m.fett) : ""; }
   const zahlFeld = (key, titel, einheit) => { const f = h("input", { class: "zahl-eingabe", inputmode: "numeric", "data-k": "essen-" + key, "aria-label": titel + " in " + einheit, placeholder: einheit, oninput: (e) => { D[key] = e.target.value; essenPortionVergessen(D); } }); f.value = D[key] || "";
     return h("label", { class: "stapel eng makro-feld" }, h("span", { class: "mini leise" }, titel), f); };
   const zeigt = D.ki || [D.kcal, D.kh, D.fett].some((x) => x != null && String(x).trim() !== "");
-  if (!D.bild && !zeigt) return null;
+  if (!D.bild && !zeigt && !S.nutzer) return null;
   return h("div", { class: "stapel eng", "data-k": "essen-ki" },
-    !D.bild ? null : !S.nutzer ? h("p", { class: "mini leise", "data-k": "essen-ki-anmelden" }, "Im Profil anmelden, dann schätzt die KI Kalorien und Eiweiß aus dem Foto.")
-      : knopf([ic("funken"), D.kiLaeuft ? "Die KI schaut sich das Foto an …" : D.ki ? "Noch einmal schätzen" : "Nährwerte mit KI schätzen"], () => essenKiSchaetzen(D), "essen-ki-los", "zweit breit" + (D.kiLaeuft ? " laedt" : "")),
+    !S.nutzer ? (D.bild ? h("p", { class: "mini leise", "data-k": "essen-ki-anmelden" }, "Im Profil anmelden, dann schätzt die KI Kalorien und Eiweiß aus dem Foto.") : null)
+      : knopf([ic("funken"), D.kiLaeuft ? (D.bild ? "Die KI schaut sich das Foto an …" : "Die KI rechnet …") : D.ki ? "Noch einmal schätzen" : "Nährwerte mit KI schätzen"], () => essenKiSchaetzen(D), "essen-ki-los", "zweit breit" + (D.kiLaeuft ? " laedt" : "")),
     D.kiFehler ? h("p", { class: "klein fehler", role: "status", "data-k": "essen-ki-fehler" }, D.kiFehler) : null,
     D.ki ? h("p", { class: "klein", role: "status", "data-k": "essen-ki-ergebnis", translate: "no" }, h("span", { class: "fett" }, D.ki.name || "Geschätzt"),
       " · Sicherheit " + D.ki.sicher + (D.ki.hinweis ? ". " + D.ki.hinweis : "")) : null,
+    zutatenTeil(D),
     zeigt ? h("div", { class: "makro-felder" }, zahlFeld("kcal", "Kalorien", "kcal"), zahlFeld("kh", "Kohlenhydrate", "g"), zahlFeld("fett", "Fett", "g")) : null,
-    D.ki ? h("p", { class: "mini leise" }, "Nur eine Schätzung aus dem Foto. Öl, Soße und Menge kann sie schlecht sehen, ändere die Zahlen ruhig.") : null);
+    D.ki ? h("p", { class: "mini leise" }, D.ki.zutaten.length ? "Stimmt eine Menge nicht? Ändere die Gramm." : "Nur eine Schätzung. Ändere die Zahlen ruhig.") : null);
 }
 function makrosUebernehmen(e, D) {
   if (D.kcal == null && !D.kiQuelle) return;

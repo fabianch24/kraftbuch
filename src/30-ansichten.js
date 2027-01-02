@@ -613,7 +613,7 @@ function notizStreifen(uid, k) {
     ic("notiz"), h("span", { translate: "no" }, notizVon(uid).trim()));
 }
 // ab 3.132 (Nachtschicht; Wunsch bei Hevy: Übungen einklappen), seit 3.275 (Umbau Schritt 4, Fable): Offen ist nur die Übung, die dran ist
-// (bei Supersätzen mit Partnern). Alle anderen sind eine Zeile. ab 3.284 (Fabian: „wenn man einmal eine Übung ausgeklappt hat, bleibt die ausgeklappt“):
+// (bei Supersätzen mit Partnern). Alle anderen sind eine Zeile. ab 3.285 (Fabian: „wenn man einmal eine Übung ausgeklappt hat, bleibt die ausgeklappt“):
 // eine von Hand geöffnete Übung (x.offen) löst die andere ab, es ist nie mehr als eine (ein Supersatz) auf. Eingetragene Werte stehen in S.aktiv und bleiben.
 function istOffen(x, xi, dran) {
   const a = S.aktiv.uebungen, dabei = (y) => y === x || (!!x.ss && !!y && y.ss === x.ss), hand = a.find((y) => y.offen === true);
@@ -643,7 +643,7 @@ function zuZeile(x, xi) {
   const std = standardBereich(x.u), ziel = x.ziel || std.ziel, bis = x.bis || (x.ziel ? 0 : std.bis);
   const plan = !arbeit.length ? "" : ok ? zwei(ok + " von " + arbeit.length, ok + " of " + arbeit.length)
     : arbeit.length + " × " + (ziel ? ziel + (bis > ziel ? "–" + bis : "") : "") + (std.einheit === "wdh" ? "" : std.einheit === "s" ? " s" : " min");
-  const d = naechsterSatz(), istDran = !!d && (d.xi === xi || (!!x.ss && S.aktiv.uebungen[d.xi].ss === x.ss)); // ab 3.284: zugeklappt trotzdem erkennbar, wo es weitergeht
+  const d = naechsterSatz(), istDran = !!d && (d.xi === xi || (!!x.ss && S.aktiv.uebungen[d.xi].ss === x.ss)); // ab 3.285: zugeklappt trotzdem erkennbar, wo es weitergeht
   return h("article", { class: "karte uebung zu-zeile" + (fertig ? " fertig-zeile" : "") + (istDran ? " ist-dran" : "") + (x.ss ? " im-supersatz" : ""), "data-k": "ue-" + xi, "data-sort": "training" },
     h("button", { type: "button", class: "zeile fertig-auf", "data-k": "auf-" + xi, "aria-expanded": "false", onpointerdown: (e) => sortierWarten(e, xi), onclick: () => uebungOeffnen(x, true) },
       daumen(x.u), h("span", { class: "dehn zu-name fett" }, u.name), h("span", { class: "zu-wert klein leise zahl" }, fertig ? fertigVergleich(x) : plan),
@@ -663,7 +663,7 @@ function uebungKarte(x, xi, dran) {
     h("div", { class: "zeile ue-kopf" + (istDran ? "" : " schliessbar"), onpointerdown: (e) => sortierWarten(e, xi), onclick: istDran ? null : (e) => { if (!e.target.closest("button, select, input, a")) uebungOeffnen(x, false); } }, soGehtsBild(x.u, xi), /* ab 3.111: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x).replace("Wiederholungen", "Wdh").replace(" bis ", "–"))),
       h("button", { type: "button", class: "text-knopf klein", "data-k": "ue-menue-" + xi, "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uemenue", xi }; render(); } }, ic("punkte"))),
     // ab 3.161 (Fabians Dauerauftrag: weniger Scrollen): Variante, Tipp und Notiz in einer Zeile statt untereinander.
-    // ab 3.284 (Fabian: „dass man den irgendwie auch durch das Menü andrückt“, „die Notiz bleibt irgendwie da“): der Tipp hat hier seinen Knopf,
+    // ab 3.285 (Fabian: „dass man den irgendwie auch durch das Menü andrückt“, „die Notiz bleibt irgendwie da“): der Tipp hat hier seinen Knopf,
     // die Notiz genau eine Stelle: ohne Notiz ein Knopf, mit Notiz der Streifen, beim Schreiben nur das Feld.
     h("div", { class: "ue-werkzeug", "data-k": "werkzeug-" + xi },
       variantenAuswahl(u, (id) => { tauschWahl(xi, id); render(); }, "varianten-" + xi) /* ab 3.232: wie der Tausch, fertige Sätze nicht still umbenennen */,
@@ -1548,7 +1548,7 @@ function dialog() {
     const x = S.aktiv.uebungen[D.xi], u = uebung(x.u), w = arbeitsGewicht(x), sch = hatStange(u.geraet) && w > 0 ? scheibenFuer(w, u.geraet, x.u) : null;
     // ab 3.111 (Fabian): Verschieben per Langdruck auf die Übung (sortierWarten in 43-extras.js), keine sichtbaren Menüpunkte mehr.
     // ab 3.194: „Nach oben/unten“ gibt es nur für Tastatur und Vorlesefunktion (nur-tastatur: sichtbar erst, wenn der Fokus darauf liegt)
-    // ab 3.284 (Fabian: „das sieht alles irgendwie voll aus“): ruhige Zeilen; Einstellungen zeigen ihren Wert und klappen einzeln auf (D.auf).
+    // ab 3.285 (Fabian: „das sieht alles irgendwie voll aus“): ruhige Zeilen; Einstellungen zeigen ihren Wert und klappen einzeln auf (D.auf).
     const einheit = standardBereich(x.u).einheit, lb = istLb(x.u), mitSchritt = u.geraet !== "kg" && einheit !== "min", andere = S.aktiv.uebungen.map((y, j) => [y, j]).filter(([, j]) => j !== D.xi);
     const tu = (k, text, fn, klasse = "") => h("button", { type: "button", class: "gr-zeile" + klasse, "data-k": k, onclick: fn }, h("span", { class: "dehn" }, text));
     const reihe = (k, titel, wert, ...inhalt) => { const auf = D.auf === k; return h("div", null,

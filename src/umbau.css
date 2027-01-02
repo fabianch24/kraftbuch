@@ -234,7 +234,7 @@ button.gruppe.dran { border: 0; padding: 0; color: inherit; font: inherit; text-
 .kurve-info[aria-expanded="true"] { color: var(--blau); }
 .kurve-info .ic { width: 20px; height: 20px; }
 
-/* ab 3.284: eine Übung offen, Tipp und Notiz je eine Stelle, ruhiges Übungsmenü */
+/* ab 3.285: eine Übung offen, Tipp und Notiz je eine Stelle, ruhiges Übungsmenü */
 :root .uebung .empfehlung { color: var(--tinte); background: none; border-left: 2px solid var(--gruen); border-radius: 0; padding: 0 0 0 var(--a12); }
 .zu-zeile.ist-dran { box-shadow: inset 4px 0 0 var(--blau); }
 .dialog .gruppe { flex-shrink: 0; border: 1px solid var(--linie); }

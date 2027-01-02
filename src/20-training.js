@@ -141,7 +141,7 @@ function satzAbhaken(xi, si) {
   const x = S.aktiv.uebungen[xi], s = x.saetze[si];
   S.rirFolge = null;
   const le = S.aktiv.letzter; // ab 3.281.1: Haken zurück nimmt auch die Pause dieses Satzes weg (lief sonst weiter)
-  if (s.ok) { for (const y of S.aktiv.uebungen) delete y.offen; x.offen = true; /* ab 3.284: beim Korrigieren bleibt diese Übung auf */ s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; if (S.timer && le && le[0] === xi && le[1] === si) stoppeTimer(); aktivSichern(); return satzHalten(xi, si, render); }
+  if (s.ok) { for (const y of S.aktiv.uebungen) delete y.offen; x.offen = true; /* ab 3.285: beim Korrigieren bleibt diese Übung auf */ s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; if (S.timer && le && le[0] === xi && le[1] === si) stoppeTimer(); aktivSichern(); return satzHalten(xi, si, render); }
   const uhrHier = S.aktiv.stoppuhr; if (uhrHier && uhrHier.xi === xi && uhrHier.si === si) return stoppuhr(xi, si); // ab 3.217: Haken bei laufender Stoppuhr nimmt die Zeit (sonst lief sie unsichtbar weiter)
   const ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer (ab 3.19): nur Minuten, kein Gewicht
   const v = vorschlag(x, si), kg = ohneKg ? 0 : s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? v.kg : brauchtGewicht(x.u) ? null : 0, wdh = s.wdh != null && s.wdh !== "" ? zahl(s.wdh) : v.wdh;
@@ -172,7 +172,7 @@ function satzAbhaken(xi, si) {
   if (dropDann) { stoppeTimer(); S.hinweis = DROP_HINWEIS; } else if (naechste) { stoppeTimer(); S.hinweis = "Weiter mit " + uebung(naechste.u).name + " (Supersatz)"; } else if (einheit !== "min") starteTimer(satzPause(gruppe, x, si));
   // Reserve nur bei Wiederholungen (ab 3.17, Fabian: „bei Ausdauerübungen macht es keinen Sinn, nach Reps in Reserve zu fragen“)
   S.rirFrage = s.art !== "w" && s.art !== "d" && !dropDann && S.db.einst.reserve !== false && einheit === "wdh" && uebung(x.u).gruppe !== "Ausdauer" ? { xi, si } : null;
-  for (const y of alle) delete y.offen; S.notizAuf = {}; /* ab 3.185 (Fabian): wieder aufgeklappte, fertige Übungen klappen ein, sobald es woanders weitergeht; ab 3.284 auch die gerade abgehakte, sonst bliebe die nächste zu */
+  for (const y of alle) delete y.offen; S.notizAuf = {}; /* ab 3.185 (Fabian): wieder aufgeklappte, fertige Übungen klappen ein, sobald es woanders weitergeht; ab 3.285 auch die gerade abgehakte, sonst bliebe die nächste zu */
   S.frisch = xi + "-" + si; S.aktiv.letzter = [xi, si]; /* bleibt über das Neuzeichnen: für „Als Nächstes“ und das Einklappen */ if (navigator.vibrate) navigator.vibrate(12);
   aktivSichern(); satzHalten(xi, si, render);
   weiterSichtbar(xi, si); // ab 3.104 die Frage nach der Reserve, ab 3.209 auch der nächste Satz
