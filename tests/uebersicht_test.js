@@ -48,6 +48,24 @@ let falsch = 0; const ok = (w, t) => { if (!w) { falsch++; console.log('FEHLER '
   await p.evaluate(() => window.__kb.zeige('uebung', { id: 'bankdruecken' })); await p.click(k('notiz-uebung-knopf')); await p.waitForTimeout(100); await p.focus(k('notiz-uebung'));
   const r = await p.evaluate((s) => { const f = document.querySelector(s), z = f.closest('.notiz-zettel'); return [getComputedStyle(f).boxShadow, getComputedStyle(f).outlineStyle, getComputedStyle(z).outlineStyle]; }, k('notiz-uebung'));
   ok(r.join() === 'none,none,none', 'Notizfeld hat nur den Rahmen der Karte ' + JSON.stringify(r));
+  // ab 3.284: laufendes Training: nur eine Übung offen, Tipp mit eigenem Knopf, Notiz an einer Stelle, ruhiges Menü
+  await p.evaluate(() => { const K = window.__kb; K.S.db.notizen = {}; K.starteTraining(K.S.db.vorlagen.a); });
+  await p.waitForSelector(k('ue-1'));
+  const offen = () => p.evaluate(() => [...document.querySelectorAll('.karte.uebung.offen')].map((e) => e.dataset.k).join());
+  ok(await offen() === 'ue-0', 'Nur die erste Übung ist offen: ' + await offen());
+  await p.fill(k('wdh-0-0'), '7'); await p.click(k('auf-1'));
+  ok(await offen() === 'ue-1' && !!(await p.$('.zu-zeile.ist-dran[data-k="ue-0"]')), 'Die andere löst sie ab, die dran ist bleibt erkennbar: ' + await offen());
+  await p.click(k('auf-0')); ok(await offen() === 'ue-0' && await p.inputValue(k('wdh-0-0')) === '7', 'Eingetragene Werte bleiben beim Wechsel');
+  ok(!(await p.$(k('empfehlung-0'))), 'Tipp ist zu'); await p.click(k('empfehlung-auf-0'));
+  ok(!!(await p.$(k('empfehlung-0'))), 'Tipp öffnet sich an der Übung'); await p.click(k('empfehlung-auf-0')); ok(!(await p.$(k('empfehlung-0'))), 'derselbe Knopf schließt ihn');
+  const stellen = () => p.evaluate(() => ['knopf', 'streifen', 'zettel'].filter((a) => document.querySelector('[data-k="notiz-0-' + a + '"]')).join());
+  ok(await stellen() === 'knopf', 'Ohne Notiz nur der Knopf: ' + await stellen());
+  await p.click(k('notiz-0-knopf')); ok(await stellen() === 'zettel', 'Beim Schreiben nur das Feld: ' + await stellen());
+  await p.fill(k('notiz-0'), 'Stufe 3'); await p.click(k('notiz-0-zu')); ok(await stellen() === 'streifen', 'Mit Notiz nur der Streifen: ' + await stellen());
+  await p.click(k('ue-menue-0'));
+  ok(!(await p.$(k('bereich-6-10'))) && !(await p.$(k('ss-wahl'))) && !(await p.$(k('ue-schritt'))), 'Im Menü sind die Einstellungen zugeklappt');
+  await p.click(k('menue-ss')); await p.click(k('ue-supersatz'));
+  ok(await offen() === 'ue-0,ue-1', 'Im Supersatz sind beide offen: ' + await offen());
   ok(!fehler.length, 'keine Seitenfehler ' + fehler.slice(0, 3));
   console.log(falsch ? 'FEHLER: ' + falsch : 'Übersicht ok'); await b.close(); server.close(); process.exit(falsch ? 1 : 0);
 })().catch((e) => { console.error('FEHLER', e.message); process.exit(1); });

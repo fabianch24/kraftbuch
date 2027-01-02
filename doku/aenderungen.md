@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.284.0 Training übersichtlicher
+- Immer nur eine Übung (oder ein Supersatz) ist aufgeklappt. Öffnest du eine andere, klappt die vorige zu; ein blauer Rand zeigt, wo es weitergeht. Eingetragenes bleibt.
+- Drei-Punkte-Menü: ruhige Zeilen. Wiederholungsbereich, Pause, Supersatz und Gewichte zeigen ihren Wert und klappen erst beim Antippen auf.
+- Der Tipp zur Steigerung hat einen Knopf direkt an der Übung und steht nicht mehr im Menü.
+- Notiz an einer Stelle: ohne Notiz ein Knopf, mit Notiz nur der Text (antippen ändert), kein Punkt mehr.
+
 ## 3.283.0 Volles Blatt, ein Rahmen, ruhigere Übungsseite
 - „Heute anders“: Die anderen Plantage waren in einem vollen Blatt zusammengedrückt und nicht zu sehen. Das ist in allen Blättern behoben.
 - Notiz- und Textfelder haben beim Tippen nur noch einen Rahmen. Im Training läuft keine Linie mehr durch die Zeitzeile.
