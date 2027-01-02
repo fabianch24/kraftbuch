@@ -90,9 +90,9 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - **Fortschritt › Überblick**: `fsKraftKurz`, `fsDranbleiben`, `fsLetzteRekorde`; Kalender steht im Reiter „Verlauf“, Wochenvergleich im Dialog `vergleich`.
 - **Tablet hochkant** (ab 768×600): `zweiSpalten()` auf Startseite und Überblick; `spalten()` bleibt ab 1000×600.
 - **Abstände** nur `var(--a4|8|12|16|24|32|48)` (in `stil.css` unter `:root`), Test `tests/abstand_test.js`.
-- **Volle Blätter** (ab 3.282): In `.dialog` schrumpft nichts außer `.wahl-liste`. Ohne diese Regel drückt die Flex-Spalte Kinder mit `overflow` (`.gruppe`, Chips) auf null.
-- **Varianten** (ab 3.282): ab 8 Varianten nur „Von dir benutzt“ und „Gängig“ (`GAENGIG` je Gruppe, beim Katalog-Neubau prüfen), Rest im Blatt `varianten`.
-- **Kurven** (ab 3.282): einzelne Tage unter 70 % von davor und danach (`leichteTage`) sind graue Punkte neben der Linie, auch in den kleinen Kurven.
+- **Volle Blätter** (ab 3.283): In `.dialog` schrumpft nichts außer `.wahl-liste`. Ohne diese Regel drückt die Flex-Spalte Kinder mit `overflow` (`.gruppe`, Chips) auf null.
+- **Varianten** (ab 3.283): ab 8 Varianten nur „Von dir benutzt“ und „Gängig“ (`GAENGIG` je Gruppe, beim Katalog-Neubau prüfen), Rest im Blatt `varianten`.
+- **Kurven** (ab 3.283): einzelne Tage unter 70 % von davor und danach (`leichteTage`) sind graue Punkte neben der Linie, auch in den kleinen Kurven.
 
 ## KI (`ki/kern.mjs`)
 - Studienfragen antworten immer, ohne Studie aus Trainingswissen (`wissen`), nie erfundene Quellen (`ohneErfundenes`). Studienauswahl über `THEMA_WORT` (neues Studienthema dort eintragen). Neue Server-Meldungen in `src/i18n_fix.json`.

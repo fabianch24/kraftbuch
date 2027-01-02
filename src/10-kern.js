@@ -317,7 +317,7 @@ function verlaufUebung(uid, ort, nur) {
   }
   return aus;
 }
-// ab 3.282 (Fabian, Kurve mit Zacken): einzelne Tage weit unter dem Niveau davor UND danach (unter 70 Prozent), etwa ein leichter Tag oder nur
+// ab 3.283 (Fabian, Kurve mit Zacken): einzelne Tage weit unter dem Niveau davor UND danach (unter 70 Prozent), etwa ein leichter Tag oder nur
 // Aufwärmgewicht. Die Einträge bleiben, die Linie lässt sie aus. Das neueste Training zählt immer, ein echter Rückgang also auch.
 function leichteTage(werte) {
   const aus = new Set();

@@ -90,7 +90,7 @@ const NEBENTESTS = [
   ['konto_test', [], 'Zweites Konto auf demselben Gerät'], // ab 3.247
   ['gesund_test', [], 'Zustimmung für Gesundheitswerte'], // ab 3.256
   ['abstand_test', [], 'Abstände in festen Stufen'], // ab 3.282
-  ['uebersicht_test', [], 'Blätter, Varianten, Kurve, Rahmen'], // ab 3.282
+  ['uebersicht_test', [], 'Blätter, Varianten, Kurve, Rahmen'], // ab 3.283
 ];
 const ergebnisse = [], laeuft = new Set();
 process.on('exit', () => laeuft.forEach((k) => k.kill()));
