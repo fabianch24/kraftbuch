@@ -1,0 +1,1298 @@
+[
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "ms": 4206,
+  "roh": "```json\n{\"essen\": true, \"name\": \"Frühstücksteller mit Rührei, Speck, Brokkoli und Beeren\", \"zutaten\": [{\"name\": \"Rührei\", \"gramm\": 120, \"kcal\": 180, \"eiweiss\": 12, \"kh\": 2, \"fett\": 14}, {\"name\": \"Speck\", \"gramm\": 40, \"kcal\": 180, \"eiweiss\": 10, \"kh\": 0.5, \"fett\": 15}, {\"name\": \"Brokkoli\", \"gramm\": 80, \"kcal\": 25, \"eiweiss\": 2, \"kh\": 4, \"fett\": 0.3}, {\"name\": \"Himbeeren\", \"gramm\": 40, \"kcal\": 20, \"eiweiss\": 0.5, \"kh\": 4, \"fett\": 0.2}, {\"name\": \"Erdbeeren\", \"gramm\": 50, \"kcal\": 16, \"eiweiss\": 0.4, \"kh\": 3.5, \"fett\": 0.1}, {\"name\": \"Butter\", \"gramm\": 5, \"kcal\": 36, \"eiweiss\": 0, \"kh\": 0, \"fett\": 4}], \"sicher\": \"mittel\", \"hinweis\": \"Die Menge an Fett für das Braten des Eies und des Specks wurde geschätzt.\"}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "ms": 4158,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 100,\n      \"kcal\": 150,\n      \"eiweiss\": 12,\n      \"kh\": 1,\n      \"fett\": 11\n    },\n    {\n      \"name\": \"Speck\",\n      \"gramm\": 40,\n      \"kcal\": 180,\n      \"eiweiss\": 6,\n      \"kh\": 0,\n      \"fett\": 17\n    },\n    {\n      \"name\": \"Süßkartoffel\",\n      \"gramm\": 120,\n      \"kcal\": 100,\n      \"eiweiss\": 2,\n      \"kh\": 23,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Himbeeren\",\n      \"gramm\": 30,\n      \"kcal\": 15,\n      \"eiweiss\": 0.5,\n      \"kh\": 3,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Brombeeren\",\n      \"gramm\": 30,\n      \"kcal\": 15,\n      \"eiweiss\": 0.5,\n      \"kh\": 3,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Butter\",\n      \"gramm\": 5,\n      \"kcal\": 35,\n      \"eiweiss\": 0,\n      \"kh\": 0,\n      \"fett\": 4\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genauen Mengen der Beeren und der Zubereitung des Rühreis (Fettgehalt) sind geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "ms": 2387,
+  "roh": "```json\n{\"essen\": true, \"name\": \"Snackteller mit Nüssen, Tomaten und Spinat\", \"zutaten\": [{\"name\": \"Mandeln\", \"gramm\": 50, \"kcal\": 300, \"eiweiss\": 10, \"kh\": 5, \"fett\": 25}, {\"name\": \"Cherrytomaten\", \"gramm\": 80, \"kcal\": 15, \"eiweiss\": 1, \"kh\": 3, \"fett\": 0}, {\"name\": \"Spinat\", \"gramm\": 30, \"kcal\": 7, \"eiweiss\": 1, \"kh\": 1, \"fett\": 0}, {\"name\": \"Trauben\", \"gramm\": 60, \"kcal\": 40, \"eiweiss\": 0.5, \"kh\": 10, \"fett\": 0}], \"sicher\": \"mittel\", \"hinweis\": \"Die genaue Menge der Mandeln und Trauben ist visuell schwer zu bestimmen.\"}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "ms": 2143,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Apfel, Mandeln und Blumenkohl\",\n  \"zutaten\": [\n    {\n      \"name\": \"Apfel\",\n      \"gramm\": 150,\n      \"kcal\": 78,\n      \"eiweiss\": 0.4,\n      \"kh\": 20,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 60,\n      \"kcal\": 350,\n      \"eiweiss\": 13,\n      \"kh\": 6,\n      \"fett\": 30\n    },\n    {\n      \"name\": \"Blumenkohl\",\n      \"gramm\": 150,\n      \"kcal\": 38,\n      \"eiweiss\": 3,\n      \"kh\": 5,\n      \"fett\": 0.4\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genauen Mengen der Mandeln und des Blumenkohls sind visuell schwer exakt zu bestimmen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "ms": 1773,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Snack mit Mandeln, Trauben und Birne\",\n  \"zutaten\": [\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 60,\n      \"kcal\": 350,\n      \"eiweiss\": 12,\n      \"kh\": 6,\n      \"fett\": 30\n    },\n    {\n      \"name\": \"Trauben\",\n      \"gramm\": 100,\n      \"kcal\": 70,\n      \"eiweiss\": 1,\n      \"kh\": 17,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Birne\",\n      \"gramm\": 150,\n      \"kcal\": 80,\n      \"eiweiss\": 0.5,\n      \"kh\": 20,\n      \"fett\": 0.2\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Mengen der Mandeln und Früchte sind visuell geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "ms": 2330,
+  "roh": "```json\n{\"essen\": true, \"name\": \"Quinoa-Gemüse-Salat\", \"zutaten\": [{\"name\": \"Quinoa\", \"gramm\": 100, \"kcal\": 120, \"eiweiss\": 4, \"kh\": 21, \"fett\": 2}, {\"name\": \"Blumenkohl\", \"gramm\": 80, \"kcal\": 20, \"eiweiss\": 1, \"kh\": 3, \"fett\": 0}, {\"name\": \"Rucola\", \"gramm\": 30, \"kcal\": 8, \"eiweiss\": 1, \"kh\": 0.5, \"fett\": 0.2}, {\"name\": \"Rote Bete\", \"gramm\": 40, \"kcal\": 18, \"eiweiss\": 0.5, \"kh\": 4, \"fett\": 0}, {\"name\": \"Olivenöl\", \"gramm\": 10, \"kcal\": 90, \"eiweiss\": 0, \"kh\": 0, \"fett\": 10}], \"sicher\": \"mittel\", \"hinweis\": \"Die Menge an Öl und die genaue Art des Getreides sind geschätzt.\"}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "ms": 1589,
+  "roh": "```json\n{\"essen\": true, \"name\": \"Pizza und Gemüse\", \"zutaten\": [{\"name\": \"Pizza mit Salami\", \"gramm\": 80, \"kcal\": 220, \"eiweiss\": 9, \"kh\": 22, \"fett\": 11}, {\"name\": \"Blumenkohl\", \"gramm\": 60, \"kcal\": 15, \"eiweiss\": 1, \"kh\": 3, \"fett\": 0}, {\"name\": \"gebratene Auberginen\", \"gramm\": 40, \"kcal\": 50, \"eiweiss\": 1, \"kh\": 2, \"fett\": 4}], \"sicher\": \"mittel\", \"hinweis\": \"Die Portionsgrößen der einzelnen Stücke sind schwer genau zu bestimmen.\"}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "ms": 2629,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück mit Speck, Rührei und Brokkoli\",\n  \"zutaten\": [\n    {\n      \"name\": \"Speck\",\n      \"gramm\": 40,\n      \"kcal\": 190,\n      \"eiweiss\": 10,\n      \"kh\": 0.5,\n      \"fett\": 16\n    },\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 100,\n      \"kcal\": 150,\n      \"eiweiss\": 12,\n      \"kh\": 1,\n      \"fett\": 11\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 80,\n      \"kcal\": 25,\n      \"eiweiss\": 2,\n      \"kh\": 4,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Butter\",\n      \"gramm\": 5,\n      \"kcal\": 36,\n      \"eiweiss\": 0,\n      \"kh\": 0,\n      \"fett\": 4\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge an Fett zum Braten (Butter/Öl) ist geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "ms": 2328,
+  "roh": "```json\n{\"essen\": true, \"name\": \"Hähnchen mit Reis und Salat\", \"zutaten\": [{\"name\": \"Hähnchenbrust\", \"gramm\": 120, \"kcal\": 195, \"eiweiss\": 36, \"kh\": 0, \"fett\": 5}, {\"name\": \"Reis gekocht\", \"gramm\": 100, \"kcal\": 130, \"eiweiss\": 2.5, \"kh\": 28, \"fett\": 0.3}, {\"name\": \"Salatmix\", \"gramm\": 80, \"kcal\": 15, \"eiweiss\": 1, \"kh\": 2, \"fett\": 0.1}, {\"name\": \"Croutons\", \"gramm\": 20, \"kcal\": 90, \"eiweiss\": 2, \"kh\": 12, \"fett\": 4}, {\"name\": \"Öl Dressing\", \"gramm\": 10, \"kcal\": 80, \"eiweiss\": 0, \"kh\": 0, \"fett\": 9}], \"sicher\": \"mittel\", \"hinweis\": \"Mengen der Proteine und des Dressings sind visuell geschätzt.\"}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "ms": 2624,
+  "roh": "```json\n{\"essen\": true, \"name\": \"Gemüse-Reis-Pfanne mit Beeren und Mozzarella\", \"zutaten\": [{\"name\": \"Reis\", \"gramm\": 100, \"kcal\": 130, \"eiweiss\": 2.5, \"kh\": 28, \"fett\": 0.3}, {\"name\": \"Süßkartoffel\", \"gramm\": 120, \"kcal\": 105, \"eiweiss\": 2, \"kh\": 24, \"fett\": 0.1}, {\"name\": \"Mozzarella\", \"gramm\": 60, \"kcal\": 140, \"eiweiss\": 11, \"kh\": 1, \"fett\": 10}, {\"name\": \"Himbeeren\", \"gramm\": 30, \"kcal\": 15, \"eiweiss\": 0.4, \"kh\": 3.5, \"fett\": 0.2}, {\"name\": \"Brombeeren\", \"gramm\": 20, \"kcal\": 10, \"eiweiss\": 0.3, \"kh\": 2, \"fett\": 0.1}, {\"name\": \"Olivenöl\", \"gramm\": 5, \"kcal\": 45, \"eiweiss\": 0, \"kh\": 0, \"fett\": 5}], \"sicher\": \"mittel\", \"hinweis\": \"Die genauen Mengen der Beeren und des Öls sind visuell schwer zu bestimmen.\"}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "ms": 4264,
+  "roh": "```json\n{\"essen\": true, \"name\": \"Frühstücksteller mit Rührei, Kartoffeln und Gemüse\", \"zutaten\": [{\"name\": \"Rührei\", \"gramm\": 120, \"kcal\": 180, \"eiweiss\": 12, \"kh\": 2, \"fett\": 14}, {\"name\": \"Kartoffeln\", \"gramm\": 100, \"kcal\": 80, \"eiweiss\": 2, \"kh\": 17, \"fett\": 0.1}, {\"name\": \"Reis\", \"gramm\": 80, \"kcal\": 100, \"eiweiss\": 2, \"kh\": 22, \"fett\": 0.2}, {\"name\": \"Brokkoli\", \"gramm\": 50, \"kcal\": 15, \"eiweiss\": 1, \"kh\": 3, \"fett\": 0.1}, {\"name\": \"Tomaten\", \"gramm\": 40, \"kcal\": 8, \"eiweiss\": 0.4, \"kh\": 1.5, \"fett\": 0.1}, {\"name\": \"Ananas\", \"gramm\": 40, \"kcal\": 20, \"eiweiss\": 0.2, \"kh\": 5, \"fett\": 0.1}, {\"name\": \"Butter oder Öl\", \"gramm\": 10, \"kcal\": 75, \"eiweiss\": 0, \"kh\": 0, \"fett\": 8.5}], \"sicher\": \"mittel\", \"hinweis\": \"Die Mengen der Beilagen und die verwendete Fettmenge beim Braten sind geschätzt.\"}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "ms": 3941,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Rührei, Obst und Salat\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 150,\n      \"kcal\": 240,\n      \"eiweiss\": 18,\n      \"kh\": 2,\n      \"fett\": 18\n    },\n    {\n      \"name\": \"Melone\",\n      \"gramm\": 80,\n      \"kcal\": 30,\n      \"eiweiss\": 0.5,\n      \"kh\": 7,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Erdbeeren\",\n      \"gramm\": 40,\n      \"kcal\": 15,\n      \"eiweiss\": 0.3,\n      \"kh\": 3,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Blattsalat\",\n      \"gramm\": 50,\n      \"kcal\": 10,\n      \"eiweiss\": 0.5,\n      \"kh\": 1,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Blaubeeren\",\n      \"gramm\": 15,\n      \"kcal\": 10,\n      \"eiweiss\": 0.1,\n      \"kh\": 2,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Kartoffeln\",\n      \"gramm\": 60,\n      \"kcal\": 55,\n      \"eiweiss\": 1.2,\n      \"kh\": 12,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Öl zum Braten\",\n      \"gramm\": 5,\n      \"kcal\": 45,\n      \"eiweiss\": 0,\n      \"kh\": 0,\n      \"fett\": 5\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge an Öl und Butter beim Rührei sowie die genaue Art der Kartoffeln sind geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "ms": 3596,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Reisgericht mit Gemüse und Mais\",\n  \"zutaten\": [\n    {\n      \"name\": \"Vollkornreis\",\n      \"gramm\": 150,\n      \"kcal\": 170,\n      \"eiweiss\": 4,\n      \"kh\": 35,\n      \"fett\": 1\n    },\n    {\n      \"name\": \"Maiskolben\",\n      \"gramm\": 80,\n      \"kcal\": 75,\n      \"eiweiss\": 2,\n      \"kh\": 16,\n      \"fett\": 1\n    },\n    {\n      \"name\": \"Karotten\",\n      \"gramm\": 40,\n      \"kcal\": 15,\n      \"eiweiss\": 0.5,\n      \"kh\": 3,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Blattsalat\",\n      \"gramm\": 20,\n      \"kcal\": 5,\n      \"eiweiss\": 0.5,\n      \"kh\": 1,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Tofu oder Fleischstück\",\n      \"gramm\": 50,\n      \"kcal\": 100,\n      \"eiweiss\": 8,\n      \"kh\": 1,\n      \"fett\": 7\n    },\n    {\n      \"name\": \"Öl zum Anbraten\",\n      \"gramm\": 5,\n      \"kcal\": 45,\n      \"eiweiss\": 0,\n      \"kh\": 0,\n      \"fett\": 5\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genaue Art des Proteins (Tofu oder Fleisch) und die Menge des verwendeten Öls sind schwer zu bestimmen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "ms": 2271,
+  "roh": "```json\n{\"essen\": true, \"name\": \"Frühstück mit Rührei, Wurst und Müsli\", \"zutaten\": [{\"name\": \"Rührei\", \"gramm\": 100, \"kcal\": 150, \"eiweiss\": 12, \"kh\": 1, \"fett\": 11}, {\"name\": \"Wurst\", \"gramm\": 30, \"kcal\": 90, \"eiweiss\": 4, \"kh\": 0.5, \"fett\": 8}, {\"name\": \"Müsli mit Milch\", \"gramm\": 150, \"kcal\": 220, \"eiweiss\": 7, \"kh\": 30, \"fett\": 8}], \"sicher\": \"niedrig\", \"hinweis\": \"Die Portionen und die genaue Art der Wurst sowie des Müslis sind aufgrund der Bildqualität schwer zu bestimmen.\"}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "ms": 2179,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Hähnchen-Tomaten-Salat\",\n  \"zutaten\": [\n    {\n      \"name\": \"Hähnchenbrust\",\n      \"gramm\": 120,\n      \"kcal\": 198,\n      \"eiweiss\": 37,\n      \"kh\": 0,\n      \"fett\": 4\n    },\n    {\n      \"name\": \"Cherrytomaten\",\n      \"gramm\": 60,\n      \"kcal\": 11,\n      \"eiweiss\": 0.5,\n      \"kh\": 2.4,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Oliven\",\n      \"gramm\": 30,\n      \"kcal\": 40,\n      \"eiweiss\": 0.3,\n      \"kh\": 1,\n      \"fett\": 4\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 5,\n      \"kcal\": 45,\n      \"eiweiss\": 0,\n      \"kh\": 0,\n      \"fett\": 5\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge der Hähnchenbrust und des verwendeten Öls ist geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "ms": 2811,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Salat mit Hähnchen, Brokkoli und Karotten\",\n  \"zutaten\": [\n    {\n      \"name\": \"Spinat\",\n      \"gramm\": 60,\n      \"kcal\": 14,\n      \"eiweiss\": 1.7,\n      \"kh\": 0.8,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Hähnchenbrust\",\n      \"gramm\": 100,\n      \"kcal\": 165,\n      \"eiweiss\": 31,\n      \"kh\": 0,\n      \"fett\": 3.6\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 80,\n      \"kcal\": 28,\n      \"eiweiss\": 2.2,\n      \"kh\": 4,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Karotten\",\n      \"gramm\": 50,\n      \"kcal\": 20,\n      \"eiweiss\": 0.5,\n      \"kh\": 4.5,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 10,\n      \"kcal\": 90,\n      \"eiweiss\": 0,\n      \"kh\": 0,\n      \"fett\": 10\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge an Öl/Dressing ist geschätzt, da sie nicht sichtbar ist.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "ms": 3206,
+  "roh": "```json\n{\"essen\": true, \"name\": \"Geröstetes Gemüse mit Kartoffeln\", \"zutaten\": [{\"name\": \"Kartoffeln\", \"gramm\": 200, \"kcal\": 180, \"eiweiss\": 4, \"kh\": 35, \"fett\": 0.2}, {\"name\": \"Paprika\", \"gramm\": 50, \"kcal\": 15, \"eiweiss\": 0.5, \"kh\": 3, \"fett\": 0.1}, {\"name\": \"Zwiebeln\", \"gramm\": 30, \"kcal\": 12, \"eiweiss\": 0.3, \"kh\": 2.5, \"fett\": 0.1}, {\"name\": \"Zucchini\", \"gramm\": 50, \"kcal\": 9, \"eiweiss\": 0.6, \"kh\": 1.5, \"fett\": 0.1}, {\"name\": \"Olivenöl\", \"gramm\": 10, \"kcal\": 90, \"eiweiss\": 0, \"kh\": 0, \"fett\": 10}], \"sicher\": \"mittel\", \"hinweis\": \"Die genaue Menge an Öl und die Art der Zubereitung der Kartoffeln sind schwer zu bestimmen.\"}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": false,
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "ms": 3003,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obstsalat mit Rührei\",\n  \"zutaten\": [\n    {\n      \"name\": \"Wassermelone\",\n      \"gramm\": 60,\n      \"kcal\": 18,\n      \"eiweiss\": 0.4,\n      \"kh\": 4.5,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Ananas\",\n      \"gramm\": 50,\n      \"kcal\": 25,\n      \"eiweiss\": 0.3,\n      \"kh\": 6.0,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Brombeeren\",\n      \"gramm\": 40,\n      \"kcal\": 20,\n      \"eiweiss\": 0.5,\n      \"kh\": 4.0,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Himbeeren\",\n      \"gramm\": 30,\n      \"kcal\": 16,\n      \"eiweiss\": 0.4,\n      \"kh\": 3.5,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 80,\n      \"kcal\": 140,\n      \"eiweiss\": 10,\n      \"kh\": 1.0,\n      \"fett\": 10\n    },\n    {\n      \"name\": \"Butter\",\n      \"gramm\": 5,\n      \"kcal\": 36,\n      \"eiweiss\": 0.0,\n      \"kh\": 0.0,\n      \"fett\": 4.0\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genauen Mengen der verschiedenen Obstsorten und die Menge an Fett im Ei sind schwer zu bestimmen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "ms": 3553,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück mit Rührei, Bacon und Beeren\",\n  \"zutaten\": [\n    {\n      \"name\": \"Eier\",\n      \"gramm\": 96,\n      \"kcal\": 140,\n      \"eiweiss\": 12,\n      \"kh\": 1,\n      \"fett\": 10\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 63,\n      \"kcal\": 22,\n      \"eiweiss\": 1.5,\n      \"kh\": 3,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Himbeeren\",\n      \"gramm\": 49,\n      \"kcal\": 26,\n      \"eiweiss\": 0.6,\n      \"kh\": 5.5,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Erdbeeren\",\n      \"gramm\": 36,\n      \"kcal\": 12,\n      \"eiweiss\": 0.2,\n      \"kh\": 2.5,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Bacon\",\n      \"gramm\": 27,\n      \"kcal\": 130,\n      \"eiweiss\": 6,\n      \"kh\": 0.1,\n      \"fett\": 11\n    },\n    {\n      \"name\": \"Butter\",\n      \"gramm\": 5,\n      \"kcal\": 36,\n      \"eiweiss\": 0,\n      \"kh\": 0,\n      \"fett\": 4\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt aus der Notiz übernommen; eine kleine Menge Fett für die Zubereitung wurde geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "ms": 2753,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück mit Süßkartoffel, Beeren, Ei und Bacon\",\n  \"zutaten\": [\n    {\n      \"name\": \"Süßkartoffel\",\n      \"gramm\": 69,\n      \"kcal\": 60,\n      \"eiweiss\": 1.2,\n      \"kh\": 14,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 51,\n      \"kcal\": 25,\n      \"eiweiss\": 0.5,\n      \"kh\": 5,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Ei\",\n      \"gramm\": 34,\n      \"kcal\": 50,\n      \"eiweiss\": 4.3,\n      \"kh\": 0.2,\n      \"fett\": 3.5\n    },\n    {\n      \"name\": \"Bacon\",\n      \"gramm\": 7,\n      \"kcal\": 35,\n      \"eiweiss\": 2.5,\n      \"kh\": 0.1,\n      \"fett\": 2.8\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "ms": 2152,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obst-Gemüse-Nuss-Teller\",\n  \"zutaten\": [\n    {\n      \"name\": \"Weintrauben\",\n      \"gramm\": 127,\n      \"kcal\": 88,\n      \"eiweiss\": 1,\n      \"kh\": 22,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Kirschtomaten\",\n      \"gramm\": 61,\n      \"kcal\": 11,\n      \"eiweiss\": 0.5,\n      \"kh\": 2,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 40,\n      \"kcal\": 240,\n      \"eiweiss\": 8,\n      \"kh\": 4,\n      \"fett\": 21\n    },\n    {\n      \"name\": \"Spinat roh\",\n      \"gramm\": 5,\n      \"kcal\": 1,\n      \"eiweiss\": 0.1,\n      \"kh\": 0.1,\n      \"fett\": 0\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "ms": 2198,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Apfel, Blumenkohl und Mandeln\",\n  \"zutaten\": [\n    {\n      \"name\": \"Apfel\",\n      \"gramm\": 160,\n      \"kcal\": 83,\n      \"eiweiss\": 0.5,\n      \"kh\": 21,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Blumenkohl\",\n      \"gramm\": 97,\n      \"kcal\": 24,\n      \"eiweiss\": 2,\n      \"kh\": 5,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 86,\n      \"kcal\": 510,\n      \"eiweiss\": 18,\n      \"kh\": 10,\n      \"fett\": 44\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "ms": 1680,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obst mit Mandeln\",\n  \"zutaten\": [\n    {\n      \"name\": \"Birne\",\n      \"gramm\": 201,\n      \"kcal\": 106,\n      \"eiweiss\": 0.8,\n      \"kh\": 26,\n      \"fett\": 0.4\n    },\n    {\n      \"name\": \"Weintrauben\",\n      \"gramm\": 78,\n      \"kcal\": 54,\n      \"eiweiss\": 0.5,\n      \"kh\": 14,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 61,\n      \"kcal\": 360,\n      \"eiweiss\": 13,\n      \"kh\": 7,\n      \"fett\": 31\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "ms": 3345,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Bulgur-Gemüse-Pfanne\",\n  \"zutaten\": [\n    {\n      \"name\": \"Blumenkohl\",\n      \"gramm\": 128,\n      \"kcal\": 32,\n      \"eiweiss\": 2.5,\n      \"kh\": 4,\n      \"fett\": 0.4\n    },\n    {\n      \"name\": \"Bulgur roh\",\n      \"gramm\": 66,\n      \"kcal\": 225,\n      \"eiweiss\": 8,\n      \"kh\": 46,\n      \"fett\": 1.3\n    },\n    {\n      \"name\": \"Grünkohl\",\n      \"gramm\": 18,\n      \"kcal\": 7,\n      \"eiweiss\": 0.6,\n      \"kh\": 1,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Kichererbsen\",\n      \"gramm\": 9,\n      \"kcal\": 15,\n      \"eiweiss\": 0.8,\n      \"kh\": 2.3,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Pfeffer\",\n      \"gramm\": 4,\n      \"kcal\": 10,\n      \"eiweiss\": 0.4,\n      \"kh\": 2.3,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 4,\n      \"kcal\": 36,\n      \"eiweiss\": 0,\n      \"kh\": 0,\n      \"fett\": 4\n    },\n    {\n      \"name\": \"Blattsalat\",\n      \"gramm\": 30,\n      \"kcal\": 7,\n      \"eiweiss\": 0.6,\n      \"kh\": 1,\n      \"fett\": 0.1\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Schätzung basiert primär auf den präzisen Angaben der Notiz.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "ms": 1721,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Salamipizza mit Blumenkohl und Kürbis\",\n  \"zutaten\": [\n    {\n      \"name\": \"Salamipizza\",\n      \"gramm\": 82,\n      \"kcal\": 235,\n      \"eiweiss\": 9,\n      \"kh\": 22,\n      \"fett\": 11\n    },\n    {\n      \"name\": \"Blumenkohl\",\n      \"gramm\": 54,\n      \"kcal\": 13,\n      \"eiweiss\": 1,\n      \"kh\": 2,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Kürbis\",\n      \"gramm\": 41,\n      \"kcal\": 14,\n      \"eiweiss\": 0.4,\n      \"kh\": 3,\n      \"fett\": 0.1\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "ms": 1845,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Rührei mit Brokkoli und Bacon\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 116,\n      \"kcal\": 175,\n      \"eiweiss\": 14,\n      \"kh\": 1.5,\n      \"fett\": 12\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 49,\n      \"kcal\": 17,\n      \"eiweiss\": 1.4,\n      \"kh\": 3,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Bacon\",\n      \"gramm\": 17,\n      \"kcal\": 85,\n      \"eiweiss\": 6,\n      \"kh\": 0.1,\n      \"fett\": 7\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "ms": 2978,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Schweinefleisch mit Reis und Caesar-Salat\",\n  \"zutaten\": [\n    {\n      \"name\": \"Schweinefleisch\",\n      \"gramm\": 81,\n      \"kcal\": 165,\n      \"eiweiss\": 17,\n      \"kh\": 0,\n      \"fett\": 10\n    },\n    {\n      \"name\": \"Caesar-Salat\",\n      \"gramm\": 44,\n      \"kcal\": 120,\n      \"eiweiss\": 2,\n      \"kh\": 3,\n      \"fett\": 11\n    },\n    {\n      \"name\": \"Pak Choi\",\n      \"gramm\": 12,\n      \"kcal\": 2,\n      \"eiweiss\": 0.2,\n      \"kh\": 0.3,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Reis\",\n      \"gramm\": 12,\n      \"kcal\": 15,\n      \"eiweiss\": 0.3,\n      \"kh\": 3.3,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Zucker\",\n      \"gramm\": 9,\n      \"kcal\": 36,\n      \"eiweiss\": 0,\n      \"kh\": 9,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Sojasauce\",\n      \"gramm\": 5,\n      \"kcal\": 3,\n      \"eiweiss\": 0.5,\n      \"kh\": 0.3,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Knoblauch\",\n      \"gramm\": 3,\n      \"kcal\": 4,\n      \"eiweiss\": 0.2,\n      \"kh\": 1,\n      \"fett\": 0\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Schätzung basiert primär auf den exakten Angaben der Notiz.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "ms": 2098,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Süßkartoffel, Eiklar und Beeren\",\n  \"zutaten\": [\n    {\n      \"name\": \"Süßkartoffel\",\n      \"gramm\": 82,\n      \"kcal\": 70,\n      \"eiweiss\": 1.5,\n      \"kh\": 16,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Eiklar\",\n      \"gramm\": 71,\n      \"kcal\": 37,\n      \"eiweiss\": 7.7,\n      \"kh\": 0.5,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 61,\n      \"kcal\": 32,\n      \"eiweiss\": 0.7,\n      \"kh\": 7,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Kartoffelpuffer\",\n      \"gramm\": 43,\n      \"kcal\": 120,\n      \"eiweiss\": 1,\n      \"kh\": 15,\n      \"fett\": 6\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Schätzung basiert exakt auf den Mengen in der Notiz.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "ms": 3305,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Rührei, Reis und Obst\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 147,\n      \"kcal\": 220,\n      \"eiweiss\": 13,\n      \"kh\": 2,\n      \"fett\": 17\n    },\n    {\n      \"name\": \"gebratener Reis\",\n      \"gramm\": 86,\n      \"kcal\": 130,\n      \"eiweiss\": 2,\n      \"kh\": 26,\n      \"fett\": 2\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 85,\n      \"kcal\": 45,\n      \"eiweiss\": 1,\n      \"kh\": 10,\n      \"fett\": 0.5\n    },\n    {\n      \"name\": \"Ananas\",\n      \"gramm\": 80,\n      \"kcal\": 40,\n      \"eiweiss\": 0.5,\n      \"kh\": 10,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Ofenkartoffeln\",\n      \"gramm\": 66,\n      \"kcal\": 80,\n      \"eiweiss\": 1.5,\n      \"kh\": 14,\n      \"fett\": 2.5\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 36,\n      \"kcal\": 12,\n      \"eiweiss\": 1,\n      \"kh\": 2,\n      \"fett\": 0.1\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "ms": 3538,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Rührei, Kartoffeln und Obst\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 91,\n      \"kcal\": 145,\n      \"eiweiss\": 11,\n      \"kh\": 1,\n      \"fett\": 10\n    },\n    {\n      \"name\": \"Ofenkartoffeln\",\n      \"gramm\": 52,\n      \"kcal\": 65,\n      \"eiweiss\": 1,\n      \"kh\": 11,\n      \"fett\": 2\n    },\n    {\n      \"name\": \"Honigmelone\",\n      \"gramm\": 52,\n      \"kcal\": 18,\n      \"eiweiss\": 0.4,\n      \"kh\": 4,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 37,\n      \"kcal\": 20,\n      \"eiweiss\": 0.5,\n      \"kh\": 4,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Blattsalat\",\n      \"gramm\": 26,\n      \"kcal\": 4,\n      \"eiweiss\": 0.3,\n      \"kh\": 0.6,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Knuspermüsli\",\n      \"gramm\": 6,\n      \"kcal\": 25,\n      \"eiweiss\": 0.5,\n      \"kh\": 4,\n      \"fett\": 0.8\n    },\n    {\n      \"name\": \"Himbeeren\",\n      \"gramm\": 3,\n      \"kcal\": 2,\n      \"eiweiss\": 0.1,\n      \"kh\": 0.4,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Essig-Öl-Dressing\",\n      \"gramm\": 3,\n      \"kcal\": 20,\n      \"eiweiss\": 0,\n      \"kh\": 0.2,\n      \"fett\": 2.2\n    },\n    {\n      \"name\": \"Brombeeren\",\n      \"gramm\": 3,\n      \"kcal\": 1,\n      \"eiweiss\": 0.1,\n      \"kh\": 0.2,\n      \"fett\": 0\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Schätzung basiert exakt auf den Angaben der Notiz.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "ms": 2352,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Reispfanne mit Fisch und Mais\",\n  \"zutaten\": [\n    {\n      \"name\": \"Maiskolben\",\n      \"gramm\": 108,\n      \"kcal\": 100,\n      \"eiweiss\": 3,\n      \"kh\": 20,\n      \"fett\": 1.5\n    },\n    {\n      \"name\": \"Reispfanne\",\n      \"gramm\": 82,\n      \"kcal\": 130,\n      \"eiweiss\": 3,\n      \"kh\": 22,\n      \"fett\": 4\n    },\n    {\n      \"name\": \"Fisch\",\n      \"gramm\": 31,\n      \"kcal\": 45,\n      \"eiweiss\": 7,\n      \"kh\": 0,\n      \"fett\": 1.5\n    },\n    {\n      \"name\": \"Reis\",\n      \"gramm\": 6,\n      \"kcal\": 7,\n      \"eiweiss\": 0.1,\n      \"kh\": 1.5,\n      \"fett\": 0.1\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "ms": 2879,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück mit Rührei, Joghurt und Bacon\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 128,\n      \"kcal\": 200,\n      \"eiweiss\": 14,\n      \"kh\": 2,\n      \"fett\": 15\n    },\n    {\n      \"name\": \"Milch\",\n      \"gramm\": 46,\n      \"kcal\": 23,\n      \"eiweiss\": 1.5,\n      \"kh\": 2.2,\n      \"fett\": 0.8\n    },\n    {\n      \"name\": \"griechischer Joghurt\",\n      \"gramm\": 43,\n      \"kcal\": 40,\n      \"eiweiss\": 4,\n      \"kh\": 1.5,\n      \"fett\": 2\n    },\n    {\n      \"name\": \"Chiasamen\",\n      \"gramm\": 11,\n      \"kcal\": 53,\n      \"eiweiss\": 2,\n      \"kh\": 0.5,\n      \"fett\": 3.5\n    },\n    {\n      \"name\": \"Bacon\",\n      \"gramm\": 10,\n      \"kcal\": 50,\n      \"eiweiss\": 3,\n      \"kh\": 0.1,\n      \"fett\": 4\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Schätzung basiert primär auf den präzisen Angaben der Notiz.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "ms": 2420,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Hähnchensalat mit Tomaten und Oliven\",\n  \"zutaten\": [\n    {\n      \"name\": \"gegrilltes Hähnchen\",\n      \"gramm\": 135,\n      \"kcal\": 223,\n      \"eiweiss\": 42,\n      \"kh\": 0,\n      \"fett\": 5\n    },\n    {\n      \"name\": \"Kirschtomaten\",\n      \"gramm\": 48,\n      \"kcal\": 9,\n      \"eiweiss\": 0.4,\n      \"kh\": 1.9,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Oliven\",\n      \"gramm\": 35,\n      \"kcal\": 45,\n      \"eiweiss\": 0.4,\n      \"kh\": 1.5,\n      \"fett\": 4.5\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "ms": 2591,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Hähnchen-Gemüse-Salat\",\n  \"zutaten\": [\n    {\n      \"name\": \"Hähnchen\",\n      \"gramm\": 205,\n      \"kcal\": 338,\n      \"eiweiss\": 63,\n      \"kh\": 0,\n      \"fett\": 7\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 52,\n      \"kcal\": 18,\n      \"eiweiss\": 1.5,\n      \"kh\": 3,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Karotte\",\n      \"gramm\": 47,\n      \"kcal\": 19,\n      \"eiweiss\": 0.4,\n      \"kh\": 4.5,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Spinat roh\",\n      \"gramm\": 20,\n      \"kcal\": 5,\n      \"eiweiss\": 0.6,\n      \"kh\": 0.7,\n      \"fett\": 0.1\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "ms": 2474,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Ofenkartoffeln mit Quinoa und Gemüse\",\n  \"zutaten\": [\n    {\n      \"name\": \"Ofenkartoffeln\",\n      \"gramm\": 156,\n      \"kcal\": 160,\n      \"eiweiss\": 3,\n      \"kh\": 30,\n      \"fett\": 0.5\n    },\n    {\n      \"name\": \"Quinoa\",\n      \"gramm\": 85,\n      \"kcal\": 100,\n      \"eiweiss\": 4,\n      \"kh\": 17,\n      \"fett\": 1.5\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 3,\n      \"kcal\": 27,\n      \"eiweiss\": 0,\n      \"kh\": 0,\n      \"fett\": 3\n    },\n    {\n      \"name\": \"Gemüse\",\n      \"gramm\": 50,\n      \"kcal\": 20,\n      \"eiweiss\": 1,\n      \"kh\": 4,\n      \"fett\": 0\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen für Kartoffeln, Quinoa und Öl wurden exakt aus der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "portion",
+  "notiz": true,
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "ms": 2456,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Obst, Süßkartoffel und Rührei\",\n  \"zutaten\": [\n    {\n      \"name\": \"Ananas\",\n      \"gramm\": 145,\n      \"kcal\": 70,\n      \"eiweiss\": 1,\n      \"kh\": 17,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Wassermelone\",\n      \"gramm\": 139,\n      \"kcal\": 42,\n      \"eiweiss\": 0.8,\n      \"kh\": 10,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 133,\n      \"kcal\": 65,\n      \"eiweiss\": 1.5,\n      \"kh\": 14,\n      \"fett\": 0.5\n    },\n    {\n      \"name\": \"Süßkartoffel\",\n      \"gramm\": 74,\n      \"kcal\": 65,\n      \"eiweiss\": 1.2,\n      \"kh\": 15,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 65,\n      \"kcal\": 110,\n      \"eiweiss\": 8,\n      \"kh\": 0.5,\n      \"fett\": 8\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "ms": 4184,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Rührei, Speck, Brokkoli und Beeren\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 120,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.2,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Speck\",\n      \"gramm\": 40,\n      \"kcal_100g\": 540,\n      \"eiweiss_100g\": 37,\n      \"kh_100g\": 1.5,\n      \"fett_100g\": 42\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 80,\n      \"kcal_100g\": 34,\n      \"eiweiss_100g\": 2.8,\n      \"kh_100g\": 6.6,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Himbeeren\",\n      \"gramm\": 40,\n      \"kcal_100g\": 52,\n      \"eiweiss_100g\": 1.2,\n      \"kh_100g\": 5.2,\n      \"fett_100g\": 0.7\n    },\n    {\n      \"name\": \"Erdbeeren\",\n      \"gramm\": 50,\n      \"kcal_100g\": 32,\n      \"eiweiss_100g\": 0.7,\n      \"kh_100g\": 7.7,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Butter\",\n      \"gramm\": 5,\n      \"kcal_100g\": 717,\n      \"eiweiss_100g\": 0.8,\n      \"kh_100g\": 0.1,\n      \"fett_100g\": 81\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge an Fett zum Braten des Eies und Specks wurde geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "ms": 3647,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 100,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.1,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Speck\",\n      \"gramm\": 40,\n      \"kcal_100g\": 540,\n      \"eiweiss_100g\": 37,\n      \"kh_100g\": 1.5,\n      \"fett_100g\": 42\n    },\n    {\n      \"name\": \"Süßkartoffel\",\n      \"gramm\": 120,\n      \"kcal_100g\": 86,\n      \"eiweiss_100g\": 1.6,\n      \"kh_100g\": 20,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Himbeeren\",\n      \"gramm\": 30,\n      \"kcal_100g\": 52,\n      \"eiweiss_100g\": 1.2,\n      \"kh_100g\": 5.4,\n      \"fett_100g\": 0.7\n    },\n    {\n      \"name\": \"Brombeeren\",\n      \"gramm\": 30,\n      \"kcal_100g\": 43,\n      \"eiweiss_100g\": 1.4,\n      \"kh_100g\": 5.3,\n      \"fett_100g\": 0.4\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genauen Mengen der Beeren und der Zubereitung des Eies (Butter/Öl) sind geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "ms": 6874,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Snackteller mit Nüssen, Tomaten und Spinat\",\n  \"zutaten\": [\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 50,\n      \"kcal_100g\": 579,\n      \"eiweiss_100g\": 21,\n      \"kh_100g\": 9,\n      \"fett_100g\": 50\n    },\n    {\n      \"name\": \"Cherrytomaten\",\n      \"gramm\": 80,\n      \"kcal_100g\": 18,\n      \"eiweiss_100g\": 0.9,\n      \"kh_100g\": 3.9,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Weintrauben\",\n      \"gramm\": 60,\n      \"kcal_100g\": 69,\n      \"eiweiss_100g\": 0.7,\n      \"kh_100g\": 18,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Babyspinat\",\n      \"gramm\": 30,\n      \"kcal_100g\": 23,\n      \"eiweiss_100g\": 2.9,\n      \"kh_100g\": 3.6,\n      \"fett_100g\": 0.4\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genauen Mengen der Nüsse und Trauben sind visuell schwer exakt zu bestimmen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "ms": 2302,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Apfel, Blumenkohl und Mandeln\",\n  \"zutaten\": [\n    {\n      \"name\": \"Apfel\",\n      \"gramm\": 150,\n      \"kcal_100g\": 52,\n      \"eiweiss_100g\": 0.3,\n      \"kh_100g\": 14,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Blumenkohl\",\n      \"gramm\": 100,\n      \"kcal_100g\": 25,\n      \"eiweiss_100g\": 1.9,\n      \"kh_100g\": 3,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 60,\n      \"kcal_100g\": 579,\n      \"eiweiss_100g\": 21,\n      \"kh_100g\": 20,\n      \"fett_100g\": 49\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genauen Gewichte der einzelnen Komponenten lassen sich ohne Waage nur schätzen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "ms": 2488,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Snack mit Mandeln, Trauben und Birne\",\n  \"zutaten\": [\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 60,\n      \"kcal_100g\": 579,\n      \"eiweiss_100g\": 21,\n      \"kh_100g\": 22,\n      \"fett_100g\": 49\n    },\n    {\n      \"name\": \"Trauben\",\n      \"gramm\": 80,\n      \"kcal_100g\": 69,\n      \"eiweiss_100g\": 0.7,\n      \"kh_100g\": 18,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Birne\",\n      \"gramm\": 150,\n      \"kcal_100g\": 57,\n      \"eiweiss_100g\": 0.4,\n      \"kh_100g\": 15,\n      \"fett_100g\": 0.1\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Mengen der Nüsse und Früchte sind visuell geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "ms": 3313,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Salat mit Quinoa und Blumenkohl\",\n  \"zutaten\": [\n    {\n      \"name\": \"Quinoa\",\n      \"gramm\": 80,\n      \"kcal_100g\": 120,\n      \"eiweiss_100g\": 2.1,\n      \"kh_100g\": 21.2,\n      \"fett_100g\": 2.9\n    },\n    {\n      \"name\": \"Blumenkohl\",\n      \"gramm\": 100,\n      \"kcal_100g\": 25,\n      \"eiweiss_100g\": 1.9,\n      \"kh_100g\": 3,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Blattsalat\",\n      \"gramm\": 50,\n      \"kcal_100g\": 15,\n      \"eiweiss_100g\": 1.4,\n      \"kh_100g\": 2.3,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Rote Bete\",\n      \"gramm\": 40,\n      \"kcal_100g\": 43,\n      \"eiweiss_100g\": 1.6,\n      \"kh_100g\": 7,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 10,\n      \"kcal_100g\": 884,\n      \"eiweiss_100g\": 0,\n      \"kh_100g\": 0,\n      \"fett_100g\": 100\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge an Öl und die genaue Art des Salats sind schwer zu bestimmen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "ms": 2700,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Pizza und Gemüse\",\n  \"zutaten\": [\n    {\n      \"name\": \"Pizza mit Salami\",\n      \"gramm\": 80,\n      \"kcal_100g\": 260,\n      \"eiweiss_100g\": 11,\n      \"kh_100g\": 30,\n      \"fett_100g\": 12\n    },\n    {\n      \"name\": \"Blumenkohl\",\n      \"gramm\": 60,\n      \"kcal_100g\": 25,\n      \"eiweiss_100g\": 1.9,\n      \"kh_100g\": 3,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Auberginen\",\n      \"gramm\": 40,\n      \"kcal_100g\": 25,\n      \"eiweiss_100g\": 1,\n      \"kh_100g\": 3,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 5,\n      \"kcal_100g\": 884,\n      \"eiweiss_100g\": 0,\n      \"kh_100g\": 0,\n      \"fett_100g\": 100\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Mengen der einzelnen Gemüsestücke und das verwendete Öl zum Anbraten sind geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "ms": 4418,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller\",\n  \"zutaten\": [\n    {\n      \"name\": \"Speck\",\n      \"gramm\": 40,\n      \"kcal_100g\": 540,\n      \"eiweiss_100g\": 37,\n      \"kh_100g\": 1.5,\n      \"fett_100g\": 42\n    },\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 80,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.2,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 70,\n      \"kcal_100g\": 34,\n      \"eiweiss_100g\": 2.8,\n      \"kh_100g\": 6.6,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Butter\",\n      \"gramm\": 5,\n      \"kcal_100g\": 717,\n      \"eiweiss_100g\": 0.8,\n      \"kh_100g\": 0.1,\n      \"fett_100g\": 81\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge an Fett zum Braten (Butter/Öl) ist geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "ms": 3254,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Hähnchen mit Reis und Salat\",\n  \"zutaten\": [\n    {\n      \"name\": \"Hähnchenbrust\",\n      \"gramm\": 120,\n      \"kcal_100g\": 165,\n      \"eiweiss_100g\": 31,\n      \"kh_100g\": 0,\n      \"fett_100g\": 3.6\n    },\n    {\n      \"name\": \"Reis\",\n      \"gramm\": 100,\n      \"kcal_100g\": 130,\n      \"eiweiss_100g\": 2.7,\n      \"kh_100g\": 28,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Salatmix\",\n      \"gramm\": 80,\n      \"kcal_100g\": 15,\n      \"eiweiss_100g\": 1,\n      \"kh_100g\": 2,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Croutons\",\n      \"gramm\": 20,\n      \"kcal_100g\": 450,\n      \"eiweiss_100g\": 8,\n      \"kh_100g\": 50,\n      \"fett_100g\": 25\n    },\n    {\n      \"name\": \"Dressing\",\n      \"gramm\": 20,\n      \"kcal_100g\": 200,\n      \"eiweiss_100g\": 0.5,\n      \"kh_100g\": 5,\n      \"fett_100g\": 19\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge des Öls/Dressings und die genaue Fleischsorte sind geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "ms": 5707,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Gemüse-Reis-Pfanne mit Beeren und Mozzarella\",\n  \"zutaten\": [\n    {\n      \"name\": \"Reis\",\n      \"gramm\": 80,\n      \"kcal_100g\": 130,\n      \"eiweiss_100g\": 2.7,\n      \"kh_100g\": 28,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Mozzarella\",\n      \"gramm\": 60,\n      \"kcal_100g\": 250,\n      \"eiweiss_100g\": 18,\n      \"kh_100g\": 1,\n      \"fett_100g\": 20\n    },\n    {\n      \"name\": \"Süßkartoffel\",\n      \"gramm\": 100,\n      \"kcal_100g\": 86,\n      \"eiweiss_100g\": 1.6,\n      \"kh_100g\": 20,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Himbeeren\",\n      \"gramm\": 30,\n      \"kcal_100g\": 52,\n      \"eiweiss_100g\": 1.2,\n      \"kh_100g\": 5.4,\n      \"fett_100g\": 0.7\n    },\n    {\n      \"name\": \"Brombeeren\",\n      \"gramm\": 20,\n      \"kcal_100g\": 43,\n      \"eiweiss_100g\": 1.4,\n      \"kh_100g\": 5.3,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 5,\n      \"kcal_100g\": 884,\n      \"eiweiss_100g\": 0,\n      \"kh_100g\": 0,\n      \"fett_100g\": 100\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genaue Menge an Öl zum Anbraten des Gemüses und die Art des Reises sind geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "ms": 4368,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Rührei, Kartoffeln und Gemüse\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 100,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.2,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Kartoffeln\",\n      \"gramm\": 80,\n      \"kcal_100g\": 77,\n      \"eiweiss_100g\": 2,\n      \"kh_100g\": 17,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 50,\n      \"kcal_100g\": 34,\n      \"eiweiss_100g\": 2.8,\n      \"kh_100g\": 6.6,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Kirschtomaten\",\n      \"gramm\": 40,\n      \"kcal_100g\": 18,\n      \"eiweiss_100g\": 0.9,\n      \"kh_100g\": 3.9,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Ananas\",\n      \"gramm\": 40,\n      \"kcal_100g\": 50,\n      \"eiweiss_100g\": 0.5,\n      \"kh_100g\": 13,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Reis\",\n      \"gramm\": 60,\n      \"kcal_100g\": 130,\n      \"eiweiss_100g\": 2.7,\n      \"kh_100g\": 28,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Öl zum Braten\",\n      \"gramm\": 5,\n      \"kcal_100g\": 884,\n      \"eiweiss_100g\": 0,\n      \"kh_100g\": 0,\n      \"fett_100g\": 100\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genauen Mengen der kleinen Beilagen und das verwendete Fett zum Braten sind geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "ms": 4077,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Rührei, Salat und Obst\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 120,\n      \"kcal_100g\": 160,\n      \"eiweiss_100g\": 12,\n      \"kh_100g\": 1.5,\n      \"fett_100g\": 12\n    },\n    {\n      \"name\": \"Blattsalat\",\n      \"gramm\": 50,\n      \"kcal_100g\": 15,\n      \"eiweiss_100g\": 1.5,\n      \"kh_100g\": 2,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Melone\",\n      \"gramm\": 80,\n      \"kcal_100g\": 30,\n      \"eiweiss_100g\": 0.6,\n      \"kh_100g\": 7,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Erdbeeren\",\n      \"gramm\": 40,\n      \"kcal_100g\": 32,\n      \"eiweiss_100g\": 0.7,\n      \"kh_100g\": 7.7,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Blaubeeren\",\n      \"gramm\": 15,\n      \"kcal_100g\": 57,\n      \"eiweiss_100g\": 0.7,\n      \"kh_100g\": 14,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Kartoffeln\",\n      \"gramm\": 60,\n      \"kcal_100g\": 77,\n      \"eiweiss_100g\": 2,\n      \"kh_100g\": 17,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Öl\",\n      \"gramm\": 5,\n      \"kcal_100g\": 884,\n      \"eiweiss_100g\": 0,\n      \"kh_100g\": 0,\n      \"fett_100g\": 100\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge an Öl zum Braten des Eies und der Kartoffeln ist geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "ms": 4138,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Reisgericht mit Mais und Gemüse\",\n  \"zutaten\": [\n    {\n      \"name\": \"Reis\",\n      \"gramm\": 150,\n      \"kcal_100g\": 130,\n      \"eiweiss_100g\": 2.7,\n      \"kh_100g\": 28,\n      \"fett_100g\": 0.9\n    },\n    {\n      \"name\": \"Maiskolben\",\n      \"gramm\": 80,\n      \"kcal_100g\": 96,\n      \"eiweiss_100g\": 3.4,\n      \"kh_100g\": 21,\n      \"fett_100g\": 1.5\n    },\n    {\n      \"name\": \"Karotten\",\n      \"gramm\": 40,\n      \"kcal_100g\": 41,\n      \"eiweiss_100g\": 0.9,\n      \"kh_100g\": 9.6,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Blattsalat\",\n      \"gramm\": 20,\n      \"kcal_100g\": 15,\n      \"eiweiss_100g\": 1.4,\n      \"kh_100g\": 2.9,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Fischfilet\",\n      \"gramm\": 60,\n      \"kcal_100g\": 120,\n      \"eiweiss_100g\": 20,\n      \"kh_100g\": 0,\n      \"fett_100g\": 5\n    },\n    {\n      \"name\": \"Öl\",\n      \"gramm\": 5,\n      \"kcal_100g\": 884,\n      \"eiweiss_100g\": 0,\n      \"kh_100g\": 0,\n      \"fett_100g\": 100\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genaue Art des Proteins und die Menge an verwendetem Öl sind schwer zu bestimmen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "ms": 2413,
+  "roh": "```json\n{\"essen\": true, \"name\": \"Frühstücksteller\", \"zutaten\": [{\"name\": \"Rührei\", \"gramm\": 120, \"kcal_100g\": 155, \"eiweiss_100g\": 13, \"kh_100g\": 1.5, \"fett_100g\": 11}, {\"name\": \"Wurst\", \"gramm\": 40, \"kcal_100g\": 300, \"eiweiss_100g\": 12, \"kh_100g\": 1, \"fett_100g\": 28}, {\"name\": \"Müsli mit Milch\", \"gramm\": 150, \"kcal_100g\": 120, \"eiweiss_100g\": 4, \"kh_100g\": 18, \"fett_100g\": 4}], \"sicher\": \"niedrig\", \"hinweis\": \"Die Qualität und genaue Zusammensetzung der Speisen ist aufgrund der Bildqualität schwer zu erkennen.\"}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "ms": 3175,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Hähnchen-Tomaten-Oliven-Salat\",\n  \"zutaten\": [\n    {\n      \"name\": \"Hähnchenbrust\",\n      \"gramm\": 120,\n      \"kcal_100g\": 165,\n      \"eiweiss_100g\": 31,\n      \"kh_100g\": 0,\n      \"fett_100g\": 3.6\n    },\n    {\n      \"name\": \"Cherrytomaten\",\n      \"gramm\": 60,\n      \"kcal_100g\": 18,\n      \"eiweiss_100g\": 0.9,\n      \"kh_100g\": 3.9,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"schwarze Oliven\",\n      \"gramm\": 30,\n      \"kcal_100g\": 115,\n      \"eiweiss_100g\": 0.8,\n      \"kh_100g\": 1.5,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 5,\n      \"kcal_100g\": 884,\n      \"eiweiss_100g\": 0,\n      \"kh_100g\": 0,\n      \"fett_100g\": 100\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genaue Menge an Öl und die Art der Zubereitung des Hähnchens sind geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "ms": 2975,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Hähnchen-Gemüse-Salat\",\n  \"zutaten\": [\n    {\n      \"name\": \"Spinat\",\n      \"gramm\": 60,\n      \"kcal_100g\": 23,\n      \"eiweiss_100g\": 2.9,\n      \"kh_100g\": 3.6,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 80,\n      \"kcal_100g\": 34,\n      \"eiweiss_100g\": 2.8,\n      \"kh_100g\": 7,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Karotten\",\n      \"gramm\": 50,\n      \"kcal_100g\": 41,\n      \"eiweiss_100g\": 0.9,\n      \"kh_100g\": 9.6,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Hähnchenbrust\",\n      \"gramm\": 100,\n      \"kcal_100g\": 165,\n      \"eiweiss_100g\": 31,\n      \"kh_100g\": 0,\n      \"fett_100g\": 3.6\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge der Hähnchenbrust und eventuelles Dressing sind visuell schwer genau zu bestimmen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "ms": 2960,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Geröstetes Gemüse mit Kartoffeln\",\n  \"zutaten\": [\n    {\n      \"name\": \"Kartoffeln\",\n      \"gramm\": 150,\n      \"kcal_100g\": 77,\n      \"eiweiss_100g\": 2.0,\n      \"kh_100g\": 17.0,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Paprika\",\n      \"gramm\": 50,\n      \"kcal_100g\": 31,\n      \"eiweiss_100g\": 1.0,\n      \"kh_100g\": 6.0,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Zwiebeln\",\n      \"gramm\": 30,\n      \"kcal_100g\": 40,\n      \"eiweiss_100g\": 1.1,\n      \"kh_100g\": 9.0,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Zucchini\",\n      \"gramm\": 40,\n      \"kcal_100g\": 17,\n      \"eiweiss_100g\": 1.2,\n      \"kh_100g\": 3.1,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 10,\n      \"kcal_100g\": 884,\n      \"eiweiss_100g\": 0.0,\n      \"kh_100g\": 0.0,\n      \"fett_100g\": 100.0\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Menge des verwendeten Öls zum Rösten ist geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": false,
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "ms": 4638,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obstsalat mit Rührei\",\n  \"zutaten\": [\n    {\n      \"name\": \"Wassermelone\",\n      \"gramm\": 60,\n      \"kcal_100g\": 30,\n      \"eiweiss_100g\": 0.6,\n      \"kh_100g\": 7.5,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Ananas\",\n      \"gramm\": 50,\n      \"kcal_100g\": 50,\n      \"eiweiss_100g\": 0.5,\n      \"kh_100g\": 13,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Himbeeren\",\n      \"gramm\": 30,\n      \"kcal_100g\": 52,\n      \"eiweiss_100g\": 1.2,\n      \"kh_100g\": 5.4,\n      \"fett_100g\": 0.7\n    },\n    {\n      \"name\": \"Brombeeren\",\n      \"gramm\": 30,\n      \"kcal_100g\": 43,\n      \"eiweiss_100g\": 1.4,\n      \"kh_100g\": 5.3,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 80,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.1,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Butter\",\n      \"gramm\": 5,\n      \"kcal_100g\": 717,\n      \"eiweiss_100g\": 0.8,\n      \"kh_100g\": 0.1,\n      \"fett_100g\": 81\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die genauen Mengen der Früchte und die Menge an Fett im Ei sind schwer zu bestimmen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "ms": 4239,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück mit Rührei, Bacon und Beeren\",\n  \"zutaten\": [\n    {\n      \"name\": \"Eier\",\n      \"gramm\": 96,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.1,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 63,\n      \"kcal_100g\": 34,\n      \"eiweiss_100g\": 2.8,\n      \"kh_100g\": 6.6,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Himbeeren\",\n      \"gramm\": 49,\n      \"kcal_100g\": 52,\n      \"eiweiss_100g\": 1.2,\n      \"kh_100g\": 5.2,\n      \"fett_100g\": 0.7\n    },\n    {\n      \"name\": \"Erdbeeren\",\n      \"gramm\": 36,\n      \"kcal_100g\": 32,\n      \"eiweiss_100g\": 0.7,\n      \"kh_100g\": 7.7,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Bacon\",\n      \"gramm\": 27,\n      \"kcal_100g\": 540,\n      \"eiweiss_100g\": 37,\n      \"kh_100g\": 1.3,\n      \"fett_100g\": 42\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "ms": 2534,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück mit Süßkartoffel, Beeren, Ei und Bacon\",\n  \"zutaten\": [\n    {\n      \"name\": \"Süßkartoffel\",\n      \"gramm\": 69,\n      \"kcal_100g\": 86,\n      \"eiweiss_100g\": 1.6,\n      \"kh_100g\": 20,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 51,\n      \"kcal_100g\": 50,\n      \"eiweiss_100g\": 1,\n      \"kh_100g\": 12,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Ei\",\n      \"gramm\": 34,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.1,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Bacon\",\n      \"gramm\": 7,\n      \"kcal_100g\": 540,\n      \"eiweiss_100g\": 37,\n      \"kh_100g\": 1.3,\n      \"fett_100g\": 42\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "ms": 2594,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obst-Gemüse-Nuss-Teller\",\n  \"zutaten\": [\n    {\n      \"name\": \"Weintrauben\",\n      \"gramm\": 127,\n      \"kcal_100g\": 69,\n      \"eiweiss_100g\": 0.7,\n      \"kh_100g\": 18,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Kirschtomaten\",\n      \"gramm\": 61,\n      \"kcal_100g\": 18,\n      \"eiweiss_100g\": 0.9,\n      \"kh_100g\": 3.9,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 40,\n      \"kcal_100g\": 579,\n      \"eiweiss_100g\": 21,\n      \"kh_100g\": 22,\n      \"fett_100g\": 49\n    },\n    {\n      \"name\": \"Spinat roh\",\n      \"gramm\": 5,\n      \"kcal_100g\": 23,\n      \"eiweiss_100g\": 2.9,\n      \"kh_100g\": 3.6,\n      \"fett_100g\": 0.4\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "ms": 2881,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Apfel, Blumenkohl und Mandeln\",\n  \"zutaten\": [\n    {\n      \"name\": \"Apfel\",\n      \"gramm\": 160,\n      \"kcal_100g\": 52,\n      \"eiweiss_100g\": 0.3,\n      \"kh_100g\": 14,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Blumenkohl\",\n      \"gramm\": 97,\n      \"kcal_100g\": 25,\n      \"eiweiss_100g\": 1.9,\n      \"kh_100g\": 3,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 86,\n      \"kcal_100g\": 579,\n      \"eiweiss_100g\": 21,\n      \"kh_100g\": 20,\n      \"fett_100g\": 49\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "ms": 2458,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obst mit Mandeln\",\n  \"zutaten\": [\n    {\n      \"name\": \"Birne\",\n      \"gramm\": 201,\n      \"kcal_100g\": 57,\n      \"eiweiss_100g\": 0.4,\n      \"kh_100g\": 15,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Weintrauben\",\n      \"gramm\": 78,\n      \"kcal_100g\": 69,\n      \"eiweiss_100g\": 0.7,\n      \"kh_100g\": 18,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 61,\n      \"kcal_100g\": 579,\n      \"eiweiss_100g\": 21,\n      \"kh_100g\": 22,\n      \"fett_100g\": 49\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "ms": 4571,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Bulgur-Gemüse-Pfanne\",\n  \"zutaten\": [\n    {\n      \"name\": \"Blumenkohl\",\n      \"gramm\": 128,\n      \"kcal_100g\": 25,\n      \"eiweiss_100g\": 1.9,\n      \"kh_100g\": 3,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Bulgur\",\n      \"gramm\": 66,\n      \"kcal_100g\": 340,\n      \"eiweiss_100g\": 12,\n      \"kh_100g\": 73,\n      \"fett_100g\": 1.5\n    },\n    {\n      \"name\": \"Grünkohl\",\n      \"gramm\": 18,\n      \"kcal_100g\": 43,\n      \"eiweiss_100g\": 3.7,\n      \"kh_100g\": 5,\n      \"fett_100g\": 1.1\n    },\n    {\n      \"name\": \"Kichererbsen\",\n      \"gramm\": 9,\n      \"kcal_100g\": 164,\n      \"eiweiss_100g\": 8.9,\n      \"kh_100g\": 27,\n      \"fett_100g\": 2.6\n    },\n    {\n      \"name\": \"Pfeffer\",\n      \"gramm\": 4,\n      \"kcal_100g\": 250,\n      \"eiweiss_100g\": 10,\n      \"kh_100g\": 65,\n      \"fett_100g\": 3\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 4,\n      \"kcal_100g\": 884,\n      \"eiweiss_100g\": 0,\n      \"kh_100g\": 0,\n      \"fett_100g\": 100\n    },\n    {\n      \"name\": \"Blattsalat\",\n      \"gramm\": 30,\n      \"kcal_100g\": 23,\n      \"eiweiss_100g\": 2.5,\n      \"kh_100g\": 3.5,\n      \"fett_100g\": 0.4\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "ms": 2421,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Salamipizza mit Gemüse\",\n  \"zutaten\": [\n    {\n      \"name\": \"Salamipizza\",\n      \"gramm\": 82,\n      \"kcal_100g\": 250,\n      \"eiweiss_100g\": 11,\n      \"kh_100g\": 30,\n      \"fett_100g\": 10\n    },\n    {\n      \"name\": \"Blumenkohl\",\n      \"gramm\": 54,\n      \"kcal_100g\": 25,\n      \"eiweiss_100g\": 1.9,\n      \"kh_100g\": 3,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Kürbis\",\n      \"gramm\": 41,\n      \"kcal_100g\": 26,\n      \"eiweiss_100g\": 1,\n      \"kh_100g\": 6.5,\n      \"fett_100g\": 0.1\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "ms": 2181,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Rührei mit Brokkoli und Bacon\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 116,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.2,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 49,\n      \"kcal_100g\": 34,\n      \"eiweiss_100g\": 2.8,\n      \"kh_100g\": 6.6,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Bacon\",\n      \"gramm\": 17,\n      \"kcal_100g\": 540,\n      \"eiweiss_100g\": 37,\n      \"kh_100g\": 1.3,\n      \"fett_100g\": 42\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "ms": 3869,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Schweinefleisch mit Reis und Caesar-Salat\",\n  \"zutaten\": [\n    {\n      \"name\": \"Schweinefleisch\",\n      \"gramm\": 81,\n      \"kcal_100g\": 240,\n      \"eiweiss_100g\": 26,\n      \"kh_100g\": 0,\n      \"fett_100g\": 15\n    },\n    {\n      \"name\": \"Caesar-Salat\",\n      \"gramm\": 44,\n      \"kcal_100g\": 150,\n      \"eiweiss_100g\": 2,\n      \"kh_100g\": 4,\n      \"fett_100g\": 14\n    },\n    {\n      \"name\": \"Pak Choi\",\n      \"gramm\": 12,\n      \"kcal_100g\": 13,\n      \"eiweiss_100g\": 1.5,\n      \"kh_100g\": 2,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Reis\",\n      \"gramm\": 12,\n      \"kcal_100g\": 130,\n      \"eiweiss_100g\": 2.7,\n      \"kh_100g\": 28,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Zucker\",\n      \"gramm\": 9,\n      \"kcal_100g\": 389,\n      \"eiweiss_100g\": 0,\n      \"kh_100g\": 100,\n      \"fett_100g\": 0\n    },\n    {\n      \"name\": \"Sojasauce\",\n      \"gramm\": 5,\n      \"kcal_100g\": 53,\n      \"eiweiss_100g\": 4.9,\n      \"kh_100g\": 4.9,\n      \"fett_100g\": 0\n    },\n    {\n      \"name\": \"Knoblauch\",\n      \"gramm\": 3,\n      \"kcal_100g\": 149,\n      \"eiweiss_100g\": 6.4,\n      \"kh_100g\": 33,\n      \"fett_100g\": 0.5\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Schätzung basiert primär auf den präzisen Angaben der Notiz.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "ms": 2787,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Süßkartoffel, Eiklar, Beeren und Kartoffelpuffern\",\n  \"zutaten\": [\n    {\n      \"name\": \"Süßkartoffel\",\n      \"gramm\": 82,\n      \"kcal_100g\": 86,\n      \"eiweiss_100g\": 1.6,\n      \"kh_100g\": 20,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Eiklar\",\n      \"gramm\": 71,\n      \"kcal_100g\": 52,\n      \"eiweiss_100g\": 11,\n      \"kh_100g\": 0.7,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 61,\n      \"kcal_100g\": 50,\n      \"eiweiss_100g\": 1,\n      \"kh_100g\": 12,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Kartoffelpuffer\",\n      \"gramm\": 43,\n      \"kcal_100g\": 150,\n      \"eiweiss_100g\": 2,\n      \"kh_100g\": 18,\n      \"fett_100g\": 8\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt aus der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "ms": 3579,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Rührei, Reis und Obst\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 147,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.2,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"gebratener Reis\",\n      \"gramm\": 86,\n      \"kcal_100g\": 160,\n      \"eiweiss_100g\": 3,\n      \"kh_100g\": 30,\n      \"fett_100g\": 4\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 85,\n      \"kcal_100g\": 50,\n      \"eiweiss_100g\": 1,\n      \"kh_100g\": 12,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Ananas\",\n      \"gramm\": 80,\n      \"kcal_100g\": 50,\n      \"eiweiss_100g\": 0.5,\n      \"kh_100g\": 12,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Ofenkartoffeln\",\n      \"gramm\": 66,\n      \"kcal_100g\": 140,\n      \"eiweiss_100g\": 2,\n      \"kh_100g\": 25,\n      \"fett_100g\": 4\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 36,\n      \"kcal_100g\": 35,\n      \"eiweiss_100g\": 2.8,\n      \"kh_100g\": 4,\n      \"fett_100g\": 0.4\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "ms": 4309,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Rührei und Obst\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 91,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.2,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Ofenkartoffeln\",\n      \"gramm\": 52,\n      \"kcal_100g\": 93,\n      \"eiweiss_100g\": 2,\n      \"kh_100g\": 17,\n      \"fett_100g\": 4\n    },\n    {\n      \"name\": \"Honigmelone\",\n      \"gramm\": 52,\n      \"kcal_100g\": 34,\n      \"eiweiss_100g\": 0.8,\n      \"kh_100g\": 7.5,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 40,\n      \"kcal_100g\": 50,\n      \"eiweiss_100g\": 1,\n      \"kh_100g\": 10,\n      \"fett_100g\": 0.3\n    },\n    {\n      \"name\": \"Blattsalat\",\n      \"gramm\": 26,\n      \"kcal_100g\": 15,\n      \"eiweiss_100g\": 1.4,\n      \"kh_100g\": 2.9,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Knuspermüsli\",\n      \"gramm\": 6,\n      \"kcal_100g\": 450,\n      \"eiweiss_100g\": 8,\n      \"kh_100g\": 65,\n      \"fett_100g\": 18\n    },\n    {\n      \"name\": \"Essig-Öl-Dressing\",\n      \"gramm\": 3,\n      \"kcal_100g\": 380,\n      \"eiweiss_100g\": 0,\n      \"kh_100g\": 2,\n      \"fett_100g\": 40\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "ms": 2632,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Reispfanne mit Fisch und Mais\",\n  \"zutaten\": [\n    {\n      \"name\": \"Maiskolben\",\n      \"gramm\": 108,\n      \"kcal_100g\": 96,\n      \"eiweiss_100g\": 3.4,\n      \"kh_100g\": 19,\n      \"fett_100g\": 1.5\n    },\n    {\n      \"name\": \"Reispfanne\",\n      \"gramm\": 82,\n      \"kcal_100g\": 150,\n      \"eiweiss_100g\": 4,\n      \"kh_100g\": 25,\n      \"fett_100g\": 4\n    },\n    {\n      \"name\": \"Fisch\",\n      \"gramm\": 31,\n      \"kcal_100g\": 120,\n      \"eiweiss_100g\": 20,\n      \"kh_100g\": 0,\n      \"fett_100g\": 5\n    },\n    {\n      \"name\": \"Reis\",\n      \"gramm\": 6,\n      \"kcal_100g\": 130,\n      \"eiweiss_100g\": 2.7,\n      \"kh_100g\": 28,\n      \"fett_100g\": 0.3\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "ms": 3689,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück mit Rührei, Bacon und Chia-Joghurt\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 128,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.2,\n      \"fett_100g\": 11\n    },\n    {\n      \"name\": \"Milch\",\n      \"gramm\": 46,\n      \"kcal_100g\": 47,\n      \"eiweiss_100g\": 3.4,\n      \"kh_100g\": 4.8,\n      \"fett_100g\": 1.1\n    },\n    {\n      \"name\": \"Griechischer Joghurt\",\n      \"gramm\": 43,\n      \"kcal_100g\": 95,\n      \"eiweiss_100g\": 9,\n      \"kh_100g\": 3.5,\n      \"fett_100g\": 5.5\n    },\n    {\n      \"name\": \"Chiasamen\",\n      \"gramm\": 11,\n      \"kcal_100g\": 486,\n      \"eiweiss_100g\": 17,\n      \"kh_100g\": 42,\n      \"fett_100g\": 31\n    },\n    {\n      \"name\": \"Bacon\",\n      \"gramm\": 10,\n      \"kcal_100g\": 540,\n      \"eiweiss_100g\": 37,\n      \"kh_100g\": 1.3,\n      \"fett_100g\": 42\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "ms": 2476,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Hähnchensalat mit Tomaten und Oliven\",\n  \"zutaten\": [\n    {\n      \"name\": \"gegrilltes Hähnchen\",\n      \"gramm\": 135,\n      \"kcal_100g\": 165,\n      \"eiweiss_100g\": 31,\n      \"kh_100g\": 0,\n      \"fett_100g\": 4\n    },\n    {\n      \"name\": \"Kirschtomaten\",\n      \"gramm\": 48,\n      \"kcal_100g\": 18,\n      \"eiweiss_100g\": 0.9,\n      \"kh_100g\": 3.9,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Oliven\",\n      \"gramm\": 35,\n      \"kcal_100g\": 115,\n      \"eiweiss_100g\": 0.8,\n      \"kh_100g\": 0.6,\n      \"fett_100g\": 11\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "ms": 4025,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Hähnchen-Gemüse-Salat\",\n  \"zutaten\": [\n    {\n      \"name\": \"Hähnchen\",\n      \"gramm\": 205,\n      \"kcal_100g\": 165,\n      \"eiweiss_100g\": 31,\n      \"kh_100g\": 0,\n      \"fett_100g\": 3.6\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 52,\n      \"kcal_100g\": 34,\n      \"eiweiss_100g\": 2.8,\n      \"kh_100g\": 7,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Karotten\",\n      \"gramm\": 47,\n      \"kcal_100g\": 41,\n      \"eiweiss_100g\": 0.9,\n      \"kh_100g\": 9.6,\n      \"fett_100g\": 0.2\n    },\n    {\n      \"name\": \"Spinat roh\",\n      \"gramm\": 20,\n      \"kcal_100g\": 23,\n      \"eiweiss_100g\": 2.9,\n      \"kh_100g\": 3.6,\n      \"fett_100g\": 0.4\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "ms": 2828,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Kartoffel-Quinoa-Pfanne mit Gemüse\",\n  \"zutaten\": [\n    {\n      \"name\": \"Ofenkartoffeln\",\n      \"gramm\": 156,\n      \"kcal_100g\": 90,\n      \"eiweiss_100g\": 2.0,\n      \"kh_100g\": 17.0,\n      \"fett_100g\": 0.4\n    },\n    {\n      \"name\": \"Quinoa\",\n      \"gramm\": 85,\n      \"kcal_100g\": 120,\n      \"eiweiss_100g\": 4.4,\n      \"kh_100g\": 21.3,\n      \"fett_100g\": 1.9\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 3,\n      \"kcal_100g\": 884,\n      \"eiweiss_100g\": 0.0,\n      \"kh_100g\": 0.0,\n      \"fett_100g\": 100.0\n    },\n    {\n      \"name\": \"Gemüse\",\n      \"gramm\": 50,\n      \"kcal_100g\": 35,\n      \"eiweiss_100g\": 1.0,\n      \"kh_100g\": 6.0,\n      \"fett_100g\": 0.2\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen für Kartoffeln, Quinoa und Öl wurden exakt aus der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto",
+  "format": "je100",
+  "notiz": true,
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "ms": 3797,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller mit Obst, Süßkartoffel und Rührei\",\n  \"zutaten\": [\n    {\n      \"name\": \"Ananas\",\n      \"gramm\": 145,\n      \"kcal_100g\": 50,\n      \"eiweiss_100g\": 0.5,\n      \"kh_100g\": 12,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Wassermelone\",\n      \"gramm\": 139,\n      \"kcal_100g\": 30,\n      \"eiweiss_100g\": 0.6,\n      \"kh_100g\": 7.5,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 133,\n      \"kcal_100g\": 50,\n      \"eiweiss_100g\": 1,\n      \"kh_100g\": 10,\n      \"fett_100g\": 0.5\n    },\n    {\n      \"name\": \"Süßkartoffel\",\n      \"gramm\": 74,\n      \"kcal_100g\": 86,\n      \"eiweiss_100g\": 1.6,\n      \"kh_100g\": 20,\n      \"fett_100g\": 0.1\n    },\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 65,\n      \"kcal_100g\": 155,\n      \"eiweiss_100g\": 13,\n      \"kh_100g\": 1.1,\n      \"fett_100g\": 11\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"Die Mengen wurden exakt gemäß der Notiz übernommen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "ms": 4992,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück\",\n  \"zutaten\": [\n    {\"name\": \"Eier\", \"gramm\": 150, \"kcal\": 143, \"eiweiss\": 13, \"kh\": 1, \"fett\": 10},\n    {\"name\": \"Speck\", \"gramm\": 50, \"kcal\": 280, \"eiweiss\": 18, \"kh\": 0, \"fett\": 24},\n    {\"name\": \"Brokkoli\", \"gramm\": 100, \"kcal\": 34, \"eiweiss\": 2.8, \"kh\": 7, \"fett\": 0.4},\n    {\"name\": \"Tomaten\", \"gramm\": 100, \"kcal\": 18, \"eiweiss\": 0.9, \"kh\": 3.9, \"fett\": 0.2},\n    {\"name\": \"Erdbeeren\", \"gramm\": 100, \"kcal\": 33, \"eiweiss\": 0.7, \"kh\": 8, \"fett\": 0.3}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Mengen sind geschätzt.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "ms": 5372,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller\",\n  \"zutaten\": [\n    {\"name\": \"Speck\", \"gramm\": 30, \"kcal\": 180, \"eiweiss\": 11, \"kh\": 0, \"fett\": 15},\n    {\"name\": \"Kartoffeln\", \"gramm\": 100, \"kcal\": 77, \"eiweiss\": 2, \"kh\": 17, \"fett\": 0.1},\n    {\"name\": \"Brombeeren\", \"gramm\": 50, \"kcal\": 25, \"eiweiss\": 1, \"kh\": 5, \"fett\": 0.5},\n    {\"name\": \"Erdbeeren\", \"gramm\": 50, \"kcal\": 16, \"eiweiss\": 0.5, \"kh\": 4, \"fett\": 0.2},\n    {\"name\": \"Eier\", \"gramm\": 100, \"kcal\": 143, \"eiweiss\": 13, \"kh\": 1, \"fett\": 10}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Mengen sind geschätzt, da keine genauen Angaben vorliegen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "ms": 4947,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Gemüse und Nüsse\",\n  \"zutaten\": [\n    {\n      \"name\": \"Kirschtomaten\",\n      \"gramm\": 100,\n      \"kcal\": 18,\n      \"eiweiss\": 1,\n      \"kh\": 3,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Rucola\",\n      \"gramm\": 30,\n      \"kcal\": 6,\n      \"eiweiss\": 0.5,\n      \"kh\": 0.5,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Traubentomaten\",\n      \"gramm\": 100,\n      \"kcal\": 31,\n      \"eiweiss\": 1,\n      \"kh\": 6,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Erdnüsse\",\n      \"gramm\": 50,\n      \"kcal\": 275,\n      \"eiweiss\": 9,\n      \"kh\": 9,\n      \"fett\": 22\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Mengen sind geschätzt, da keine genauen Angaben vorliegen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "ms": 3454,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obst und Nüsse\",\n  \"zutaten\": [\n    {\"name\": \"Apfel\", \"gramm\": 180, \"kcal\": 80, \"eiweiss\": 0.5, \"kh\": 21, \"fett\": 0.3},\n    {\"name\": \"Mandeln\", \"gramm\": 60, \"kcal\": 340, \"eiweiss\": 12, \"kh\": 9, \"fett\": 30},\n    {\"name\": \"Blumenkohl roh\", \"gramm\": 100, \"kcal\": 25, \"eiweiss\": 2, \"kh\": 5, \"fett\": 0.3}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "ms": 3480,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obst und Nüsse\",\n  \"zutaten\": [\n    {\"name\": \"Apfel\", \"gramm\": 180, \"kcal\": 85, \"eiweiss\": 0.5, \"kh\": 22, \"fett\": 0.3},\n    {\"name\": \"Weintrauben\", \"gramm\": 100, \"kcal\": 67, \"eiweiss\": 0.6, \"kh\": 17, \"fett\": 0.2},\n    {\"name\": \"Erdnüsse\", \"gramm\": 80, \"kcal\": 460, \"eiweiss\": 20, \"kh\": 16, \"fett\": 38}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "ms": 7917,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Gemüsepfanne mit Couscous\",\n  \"zutaten\": [\n    {\"name\": \"Blumenkohl\", \"gramm\": 100, \"kcal\": 31, \"eiweiss\": 2.5, \"kh\": 6, \"fett\": 0.3},\n    {\"name\": \"Couscous\", \"gramm\": 150, \"kcal\": 170, \"eiweiss\": 6, \"kh\": 36, \"fett\": 0.5},\n    {\"name\": \"Zucchini\", \"gramm\": 70, \"kcal\": 17, \"eiweiss\": 1.5, \"kh\": 3, \"fett\": 0.3},\n    {\"name\": \"Aubergine\", \"gramm\": 50, \"kcal\": 12, \"eiweiss\": 0.6, \"kh\": 2.5, \"fett\": 0.1},\n    {\"name\": \"Rucola\", \"gramm\": 50, \"kcal\": 10, \"eiweiss\": 1, \"kh\": 1, \"fett\": 0.5},\n    {\"name\": \"Olivenöl\", \"gramm\": 10, \"kcal\": 90, \"eiweiss\": 0, \"kh\": 0, \"fett\": 10},\n    {\"name\": \"Salz\", \"gramm\": 1, \"kcal\": 0, \"eiweiss\": 0, \"kh\": 0, \"fett\": 0},\n    {\"name\": \"Pfeffer\", \"gramm\": 0.5, \"kcal\": 0, \"eiweiss\": 0, \"kh\": 0, \"fett\": 0}\n  ],\n  \"sicher\": \"niedrig\",\n  \"hinweis\": \"Die Mengen sind geschätzt, da keine genauen Angaben vorliegen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "ms": 3830,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Pizza mit Beilagen\",\n  \"zutaten\": [\n    {\"name\": \"Pizza\", \"gramm\": 100, \"kcal\": 280, \"eiweiss\": 11, \"kh\": 30, \"fett\": 12},\n    {\"name\": \"Kartoffel\", \"gramm\": 50, \"kcal\": 77, \"eiweiss\": 2, \"kh\": 17, \"fett\": 0.1},\n    {\"name\": \"Blumenkohl roh\", \"gramm\": 50, \"kcal\": 15, \"eiweiss\": 1, \"kh\": 3, \"fett\": 0.3}\n  ],\n  \"sicher\": \"niedrig\",\n  \"hinweis\": \"Die Mengen sind geschätzt, da keine genauen Angaben vorhanden sind.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "ms": 4030,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Brot, Brokkoli, Rührei\",\n  \"zutaten\": [\n    {\"name\": \"Brot\", \"gramm\": 50, \"kcal\": 120, \"eiweiss\": 4, \"kh\": 20, \"fett\": 2},\n    {\"name\": \"Brokkoli\", \"gramm\": 100, \"kcal\": 35, \"eiweiss\": 3, \"kh\": 7, \"fett\": 0},\n    {\"name\": \"Rührei\", \"gramm\": 100, \"kcal\": 180, \"eiweiss\": 13, \"kh\": 1, \"fett\": 14},\n    {\"name\": \"Bacon\", \"gramm\": 30, \"kcal\": 180, \"eiweiss\": 11, \"kh\": 0, \"fett\": 15}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "ms": 8647,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Rindfleisch mit Gemüse und Kartoffeln\",\n  \"zutaten\": [\n    {\"name\": \"Rindfleisch\", \"gramm\": 150, \"kcal\": 250, \"eiweiss\": 26, \"kh\": 0, \"fett\": 16},\n    {\"name\": \"Kartoffeln\", \"gramm\": 100, \"kcal\": 77, \"eiweiss\": 2, \"kh\": 17, \"fett\": 0.1},\n    {\"name\": \"Kohlrabi\", \"gramm\": 50, \"kcal\": 19, \"eiweiss\": 1, \"kh\": 4, \"fett\": 0.1},\n    {\"name\": \"Käse\", \"gramm\": 30, \"kcal\": 120, \"eiweiss\": 7, \"kh\": 1, \"fett\": 10},\n    {\"name\": \"Butter\", \"gramm\": 10, \"kcal\": 75, \"eiweiss\": 0, \"kh\": 0, \"fett\": 8},\n    {\"name\": \"Zwiebeln\", \"gramm\": 20, \"kcal\": 16, \"eiweiss\": 0, \"kh\": 4, \"fett\": 0},\n    {\"name\": \"Karotten\", \"gramm\": 30, \"kcal\": 12, \"eiweiss\": 0, \"kh\": 3, \"fett\": 0},\n    {\"name\": \"Zucchini\", \"gramm\": 30, \"kcal\": 7, \"eiweiss\": 0, \"kh\": 1, \"fett\": 0},\n    {\"name\": \"Salz\", \"gramm\": 1, \"kcal\": 0, \"eiweiss\": 0, \"kh\": 0, \"fett\": 0},\n    {\"name\": \"Pfeffer\", \"gramm\": 1, \"kcal\": 0, \"eiweiss\": 0, \"kh\": 0, \"fett\": 0}\n  ],\n  \"sicher\": \"niedrig\",\n  \"hinweis\": \"Die genaue Menge der Zutaten ist schwer zu schätzen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "ms": 6473,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obst- und Quarkspeise\",\n  \"zutaten\": [\n    {\"name\": \"Quark\", \"gramm\": 150, \"kcal\": 135, \"eiweiss\": 14, \"kh\": 8, \"fett\": 5},\n    {\"name\": \"Kokosraspel\", \"gramm\": 10, \"kcal\": 50, \"eiweiss\": 1, \"kh\": 3, \"fett\": 4},\n    {\"name\": \"Himbeeren\", \"gramm\": 50, \"kcal\": 25, \"eiweiss\": 1, \"kh\": 6, \"fett\": 0.5},\n    {\"name\": \"Brombeeren\", \"gramm\": 30, \"kcal\": 20, \"eiweiss\": 1, \"kh\": 5, \"fett\": 0.5},\n    {\"name\": \"Bananen\", \"gramm\": 100, \"kcal\": 89, \"eiweiss\": 1, \"kh\": 23, \"fett\": 0.3},\n    {\"name\": \"Kürbis\", \"gramm\": 100, \"kcal\": 26, \"eiweiss\": 1, \"kh\": 6, \"fett\": 0.1}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Mengen sind geschätzt, da keine genauen Angaben vorhanden sind.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "ms": 6807,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Gemüsepfanne mit Reis und Ei\",\n  \"zutaten\": [\n    {\"name\": \"Reis\", \"gramm\": 150, \"kcal\": 160, \"eiweiss\": 3, \"kh\": 35, \"fett\": 1},\n    {\"name\": \"Ei\", \"gramm\": 100, \"kcal\": 143, \"eiweiss\": 13, \"kh\": 1, \"fett\": 10},\n    {\"name\": \"Brokkoli\", \"gramm\": 100, \"kcal\": 34, \"eiweiss\": 3, \"kh\": 7, \"fett\": 0},\n    {\"name\": \"Paprika\", \"gramm\": 50, \"kcal\": 12, \"eiweiss\": 0, \"kh\": 3, \"fett\": 0},\n    {\"name\": \"Käse\", \"gramm\": 30, \"kcal\": 120, \"eiweiss\": 7, \"kh\": 1, \"fett\": 9},\n    {\"name\": \"Kartoffeln\", \"gramm\": 100, \"kcal\": 77, \"eiweiss\": 2, \"kh\": 17, \"fett\": 0},\n    {\"name\": \"Butter\", \"gramm\": 10, \"kcal\": 75, \"eiweiss\": 0, \"kh\": 0, \"fett\": 8}\n  ],\n  \"sicher\": \"niedrig\",\n  \"hinweis\": \"Die Mengen sind geschätzt, da keine genauen Angaben vorhanden sind.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "ms": 5245,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller\",\n  \"zutaten\": [\n    {\"name\": \"Rührei\", \"gramm\": 150, \"kcal\": 200, \"eiweiss\": 14, \"kh\": 2, \"fett\": 16},\n    {\"name\": \"Melone\", \"gramm\": 100, \"kcal\": 30, \"eiweiss\": 0.5, \"kh\": 7, \"fett\": 0.1},\n    {\"name\": \"Erdbeeren\", \"gramm\": 50, \"kcal\": 16, \"eiweiss\": 0.3, \"kh\": 4, \"fett\": 0.1},\n    {\"name\": \"Spinat\", \"gramm\": 50, \"kcal\": 12, \"eiweiss\": 1, \"kh\": 1, \"fett\": 0.1},\n    {\"name\": \"Kartoffel\", \"gramm\": 100, \"kcal\": 77, \"eiweiss\": 2, \"kh\": 17, \"fett\": 0.1}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Mengen sind Schätzungen, da keine genauen Angaben vorhanden sind.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "ms": 7447,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Fisch mit Gemüse und Mais\",\n  \"zutaten\": [\n    {\"name\": \"Fisch\", \"gramm\": 150, \"kcal\": 200, \"eiweiss\": 30, \"kh\": 0, \"fett\": 8},\n    {\"name\": \"Bulgur\", \"gramm\": 100, \"kcal\": 150, \"eiweiss\": 6, \"kh\": 30, \"fett\": 1},\n    {\"name\": \"Karotten\", \"gramm\": 50, \"kcal\": 25, \"eiweiss\": 1, \"kh\": 6, \"fett\": 0.1},\n    {\"name\": \"Paprika\", \"gramm\": 30, \"kcal\": 12, \"eiweiss\": 0.5, \"kh\": 3, \"fett\": 0.3},\n    {\"name\": \"Zwiebeln\", \"gramm\": 20, \"kcal\": 16, \"eiweiss\": 0.5, \"kh\": 4, \"fett\": 0.1},\n    {\"name\": \"Knoblauch\", \"gramm\": 5, \"kcal\": 5, \"eiweiss\": 0.2, \"kh\": 1, \"fett\": 0.1},\n    {\"name\": \"Mais\", \"gramm\": 100, \"kcal\": 100, \"eiweiss\": 3, \"kh\": 22, \"fett\": 1},\n    {\"name\": \"Olivenöl\", \"gramm\": 10, \"kcal\": 90, \"eiweiss\": 0, \"kh\": 0, \"fett\": 10}\n  ],\n  \"sicher\": \"niedrig\",\n  \"hinweis\": \"Die Mengen sind geschätzt, da keine genauen Angaben vorhanden sind.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "ms": 3676,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Rührei mit Speck und Chiasamenbrot\",\n  \"zutaten\": [\n    {\"name\": \"Rührei\", \"gramm\": 150, \"kcal\": 180, \"eiweiss\": 13, \"kh\": 2, \"fett\": 13},\n    {\"name\": \"Speck\", \"gramm\": 20, \"kcal\": 110, \"eiweiss\": 8, \"kh\": 0, \"fett\": 9},\n    {\"name\": \"Chiasamenbrot\", \"gramm\": 50, \"kcal\": 120, \"eiweiss\": 4, \"kh\": 20, \"fett\": 2}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "ms": 5440,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Hühnchenpfanne\",\n  \"zutaten\": [\n    {\"name\": \"Hühnchenbrust\", \"gramm\": 200, \"kcal\": 165, \"eiweiss\": 31, \"kh\": 0, \"fett\": 3.6},\n    {\"name\": \"Tomaten\", \"gramm\": 100, \"kcal\": 18, \"eiweiss\": 0.9, \"kh\": 3.4, \"fett\": 0.2},\n    {\"name\": \"Oliven\", \"gramm\": 50, \"kcal\": 115, \"eiweiss\": 0.6, \"kh\": 3.1, \"fett\": 11.9},\n    {\"name\": \"Zwiebeln\", \"gramm\": 50, \"kcal\": 20, \"eiweiss\": 0.9, \"kh\": 4.7, \"fett\": 0.1},\n    {\"name\": \"Paprika\", \"gramm\": 50, \"kcal\": 25, \"eiweiss\": 1, \"kh\": 5, \"fett\": 0.3}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Mengen sind geschätzt, da keine genauen Angaben vorhanden sind.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "ms": 4420,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Gemüsesalat\",\n  \"zutaten\": [\n    {\"name\": \"Brokkoli\", \"gramm\": 100, \"kcal\": 34, \"eiweiss\": 2.8, \"kh\": 7, \"fett\": 0.4},\n    {\"name\": \"Karotten\", \"gramm\": 100, \"kcal\": 41, \"eiweiss\": 1.2, \"kh\": 9.6, \"fett\": 0.2},\n    {\"name\": \"Hühnchenbrust\", \"gramm\": 100, \"kcal\": 165, \"eiweiss\": 31, \"kh\": 0, \"fett\": 3.6},\n    {\"name\": \"Rucola\", \"gramm\": 50, \"kcal\": 11, \"eiweiss\": 1.3, \"kh\": 1.1, \"fett\": 0.3}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Die Mengen sind geschätzt, da keine genauen Angaben vorhanden sind.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "ms": 10781,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Gemüsepfanne mit Brot\",\n  \"zutaten\": [\n    {\n      \"name\": \"Paprika\",\n      \"gramm\": 50,\n      \"kcal\": 12,\n      \"eiweiss\": 0.5,\n      \"kh\": 3,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Zwiebel\",\n      \"gramm\": 30,\n      \"kcal\": 12,\n      \"eiweiss\": 0.5,\n      \"kh\": 3,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Zucchini\",\n      \"gramm\": 40,\n      \"kcal\": 7,\n      \"eiweiss\": 0.5,\n      \"kh\": 1.5,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Tomate\",\n      \"gramm\": 30,\n      \"kcal\": 5,\n      \"eiweiss\": 0.3,\n      \"kh\": 1,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Pilze roh\",\n      \"gramm\": 40,\n      \"kcal\": 7,\n      \"eiweiss\": 1,\n      \"kh\": 1,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Brot\",\n      \"gramm\": 100,\n      \"kcal\": 250,\n      \"eiweiss\": 9,\n      \"kh\": 45,\n      \"fett\": 3\n    },\n    {\n      \"name\": \"Olivenöl\",\n      \"gramm\": 10,\n      \"kcal\": 90,\n      \"eiweiss\": 0,\n      \"kh\": 0,\n      \"fett\": 10\n    },\n    {\n      \"name\": \"Knoblauch\",\n      \"gramm\": 5,\n      \"kcal\": 2,\n      \"eiweiss\": 0.1,\n      \"kh\": 0.5,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Parmesan\",\n      \"gramm\": 10,\n      \"kcal\": 40,\n      \"eiweiss\": 4,\n      \"kh\": 0.5,\n      \"fett\": 3\n    },\n    {\n      \"name\": \"Hühnchenbrust roh\",\n      \"gramm\": 100,\n      \"kcal\": 165,\n      \"eiweiss\": 31,\n      \"kh\": 0,\n      \"fett\": 3.6\n    }\n  ],\n  \"sicher\": \"niedrig\",\n  \"hinweis\": \"Die Mengen sind geschätzt, da keine genauen Angaben vorliegen.\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": false,
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "ms": 6532,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksbowl\",\n  \"zutaten\": [\n    {\"name\": \"Ananas\", \"gramm\": 80, \"kcal\": 40, \"eiweiss\": 0.5, \"kh\": 11, \"fett\": 0.1},\n    {\"name\": \"Erdbeeren\", \"gramm\": 80, \"kcal\": 33, \"eiweiss\": 0.7, \"kh\": 8, \"fett\": 0.3},\n    {\"name\": \"Himbeeren\", \"gramm\": 40, \"kcal\": 20, \"eiweiss\": 0.7, \"kh\": 5, \"fett\": 0.2},\n    {\"name\": \"Blaubeeren\", \"gramm\": 40, \"kcal\": 25, \"eiweiss\": 0.5, \"kh\": 6, \"fett\": 0.2},\n    {\"name\": \"Kokosraspeln\", \"gramm\": 10, \"kcal\": 50, \"eiweiss\": 1, \"kh\": 3, \"fett\": 4},\n    {\"name\": \"Ei\", \"gramm\": 100, \"kcal\": 140, \"eiweiss\": 13, \"kh\": 1, \"fett\": 9},\n    {\"name\": \"Aprikose\", \"gramm\": 60, \"kcal\": 25, \"eiweiss\": 0.5, \"kh\": 6, \"fett\": 0.1}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "ms": 5555,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller\",\n  \"zutaten\": [\n    {\"name\": \"Eier\", \"gramm\": 96, \"kcal\": 144, \"eiweiss\": 13, \"kh\": 1.2, \"fett\": 9.5},\n    {\"name\": \"Brokkoli\", \"gramm\": 63, \"kcal\": 15, \"eiweiss\": 2, \"kh\": 3, \"fett\": 0.1},\n    {\"name\": \"Himbeeren\", \"gramm\": 49, \"kcal\": 22, \"eiweiss\": 1, \"kh\": 5, \"fett\": 0.5},\n    {\"name\": \"Erdbeeren\", \"gramm\": 36, \"kcal\": 16, \"eiweiss\": 0.5, \"kh\": 4, \"fett\": 0.2},\n    {\"name\": \"Bacon\", \"gramm\": 27, \"kcal\": 120, \"eiweiss\": 7, \"kh\": 0.6, \"fett\": 10}\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "ms": 3957,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück\",\n  \"zutaten\": [\n    {\"name\": \"Süßkartoffel\", \"gramm\": 69, \"kcal\": 60, \"eiweiss\": 1, \"kh\": 14, \"fett\": 0.1},\n    {\"name\": \"Beeren\", \"gramm\": 51, \"kcal\": 25, \"eiweiss\": 0, \"kh\": 6, \"fett\": 0.3},\n    {\"name\": \"Eier\", \"gramm\": 34, \"kcal\": 60, \"eiweiss\": 6, \"kh\": 0, \"fett\": 4},\n    {\"name\": \"Bacon\", \"gramm\": 7, \"kcal\": 45, \"eiweiss\": 3, \"kh\": 0, \"fett\": 3}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "ms": 5017,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obst- und Nusssnack\",\n  \"zutaten\": [\n    {\n      \"name\": \"Weintrauben\",\n      \"gramm\": 127,\n      \"kcal\": 94,\n      \"eiweiss\": 1,\n      \"kh\": 24,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Kirschtomaten\",\n      \"gramm\": 61,\n      \"kcal\": 10,\n      \"eiweiss\": 0.5,\n      \"kh\": 2,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 40,\n      \"kcal\": 240,\n      \"eiweiss\": 7,\n      \"kh\": 6,\n      \"fett\": 22\n    },\n    {\n      \"name\": \"Spinat roh\",\n      \"gramm\": 5,\n      \"kcal\": 2,\n      \"eiweiss\": 0.2,\n      \"kh\": 0.3,\n      \"fett\": 0.1\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "ms": 3891,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obst und Nüsse\",\n  \"zutaten\": [\n    {\n      \"name\": \"Apfel\",\n      \"gramm\": 160,\n      \"kcal\": 64,\n      \"eiweiss\": 0.5,\n      \"kh\": 17,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Blumenkohl roh\",\n      \"gramm\": 97,\n      \"kcal\": 34,\n      \"eiweiss\": 2.6,\n      \"kh\": 7.2,\n      \"fett\": 0.3\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 86,\n      \"kcal\": 498,\n      \"eiweiss\": 16,\n      \"kh\": 22,\n      \"fett\": 42\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "ms": 3875,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Obst und Nüsse\",\n  \"zutaten\": [\n    {\n      \"name\": \"Birne\",\n      \"gramm\": 201,\n      \"kcal\": 84,\n      \"eiweiss\": 0.8,\n      \"kh\": 22,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Weintrauben\",\n      \"gramm\": 78,\n      \"kcal\": 70,\n      \"eiweiss\": 0.8,\n      \"kh\": 18,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Mandeln\",\n      \"gramm\": 61,\n      \"kcal\": 350,\n      \"eiweiss\": 10,\n      \"kh\": 10,\n      \"fett\": 30\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "ms": 5434,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Gemüse-Bulgur-Bowl\",\n  \"zutaten\": [\n    {\"name\": \"Blumenkohl\", \"gramm\": 128, \"kcal\": 51, \"eiweiss\": 3, \"kh\": 10, \"fett\": 0.5},\n    {\"name\": \"Bulgur\", \"gramm\": 66, \"kcal\": 97, \"eiweiss\": 3, \"kh\": 20, \"fett\": 0.5},\n    {\"name\": \"Grünkohl roh\", \"gramm\": 18, \"kcal\": 10, \"eiweiss\": 1, \"kh\": 1, \"fett\": 0.5},\n    {\"name\": \"Kichererbsen\", \"gramm\": 9, \"kcal\": 5, \"eiweiss\": 0, \"kh\": 1, \"fett\": 0},\n    {\"name\": \"Pfeffer\", \"gramm\": 4, \"kcal\": 2, \"eiweiss\": 0, \"kh\": 1, \"fett\": 0},\n    {\"name\": \"Olivenöl\", \"gramm\": 4, \"kcal\": 36, \"eiweiss\": 0, \"kh\": 0, \"fett\": 4}\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "ms": 3955,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Pizza mit Gemüse\",\n  \"zutaten\": [\n    {\n      \"name\": \"Salamipizza\",\n      \"gramm\": 82,\n      \"kcal\": 230,\n      \"eiweiss\": 10,\n      \"kh\": 20,\n      \"fett\": 13\n    },\n    {\n      \"name\": \"Blumenkohl roh\",\n      \"gramm\": 54,\n      \"kcal\": 12,\n      \"eiweiss\": 1,\n      \"kh\": 2,\n      \"fett\": 0\n    },\n    {\n      \"name\": \"Kürbis roh\",\n      \"gramm\": 41,\n      \"kcal\": 17,\n      \"eiweiss\": 0,\n      \"kh\": 4,\n      \"fett\": 0\n    }\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "ms": 4103,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Rührei mit Brokkoli und Bacon\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 116,\n      \"kcal\": 200,\n      \"eiweiss\": 13,\n      \"kh\": 2,\n      \"fett\": 16\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 49,\n      \"kcal\": 15,\n      \"eiweiss\": 2,\n      \"kh\": 3,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Bacon\",\n      \"gramm\": 17,\n      \"kcal\": 100,\n      \"eiweiss\": 7,\n      \"kh\": 0,\n      \"fett\": 9\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "ms": 6201,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Schweinefleisch mit Beilagen\",\n  \"zutaten\": [\n    {\"name\": \"Schweinefleisch\", \"gramm\": 81, \"kcal\": 160, \"eiweiss\": 21, \"kh\": 0, \"fett\": 9},\n    {\"name\": \"Caesar-Salat\", \"gramm\": 44, \"kcal\": 40, \"eiweiss\": 1, \"kh\": 2, \"fett\": 3},\n    {\"name\": \"Pak Choi\", \"gramm\": 12, \"kcal\": 5, \"eiweiss\": 0, \"kh\": 1, \"fett\": 0},\n    {\"name\": \"Reis\", \"gramm\": 12, \"kcal\": 14, \"eiweiss\": 0, \"kh\": 3, \"fett\": 0},\n    {\"name\": \"Zucker\", \"gramm\": 9, \"kcal\": 36, \"eiweiss\": 0, \"kh\": 9, \"fett\": 0},\n    {\"name\": \"Sojasauce\", \"gramm\": 5, \"kcal\": 3, \"eiweiss\": 0, \"kh\": 0, \"fett\": 0},\n    {\"name\": \"Knoblauch\", \"gramm\": 3, \"kcal\": 1, \"eiweiss\": 0, \"kh\": 0, \"fett\": 0}\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "ms": 4233,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück\",\n  \"zutaten\": [\n    {\"name\": \"Süßkartoffel\", \"gramm\": 82, \"kcal\": 39, \"eiweiss\": 0.7, \"kh\": 9, \"fett\": 0.1},\n    {\"name\": \"Eiklar\", \"gramm\": 71, \"kcal\": 17, \"eiweiss\": 4, \"kh\": 0.2, \"fett\": 0},\n    {\"name\": \"Beeren\", \"gramm\": 61, \"kcal\": 25, \"eiweiss\": 0.5, \"kh\": 6, \"fett\": 0.2},\n    {\"name\": \"Kartoffelpuffer\", \"gramm\": 43, \"kcal\": 110, \"eiweiss\": 2, \"kh\": 15, \"fett\": 3}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "ms": 7038,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Gemüse mit Rührei und Reis\",\n  \"zutaten\": [\n    {\n      \"name\": \"Rührei\",\n      \"gramm\": 147,\n      \"kcal\": 180,\n      \"eiweiss\": 14,\n      \"kh\": 1,\n      \"fett\": 13\n    },\n    {\n      \"name\": \"gebratener Reis\",\n      \"gramm\": 86,\n      \"kcal\": 140,\n      \"eiweiss\": 3,\n      \"kh\": 25,\n      \"fett\": 2\n    },\n    {\n      \"name\": \"Beeren\",\n      \"gramm\": 85,\n      \"kcal\": 40,\n      \"eiweiss\": 1,\n      \"kh\": 10,\n      \"fett\": 0.2\n    },\n    {\n      \"name\": \"Ananas\",\n      \"gramm\": 80,\n      \"kcal\": 40,\n      \"eiweiss\": 0.5,\n      \"kh\": 11,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Ofenkartoffeln\",\n      \"gramm\": 66,\n      \"kcal\": 70,\n      \"eiweiss\": 2,\n      \"kh\": 16,\n      \"fett\": 0.1\n    },\n    {\n      \"name\": \"Brokkoli\",\n      \"gramm\": 36,\n      \"kcal\": 15,\n      \"eiweiss\": 2,\n      \"kh\": 3,\n      \"fett\": 0.1\n    }\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "ms": 8193,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstücksteller\",\n  \"zutaten\": [\n    {\"name\": \"Rührei\", \"gramm\": 91, \"kcal\": 130, \"eiweiss\": 11, \"kh\": 1, \"fett\": 9},\n    {\"name\": \"Ofenkartoffeln\", \"gramm\": 52, \"kcal\": 75, \"eiweiss\": 2, \"kh\": 16, \"fett\": 0.3},\n    {\"name\": \"Honigmelone\", \"gramm\": 52, \"kcal\": 20, \"eiweiss\": 0.5, \"kh\": 5, \"fett\": 0.1},\n    {\"name\": \"Beeren\", \"gramm\": 37, \"kcal\": 18, \"eiweiss\": 0.5, \"kh\": 4, \"fett\": 0.2},\n    {\"name\": \"Blattsalat\", \"gramm\": 26, \"kcal\": 6, \"eiweiss\": 0.5, \"kh\": 1, \"fett\": 0.1},\n    {\"name\": \"Knuspermüsli\", \"gramm\": 6, \"kcal\": 25, \"eiweiss\": 1, \"kh\": 4, \"fett\": 0.5},\n    {\"name\": \"Himbeeren\", \"gramm\": 3, \"kcal\": 1, \"eiweiss\": 0.1, \"kh\": 0.3, \"fett\": 0.05},\n    {\"name\": \"Essig-Öl-Dressing\", \"gramm\": 3, \"kcal\": 27, \"eiweiss\": 0, \"kh\": 0, \"fett\": 3},\n    {\"name\": \"Brombeeren\", \"gramm\": 3, \"kcal\": 1, \"eiweiss\": 0.1, \"kh\": 0.3, \"fett\": 0.05}\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "ms": 4201,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Reispfanne mit Fisch und Mais\",\n  \"zutaten\": [\n    {\"name\": \"Maiskolben\", \"gramm\": 108, \"kcal\": 90, \"eiweiss\": 2, \"kh\": 20, \"fett\": 1},\n    {\"name\": \"Reispfanne\", \"gramm\": 82, \"kcal\": 180, \"eiweiss\": 8, \"kh\": 25, \"fett\": 5},\n    {\"name\": \"Fisch\", \"gramm\": 31, \"kcal\": 80, \"eiweiss\": 16, \"kh\": 0, \"fett\": 1},\n    {\"name\": \"Reis\", \"gramm\": 6, \"kcal\": 25, \"eiweiss\": 0, \"kh\": 6, \"fett\": 0}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "ms": 4709,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Frühstück\",\n  \"zutaten\": [\n    {\"name\": \"Rührei\", \"gramm\": 128, \"kcal\": 200, \"eiweiss\": 14, \"kh\": 1, \"fett\": 16},\n    {\"name\": \"Milch\", \"gramm\": 46, \"kcal\": 27, \"eiweiss\": 2, \"kh\": 3, \"fett\": 1},\n    {\"name\": \"Griechischer Joghurt\", \"gramm\": 43, \"kcal\": 59, \"eiweiss\": 5, \"kh\": 9, \"fett\": 0},\n    {\"name\": \"Chiasamen\", \"gramm\": 11, \"kcal\": 60, \"eiweiss\": 2, \"kh\": 5, \"fett\": 3},\n    {\"name\": \"Bacon\", \"gramm\": 10, \"kcal\": 54, \"eiweiss\": 3, \"kh\": 0, \"fett\": 5}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "ms": 3955,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Hähnchenpfanne\",\n  \"zutaten\": [\n    {\"name\": \"Hähnchenbrust\", \"gramm\": 135, \"kcal\": 165, \"eiweiss\": 31, \"kh\": 0, \"fett\": 3.5},\n    {\"name\": \"Kirschtomaten\", \"gramm\": 48, \"kcal\": 9, \"eiweiss\": 0.5, \"kh\": 1.5, \"fett\": 0.2},\n    {\"name\": \"Oliven\", \"gramm\": 35, \"kcal\": 45, \"eiweiss\": 0.5, \"kh\": 1, \"fett\": 4}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"Menge der Oliven und Kirschtomaten geschätzt\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "ms": 4054,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Gemüse-Hähnchen-Salat\",\n  \"zutaten\": [\n    {\"name\": \"Hähnchenbrust\", \"gramm\": 205, \"kcal\": 287, \"eiweiss\": 54, \"kh\": 0, \"fett\": 7},\n    {\"name\": \"Brokkoli roh\", \"gramm\": 52, \"kcal\": 14, \"eiweiss\": 1, \"kh\": 3, \"fett\": 0},\n    {\"name\": \"Karotte roh\", \"gramm\": 47, \"kcal\": 19, \"eiweiss\": 0, \"kh\": 4, \"fett\": 0},\n    {\"name\": \"Spinat roh\", \"gramm\": 20, \"kcal\": 4, \"eiweiss\": 0, \"kh\": 1, \"fett\": 0}\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "ms": 3590,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Quinoa mit Ofenkartoffeln\",\n  \"zutaten\": [\n    {\"name\": \"Ofenkartoffeln\", \"gramm\": 156, \"kcal\": 140, \"eiweiss\": 3, \"kh\": 31, \"fett\": 0.5},\n    {\"name\": \"Quinoa\", \"gramm\": 85, \"kcal\": 120, \"eiweiss\": 4, \"kh\": 21, \"fett\": 2},\n    {\"name\": \"Olivenöl\", \"gramm\": 3, \"kcal\": 27, \"eiweiss\": 0, \"kh\": 0, \"fett\": 3}\n  ],\n  \"sicher\": \"hoch\",\n  \"hinweis\": \"\"\n}\n```"
+ },
+ {
+  "modell": "cf-foto2",
+  "format": "portion",
+  "notiz": true,
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "ms": 4983,
+  "roh": "```json\n{\n  \"essen\": true,\n  \"name\": \"Fruchtiges Frühstück\",\n  \"zutaten\": [\n    {\"name\": \"Ananas\", \"gramm\": 145, \"kcal\": 60, \"eiweiss\": 0.9, \"kh\": 16, \"fett\": 0.2},\n    {\"name\": \"Wassermelone\", \"gramm\": 139, \"kcal\": 34, \"eiweiss\": 0.8, \"kh\": 8, \"fett\": 0.1},\n    {\"name\": \"Beeren\", \"gramm\": 133, \"kcal\": 50, \"eiweiss\": 1, \"kh\": 12, \"fett\": 0.3},\n    {\"name\": \"Süßkartoffel roh\", \"gramm\": 74, \"kcal\": 55, \"eiweiss\": 1, \"kh\": 13, \"fett\": 0.1},\n    {\"name\": \"Rührei\", \"gramm\": 65, \"kcal\": 110, \"eiweiss\": 8, \"kh\": 1, \"fett\": 8}\n  ],\n  \"sicher\": \"mittel\",\n  \"hinweis\": \"\"\n}\n```"
+ }
+]
