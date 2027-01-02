@@ -1,4 +1,4 @@
-# Übergabe Kraftbuch (Stand 01.01.2027, Version 3.271.1)
+# Übergabe Kraftbuch (Stand 02.01.2027, Version 3.281.0)
 
 Neue Sitzungen lesen diese Datei zuerst. Danach nur, was die Aufgabe braucht:
 
@@ -37,7 +37,8 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 - Strong-Import legt nie still eigene englische Übungen ohne Bilder an (ab 3.110). Seit 3.177 wird bei Unsicherheit mit deutschem Vorschlag gefragt; importReparatur() zieht alte eigen-imp-… nur bei sicherem Treffer um. Strong exportiert bei ihm als Textdatei: Import nimmt .txt und eingefügten Text.
 - Alle Vorlagen/Akzente in EINEM Blau (Akzentton --blau), keine bunten Vorlagenfarben. Kontrast WCAG AA (Blau hell #2A62D8).
 - Vier Designs zur Auswahl (Fabian, 30.12.): Klassisch bleibt voreingestellt, Edel ist der Gemini-Vorschlag.
-- Abstände: einheitlich, bei neuen Karten 8 px halten (ihm war es zu eng).
+- Abstände (Fabian, 31.12. und 02.01.): nur die Stufen 4, 8, 12, 16, 24, 32, 48, als `var(--a…)`; zwischen Karten mindestens 8 (enger war ihm zu eng). `tests/abstand_test.js` prüft es.
+- Umbau nach Fables Entwurf (Fabian, 01.01.2027: „sieht doch cool aus“), live 3.272 bis 3.281: Training als Vollbild ohne untere Leiste, Startseite mit einer Aufgabe, kein schwebender KI-Knopf, ruhige Listen statt Kästen. Nicht zurückdrehen.
 - Notiz je Übung hinter einem Symbol; kein Sitzposition-Beispiel. Seit 3.249 schlicht, Haftnotiz (Klebezettel) nur als Wahl in den Einstellungen (Fabian, 27.12.).
 - Reserve (RIR) soll spürbar wirken. KI-Makros per Foto (nur Gemini, Schritt essen in ki/kern.mjs) hat er gewollt.
 - Feld „Gym/Gerät“ ist aus der Oberfläche raus (Fabian: „soll komplett weg“), nicht wieder einbauen.
@@ -49,6 +50,8 @@ Ohne PC geht auch die KI-Zentrale mit `repo: "kraftbuch"`.
 - Zweites Konto auf einem Gerät: Die App fragt, „Getrennt halten“ löscht nichts (Fabian ließ Claude entscheiden, 26.12.; seit 3.247, Lücken zu seit 3.251).
 
 ## Offen
+- Am echten iPhone nur noch ungeprüft: Wischen vom linken Rand im neuen Training (Tastatur und Pausenleiste prüft der GitHub-Lauf „iPhone-Tastatur“ im Simulator).
+- `abgleich_test` (zufälliger Abgleich zwischen Geräten) ist einmal gescheitert („Lauf 9: alte Fassung gewinnt: 1 plan“), danach immer bestanden. Bei erneutem Auftreten den Fall nachstellen.
 Fragen mit Fabians Ja stehen gesammelt oben in doku/ideen.md. Braucht seine Hand (Einzelheiten in doku/app-stores.md):
 - KI ohne Gemini ist seit 3.255 live (Fabians Ja, 28.12.). Noch ein echtes Essensfoto prüfen (Funktionslog `ki`: `"von":"cf-foto"`).
 - Vor den Stores: Entwicklerkonten anlegen; Impressum klären.
