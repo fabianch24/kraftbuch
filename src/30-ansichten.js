@@ -797,7 +797,7 @@ function viewTraining() {
         knopf([ic("teilen"), "Als Bild"], () => trainingTeilen(tr), "tr-teilen", "zweit"), // ab 3.36
         knopf([ic("notiz"), "Als Text"], () => textKopieren(trainingText([tr]), "Training als Text kopiert."), "tr-text", "zweit")), // ab 3.73
       h("div", { class: "knopf-reihe" },
-        S.trEdit === tr.id ? knopf("Bearbeiten beenden", () => { S.trEdit = null; render(); }, "edit-fertig", "haupt") : knopf("Bearbeiten", () => { S.trEdit = tr.id; render(); }, "tr-edit", "zweit"), // ab 3.115
+        S.trEdit === tr.id ? knopf("Bearbeiten beenden", () => { S.trEdit = null; render(); }, "edit-fertig", "haupt") : knopf("Bearbeiten", () => { S.trEdit = tr.id; render(); const e = document.querySelector('[data-k="edit-kopf"]'); if (e) e.scrollIntoView({ block: "start" }); }, "tr-edit", "zweit"), // ab 3.115; ab 3.281.1 an den Anfang (man landete mitten in der Liste)
         knopf("Als Vorlage", () => alsVorlage(tr), "als-vorlage", "zweit")),
       knopf("Training löschen", () => { S.dialog = { art: "loeschen", id: tr.id }; render(); }, "tr-loeschen", "text-knopf rot breit"))];
 }

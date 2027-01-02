@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.281.1 (02.01.2027): Funde aus dem Durchspielen mit vier Nutzern
+- Haken zurücknehmen stoppt auch die Pause dieses Satzes (sie lief sonst weiter).
+- Plantage wie „Ganzkörper A“ heißen auf Englisch auch im laufenden Training und beim Bearbeiten englisch.
+- „Bearbeiten“ bei einem alten Training zeigt den Anfang (vorher landete man mitten in der Liste).
+- „Dein Plan steht.“ liegt nicht mehr über „Fertig“, wenn man gleich startet.
+
 ## 3.281.0 Wörter, Reste und feste Abstände (Umbau Schritt 10)
 - Keine Fragezeichen mehr auf Beschriftungs-Knöpfen („Kürzer“, „Mit wem trainiert“). Rückfragen vor dem Löschen bleiben Fragen.
 - Edel: Festbreitenschrift nur für Zahlen. Im dunklen Erscheinungsbild dunklere Fläche hinter den Übungsbildern.

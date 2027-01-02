@@ -45,6 +45,7 @@ function starteTraining(vorlage) {
   if (S.aktiv) return trainingOeffnen();
   const t = jetzt();
   if (S.tabPos) delete S.tabPos["training:aktiv"]; // neues Training beginnt oben
+  if (S.hinweis === "Dein Plan steht.") S.hinweis = null; // ab 3.281.1: lag sonst über „Fertig“ im Training
   S.trNotizAuf = null; // ab 3.44: Notiz zum Training beginnt zu
   S.aktiv = { id: neueId(), name: vorlage ? vorlage.name : nameNachZeit(t), start: t, vorlage: vorlage ? vorlage.id : null, mobility: (vorlage && vorlage.mobility) || undefined, je: 1,
     uebungen: vorlage ? vorlage.uebungen.map((x, vi) => ({ u: x.u, vi, ziel: x.ziel || standardBereich(x.u).ziel, bis: x.ziel ? x.bis || null : standardBereich(x.u).bis, pause: x.pause || null, ss: x.ss || null, ...(x.kg != null ? { kg: x.kg, kgT: x.kgT || 0 } : {}), ...(x.aw != null ? { aw: x.aw } : {}), saetze: Array.from({ length: x.saetze || 3 }, () => neuerSatz()) })) : [] };
@@ -55,7 +56,7 @@ function starteTraining(vorlage) {
   sichern(); trainingOeffnen(); tick(); /* ab 3.226: sonst stand die Dauer bis zum ersten Haken */
 }
 // ab 3.238: Eingabefelder übersetzt das Wörterbuch nicht. Den selbst vergebenen Namen dort übersetzt zeigen, gespeichert bleibt er, wie er ist.
-const nameZeigen = (n) => (/^Training am (Morgen|Mittag|Abend)$/.test(n) ? enText(n) : n);
+const nameZeigen = (n) => (/^(Training am (Morgen|Mittag|Abend)|(Ganzkörper|Oberkörper|Unterkörper) [ABC]|(Oberkörper|Unterkörper)|(Push|Pull|Beine)( [AB])?)$/.test(n) ? enText(n) : n); // ab 3.281.1: auch die Namen der Plantage
 const nameNachZeit = (t) => { const h = new Date(t).getHours(); return h < 11 ? "Training am Morgen" : h < 17 ? "Training am Mittag" : "Training am Abend"; };
 /* ab 3.217: Supersatz, Dropsatz und Tausch mitten in der Übung */
 // Ein Supersatz braucht zwei Übungen. Bleibt nach Löschen, Umbauen oder Beenden nur eine übrig, ist er aufgelöst (stand als „Supersatz mit “ ohne Namen da).
@@ -139,7 +140,8 @@ function vorschlag(x, i) {
 function satzAbhaken(xi, si) {
   const x = S.aktiv.uebungen[xi], s = x.saetze[si];
   S.rirFolge = null;
-  if (s.ok) { s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; aktivSichern(); return satzHalten(xi, si, render); }
+  const le = S.aktiv.letzter; // ab 3.281.1: Haken zurück nimmt auch die Pause dieses Satzes weg (lief sonst weiter)
+  if (s.ok) { s.ok = false; delete s.rekord; delete s.am; S.rirFrage = null; if (S.timer && le && le[0] === xi && le[1] === si) stoppeTimer(); aktivSichern(); return satzHalten(xi, si, render); }
   const uhrHier = S.aktiv.stoppuhr; if (uhrHier && uhrHier.xi === xi && uhrHier.si === si) return stoppuhr(xi, si); // ab 3.217: Haken bei laufender Stoppuhr nimmt die Zeit (sonst lief sie unsichtbar weiter)
   const ohneKg = standardBereich(x.u).einheit === "min"; // Ausdauer (ab 3.19): nur Minuten, kein Gewicht
   const v = vorschlag(x, si), kg = ohneKg ? 0 : s.kg != null && s.kg !== "" ? zahl(s.kg) : v.kg != null ? v.kg : brauchtGewicht(x.u) ? null : 0, wdh = s.wdh != null && s.wdh !== "" ? zahl(s.wdh) : v.wdh;
