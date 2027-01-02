@@ -5,7 +5,9 @@
 // Anmeldung mit dem Firebase-Ausweis der App (Projekt FIREBASE_PROJEKT, bis zum eigenen Firebase das gemeinsame „prufungstrainer“).
 // Modelle: kostenlose Kontingente, der Reihe nach, bis eines antwortet. Schlüssel als Umgebungsvariablen der Kraftbuch-Seite
 // (setzt .github/workflows/gym.yml aus den GitHub-Geheimnissen).
-export const VERSION = "3.255"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
+import { LEBENSMITTEL } from "./lebensmittel.mjs";
+
+export const VERSION = "3.282"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
 const JWK_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 // Je Modell mehrere Namen: Anbieter benennen Modelle um, der erste, den es gibt, wird gemerkt.
 // ab 3.255: Kostenloses Gemini ist für Apps mit Nutzern in der EU nicht erlaubt (ai.google.dev/gemini-api/terms). Die Gemini-Modelle
@@ -66,17 +68,64 @@ export const ohneErfundenes = (t) => String(t)
 const BESCHWERDEN = /schmerz|zwick|sticht|stechen|(?:rücken|knie|schulter|ellbogen|handgelenk|hüfte|nacken)\b.{0,20}\b(?:zieht|knackt)|(?:zieht|ziehen) (?:es )?(?:im|in der) (?:rücken|knie|schulter|leiste|nacken)|tut\b.{0,30}\bweh|\bweh\b|verletz|entzünd|zerrung|bandscheib|\bpain|\bhurts?\b|injur/i;
 const ARZT = /ärzt|arzt|ärztin|physio|doctor|physician|medical/i;
 const INTERNET = /internet|online|google|im netz|\bweb\b|quelle|source/i;
-// ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit aus dem Foto schätzen. Keine Studien nötig, nur Schätzung.
-const ESSEN = `Du schätzt die Nährwerte einer Mahlzeit auf einem Foto.
+// ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit schätzen. Keine Studien nötig.
+// ab 3.282 (Fabian: „ob man das irgendwie optimieren kann“): Die KI nennt die Zutaten einzeln mit Gramm, die App rechnet die Summe.
+// Was eindeutig in der Lebensmitteltabelle steht (ki/lebensmittel.mjs, Bundeslebensmittelschlüssel), wird mit deren Werten gerechnet.
+// Ab der Beschreibung allein geht es auch ohne Foto. Genauigkeit gemessen mit werkzeug/essen_messen.mjs, Ergebnis in doku/essen-messung.md.
+export const essenAnweisung = (en, foto) => `Du schätzt die Nährwerte einer Mahlzeit ${foto ? "auf einem Foto" : "nach einer Beschreibung"}.
 Regeln:
-1. Erkenne die Lebensmittel und schätze die Portionsgröße am Teller, Besteck und an der Verpackung. Steht eine NOTIZ dabei (zum Beispiel Mengen), hat sie Vorrang.
-2. Gib ganze Zahlen: kcal, Eiweiß, Kohlenhydrate und Fett in Gramm, für die ganze sichtbare Portion.
-3. Ist auf dem Bild kein Essen oder Getränk, setze "essen" auf false und alle Zahlen auf 0.
-4. "sicher": "hoch", "mittel" oder "niedrig". "hinweis": höchstens ein kurzer Satz, was die Schätzung unsicher macht (zum Beispiel Öl oder Soße), sonst leer.
-5. Deutsch, keine Abkürzungen außer kcal und g.
-Gib NUR JSON zurück: {"essen": true, "name": "kurzer Name der Mahlzeit", "kcal": 0, "eiweiss": 0, "kohlenhydrate": 0, "fett": 0, "sicher": "mittel", "hinweis": ""}`;
+1. Zerlege die Mahlzeit in ihre Zutaten, höchstens 8. Denk an Verstecktes wie Öl, Butter, Soße, Dressing und Käse. Was man nicht sinnvoll zerlegen kann (zum Beispiel Pizza oder Döner), ist eine Zutat.
+2. Schätze je Zutat die Gramm so, wie sie gegessen wird. ${foto ? "Orientiere dich an Teller, Besteck und Verpackung. " : "Ohne Mengenangabe nimm eine übliche Portion. "}Steht eine NOTIZ dabei, hat sie Vorrang: genannte Mengen genau übernehmen, genannte Zutaten aufnehmen.
+3. "name": kurzer üblicher Lebensmittelname, zum Beispiel "Reis", "Hähnchenbrust", "Karotten", "Olivenöl". Nennt die Notiz ein Trockengewicht, hänge " roh" an.
+4. Je Zutat die Werte für 100 g dieses Lebensmittels: "kcal", "eiweiss", "kh" (Kohlenhydrate) und "fett" in Gramm.
+5. Ist ${foto ? "auf dem Bild" : "in der Beschreibung"} kein Essen oder Getränk, setze "essen" auf false und "zutaten" auf [].
+6. "sicher": "hoch", "mittel" oder "niedrig". "hinweis": höchstens ein kurzer Satz, was die Schätzung unsicher macht, sonst leer.
+7. ${en ? 'Schreib alle "name" und "hinweis" auf ENGLISCH, "sicher" bleibt hoch, mittel oder niedrig.' : "Deutsch, keine Abkürzungen außer kcal und g."}
+Gib NUR JSON zurück: {"essen": true, "name": "kurzer Name der Mahlzeit", "zutaten": [{"name": "Reis", "gramm": 180, "kcal": 130, "eiweiss": 2.7, "kh": 28, "fett": 0.3}], "sicher": "mittel", "hinweis": ""}`;
+
+// Namen vergleichbar machen: Umlaute, Mehrzahl, Reihenfolge der Wörter und Wörter, die nichts am Lebensmittel ändern
+const NEBENWORT = /^(frisch|klein|gross|gehackt|gewuerfelt|geschnitten|gerieben|gemischt(?:e|er|es)?|in|scheiben|stuecke?|wuerfel|streifen|halbiert|fresh|sliced|diced|chopped|grated|pieces)(e|er|es|en)?$/;
+const ZUSTAND = [[/^(gekocht|gegart|geduenstet|gedaempft|pochiert|blanchiert|boiled|cooked|steamed)/, "gekocht"], [/^(gebraten|angebraten|fried|pan-?fried|sauteed)/, "gebraten"], [/^(gegrillt|grilled)/, "gegrillt"],
+  [/^(gebacken|geroestet|ueberbacken|baked|roasted)/, "gebacken"], [/^(roh|raw|dry|trocken)(e|er|es|en)?$/, "roh"]];
+export function suchName(name) {
+  const t = String(name || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").split(/[^a-z0-9%]+/).filter(Boolean);
+  const w = [];
+  for (let x of t) {
+    const z = ZUSTAND.find(([re]) => re.test(x));
+    if (z) x = z[1];
+    else if (NEBENWORT.test(x)) continue;
+    else { if (x.length > 4) x = x.replace(/n$/, ""); if (x.length > 3) x = x.replace(/s$/, ""); if (x.length > 3) x = x.replace(/e$/, ""); }
+    if (!w.includes(x)) w.push(x);
+  }
+  return w.sort().join(" ");
+}
+const TABELLE = new Map();
+for (const [code, bezeichnung, kcal, eiweiss, kh, fett, namen] of LEBENSMITTEL) {
+  const art = /\broh\b/.test(bezeichnung) ? "roh" : /\bgekocht\b/.test(bezeichnung) ? "gekocht" : /\bgebraten\b/.test(bezeichnung) ? "gebraten" : /\bgegrillt\b/.test(bezeichnung) ? "gegrillt" : "";
+  const werte = { code, bezeichnung, kcal100: kcal, eiweiss100: eiweiss, kh100: kh, fett100: fett }, liste = namen.split(";");
+  for (const n of liste) TABELLE.set(suchName(n), werte);
+  if (art) for (const n of liste) { const k = suchName(n + " " + art); if (!TABELLE.has(k)) TABELLE.set(k, werte); }
+}
+export const ausTabelle = (name) => TABELLE.get(suchName(name)) || null;
+// Aus der Antwort des Modells die Zutaten und die Summe. Die Tabelle gilt nur, wenn Name und Größenordnung passen
+// (sagt das Modell mehr als doppelt oder weniger als halb so viele Kalorien, meint es etwas anderes, etwa das Trockengewicht).
+export function ausZutaten(j, mitTabelle = true) {
+  const zahl = (x, max) => { const n = Number(x); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; }, eine = (x) => Math.round(x * 10) / 10;
+  const zutaten = [];
+  for (const z of Array.isArray(j && j.zutaten) ? j.zutaten : []) {
+    const name = String((z && z.name) || "").replace(/\s+/g, " ").trim().slice(0, 40), g = Math.round(zahl(z && z.gramm, 2000));
+    if (!name || !g) continue;
+    let w = { kcal100: eine(zahl(z.kcal, 900)), eiweiss100: eine(zahl(z.eiweiss, 100)), kh100: eine(zahl(z.kh, 100)), fett100: eine(zahl(z.fett, 100)) };
+    const t = mitTabelle && ausTabelle(name);
+    if (t && (!w.kcal100 || Math.abs(t.kcal100 - w.kcal100) < 30 || (w.kcal100 / t.kcal100 <= 2 && t.kcal100 / w.kcal100 <= 2))) w = { kcal100: t.kcal100, eiweiss100: t.eiweiss100, kh100: t.kh100, fett100: t.fett100, tabelle: true };
+    zutaten.push({ name, g, ...w });
+    if (zutaten.length >= 10) break;
+  }
+  if (!zutaten.length) return null;
+  const summe = (k, max) => Math.min(max, Math.round(zutaten.reduce((a, z) => a + z.g * z[k] / 100, 0)));
+  return { zutaten, kcal: summe("kcal100", 4000), eiweiss: summe("eiweiss100", 300), kohlenhydrate: summe("kh100", 500), fett: summe("fett100", 300) };
+}
 const ENGLISCH = "Antworte auf ENGLISCH (die Studien sind deutsch zusammengefasst, übersetze, was du verwendest).";
-const ESSEN_ENGLISCH = "5. Schreib \"name\" und \"hinweis\" auf ENGLISCH, \"sicher\" bleibt hoch, mittel oder niedrig.";
 // ab 3.192: Die Fragen sind deutsch und umgangssprachlich, die Studientitel englisch. Ohne diese Wortliste fehlten zu „Kardio“ oder „Bizeps“ die passenden Arbeiten.
 const THEMA_WORT = { volumen: /s[aä]tz|sets?\b|volumen|volume|wächst|wachsen|breiter|bizeps|trizeps|muskel(?:aufbau|wachstum)|hypertroph/i, frequenz: /wie oft|frequenz|split|ganzkörper|push|pull|pro woche|a week|per week/i,
   last: /wiederholung|wdh|\breps?\b|schwer|leicht|gewicht|1rm|maximalkraft|stärker|stagn|plateau/i, versagen: /versagen|nichts mehr geht|failure|\brir\b|reserve/i, pausen: /pause|\brest\b/i, bewegung: /tief|bewegungs|\brom\b|teilwiederholung|dehnung|stretch/i,
@@ -241,7 +290,7 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
         const rest = ende - jetzt(); if (rest < 3000) break;
         const start = jetzt();
         try { const text = await sende(m, name, anfrage, Math.min(rest, anfrage.bild ? 11000 : 22000)); // Foto: Zeit für den Ersatz lassen
-          if (anfrage.bild && !jsonAus(text)) throw new Fehler(502, "ausfall"); // ab 3.255: unbrauchbare Antwort, nächstes Modell
+          if ((anfrage.bild || anfrage.json) && !jsonAus(text)) throw new Fehler(502, "ausfall"); // ab 3.255: unbrauchbare Antwort, nächstes Modell
           gemerkt[m.id] = name; return { text, von: m.id, ms: jetzt() - start, versucht }; }
         catch (e) { versucht.push(m.id + ":" + (e.code || "fehler")); if (e.code !== "modell") break; }
       }
@@ -282,15 +331,20 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
       const belege = belegeVon([urteil, ...gut, ...aendern], j, studien), en = d.sprache === "en", nm = (t) => mitNamen(t, studien, en);
       return { urteil: nm(urteil), gut: gut.map(nm), aendern: aendern.map(nm), studien: belege.map((b) => ({ ...b, name: kurzName(studien[b.nr - 1], en) })), von: r.von, ms: r.ms, ...(rest != null ? { rest } : {}) };
     },
-    async essen(d, nutzer, ende) { // ab 3.94
-      const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(typeof d.bild === "string" ? d.bild : "");
-      if (!m || m[2].length > 300000) throw new Fehler(400, "eingabe");
-      const rest = zaehle(nutzer), notiz = kuerze(d.notiz, 300);
-      const r = await frage({ system: d.sprache === "en" ? ESSEN.replace("5. Deutsch, keine Abkürzungen außer kcal und g.", ESSEN_ENGLISCH) : ESSEN, max: 400, bild: { typ: m[1], daten: m[2] }, text: notiz ? "NOTIZ: " + notiz : "Schätze die Nährwerte dieser Mahlzeit." }, ende);
+    async essen(d, nutzer, ende) { // ab 3.94, ab 3.282 mit Zutaten und auch ohne Foto
+      const bild = typeof d.bild === "string" && d.bild ? d.bild : "", notiz = kuerze(d.notiz, 300);
+      const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(bild);
+      if (bild ? !m || m[2].length > 300000 : notiz.length < 3) throw new Fehler(400, "eingabe");
+      const rest = zaehle(nutzer);
+      const r = await frage({ system: essenAnweisung(d.sprache === "en", !!m), max: 900, json: true, ...(m ? { bild: { typ: m[1], daten: m[2] } } : {}), text: notiz ? "NOTIZ: " + notiz : "Schätze die Nährwerte dieser Mahlzeit." }, ende);
       const j = jsonAus(r.text); if (!j) throw new Fehler(502, "ausfall");
       const ganz = (x, max) => { const n = Math.round(Number(x)); return Number.isFinite(n) && n >= 0 ? Math.min(n, max) : 0; };
       if (j.essen === false) return { essen: false, von: r.von, ms: r.ms, ...(rest != null ? { rest } : {}) };
-      return { essen: true, name: satzKurz(j.name, 80), kcal: ganz(j.kcal, 4000), eiweiss: ganz(j.eiweiss, 300), kohlenhydrate: ganz(j.kohlenhydrate, 500), fett: ganz(j.fett, 300),
+      const z = ausZutaten(j);
+      // ohne brauchbare Zutatenliste gelten die Gesamtzahlen, falls das Modell welche nennt
+      const werte = z || { kcal: ganz(j.kcal, 4000), eiweiss: ganz(j.eiweiss, 300), kohlenhydrate: ganz(j.kohlenhydrate, 500), fett: ganz(j.fett, 300) };
+      if (!z && !werte.kcal) throw new Fehler(502, "ausfall");
+      return { essen: true, name: satzKurz(j.name, 80), ...werte,
         sicher: ["hoch", "mittel", "niedrig"].includes(j.sicher) ? j.sicher : "mittel", hinweis: satzKurz(j.hinweis, 160), von: r.von, ms: r.ms, ...(rest != null ? { rest } : {}) };
     },
     async studienfrage(d, nutzer, ende) {

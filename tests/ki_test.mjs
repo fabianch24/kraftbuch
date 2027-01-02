@@ -1,12 +1,12 @@
 // Eigene KI des Kraftbuchs (ki/kern.mjs): Ablauf mit nachgestellten Modellen, ohne Netz. Aufruf: node tests/ki_test.mjs
-import { erstelle, feldAus, absatzKurz, MODELLE, GRENZE, ZEICHEN, Fehler } from "../ki/kern.mjs";
+import { erstelle, ausTabelle, ausZutaten, feldAus, absatzKurz, MODELLE, GRENZE, ZEICHEN, Fehler } from "../ki/kern.mjs";
 let fehler = 0; const ok = (b, t) => { console.log((b ? "OK   " : "FEHLER ") + t); if (!b) fehler++; };
 const STUDIEN = { eintraege: [
   { titel: "Dose response", autoren: "Pelland", jahr: 2026, art: "Metaanalyse", thema: "volumen", kurz: "Mehr Sätze, mehr Wachstum.", ergebnis: "Abnehmender Nutzen.", praxis: "Sätze erhöhen.", pmid: "41343037" },
   { titel: "Rest intervals", autoren: "Singer", jahr: 2024, art: "Metaanalyse", thema: "pausen", kurz: "Ab einer Minute Pause.", ergebnis: "Längere Pausen bringen kaum mehr." }] };
 const anfragen = [];
 const essenAntwort = (body) => /kein-essen/.test(JSON.stringify(body)) ? { essen: false, kcal: 0 } : { essen: true, name: "Hähnchen mit Reis", kcal: 652.4, eiweiss: 48, kohlenhydrate: 70, fett: 9000, sicher: "mittel", hinweis: "Öl ist schwer zu sehen." };
-function netz({ groq = "gut", gemini = "gut", foto = "gut" } = {}) {
+function netz({ groq = "gut", gemini = "gut", foto = "gut", essen = null } = {}) {
   return async (url, o = {}) => {
     const u = String(url);
     if (u.endsWith("/studien.json")) return new Response(JSON.stringify(STUDIEN), { status: 200 });
@@ -19,8 +19,9 @@ function netz({ groq = "gut", gemini = "gut", foto = "gut" } = {}) {
     if (/image_url/.test(JSON.stringify(body))) { // ab 3.255 Foto im OpenAI-Format (Cloudflare, Groq)
       const cf = u.includes("cloudflare") && /gemma/.test(body.model);
       if (cf && foto === "kaputt") return new Response(JSON.stringify({ choices: [{ message: { content: "Das sieht lecker aus." } }] }), { status: 200 });
-      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(essenAntwort(body)) } }] }), { status: 200 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(essen || essenAntwort(body)) } }] }), { status: 200 });
     }
+    if (/Nährwerte/.test(JSON.stringify(body))) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(essenAntwort(body)) } }] }), { status: 200 });
     if (u.includes("cloudflare.com")) return new Response(JSON.stringify({ choices: [{ message: { content: antwortJson } }] }), { status: 200 });
     if (u.includes("groq.com")) { if (groq === "aus") return new Response("überlastet", { status: 503 }); return new Response(JSON.stringify({ choices: [{ message: { content: antwortJson } }] }), { status: 200 }); }
     if (u.includes("generativelanguage")) {
@@ -73,6 +74,21 @@ const ENV = { GROQ_API_KEY: "g", CLOUDFLARE_API_TOKEN: "c", CLOUDFLARE_ACCOUNT_I
   ok(r.body.ok && r.body.von === "groq-foto", "Essen: ohne Cloudflare übernimmt Groq");
   r = await ki.bearbeite({ token: "gut", daten: { was: "essen", bild: BILD, notiz: "kein-essen" } });
   ok(r.body.ok && r.body.essen === false, "Essen: ohne Essen auf dem Foto sagt die KI das");
+  // ab 3.282: Zutaten mit Gramm. Die Tabelle (Bundeslebensmittelschlüssel) gilt, wo der Name eindeutig ist, sonst die Werte des Modells.
+  const reis = ausTabelle("Reis, gekocht");
+  ok(reis && reis.code === "C352032" && ausTabelle("gekochter Reis") === reis && ausTabelle("Olivenöl").kcal100 > 850 && ausTabelle("Nudeln roh").kcal100 > 300 && ausTabelle("Nudeln").kcal100 < 200
+    && !ausTabelle("Omas Auflauf"), "Lebensmitteltabelle: Namen werden erkannt, Unbekanntes nicht");
+  const z = ausZutaten({ zutaten: [{ name: "Reis", gramm: 200, kcal: 150, eiweiss: 3, kh: 33, fett: 0.4 }, { name: "Omas Auflauf", gramm: 100, kcal: 180, eiweiss: 8, kh: 12, fett: 11 }, { name: "Luft", gramm: 0, kcal: 10 }] });
+  ok(z.zutaten.length === 2 && z.zutaten[0].tabelle && z.zutaten[0].kcal100 === reis.kcal100 && !z.zutaten[1].tabelle && z.kcal === Math.round(2 * reis.kcal100 + 180) && z.fett === Math.round(2 * reis.fett100 + 11), "Zutaten: Summe aus Gramm und Werten je 100 g");
+  ok(ausZutaten({ zutaten: [{ name: "Reis", gramm: 80, kcal: 350 }] }).kcal === 280, "Passt die Größenordnung nicht (Trockengewicht), gelten die Werte des Modells");
+  ok(ausZutaten({ zutaten: [] }) === null && ausZutaten({}) === null, "Ohne Zutaten keine Summe");
+  r = await neu(ENV, { essen: { essen: true, name: "Reis mit Öl", zutaten: [{ name: "Reis", gramm: 200, kcal: 130 }, { name: "Olivenöl", gramm: 10, kcal: 880 }] } }).bearbeite({ token: "gut", daten: { was: "essen", bild: BILD } });
+  ok(r.body.ok && r.body.zutaten.length === 2 && r.body.zutaten[1].g === 10 && r.body.kcal === Math.round(2 * reis.kcal100 + 89.9), "Essen: Antwort mit Zutatenliste und Summe");
+  vorher = anfragen.length;
+  r = await ki.bearbeite({ token: "gut", daten: { was: "essen", notiz: "200 g Reis mit Hähnchen" } });
+  ok(r.body.ok && r.body.von === "groq-gpt" && !/image_url/.test(JSON.stringify(anfragen[vorher].body)) && /200 g Reis/.test(JSON.stringify(anfragen[vorher].body)), "Essen: nur aus der Beschreibung geht es an ein Textmodell");
+  r = await ki.bearbeite({ token: "gut", daten: { was: "essen", notiz: " " } });
+  ok(r.status === 400 && r.body.fehler === "eingabe", "Essen: ohne Foto und ohne Beschreibung keine Anfrage");
   r = await ki.bearbeite({ token: "gut", daten: { was: "essen", bild: "data:text/html;base64,AAAA" } });
   ok(r.status === 400 && r.body.fehler === "eingabe", "Essen: nur Bilder werden angenommen");
   r = await neu({ GEMINI_API_KEY: "m" }).bearbeite({ token: "gut", daten: { was: "essen", bild: BILD } });
