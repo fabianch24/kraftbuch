@@ -557,7 +557,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       const feld = document.querySelector('[data-k="komm-text-leaUid123456_0"]'); feld.parentNode.removeChild(feld); await new Promise((r) => setTimeout(r, 900));
       window.removeEventListener('focusout', stopp, true); const danach = !!document.querySelector('[data-k="post-leaUid123456_neu"]'); delete window.__fsDB['feed/leaUid123456_neu']; K.S.feed.t = 0; await K.feedLaden(); return { waehrend, danach, wartet: !!K.S.renderWartet }; });
     ok(!leise.waehrend && leise.danach && !leise.wartet, breite + ' px: Neuer Post erscheint auch ohne focusout (iPhone), Tippen wird nicht gestört ' + JSON.stringify(leise));
-    ok(!!(await p.$(k('freunde-leiste'))) && !!(await p.$(k('kopf-einladen'))) && !!(await p.$(k('leiste-einladen'))), breite + ' px: Instagram-Kopf mit runden Bildern und Einladen');
+    ok(!!(await p.$(k('rangliste'))) && !!(await p.$(k('kopf-einladen'))) && !(await p.$(k('freunde-leiste'))), breite + ' px: Freunde als Liste, Einladen oben rechts (ab 3.279)');
     ok((await layout(p)).length === 0, breite + ' px: Kommentare passen in die Breite ' + JSON.stringify(await layout(p)));
     await p.evaluate(() => { window.__kommRegeln = false; window.__kb.S.komm = {}; window.__kb.S.dialog = null; window.__kb.render(); }); await p.click(k('komm-auf-leaUid123456_1')); await p.waitForSelector(k('komm-regeln'));
     ok(true, 'Ohne veröffentlichte Regel: Hinweis „Kommentare werden gerade eingerichtet“'); await p.evaluate(() => { window.__kommRegeln = true; window.__kb.S.dialog = null; window.__kb.render(); });
@@ -639,7 +639,9 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       'Mahlzeit gespeichert: Art, Notiz, Foto im Browser (IndexedDB), nicht in localStorage, keine Makros');
     await p.waitForSelector(k('essen-' + e1.id) + ' img.essen-bild');
     ok(/Heute/.test(await p.textContent('main')) && /Mittagessen/.test(await p.textContent(k('essen-' + e1.id))) && /Brokkoli/.test(await p.textContent(k('essen-' + e1.id))), 'Tagebuch zeigt die Mahlzeit unter „Heute“ mit Foto und Notiz');
+    await p.click(k('essen-bearbeiten-' + e1.id)); await p.waitForSelector(k('essen-eiweiss'));
     ok(!(await p.$(k('essen-posten-' + e1.id))), 'Ohne Anmeldung kein Knopf „Im Feed posten“');
+    await p.click(k('essen-zu'));
     await p.click(k('essen-neu-ohne')); await p.click(k('essen-art-snack')); await p.fill(k('essen-notiz'), 'Apfel'); await p.click(k('essen-speichern'));
     await p.waitForFunction(() => Object.values(window.__kb.S.db.essen).length === 2);
     const e2 = await p.evaluate(() => Object.values(window.__kb.S.db.essen).find((e) => e.notiz === 'Apfel'));
@@ -670,12 +672,14 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.waitForFunction((id) => window.__fsDB['nutzer/ichUid12345/daten/gym-essen'] && window.__fsDB['nutzer/ichUid12345/daten/gym-foto-' + id], e1.id);
     const online = await p.evaluate((id) => ({ e: window.__fsDB['nutzer/ichUid12345/daten/gym-essen'], f: window.__fsDB['nutzer/ichUid12345/daten/gym-foto-' + id] }), e1.id);
     ok(Object.keys(online.e.essen).length === 2 && !JSON.stringify(online.e).includes('data:image') && /^data:image\/jpeg/.test(online.f.bild), 'Abgleich: Mahlzeiten ohne Foto in gym-essen, Foto in eigenem Dokument (auch wenn vor der Anmeldung fotografiert)');
-    await p.click(k('essen-posten-' + e1.id)); await p.waitForFunction((id) => window.__fsDB['feed/ichUid12345_essen-' + id], e1.id);
+    await p.click(k('essen-bearbeiten-' + e1.id)); await p.click(k('essen-posten-' + e1.id)); await p.waitForFunction((id) => window.__fsDB['feed/ichUid12345_essen-' + id], e1.id);
     const post = await p.evaluate((id) => window.__fsDB['feed/ichUid12345_essen-' + id], e1.id);
     ok(post.titel === 'Mittagessen' && post.text === 'Reis mit Hähnchen und Brokkoli' && /^data:image\/jpeg/.test(post.bild) && post.tr === 'essen-' + e1.id && post.sicht.includes('leaUid123456') && post.dauer === undefined,
       'Im Feed posten: Post mit Foto, Art und Notiz, sichtbar für Freunde, Felder wie die bestehende Feed-Regel');
     await p.waitForFunction((id) => !document.querySelector('[data-k="essen-posten-' + id + '"]') && /im Feed/.test(document.querySelector('[data-k="essen-' + id + '"]').textContent), e1.id);
-    ok(true, 'Nach dem Posten: Mahlzeit trägt „im Feed“, kein zweiter Post-Knopf');
+    await p.click(k('essen-bearbeiten-' + e1.id)); await p.waitForSelector(k('essen-eiweiss'));
+    ok(!(await p.$(k('essen-posten-' + e1.id))), 'Nach dem Posten: Mahlzeit trägt „im Feed“, kein zweiter Post-Knopf');
+    await p.click(k('essen-zu'));
     // Neue Mahlzeit gleich beim Speichern posten
     await p.setInputFiles(k('essen-neu-datei'), path.join(WURZEL, 'icon-192.png')); await p.waitForSelector(k('essen-posten'));
     await p.click(k('essen-art-abend')); await p.check(k('essen-posten')); await p.click(k('essen-speichern'));
@@ -687,19 +691,25 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => window.__kb.zeige('essen'));
     ok(!(await p.$('[data-k^="essen-makros-"]')), 'Keine Makros, solange keine geschätzt sind');
     await p.evaluate((id) => window.__kb.essenMakrosSetzen(id, { kcal: 650.4, eiweiss: 45, kohlenhydrate: 70, fett: 18 }), e1.id);
-    ok(/Geschätzt: 650 kcal · 45 g Eiweiß/.test(await p.textContent(k('essen-makros-' + e1.id))), 'Vorbereitet: gespeicherte Makros erscheinen auf der Karte');
+    ok(/650 kcal.*45 g/.test(await p.textContent(k('essen-' + e1.id))), 'Gespeicherte Makros: Kalorien und Eiweiß stehen auf der Zeile');
+    await p.click(k('essen-bearbeiten-' + e1.id));
+    ok(/Geschätzt: 650 kcal · 45 g Eiweiß/.test(await p.textContent(k('essen-makros-' + e1.id))), 'Die vollen Makros stehen in der Bearbeiten-Ansicht');
+    await p.click(k('essen-zu'));
     // ab 3.53: Eiweiß von Hand, Tagesziel 1,6 g/kg (ohne Gewicht 75 kg → 120 g)
     await p.click(k('essen-bearbeiten-' + e2.id)); await p.waitForSelector(k('essen-eiweiss')); await p.click(k('eiweiss-plus-20')); await p.click(k('eiweiss-plus-20'));
     ok((await layout(p)).length === 0, breite + ' px: Eiweißfeld passt ' + JSON.stringify(await layout(p)));
     await p.click(k('essen-speichern')); await p.waitForFunction((id) => (window.__kb.S.db.essen[id].makros || {}).eiweiss === 40, e2.id);
-    ok(/85 von 120 g/.test(await p.textContent(k('eiweiss-karte'))) && /40 g Eiweiß/.test(await p.textContent(k('essen-makros-' + e2.id))) && !/Geschätzt/.test(await p.textContent(k('essen-makros-' + e2.id))) && (await layout(p)).length === 0,
+    ok(/85 von 120 g/.test(await p.textContent(k('eiweiss-karte'))) && /40 g/.test(await p.textContent(k('essen-' + e2.id))) && (await layout(p)).length === 0,
       breite + ' px: Eiweiß-Zähler ' + JSON.stringify([await p.textContent(k('eiweiss-karte')), await layout(p)]));
+    await p.click(k('essen-bearbeiten-' + e2.id));
+    ok(/40 g Eiweiß/.test(await p.textContent(k('essen-makros-' + e2.id))) && !/Geschätzt/.test(await p.textContent(k('essen-makros-' + e2.id))), 'Von Hand eingetragen, nicht als Schätzung markiert');
+    await p.click(k('essen-zu'));
     // Anderes Gerät: Foto fehlt im Browser und kommt aus Firestore
     await p.evaluate((id) => new Promise((ok) => { window.__kb.FOTOS.clear(); const r = indexedDB.open('kb-fotos'); r.onsuccess = () => { const tx = r.result.transaction('fotos', 'readwrite'); tx.objectStore('fotos').delete(id); tx.oncomplete = ok; }; }), e1.id);
     await p.evaluate(() => window.__kb.render()); await p.waitForSelector(k('essen-' + e1.id) + ' img.essen-bild');
     ok(true, 'Foto fehlt im Browser: wird aus dem eigenen Dokument geladen');
     // Löschen: Eintrag, Foto online und Post im Feed
-    await p.click(k('essen-loeschen-' + e1.id)); await p.click(k('essen-loeschen-' + e1.id));
+    await p.click(k('essen-bearbeiten-' + e1.id)); await p.click(k('essen-loeschen-' + e1.id)); await p.click(k('essen-loeschen-' + e1.id));
     await p.waitForFunction((id) => !window.__fsDB['feed/ichUid12345_essen-' + id] && !window.__fsDB['nutzer/ichUid12345/daten/gym-foto-' + id], e1.id);
     ok(!(await p.$(k('essen-' + e1.id))) && await p.evaluate((id) => window.__kb.S.db.essen[id].weg === true, e1.id), 'Mahlzeit löschen entfernt Eintrag, Foto und Post');
     ok(!fehler.length, breite + ' px: Essen ohne Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
@@ -763,7 +773,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const em = await p.evaluate(() => Object.values(window.__kb.S.db.essen).find((e) => e.makros && e.makros.kcal === 700).makros);
     ok(em.eiweiss === 48 && em.kohlenhydrate === 70 && em.fett === 14 && em.quelle === 'ki' && /Hähnchen/.test(await p.evaluate(() => Object.values(window.__kb.S.db.essen).find((e) => e.makros).notiz || '')), 'KI-Makros: geänderte Zahl wird gespeichert, als Schätzung markiert ' + JSON.stringify(em));
     await p.evaluate(() => window.__kb.zeige('essen')); await p.waitForSelector('[data-k^="essen-summe-"]');
-    ok(/Kalorien heute: 700 kcal/.test(await p.textContent(k('eiweiss-karte'))), 'Kalorien heute in der Eiweiß-Karte (ab 3.105)');
+    ok(/700 kcal/.test(await p.textContent(k('eiweiss-karte'))), 'Kalorien heute oben auf der Essensseite (ab 3.105)');
     ok(/700 kcal · 48 g Eiweiß · 70 g Kohlenhydrate · 14 g Fett/.test(await p.textContent('[data-k^="essen-summe-"]')) && (await layout(p)).length === 0, 'Tagessumme im Essens-Tagebuch ' + JSON.stringify(await layout(p)));
     ok(!fehler.length, 'KI-Rückmeldung: keine Fehler' + (fehler.length ? ': ' + fehler.join(' | ') : ''));
     await ctx.close();
@@ -798,7 +808,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.evaluate(() => { const s = window.__kb.S.aktiv.uebungen[0].saetze[0]; return s.ok && s.wdh >= 1 && s.wdh <= 3; }) && !(await p.$(k('reserve-0-0'))), 'Stopp trägt die Sekunden ein, hakt ab und fragt nicht nach Reserve');
     await p.evaluate(() => { window.__kb.S.aktiv = null; window.__kb.zeige('training'); });
     // Durchschnittsdauer, Kalender, Muskelkarte
-    await p.evaluate(() => { const K = window.__kb, t = Date.now() + (new Date().getDate() === 1 ? 86400000 - 120000 : -86400000); /* am Monatsersten läge gestern im alten Monat */ for (const [i, min] of [[1, 50], [2, 70]]) { const id = 'dz' + i; K.S.db.trainings[id] = { id, name: 'Push', vorlage: 'start-push', start: t - i * 86400000, ende: t - i * 86400000 + min * 60000, t: 1, uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }, { kg: 60, wdh: 8, art: 'n', ok: true }] }] }; } K.zeige('training'); });
+    await p.evaluate(() => { const K = window.__kb, monat = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(), s0 = (i) => Math.max(monat + i, Date.now() - i * 3600000); /* im laufenden Monat bleiben, sonst zeigt der Kalender nichts */ for (const [i, min] of [[1, 50], [2, 70]]) { const id = 'dz' + i; K.S.db.trainings[id] = { id, name: 'Push', vorlage: 'start-push', start: s0(i), ende: s0(i) + min * 60000, t: 1, uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }, { kg: 60, wdh: 8, art: 'n', ok: true }] }] }; } K.zeige('training'); });
     ok(/im Schnitt 1 h 00 min/.test(await p.textContent(k('vorlage-start-push'))), 'Vorlage zeigt die durchschnittliche Dauer');
     await p.click(k('tab-fortschritt')); await p.waitForSelector(k('kalender'));
     const tage = await p.locator('.kal-tag.an').count();
@@ -846,7 +856,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.fill(k('suche'), 'scott'); await p.waitForTimeout(200);
     ok(/Preacher Curl/.test(await p.textContent('main')) && !/Scott-Curl/.test(await p.textContent('main')), 'Deutsch: Preacher Curl statt Scott-Curl, Suche nach Scott findet ihn');
     await p.click(k('tab-fortschritt')); ok(!(await p.$(k('fs-freunde'))), 'Fortschritt ohne Freunde');
-    await p.click(k('tab-feed')); ok(!!(await p.$(k('freunde-leiste')) || await p.$(k('feed-zu-mehr'))) && !(await p.$(k('fs-freunde'))), 'Reiter Freunde mit Leiste und Feed, ohne „Aktivität“ (3.26)');
+    await p.click(k('tab-feed')); ok(!!(await p.$(k('feed-liste')) || await p.$(k('feed-zu-mehr'))) && !(await p.$(k('fs-freunde'))), 'Reiter Freunde mit Leiste und Feed, ohne „Aktivität“ (3.26)');
     // 3.21: eigenes Training mit Sternen bewerten
     const sterne = await p.evaluate(async () => { const K = window.__kb, S = K.S, t0 = Date.now() - 7200000; S.db.trainings.st1 = { id: 'st1', start: t0, ende: t0 + 3600000, t: t0, name: 'Push', uebungen: [] };
       S.dialog = { art: 'fertig', id: 'st1' }; K.render(); document.querySelector('[data-k="sterne-st1"] [data-k="stern-4"]').click(); await new Promise((r) => setTimeout(r, 50));

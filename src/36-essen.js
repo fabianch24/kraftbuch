@@ -206,19 +206,36 @@ function makroTeil(e) {
   return teile.length ? h("p", { class: "klein leise", "data-k": "essen-makros-" + e.id }, (m.quelle === "ki" ? "Geschätzt: " : "") + teile.join(" · ")) : null;
 }
 const uhrzeitText = (t) => new Date(t).toLocaleTimeString(gebiet(), { hour: "2-digit", minute: "2-digit" });
-function essenKarte(e) {
-  const bild = e.foto ? fotoFuer(e.id) : null, frage = S.essenLoeschFrage === e.id;
-  const bearbeiten = () => { S.dialog = { art: "essen", id: e.id, zeit: e.zeit, art2: e.art, notiz: e.notiz || "", bild: e.foto ? bild : null, bildVorher: e.foto ? bild : null, eiweiss: e.makros && e.makros.eiweiss != null ? String(e.makros.eiweiss) : "" }; render(); };
-  return h("article", { class: "karte stapel essen-karte", "data-k": "essen-" + e.id, ...haltenEssen(e, bearbeiten) },
-    e.foto ? (bild ? h("img", { class: "essen-bild", src: bild, alt: (ESSEN_ART_NAME[e.art] || "Mahlzeit") + " am " + datumText(e.zeit), loading: "lazy", decoding: "async" })
-      : h("div", { class: "essen-bild leer-bild klein leise" }, FOTOS.get(e.id) === "fehlt" ? "Foto nicht verfügbar" : "Foto lädt …")) : null,
-    h("div", { class: "zeile" }, h("div", { class: "dehn stapel eng" }, h("strong", null, ESSEN_ART_NAME[e.art] || "Mahlzeit"), h("span", { class: "klein leise" }, uhrzeitText(e.zeit) + ((e.mit || []).length ? " · mit " + e.mit.map((m) => m.n).join(", ") : "") + (e.gepostet ? " · im Feed" : ""))),
-      h("button", { type: "button", class: "text-knopf klein", "data-k": "essen-bearbeiten-" + e.id, onclick: bearbeiten }, "Bearbeiten"),
-      h("button", { type: "button", class: "text-knopf klein" + (frage ? " fehler" : ""), "data-k": "essen-loeschen-" + e.id, onclick: () => { if (frage || !e.gepostet) essenLoeschen(e.id); else { S.essenLoeschFrage = e.id; render(); } } }, frage ? "Wirklich löschen?" : "Löschen")), // ab 3.218 Löschen in derselben Zeile; ab 3.220 nur noch Rückfrage, wenn ein Beitrag mit verschwindet
-    e.notiz ? h("p", { class: "post-text", translate: "no" }, e.notiz) : null,
-    makroTeil(e),
-    e.foto && S.nutzer && !e.gepostet ? h("div", { class: "zeile umbruch" }, knopf(S.essenPostet === e.id ? "Wird gepostet …" : [ic("leute"), "Im Feed posten"], () => essenPosten(e.id), "essen-posten-" + e.id, "klein zweit")) : null);
+// ab 3.279 (Umbau Schritt 8): eine Mahlzeit ist eine Zeile. Antippen bearbeitet, nach links wischen zeigt „Löschen“, lange drücken das Menü.
+function essenBearbeiten(e) {
+  const bild = e.foto ? fotoFuer(e.id) : null; S.essenLoeschFrage = null;
+  S.dialog = { art: "essen", id: e.id, zeit: e.zeit, art2: e.art, notiz: e.notiz || "", bild: e.foto ? bild : null, bildVorher: e.foto ? bild : null, eiweiss: e.makros && e.makros.eiweiss != null ? String(e.makros.eiweiss) : "" }; render();
 }
+function essenKarte(e) {
+  const bild = e.foto ? fotoFuer(e.id) : null, m = e.makros || {}, art = ESSEN_ART_NAME[e.art] || "Mahlzeit", text = String(e.notiz || "").trim().split("\n")[0];
+  const unter = [text ? art : null, uhrzeitText(e.zeit), m.kcal != null ? m.kcal + " kcal" : null, (e.mit || []).length ? "mit " + e.mit.map((x) => x.n).join(", ") : null, e.gepostet ? "im Feed" : null].filter(Boolean).join(" · ");
+  const vorne = h("button", { type: "button", class: "gr-zeile essen-vorne", "data-k": "essen-bearbeiten-" + e.id, onclick: () => essenBearbeiten(e) },
+    e.foto ? (bild ? h("img", { class: "essen-bild", src: bild, alt: art + " am " + datumText(e.zeit), loading: "lazy", decoding: "async" }) : h("span", { class: "essen-bild leer-bild" }, ic("kamera"))) : null,
+    h("span", { class: "dehn stapel essen-text" }, h("strong", { translate: text ? "no" : null }, text || art), h("span", { class: "klein leise" }, unter)),
+    m.eiweiss != null ? h("span", { class: "gr-wert zahl" }, m.eiweiss + " g") : null);
+  const hinten = h("button", { type: "button", class: "wisch-hinten", "data-k": "essen-wisch-loeschen-" + e.id, onclick: () => {
+    if (e.gepostet && !hinten.dataset.frage) { hinten.dataset.frage = "1"; hinten.textContent = "Wirklich?"; return; } // der Beitrag im Feed verschwindet mit
+    essenLoeschen(e.id); } }, "Löschen");
+  return h("article", { class: "essen-karte", "data-k": "essen-" + e.id, ...haltenEssen(e, () => essenBearbeiten(e)) }, wischZeile(vorne, hinten));
+}
+function wischZeile(vorne, hinten) {
+  const box = h("div", { class: "wisch" }, hinten, vorne), weit = 96;
+  let x0 = null, y0 = 0, basis = 0, dx = 0, quer = null, gewischt = 0;
+  vorne.addEventListener("pointerdown", (e) => { if (e.button) return; x0 = e.clientX; y0 = e.clientY; quer = null; basis = box.classList.contains("offen") ? -weit : 0; });
+  vorne.addEventListener("pointermove", (e) => { if (x0 == null) return; const ax = e.clientX - x0, ay = e.clientY - y0;
+    if (quer == null) { if (Math.abs(ax) < 10 && Math.abs(ay) < 10) return; quer = Math.abs(ax) > Math.abs(ay) && (ax < 0 || basis < 0); if (quer) { box.classList.add("zieht"); try { vorne.setPointerCapture(e.pointerId); } catch (x) {} } }
+    if (!quer) return; dx = Math.max(-weit - 24, Math.min(0, basis + ax)); vorne.style.transform = "translateX(" + dx + "px)"; });
+  const ende = () => { if (x0 == null) return; x0 = null; if (!quer) return; gewischt = Date.now(); box.classList.remove("zieht"); box.classList.toggle("offen", dx < -weit / 2); vorne.style.transform = ""; };
+  vorne.addEventListener("pointerup", ende); vorne.addEventListener("pointercancel", ende);
+  vorne.addEventListener("click", (e) => { if (Date.now() - gewischt < 300) { e.stopImmediatePropagation(); e.preventDefault(); } else if (box.classList.contains("offen")) { e.stopImmediatePropagation(); box.classList.remove("offen"); } }, true);
+  return box;
+}
+
 // Karte auf der Trainingsseite: heute gegessen, schnell ein Foto machen
 // ab 3.28 (Fabian: „Mobility und Essen heute sollen versteckter sein, die App ist vor allem fürs Training“): eine schlichte Zeile unten auf der Trainingsseite
 function essenTeil() {
@@ -245,7 +262,7 @@ function viewEssen() {
       knopf("Ohne Foto", () => { S.dialog = { art: "essen", zeit: jetzt() }; render(); }, "essen-neu-ohne", "zweit")),
     essenNochmalTeil(alle), /* ab 3.230 */
     !alle.length ? leer("Noch keine Mahlzeiten. Fotografier dein nächstes Essen.") : null,
-    gruppen.map((g) => h("section", { class: "stapel", "data-k": "essen-tag-" + g.tag }, h("div", { class: "stapel eng" }, h("h2", null, tagName(g.tag)), tagSummeTeil(g.liste, g.tag)) /* ab 3.96 */, h("div", { class: "stapel" }, g.liste.map(essenKarte)))),
+    gruppen.map((g) => h("section", { class: "stapel", "data-k": "essen-tag-" + g.tag }, h("div", { class: "stapel eng" }, h("h2", null, tagName(g.tag)), tagSummeTeil(g.liste, g.tag)) /* ab 3.96 */, h("div", { class: "gruppe" }, g.liste.map(essenKarte)))),
     alle.length > sichtbar.length ? knopf("Ältere zeigen", () => { S.para = { ...S.para, tage: tage + ESSEN_TAGE }; merkeAnsicht(); render(); }, "essen-mehr", "zweit breit") : null];
 }
 // Blatt „Mahlzeit“ (Dialog art „essen“): Foto, Art, Zeit, Notiz, optional gleich posten
@@ -256,7 +273,7 @@ function essenDialog(D, zu) {
   feld.value = D.notiz || "";
   return [h("h2", null, D.id ? "Mahlzeit bearbeiten" : "Mahlzeit eintragen"),
     D.bild ? h("div", { class: "stapel eng" }, h("img", { class: "post-bild", src: D.bild, alt: "Foto der Mahlzeit", "data-k": "essen-vorschau" }),
-      knopf("Foto entfernen", () => { D.bild = null; D.bildWeg = true; D.posten = false; render(); }, "essen-foto-weg", "text-knopf rot"), essenKiTeil(D)) /* ab 3.94 KI schätzt Nährwerte */
+      knopf("Foto entfernen", () => { D.bild = null; D.bildWeg = true; D.posten = false; render(); }, "essen-foto-weg", "zweit breit rot-text"), essenKiTeil(D)) /* ab 3.94 KI schätzt Nährwerte */
       : essenFotoWahl(D, [ic("kamera"), D.bildLaedt ? "Foto wird vorbereitet …" : "Foto hinzufügen"], "essen-dlg-foto").map((x) => (x.tagName === "BUTTON" ? (x.classList.add("zweit", "breit"), x) : x)),
     D.bild ? null : essenKiTeil(D), /* ab 3.230 */
     h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Mahlzeit" }, ESSEN_ARTEN.map(([w, t]) => h("button", { type: "button", "data-k": "essen-art-" + w, "aria-pressed": D.art2 === w ? "true" : "false", onclick: () => { D.art2 = w; D.artGewaehlt = true; render(); } }, t))),
@@ -268,6 +285,7 @@ function essenDialog(D, zu) {
         if (D.id || D.artGewaehlt) return; D.art2 = essenArtZuZeit(D.zeit); // ab 3.190: Mahlzeit passt zur Zeit; ohne Neuzeichnen, sonst schließt sich das Zeitrad am iPhone
         e.target.closest("label").parentNode.querySelectorAll('[data-k^="essen-art-"]').forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-k") === "essen-art-" + D.art2 ? "true" : "false")); } })),
     feld,
+    D.id && S.db.essen[D.id] ? makroTeil(S.db.essen[D.id]) : null, // ab 3.279: die vollen Makros stehen hier statt auf der Zeile
     essenPortionTeil(D), /* ab 3.230 */
     eiweissFeld(D), /* ab 3.53 */
     mitWemTeil(D),
@@ -275,9 +293,17 @@ function essenDialog(D, zu) {
       h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "essen-posten", checked: !!D.posten, onchange: (e) => { D.posten = e.target.checked; } })) : null,
     D.fehler ? h("p", { class: "klein fehler", "data-k": "essen-fehler" }, D.fehler) : null,
     knopf(D.laeuft ? "Wird gespeichert …" : "Speichern", () => essenSpeichern(D).catch(() => { D.laeuft = false; S.hinweis = "Speichern hat nicht geklappt."; render(); }), "essen-speichern", "haupt breit"),
-    knopf("Abbrechen", zu, "essen-zu", "zweit breit")];
+    knopf("Abbrechen", zu, "essen-zu", "zweit breit"),
+    ...essenDialogMehr(D)];
 }
 
+// ab 3.279: Posten und Löschen sind von der Zeile in die Bearbeiten-Ansicht gezogen
+function essenDialogMehr(D) {
+  const e = D.id && S.db.essen[D.id]; if (!e || e.weg) return [];
+  const frage = S.essenLoeschFrage === e.id;
+  return [e.foto && S.nutzer && !e.gepostet ? knopf(S.essenPostet === e.id ? "Wird gepostet …" : [ic("leute"), "Im Feed posten"], () => { S.dialog = null; essenPosten(e.id); render(); }, "essen-posten-" + e.id, "zweit breit") : null,
+    knopf(frage ? "Wirklich löschen?" : "Löschen", () => { if (frage || !e.gepostet) { S.dialog = null; essenLoeschen(e.id); } else { S.essenLoeschFrage = e.id; render(); } }, "essen-loeschen-" + e.id, "zweit breit rot-text")]; // ab 3.220: Rückfrage nur, wenn ein Beitrag mit verschwindet
+}
 // Mit wem gegessen (ab 3.26, Fabian: „eintragen können, mit wem man essen war“): Freunde antippen oder einen Namen eintippen
 function mitWemTeil(D) {
   if (!D.mit) D.mit = (D.id && S.db.essen[D.id] && S.db.essen[D.id].mit) ? S.db.essen[D.id].mit.map((m) => ({ ...m })) : [];

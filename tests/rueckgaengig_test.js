@@ -42,13 +42,13 @@ const ESSEN = 'nutzer/test/daten/gym-essen', STAMM = 'nutzer/test/daten/gym-stam
   ok(await p.evaluate(() => window.sync()) === 'ok' && oben(ESSEN, 'essen', 'm1') === 'da' && !!cloud[FOTO], 'Ausgangsstand samt Foto ist online');
 
   // Mahlzeit: ohne Rückfrage, Rückgängig vor dem Hochladen
-  await zeige(p, 'essen'); await p.click(k('essen-loeschen-m1'));
+  await zeige(p, 'essen'); await p.click(k('essen-bearbeiten-m1')); await p.click(k('essen-loeschen-m1'));
   ok(!(await da(p, 'essen', 'm1')), 'Mahlzeit ist mit einem Tipp gelöscht'); await zurueck(p);
   ok(await da(p, 'essen', 'm1') && await warte(() => idb(p, 'm1')), 'Mahlzeit und Foto sind sofort zurück');
   await p.waitForTimeout(2200); ok(oben(ESSEN, 'essen', 'm1') === 'da' && !!cloud[FOTO], 'Online blieb alles da');
 
   // Rückgängig nach dem Hochladen, zweites Gerät hat das Löschen schon gesehen
-  await zeige(p, 'essen'); await p.click(k('essen-loeschen-m1'));
+  await zeige(p, 'essen'); await p.click(k('essen-bearbeiten-m1')); await p.click(k('essen-loeschen-m1'));
   await warte(() => oben(ESSEN, 'essen', 'm1') === 'weg');
   ok(oben(ESSEN, 'essen', 'm1') === 'weg' && !!cloud[FOTO], 'Löschen ist online, das Foto wartet, solange „Rückgängig“ da ist');
   await q.evaluate(() => window.sync()); ok(!(await da(q, 'essen', 'm1')), 'Zweites Gerät: gelöscht');
@@ -57,11 +57,11 @@ const ESSEN = 'nutzer/test/daten/gym-essen', STAMM = 'nutzer/test/daten/gym-stam
   ok(oben(ESSEN, 'essen', 'm1') === 'da' && !!cloud[FOTO] && await da(q, 'essen', 'm1'), 'Nach dem Hochladen zurückgeholt: online und am zweiten Gerät wieder da');
 
   // Foto nur online (zweites Gerät ohne lokale Kopie): bleibt beim Zurückholen erhalten
-  await zeige(q, 'essen'); await q.click(k('essen-loeschen-m1')); await q.waitForTimeout(2200); await zurueck(q); await q.waitForTimeout(2200);
+  await zeige(q, 'essen'); await q.click(k('essen-bearbeiten-m1')); await q.click(k('essen-loeschen-m1')); await q.waitForTimeout(2200); await zurueck(q); await q.waitForTimeout(2200);
   ok(!!cloud[FOTO] && oben(ESSEN, 'essen', 'm1') === 'da', 'Foto, das nur online lag, geht nicht verloren');
 
   // Ohne Rückgängig: nach der Meldung wird auch das Online-Foto gelöscht
-  await zeige(p, 'essen'); await p.click(k('essen-loeschen-m1'));
+  await zeige(p, 'essen'); await p.click(k('essen-bearbeiten-m1')); await p.click(k('essen-loeschen-m1'));
   ok(await warte(() => !cloud[FOTO], 10000) && oben(ESSEN, 'essen', 'm1') === 'weg' && !(await p.$(k('rueckgaengig'))), 'Meldung weg: Foto ist auch online gelöscht');
 
   // Ohne Netz: löschen, zurück, später abgleichen
@@ -109,7 +109,7 @@ const ESSEN = 'nutzer/test/daten/gym-essen', STAMM = 'nutzer/test/daten/gym-stam
   ok(await da(p, 'koerper', 'kg-2026-12-19') && await da(p, 'uebungen', 'eigen1') && await da(p, 'vorlagen', 'v1') && !(await p.$(k('rueckgaengig'))), 'Nach dem Neuladen alles noch da');
   // Gelöscht und gleich neu geladen: bleibt gelöscht, das Online-Foto geht beim nächsten Abgleich weg
   await p.evaluate(() => { const S = window.__kb.S, n = Date.now(); S.db.essen.m1 = { id: 'm1', t: n + 1, zeit: n - 36e5, art: 'abend', foto: true }; window.__kb.sichern('essen'); });
-  cloud[FOTO] = { bild: BILD, t: 1 }; await p.evaluate(() => window.sync()); await zeige(p, 'essen'); await p.click(k('essen-loeschen-m1')); await p.reload(); await p.verbinden(); await p.evaluate(() => window.sync());
+  cloud[FOTO] = { bild: BILD, t: 1 }; await p.evaluate(() => window.sync()); await zeige(p, 'essen'); await p.click(k('essen-bearbeiten-m1')); await p.click(k('essen-loeschen-m1')); await p.reload(); await p.verbinden(); await p.evaluate(() => window.sync());
   ok(!(await da(p, 'essen', 'm1')) && await warte(() => !cloud[FOTO]), 'Löschen und sofort neu laden: gelöscht samt Online-Foto');
 
   // Training verwerfen

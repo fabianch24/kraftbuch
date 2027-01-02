@@ -387,7 +387,7 @@ function postKarte(p) {
       (p.uebungen || []).length ? h("p", { class: "klein leise" }, p.uebungen.map((u, i) => [i ? " · " : null, h("span", { translate: lauf || foto || appName(u) ? null : "no" }, u)])) : null,
       kommVorschau(p)));
 }
-// Kopf des Reiters Freunde (ab 3.25): Titel mit zwei Symbolknöpfen (Posten, Einladen), darunter die Reihe mit runden Bildern wie bei Instagram,
+// Kopf des Reiters Freunde (ab 3.25): Titel mit zwei Symbolknöpfen (Posten, Einladen), ab 3.279 ohne die Reihe runder Bilder (die Freunde stehen in der Rangliste),
 // dann die Umschaltung Feed / Aktivität (vorher „Freunde“ › „Freunde“).
 function freundeRing(x) { return x.leer || !x.letztes || !x.letztes.d ? "" : wannText(x.letztes.d) === "heute" ? " heute" : (x.woche || 0) > 0 ? " woche" : ""; }
 function zuFreund(uid) { if (uid === "ich" || (S.nutzer && uid === S.nutzer.uid)) zeige("profil"); else zeige("freund", { id: uid }); }
@@ -409,24 +409,15 @@ function postDoppel(id, img) {
 }
 function freundeKopf(teil) {
   const posten = postenAuswahl;
-  let leiste = null;
   if (ichVorab()) {
     freundeAusSpeicher(); // ab 3.20: sofort den letzten Stand zeigen
     if (S.nutzer && (!S.freunde || jetzt() - S.freunde.t > 60000)) freundeLaden();
-    const ich = gymStand();
-    leiste = h("div", { class: "freunde-leiste", "data-k": "freunde-leiste", role: "list" },
-      h("button", { type: "button", class: "freund-blase ich" + freundeRing(ich), role: "listitem", "data-k": "freund-ich", "aria-label": "Dein Profil", onclick: () => zuFreund("ich") },
-        h("span", { class: "blase-bild" }, avatarVon(ich.name, null, ichVorab().uid)), h("span", { class: "mini" }, "Du")),
-      ((S.freunde || {}).liste || []).map((x) => h("button", { type: "button", class: "freund-blase" + freundeRing(x), role: "listitem", "data-k": "freund-" + x.uid, onclick: () => zuFreund(x.uid) },
-        h("span", { class: "blase-bild" }, avatarVon(x.name, null, x.uid)), h("span", { class: "mini", translate: "no" }, String(x.name || "Freund").split(" ")[0]))),
-      h("button", { type: "button", class: "freund-blase einladen", role: "listitem", "data-k": "leiste-einladen", onclick: einladen }, h("span", { class: "blase-bild" }, ic("plus")), h("span", { class: "mini" }, "Einladen")));
   }
   return h("header", { class: "kopf freunde-kopf" },
     h("div", { class: "zeile" }, h("h1", { class: "dehn" }, "Freunde"),
       S.nutzer ? h("button", { type: "button", class: "symbol-knopf", "data-k": "feed-posten", "aria-label": "Posten", title: "Posten", onclick: posten }, ic("plus")) : null,
       S.nutzer ? h("button", { type: "button", class: "symbol-knopf", "data-k": "kopf-einladen", "aria-label": "Freund einladen", title: "Freund einladen", onclick: einladen }, ic("leute")) : null,
-      fragenKnopf()),
-    leiste);
+      fragenKnopf()));
 }
 // Ab 3.19 (Fabian: „Feed und Freunde kombinieren, nicht bei Fortschritt“): ein Reiter „Freunde“ mit Feed und Wochenstand
 function viewFeed() {
