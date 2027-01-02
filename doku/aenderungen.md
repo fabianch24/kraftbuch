@@ -1,5 +1,6 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.283.0 Volles Blatt, ein Rahmen, ruhigere Übungsseite
 - „Heute anders“: Die anderen Plantage waren in einem vollen Blatt zusammengedrückt und nicht zu sehen. Das ist in allen Blättern behoben.
 - Notiz- und Textfelder haben beim Tippen nur noch einen Rahmen. Im Training läuft keine Linie mehr durch die Zeitzeile.
 - Varianten: Bei vielen Varianten stehen zuerst nur die selbst benutzten und die gängigen da, alle anderen unter „Alle Varianten“ nach Gerät geordnet, mit Suche.

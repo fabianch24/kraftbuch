@@ -1,4 +1,4 @@
-// ab 3.282: volles Blatt „Heute anders“, ruhige Rahmen, Varianten-Auswahl, Kurve mit leichten Tagen, Übungsseite
+// ab 3.283: volles Blatt „Heute anders“, ruhige Rahmen, Varianten-Auswahl, Kurve mit leichten Tagen, Übungsseite
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const WURZEL = path.resolve(__dirname, '..', 'website');
 const TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2' };

@@ -5,7 +5,7 @@
 .tk-ab .ic { width: 28px; height: 28px; }
 .tk-mitte { min-width: 0; display: flex; flex-direction: column; align-items: stretch; text-align: center; }
 :root .tk-mitte .titel-eingabe { height: 44px; min-height: 44px; margin: 0 0 calc(-1 * var(--a12)); padding: 0 0 var(--a8); width: 100%; text-align: center; font-size: 1.0625rem; line-height: 1.4; letter-spacing: 0; text-overflow: ellipsis; }
-:root .tk-mitte .titel-eingabe:focus { border-bottom-color: transparent; background: linear-gradient(var(--blau), var(--blau)) center 31px / 100% 1px no-repeat; } /* ab 3.282: die Linie lief sonst durch die Zeitzeile darunter */
+:root .tk-mitte .titel-eingabe:focus { border-bottom-color: transparent; background: linear-gradient(var(--blau), var(--blau)) center 31px / 100% 1px no-repeat; } /* ab 3.283: die Linie lief sonst durch die Zeitzeile darunter */
 .tk-unter { margin: 0; font-size: .8125rem; line-height: 18px; color: var(--leise); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; font-variant-numeric: tabular-nums; }
 :root .tk-fertig { min-height: 44px; min-width: 64px; }
 :root .seite.im-training > .training-kopf { padding-top: max(var(--a8), var(--kopf-ab)); padding-bottom: var(--a8); }
@@ -224,7 +224,7 @@ button.gruppe.dran { border: 0; padding: 0; color: inherit; font: inherit; text-
   .unten.training > .timer { column-gap: var(--a4); }
 }
 
-/* ab 3.282 Übungsseite ruhiger: Seltenes als Zeilen in einer Gruppe, die Kurven-Erklärung hinter einem Info-Zeichen */
+/* ab 3.283 Übungsseite ruhiger: Seltenes als Zeilen in einer Gruppe, die Kurven-Erklärung hinter einem Info-Zeichen */
 .ue-weiteres { display: flex; flex-direction: column; flex-shrink: 0; border: 1px solid var(--linie); border-radius: 16px; background: var(--blatt); overflow: hidden; }
 .ue-weiteres:empty { display: none; }
 :root .ue-weiteres > .karte { border: 0; border-radius: 0; background: none; box-shadow: none; margin: 0; }

@@ -838,7 +838,7 @@ function klappTeil(key, titel, unter, inhalt, klasse, bild) {
 }
 // Variante wählen (ab 3.8), als Auswahl (ab 3.17 im Training, ab 3.185 auch auf der Übungsseite; Fabian)
 // eine Auswahl statt vieler Knöpfe (Fabian: „keine lange Liste während dem Workout, welche Variante man macht“)
-// ab 3.282 (Fabian: „Man wird ein wenig überrannt“): bei vielen Varianten stehen in der Auswahl nur die selbst benutzten und die
+// ab 3.283 (Fabian: „Man wird ein wenig überrannt“): bei vielen Varianten stehen in der Auswahl nur die selbst benutzten und die
 // gängigsten. Alle anderen liegen im Blatt „Alle Varianten“, nach Gerät geordnet, mit Suche.
 const VARIANTEN_KURZ_AB = 8; // bis 7 Varianten passt alles in die Auswahl
 const GAENGIG = { "bench-press": ["Kurzhantel", "Multipresse"], "shoulder-press": ["Kurzhantel", "Maschine", "Multipresse"], "pull-up": ["Untergriff", "Neutralgriff", "Maschine (unterstützt)"],
@@ -1014,7 +1014,7 @@ function viewUebung() {
     stagnationTeil(u.id),
     geuebt ? letzteTeil(u.id, verlauf) : null,
     notizVon(u.id).trim() || (S.notizAuf || {})[u.id] ? h("section", { class: "stapel" }, h("h2", null, "Notiz"), notizFeld(u.id, "notiz-uebung"), h("p", { class: "klein leise" }, "Gilt für diese Übung in jedem Training.")) : null, /* ab 3.92: leer nur als Zeile (Fabians Haftnotiz-Wunsch) */
-    // ab 3.282: alles Seltenere steht als ruhige Zeilen in einer Gruppe, ohne Untertitel
+    // ab 3.283: alles Seltenere steht als ruhige Zeilen in einer Gruppe, ohne Untertitel
     h("div", { class: "ue-weiteres", "data-k": "ue-weiteres" },
       notizVon(u.id).trim() || (S.notizAuf || {})[u.id] ? null : h("button", { type: "button", class: "karte zeile klapp", "data-k": "notiz-uebung-knopf", onclick: () => { S.notizAuf = S.notizAuf || {}; S.notizAuf[u.id] = true; render(); setTimeout(() => { const f = document.querySelector('[data-k="notiz-uebung"]'); if (f) f.focus(); }); } }, h("span", { class: "fett dehn" }, "Notiz hinzufügen"), ic("plus")),
       geuebt || (S.db.einst.ziele || {})[u.id] ? zielTeil(u, r) : null, // ab 3.46
@@ -1037,7 +1037,7 @@ function wdhRekorde(uid, v, r) {
 }
 // Die letzten vier Trainings, die älteren (bis zwölf) auf Wunsch
 function letzteTeil(uid, verlauf) {
-  const alle = !!(S.para.auf && S.para.auf.letzte), mehr = verlauf.length - 3; // ab 3.282 drei statt vier
+  const alle = !!(S.para.auf && S.para.auf.letzte), mehr = verlauf.length - 3; // ab 3.283 drei statt vier
   return h("section", { class: "karte", "data-k": "letzte" }, h("h2", null, "Letzte Trainings"), h("ul", { class: "verlauf-liste" }, (alle ? verlauf : verlauf.slice(0, 3)).map((tr) => h("li", null, h("span", { class: "leise klein" }, datumText(tr.start)), " ",
     tr.uebungen.filter((x) => x.u === uid).flatMap((x) => x.saetze.filter((s) => s.art !== "w")).map((s) => satzKurz(uid, s, true)).join(", ")))),
     mehr > 0 ? h("button", { type: "button", class: "knopf zweit klein", "data-k": "letzte-auf", "aria-expanded": alle ? "true" : "false", onclick: () => { S.para.auf = { ...(S.para.auf || {}), letzte: !alle }; render(); } }, alle ? "Weniger zeigen" : [String(mehr), " ältere zeigen"]) : null);
@@ -1062,7 +1062,7 @@ function kurve(daten, mass, hilfe, einheit, reihen) {
   const svg = el("svg", { viewBox: "0 0 " + B + " " + H, class: "kurve", role: "img", "aria-label": "Verlauf " + art + (reihen ? ", getrennt nach " + reihen.map((z) => z.name).join(" und ") : " von " + kgText(werte[0]) + " auf " + kgText(letzt[mass]) + " " + einheit) });
   for (const w of [unten, (unten + oben) / 2, oben]) { svg.append(el("line", { x1: l, x2: B - r, y1: y(w), y2: y(w), class: "gitter" }), el("text", { x: l - 6, y: y(w) + 4, "text-anchor": "end", class: "achse" }, kgText(Math.round(w)))); }
   svg.append(el("text", { x: l, y: H - 6, class: "achse" }, datumText(t0)), el("text", { x: B - r, y: H - 6, "text-anchor": "end", class: "achse" }, datumText(t1)));
-  const leicht = []; // ab 3.282: Ausreißer nach unten bleiben als graue Punkte, die Linie geht an ihnen vorbei
+  const leicht = []; // ab 3.283: Ausreißer nach unten bleiben als graue Punkte, die Linie geht an ihnen vorbei
   (reihen ? reihen.map((z) => z.daten) : [daten]).forEach((d, i) => {
     const s = reihen ? " strich-" + Math.min(i, 2) : "", aus = !hilfe && (mass === "e1rm" || mass === "kg") ? leichteTage(d.map((p) => p[mass])) : new Set();
     svg.append(el("path", { d: d.filter((_, j) => !aus.has(j)).map((p, j) => (j ? "L" : "M") + x(p.t).toFixed(1) + " " + y(p[mass]).toFixed(1)).join(" "), class: "linie" + s }));
