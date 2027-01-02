@@ -13,7 +13,7 @@
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
   --font-titel: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
   --rand: max(16px, env(safe-area-inset-left, 0px)); --rand-r: max(16px, env(safe-area-inset-right, 0px));
-  /* Abstände (ab 3.282, Fabian): für margin, padding und gap nur diese Stufen. Klein innerhalb einer Gruppe, groß zwischen Abschnitten,
+  /* Abstände (ab 3.284, Fabian): für margin, padding und gap nur diese Stufen. Klein innerhalb einer Gruppe, groß zwischen Abschnitten,
      zwischen Karten mindestens 8. Ausnahmen nur 0, 1 Punkt (Haarlinie), sichere Bereiche des iPhones und Platz für Leisten (ab 56). */
   --a4: 4px; --a8: 8px; --a12: 12px; --a16: 16px; --a24: 24px; --a32: 32px; --a48: 48px;
   color-scheme: light;
@@ -1294,6 +1294,10 @@ label.knopf { text-align: center; justify-content: center; }
 /* ab 3.94 KI-Nährwerte im Mahlzeit-Blatt */
 .makro-felder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--a8); }
 .makro-feld .zahl-eingabe { width: 100%; }
+/* ab 3.284 Zutaten der Essens-Schätzung: eine Zeile je Zutat, nichts bricht um */
+.zutat { display: grid; grid-template-columns: minmax(0, 1fr) 72px auto 72px; align-items: center; gap: var(--a8); }
+.zutat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.zutat-kcal { text-align: right; white-space: nowrap; }
 .bib-gruppe { font-size: .8125rem; font-weight: 700; color: var(--leise); margin: var(--a8) 0 0; text-transform: none; } /* ab 3.95 */
 /* ab 3.98 Erfolge mit mehr Luft unter der Überschrift */
 /* ab 3.99 (Fabian: „die Farben sind unterschiedlich bei Training“ und „bei der Farbe Blau sind die Farben immer noch unterschiedlich“):

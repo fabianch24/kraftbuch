@@ -30,7 +30,7 @@ function kiAusschalten(an) { const E = S.db.einst; E.kiOk = an ? jetzt() : 0; E.
 function kiOkDialog(D, zu) {
   return [h("h2", null, "Darf die KI deine Angaben verarbeiten?"),
     h("p", null, "Das Kraftbuch schickt nur das, was du gerade fragst, an eine KI:"),
-    h("ul", { class: "recht-liste" }, h("li", null, "Fragen an die Studien und deinen Trainingsplan an Groq oder Cloudflare"), h("li", null, "Essensfotos mit deiner Notiz an Cloudflare oder Groq")),
+    h("ul", { class: "recht-liste" }, h("li", null, "Fragen an die Studien und deinen Trainingsplan an Groq oder Cloudflare"), h("li", null, "Essensfotos und Beschreibungen deiner Mahlzeiten an Cloudflare oder Groq")),
     h("p", { class: "klein leise" }, "Name und E-Mail-Adresse gehen nicht mit. Ohne Zustimmung geht alles andere wie gewohnt. In den Einstellungen kannst du das jederzeit ändern."),
     h("button", { type: "button", class: "text-knopf klein links", "data-k": "ki-ok-mehr", onclick: () => rechtOeffnen("datenschutz") }, "Mehr zum Datenschutz"),
     knopf("Einverstanden", () => zustimmen("kiOk"), "ki-ok-ja", "haupt breit"), knopf("Nein, ohne KI", zu, "ki-ok-nein", "zweit breit")];
@@ -188,7 +188,7 @@ async function kontoLoeschen(D) {
 function schutzTeil() {
   const E = S.db.einst, block = Object.entries(schutzStand().blockiert || {});
   return h("section", { class: "karte stapel", "data-k": "schutz-teil" }, h("h2", null, "Datenschutz und Regeln"),
-    h("label", { class: "schalter" }, h("span", { class: "dehn" }, "KI darf Fragen, Pläne und Essensfotos verarbeiten, wenn ich sie abschicke"), h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "ki-schalter", checked: !!E.kiOk, onchange: (e) => (e.target.checked ? (e.target.checked = false, kiDarf()) : kiAusschalten(false)) })),
+    h("label", { class: "schalter" }, h("span", { class: "dehn" }, "KI darf Fragen, Pläne und Mahlzeiten verarbeiten, wenn ich sie abschicke"), h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "ki-schalter", checked: !!E.kiOk, onchange: (e) => (e.target.checked ? (e.target.checked = false, kiDarf()) : kiAusschalten(false)) })),
     S.nutzer ? h("label", { class: "schalter" }, h("span", { class: "dehn" }, "Gewicht, Körpermaße, Health-Werte und Läufe mit Puls online sichern"), h("input", { type: "checkbox", role: "switch", switch: "", "data-k": "gesund-schalter", checked: gesundDarf(), onchange: (e) => (e.target.checked ? (e.target.checked = false, zustimmungFragen("gesund-ok")) : gesundNein()) })) : null,
     S.nutzer && !gesundDarf() ? h("p", { class: "klein leise", "data-k": "gesund-stand" }, "Was davon schon online ist, bleibt dort, bis du den Eintrag löschst.") : null,
     h("div", { class: "zeile umbruch" }, knopf("Datenschutz", () => rechtOeffnen("datenschutz"), "zu-datenschutz", "klein zweit"), knopf("Regeln und Hinweise", () => rechtOeffnen("regeln"), "zu-regeln", "klein zweit"),

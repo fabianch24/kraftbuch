@@ -7,7 +7,7 @@
    Feed: „Im Feed posten“ legt feed/<uid>_essen-<id> an, mit denselben Feldern wie ein Trainings-Post (titel = Art, text = Notiz, bild, tr = "essen-<id>"),
    deshalb braucht es keine neue Firestore-Regel. Sehen können es wie alle Posts nur die eigenen Freunde (Feld sicht).
 
-   Ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Knopf „Nährwerte mit KI schätzen“ im Blatt (essenKiTeil in 43-extras.js), Schritt „essen“ in ki/kern.mjs.
+   Ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“, ab 3.284 mit Zutatenliste): Knopf „Nährwerte mit KI schätzen“ im Blatt (essenKiTeil in 43-extras.js), Schritt „essen“ in ki/kern.mjs.
    Früher vorbereitet (Fabian damals: „in Zukunft, aber erstmal nicht“):
    - das Feld makros je Mahlzeit, Form siehe ESSEN_MAKROS (alles in Gramm, kcal ganzzahlig, dazu quelle: "ki" und t),
    - fotoDaten(id) liefert das Foto als data:-Adresse (zum Schicken an die KI-Funktion in ki/kern.mjs),
@@ -174,7 +174,7 @@ function essenPortionTeil(D) {
     h("div", { class: "segment", role: "group", "aria-label": "Portion" }, [[0.5, "½"], [1, "1"], [1.5, "1½"], [2, "2"]].map(([f, t]) =>
       h("button", { type: "button", "data-k": "essen-portion-" + f, "aria-pressed": (D.portion || 1) === f ? "true" : "false", onclick: () => setze(f) }, t))));
 }
-const essenPortionVergessen = (D) => { D.basis = null; D.portion = 1; }; // nach eigenem Ändern gilt die neue Zahl als eine Portion
+const essenPortionVergessen = (D) => { if (D.ki && D.portion && D.portion !== 1) for (const z of D.ki.zutaten || []) z.g = Math.round(z.g * D.portion); D.basis = null; D.portion = 1; }; // nach eigenem Ändern gilt die neue Zahl als eine Portion
 // ab 3.230: Gestern nachtragen mit einem Tipp statt über das Datumsrad
 function essenTagWahl(D) {
   const tag = (t) => new Date(t).setHours(0, 0, 0, 0), heute = tag(jetzt()), gestern = tag(heute - 1);
@@ -269,13 +269,12 @@ function viewEssen() {
 function essenDialog(D, zu) {
   if (!D.art2) D.art2 = essenArtZuZeit(D.zeit || jetzt());
   const zeitWert = (() => { const d = new Date(D.zeit || jetzt()); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); })();
-  const feld = h("textarea", { class: "suche post-feld", "data-k": "essen-notiz", rows: "2", maxlength: "500", placeholder: "Was gab es? (freiwillig)", oninput: (e) => { D.notiz = e.target.value; } });
+  const feld = h("textarea", { class: "suche post-feld", "data-k": "essen-notiz", rows: "2", maxlength: "500", placeholder: "Was gab es, wie viel?", oninput: (e) => { D.notiz = e.target.value; } });
   feld.value = D.notiz || "";
   return [h("h2", null, D.id ? "Mahlzeit bearbeiten" : "Mahlzeit eintragen"),
     D.bild ? h("div", { class: "stapel eng" }, h("img", { class: "post-bild", src: D.bild, alt: "Foto der Mahlzeit", "data-k": "essen-vorschau" }),
       knopf("Foto entfernen", () => { D.bild = null; D.bildWeg = true; D.posten = false; render(); }, "essen-foto-weg", "zweit breit rot-text"), essenKiTeil(D)) /* ab 3.94 KI schätzt Nährwerte */
       : essenFotoWahl(D, [ic("kamera"), D.bildLaedt ? "Foto wird vorbereitet …" : "Foto hinzufügen"], "essen-dlg-foto").map((x) => (x.tagName === "BUTTON" ? (x.classList.add("zweit", "breit"), x) : x)),
-    D.bild ? null : essenKiTeil(D), /* ab 3.230 */
     h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Mahlzeit" }, ESSEN_ARTEN.map(([w, t]) => h("button", { type: "button", "data-k": "essen-art-" + w, "aria-pressed": D.art2 === w ? "true" : "false", onclick: () => { D.art2 = w; D.artGewaehlt = true; render(); } }, t))),
     essenTagWahl(D), /* ab 3.230 */
     h("label", { class: "stapel eng" }, h("span", { class: "klein leise" }, "Wann"), h("input", { type: "datetime-local", class: "suche", "data-k": "essen-zeit", value: zeitWert, max: (() => { const d = new Date(jetzt() + 3600000); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); })(),
@@ -285,6 +284,7 @@ function essenDialog(D, zu) {
         if (D.id || D.artGewaehlt) return; D.art2 = essenArtZuZeit(D.zeit); // ab 3.190: Mahlzeit passt zur Zeit; ohne Neuzeichnen, sonst schließt sich das Zeitrad am iPhone
         e.target.closest("label").parentNode.querySelectorAll('[data-k^="essen-art-"]').forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-k") === "essen-art-" + D.art2 ? "true" : "false")); } })),
     feld,
+    D.bild ? null : essenKiTeil(D), /* ab 3.230, ab 3.284 unter der Beschreibung: daraus schätzt die KI auch ohne Foto */
     D.id && S.db.essen[D.id] ? makroTeil(S.db.essen[D.id]) : null, // ab 3.279: die vollen Makros stehen hier statt auf der Zeile
     essenPortionTeil(D), /* ab 3.230 */
     eiweissFeld(D), /* ab 3.53 */
