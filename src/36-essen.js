@@ -7,7 +7,7 @@
    Feed: „Im Feed posten“ legt feed/<uid>_essen-<id> an, mit denselben Feldern wie ein Trainings-Post (titel = Art, text = Notiz, bild, tr = "essen-<id>"),
    deshalb braucht es keine neue Firestore-Regel. Sehen können es wie alle Posts nur die eigenen Freunde (Feld sicht).
 
-   Ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“, ab 3.282 mit Zutatenliste): Knopf „Nährwerte mit KI schätzen“ im Blatt (essenKiTeil in 43-extras.js), Schritt „essen“ in ki/kern.mjs.
+   Ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“, ab 3.284 mit Zutatenliste): Knopf „Nährwerte mit KI schätzen“ im Blatt (essenKiTeil in 43-extras.js), Schritt „essen“ in ki/kern.mjs.
    Früher vorbereitet (Fabian damals: „in Zukunft, aber erstmal nicht“):
    - das Feld makros je Mahlzeit, Form siehe ESSEN_MAKROS (alles in Gramm, kcal ganzzahlig, dazu quelle: "ki" und t),
    - fotoDaten(id) liefert das Foto als data:-Adresse (zum Schicken an die KI-Funktion in ki/kern.mjs),
@@ -284,7 +284,7 @@ function essenDialog(D, zu) {
         if (D.id || D.artGewaehlt) return; D.art2 = essenArtZuZeit(D.zeit); // ab 3.190: Mahlzeit passt zur Zeit; ohne Neuzeichnen, sonst schließt sich das Zeitrad am iPhone
         e.target.closest("label").parentNode.querySelectorAll('[data-k^="essen-art-"]').forEach((b) => b.setAttribute("aria-pressed", b.getAttribute("data-k") === "essen-art-" + D.art2 ? "true" : "false")); } })),
     feld,
-    D.bild ? null : essenKiTeil(D), /* ab 3.230, ab 3.282 unter der Beschreibung: daraus schätzt die KI auch ohne Foto */
+    D.bild ? null : essenKiTeil(D), /* ab 3.230, ab 3.284 unter der Beschreibung: daraus schätzt die KI auch ohne Foto */
     D.id && S.db.essen[D.id] ? makroTeil(S.db.essen[D.id]) : null, // ab 3.279: die vollen Makros stehen hier statt auf der Zeile
     essenPortionTeil(D), /* ab 3.230 */
     eiweissFeld(D), /* ab 3.53 */

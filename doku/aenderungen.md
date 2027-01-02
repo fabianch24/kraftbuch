@@ -1,9 +1,26 @@
 # Kraftbuch – Versionsverlauf
 
-## 3.282.0 Essen schätzen mit Zutaten
+## 3.284.0 Essen schätzen mit Zutaten
 - Die KI nennt die Zutaten einzeln mit Gramm. Wer eine Menge ändert, sieht die Summe sofort neu.
 - Geht auch ohne Foto, nur aus der Beschreibung.
 - Gemessen an 18 gewogenen Mahlzeiten (doku/essen-messung.md): mit Mengen in der Notiz im Schnitt 6 statt 15 % daneben, ohne Notiz etwa wie vorher (35 statt 32 %). Das Ersatzmodell liegt ohne Notiz 41 statt 57 % daneben.
+
+## 3.283.0 Volles Blatt, ein Rahmen, ruhigere Übungsseite
+- „Heute anders“: Die anderen Plantage waren in einem vollen Blatt zusammengedrückt und nicht zu sehen. Das ist in allen Blättern behoben.
+- Notiz- und Textfelder haben beim Tippen nur noch einen Rahmen. Im Training läuft keine Linie mehr durch die Zeitzeile.
+- Varianten: Bei vielen Varianten stehen zuerst nur die selbst benutzten und die gängigen da, alle anderen unter „Alle Varianten“ nach Gerät geordnet, mit Suche.
+- Übungsseite ruhiger: Stern ohne Kasten, Erklärung zur Kurve hinter einem Info-Zeichen, drei statt vier letzte Trainings, Seltenes als Zeilen in einer Gruppe.
+- Kurven: Einzelne viel leichtere Tage sind graue Punkte (antippen zeigt das Training), die Linie lässt sie aus. An den Einträgen ändert sich nichts.
+
+## 3.282.0 Melden geht auch bei Mail-Ausfall
+- Gmail lehnte das App-Passwort ab (SMTP 535), jedes Melden endete mit einem Fehler. Jetzt wird die Meldung bei Netlify zwischengelagert (höchstens 90 Tage) und alle 3 Stunden nachgeschickt.
+- Kürzere Hinweise nach dem Melden.
+
+## 3.281.1 (02.01.2027): Funde aus dem Durchspielen mit vier Nutzern
+- Haken zurücknehmen stoppt auch die Pause dieses Satzes (sie lief sonst weiter).
+- Plantage wie „Ganzkörper A“ heißen auf Englisch auch im laufenden Training und beim Bearbeiten englisch.
+- „Bearbeiten“ bei einem alten Training zeigt den Anfang (vorher landete man mitten in der Liste).
+- „Dein Plan steht.“ liegt nicht mehr über „Fertig“, wenn man gleich startet.
 
 ## 3.281.0 Wörter, Reste und feste Abstände (Umbau Schritt 10)
 - Keine Fragezeichen mehr auf Beschriftungs-Knöpfen („Kürzer“, „Mit wem trainiert“). Rückfragen vor dem Löschen bleiben Fragen.

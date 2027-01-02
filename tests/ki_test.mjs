@@ -74,7 +74,7 @@ const ENV = { GROQ_API_KEY: "g", CLOUDFLARE_API_TOKEN: "c", CLOUDFLARE_ACCOUNT_I
   ok(r.body.ok && r.body.von === "groq-foto", "Essen: ohne Cloudflare übernimmt Groq");
   r = await ki.bearbeite({ token: "gut", daten: { was: "essen", bild: BILD, notiz: "kein-essen" } });
   ok(r.body.ok && r.body.essen === false, "Essen: ohne Essen auf dem Foto sagt die KI das");
-  // ab 3.282: Zutaten mit Gramm. Die Tabelle (Bundeslebensmittelschlüssel) gilt, wo der Name eindeutig ist, sonst die Werte des Modells.
+  // ab 3.284: Zutaten mit Gramm. Die Tabelle (Bundeslebensmittelschlüssel) gilt, wo der Name eindeutig ist, sonst die Werte des Modells.
   const z = ausZutaten({ zutaten: [{ name: "Reis", gramm: 200, kcal: 240, eiweiss: 5, kh: 53, fett: 0.6 }, { name: "Olivenöl", gramm: 10, kcal: 90, fett: 10 }, { name: "Luft", gramm: 0, kcal: 10 }] });
   ok(z.zutaten.length === 2 && z.zutaten[0].kcal100 === 120 && z.zutaten[1].kcal100 === 900 && z.kcal === 330 && z.eiweiss === 5 && z.fett === 11, "Zutaten: Werte je Menge werden Werte je 100 g, die Summe stimmt");
   ok(ausZutaten({ zutaten: [] }) === null && ausZutaten({}) === null && ausZutaten({ zutaten: [{ name: "Wasser", gramm: 200 }] }) === null, "Ohne brauchbare Zutaten keine Summe");

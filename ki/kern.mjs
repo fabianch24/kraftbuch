@@ -5,7 +5,7 @@
 // Anmeldung mit dem Firebase-Ausweis der App (Projekt FIREBASE_PROJEKT, bis zum eigenen Firebase das gemeinsame „prufungstrainer“).
 // Modelle: kostenlose Kontingente, der Reihe nach, bis eines antwortet. Schlüssel als Umgebungsvariablen der Kraftbuch-Seite
 // (setzt .github/workflows/gym.yml aus den GitHub-Geheimnissen).
-export const VERSION = "3.282"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
+export const VERSION = "3.284"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
 const JWK_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 // Je Modell mehrere Namen: Anbieter benennen Modelle um, der erste, den es gibt, wird gemerkt.
 // ab 3.255: Kostenloses Gemini ist für Apps mit Nutzern in der EU nicht erlaubt (ai.google.dev/gemini-api/terms). Die Gemini-Modelle
@@ -67,7 +67,7 @@ const BESCHWERDEN = /schmerz|zwick|sticht|stechen|(?:rücken|knie|schulter|ellbo
 const ARZT = /ärzt|arzt|ärztin|physio|doctor|physician|medical/i;
 const INTERNET = /internet|online|google|im netz|\bweb\b|quelle|source/i;
 // ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit schätzen. Keine Studien nötig.
-// ab 3.282 (Fabian: „ob man das irgendwie optimieren kann“): Die KI nennt die Zutaten einzeln mit Gramm, die App rechnet die Summe.
+// ab 3.284 (Fabian: „ob man das irgendwie optimieren kann“): Die KI nennt die Zutaten einzeln mit Gramm, die App rechnet die Summe.
 // Auch ohne Foto, nur aus der Beschreibung. Format und Anweisung sind gemessen (doku/essen-messung.md): Werte je Menge, nicht je 100 g,
 // und keine Lebensmitteltabelle, beides war ungenauer. Vor Änderungen neu messen (werkzeug/essen_messen.mjs).
 export const essenAnweisung = (en, foto) => `Du schätzt die Nährwerte einer Mahlzeit ${foto ? "auf einem Foto" : "nach einer Beschreibung"}.
@@ -303,7 +303,7 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
       const belege = belegeVon([urteil, ...gut, ...aendern], j, studien), en = d.sprache === "en", nm = (t) => mitNamen(t, studien, en);
       return { urteil: nm(urteil), gut: gut.map(nm), aendern: aendern.map(nm), studien: belege.map((b) => ({ ...b, name: kurzName(studien[b.nr - 1], en) })), von: r.von, ms: r.ms, ...(rest != null ? { rest } : {}) };
     },
-    async essen(d, nutzer, ende) { // ab 3.94, ab 3.282 mit Zutaten und auch ohne Foto
+    async essen(d, nutzer, ende) { // ab 3.94, ab 3.284 mit Zutaten und auch ohne Foto
       const bild = typeof d.bild === "string" && d.bild ? d.bild : "", notiz = kuerze(d.notiz, 300);
       const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(bild);
       if (bild ? !m || m[2].length > 300000 : notiz.length < 3) throw new Fehler(400, "eingabe");

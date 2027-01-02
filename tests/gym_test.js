@@ -89,7 +89,8 @@ const NEBENTESTS = [
   ['abgleich_test', ['12'], 'Abgleich zwischen drei Geräten'], // ab 3.191
   ['konto_test', [], 'Zweites Konto auf demselben Gerät'], // ab 3.247
   ['gesund_test', [], 'Zustimmung für Gesundheitswerte'], // ab 3.256
-  ['abstand_test', [], 'Abstände in festen Stufen'], // ab 3.282
+  ['abstand_test', [], 'Abstände in festen Stufen'], // ab 3.284
+  ['uebersicht_test', [], 'Blätter, Varianten, Kurve, Rahmen'], // ab 3.283
 ];
 const ergebnisse = [], laeuft = new Set();
 process.on('exit', () => laeuft.forEach((k) => k.kill()));
@@ -770,7 +771,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(ea.body.was === 'essen' && /^data:image\/jpeg;base64,/.test(ea.body.bild) && ea.body.bild.length < 300000 && ea.auth === 'Bearer test-ausweis', 'KI-Makros: Foto geht verkleinert mit Ausweis an die KI');
     ok(await p.inputValue(k('essen-eiweiss')) === '48' && await p.inputValue(k('essen-kcal')) === '650' && await p.inputValue(k('essen-fett')) === '14' && /Hähnchen mit Reis/.test(await p.textContent(k('essen-ki-ergebnis'))) && (await layout(p)).length === 0,
       'KI-Makros: Zahlen stehen in den Feldern ' + JSON.stringify(await layout(p)));
-    // ab 3.282: Zutaten mit Gramm, eine Zeile je Zutat, die Summe rechnet sofort mit
+    // ab 3.284: Zutaten mit Gramm, eine Zeile je Zutat, die Summe rechnet sofort mit
     const zz = await p.evaluate(() => [...document.querySelectorAll('[data-k="essen-zutaten"] .zutat')].map((z) => Math.round(z.getBoundingClientRect().height)));
     ok(zz.length === 2 && zz.every((x) => x <= 48) && await p.inputValue(k('zutat-g-1')) === '200' && /234 kcal/.test(await p.textContent(k('zutat-kcal-1'))), 'KI-Makros: Zutatenliste, auch lange Namen in einer Zeile ' + zz);
     await p.fill(k('zutat-g-1'), '100');
@@ -804,7 +805,8 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     r = await sucht('unterarmstütz'); ok(r.includes('plank'), 'Deutscher Begriff Unterarmstütz findet Plank');
     r = await sucht('curl'); ok(!r.some((x) => /^(kh-curls|kabelcurls|machine-bicep-curl|close-grip-ez-bar-curl|kabelcurl-einarmig)$/.test(x)), 'Bizepscurl-Varianten stehen nicht einzeln in der Liste');
     await p.fill(k('suche'), 'bizepscurl'); await p.click(k('uebung-lh-curls'));
-    const v = await p.evaluate((sel) => [...document.querySelector(sel).options].map((o) => o.value), k('variante-uebung'));
+    await p.selectOption(k('variante-uebung'), 'alle'); // ab 3.284: alle Varianten im eigenen Blatt
+    const v = await p.evaluate(() => [...document.querySelectorAll('.dialog [data-k^="variante-"]')].map((e) => e.dataset.k.slice(9))); await p.click(k('varianten-zu'));
     ok(['kh-curls', 'kabelcurls', 'machine-bicep-curl', 'close-grip-ez-bar-curl', 'kabelcurl-einarmig', 'ez-bar-curl'].every((x) => v.includes(x)), 'Bizepscurl: alle Varianten zusammen, auch Maschine, SZ eng und Kabel einarmig');
     await p.selectOption(k('variante-uebung'), 'ez-bar-curl');
     ok(await p.evaluate(() => { const K = window.__kb; return K.naechstesGewicht(9, 'sz', 0) >= 10 && K.naechstesGewicht(30, 'sz', 0) === 30 && K.scheibenFuer(20, 'sz').stange === 10; }), 'SZ-Stange: 10 kg statt 20 kg Stange');

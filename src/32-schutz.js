@@ -131,7 +131,7 @@ async function freigeben(uid) {
   render();
 }
 
-/* Melden: geht über die Funktion „melden“ als Mail an den Betreiber. Der gemeldete Inhalt verschwindet bei der meldenden Person sofort. */
+/* Melden: geht über die Funktion „melden“ als Mail an den Betreiber (bei Mail-Ausfall wird sie nachgeschickt). Der gemeldete Inhalt verschwindet bei der meldenden Person sofort. */
 const MELDE_GRUENDE = [["beleidigung", "Beleidigung oder Mobbing"], ["hass", "Hass oder Diskriminierung"], ["sexuell", "Sexueller Inhalt"], ["gewalt", "Gewalt oder Drohung"], ["rechte", "Mein Foto oder meine Daten"], ["anderes", "Etwas anderes"]];
 function meldenFragen(was) { // was = { art: "beitrag" | "kommentar" | "person", uid, name, id?, post?, text? }
   S.dialog = { art: "aktion", titel: "Was stimmt damit nicht?", aktionen: MELDE_GRUENDE.map(([g, text]) => [text, () => melden(was, g), "melden-" + g]) }; render();
@@ -144,7 +144,7 @@ async function melden(was, grund) {
     const j = await r.json().catch(() => null); ok = !!(j && j.ok);
   } catch (e) { /* unten */ }
   if (was.id) { S.schutz = { ...schutzStand(), versteckt: [...(schutzStand().versteckt || []), was.id] }; schutzAnwenden(); schutzAendern((d) => { d.versteckt.push(was.id); }).catch(() => {}); }
-  S.hinweis = ok ? "Danke, die Meldung ist angekommen." + (was.id ? " Du siehst den Inhalt nicht mehr." : "") : "Melden hat nicht geklappt. Versuch es später noch einmal" + (KONTAKT ? " oder schreib an " + KONTAKT + "." : ".");
+  S.hinweis = ok ? "Danke, gemeldet." + (was.id ? " Du siehst den Inhalt nicht mehr." : "") : "Melden ging nicht." + (KONTAKT ? " Schreib an " + KONTAKT + "." : " Versuch es später noch einmal.");
   if (S.dialog || S.ansicht !== "feed") renderLeise(); else render();
 }
 function fremdAktionen(was) { return [["Melden", () => meldenFragen(was), "melden"], [zwei((was.name || "Person") + " blockieren", "Block " + (was.name || "person")), () => blockierenFragen(was.uid, was.name), "blockieren", true]]; }

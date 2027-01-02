@@ -90,12 +90,15 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 - **Fortschritt › Überblick**: `fsKraftKurz`, `fsDranbleiben`, `fsLetzteRekorde`; Kalender steht im Reiter „Verlauf“, Wochenvergleich im Dialog `vergleich`.
 - **Tablet hochkant** (ab 768×600): `zweiSpalten()` auf Startseite und Überblick; `spalten()` bleibt ab 1000×600.
 - **Abstände** nur `var(--a4|8|12|16|24|32|48)` (in `stil.css` unter `:root`), Test `tests/abstand_test.js`.
+- **Volle Blätter** (ab 3.283): In `.dialog` schrumpft nichts außer `.wahl-liste`. Ohne diese Regel drückt die Flex-Spalte Kinder mit `overflow` (`.gruppe`, Chips) auf null.
+- **Varianten** (ab 3.283): ab 8 Varianten nur „Von dir benutzt“ und „Gängig“ (`GAENGIG` je Gruppe, beim Katalog-Neubau prüfen), Rest im Blatt `varianten`.
+- **Kurven** (ab 3.283): einzelne Tage unter 70 % von davor und danach (`leichteTage`) sind graue Punkte neben der Linie, auch in den kleinen Kurven.
 
 ## KI (`ki/kern.mjs`)
 - Studienfragen antworten immer, ohne Studie aus Trainingswissen (`wissen`), nie erfundene Quellen (`ohneErfundenes`). Studienauswahl über `THEMA_WORT` (neues Studienthema dort eintragen). Neue Server-Meldungen in `src/i18n_fix.json`.
 - Anbieter (seit 3.255): Text Groq, Cloudflare; Fotos nur Modelle mit `foto` (Cloudflare Gemma, Mistral, dann Groq Qwen als Vorschau-Modell). Gemini nur mit `KI_GEMINI=an`, dann Zustimmungstext und Datenschutzseite mit anpassen. Keine Llama-Sehmodelle (Lizenz schließt EU aus).
 - Größe: Studienfragen bleiben unter `ZEICHEN` (Groq: 8.000 Tokens je Minute samt `max`), `passende` kürzt ab der 13. Studie auf die Kurzfassung. Längerer System-Text geht von den Studien ab. Trainingsplan absichtlich nicht gekürzt.
-- Essensfoto: Schritt `essen`. Testfragen ohne App-Schlüssel: `ki_frage` der KI-Zentrale mit demselben System-Text, Fotos mit `bild_ansehen`.
+- Essensfoto und Beschreibung: Schritt `essen`, Anweisung `essenAnweisung` (ab 3.284 Zutaten mit Gramm; Werte je genannter Menge, nicht je 100 g). Anweisung gemessen (doku/essen-messung.md): vor Änderungen neu messen (`werkzeug/essen_messen.mjs`). Testfragen ohne App-Schlüssel: `ki_frage` der KI-Zentrale mit demselben System-Text. Die Zutaten werden nicht gespeichert (gym-essen bleibt klein).
 - Studien: `werkzeug/studien.mjs` (entfernt zurückgezogene Arbeiten). PubMed ist aus der Cloud gesperrt, nicht umgehen.
 - Je Thema steht ein von Hand geschriebener Satz (`STUDIEN_TIPPS`, src/30-ansichten.js): neues Thema dort eintragen, Sätze müssen zu den Vorschlägen der App passen und mit neuen Studien stimmen bleiben. Neue Felder an Studien auch in `felder` (bauen.py) aufnehmen, sonst fehlen sie in der App (so bei `en` passiert).
 

@@ -1,10 +1,10 @@
-# Messung: Nährwerte aus dem Essensfoto (02.01.2027, Version 3.282)
+# Messung: Nährwerte aus dem Essensfoto (02.01.2027, Version 3.284)
 
 18 gewogene Mahlzeiten aus Nutrition5k (Google, CC BY 4.0, US-Kantine, Foto von oben), verkleinert wie in der App. Werkzeug: `werkzeug/essen_messen.mjs` (braucht die KI-Schlüssel; gelaufen als vorübergehender GitHub-Ablauf mit den Geheimnissen des Repos). „Alle Mengen“: jede Zutat mit Gramm in der Notiz, der beste Fall.
 
 Wie weit die Schätzung im Mittel neben den echten Kalorien liegt (Mitte = Median), Eiweiß in Gramm:
 
-| Modell | Notiz | Vorher (3.281) | Nachher (3.282) |
+| Modell | Notiz | Vorher (3.281) | Nachher (3.284) |
 |---|---|---|---|
 | Gemma 4 (`cf-foto`, Standard) | ohne | 32 % (Mitte 25 %), 6,2 g | 35 % (Mitte 24 %), 6,5 g |
 | Gemma 4 | alle Mengen | 15 % (Mitte 11 %), 2,8 g | 6 % (Mitte 3 %), 2,2 g |
