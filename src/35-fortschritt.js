@@ -190,19 +190,57 @@ function viewFortschritt() {
   if (teil === "koerper") return [kopf, fsKoerper()];
   return [kopf, fsUeberblick()];
 }
+// ab 3.280 (Umbau Schritt 9): statt drei Kacheln und großem Kalender vier Dinge: Kraft, Dranbleiben, letzte Rekorde, Jahresrückblick.
+// Der Kalender steht am Anfang vom Reiter „Verlauf“; „Woche im Vergleich“ und die Säulen öffnet eine Zeile als Blatt.
 function fsUeberblick() {
-  const alle = trainingsNeu(), wochenBeginn = montag(jetzt()).setHours(0, 0, 0, 0), dieseWoche = alle.filter((tr) => tr.start >= wochenBeginn).length;
-  const tonnen = alle.reduce((a, tr) => a + volumen(tr), 0) / 1000, rekorde = alle.reduce((a, tr) => a + tr.uebungen.reduce((b, x) => b + x.saetze.filter((s) => istRekord(x.u, s)).length, 0), 0);
-  const [links, rechts] = [[
-    h("div", { class: "kennzahlen" }, [[dieseWoche, "Diese Woche"], [serieWochen(), "Wochenserie"], [fsRekorde30().length, "Neue Rekorde"]].map(([z, t]) => h("div", { class: "kennzahl" }, h("strong", null, z), h("span", null, t)))),
-    rueckblickKarte(), // ab 3.35
+  const alle = trainingsNeu(), monat = new Date(jetzt()).getMonth();
+  const rueck = rueckblickKarte(), rueckOben = monat === 11 || monat === 0;
+  const zeilen = [alle.length ? h("button", { type: "button", class: "gr-zeile", "data-k": "vergleich-auf", onclick: () => { S.dialog = { art: "vergleich" }; render(); } }, h("span", { class: "dehn" }, "Woche im Vergleich"), ic("rechts")) : null,
+    rueckOben ? null : rueck].filter(Boolean);
+  const links = [rueckOben && rueck ? h("div", { class: "gruppe" }, rueck) : null,
     alle.length ? null : leer("Nach deinem ersten Training siehst du hier deine Woche."),
-    kalender()], [
-    wochenVergleich(), // ab 3.48
-    alle.length ? h("section", { class: "karte stapel" }, h("h2", null, "Arbeitssätze pro Woche"), saeulen(wochenVerlauf(8))) : null,
-    laufenKarte(), // ab 3.124 (nur mit Zusatz „Laufen“)
-    alle.length ? h("p", { class: "klein leise mitte", "data-k": "fs-gesamt" }, "Insgesamt " + alle.length + (alle.length === 1 ? " Training, " : " Trainings, ") + kgText(Math.round(tonnen * 10) / 10) + " Tonnen, " + rekorde + (rekorde === 1 ? " Rekord" : " Rekorde")) : null]];
-  return [spalten(links, rechts)];
+    alle.length ? fsKraftKurz() : null, alle.length ? fsDranbleiben() : null];
+  const rechts = [fsLetzteRekorde(), laufenKarte(), // ab 3.124 (nur mit Zusatz „Laufen“)
+    zeilen.length ? h("div", { class: "gruppe" }, zeilen) : null];
+  return [zweiSpalten(links, rechts)];
+}
+const fsTitel = (t, rechts) => h("div", { class: "zeile gruppe-titel-zeile" }, h("h2", { class: "gruppe-titel dehn" }, t), rechts ? h("span", { class: "gruppe-titel" }, rechts) : null);
+function fsKraftKurz() {
+  const kurven = kraftKurven(); if (!kurven.length) return h("p", { class: "klein leise gruppe-fuss" }, "Sobald du eine Übung öfter trainiert hast, siehst du hier deine Kraftkurven.");
+  const vor4 = jetzt() - 28 * TAG, ab = jetzt() - 90 * TAG;
+  return h("section", { class: "stapel eng", "data-k": "fs-kraft-kurz" }, fsTitel("Kraft", "in 4 Wochen"), h("div", { class: "gruppe" }, kurven.map(([u, v]) => {
+    const ohne = nurWdh(u), hilfe = istHilfe(u), alle = verlaufUebung(u, undefined, hauptBereich(u, ab)), neu = alle[alle.length - 1], alt = [...alle].reverse().find((p) => p.t <= vor4) || alle[0];
+    const wert = (p) => (ohne ? p.wdh : gewZahl(u, p.kg)), d = Math.round((wert(neu) - wert(alt)) * 2) / 2, e = ohne ? wdhEinheit(u) : gewEinheit(u);
+    const r = rekorde(u), bester = ohne ? r.wdh + " " + e : kgText(Math.round(gewZahl(u, r.kg) * 2) / 2) + " " + e, gut = hilfe ? d <= 0 : d >= 0;
+    return h("button", { type: "button", class: "gr-zeile kraft-kurz", "data-k": "kraft-" + u, onclick: () => zeige("uebung", { id: u }) },
+      h("span", { class: "dehn stapel kraft-text" }, h("strong", null, uebung(u).name), h("span", { class: "klein leise" }, (hilfe ? "Wenigste Hilfe " : ohne ? "Bestwert " : "Höchstgewicht ") + bester)),
+      funkel(v.map((p) => (ohne ? p.wdh : p.kg)), gut ? "hoch" : "runter"),
+      h("span", { class: "kraft-diff zahl " + (!d ? "leise" : gut ? "plus" : "minus") }, d ? (d > 0 ? "+" : "−") + kgText(Math.abs(d)) + " " + e : "±0"));
+  })));
+}
+// Zwölf Wochen als Punkte: eine Spalte je Woche, Montag oben. Antippen öffnet den Verlauf mit dem Kalender.
+function fsDranbleiben() {
+  const montagJetzt = montag(jetzt()), heute = tagSchluessel(new Date(jetzt())), tage = new Set(trainingsNeu().map((tr) => tagSchluessel(new Date(tr.start))));
+  const d = new Date(montagJetzt); d.setDate(d.getDate() - 11 * 7);
+  const punkte = []; let n = 0;
+  for (let i = 0; i < 84; i++) { const k = tagSchluessel(d), an = tage.has(k); if (an) n++; punkte.push(h("i", { class: (an ? "an" : "") + (k === heute ? " heute" : "") + (k > heute ? " spaeter" : "") })); d.setDate(d.getDate() + 1); }
+  const beginn = new Date(montagJetzt); beginn.setHours(0, 0, 0, 0); const vorher = new Date(beginn); vorher.setDate(vorher.getDate() - 7);
+  const woche = (von, bis) => { const z = wochenZahlen(von, bis); return z.n + (z.n === 1 ? " Training · " : " Trainings · ") + z.saetze + (z.saetze === 1 ? " Satz" : " Sätze"); };
+  return h("section", { class: "stapel eng" }, fsTitel("Dranbleiben", "12 Wochen"),
+    h("button", { type: "button", class: "gruppe dran", "data-k": "dran-auf", "aria-label": n + " Trainingstage in 12 Wochen, Verlauf öffnen", onclick: () => zeige("verlauf", { teil: "verlauf" }) },
+      h("span", { class: "dran-raster", "data-k": "dran-raster" }, punkte),
+      h("span", { class: "gr-zeile" }, h("span", { class: "dehn" }, "Diese Woche"), h("span", { class: "gr-wert", "data-k": "dran-jetzt" }, woche(beginn.getTime(), jetzt() + 1))),
+      h("span", { class: "gr-zeile" }, h("span", { class: "dehn" }, "Letzte Woche"), h("span", { class: "gr-wert", "data-k": "dran-vorher" }, woche(vorher.getTime(), beginn.getTime())))));
+}
+function fsLetzteRekorde() {
+  const liste = [];
+  for (const tr of trainingsNeu()) { for (const x of tr.uebungen) { const s = x.saetze.filter((y) => istRekord(x.u, y)).pop(); if (s) liste.push({ tr, x, s }); } if (liste.length >= 3) break; }
+  if (!liste.length) return null;
+  return h("section", { class: "stapel eng", "data-k": "fs-letzte-rekorde" }, fsTitel("Letzte Rekorde"), h("div", { class: "gruppe" }, liste.slice(0, 3).map(({ tr, x, s }) =>
+    h("button", { type: "button", class: "gr-zeile rekord-zeile", "onclick": () => zeige("tr", { id: tr.id }) },
+      h("span", { class: "dehn stapel kraft-text" }, h("strong", null, uebung(x.u).name), h("span", { class: "klein leise zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × "))),
+      h("span", { class: "gr-wert zahl" }, datumText(tr.start)), ic("rechts"))),
+    h("button", { type: "button", class: "gr-zeile", "data-k": "rekorde-alle", onclick: () => zeige("fortschritt", { teil: "kraft" }) }, h("span", { class: "dehn" }, "Alle Bestwerte"), ic("rechts"))));
 }
 function fsRekorde30() { return trainingsNeu().filter((tr) => tr.start >= jetzt() - 30 * TAG).flatMap((tr) => tr.uebungen.flatMap((x) => x.saetze.filter((s) => istRekord(x.u, s)).map((s) => ({ tr, x, s })))); }
 function fsMuskeln() {

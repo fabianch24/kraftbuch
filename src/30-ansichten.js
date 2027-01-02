@@ -376,7 +376,7 @@ function viewStart() {
     fremdKarte(),
     speicherKarte(), // voller Speicher ist eine Warnung, sie bleibt offen sichtbar
     leichtKarte(true), // ab 3.54: laufende leichte Woche oben
-    ...(breit() ? [spalten(oben, unten)] : [...oben, ...unten]),
+    ...[zweiSpalten(oben, unten)].flat(Infinity),
   ];
 }
 const planDauer = (v) => { const s = dauerSchnitt(v); return s ? "etwa " + Math.round(s.ms / 60000) + " Min" : dauerGrob(v).replace("Minuten", "Min"); };
@@ -768,7 +768,7 @@ function viewVerlauf() {
   for (const tr of alle) { const m = new Date(tr.start).toLocaleDateString(gebiet(), { month: "long", year: "numeric" }); mitKopf.push(m !== monat ? { m, tr } : { tr }); monat = m; }
   liste.replaceChildren(h("p", { class: "leise", "data-k": "verlauf-zahl" }, alle.length + (alle.length === 1 ? " Training" : " Trainings") + " insgesamt"),
     ...(alle.length ? mitMehr(mitKopf, (x) => x.m ? h("div", { class: "stapel" }, h("h2", { class: "monat" }, x.m), karte(x.tr)) : karte(x.tr), 30) : [leer("Hier stehen deine Trainings, sobald du eins beendet hast.")]));
-  return [liste, knopf([ic("plus"), "Training nachtragen"], () => { S.dialog = { art: "wahl", fuer: "tr-neu", gew: [] }; render(); }, "tr-nachtragen", "zweit breit")];
+  return [kalender(), liste, knopf([ic("plus"), "Training nachtragen"], () => { S.dialog = { art: "wahl", fuer: "tr-neu", gew: [] }; render(); }, "tr-nachtragen", "zweit breit")];
 }
 // Eigenes Training bewerten (ab 3.21, Fabian: „Training bewerten können mit Sternen, also sein eigenes, nachdem man fertig ist“): 1 bis 5 Sterne in tr.sterne.
 // Nochmal auf denselben Stern tippen nimmt die Bewertung zurück.
@@ -1415,6 +1415,12 @@ function dialog() {
     const u = uebung(D.uid);
     inhalt = [h("div", { class: "zeile" }, h("h2", { class: "dehn" }, u.name), h("button", { type: "button", class: "text-knopf", "data-k": "dialog-zu", onclick: zu }, "Schließen")),
       bildVon(u.id) ? clipTeil(u) : null, anleitungTeil(u.id)];
+  } else if (D.art === "vergleich") { // ab 3.280: vom Überblick hierher gezogen
+    const alle = trainingsNeu(), tonnen = alle.reduce((a, tr) => a + volumen(tr), 0) / 1000, rek = alle.reduce((a, tr) => a + tr.uebungen.reduce((b, x) => b + x.saetze.filter((s) => istRekord(x.u, s)).length, 0), 0);
+    inhalt = [wochenVergleich() || h("h2", null, "Woche im Vergleich"), // ab 3.48
+      h("section", { class: "stapel eng" }, h("h3", null, "Arbeitssätze pro Woche"), saeulen(wochenVerlauf(8))),
+      h("p", { class: "klein leise mitte", "data-k": "fs-gesamt" }, "Insgesamt " + alle.length + (alle.length === 1 ? " Training, " : " Trainings, ") + kgText(Math.round(tonnen * 10) / 10) + " Tonnen, " + rek + (rek === 1 ? " Rekord" : " Rekorde")),
+      knopf("Fertig", zu, "vergleich-zu", "zweit breit")];
   } else if (D.art === "uebmenue") { // ab 3.245
     inhalt = [h("h2", null, uebung(D.uid).name), knopf("KI fragen", kiOeffnen, "ueb-ki", "zweit breit"),
       trainingsNeu().some((tr) => tr.uebungen.some((x) => x.u === D.uid)) ? knopf("Alle Sätze löschen", () => { S.dialog = { art: "ueloeschen", uid: D.uid }; render(); }, "ueb-alle-loeschen", "zweit breit rot-text") : null, knopf("Abbrechen", zu, "ueb-menue-zu", "zweit breit")];

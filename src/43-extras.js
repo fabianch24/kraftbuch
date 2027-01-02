@@ -129,8 +129,8 @@ function tonnenVergleich(t) { // anschaulich: Afrikanischer Elefant etwa 6 t, Au
 function rueckblickKarte() {
   if (karteAus("rueckblick")) return null; // ab 3.67 ausblendbar
   const j = rueckblickJahr(), r = rueckblickDaten(j); if (!r || r.n < 3) return null;
-  return h("button", { type: "button", class: "rueckblick-karte", "data-k": "rueckblick-auf", onclick: () => zeige("rueckblick", { jahr: j }) },
-    h("span", { class: "rb-klein" }, "Jahresrückblick"), h("strong", null, "Dein Kraftbuch-Jahr " + j), h("span", { class: "rb-zeile" }, r.n + " Trainings · " + kgText(Math.round(r.tonnen * 10) / 10) + " Tonnen bewegt"), h("span", { class: "rb-pfeil" }, ic("rechts")));
+  return h("button", { type: "button", class: "gr-zeile", "data-k": "rueckblick-auf", onclick: () => zeige("rueckblick", { jahr: j }) },
+    h("span", { class: "dehn" }, "Jahresrückblick " + j), h("span", { class: "gr-wert" }, r.n + " Trainings"), ic("rechts"));
 }
 function viewRueckblick() {
   const j = S.para.jahr || rueckblickJahr(), r = rueckblickDaten(j);

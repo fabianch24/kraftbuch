@@ -77,8 +77,12 @@ const k = (x) => `[data-k="${x}"]`;
   l = await lage(p); ok(l.leiste && l.md && l.breiter <= 0, 'Tablet quer: Liste neben Einzelheiten ' + JSON.stringify(l));
   await ctx.close();
 
-  // Handy hoch und quer, großes Handy quer, Tablet hoch: unverändert
-  for (const [w, hoehe] of [[390, 844], [844, 390], [932, 430], [820, 1180]]) {
+  // Tablet hoch: Startseite in zwei Spalten (ab 3.280), sonst wie am Handy
+  ({ ctx, p } = await neu(820, 1180, true));
+  { const a = await lage(p); ok(!a.leiste && a.spalten && a.breiter <= 0, '820×1180: zwei Spalten, Reiter unten ' + JSON.stringify(a)); }
+  await ctx.close();
+  // Handy hoch und quer, großes Handy quer: unverändert
+  for (const [w, hoehe] of [[390, 844], [844, 390], [932, 430]]) {
     ({ ctx, p } = await neu(w, hoehe, true));
     const a = await lage(p); await p.evaluate(() => window.__kb.zeige('verlauf')); await p.click(k('tr-t3'));
     const d = await lage(p), ansicht = await p.evaluate(() => window.__kb.S.ansicht);

@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.280.0 Fortschritt auf einen Blick (Umbau Schritt 9)
+- Überblick: „Kraft“ (meisttrainierte Übungen mit Kurve, Höchstgewicht und Änderung in 4 Wochen), „Dranbleiben“ (12 Wochen als Punkte, diese und letzte Woche), letzte Rekorde, Jahresrückblick. Die drei Kacheln sind weg.
+- Der große Kalender steht am Anfang von „Verlauf“. „Woche im Vergleich“ und die Säulen öffnen über eine Zeile.
+- Startseite und Überblick stehen am Tablet hochkant in zwei Spalten.
+
 ## 3.279.0 Ruhigere Seiten (Umbau Schritt 8)
 - Übungsseite: Bewegung klein neben dem Namen (antippen macht sie groß, vor dem ersten Training ist sie groß), Stern und „…“ oben, drei Zahlen ohne Kästen.
 - Essen: oben Eiweiß mit Balken und Kalorien, jede Mahlzeit eine Zeile. Antippen bearbeitet, nach links wischen löscht, lange drücken öffnet das Menü. Posten und volle Nährwerte stehen in der Bearbeiten-Ansicht.
