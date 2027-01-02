@@ -12,5 +12,6 @@ Immer auf Deutsch antworten, kurz und einfach. Zuerst [UEBERGABE.md](UEBERGABE.m
 - Jede Aufgabe hat ein Ziel und ein „fertig ist, wenn …“. Fertig heißt geprüft und belegt (Test, Bild oder Live-Seite), nicht nur geschrieben.
 - Neue Daten, neue Anbieter oder neue KI-Funktionen: Datenschutzseite (src/seiten/datenschutz.html), Zustimmung (`kiDarf` in src/32-schutz.js) und `kontoDatenLoeschen` (src/31-konto-loeschen.js) mitziehen.
 - Übungsbilder von RepDB nie als Vorlage für KI-Bilder oder KI-Videos benutzen (Lizenz).
+- Abstände (Fabian, 2027): `margin`, `padding` und `gap` nur als `var(--a4|8|12|16|24|32|48)`. Klein innerhalb einer Gruppe, groß zwischen Abschnitten, Seitenrand 16, zwischen Karten mindestens 8, keine Fibonacci-Zahlen. Ausnahmen nur 0, 1-Pixel-Linien, sichere Bereiche des iPhones und Platz für Leisten (ab 56). `tests/abstand_test.js` prüft das. Auch die Ränder, Innenabstände und Zeilenhöhen auf den Bildern ansehen: passende Zahlen allein reichen nicht.
 - Oberfläche geändert? Vor „fertig“ prüfen: `node ../ki-zentrale/werkzeug/app_pruefen.mjs website --klick "[data-k=tab-fortschritt]"` (braucht `npm i axe-core`), das Übersichtsbild ansehen.
 - Skills aus fabianch24/ki-zentrale (`skill_holen`): produkt-chef, eigenes-design, 3d-im-web, besser-werden. Widersprechen sich Anleitung und Code, gilt der Code, danach die Anleitung korrigieren.

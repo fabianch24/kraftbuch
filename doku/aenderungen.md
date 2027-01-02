@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.281.0 Wörter, Reste und feste Abstände (Umbau Schritt 10)
+- Keine Fragezeichen mehr auf Beschriftungs-Knöpfen („Kürzer“, „Mit wem trainiert“). Rückfragen vor dem Löschen bleiben Fragen.
+- Edel: Festbreitenschrift nur für Zahlen. Im dunklen Erscheinungsbild dunklere Fläche hinter den Übungsbildern.
+- Abstände in der ganzen App nur noch in festen Stufen (4, 8, 12, 16, 24, 32, 48), in allen vier Designs. Ein Test passt darauf auf.
+- Nachbesserungen auf schmalen Handys und in den Einstellungen.
+
 ## 3.280.0 Fortschritt auf einen Blick (Umbau Schritt 9)
 - Überblick: „Kraft“ (meisttrainierte Übungen mit Kurve, Höchstgewicht und Änderung in 4 Wochen), „Dranbleiben“ (12 Wochen als Punkte, diese und letzte Woche), letzte Rekorde, Jahresrückblick. Die drei Kacheln sind weg.
 - Der große Kalender steht am Anfang von „Verlauf“. „Woche im Vergleich“ und die Säulen öffnen über eine Zeile.

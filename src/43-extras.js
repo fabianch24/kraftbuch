@@ -562,7 +562,7 @@ function eiweissKarte(alle) {
   const mitWert = tage.filter((x) => x > 0), schnitt = mitWert.length ? Math.round(mitWert.reduce((a, b) => a + b, 0) / mitWert.length) : 0;
   const kcal = tagSumme(alle.filter((e) => e.zeit >= heute.getTime())).kcal; /* ab 3.105 */
   return h("section", { class: "eiweiss-karte stapel eng", "data-k": "eiweiss-karte" }, // ab 3.279 (Umbau Schritt 8): ohne Kasten und Ring
-    h("p", { class: "eiweiss-kopf zahl" }, h("b", { class: "eiweiss-zahl" }, String(n)), " von " + ziel.g + " g Eiweiß"),
+    h("p", { class: "eiweiss-kopf" }, h("b", { class: "eiweiss-zahl zahl" }, String(n)), " von " + ziel.g + " g Eiweiß"),
     h("div", { class: "eiweiss-balken", role: "img", "aria-label": n + " von " + ziel.g + " g Eiweiß heute" }, h("i", { style: "width:" + Math.min(100, Math.round((n / ziel.g) * 100)) + "%" })),
     kcal ? h("p", { class: "zahl", "data-k": "kcal-heute" }, kcal.toLocaleString(gebiet()) + " kcal") : null,
     h("p", { class: "mini leise", "data-k": "eiweiss-info" }, n >= ziel.g ? "Ziel erreicht. Mehr bringt für die Muskeln kaum noch etwas." : "Noch " + (ziel.g - n) + " g. " + (ziel.geschaetzt ? "Ziel für 75 kg, trag im Fortschritt dein Gewicht ein." : "Ziel: 1,6 g pro kg Körpergewicht.")),
@@ -876,7 +876,7 @@ function kurzStarten(v, min) { S.kurzFuer = null; S.dialog = null; starteTrainin
 function kurzKnopf(v) {
   if (!v || v.mobility || kurzSek(v.uebungen) <= 35 * 60) return null;
   return h("button", { type: "button", class: "text-knopf hell klein kurz-knopf", "data-k": "kurz-" + v.id, "aria-label": "Wenig Zeit: kürzer trainieren", "aria-expanded": S.kurzFuer === v.id ? "true" : "false",
-    onclick: () => { S.kurzFuer = S.kurzFuer === v.id ? null : v.id; render(); } }, "Kürzer?"); // ab 3.187: Wort statt Uhr-Symbol, das verstand man nicht
+    onclick: () => { S.kurzFuer = S.kurzFuer === v.id ? null : v.id; render(); } }, "Kürzer"); // ab 3.187: Wort statt Uhr-Symbol, das verstand man nicht
 }
 function kurzWahl(v) {
   if (!v || S.kurzFuer !== v.id) return null; const voll = kurzSek(v.uebungen) / 60;

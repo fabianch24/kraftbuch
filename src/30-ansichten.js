@@ -421,7 +421,7 @@ function andersTeil(zu) {
 }
 // Liste „Mehr“: alles Weitere als Zeile
 function mehrListe(mitPlan) {
-  const zeile = (k, text, wert, tun) => h("button", { type: "button", class: "gr-zeile", "data-k": k, onclick: tun }, h("span", { class: "dehn" }, text), wert ? h("span", { class: "gr-wert zahl" }, wert) : null, ic("rechts"));
+  const zeile = (k, text, wert, tun) => h("button", { type: "button", class: "gr-zeile", "data-k": k, onclick: tun }, h("span", { class: "dehn" }, text), wert ? h("span", { class: "gr-wert" + (/^\d/.test(wert) ? " zahl" : "") }, wert) : null, ic("rechts"));
   const karte = (was) => () => { S.dialog = { art: "karte", was }; render(); };
   const heute = new Date(jetzt()); heute.setHours(0, 0, 0, 0);
   const essen = mahlzeiten().filter((e) => e.zeit >= heute.getTime()), eiweiss = eiweissHeute(essen);
@@ -733,7 +733,7 @@ function mitOeffnen(id) { S.dialog = { art: "mit", id, zurueck: S.dialog || unde
 function mitKnopf(tr, id) {
   const mit = mitListe(tr);
   return h("button", { type: "button", class: "text-knopf mit-knopf", "data-k": "mit", onclick: () => mitOeffnen(id) },
-    ic("leute"), " ", mit.length ? ["Mit ", mitText(mit)] : "Mit wem trainiert?");
+    ic("leute"), " ", mit.length ? ["Mit ", mitText(mit)] : "Mit wem trainiert");
 }
 // Frühere Partner ohne Kraftbuch-Konto als Vorschlag (häufigste zuerst)
 function mitVorschlaege() {
@@ -787,8 +787,8 @@ const besterSatz = (x) => x.saetze.filter(zaehlt).sort((a, b) => leistung(x.u, b
 function viewTraining() {
   const tr = S.db.trainings[S.para.id]; if (!tr || tr.weg) return viewVerlauf();
   return [h("header", { class: "kopf" }, h("button", { type: "button", class: "zurueck", "data-k": "zurueck", onclick: () => zurueck("verlauf") }, ic("links"), "Verlauf"),
-      h("h1", null, tr.name), h("p", { class: "leise" }, datumText(tr.start, true) + " · " + dauerText(tr.ende - tr.start) + (volumen(tr) ? " · " + kgText(volumen(tr)) + " kg bewegt" : "")), sterneWahl(tr), mitKnopf(tr, tr.id)),
-    trainingsNotizFertig(tr), // ab 3.44
+      h("h1", null, tr.name), h("p", { class: "leise" }, datumText(tr.start, true) + " · " + dauerText(tr.ende - tr.start) + (volumen(tr) ? " · " + kgText(volumen(tr)) + " kg bewegt" : "")), sterneWahl(tr)),
+    h("div", { class: "stapel eng tr-zusatz" }, mitKnopf(tr, tr.id), trainingsNotizFertig(tr)), // ab 3.44
     S.trEdit === tr.id ? trainingBearbeiten(tr) : tr.uebungen.map((x) => h("article", { class: "karte" }, h("h3", null, uebung(x.u).name), ssZeile(tr, x), // ab 3.232
       h("ol", { class: "satzliste" }, x.saetze.map((s) => h("li", { class: s.art === "w" ? "leise" : "" }, h("span", { class: "zahl" }, satzKurz(x.u, s).replace(/^([+]?[\d,]+) × /, "$1 kg × ")) /* ab 3.85 */, s.art !== "n" ? " · " + ART_NAME[s.art] : null, istRekord(x.u, s) ? h("span", { class: "gold" }, " · Rekord") : null))))),
     h("div", { class: "stapel" }, knopf("Nochmal so trainieren", () => starteTraining({ id: null, name: tr.name, uebungen: uebungenAus(tr) }), "nochmal", "haupt breit"),
@@ -1185,7 +1185,7 @@ function viewMehr() {
         h("span", { class: "dehn", translate: S.nutzer ? "no" : null }, S.nutzer ? S.nutzer.displayName || S.nutzer.email || "Angemeldet" : "Sichern mit Google"),
         S.nutzer ? knopf("Abmelden", abmelden, "abmelden", "klein zweit") : knopf("Anmelden", anmelden, "anmelden", "klein haupt"))),
       S.nutzer ? h("p", { class: "klein leise gruppe-fuss", "data-k": "sync" }, syncText) : h("p", { class: "klein leise gruppe-fuss" }, "Deine Trainings sind nur auf diesem Gerät."),
-      S.nutzer ? null : [anmeldeHinweis(), S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null]),
+      S.nutzer ? null : h("div", { class: "gruppe-fuss" }, anmeldeHinweis(), S.fehler ? h("p", { class: "fehler klein" }, S.fehler) : null)),
     uebernahmeKarte(),
     h("nav", { class: "gruppe einst-liste", "aria-label": "Bereiche der Einstellungen" }, bereiche.map(([k, t, stand]) => h("button", { type: "button", class: "gr-zeile einst-zeile", "data-k": "einst-" + k, onclick: () => zeige("mehr", { teil: k }) },
       h("span", { class: "dehn" }, t), stand ? h("span", { class: "gr-wert" }, stand) : null, ic("rechts")))),
