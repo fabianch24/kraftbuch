@@ -12,7 +12,7 @@ function kraftRechner(u, r) {
   if (!(r.e1rm > 0) || standardBereich(u.id).einheit !== "wdh" || u.geraet === "kg") return null;
   const best = bestwerteJeWdh(u.id);
   const zeilen = [1, 3, 5, 8, 10, 12, 15].map((w) => { const roh = w <= 1 ? r.e1rm : r.e1rm / (1 + w / 30), kg = Math.max(stangeVon(u.geraet, u.id), naechstesGewicht(roh, u.geraet, 0, u.id)); return { w, kg, p: Math.round((roh / r.e1rm) * 100), bisher: best(w) }; });
-  return klappTeil("kraftrechner", "Kraftrechner", "Gewicht für 1 bis 15 Wiederholungen", () => h("section", { class: "karte", "data-k": "kraftrechner" },
+  return klappTeil("kraftrechner", "Kraftrechner", "", () => h("section", { class: "karte", "data-k": "kraftrechner" },
     h("p", { class: "klein leise" }, "Geschätzt aus deinem Maximum (" + gewText(u.id, r.e1rm, true) + "): so viel schaffst du etwa bis zum Versagen. Für Arbeitssätze mit 1 bis 3 Wiederholungen Reserve etwas weniger. Rechts dein bestes Gewicht mit mindestens so vielen Wiederholungen."),
     h("div", { class: "rechner", role: "table", "aria-label": "Gewicht je Wiederholungszahl" },
       h("div", { class: "rechner-zeile kopf", role: "row" }, ["Wdh", "Geschätzt", "Bisher geschafft"].map((t) => h("span", { role: "columnheader" }, t))),
@@ -380,7 +380,7 @@ function zielTeil(u, r) {
   if (!ziel || S.zielBearbeiten) { const feld = h("input", { class: "zahl-eingabe", inputmode: "decimal", "data-k": "ziel-kg", placeholder: aktuell ? kgText(Math.ceil((gewZahl(u.id, aktuell) * 1.1) / (lb ? 5 : 2.5)) * (lb ? 5 : 2.5)) : gewEinheit(u.id), "aria-label": "Ziel für das Maximum in " + gewEinheit(u.id), value: ziel ? kgText(gewZahl(u.id, ziel)).replace(/\./g, "") : null });
     const form = () => h("section", { class: "karte stapel", "data-k": "ziel" }, h("h2", null, "Ziel"), h("p", { class: "klein leise" }, "Welches Maximum (eine Wiederholung) willst du schaffen? Das Kraftbuch zeigt dir den Weg und wann du es nach deinem Trend etwa erreichst."),
       h("div", { class: "zeile" }, feld, h("span", { class: "leise" }, gewEinheit(u.id)), knopf("Ziel setzen", () => setzen(feld.value), "ziel-setzen", "klein haupt"), ziel ? knopf("Entfernen", () => setzen(0), "ziel-weg", "klein zweit") : null));
-    return ziel || S.zielBearbeiten ? form() : klappTeil("ziel", "Ziel setzen", "Welches Maximum willst du schaffen?", form); }
+    return ziel || S.zielBearbeiten ? form() : klappTeil("ziel", "Ziel setzen", "", form); }
   const v = verlaufUebung(u.id), start = v.length ? v[0].e1rm : 0, anteil = Math.max(0, Math.min(1, ziel > start ? (aktuell - start) / (ziel - start) : aktuell >= ziel ? 1 : 0)), p = zielPrognose(u.id, ziel), da = aktuell >= ziel;
   return h("section", { class: "karte stapel", "data-k": "ziel" }, h("div", { class: "zeile" }, h("h2", { class: "dehn" }, "Ziel: " + gewText(u.id, ziel, true)), h("button", { type: "button", class: "text-knopf klein", "data-k": "ziel-aendern", onclick: () => { S.zielBearbeiten = true; render(); } }, "Ändern")),
     h("div", { class: "ziel-balken" + (da ? " da" : "") }, h("i", { style: "width:" + Math.round(anteil * 100) + "%" })),

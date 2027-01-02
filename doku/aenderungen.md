@@ -1,5 +1,11 @@
 # Kraftbuch – Versionsverlauf
 
+- „Heute anders“: Die anderen Plantage waren in einem vollen Blatt zusammengedrückt und nicht zu sehen. Das ist in allen Blättern behoben.
+- Notiz- und Textfelder haben beim Tippen nur noch einen Rahmen. Im Training läuft keine Linie mehr durch die Zeitzeile.
+- Varianten: Bei vielen Varianten stehen zuerst nur die selbst benutzten und die gängigen da, alle anderen unter „Alle Varianten“ nach Gerät geordnet, mit Suche.
+- Übungsseite ruhiger: Stern ohne Kasten, Erklärung zur Kurve hinter einem Info-Zeichen, drei statt vier letzte Trainings, Seltenes als Zeilen in einer Gruppe.
+- Kurven: Einzelne viel leichtere Tage sind graue Punkte (antippen zeigt das Training), die Linie lässt sie aus. An den Einträgen ändert sich nichts.
+
 ## 3.282.0 Melden geht auch bei Mail-Ausfall
 - Gmail lehnte das App-Passwort ab (SMTP 535), jedes Melden endete mit einem Fehler. Jetzt wird die Meldung bei Netlify zwischengelagert (höchstens 90 Tage) und alle 3 Stunden nachgeschickt.
 - Kürzere Hinweise nach dem Melden.
