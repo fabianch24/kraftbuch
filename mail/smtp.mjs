@@ -25,6 +25,8 @@ export function baueMail({ von, vonName, an, betreff, text, html, jetzt = new Da
 
 // Spricht SMTP über eine bestehende Verbindung. verbinde() liefert einen Socket (Standard: TLS zu Gmail), in den Tests ein nachgestellter Server.
 export async function sendeMail({ konto, passwort, an, betreff, text, html, vonName = "Kraftbuch", host = "smtp.gmail.com", port = 465, verbinde = null, zeit = 20000 }) {
+  // Google zeigt App-Passwörter in Vierergruppen: Leerzeichen (auch geschützte) und Zeilenumbrüche aus dem Geheimnis entfernen (ab 3.282)
+  konto = String(konto).trim(); passwort = String(passwort).replace(/\s/g, "");
   const nachricht = baueMail({ von: konto, vonName, an, betreff, text, html });
   const sock = verbinde ? verbinde() : tls.connect({ host, port, servername: host });
   sock.setEncoding("utf8");

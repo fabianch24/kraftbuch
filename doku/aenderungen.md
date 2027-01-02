@@ -1,5 +1,9 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.282.0 Melden geht auch bei Mail-Ausfall
+- Gmail lehnte das App-Passwort ab (SMTP 535), jedes Melden endete mit einem Fehler. Jetzt wird die Meldung bei Netlify zwischengelagert (höchstens 90 Tage) und alle 3 Stunden nachgeschickt.
+- Kürzere Hinweise nach dem Melden.
+
 ## 3.281.1 (02.01.2027): Funde aus dem Durchspielen mit vier Nutzern
 - Haken zurücknehmen stoppt auch die Pause dieses Satzes (sie lief sonst weiter).
 - Plantage wie „Ganzkörper A“ heißen auf Englisch auch im laufenden Training und beim Bearbeiten englisch.
