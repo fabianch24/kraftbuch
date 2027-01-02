@@ -1,0 +1,2329 @@
+[
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "kcal": 420,
+  "eiweiss": 25,
+  "ms": 1091
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "kcal": 448,
+  "eiweiss": 27,
+  "ms": 3287,
+  "zutaten": [
+   "Rührei 120 T",
+   "Speck 40 T",
+   "Brokkoli 80 T",
+   "Himbeeren 40 T",
+   "Erdbeeren 50 T",
+   "Butter oder Öl (zum Braten) 10"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "kcal": 334,
+  "eiweiss": 20,
+  "ms": 3287
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "kcal": 335,
+  "eiweiss": 21,
+  "ms": 1015
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "kcal": 231,
+  "eiweiss": 19,
+  "ms": 3970,
+  "zutaten": [
+   "Eier 96 T",
+   "Brokkoli 63 T",
+   "Himbeeren 49 T",
+   "Erdbeeren 36 T",
+   "Bacon 27",
+   "Butter 5"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "kcal": 204,
+  "eiweiss": 16,
+  "ms": 3970
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "kcal": 450,
+  "eiweiss": 22,
+  "ms": 1462
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "kcal": 431,
+  "eiweiss": 23,
+  "ms": 3246,
+  "zutaten": [
+   "Rührei 100 T",
+   "Speck 40 T",
+   "Süßkartoffel 100 T",
+   "Himbeeren 40 T",
+   "Brombeeren 30",
+   "Butter oder Öl (zum Braten) 10"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "kcal": 333,
+  "eiweiss": 20,
+  "ms": 3246
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "kcal": 225,
+  "eiweiss": 11,
+  "ms": 895
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "kcal": 78,
+  "eiweiss": 3,
+  "ms": 2339,
+  "zutaten": [
+   "Süßkartoffel 69 T",
+   "Beeren 51",
+   "Ei 34",
+   "Bacon 7"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "kcal": 74,
+  "eiweiss": 3,
+  "ms": 2339
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "kcal": 380,
+  "eiweiss": 10,
+  "ms": 900
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "kcal": 334,
+  "eiweiss": 13,
+  "ms": 2553,
+  "zutaten": [
+   "Mandeln 50 T",
+   "Cherrytomaten 80 T",
+   "Weintrauben 70 T",
+   "Babyspinat 30"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "kcal": 341,
+  "eiweiss": 7,
+  "ms": 2553
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "kcal": 415,
+  "eiweiss": 9,
+  "ms": 1414
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "kcal": 187,
+  "eiweiss": 5,
+  "ms": 2525,
+  "zutaten": [
+   "Weintrauben 127 T",
+   "Kirschtomaten 61 T",
+   "Mandeln 40",
+   "Spinat roh 5 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "kcal": 190,
+  "eiweiss": 5,
+  "ms": 2525
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "kcal": 450,
+  "eiweiss": 12,
+  "ms": 1069
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "kcal": 469,
+  "eiweiss": 17,
+  "ms": 2033,
+  "zutaten": [
+   "Apfel 150 T",
+   "Blumenkohl 150 T",
+   "Mandeln 60 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "kcal": 483,
+  "eiweiss": 13,
+  "ms": 2033
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "kcal": 655,
+  "eiweiss": 19,
+  "ms": 961
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "kcal": 597,
+  "eiweiss": 22,
+  "ms": 1932,
+  "zutaten": [
+   "Apfel 160 T",
+   "Blumenkohl 97 T",
+   "Mandeln 86 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "kcal": 542,
+  "eiweiss": 18,
+  "ms": 1932
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "kcal": 485,
+  "eiweiss": 10,
+  "ms": 986
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "kcal": 474,
+  "eiweiss": 15,
+  "ms": 3874,
+  "zutaten": [
+   "Mandeln 60 T",
+   "Trauben 100 T",
+   "Birne 150 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "kcal": 502,
+  "eiweiss": 14,
+  "ms": 3874
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "kcal": 565,
+  "eiweiss": 14,
+  "ms": 813
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "kcal": 496,
+  "eiweiss": 15,
+  "ms": 2406,
+  "zutaten": [
+   "Birne 201 T",
+   "Weintrauben 78 T",
+   "Mandeln 61 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "kcal": 385,
+  "eiweiss": 9,
+  "ms": 2406
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "kcal": 320,
+  "eiweiss": 12,
+  "ms": 1277
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "kcal": 183,
+  "eiweiss": 7,
+  "ms": 3222,
+  "zutaten": [
+   "Quinoa 120 T",
+   "Blumenkohl 100 T",
+   "Rucola und Spinat 50",
+   "Rote Bete 40",
+   "Olivenöl 10"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "kcal": 219,
+  "eiweiss": 8,
+  "ms": 3222
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "kcal": 345,
+  "eiweiss": 10,
+  "ms": 875
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "kcal": 159,
+  "eiweiss": 7,
+  "ms": 3611,
+  "zutaten": [
+   "Blumenkohl 128 T",
+   "Bulgur 66 T",
+   "Grünkohl 18",
+   "Kichererbsen 9",
+   "Pfeffer 4",
+   "Olivenöl 4",
+   "Blattsalat 40 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "kcal": 191,
+  "eiweiss": 8,
+  "ms": 3611
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "kcal": 320,
+  "eiweiss": 14,
+  "ms": 1135
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "kcal": 229,
+  "eiweiss": 10,
+  "ms": 3248,
+  "zutaten": [
+   "Pizza mit Salami 80",
+   "Blumenkohl 60 T",
+   "Auberginen 40 T",
+   "Olivenöl 5"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "kcal": 207,
+  "eiweiss": 9,
+  "ms": 3248
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "kcal": 315,
+  "eiweiss": 13,
+  "ms": 1370
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "kcal": 238,
+  "eiweiss": 9,
+  "ms": 2196,
+  "zutaten": [
+   "Salamipizza 82 T",
+   "Blumenkohl 54 T",
+   "Kürbis 41 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "kcal": 218,
+  "eiweiss": 9,
+  "ms": 2196
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "kcal": 420,
+  "eiweiss": 25,
+  "ms": 2400
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "kcal": 366,
+  "eiweiss": 23,
+  "ms": 2411,
+  "zutaten": [
+   "Speck 40 T",
+   "Rührei 100 T",
+   "Brokkoli 80 T",
+   "Butter 5"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "kcal": 274,
+  "eiweiss": 20,
+  "ms": 2411
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "kcal": 315,
+  "eiweiss": 18,
+  "ms": 762
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "kcal": 266,
+  "eiweiss": 18,
+  "ms": 2385,
+  "zutaten": [
+   "Rührei 116 T",
+   "Brokkoli 49 T",
+   "Bacon 17"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "kcal": 202,
+  "eiweiss": 17,
+  "ms": 2385
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "kcal": 520,
+  "eiweiss": 35,
+  "ms": 1389
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "kcal": 338,
+  "eiweiss": 42,
+  "ms": 3329,
+  "zutaten": [
+   "Hähnchenbrust 120 T",
+   "Reis gekocht 100 T",
+   "Salatmix 80",
+   "Croutons 20",
+   "Dressing 15 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "kcal": 369,
+  "eiweiss": 41,
+  "ms": 3329
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "kcal": 435,
+  "eiweiss": 23,
+  "ms": 921
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "kcal": 229,
+  "eiweiss": 27,
+  "ms": 4381,
+  "zutaten": [
+   "Schweinefleisch 81 T",
+   "Caesar-Salat 44",
+   "Pak Choi 12",
+   "Reis 12",
+   "Zucker 9",
+   "Sojasauce 5",
+   "Knoblauch 3"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "kcal": 220,
+  "eiweiss": 15,
+  "ms": 4381
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "kcal": 380,
+  "eiweiss": 8,
+  "ms": 1263
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "kcal": 462,
+  "eiweiss": 16,
+  "ms": 3250,
+  "zutaten": [
+   "Reis 100 T",
+   "Süßkartoffel 120 T",
+   "Mozzarella 60 T",
+   "Himbeeren 40 T",
+   "Brombeeren 30",
+   "Olivenöl 10 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "kcal": 515,
+  "eiweiss": 16,
+  "ms": 3250
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "kcal": 365,
+  "eiweiss": 16,
+  "ms": 842
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "kcal": 216,
+  "eiweiss": 13,
+  "ms": 3283,
+  "zutaten": [
+   "Süßkartoffel 82 T",
+   "Eiklar 71 T",
+   "Beeren 61",
+   "Kartoffelpuffer 43 T",
+   "Hüttenkäse 50"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "kcal": 186,
+  "eiweiss": 10,
+  "ms": 3283
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "kcal": 520,
+  "eiweiss": 22,
+  "ms": 3652
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "kcal": 385,
+  "eiweiss": 19,
+  "ms": 4499,
+  "zutaten": [
+   "Rührei 100 T",
+   "Kartoffeln 80 T",
+   "Brokkoli 50 T",
+   "Tomaten 40 T",
+   "Ananas 40 T",
+   "Reis 60 T",
+   "Butter oder Öl 10"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "kcal": 290,
+  "eiweiss": 15,
+  "ms": 4499
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "kcal": 545,
+  "eiweiss": 21,
+  "ms": 1130
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "kcal": 587,
+  "eiweiss": 26,
+  "ms": 4047,
+  "zutaten": [
+   "Rührei 147 T",
+   "gebratener Reis 86",
+   "Beeren 85",
+   "Ananas 80 T",
+   "Ofenkartoffeln 66 T",
+   "Brokkoli 36 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "kcal": 500,
+  "eiweiss": 24,
+  "ms": 4047
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "kcal": 380,
+  "eiweiss": 18,
+  "ms": 1230
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "kcal": 355,
+  "eiweiss": 18,
+  "ms": 3839,
+  "zutaten": [
+   "Rührei 120 T",
+   "Blattsalat 50 T",
+   "Melone 80 T",
+   "Erdbeeren 40 T",
+   "Blaubeeren 20",
+   "Kartoffeln 60 T",
+   "Öl 5"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "kcal": 286,
+  "eiweiss": 16,
+  "ms": 3839
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "kcal": 265,
+  "eiweiss": 13,
+  "ms": 1228
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "kcal": 285,
+  "eiweiss": 14,
+  "ms": 3413,
+  "zutaten": [
+   "Rührei 91 T",
+   "Ofenkartoffeln 52 T",
+   "Honigmelone 52 T",
+   "Beerenmix 43",
+   "Blattsalat 26 T",
+   "Knuspermüsli 6",
+   "Essig-Öl-Dressing 3"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "kcal": 187,
+  "eiweiss": 12,
+  "ms": 3413
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "kcal": 450,
+  "eiweiss": 25,
+  "ms": 1063
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "kcal": 395,
+  "eiweiss": 21,
+  "ms": 2872,
+  "zutaten": [
+   "Vollkornreis 150 T",
+   "Karotten 40 T",
+   "Maiskolben 80",
+   "Blattsalat 20 T",
+   "Lachs 60 T",
+   "Öl 5"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "kcal": 392,
+  "eiweiss": 15,
+  "ms": 2872
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "kcal": 245,
+  "eiweiss": 11,
+  "ms": 928
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "kcal": 247,
+  "eiweiss": 12,
+  "ms": 2299,
+  "zutaten": [
+   "Maiskolben 108",
+   "Reispfanne 82",
+   "Fisch 31 T",
+   "Reis 6"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "kcal": 235,
+  "eiweiss": 8,
+  "ms": 2299
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "kcal": 420,
+  "eiweiss": 22,
+  "ms": 1117
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "kcal": 560,
+  "eiweiss": 25,
+  "ms": 1969,
+  "zutaten": [
+   "Rührei 120 T",
+   "Wurst 40",
+   "Müsli 80 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "kcal": 468,
+  "eiweiss": 23,
+  "ms": 1969
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "kcal": 365,
+  "eiweiss": 22,
+  "ms": 836
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "kcal": 299,
+  "eiweiss": 19,
+  "ms": 2763,
+  "zutaten": [
+   "Rührei 128 T",
+   "Milch 46",
+   "griechischer Joghurt 43",
+   "Chiasamen 11",
+   "Bacon 10"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "kcal": 236,
+  "eiweiss": 20,
+  "ms": 2763
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "kcal": 280,
+  "eiweiss": 25,
+  "ms": 1267
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "kcal": 201,
+  "eiweiss": 37,
+  "ms": 3478,
+  "zutaten": [
+   "Hähnchenbrust 120 T",
+   "Kirschtomaten 60 T",
+   "schwarze Oliven 30",
+   "Olivenöl 5"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "kcal": 219,
+  "eiweiss": 45,
+  "ms": 3478
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "kcal": 315,
+  "eiweiss": 34,
+  "ms": 944
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "kcal": 249,
+  "eiweiss": 44,
+  "ms": 2326,
+  "zutaten": [
+   "gegrilltes Hähnchen 135",
+   "Kirschtomaten 48 T",
+   "Oliven 35"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "kcal": 243,
+  "eiweiss": 44,
+  "ms": 2326
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "kcal": 320,
+  "eiweiss": 35,
+  "ms": 1405
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "kcal": 289,
+  "eiweiss": 35,
+  "ms": 3620,
+  "zutaten": [
+   "Spinat 60 T",
+   "Hähnchenbrust 100 T",
+   "Brokkoli 80 T",
+   "Karotten 50 T",
+   "Olivenöl 10 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "kcal": 294,
+  "eiweiss": 34,
+  "ms": 3620
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "kcal": 315,
+  "eiweiss": 50,
+  "ms": 819
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "kcal": 334,
+  "eiweiss": 65,
+  "ms": 5150,
+  "zutaten": [
+   "Hähnchen 205 T",
+   "Brokkoli 52 T",
+   "Karotten 47 T",
+   "Spinat roh 20 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "kcal": 357,
+  "eiweiss": 65,
+  "ms": 5150
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "kcal": 350,
+  "eiweiss": 6,
+  "ms": 996
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "kcal": 273,
+  "eiweiss": 5,
+  "ms": 8250,
+  "zutaten": [
+   "Kartoffeln 200 T",
+   "Paprika 50 T",
+   "Zwiebeln 30 T",
+   "Zucchini 40",
+   "Öl 10 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "kcal": 259,
+  "eiweiss": 5,
+  "ms": 8250
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "kcal": 335,
+  "eiweiss": 10,
+  "ms": 795
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "kcal": 461,
+  "eiweiss": 15,
+  "ms": 4148,
+  "zutaten": [
+   "Ofenkartoffeln 156 T",
+   "Quinoa 85",
+   "Olivenöl 3",
+   "Gemüse 50"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "kcal": 505,
+  "eiweiss": 16,
+  "ms": 4148
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt",
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "kcal": 210,
+  "eiweiss": 10,
+  "ms": 1002
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle",
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "kcal": 229,
+  "eiweiss": 11,
+  "ms": 9119,
+  "zutaten": [
+   "Wassermelone 60 T",
+   "Ananas 50 T",
+   "Brombeeren 40",
+   "Himbeeren 30 T",
+   "Rührei 80 T",
+   "Butter 5"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten",
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "kcal": 157,
+  "eiweiss": 9,
+  "ms": 9119
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "alt+notiz",
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "kcal": 345,
+  "eiweiss": 11,
+  "ms": 1944
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+tabelle+notiz",
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "kcal": 349,
+  "eiweiss": 13,
+  "ms": 4623,
+  "zutaten": [
+   "Ananas 145 T",
+   "Wassermelone 139 T",
+   "Beeren 133",
+   "Süßkartoffel 74 T",
+   "Rührei 65 T"
+  ]
+ },
+ {
+  "modell": "cf-foto",
+  "variante": "zutaten+notiz",
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "kcal": 306,
+  "eiweiss": 10,
+  "ms": 4623
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "kcal": 550,
+  "eiweiss": 30,
+  "ms": 1954
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "kcal": 544,
+  "eiweiss": 33,
+  "ms": 4950,
+  "zutaten": [
+   "Rührei 150 T",
+   "Speck 50 T",
+   "Brokkoli 100 T",
+   "Erdbeeren 100 T"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1557937157",
+  "wahr": {
+   "kcal": 355,
+   "eiweiss": 24
+  },
+  "kcal": 552,
+  "eiweiss": 41,
+  "ms": 4950
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "kcal": 450,
+  "eiweiss": 20,
+  "ms": 1511
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "kcal": 397,
+  "eiweiss": 21,
+  "ms": 6130,
+  "zutaten": [
+   "Speck 30 T",
+   "Rührei 100 T",
+   "Kartoffel 80 T",
+   "Himbeeren 30 T",
+   "Brombeeren 30",
+   "Erdbeeren 30 T"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1558110478",
+  "wahr": {
+   "kcal": 205,
+   "eiweiss": 8
+  },
+  "kcal": 391,
+  "eiweiss": 26,
+  "ms": 6130
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "kcal": 650,
+  "eiweiss": 20,
+  "ms": 1884
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "kcal": 323,
+  "eiweiss": 14,
+  "ms": 5991,
+  "zutaten": [
+   "Kirschtomaten 100 T",
+   "Traubentomaten 80",
+   "Basilikum 20",
+   "Mandeln 50 T",
+   "Kornichens 50"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1558461792",
+  "wahr": {
+   "kcal": 331,
+   "eiweiss": 11
+  },
+  "kcal": 336,
+  "eiweiss": 13,
+  "ms": 5991
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "kcal": 450,
+  "eiweiss": 14,
+  "ms": 1592
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "kcal": 668,
+  "eiweiss": 25,
+  "ms": 3887,
+  "zutaten": [
+   "Apfel 180 T",
+   "Mandeln 100 T",
+   "Blumenkohl roh 80"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1558722247",
+  "wahr": {
+   "kcal": 605,
+   "eiweiss": 21
+  },
+  "kcal": 689,
+  "eiweiss": 23,
+  "ms": 3887
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "kcal": 550,
+  "eiweiss": 15,
+  "ms": 1681
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "kcal": 661,
+  "eiweiss": 25,
+  "ms": 4160,
+  "zutaten": [
+   "Apfel 180 T",
+   "Weintrauben 100 T",
+   "Erdnüsse 80 T"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1559849497",
+  "wahr": {
+   "kcal": 521,
+   "eiweiss": 15
+  },
+  "kcal": 614,
+  "eiweiss": 21,
+  "ms": 4160
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "kcal": 500,
+  "eiweiss": 15,
+  "ms": 1827
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "kcal": 281,
+  "eiweiss": 13,
+  "ms": 8862,
+  "zutaten": [
+   "Blumenkohl 100 T",
+   "Bulgur 100 T",
+   "Aubergine 50 T",
+   "Zuckererbsen 30",
+   "Rucola 50 T",
+   "Tomaten 40 T",
+   "Olivenöl 10",
+   "Feta 30"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1560800988",
+  "wahr": {
+   "kcal": 315,
+   "eiweiss": 12
+  },
+  "kcal": 192,
+  "eiweiss": 10,
+  "ms": 8862
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "kcal": 500,
+  "eiweiss": 20,
+  "ms": 2664
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "kcal": 415,
+  "eiweiss": 15,
+  "ms": 5339,
+  "zutaten": [
+   "Pizza 150 T",
+   "Brokkoli 50 T",
+   "Blumenkohl 50 T",
+   "Kartoffel 30 T"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1560801829",
+  "wahr": {
+   "kcal": 257,
+   "eiweiss": 11
+  },
+  "kcal": 452,
+  "eiweiss": 20,
+  "ms": 5339
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "kcal": 450,
+  "eiweiss": 20,
+  "ms": 1955
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "kcal": 396,
+  "eiweiss": 22,
+  "ms": 5045,
+  "zutaten": [
+   "Brot 50 T",
+   "Brokkoli 100 T",
+   "Rührei 120 T",
+   "Barbecuesoße 20"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1561393764",
+  "wahr": {
+   "kcal": 281,
+   "eiweiss": 19
+  },
+  "kcal": 348,
+  "eiweiss": 23,
+  "ms": 5045
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "kcal": 650,
+  "eiweiss": 20,
+  "ms": 2521
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "kcal": 358,
+  "eiweiss": 23,
+  "ms": 8979,
+  "zutaten": [
+   "Kartoffeln 150 T",
+   "Zucchini 50 T",
+   "Paprika 30 T",
+   "Zwiebeln 20 T",
+   "Pilze 40 T",
+   "Eier 100 T",
+   "Käse 20",
+   "Olivenöl 10"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1561667238",
+  "wahr": {
+   "kcal": 269,
+   "eiweiss": 23
+  },
+  "kcal": 334,
+  "eiweiss": 21,
+  "ms": 8979
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "kcal": 350,
+  "eiweiss": 15,
+  "ms": 2342
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "kcal": 347,
+  "eiweiss": 16,
+  "ms": 5954,
+  "zutaten": [
+   "Käse 50 T",
+   "Haferflocken 40",
+   "Beeren 100",
+   "Süßkartoffel 80 T"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1561739238",
+  "wahr": {
+   "kcal": 274,
+   "eiweiss": 9
+  },
+  "kcal": 369,
+  "eiweiss": 17,
+  "ms": 5954
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "kcal": 600,
+  "eiweiss": 30,
+  "ms": 1883
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "kcal": 732,
+  "eiweiss": 39,
+  "ms": 8850,
+  "zutaten": [
+   "Rührei 200 T",
+   "Brokkoli 100 T",
+   "Tomate 50 T",
+   "Kartoffeln 100 T",
+   "Käse 30 T",
+   "Zwiebeln 20 T",
+   "Butter 10 T",
+   "Paprika 30 T"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1562691064",
+  "wahr": {
+   "kcal": 555,
+   "eiweiss": 22
+  },
+  "kcal": 602,
+  "eiweiss": 39,
+  "ms": 8850
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "kcal": 500,
+  "eiweiss": 20,
+  "ms": 2085
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "kcal": 463,
+  "eiweiss": 24,
+  "ms": 7689,
+  "zutaten": [
+   "Rührei 150 T",
+   "Kartoffeln 100 T",
+   "Spinat 50 T",
+   "Melone 100 T",
+   "Erdbeeren 50 T",
+   "Blaubeeren 30"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1562774206",
+  "wahr": {
+   "kcal": 299,
+   "eiweiss": 12
+  },
+  "kcal": 443,
+  "eiweiss": 24,
+  "ms": 7689
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "kcal": 550,
+  "eiweiss": 35,
+  "ms": 1755
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "kcal": 590,
+  "eiweiss": 42,
+  "ms": 8711,
+  "zutaten": [
+   "Fisch 150",
+   "Bulgur 100 T",
+   "Karotten 50 T",
+   "Paprika 30 T",
+   "Zucchini 30 T",
+   "Knoblauch 5",
+   "Mais 100 T",
+   "Olivenöl 10"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1562788568",
+  "wahr": {
+   "kcal": 289,
+   "eiweiss": 11
+  },
+  "kcal": 532,
+  "eiweiss": 41,
+  "ms": 8711
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "kcal": 450,
+  "eiweiss": 25,
+  "ms": 1751
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "kcal": 581,
+  "eiweiss": 31,
+  "ms": 5431,
+  "zutaten": [
+   "Rührei 200 T",
+   "Speck 20 T",
+   "Chiasamen 20",
+   "Butter 10 T"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1563898019",
+  "wahr": {
+   "kcal": 344,
+   "eiweiss": 24
+  },
+  "kcal": 502,
+  "eiweiss": 33,
+  "ms": 5431
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "kcal": 350,
+  "eiweiss": 30,
+  "ms": 2103
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "kcal": 364,
+  "eiweiss": 63,
+  "ms": 6936,
+  "zutaten": [
+   "Hähnchenbrust 200 T",
+   "Tomaten 50 T",
+   "Oliven 30 T",
+   "Zwiebeln 20 T",
+   "Paprika 20 T",
+   "Olivenöl 10"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1564427455",
+  "wahr": {
+   "kcal": 354,
+   "eiweiss": 31
+  },
+  "kcal": 405,
+  "eiweiss": 63,
+  "ms": 6936
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "kcal": 150,
+  "eiweiss": 10,
+  "ms": 1746
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "kcal": 252,
+  "eiweiss": 38,
+  "ms": 6174,
+  "zutaten": [
+   "Brokkoli 100 T",
+   "Karotten 100 T",
+   "Hühnchenbrust 100",
+   "Rucola 50 T",
+   "Spinat 50 T"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1565811061",
+  "wahr": {
+   "kcal": 380,
+   "eiweiss": 66
+  },
+  "kcal": 255,
+  "eiweiss": 36,
+  "ms": 6174
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "kcal": 600,
+  "eiweiss": 15,
+  "ms": 1648
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "kcal": 306,
+  "eiweiss": 17,
+  "ms": 9778,
+  "zutaten": [
+   "Paprika 30 T",
+   "Zwiebeln 20 T",
+   "Zucchini 30 T",
+   "Pilze 40 T",
+   "Brot 80 T",
+   "Olivenöl 10",
+   "Ei 50 T",
+   "Parmesan 5"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1566414291",
+  "wahr": {
+   "kcal": 345,
+   "eiweiss": 7
+  },
+  "kcal": 323,
+  "eiweiss": 16,
+  "ms": 9778
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "alt",
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "kcal": 350,
+  "eiweiss": 15,
+  "ms": 1538
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten+tabelle",
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "kcal": 394,
+  "eiweiss": 16,
+  "ms": 10324,
+  "zutaten": [
+   "Ananas 80 T",
+   "Erdbeeren 60 T",
+   "Himbeeren 40 T",
+   "Kiwi 40 T",
+   "Mango 40 T",
+   "Rote Bete 40 T",
+   "Rote Traube 40",
+   "Rührei 100 T",
+   "getrocknete Heidelbeeren 20"
+  ]
+ },
+ {
+  "modell": "cf-foto2",
+  "variante": "zutaten",
+  "id": "1566838407",
+  "wahr": {
+   "kcal": 359,
+   "eiweiss": 10
+  },
+  "kcal": 312,
+  "eiweiss": 16,
+  "ms": 10324
+ }
+]
