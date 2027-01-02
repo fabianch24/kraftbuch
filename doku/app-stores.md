@@ -16,7 +16,7 @@ Stand 24.12.2026, App-Version 3.166.0. Reihenfolge: erst Apple, dann Google. Nic
 | Regeln und Gesundheitshinweis (Apple 1.2, 1.4.1) | fertig | `src/seiten/regeln.html` → `/regeln.html` |
 | Zustimmung zu den Regeln vor dem ersten Beitrag (Google) | fertig | `src/32-schutz.js`, `feedDarf` |
 | Beleidigungen filtern (Apple 1.2) | fertig, einfache Wortliste | `unzulaessig` |
-| Beiträge, Kommentare, Personen melden (Apple 1.2, Google) | fertig, kommt als Mail an | `netlify/functions/melden.mjs`, `mail/meldung.mjs` |
+| Beiträge, Kommentare, Personen melden (Apple 1.2, Google) | fertig, kommt als Mail an | `netlify/functions/melden.mjs`, `mail/meldung.mjs`, `mail/warteschlange.mjs` |
 | Personen blockieren | fertig, seit 24.12.2026 auch am Server | `blockieren`, `firestore.rules` |
 | Ausdrückliche Zustimmung vor KI, Anbieter genannt (Apple 5.1.2 i) | fertig, jederzeit widerrufbar | `kiDarf` |
 | Konto löschen in der App und im Web (Apple 5.1.1 v, Google) | fertig, seit 3.166 an | `src/31-konto-loeschen.js`, `/konto-loeschen.html` |
