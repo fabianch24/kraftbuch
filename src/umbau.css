@@ -190,3 +190,20 @@ button.rekord-karte { cursor: pointer; }
 .essen-karte[data-lang].drueckt { transform: none; }
 .eiweiss-karte.stapel { align-items: stretch; text-align: left; }
 @media (max-width: 359px) { .ue-titel h1 { font-size: 1.5rem; } }
+
+/* Schritt 9: Fortschritt › Überblick */
+.kraft-text { min-width: 0; gap: 2px; } .kraft-text > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-zeile.kraft-kurz, .gr-zeile.rekord-zeile { min-height: 64px; padding-top: 8px; padding-bottom: 8px; }
+.kraft-kurz .funkel { flex: none; width: 64px; height: 28px; }
+.kraft-diff { flex: none; min-width: 58px; text-align: right; font-size: .9375rem; font-weight: 600; white-space: nowrap; }
+.kraft-diff.plus { color: var(--blau); } .kraft-diff.minus { color: var(--tinte); }
+button.gruppe.dran { border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.dran .gr-zeile { min-height: 44px; }
+.dran-raster { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-template-columns: repeat(12, 10px); justify-content: space-between; gap: 8px 0; padding: 16px; }
+.dran-raster i { width: 10px; height: 10px; border-radius: 999px; background: var(--linie); }
+.dran-raster i.an { background: var(--blau); } .dran-raster i.heute { box-shadow: 0 0 0 2px var(--papier), 0 0 0 3px var(--tinte); } .dran-raster i.spaeter { visibility: hidden; }
+@media (min-width: 768px) and (min-height: 600px) {
+  .seite:has(> .spalten.zwei) { max-width: min(100%, 960px); }
+  .seite > .spalten.zwei { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .spalten.zwei > .spalte { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+}

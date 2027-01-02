@@ -9,6 +9,13 @@ function spalten(links, rechts) {
   const voll = (x) => [x].flat(Infinity).some(Boolean);
   return breit() && voll(links) && voll(rechts) ? h("div", { class: "spalten" }, h("div", { class: "spalte" }, links), h("div", { class: "spalte" }, rechts)) : [links, rechts];
 }
+// ab 3.280 (Umbau): Startseite und Fortschritt stehen schon am Tablet hochkant (ab 768 Punkt Breite) in zwei Spalten
+const ZWEI_FRAGE = "(min-width: 768px) and (min-height: 600px)"; // Handy quer bleibt einspaltig
+if (window.matchMedia) { const m = matchMedia(ZWEI_FRAGE); if (m.addEventListener) m.addEventListener("change", () => render()); }
+function zweiSpalten(links, rechts) {
+  const voll = (x) => [x].flat(Infinity).some(Boolean);
+  return window.matchMedia && matchMedia(ZWEI_FRAGE).matches && voll(links) && voll(rechts) ? h("div", { class: "spalten zwei" }, h("div", { class: "spalte" }, links), h("div", { class: "spalte" }, rechts)) : [links, rechts];
+}
 // Liste links, Einzelheiten rechts. Die Liste scrollt für sich und behält beim Neuzeichnen ihre Stelle.
 function nebeneinander(liste, detail, wahl) {
   const l = h("div", { class: "md-liste", "data-k": "md-liste" }, liste), m = wahl && l.querySelector('[data-k="' + wahl + '"]');

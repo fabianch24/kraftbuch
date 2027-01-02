@@ -91,11 +91,11 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   await p.evaluate(() => { const K = window.__kb, t = Date.now() - 36e5; K.S.db.trainings.lt = { id: 'lt', t: 1, start: t, ende: t + 18e5, name: 'Beine', uebungen: [{ u: 'kniebeugen', saetze: [{ kg: 60, wdh: 8, ok: true }] }] }; K.zeige('training'); });
   const punkte = await p.locator('.tag-punkt.lauf').count(); await p.click(k('wochenziel'));
   ok(punkte >= 1 && /Lauf|Läufe/.test(await text(k('woche-lauf'))), 'Wochenzeile zeigt die Läufe'); await p.click(k('wochenziel-zu'));
-  await p.evaluate(() => window.__kb.zeige('fortschritt'));
+  await p.evaluate(() => window.__kb.zeige('verlauf', { teil: 'verlauf' }));
   ok(await p.locator('button.kal-tag.lauf').count() >= 1 && /mit Lauf/.test(await text(k('kal-lauf'))), 'Kalender zeigt Lauftage');
   await p.locator('button.kal-tag.lauf').first().click();
   ok(await p.locator(k('lauf-liste') + ' [aria-expanded="true"]').count() === 1, 'Tag nur mit Lauf antippen öffnet den Lauf');
-  await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = false; K.zeige('fortschritt'); });
+  await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = false; K.zeige('verlauf', { teil: 'verlauf' }); });
   ok(await p.locator('.kal-tag.lauf').count() === 0 && await p.locator(k('kal-lauf')).count() === 0, 'Ohne Zusatz „Laufen“ bleibt der Kalender wie vorher');
   await p.evaluate(() => { const K = window.__kb; K.S.db.einst.laufen = true; for (const v of [0, 3, 10, 35, 42]) delete K.S.db.koerper['lauf-t' + v]; delete K.S.db.trainings.lt; });
 

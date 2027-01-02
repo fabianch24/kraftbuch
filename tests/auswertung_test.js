@@ -37,8 +37,8 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(await gold('t3') === 0, 'Nachgetragene 70 kg: 65 kg ist kein Rekord mehr');
   await zeige('tr', { id: await p.evaluate(() => window.__alt) }); await p.click(k('tr-loeschen')); await p.click(k('loeschen-ja'));
   ok(await gold('t3') === 1, 'Nach dem Löschen ist 65 kg wieder Rekord');
-  await zeige('fortschritt');
-  ok(/1\nNeue Rekorde|1\nRekord/.test(await text('body')), '„Rekorde in 30 Tagen“ rechnet mit');
+  await zeige('fortschritt', { teil: 'kraft' });
+  ok(await p.locator(k('fs-rekorde') + ' li').count() === 1, '„Rekorde in 30 Tagen“ rechnet mit');
   // ohne Zusatzgewicht
   await zeige('uebung', { id: 'chin-ups' }); let t = await text('body');
   ok(/Bester Satz\n12 Wdh\./.test(t) && /Bestes Training\n15 Wdh\./.test(t) && !/0 kg/.test(t), 'Klimmzüge: Wiederholungen statt „0 kg“');
@@ -66,11 +66,12 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   ok(!(await p.$(k('rueck-0'))), 'Abschluss: nur aufgewärmt ergibt keine Vergleichszeile');
   await p.click(k('fertig-zu'));
   // Kalender: am selben Tag erst Krafttraining, dann Mobility
-  await p.evaluate(() => { window.__m = tr('2026-12-24T20:00', [['plank', [[0, 30]]]], { mobility: true }); window.__kb.sichern(); }); await zeige('fortschritt');
+  await p.evaluate(() => { window.__m = tr('2026-12-24T20:00', [['plank', [[0, 30]]]], { mobility: true }); window.__kb.sichern(); }); await zeige('verlauf', { teil: 'verlauf' });
   await p.click(k('kal-2026-12-24')); ok(await p.evaluate(() => !window.__kb.S.db.trainings[window.__kb.S.para.id].mobility), 'Kalender öffnet das Krafttraining');
   // Zeitumstellung: Sonntag 23:30 vor der Vorwoche gehört nicht zur Vorwoche
   const s = await seite('2026-03-30T12:00:00+02:00');
   await s.evaluate(() => { tr('2026-03-22T23:30', [['bankdruecken', [[60, 10]]]]); tr('2026-03-30T08:00', [['bankdruecken', [[60, 10]]]]); window.__kb.sichern(); window.__kb.zeige('fortschritt'); });
+  await s.click(k('vergleich-auf'));
   ok(/Trainings\n1\n▲ 1/.test(await s.innerText(k('wochenvergleich'))), 'Vorwoche endet auch bei Zeitumstellung am Montag');
 
   ok(!fehler.length, 'keine Fehler in der Konsole ' + fehler.join(' | '));

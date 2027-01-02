@@ -218,7 +218,8 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await beenden(p); ok(await p.locator('[data-k^="rueck-"]').count() > 0 && /kg|Wiederholungen/.test(await p.textContent(k('rueckmeldung'))), 'Rückmeldung nach dem Training mit Vergleich');
     ok(!!(await p.$(k('fertig-health'))), 'Apple-Health-Knopf nach dem Training (ab 3.115, Kurzbefehl)'); await p.click(k('fertig-zu'));
     await p.click(k('tab-fortschritt'));
-    ok(/2/.test(await p.textContent('.kennzahl')) && !!(await p.$('svg.saeulen')), 'Fortschritt: zwei Trainings diese Woche, Säulen der Arbeitssätze');
+    ok(/^2 Trainings/.test(await p.textContent(k('dran-jetzt'))) && !!(await p.$(k('dran-raster'))), 'Fortschritt: zwei Trainings diese Woche, Punkte für zwölf Wochen');
+    await p.click(k('vergleich-auf')); ok(!!(await p.$('svg.saeulen')), '„Woche im Vergleich“ zeigt die Säulen der Arbeitssätze'); await p.click(k('vergleich-zu'));
     await p.click(k('fs-muskeln'));
     const wert = (name) => p.evaluate((n) => { const z = [...document.querySelectorAll('.muskel-zeile')].find((e) => e.firstChild.textContent === n); return z ? parseFloat(z.lastChild.textContent.replace(',', '.')) : -1; }, name);
     ok(await wert('Brust') === 4 && await wert('Trizeps') === 2, 'Fortschritt: Sätze pro Muskel (Brust 4, Trizeps als Hilfsmuskel 2)');
@@ -810,7 +811,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     // Durchschnittsdauer, Kalender, Muskelkarte
     await p.evaluate(() => { const K = window.__kb, monat = new Date(new Date().getFullYear(), new Date().getMonth(), 1).getTime(), s0 = (i) => Math.max(monat + i, Date.now() - i * 3600000); /* im laufenden Monat bleiben, sonst zeigt der Kalender nichts */ for (const [i, min] of [[1, 50], [2, 70]]) { const id = 'dz' + i; K.S.db.trainings[id] = { id, name: 'Push', vorlage: 'start-push', start: s0(i), ende: s0(i) + min * 60000, t: 1, uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 60, wdh: 8, art: 'n', ok: true }, { kg: 60, wdh: 8, art: 'n', ok: true }] }] }; } K.zeige('training'); });
     ok(/im Schnitt 1 h 00 min/.test(await p.textContent(k('vorlage-start-push'))), 'Vorlage zeigt die durchschnittliche Dauer');
-    await p.click(k('tab-fortschritt')); await p.waitForSelector(k('kalender'));
+    await p.click(k('tab-fortschritt')); await p.click(k('fs-verlauf')); await p.waitForSelector(k('kalender'));
     const tage = await p.locator('.kal-tag.an').count();
     ok(tage >= 1 && /Trainingstag/.test(await p.textContent(k('kal-zahl'))), 'Kalender markiert Trainingstage (' + tage + ')');
     await p.click(k('kal-zurueck')); await p.click(k('kal-vor'));
@@ -1034,10 +1035,11 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.evaluate(() => window.__kb.S.db.einst.ziele.bankdruecken) === 100 && /Ziel: 100 kg/.test(await p.textContent(k('ziel'))) && /stagniert/.test(await p.textContent(k('ziel-prognose'))) && (await layout(p)).length === 0, breite + ' px: Ziel je Übung gesetzt, bei Stagnation keine Prognose ' + (await p.textContent(k('ziel-prognose'))));
     ok(/Seit 4 Trainings/.test(await p.textContent(k('stagnation-auf'))) && /Leichte Woche/.test(await p.textContent(k('stagnation'))) && /Bank auf Stufe 3/.test(await p.inputValue(k('notiz-uebung'))), breite + ' px: Stagnation erkannt (4 Trainings ohne neues Maximum), Notiz in der Übung');
     ok(/1\s*87,5 kg/.test(rechner.replace(/\s+/g, ' ')) && /8\s*70 kg/.test(rechner.replace(/\s+/g, ' ')) && (await layout(p)).length === 0, breite + ' px: Kraftrechner rechnet aus dem Maximum (70×8 → 87,5 kg) und passt ' + JSON.stringify(await layout(p)));
-    await p.evaluate(() => window.__kb.zeige('fortschritt')); await p.waitForSelector(k('rueckblick-auf'));
+    await p.evaluate(() => window.__kb.zeige('fortschritt')); await p.waitForSelector(k('rueckblick-auf')); await p.click(k('vergleich-auf'));
     await p.evaluate(() => { const S = window.__kb.S, n = Date.now() - 60000; S.db.trainings.wv1 = { id: 'wv1', t: n, start: n, ende: n + 1000, name: 'X', uebungen: [{ u: 'bankdruecken', saetze: [{ kg: 50, wdh: 10, art: 'n', ok: true }] }] }; window.__kb.render(); });
     ok(/Trainings\s*1(▲|▼|±)/.test(await p.textContent(k('wv-n'))) && /0,5 t/.test(await p.textContent(k('wv-vol'))), breite + ' px: Woche im Vergleich ' + (await p.textContent(k('wochenvergleich'))));
     await p.evaluate(() => { delete window.__kb.S.db.trainings.wv1; window.__kb.render(); });
+    await p.click(k('vergleich-zu'));
     await p.click(k('fs-muskeln'));
     ok(await p.locator('[data-k="mv-raster"] .mv-zelle').count() === 14 * 12 && (await p.textContent(k('mv-zuwenig'))).split(',').length === 4 && !/Brust/.test(await p.textContent(k('mv-zuwenig'))) && Number((await p.textContent(k('mv-brust'))).replace(',', '.')) > 0 && (await layout(p)).length === 0, breite + ' px: Muskeln über 12 Wochen ' + JSON.stringify([await p.textContent(k('mv-brust')), await p.textContent(k('mv-zuwenig')), await layout(p)]));
     await p.evaluate(() => { const K = window.__kb, n = Date.now() - 864e5; K.S.db.trainings.bal1 = { id: 'bal1', t: n, start: n, ende: n + 1000, name: 'X', uebungen: [{ u: 'bankdruecken', saetze: [1, 2, 3, 4, 5, 6].map(() => ({ kg: 50, wdh: 10, art: 'n', ok: true })) }] }; K.render(); });
