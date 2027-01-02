@@ -42,10 +42,11 @@ let schlecht = 0; const ok = (b, t) => { console.log((b ? 'ok    ' : 'FEHLER') +
   // ohne Zusatzgewicht
   await zeige('uebung', { id: 'chin-ups' }); let t = await text('body');
   ok(/Bester Satz\n12 Wdh\./.test(t) && /Bestes Training\n15 Wdh\./.test(t) && !/0 kg/.test(t), 'Klimmzüge: Wiederholungen statt „0 kg“');
+  await p.click(k('kurve-info')); // ab 3.282: Erklärung hinter dem Info-Zeichen
   ok(/meisten Wiederholungen in einem Satz/.test(await text(k('kurve-erklaerung'))), 'Erklärung passt zur Kurve');
   await zeige('uebung', { id: 'plank' }); t = await text('body');
   ok(/Längste Zeit\n50 s/.test(t) && !/0 kg/.test(t), 'Plank: längste Zeit');
-  await zeige('uebung', { id: 'bankdruecken' }); await p.click(k('mass-vol'));
+  await zeige('uebung', { id: 'bankdruecken' }); await p.click(k('kurve-info')); await p.click(k('mass-vol'));
   ok(/alle Arbeitssätze je Training/.test(await text(k('kurve-erklaerung'))), 'Volumen-Kurve wird erklärt, nicht das Maximum');
   await zeige('fortschritt', { teil: 'kraft' }); t = await text('body');
   ok(/12 Wdh\., \+4 Wdh\./.test(t) && /50 s, \+20 s/.test(t), 'Kraftkurven ohne Gewicht');

@@ -794,7 +794,8 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     r = await sucht('unterarmstütz'); ok(r.includes('plank'), 'Deutscher Begriff Unterarmstütz findet Plank');
     r = await sucht('curl'); ok(!r.some((x) => /^(kh-curls|kabelcurls|machine-bicep-curl|close-grip-ez-bar-curl|kabelcurl-einarmig)$/.test(x)), 'Bizepscurl-Varianten stehen nicht einzeln in der Liste');
     await p.fill(k('suche'), 'bizepscurl'); await p.click(k('uebung-lh-curls'));
-    const v = await p.evaluate((sel) => [...document.querySelector(sel).options].map((o) => o.value), k('variante-uebung'));
+    await p.selectOption(k('variante-uebung'), 'alle'); // ab 3.282: alle Varianten im eigenen Blatt
+    const v = await p.evaluate(() => [...document.querySelectorAll('.dialog [data-k^="variante-"]')].map((e) => e.dataset.k.slice(9))); await p.click(k('varianten-zu'));
     ok(['kh-curls', 'kabelcurls', 'machine-bicep-curl', 'close-grip-ez-bar-curl', 'kabelcurl-einarmig', 'ez-bar-curl'].every((x) => v.includes(x)), 'Bizepscurl: alle Varianten zusammen, auch Maschine, SZ eng und Kabel einarmig');
     await p.selectOption(k('variante-uebung'), 'ez-bar-curl');
     ok(await p.evaluate(() => { const K = window.__kb; return K.naechstesGewicht(9, 'sz', 0) >= 10 && K.naechstesGewicht(30, 'sz', 0) === 30 && K.scheibenFuer(20, 'sz').stange === 10; }), 'SZ-Stange: 10 kg statt 20 kg Stange');
