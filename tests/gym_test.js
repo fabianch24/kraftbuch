@@ -60,7 +60,8 @@ async function satz(p, xi, si, kg, wdh) { await oeffne(p, xi); if (kg != null) a
 // schmalen Spalt zwischen ihr und der Pausenleiste, beim Verlassen rutschte die Pausenleiste darüber („Hilfe: viel zu schwer“, 320 px, etwa jedes 20. Mal rot).
 const vs = async (p, id) => { if (!(await p.$(k('vorlage-start-' + id)))) await p.evaluate(() => window.__kb.zeige('vorlagen')); await p.click(k('vorlage-start-' + id)); }; // ab 3.277: beim ersten Öffnen stehen keine Vorlagen auf der Startseite
 const hinweis = async (p) => { if (await p.$(k('hinweis-zeile')) && !(await p.$('.dialog'))) await p.click(k('hinweis-zeile')); }; // ab 3.276: Hinweise sind eine Zeile unter „Mehr“
-const tipp0 = async (p) => { if (await p.$(k('empfehlung-0'))) return; await p.click(k('ue-menue-0')); const b = await p.$(k('empfehlung-auf-0')); if (b) await b.click(); else await p.click(k('ue-zu')); }; // ab 3.275: der Tipp steht im Menü „…“
+const tipp0 = async (p) => { if (await p.$(k('empfehlung-0'))) return; const b = await p.$(k('empfehlung-auf-0')); if (b) await b.click(); }; // ab 3.285: der Tipp hat seinen Knopf an der Übung
+const menue = async (p, zeile) => { const z = await p.$(k('menue-' + zeile)); if (z && (await z.getAttribute('aria-expanded')) !== 'true') await z.click(); }; // ab 3.285: Einstellungen im Übungsmenü klappen einzeln auf
 async function beenden(p) { await p.click(k('beenden')); await p.click(k('beenden-ja')); await p.waitForSelector(k('fertig-zu')); }
 // Die eigenen Dateien je Thema laufen neben dem Ablauf unten her, immer zwei gleichzeitig (jede mit eigenem Server und Browser).
 // Ausgegeben wird von ihnen nur eine Zeile, bei Rot alles. Neue Testdatei: hier eintragen, dann läuft sie auch vor jedem Veröffentlichen.
@@ -123,7 +124,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       const neu = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u));
       ok(neu[0] !== erst && neu.includes(erst), 'Übung per Langdruck und Ziehen an eine andere Stelle verschoben');
       await p.evaluate((e) => { const a = window.__kb.S.aktiv.uebungen, i = a.findIndex((x) => x.u === e); a.unshift(a.splice(i, 1)[0]); window.__kb.render(); }, erst); }
-    await p.click(k('ue-menue-0')); await p.click(k('ue-supersatz'));
+    await p.click(k('ue-menue-0')); await menue(p, 'ss'); await p.click(k('ue-supersatz'));
     ok(await p.evaluate(() => { const a = window.__kb.S.aktiv.uebungen; return !!a[0].ss && a[0].ss === a[1].ss; }) && !!(await p.$(k('ss-0'))), 'Zwei Übungen als Supersatz verbunden');
     await p.fill(k('kg-0-0'), '60'); await p.fill(k('wdh-0-0'), '8'); await p.click(k('ok-0-0'));
     ok(!(await p.$(k('timer'))), 'Im Supersatz keine Pause nach der ersten Übung');
@@ -131,7 +132,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.click(k('lb-' + (await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u)))); await p.fill(k('kg-0-0'), '45');
     ok(await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].saetze[0].kg) === '20.41' && await p.inputValue(k('kg-0-0')) === '45', 'Pfund-Eingabe: 45 lb werden als 20,41 kg gespeichert (3.111)');
     await p.click(k('lb-' + (await p.evaluate(() => window.__kb.S.aktiv.uebungen[0].u)))); await p.fill(k('kg-0-0'), '');
-    await p.click(k('ue-menue-0')); await p.click(k('ue-supersatz-weg'));
+    await p.click(k('ue-menue-0')); await menue(p, 'ss'); await p.click(k('ue-supersatz-weg'));
     ok(await p.evaluate(() => !window.__kb.S.aktiv.uebungen[0].ss && !window.__kb.S.aktiv.uebungen[1].ss), 'Supersatz gelöst');
     ok(await p.locator('.uebung').count() === 5 && await p.locator('[data-k^="satz-0-"]').count() === 3, 'Push startet mit 5 Übungen zu je 3 Sätzen');
     await satz(p, 0, 0, '60', '8');
@@ -274,7 +275,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.click(k('tab-training'));
     // Speicherung im Browser und Laden nach Neustart, laufendes Training bleibt
     await vs(p, 'start-beine'); await satz(p, 0, 0, '100', '5');
-    await p.click(k('ue-menue-0'));
+    await p.click(k('ue-menue-0')); await menue(p, 'gewicht');
     ok(/100 kg/.test(await p.textContent(k('scheiben'))) && /20, 20/.test(await p.textContent(k('scheiben'))), 'Scheibenrechner ohne 25-kg-Scheiben: 100 kg sind 20 und 20 pro Seite');
     await p.click(k('ue-aufwaermen')); ok(await p.locator('[data-k^="ue-0"] .satz-nr.art-w').count() === 1, 'Aufwärmsatz hinzufügen fügt genau einen Satz ein (3.26)');
     await p.click(k('ue-menue-0')); await p.click(k('ue-aufwaermen')); await p.click(k('ue-menue-0')); await p.click(k('ue-aufwaermen'));
@@ -298,7 +299,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       await p.fill(k('wahl-suche'), 'bank'); ok(await p.locator(k('wahl-ersatz')).count() === 0, 'Beim Suchen verschwindet „Passt als Ersatz“'); await p.fill(k('wahl-suche'), ''); }
     await p.click(k('wahl-hipthrust'));
     ok(/Hip Thrust/.test(await p.textContent(k('ue-1'))), 'Übung getauscht (Rumänisches Kreuzheben gegen Hip Thrust)');
-    await p.reload(); await p.waitForSelector(k('ok-0-0'));
+    await p.reload(); await p.waitForSelector(k('ue-0')); await oeffne(p, 0); // ab 3.285: offen bleibt nach dem Neuladen die zuletzt geöffnete Übung
     ok(await p.locator('.satz.ok').count() === 1 && await p.evaluate(() => Object.keys(window.__kb.S.db.trainings).length === 2), 'Nach dem Neuladen: laufendes Training und Verlauf sind noch da');
     await p.click(k('verwerfen')); await p.click(k('verwerfen-ja'));
     ok(!(await p.$(k('ok-0-0'))), 'Training verworfen');
@@ -341,7 +342,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const vorPa = await p.evaluate(() => { const P = window.__kb.S.db.plan; return window.__kb.S.db.vorlagen[P.tage[0]].uebungen.map((x) => ({ u: x.u, s: x.saetze || 3 })); });
     await satz(p, 0, 0, '57,5', '6');
     await oeffne(p, 1); await p.click(k('satz-dazu-1')); await satz(p, 1, 0, '20', '15');
-    await oeffne(p, 1); await p.click(k('ue-menue-1')); await p.click(k('bereich-15-20')); await p.click(k('ue-zu'));
+    await oeffne(p, 1); await p.click(k('ue-menue-1')); await menue(p, 'bereich'); await p.click(k('bereich-15-20')); await p.click(k('ue-zu'));
     const vorWeg = await p.locator('.uebung').count();
     await oeffne(p, 2); await p.click(k('ue-menue-2')); await p.click(k('ue-weg')); await p.waitForSelector(k('rueckgaengig'));
     ok(/entfernt/.test(await p.textContent(k('hinweis'))) && await p.locator('.uebung').count() === vorWeg - 1, 'Übung entfernt mit Rückgängig-Knopf');
@@ -433,7 +434,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(await p.evaluate(() => [...document.querySelectorAll('[data-k^="rir-0-0-"]')].every((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height >= 44)), 'Reserve-Knöpfe passen auf 360 px (Versagen klein darunter)');
     await p.click(k('rir-0-0-0'));
     const namen = await p.evaluate(() => window.__kb.S.aktiv.uebungen.map((x) => x.u));
-    await oeffne(p, 3); await p.click(k('ue-menue-0')); await p.click(k('ue-supersatz-3'));
+    await oeffne(p, 0); await p.click(k('ue-menue-0')); await menue(p, 'ss'); await p.click(k('ue-supersatz-3'));
     ok(await p.evaluate((n) => { const a = window.__kb.S.aktiv.uebungen; return a[1].u === n[3] && !!a[0].ss && a[0].ss === a[1].ss; }, namen), 'Supersatz mit frei gewählter Übung, sie rückt direkt dahinter');
     await ctx.close();
   }
@@ -1033,7 +1034,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.click(k('ok-0-0')); await p.waitForSelector(k('timer'));
     ok(!(await p.$(k('timer-naechst'))) && (await layout(p)).length === 0, breite + ' px: Pausenleiste passt, kein „Als Nächstes“ bei derselben Übung');
     await p.evaluate(() => { window.__kb.S.timer = null; window.__kb.S.rirFrage = null; window.__kb.render(); });
-    ok(!(await p.$(k('notiz-0-zettel'))) && await p.evaluate(() => /hat/.test(document.querySelector('[data-k="notiz-0-knopf"]').className)) && await p.evaluate(() => window.__kb.S.db.notizen[window.__kb.S.aktiv.uebungen[0].u].text) === 'Bank auf Stufe 3', breite + ' px: Notiz zugeklappt, bleibt gespeichert, Symbol markiert');
+    ok(!(await p.$(k('notiz-0-zettel'))) && await p.evaluate(() => !document.querySelector('[data-k="notiz-0-knopf"]') && !!document.querySelector('[data-k="notiz-0-streifen"]')) && await p.evaluate(() => window.__kb.S.db.notizen[window.__kb.S.aktiv.uebungen[0].u].text) === 'Bank auf Stufe 3', breite + ' px: Notiz zugeklappt, bleibt gespeichert, Symbol markiert');
     ok(/Bank auf Stufe 3/.test(await p.textContent('.notiz-streifen')), breite + ' px: vorhandene Notiz steht als Streifen auf der Karte (3.161)');
     // ab 3.249 (Fabian): schlicht, Klebezettel nur auf Wunsch
     const notizBild = () => p.evaluate(() => getComputedStyle(document.querySelector('.notiz-streifen')).backgroundImage);
@@ -1396,10 +1397,11 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
   for (const [breite, schema] of [[390, 'light'], [320, 'dark'], [1280, 'light']]) {
     const { ctx, p, fehler } = await neueSeite(b, breite, schema), platz = (x) => p.getAttribute(k(x), 'placeholder');
     await vs(p, 'start-push');
-    await oeffne(p, 2); await oeffne(p, 4); ok(await platz('kg-0-0') === '20' && /leeren Stange/.test(await p.textContent(k('erstes-mal-0'))) && /je Hantel/.test(await p.textContent(k('erstes-mal-2'))) && !(await platz('kg-4-0')) && !(await layout(p)).length, breite + ' px: Erstes Mal: leere Stange, leichte Hanteln, am Kabel keine Zahl');
+    const stange = await platz('kg-0-0') === '20' && /leeren Stange/.test(await p.textContent(k('erstes-mal-0'))); await oeffne(p, 2); const hantel = /je Hantel/.test(await p.textContent(k('erstes-mal-2'))); await oeffne(p, 4); // ab 3.285 nacheinander: nur eine Übung ist offen
+    ok(stange && hantel && !(await platz('kg-4-0')) && !(await layout(p)).length, breite + ' px: Erstes Mal: leere Stange, leichte Hanteln, am Kabel keine Zahl');
     await oeffne(p, 4); await p.click(k('ok-4-0'));
     ok(await p.evaluate(() => !window.__kb.S.aktiv.uebungen[4].saetze[0].ok && document.activeElement.dataset.k === 'kg-4-0') && /Gewicht/.test(await p.textContent(k('hinweis'))), breite + ' px: Haken ohne Gewicht: Satz bleibt offen, das Feld ist bereit');
-    await p.click(k('ok-0-0')); await p.click(k('rir-0-0-4'));
+    await oeffne(p, 0); await p.click(k('ok-0-0')); await p.click(k('rir-0-0-4'));
     ok(await platz('kg-0-1') === '25' && !(await p.$(k('erstes-mal-0'))), breite + ' px: Erstes Mal mit viel Luft: 20 → 25 kg');
     await oeffne(p, 1); await p.fill(k('kg-1-0'), '40'); await p.fill(k('wdh-1-0'), '3'); await p.click(k('ok-1-0')); await p.click(k('rir-1-0-0'));
     ok(await platz('kg-1-1') === '32,5', breite + ' px: Erstes Mal viel zu schwer (40 kg × 3): ' + await platz('kg-1-1') + ' kg');
@@ -1671,7 +1673,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     await p.evaluate(() => { const K = window.__kb; K.S.db.einst.ort = { 'smith-machine-squat': 'Studio B' }; K.zeige('training'); });
     await vs(p, 'sm'); await p.waitForSelector(k('ok-0-0'));
     ok(/Aufwärmen/.test(await p.textContent(k('aufwaerm-tipp'))), 'Aufwärmsätze werden an der ersten großen Übung erklärt (3.165)');
-    await p.click(k('ue-menue-0')); await p.fill(k('sm-stange'), '7'); await p.press(k('sm-stange'), 'Tab');
+    await p.click(k('ue-menue-0')); await menue(p, 'gewicht'); await p.fill(k('sm-stange'), '7'); await p.press(k('sm-stange'), 'Tab');
     const orte = await p.evaluate(() => ({ e: window.__kb.S.db.einst.smOrte, standard: window.__kb.S.db.einst.smStange }));
     ok(orte.e['Studio B'] === 7 && orte.standard === 11.5, 'Stange je Gym gespeichert (3.165): ' + JSON.stringify(orte));
     ok(/Stange 7 kg\): 10, 2,5/.test(await p.textContent(k('scheiben'))), 'Menü zeigt Scheiben für die Multipresse: ' + await p.textContent(k('scheiben')));
@@ -1682,7 +1684,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
       const a = K.scheibenFuer(lbKg(225), 'lh', 'bankdruecken'); K.S.db.einst.smOrte['Studio B'] = lbKg(15); const b = K.scheibenFuer(lbKg(135), 'sm', u);
       return { a: [a.stange, a.seite.join(), a.rest, a.einheit], b: [b.stange, b.seite.join(), b.rest], n: Math.round(K.naechstesGewicht(lbKg(135), 'sm', 1, u) / 0.45359237) }; });
     ok(JSON.stringify(lb) === '{"a":[45,"45,45",0,"lb"],"b":[15,"45,10,5",0],"n":140}', 'Pfund: Scheibenrechnung stimmt (3.165): ' + JSON.stringify(lb));
-    await p.click(k('ue-menue-0'));
+    await p.click(k('ue-menue-0')); await menue(p, 'gewicht');
     ok(await p.inputValue(k('sm-stange')) === '15' && /lb/.test(await p.textContent(k('scheiben'))), 'Menü in Pfund: Stange und Scheiben in lb');
     await p.click(k('ue-zu'));
     ok(await p.evaluate(() => JSON.stringify(window.__kb.S.db.trainings.alt)) === alt, 'Gespeicherte Trainings bleiben unverändert');

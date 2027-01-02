@@ -84,7 +84,7 @@ Nur den Abschnitt lesen, den die Aufgabe braucht (`grep -n '^## ' doku/code.md`)
 
 ## Aufbau ab 3.272 (Umbau nach Fables Bauplan, neue Stile in `src/umbau.css`)
 - **Training** ist ein Vollbild ohne Reiter und KI (`im-training`), Kopf mit Verkleinern und „Fertig“, Pause als Leiste unten, verkleinert als Mini-Leiste (`miniLeiste`).
-- **Übungsblock**: nur die aktuelle Übung ist offen (`istOffen`), der Rest eine Zeile (`zuZeile`). „Mit wem“ und Notiz stehen im Abschluss-Blatt (`abschlussZeilen`). Reserve als Tasten in der Pausenleiste.
+- **Übungsblock**: nur eine Übung oder ein Supersatz ist offen (`istOffen`: von Hand geöffnet `x.offen`, sonst die, die dran ist), der Rest eine Zeile (`zuZeile`). Tipp (`S.empAuf`) und Notiz (`S.notizAuf`) gehören zur Karte, Einstellungen im Übungsmenü klappen einzeln auf (`D.auf`). „Mit wem“ und Notiz stehen im Abschluss-Blatt (`abschlussZeilen`). Reserve als Tasten in der Pausenleiste.
 - **KI** nur noch über `fragenKnopf()` (oben rechts auf den vier Hauptseiten) und die „…“-Menüs, kein schwebender Knopf.
 - **Listen** statt Kästen: `.gruppe` mit `.gr-zeile` (Wert rechts `.gr-wert`), eine Zeile je Eintrag. Mahlzeiten: Antippen bearbeitet, Wischen nach links löscht (`wischZeile`).
 - **Fortschritt › Überblick**: `fsKraftKurz`, `fsDranbleiben`, `fsLetzteRekorde`; Kalender steht im Reiter „Verlauf“, Wochenvergleich im Dialog `vergleich`.

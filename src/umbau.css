@@ -86,10 +86,8 @@
 .zu-zeile .daumen { width: 40px; height: 40px; border-radius: 12px; }
 .zu-name { min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
 .zu-wert { flex: none; white-space: nowrap; }
-.ue-werkzeug > .text-knopf.notiz-knopf { width: 44px; min-width: 44px; height: 44px; padding: 0; justify-content: center; margin-left: auto; border-radius: 12px; }
-.ue-werkzeug > .text-knopf.notiz-knopf > span { display: none; }
-.ue-werkzeug > .text-knopf.notiz-knopf .ic { width: 20px; height: 20px; }
-.ue-werkzeug > .text-knopf.notiz-knopf.hat::before { content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--blau); }
+:root .ue-werkzeug > .text-knopf { min-height: 44px; border-radius: 12px; }
+:root .ue-werkzeug > .text-knopf.notiz-knopf { margin-left: auto; }
 .ue-werkzeug .varianten-auswahl select { min-height: 44px; }
 .abschluss-zeilen { display: flex; flex-direction: column; border-radius: 16px; background: var(--blatt); overflow: hidden; }
 .abschluss-zeilen > .abschluss-zeile { display: flex; align-items: center; gap: var(--a12); min-height: 52px; padding: 0 var(--a16); width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -235,3 +233,13 @@ button.gruppe.dran { border: 0; padding: 0; color: inherit; font: inherit; text-
 :root .kurve-info { color: var(--leise); min-width: 32px; }
 .kurve-info[aria-expanded="true"] { color: var(--blau); }
 .kurve-info .ic { width: 20px; height: 20px; }
+
+/* ab 3.285: eine Übung offen, Tipp und Notiz je eine Stelle, ruhiges Übungsmenü */
+:root .uebung .empfehlung { color: var(--tinte); background: none; border-left: 2px solid var(--gruen); border-radius: 0; padding: 0 0 0 var(--a12); }
+.zu-zeile.ist-dran { box-shadow: inset 4px 0 0 var(--blau); }
+.dialog .gruppe { flex-shrink: 0; border: 1px solid var(--linie); }
+.gr-zeile.rot { color: var(--rot); }
+.menue-inhalt { padding: var(--a4) var(--a16) var(--a16); }
+:root .ue-werkzeug > .emp-zu[aria-expanded="true"] { background: var(--blau-hell); }
+:root[data-design="kraft"] .uebung.dran .ss-marke { color: #FFF; }
+@media (max-width: 340px) { .ue-werkzeug > .text-knopf .ic { display: none; } .ue-werkzeug .varianten-auswahl { flex-basis: 96px; } }

@@ -602,28 +602,33 @@ function notizFeld(uid, k, immer) {
   const feld = h("textarea", { class: "notiz-feld", rows: "3", maxlength: "300", "data-k": k, "aria-label": "Notiz zur Übung", placeholder: "Notiz zur Übung …", value: notizVon(uid),
     oninput: (e) => notizSetzen(uid, e.target.value) });
   return h("div", { class: "notiz-zettel", "data-k": k + "-zettel" },
-    immer ? null : h("button", { type: "button", class: "notiz-zu", "data-k": k + "-zu", "aria-label": "Notiz schließen", onclick: () => { S.notizAuf = { ...(S.notizAuf || {}), [uid]: false }; render(); } }, ic("x")),
+    immer ? null : h("button", { type: "button", class: "notiz-zu", "data-k": k + "-zu", "aria-label": "Notiz schließen", onclick: () => { S.notizAuf = { ...(S.notizAuf || {}), [uid]: false }; render(); } }, ic("haken")),
     feld);
 }
 function notizKnopf(uid, k) {
-  const offen = notizOffen(uid);
-  return h("button", { type: "button", class: "text-knopf klein notiz-knopf" + (notizVon(uid).trim() ? " hat" : "") + (offen ? " an" : ""), "data-k": k, "aria-label": offen ? "Notiz schließen" : "Notiz öffnen", "aria-pressed": offen ? "true" : "false",
-    onclick: () => notizUm(uid, k) }, ic("notiz"), h("span", null, "Notiz"));
+  return h("button", { type: "button", class: "text-knopf klein notiz-knopf", "data-k": k, "aria-label": "Notiz öffnen", onclick: () => notizUm(uid, k) }, ic("notiz"), h("span", null, "Notiz"));
 }
 function notizStreifen(uid, k) {
   return h("button", { type: "button", class: "notiz-streifen notiz-knopf hat", "data-k": k, "aria-label": "Notiz öffnen: " + notizVon(uid).trim(), onclick: () => notizUm(uid, k) },
     ic("notiz"), h("span", { translate: "no" }, notizVon(uid).trim()));
 }
 // ab 3.132 (Nachtschicht; Wunsch bei Hevy: Übungen einklappen), seit 3.275 (Umbau Schritt 4, Fable): Offen ist nur die Übung, die dran ist
-// (bei Supersätzen mit Partnern). Alle anderen sind eine Zeile; Antippen öffnet und schließt sie (x.offen).
+// (bei Supersätzen mit Partnern). Alle anderen sind eine Zeile. ab 3.285 (Fabian: „wenn man einmal eine Übung ausgeklappt hat, bleibt die ausgeklappt“):
+// eine von Hand geöffnete Übung (x.offen) löst die andere ab, es ist nie mehr als eine (ein Supersatz) auf. Eingetragene Werte stehen in S.aktiv und bleiben.
 function istOffen(x, xi, dran) {
-  const d = dran && S.aktiv.uebungen[dran.xi];
-  if (d && (dran.xi === xi || (x.ss && d.ss === x.ss))) return true;
-  if (x.offen != null) return x.offen;
-  if (!x.saetze.length) return true;
-  return !dran && !!S.aktiv.letzter && S.aktiv.letzter[0] === xi; // alles abgehakt: die letzte bleibt offen
+  const a = S.aktiv.uebungen, dabei = (y) => y === x || (!!x.ss && !!y && y.ss === x.ss), hand = a.find((y) => y.offen === true);
+  if (hand) return dabei(hand);
+  if (dran) return dabei(a[dran.xi]) || !x.saetze.length;
+  if (x.offen === false) return false;
+  return !x.saetze.length || (!!S.aktiv.letzter && S.aktiv.letzter[0] === xi); // alles abgehakt: die letzte bleibt offen
 }
-function uebungOeffnen(x, auf) { x.offen = auf; ls.set("kb-aktiv", S.aktiv); render(); }
+// Beim Wechsel klappen auch Tipp und Notizfeld wieder zu; die angetippte Zeile bleibt an ihrer Stelle, auch wenn darüber etwas zuklappt.
+function uebungOeffnen(x, auf) {
+  const xi = S.aktiv.uebungen.indexOf(x), oben = () => { const el = document.querySelector('[data-k="ue-' + xi + '"]'); return el ? el.getBoundingClientRect().top : null; }, vor = oben();
+  for (const y of S.aktiv.uebungen) delete y.offen;
+  x.offen = auf; S.empAuf = {}; S.notizAuf = {}; ls.set("kb-aktiv", S.aktiv); render();
+  const nach = oben(); if (vor != null && nach != null && Math.abs(nach - vor) > 1) window.scrollBy(0, nach - vor);
+}
 // fertige Übung in der Zeile: letztes Mal → heute, je nachdem, was sich geändert hat
 function fertigVergleich(x) {
   const heute = besterSatz(x); if (!heute) return "";
@@ -638,7 +643,8 @@ function zuZeile(x, xi) {
   const std = standardBereich(x.u), ziel = x.ziel || std.ziel, bis = x.bis || (x.ziel ? 0 : std.bis);
   const plan = !arbeit.length ? "" : ok ? zwei(ok + " von " + arbeit.length, ok + " of " + arbeit.length)
     : arbeit.length + " × " + (ziel ? ziel + (bis > ziel ? "–" + bis : "") : "") + (std.einheit === "wdh" ? "" : std.einheit === "s" ? " s" : " min");
-  return h("article", { class: "karte uebung zu-zeile" + (fertig ? " fertig-zeile" : "") + (x.ss ? " im-supersatz" : ""), "data-k": "ue-" + xi, "data-sort": "training" },
+  const d = naechsterSatz(), istDran = !!d && (d.xi === xi || (!!x.ss && S.aktiv.uebungen[d.xi].ss === x.ss)); // ab 3.285: zugeklappt trotzdem erkennbar, wo es weitergeht
+  return h("article", { class: "karte uebung zu-zeile" + (fertig ? " fertig-zeile" : "") + (istDran ? " ist-dran" : "") + (x.ss ? " im-supersatz" : ""), "data-k": "ue-" + xi, "data-sort": "training" },
     h("button", { type: "button", class: "zeile fertig-auf", "data-k": "auf-" + xi, "aria-expanded": "false", onpointerdown: (e) => sortierWarten(e, xi), onclick: () => uebungOeffnen(x, true) },
       daumen(x.u), h("span", { class: "dehn zu-name fett" }, u.name), h("span", { class: "zu-wert klein leise zahl" }, fertig ? fertigVergleich(x) : plan),
       fertig ? h("span", { class: "fertig-haken", role: "img", "aria-label": "Fertig" }, ic("haken")) : null));
@@ -656,13 +662,16 @@ function uebungKarte(x, xi, dran) {
       ic("rechts"), "Supersatz mit " + S.aktiv.uebungen.filter((y) => y !== x && y.ss === x.ss).map((y) => uebung(y.u).name).join(", ")) : null,
     h("div", { class: "zeile ue-kopf" + (istDran ? "" : " schliessbar"), onpointerdown: (e) => sortierWarten(e, xi), onclick: istDran ? null : (e) => { if (!e.target.closest("button, select, input, a")) uebungOeffnen(x, false); } }, soGehtsBild(x.u, xi), /* ab 3.111: Langdruck statt Griff */ h("div", { class: "dehn stapel eng" }, h("h3", null, h("button", { type: "button", class: "link", onclick: () => zeige("uebung", { id: x.u }) }, u.name)), h("span", { class: "klein ziel-text", "data-k": "ziel-" + xi }, zielText(x).replace("Wiederholungen", "Wdh").replace(" bis ", "–"))),
       h("button", { type: "button", class: "text-knopf klein", "data-k": "ue-menue-" + xi, "aria-label": "Mehr zu " + u.name, onclick: () => { S.dialog = { art: "uemenue", xi }; render(); } }, ic("punkte"))),
-    // ab 3.161 (Fabians Dauerauftrag: weniger Scrollen): Variante, Notiz und Tipp in einer Zeile statt untereinander
+    // ab 3.161 (Fabians Dauerauftrag: weniger Scrollen): Variante, Tipp und Notiz in einer Zeile statt untereinander.
+    // ab 3.285 (Fabian: „dass man den irgendwie auch durch das Menü andrückt“, „die Notiz bleibt irgendwie da“): der Tipp hat hier seinen Knopf,
+    // die Notiz genau eine Stelle: ohne Notiz ein Knopf, mit Notiz der Streifen, beim Schreiben nur das Feld.
     h("div", { class: "ue-werkzeug", "data-k": "werkzeug-" + xi },
       variantenAuswahl(u, (id) => { tauschWahl(xi, id); render(); }, "varianten-" + xi) /* ab 3.232: wie der Tausch, fertige Sätze nicht still umbenennen */,
-      notizKnopf(x.u, "notiz-" + xi + "-knopf")), // ab 3.275 nur das Symbol, der Tipp steht im Menü „…“
+      emp ? h("button", { type: "button", class: "text-knopf klein emp-zu", "data-k": "empfehlung-auf-" + xi, "aria-expanded": tipp ? "true" : "false", onclick: () => tippUm(!tipp) }, ic("pfeil"), h("span", null, "Tipp")) : null,
+      notizOffen(x.u) || notizVon(x.u).trim() ? null : notizKnopf(x.u, "notiz-" + xi + "-knopf")),
+    tipp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi }, emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
     notizOffen(x.u) ? notizFeld(x.u, "notiz-" + xi) : notizVon(x.u).trim() ? notizStreifen(x.u, "notiz-" + xi + "-streifen") : null,
     zaehlHinweis(x.u, "zaehl-" + xi), // ab 3.275 an jeder offenen Übung, es ist ja nur eine (vorher nur an der ersten mit dieser Regel)
-    tipp ? h("p", { class: "empfehlung klein", "data-k": "empfehlung-" + xi, onclick: () => tippUm(false) }, ic("pfeil"), " ", emp.text, emp.quelle ? h("span", { class: "emp-quelle" }, " Studienlage: " + emp.quelle + (emp.quelle2 ? ", " + emp.quelle2 : "") + ".") : null) : null,
     erstesMalZeile(x, xi), // ab 3.150
     aufwaermZeile(x, xi), // ab 3.165
     h("div", { class: "saetze", role: "group", "aria-label": "Sätze " + u.name },
@@ -1539,27 +1548,37 @@ function dialog() {
     const x = S.aktiv.uebungen[D.xi], u = uebung(x.u), w = arbeitsGewicht(x), sch = hatStange(u.geraet) && w > 0 ? scheibenFuer(w, u.geraet, x.u) : null;
     // ab 3.111 (Fabian): Verschieben per Langdruck auf die Übung (sortierWarten in 43-extras.js), keine sichtbaren Menüpunkte mehr.
     // ab 3.194: „Nach oben/unten“ gibt es nur für Tastatur und Vorlesefunktion (nur-tastatur: sichtbar erst, wenn der Fokus darauf liegt)
-    const emp = empfehlung(x, S.aktiv.id);
+    // ab 3.285 (Fabian: „das sieht alles irgendwie voll aus“): ruhige Zeilen; Einstellungen zeigen ihren Wert und klappen einzeln auf (D.auf).
+    const einheit = standardBereich(x.u).einheit, lb = istLb(x.u), mitSchritt = u.geraet !== "kg" && einheit !== "min", andere = S.aktiv.uebungen.map((y, j) => [y, j]).filter(([, j]) => j !== D.xi);
+    const tu = (k, text, fn, klasse = "") => h("button", { type: "button", class: "gr-zeile" + klasse, "data-k": k, onclick: fn }, h("span", { class: "dehn" }, text));
+    const reihe = (k, titel, wert, ...inhalt) => { const auf = D.auf === k; return h("div", null,
+      h("button", { type: "button", class: "gr-zeile", "data-k": "menue-" + k, "aria-expanded": auf ? "true" : "false", onclick: () => { D.auf = auf ? null : k; render(); } }, h("span", { class: "dehn" }, titel), h("span", { class: "gr-wert zahl" }, wert), ic(auf ? "ab" : "rechts")),
+      auf ? h("div", { class: "menue-inhalt stapel eng" }, inhalt) : null); };
+    const schritt = () => { const s = gewichtsSchritt(u.geraet, x.u); return kgText(lb ? kgZuLb(s) : s) + (lb ? " lb" : " kg"); };
     inhalt = [h("h2", null, u.name),
-      knopf("Übung tauschen", () => { S.dialog = { art: "wahl", fuer: "tausch", xi: D.xi, gew: [], gruppe: u.gruppe, einzeln: true }; render(); }, "ue-tauschen", "zweit breit"),
-      emp ? knopf("Tipp zur Steigerung", () => { S.empAuf = { ...(S.empAuf || {}), [x.u]: true }; x.offen = true; S.dialog = null; render(); const p = document.querySelector('[data-k="empfehlung-' + D.xi + '"]'); if (p) p.scrollIntoView({ block: "center" }); }, "empfehlung-auf-" + D.xi, "zweit breit") : null,
-      knopf("KI fragen", kiOeffnen, "ue-ki", "zweit breit"),
-      knopf("Aufwärmsatz hinzufügen", () => { aufwaermen(D.xi); S.dialog = null; render(); }, "ue-aufwaermen", "zweit breit"),
-      h("p", { class: "klein leise" }, "Wiederholungsbereich"),
-      h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Wiederholungsbereich" }, [[3, 5], [5, 8], [6, 10], [8, 12], [10, 15], [15, 20]].map(([a, b]) => h("button", { type: "button", "data-k": "bereich-" + a + "-" + b, "aria-pressed": x.ziel === a && (x.bis || a) === b ? "true" : "false", onclick: () => { x.ziel = a; x.bis = b; sichern(); render(); } }, a + "–" + b))),
-      sch ? h("div", { class: "stapel eng", "data-k": "scheiben" }, h("p", { class: "klein leise" }, "Scheiben pro Seite für " + kgText(sch.einheit === "lb" ? kgZuLb(w) : w) + " " + sch.einheit + " (" + (u.geraet === "sz" ? "SZ-Stange " : "Stange ") + kgText(sch.stange) + " " + sch.einheit + "): " + (sch.seite.length ? sch.seite.map(kgText).join(", ") : "keine") + (sch.rest ? ". " + kgText(sch.rest) + " " + sch.einheit + " lassen sich nicht genau stecken." : "")), scheibenBild(sch)) : null,
-      u.geraet === "sm" ? multipresseFeld(x.u) : null, // ab 3.165
-      u.geraet !== "kg" && standardBereich(x.u).einheit !== "min" ? schrittFeld(x.u) : null, // ab 3.202
-      x.ss ? knopf("Supersatz lösen", () => { S.dialog = null; supersatz(D.xi, false); }, "ue-supersatz-weg", "zweit breit")
-        : S.aktiv.uebungen.length > 1 ? h("div", { class: "stapel eng", "data-k": "ss-wahl" }, h("p", { class: "klein leise" }, "Supersatz mit … (die gewählte Übung rückt direkt dahinter)"),
-          ...S.aktiv.uebungen.map((y, j) => [y, j]).filter(([, j]) => j !== D.xi).sort((p, q) => (p[1] === D.xi + 1 ? -1 : q[1] === D.xi + 1 ? 1 : p[1] - q[1]))
-            .map(([y, j]) => knopf(uebung(y.u).name, () => { S.dialog = null; supersatzMit(D.xi, j); }, j === D.xi + 1 ? "ue-supersatz" : "ue-supersatz-" + j, "zweit breit links"))) : null,
-      h("p", { class: "klein leise" }, "Pause nach jedem Satz"),
-      h("div", { class: "segment", role: "group", "aria-label": "Pause" }, [60, 90, 120, 180, 240].map((s) => h("button", { type: "button", "aria-pressed": pauseVon(x) === s ? "true" : "false", onclick: () => { x.pause = s; for (const y of x.saetze) delete y.pause; sichern(); render(); } }, uhr(s)))),
-      h("p", { class: "klein leise", "data-k": "ue-pause-tipp" }, x.saetze.some((s) => s.pause) ? "Einzelne Sätze haben eine eigene Pause. Eine Wahl hier gilt wieder für alle." : "Nur für einen Satz: auf die Satznummer tippen."), // ab 3.158
-      S.aktiv.uebungen.length > 1 ? h("p", { class: "klein leise", "data-k": "ue-tipp" }, "Tipp: Zum Verschieben die Übung lange gedrückt halten.") : null,
+      h("div", { class: "gruppe" },
+        tu("ue-tauschen", "Übung tauschen", () => { S.dialog = { art: "wahl", fuer: "tausch", xi: D.xi, gew: [], gruppe: u.gruppe, einzeln: true }; render(); }),
+        tu("ue-aufwaermen", "Aufwärmsatz hinzufügen", () => { aufwaermen(D.xi); S.dialog = null; render(); }),
+        tu("ue-ki", "KI fragen", kiOeffnen)),
+      h("div", { class: "gruppe" },
+        reihe("bereich", "Wiederholungsbereich", x.ziel ? x.ziel + (x.bis > x.ziel ? "–" + x.bis : "") : "–",
+          h("div", { class: "segment umbruch-segment", role: "group", "aria-label": "Wiederholungsbereich" }, [[3, 5], [5, 8], [6, 10], [8, 12], [10, 15], [15, 20]].map(([a, b]) => h("button", { type: "button", "data-k": "bereich-" + a + "-" + b, "aria-pressed": x.ziel === a && (x.bis || a) === b ? "true" : "false", onclick: () => { x.ziel = a; x.bis = b; sichern(); render(); } }, a + "–" + b)))),
+        reihe("pause", "Pause nach jedem Satz", uhr(pauseVon(x)),
+          h("div", { class: "segment", role: "group", "aria-label": "Pause" }, [60, 90, 120, 180, 240].map((s) => h("button", { type: "button", "aria-pressed": pauseVon(x) === s ? "true" : "false", onclick: () => { x.pause = s; for (const y of x.saetze) delete y.pause; sichern(); render(); } }, uhr(s)))),
+          h("p", { class: "klein leise", "data-k": "ue-pause-tipp" }, x.saetze.some((s) => s.pause) ? "Einzelne Sätze haben eine eigene Pause. Eine Wahl hier gilt wieder für alle." : "Nur für einen Satz: auf die Satznummer tippen.")), // ab 3.158
+        x.ss || andere.length ? reihe("ss", "Supersatz", andere.filter(([y]) => x.ss && y.ss === x.ss).map(([y]) => uebung(y.u).name).join(", ") || "–",
+          x.ss ? knopf("Supersatz lösen", () => { S.dialog = null; supersatz(D.xi, false); }, "ue-supersatz-weg", "zweit breit")
+            : h("div", { class: "stapel eng", "data-k": "ss-wahl" }, h("p", { class: "klein leise" }, "Supersatz mit … (die gewählte Übung rückt direkt dahinter)"),
+              ...andere.sort((p, q) => (p[1] === D.xi + 1 ? -1 : q[1] === D.xi + 1 ? 1 : p[1] - q[1]))
+                .map(([y, j]) => knopf(uebung(y.u).name, () => { S.dialog = null; supersatzMit(D.xi, j); }, j === D.xi + 1 ? "ue-supersatz" : "ue-supersatz-" + j, "zweit breit links")))) : null,
+        sch || u.geraet === "sm" || mitSchritt ? reihe("gewicht", sch ? "Scheiben und Schritt" : "Gewichtsschritt", sch ? kgText(sch.einheit === "lb" ? kgZuLb(w) : w) + " " + sch.einheit : mitSchritt ? schritt() : "",
+          sch ? h("div", { class: "stapel eng", "data-k": "scheiben" }, h("p", { class: "klein leise" }, "Scheiben pro Seite für " + kgText(sch.einheit === "lb" ? kgZuLb(w) : w) + " " + sch.einheit + " (" + (u.geraet === "sz" ? "SZ-Stange " : "Stange ") + kgText(sch.stange) + " " + sch.einheit + "): " + (sch.seite.length ? sch.seite.map(kgText).join(", ") : "keine") + (sch.rest ? ". " + kgText(sch.rest) + " " + sch.einheit + " lassen sich nicht genau stecken." : "")), scheibenBild(sch)) : null,
+          u.geraet === "sm" ? multipresseFeld(x.u) : null, // ab 3.165
+          mitSchritt ? schrittFeld(x.u) : null) : null), // ab 3.202
+      h("div", { class: "gruppe" }, tu("ue-weg", "Übung entfernen", () => { uebungWeg(D.xi); S.dialog = null; render(); }, " rot")),
+      S.aktiv.uebungen.length > 1 ? h("p", { class: "mini leise gruppe-fuss", "data-k": "ue-tipp" }, "Zum Verschieben die Übung lange gedrückt halten.") : null,
       S.aktiv.uebungen.length > 1 ? h("div", { class: "stapel eng nur-tastatur", "data-k": "ue-schieben" }, schiebeKnopf(D.xi, -1), schiebeKnopf(D.xi, 1)) : null,
-      knopf("Übung entfernen", () => { uebungWeg(D.xi); S.dialog = null; render(); }, "ue-weg", "rot breit"), knopf("Schließen", zu, "ue-zu", "zweit breit")];
+      knopf("Schließen", zu, "ue-zu", "zweit breit")];
   } else if (D.art === "mit") {
     const tr = D.id === "aktiv" ? S.aktiv : S.db.trainings[D.id]; if (!tr) { S.dialog = null; return null; }
     const mit = mitListe(tr), freunde = ((S.freunde || {}).liste || []), andere = mit.filter((m) => !m.uid);
