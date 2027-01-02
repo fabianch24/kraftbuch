@@ -1,5 +1,10 @@
 # Kraftbuch – Versionsverlauf
 
+## 3.282.0 Essen schätzen mit Zutaten
+- Die KI nennt die Zutaten einzeln mit Gramm. Wer eine Menge ändert, sieht die Summe sofort neu.
+- Geht auch ohne Foto, nur aus der Beschreibung.
+- Gemessen an 18 gewogenen Mahlzeiten (doku/essen-messung.md): mit Mengen in der Notiz im Schnitt 6 statt 15 % daneben, ohne Notiz etwa wie vorher (35 statt 32 %). Das Ersatzmodell liegt ohne Notiz 41 statt 57 % daneben.
+
 ## 3.281.0 Wörter, Reste und feste Abstände (Umbau Schritt 10)
 - Keine Fragezeichen mehr auf Beschriftungs-Knöpfen („Kürzer“, „Mit wem trainiert“). Rückfragen vor dem Löschen bleiben Fragen.
 - Edel: Festbreitenschrift nur für Zahlen. Im dunklen Erscheinungsbild dunklere Fläche hinter den Übungsbildern.

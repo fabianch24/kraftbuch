@@ -1,5 +1,5 @@
 // Eigene KI des Kraftbuchs (ki/kern.mjs): Ablauf mit nachgestellten Modellen, ohne Netz. Aufruf: node tests/ki_test.mjs
-import { erstelle, ausTabelle, ausZutaten, feldAus, absatzKurz, MODELLE, GRENZE, ZEICHEN, Fehler } from "../ki/kern.mjs";
+import { erstelle, ausZutaten, feldAus, absatzKurz, MODELLE, GRENZE, ZEICHEN, Fehler } from "../ki/kern.mjs";
 let fehler = 0; const ok = (b, t) => { console.log((b ? "OK   " : "FEHLER ") + t); if (!b) fehler++; };
 const STUDIEN = { eintraege: [
   { titel: "Dose response", autoren: "Pelland", jahr: 2026, art: "Metaanalyse", thema: "volumen", kurz: "Mehr Sätze, mehr Wachstum.", ergebnis: "Abnehmender Nutzen.", praxis: "Sätze erhöhen.", pmid: "41343037" },
@@ -75,15 +75,11 @@ const ENV = { GROQ_API_KEY: "g", CLOUDFLARE_API_TOKEN: "c", CLOUDFLARE_ACCOUNT_I
   r = await ki.bearbeite({ token: "gut", daten: { was: "essen", bild: BILD, notiz: "kein-essen" } });
   ok(r.body.ok && r.body.essen === false, "Essen: ohne Essen auf dem Foto sagt die KI das");
   // ab 3.282: Zutaten mit Gramm. Die Tabelle (Bundeslebensmittelschlüssel) gilt, wo der Name eindeutig ist, sonst die Werte des Modells.
-  const reis = ausTabelle("Reis, gekocht");
-  ok(reis && reis.code === "C352032" && ausTabelle("gekochter Reis") === reis && ausTabelle("Olivenöl").kcal100 > 850 && ausTabelle("Nudeln roh").kcal100 > 300 && ausTabelle("Nudeln").kcal100 < 200
-    && !ausTabelle("Omas Auflauf"), "Lebensmitteltabelle: Namen werden erkannt, Unbekanntes nicht");
-  const z = ausZutaten({ zutaten: [{ name: "Reis", gramm: 200, kcal: 150, eiweiss: 3, kh: 33, fett: 0.4 }, { name: "Omas Auflauf", gramm: 100, kcal: 180, eiweiss: 8, kh: 12, fett: 11 }, { name: "Luft", gramm: 0, kcal: 10 }] });
-  ok(z.zutaten.length === 2 && z.zutaten[0].tabelle && z.zutaten[0].kcal100 === reis.kcal100 && !z.zutaten[1].tabelle && z.kcal === Math.round(2 * reis.kcal100 + 180) && z.fett === Math.round(2 * reis.fett100 + 11), "Zutaten: Summe aus Gramm und Werten je 100 g");
-  ok(ausZutaten({ zutaten: [{ name: "Reis", gramm: 80, kcal: 350 }] }).kcal === 280, "Passt die Größenordnung nicht (Trockengewicht), gelten die Werte des Modells");
-  ok(ausZutaten({ zutaten: [] }) === null && ausZutaten({}) === null, "Ohne Zutaten keine Summe");
-  r = await neu(ENV, { essen: { essen: true, name: "Reis mit Öl", zutaten: [{ name: "Reis", gramm: 200, kcal: 130 }, { name: "Olivenöl", gramm: 10, kcal: 880 }] } }).bearbeite({ token: "gut", daten: { was: "essen", bild: BILD } });
-  ok(r.body.ok && r.body.zutaten.length === 2 && r.body.zutaten[1].g === 10 && r.body.kcal === Math.round(2 * reis.kcal100 + 89.9), "Essen: Antwort mit Zutatenliste und Summe");
+  const z = ausZutaten({ zutaten: [{ name: "Reis", gramm: 200, kcal: 240, eiweiss: 5, kh: 53, fett: 0.6 }, { name: "Olivenöl", gramm: 10, kcal: 90, fett: 10 }, { name: "Luft", gramm: 0, kcal: 10 }] });
+  ok(z.zutaten.length === 2 && z.zutaten[0].kcal100 === 120 && z.zutaten[1].kcal100 === 900 && z.kcal === 330 && z.eiweiss === 5 && z.fett === 11, "Zutaten: Werte je Menge werden Werte je 100 g, die Summe stimmt");
+  ok(ausZutaten({ zutaten: [] }) === null && ausZutaten({}) === null && ausZutaten({ zutaten: [{ name: "Wasser", gramm: 200 }] }) === null, "Ohne brauchbare Zutaten keine Summe");
+  r = await neu(ENV, { essen: { essen: true, name: "Reis mit Öl", zutaten: [{ name: "Reis", gramm: 200, kcal: 240 }, { name: "Olivenöl", gramm: 10, kcal: 90 }] } }).bearbeite({ token: "gut", daten: { was: "essen", bild: BILD } });
+  ok(r.body.ok && r.body.zutaten.length === 2 && r.body.zutaten[1].g === 10 && r.body.kcal === 330, "Essen: Antwort mit Zutatenliste und Summe");
   vorher = anfragen.length;
   r = await ki.bearbeite({ token: "gut", daten: { was: "essen", notiz: "200 g Reis mit Hähnchen" } });
   ok(r.body.ok && r.body.von === "groq-gpt" && !/image_url/.test(JSON.stringify(anfragen[vorher].body)) && /200 g Reis/.test(JSON.stringify(anfragen[vorher].body)), "Essen: nur aus der Beschreibung geht es an ein Textmodell");

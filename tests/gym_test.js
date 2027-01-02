@@ -747,7 +747,7 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     const { ctx, p, fehler } = await neueSeite(b, 390, 'light'), anfragen = [];
     await ctx.route('**/.netlify/functions/ki', async (route) => {
       anfragen.push({ body: JSON.parse(route.request().postData() || '{}'), auth: route.request().headers()['authorization'] });
-      if (anfragen[anfragen.length - 1].body.was === 'essen') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, essen: true, name: 'Hähnchen mit Reis', kcal: 650, eiweiss: 48, kohlenhydrate: 70, fett: 14, sicher: 'mittel', hinweis: 'Öl ist schwer zu sehen.' }) });
+      if (anfragen[anfragen.length - 1].body.was === 'essen') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, essen: true, name: 'Hähnchen mit Reis', kcal: 650, eiweiss: 48, kohlenhydrate: 70, fett: 14, sicher: 'mittel', hinweis: 'Öl ist schwer zu sehen.', zutaten: [{ name: 'Hähnchenbrust, gebraten mit einem sehr langen Namen', g: 150, kcal100: 145, eiweiss100: 30.7, kh100: 0, fett100: 2.4 }, { name: 'Reis', g: 200, kcal100: 117, eiweiss100: 3.3, kh100: 24.8, fett100: 0.3 }] }) });
       route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ ok: true, urteil: 'Solider Plan (Pelland u. a. 2026).', gut: ['Jeder Muskel zweimal pro Woche.'],
         aendern: ['Mehr Sätze für den Rücken an Tag 2 (Pelland u. a. 2026).'], studien: [{ nr: 1, name: 'Pelland u. a. 2026', titel: 'Dose Response', autoren: 'Pelland u. a.', jahr: 2026, art: 'Metaanalyse', thema: 'volumen', doi: '10.1/x' }], von: { name: 'GPT-OSS 120B' } }) });
     });
@@ -770,6 +770,17 @@ async function alleNebentests() { let n = 0; await Promise.all([0, 1].map(async 
     ok(ea.body.was === 'essen' && /^data:image\/jpeg;base64,/.test(ea.body.bild) && ea.body.bild.length < 300000 && ea.auth === 'Bearer test-ausweis', 'KI-Makros: Foto geht verkleinert mit Ausweis an die KI');
     ok(await p.inputValue(k('essen-eiweiss')) === '48' && await p.inputValue(k('essen-kcal')) === '650' && await p.inputValue(k('essen-fett')) === '14' && /Hähnchen mit Reis/.test(await p.textContent(k('essen-ki-ergebnis'))) && (await layout(p)).length === 0,
       'KI-Makros: Zahlen stehen in den Feldern ' + JSON.stringify(await layout(p)));
+    // ab 3.282: Zutaten mit Gramm, eine Zeile je Zutat, die Summe rechnet sofort mit
+    const zz = await p.evaluate(() => [...document.querySelectorAll('[data-k="essen-zutaten"] .zutat')].map((z) => Math.round(z.getBoundingClientRect().height)));
+    ok(zz.length === 2 && zz.every((x) => x <= 48) && await p.inputValue(k('zutat-g-1')) === '200' && /234 kcal/.test(await p.textContent(k('zutat-kcal-1'))), 'KI-Makros: Zutatenliste, auch lange Namen in einer Zeile ' + zz);
+    await p.fill(k('zutat-g-1'), '100');
+    ok(await p.inputValue(k('essen-kcal')) === '335' && await p.inputValue(k('essen-eiweiss')) === '49' && await p.inputValue(k('essen-kh')) === '25' && /117 kcal/.test(await p.textContent(k('zutat-kcal-1'))), 'Menge geändert: Summe rechnet sofort mit ' + await p.inputValue(k('essen-kcal')));
+    await p.click(k('essen-portion-2'));
+    ok(await p.inputValue(k('zutat-g-1')) === '200' && await p.inputValue(k('essen-kcal')) === '670', 'Portion 2: auch die Gramm verdoppeln sich');
+    await p.fill(k('zutat-g-0'), '150');
+    ok(await p.inputValue(k('essen-kcal')) === '452' && await p.getAttribute(k('essen-portion-1'), 'aria-pressed') === 'true', 'Danach eine Menge geändert: gilt als eine Portion ' + await p.inputValue(k('essen-kcal')));
+    await p.fill(k('zutat-g-0'), '150'); await p.fill(k('zutat-g-1'), '200');
+    await p.fill(k('essen-eiweiss'), '48'); await p.fill(k('essen-kh'), '70'); await p.fill(k('essen-fett'), '14');
     await p.fill(k('essen-kcal'), '700'); await p.click(k('essen-speichern'));
     await p.waitForFunction(() => Object.values(window.__kb.S.db.essen).some((e) => e.makros && e.makros.kcal === 700));
     const em = await p.evaluate(() => Object.values(window.__kb.S.db.essen).find((e) => e.makros && e.makros.kcal === 700).makros);

@@ -5,8 +5,6 @@
 // Anmeldung mit dem Firebase-Ausweis der App (Projekt FIREBASE_PROJEKT, bis zum eigenen Firebase das gemeinsame „prufungstrainer“).
 // Modelle: kostenlose Kontingente, der Reihe nach, bis eines antwortet. Schlüssel als Umgebungsvariablen der Kraftbuch-Seite
 // (setzt .github/workflows/gym.yml aus den GitHub-Geheimnissen).
-import { LEBENSMITTEL } from "./lebensmittel.mjs";
-
 export const VERSION = "3.282"; // ab 3.94 dritte Aufgabe „essen“ (Fabian hat am 11.12. zugestimmt: Foto der Mahlzeit an die KI)
 const JWK_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 // Je Modell mehrere Namen: Anbieter benennen Modelle um, der erste, den es gibt, wird gemerkt.
@@ -70,60 +68,34 @@ const ARZT = /ärzt|arzt|ärztin|physio|doctor|physician|medical/i;
 const INTERNET = /internet|online|google|im netz|\bweb\b|quelle|source/i;
 // ab 3.94 (Fabian, 11.12.: „Ja, mit Foto an die KI“): Nährwerte einer Mahlzeit schätzen. Keine Studien nötig.
 // ab 3.282 (Fabian: „ob man das irgendwie optimieren kann“): Die KI nennt die Zutaten einzeln mit Gramm, die App rechnet die Summe.
-// Was eindeutig in der Lebensmitteltabelle steht (ki/lebensmittel.mjs, Bundeslebensmittelschlüssel), wird mit deren Werten gerechnet.
-// Ab der Beschreibung allein geht es auch ohne Foto. Genauigkeit gemessen mit werkzeug/essen_messen.mjs, Ergebnis in doku/essen-messung.md.
+// Auch ohne Foto, nur aus der Beschreibung. Format und Anweisung sind gemessen (doku/essen-messung.md): Werte je Menge, nicht je 100 g,
+// und keine Lebensmitteltabelle, beides war ungenauer. Vor Änderungen neu messen (werkzeug/essen_messen.mjs).
 export const essenAnweisung = (en, foto) => `Du schätzt die Nährwerte einer Mahlzeit ${foto ? "auf einem Foto" : "nach einer Beschreibung"}.
 Regeln:
-1. Zerlege die Mahlzeit in ihre Zutaten, höchstens 8. Denk an Verstecktes wie Öl, Butter, Soße, Dressing und Käse. Was man nicht sinnvoll zerlegen kann (zum Beispiel Pizza oder Döner), ist eine Zutat.
+1. Zerlege die Mahlzeit in ihre Zutaten, höchstens 10. Denk an Verstecktes wie Öl, Butter, Soße, Dressing und Käse. Was man nicht sinnvoll zerlegen kann (zum Beispiel Pizza oder Döner), ist eine Zutat.
 2. Schätze je Zutat die Gramm so, wie sie gegessen wird. ${foto ? "Orientiere dich an Teller, Besteck und Verpackung. " : "Ohne Mengenangabe nimm eine übliche Portion. "}Steht eine NOTIZ dabei, hat sie Vorrang: genannte Mengen genau übernehmen, genannte Zutaten aufnehmen.
 3. "name": kurzer üblicher Lebensmittelname, zum Beispiel "Reis", "Hähnchenbrust", "Karotten", "Olivenöl". Nennt die Notiz ein Trockengewicht, hänge " roh" an.
-4. Je Zutat die Werte für 100 g dieses Lebensmittels: "kcal", "eiweiss", "kh" (Kohlenhydrate) und "fett" in Gramm.
+4. Je Zutat "kcal", "eiweiss", "kh" (Kohlenhydrate) und "fett" für genau die genannte Menge, nicht für 100 g. Beispiel: 180 g gekochter Reis haben etwa 210 kcal. Nennt die NOTIZ Mengen, übernimm jede Zutat der Notiz mit genau diesen Gramm und lass keine weg.
 5. Ist ${foto ? "auf dem Bild" : "in der Beschreibung"} kein Essen oder Getränk, setze "essen" auf false und "zutaten" auf [].
 6. "sicher": "hoch", "mittel" oder "niedrig". "hinweis": höchstens ein kurzer Satz, was die Schätzung unsicher macht, sonst leer.
 7. ${en ? 'Schreib alle "name" und "hinweis" auf ENGLISCH, "sicher" bleibt hoch, mittel oder niedrig.' : "Deutsch, keine Abkürzungen außer kcal und g."}
-Gib NUR JSON zurück: {"essen": true, "name": "kurzer Name der Mahlzeit", "zutaten": [{"name": "Reis", "gramm": 180, "kcal": 130, "eiweiss": 2.7, "kh": 28, "fett": 0.3}], "sicher": "mittel", "hinweis": ""}`;
+Gib NUR JSON zurück: {"essen": true, "name": "kurzer Name der Mahlzeit", "zutaten": [{"name": "Reis", "gramm": 180, "kcal": 210, "eiweiss": 6, "kh": 45, "fett": 0.5}], "sicher": "mittel", "hinweis": ""}`;
 
-// Namen vergleichbar machen: Umlaute, Mehrzahl, Reihenfolge der Wörter und Wörter, die nichts am Lebensmittel ändern
-const NEBENWORT = /^(frisch|klein|gross|gehackt|gewuerfelt|geschnitten|gerieben|gemischt(?:e|er|es)?|in|scheiben|stuecke?|wuerfel|streifen|halbiert|fresh|sliced|diced|chopped|grated|pieces)(e|er|es|en)?$/;
-const ZUSTAND = [[/^(gekocht|gegart|geduenstet|gedaempft|pochiert|blanchiert|boiled|cooked|steamed)/, "gekocht"], [/^(gebraten|angebraten|fried|pan-?fried|sauteed)/, "gebraten"], [/^(gegrillt|grilled)/, "gegrillt"],
-  [/^(gebacken|geroestet|ueberbacken|baked|roasted)/, "gebacken"], [/^(roh|raw|dry|trocken)(e|er|es|en)?$/, "roh"]];
-export function suchName(name) {
-  const t = String(name || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").split(/[^a-z0-9%]+/).filter(Boolean);
-  const w = [];
-  for (let x of t) {
-    const z = ZUSTAND.find(([re]) => re.test(x));
-    if (z) x = z[1];
-    else if (NEBENWORT.test(x)) continue;
-    else { if (x.length > 4) x = x.replace(/n$/, ""); if (x.length > 3) x = x.replace(/s$/, ""); if (x.length > 3) x = x.replace(/e$/, ""); }
-    if (!w.includes(x)) w.push(x);
-  }
-  return w.sort().join(" ");
-}
-const TABELLE = new Map();
-for (const [code, bezeichnung, kcal, eiweiss, kh, fett, namen] of LEBENSMITTEL) {
-  const art = /\broh\b/.test(bezeichnung) ? "roh" : /\bgekocht\b/.test(bezeichnung) ? "gekocht" : /\bgebraten\b/.test(bezeichnung) ? "gebraten" : /\bgegrillt\b/.test(bezeichnung) ? "gegrillt" : "";
-  const werte = { code, bezeichnung, kcal100: kcal, eiweiss100: eiweiss, kh100: kh, fett100: fett }, liste = namen.split(";");
-  for (const n of liste) TABELLE.set(suchName(n), werte);
-  if (art) for (const n of liste) { const k = suchName(n + " " + art); if (!TABELLE.has(k)) TABELLE.set(k, werte); }
-}
-export const ausTabelle = (name) => TABELLE.get(suchName(name)) || null;
-// Aus der Antwort des Modells die Zutaten und die Summe. Die Tabelle gilt nur, wenn Name und Größenordnung passen
-// (sagt das Modell mehr als doppelt oder weniger als halb so viele Kalorien, meint es etwas anderes, etwa das Trockengewicht).
-export function ausZutaten(j, mitTabelle = true) {
-  const zahl = (x, max) => { const n = Number(x); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; }, eine = (x) => Math.round(x * 10) / 10;
+// Aus der Antwort des Modells die Zutaten und die Summe. Je Zutat auch die Werte je 100 g, damit die App bei anderer Menge neu rechnen kann.
+export function ausZutaten(j) {
+  const zahl = (x, max) => { const n = Number(x); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; };
   const zutaten = [];
   for (const z of Array.isArray(j && j.zutaten) ? j.zutaten : []) {
     const name = String((z && z.name) || "").replace(/\s+/g, " ").trim().slice(0, 40), g = Math.round(zahl(z && z.gramm, 2000));
     if (!name || !g) continue;
-    let w = { kcal100: eine(zahl(z.kcal, 900)), eiweiss100: eine(zahl(z.eiweiss, 100)), kh100: eine(zahl(z.kh, 100)), fett100: eine(zahl(z.fett, 100)) };
-    const t = mitTabelle && ausTabelle(name);
-    if (t && (!w.kcal100 || Math.abs(t.kcal100 - w.kcal100) < 30 || (w.kcal100 / t.kcal100 <= 2 && t.kcal100 / w.kcal100 <= 2))) w = { kcal100: t.kcal100, eiweiss100: t.eiweiss100, kh100: t.kh100, fett100: t.fett100, tabelle: true };
-    zutaten.push({ name, g, ...w });
+    const je100 = (x, max) => Math.min(max, Math.round((zahl(x, 5000) * 1000) / g) / 10);
+    zutaten.push({ name, g, kcal100: je100(z.kcal, 900), eiweiss100: je100(z.eiweiss, 100), kh100: je100(z.kh, 100), fett100: je100(z.fett, 100) });
     if (zutaten.length >= 10) break;
   }
   if (!zutaten.length) return null;
-  const summe = (k, max) => Math.min(max, Math.round(zutaten.reduce((a, z) => a + z.g * z[k] / 100, 0)));
-  return { zutaten, kcal: summe("kcal100", 4000), eiweiss: summe("eiweiss100", 300), kohlenhydrate: summe("kh100", 500), fett: summe("fett100", 300) };
+  const summe = (k, max) => Math.min(max, Math.round(zutaten.reduce((a, z) => a + (z.g * z[k]) / 100, 0)));
+  const r = { zutaten, kcal: summe("kcal100", 4000), eiweiss: summe("eiweiss100", 300), kohlenhydrate: summe("kh100", 500), fett: summe("fett100", 300) };
+  return r.kcal ? r : null;
 }
 const ENGLISCH = "Antworte auf ENGLISCH (die Studien sind deutsch zusammengefasst, übersetze, was du verwendest).";
 // ab 3.192: Die Fragen sind deutsch und umgangssprachlich, die Studientitel englisch. Ohne diese Wortliste fehlten zu „Kardio“ oder „Bizeps“ die passenden Arbeiten.
@@ -336,7 +308,7 @@ export function erstelle({ env, fetch: holen, studienUrl, jetzt = () => Date.now
       const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(bild);
       if (bild ? !m || m[2].length > 300000 : notiz.length < 3) throw new Fehler(400, "eingabe");
       const rest = zaehle(nutzer);
-      const r = await frage({ system: essenAnweisung(d.sprache === "en", !!m), max: 900, json: true, ...(m ? { bild: { typ: m[1], daten: m[2] } } : {}), text: notiz ? "NOTIZ: " + notiz : "Schätze die Nährwerte dieser Mahlzeit." }, ende);
+      const r = await frage({ system: essenAnweisung(d.sprache === "en", !!m), max: 1100, json: true, ...(m ? { bild: { typ: m[1], daten: m[2] } } : {}), text: notiz ? "NOTIZ: " + notiz : "Schätze die Nährwerte dieser Mahlzeit." }, ende);
       const j = jsonAus(r.text); if (!j) throw new Fehler(502, "ausfall");
       const ganz = (x, max) => { const n = Math.round(Number(x)); return Number.isFinite(n) && n >= 0 ? Math.min(n, max) : 0; };
       if (j.essen === false) return { essen: false, von: r.von, ms: r.ms, ...(rest != null ? { rest } : {}) };

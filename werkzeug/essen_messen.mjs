@@ -1,11 +1,10 @@
 // Misst die Essens-Schätzung mit gewogenen Mahlzeiten (ab 3.282). Bilder und Messwerte: Nutrition5k von Google, Lizenz CC BY 4.0
 // (github.com/google-research-datasets/Nutrition5k); sie werden nur zum Messen geladen und nicht ins Repo gelegt.
-// Aufruf: node werkzeug/essen_messen.mjs <alte ki/kern.mjs>   Schlüssel: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, GROQ_API_KEY.
-// Braucht python3 mit Pillow. Schreibt .cache/essen/ergebnis.json und eine Tabelle auf die Ausgabe. Kontingent: rund 150 Fotoanfragen.
+// Aufruf: node werkzeug/essen_messen.mjs   (MODELLE="cf-foto" wählt Modelle)   Schlüssel: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, GROQ_API_KEY.
+// Braucht python3 mit Pillow. Schreibt .cache/essen/ergebnis.json und eine Tabelle auf die Ausgabe. Kontingent: rund 100 Fotoanfragen. Ergebnisse: doku/essen-messung.md.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 
 const N5K = "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/";
 const GERICHTE = "1557937157 1558110478 1558461792 1558722247 1559849497 1560800988 1560801829 1561393764 1561667238 1561739238 1562691064 1562774206 1562788568 1563898019 1564427455 1565811061 1566414291 1566838407".split(" ");
@@ -29,49 +28,32 @@ for (const id of GERICHTE) {
   gerichte.push({ id, ...w, notiz, bild: "data:image/jpeg;base64," + readFileSync(jpg).toString("base64") });
 }
 
-const neu = await import("../ki/kern.mjs"), alt = await import(pathToFileURL(resolve(process.argv[2])));
+const { erstelle, MODELLE } = await import("../ki/kern.mjs");
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
-let roh = "";
-const mitlesen = async (url, o) => { const r = await fetch(url, o); if (r.ok) { const j = await r.clone().json().catch(() => null); roh = (j && j.choices && j.choices[0].message.content) || ""; } return r; };
 const env = (k) => (k === "KI_NUTZER" ? "messung" : k === "CLOUDFLARE_API_TOKEN" || k === "CLOUDFLARE_ACCOUNT_ID" || k === "GROQ_API_KEY" ? process.env[k] : undefined);
-const ki = (modul) => modul.erstelle({ env, fetch: mitlesen, studienUrl: "", pruefeToken: async () => ({ uid: "messung", email: "" }) });
-const alle = { neu: [...neu.MODELLE], alt: [...alt.MODELLE] };
-async function schaetze(art, modell, daten) {
-  const modul = art === "alt" ? alt : neu;
-  modul.MODELLE.splice(0, modul.MODELLE.length, ...alle[art].filter((m) => m.id === modell));
-  let r;
-  for (let versuch = 1; versuch <= 3; versuch++) {
-    r = await ki(modul).bearbeite({ token: "x", daten: { was: "essen", ...daten } });
-    if (r.status === 200) return r.body;
-    await warte(versuch * 20000); // Grenze je Minute oder Aussetzer
+const ki = erstelle({ env, fetch, studienUrl: "", pruefeToken: async () => ({ uid: "messung", email: "" }) });
+const alle = [...MODELLE], zeilen = [];
+for (const modell of MODELLE_MESSEN) {
+  MODELLE.splice(0, MODELLE.length, ...alle.filter((m) => m.id === modell));
+  for (const mitNotiz of [false, true]) for (const g of gerichte) {
+    let r;
+    for (let versuch = 1; versuch <= 2; versuch++) {
+      r = await ki.bearbeite({ token: "x", daten: { was: "essen", bild: g.bild, ...(mitNotiz ? { notiz: g.notiz } : {}) } });
+      if (r.status === 200) break;
+      await warte(15000); // Grenze je Minute oder Aussetzer
+    }
+    const b = r.body;
+    zeilen.push({ modell, notiz: mitNotiz, id: g.id, wahr: { kcal: Math.round(g.kcal), eiweiss: Math.round(g.eiweiss) }, ...(b.essen ? { kcal: b.kcal, eiweiss: b.eiweiss, ms: b.ms, zutaten: b.zutaten } : { fehler: String((r.log && (r.log.versucht || r.log.fehler)) || "kein Essen") }) });
+    console.log(modell, mitNotiz ? "notiz" : "ohne", g.id, b.essen ? b.kcal + "/" + Math.round(g.kcal) + " kcal" : "Fehler");
+    writeFileSync(ordner + "/ergebnis.json", JSON.stringify(zeilen, null, 1));
+    await warte(modell.startsWith("groq") ? 9000 : 500);
   }
-  return { fehler: (r.log && (r.log.versucht || r.log.fehler)) || r.status };
 }
 
-// Runde 2: zwei Antwortformate vergleichen. Die Anweisung wird im Abruf ausgetauscht, die rohe Antwort gespeichert und später ausgewertet.
-const basis = neu.essenAnweisung(false, true), regel4 = basis.split("\n").find((z) => z.startsWith("4.")), beispiel = basis.slice(basis.indexOf('{"name": "Reis"'), basis.indexOf("}]", basis.indexOf('{"name": "Reis"')) + 1);
-const mengen = " Nennt die NOTIZ Mengen, übernimm jede Zutat der Notiz mit genau diesen Gramm und lass keine weg.";
-const FORMATE = {
-  portion: basis.replace(regel4, '4. Je Zutat "kcal", "eiweiss", "kh" (Kohlenhydrate) und "fett" für genau die genannte Menge, nicht für 100 g. Beispiel: 180 g gekochter Reis haben etwa 210 kcal.' + mengen).replace(beispiel, '{"name": "Reis", "gramm": 180, "kcal": 210, "eiweiss": 6, "kh": 45, "fett": 0.5}').replace("höchstens 8", "höchstens 10"),
-  je100: basis.replace(regel4, '4. Je Zutat die Nährwerte von 100 g dieses Lebensmittels, nicht der Portion: "kcal_100g", "eiweiss_100g", "kh_100g" (Kohlenhydrate) und "fett_100g".' + mengen).replace(beispiel, '{"name": "Reis", "gramm": 180, "kcal_100g": 117, "eiweiss_100g": 3.3, "kh_100g": 25, "fett_100g": 0.3}').replace("höchstens 8", "höchstens 10"),
-};
-let format = "portion";
-const echt = globalThis.fetch;
-const tausch = async (url, o) => { const b = JSON.parse(o.body); b.messages[0].content = FORMATE[format]; const r = await echt(url, { ...o, body: JSON.stringify(b) }); if (r.ok) { const j = await r.clone().json().catch(() => null); roh = (j && j.choices && j.choices[0].message.content) || ""; } return r; };
-const kiNeu = neu.erstelle({ env, fetch: tausch, studienUrl: "", pruefeToken: async () => ({ uid: "messung", email: "" }) });
-const zeilen = [];
-for (const [modell, fmt, mitNotiz] of [["cf-foto", "portion", false], ["cf-foto", "portion", true], ["cf-foto", "je100", false], ["cf-foto", "je100", true], ["cf-foto2", "portion", false], ["cf-foto2", "portion", true]]) {
-  format = fmt; neu.MODELLE.splice(0, neu.MODELLE.length, ...alle.neu.filter((m) => m.id === modell));
-  for (const g of gerichte) {
-    let r, ms = 0;
-    for (let versuch = 1; versuch <= 2; versuch++) {
-      roh = ""; r = await kiNeu.bearbeite({ token: "x", daten: { was: "essen", bild: g.bild, ...(mitNotiz ? { notiz: g.notiz } : {}) } });
-      if (r.status === 200) { ms = r.body.ms; break; }
-      await warte(15000);
-    }
-    zeilen.push({ modell, format: fmt, notiz: mitNotiz, id: g.id, wahr: { kcal: Math.round(g.kcal), eiweiss: Math.round(g.eiweiss) }, ms, roh, ...(r.status === 200 ? {} : { fehler: String((r.log && (r.log.versucht || r.log.fehler)) || r.status) }) });
-    console.log(modell, fmt, mitNotiz ? "notiz" : "", g.id, r.status, ms);
-    writeFileSync(ordner + "/ergebnis.json", JSON.stringify(zeilen, null, 1));
-    await warte(500);
-  }
+const mittel = (a) => a.reduce((x, y) => x + y, 0) / a.length, median = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+console.log("\n| Modell | Notiz | Gerichte | Kalorien daneben (Mittel) | Kalorien daneben (Mitte) | Eiweiß daneben (Mittel) |\n|---|---|---|---|---|---|");
+for (const modell of MODELLE_MESSEN) for (const notiz of [false, true]) {
+  const l = zeilen.filter((x) => x.modell === modell && x.notiz === notiz && !x.fehler); if (!l.length) continue;
+  const k = l.map((x) => (Math.abs(x.kcal - x.wahr.kcal) / x.wahr.kcal) * 100), e = l.map((x) => Math.abs(x.eiweiss - x.wahr.eiweiss));
+  console.log("|", [modell, notiz ? "alle Mengen" : "ohne", l.length + " von " + gerichte.length, mittel(k).toFixed(0) + " %", median(k).toFixed(0) + " %", mittel(e).toFixed(1) + " g"].join(" | "), "|");
 }

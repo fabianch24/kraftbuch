@@ -426,5 +426,13 @@
 "Geschätztes Maximum": "Estimated max",
 "Bild verkleinern": "Shrink picture",
 "Deine Trainings sind nur auf diesem Gerät.": "Your workouts are only on this device.",
-"Verlauf öffnen": "open history"
+"Verlauf öffnen": "open history",
+"Was gab es, wie viel?": "What did you have, how much?",
+"Schreib zuerst auf, was es gab.": "First write down what you had.",
+"Darin erkennt die KI kein Essen.": "The AI can't find any food in that.",
+"Die KI rechnet …": "The AI is calculating …",
+"Stimmt eine Menge nicht? Ändere die Gramm.": "Wrong amount? Change the grams.",
+"Nur eine Schätzung. Ändere die Zahlen ruhig.": "Just an estimate. Feel free to change the numbers.",
+"Essensfotos und Beschreibungen deiner Mahlzeiten an Cloudflare oder Groq": "Food photos and descriptions of your meals to Cloudflare or Groq",
+"KI darf Fragen, Pläne und Mahlzeiten verarbeiten, wenn ich sie abschicke": "AI may process questions, plans and meals when I send them"
 }
