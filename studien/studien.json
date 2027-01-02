@@ -1,5 +1,5 @@
 {
- "stand": "2027-01-01T03:05:54.411Z",
+ "stand": "2027-01-02T00:22:50.512Z",
  "gesucht": "2026-12-28T08:57:55.357Z",
  "eintraege": [
   {
@@ -460,6 +460,27 @@
     "praxis": "If you already train with heavy weights, you do not need to use pressure cuffs, as they provide no added benefit for muscle building or maximum strength. A short-term application might at most be interesting if you specifically want to increase your barbell speed during training.",
     "grenzen": "The certainty of the scientific evidence for muscle strength and muscle growth is rated as very low."
    }
+  },
+  {
+   "pmid": "36981632",
+   "doi": "10.3390/ijerph20064723",
+   "titel": "The Effect of Low Intensity Resistance Training with Blood Flow Restriction on Fall Resistance in Middle-Aged and Older Adults: A Meta-Analysis.",
+   "autoren": "Li S, Wang P, Xin X u. a.",
+   "jahr": 2023,
+   "journal": "Int J Environ Res Public Health",
+   "art": "Metaanalyse",
+   "thema": "last",
+   "kern": false,
+   "kurz": "Leichtes Krafttraining mit abgebundenem Blutfluss steigert bei Älteren Muskelkraft, Muskelmasse und die Gehfähigkeit.",
+   "ergebnis": "Untersucht wurde leichtes Krafttraining mit Blutflussrestriktion (Training mit Manschetten zur Drosselung des Blutflusses) bei Personen mittleren und höheren Alters. Die Auswertung von 14 Studien mit insgesamt 419 Teilnehmenden zeigte deutliche Verbesserungen bei Beinkraft, Muskelmasse der Beine und Gehfähigkeit. Auf die Muskelfunktion und das Gleichgewicht zeigte sich hingegen kein klarer Einfluss.",
+   "praxis": "Wenn du mit leichten Gewichten trainierst, kannst du mit Blutfluss-Manschetten bei 20 bis 30 Prozent deiner Maximalkraft (das höchste Gewicht für genau eine Wiederholung) wirksam Kraft und Muskeln in den Beinen aufbauen. Besonders gute Kraftzuwächse zeigten sich bei drei Einheiten pro Woche über vier bis acht Wochen mit einem Druck von mindestens 120 mmHg.",
+   "grenzen": "",
+   "studien": 14,
+   "teilnehmer": 419,
+   "aufgenommen": "2027-01-02",
+   "ki": "gemini-flash-latest",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
   },
   {
    "pmid": "35015560",
@@ -973,6 +994,27 @@
     "praxis": "If you want to maximally increase your muscle strength, you should not intentionally lift the weight slowly, but at a normal or fast speed.",
     "grenzen": ""
    }
+  },
+  {
+   "pmid": "36378500",
+   "doi": "10.1093/gerona/glac230",
+   "titel": "Does High-Velocity Resistance Exercise Elicit Greater Physical Function Benefits Than Traditional Resistance Exercise in Older Adults? A Systematic Review and Network Meta-Analysis of 79 Trials.",
+   "autoren": "Lopez P, Rech A, Petropoulou M u. a.",
+   "jahr": 2023,
+   "journal": "J Gerontol A Biol Sci Med Sci",
+   "art": "Netzwerk-Metaanalyse",
+   "thema": "tempo",
+   "kern": false,
+   "kurz": "Hohe Ausführungsgeschwindigkeit beim Krafttraining verbessert bestimmte Mobilitäts-Tests bei älteren Menschen stärker als traditionelles Training.",
+   "ergebnis": "80 Artikel mit 79 randomisierten Studien und 3 575 Teilnehmenden (≥ 60 Jahre) wurden analysiert. Hochgeschwindigkeits-Krafttraining war am wirksamsten für die schnelle Gehgeschwindigkeit, den Timed-up-and-go-Test und den 5-mal-Auf-stehen-Test. Traditionelles Krafttraining zeigte die größten Verbesserungen beim 30-Sekunden-Sitzen-stehen-Test und beim 6-Minuten-Gehtest.",
+   "praxis": "Willst du deine Geh- bzw. Aufsteh-Geschwindigkeit steigern, kann ein Krafttraining mit schnellen Bewegungen vorteilhaft sein; für die Sitz-zu-Steh-Ausdauer und den 6-Minuten-Gehtest scheint traditionelles Training besser zu wirken.",
+   "grenzen": "",
+   "studien": 79,
+   "teilnehmer": 3575,
+   "aufgenommen": "2027-01-02",
+   "ki": "cloudflare/gpt-oss-120b",
+   "pruefer": "gemini-3.5-flash-lite",
+   "fassung": 2
   },
   {
    "pmid": "35564788",
@@ -2946,6 +2988,27 @@
    }
   },
   {
+   "pmid": "41497267",
+   "doi": "10.7717/peerj.20519",
+   "titel": "The impact of wearable resistance training on strength, speed, and agility: a systematic review and meta-analysis.",
+   "autoren": "Li S, Wang Q, Cao Y u. a.",
+   "jahr": 2026,
+   "journal": "PeerJ",
+   "art": "Metaanalyse",
+   "thema": "sonstiges",
+   "kern": false,
+   "kurz": "Krafttraining mit Zusatzgewichten am Körper verbessert die Sprungkraft und Wendigkeit.",
+   "ergebnis": "Die Studie untersuchte die Wirkung von Zusatzgewichten am Körper auf Kraft, Schnelligkeit und Wendigkeit anhand von 19 Studien mit insgesamt 233 Teilnehmenden. Das Training verbesserte die Sprungkraft und die Wendigkeit deutlich. Die besten Ergebnisse für die Sprungkraft zeigten sich bei drei Einheiten pro Woche und einem Zusatzgewicht von 8 bis 19 Prozent des Körpergewichts.",
+   "praxis": "Wenn du deine Sprungkraft und Wendigkeit verbessern willst, kannst du dreimal pro Woche mit Zusatzgewichten am Körper trainieren. Wähle dabei am besten ein Zusatzgewicht von 8 bis 19 Prozent deines Körpergewichts.",
+   "grenzen": "Es sind weitere qualitativ hochwertige Studien nötig, um diese Ergebnisse zu bestätigen.",
+   "studien": 19,
+   "teilnehmer": 233,
+   "aufgenommen": "2027-01-02",
+   "ki": "gemini-3.5-flash",
+   "pruefer": "cloudflare/gpt-oss-120b",
+   "fassung": 2
+  },
+  {
    "pmid": "39747583",
    "doi": "10.1007/s00421-024-05700-2",
    "titel": "The additive effect of neuromuscular electrical stimulation and resistance training on muscle mass and strength.",
@@ -3360,6 +3423,10 @@
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Die Erklärung von Maximalkraft als „das höchste Gewicht für genau eine Wiederholung“ ist ein Tipp, der nicht aus dem Abstract stammt.; Die Formulierung „etwas deutlichere Effekte“ übertreibt die im Abstract angegebenen kleinen Effektgrößen (d = 0.20-0.30) und weicht von der dortigen Beschreibung …"
   },
+  "38654909": {
+   "versuche": 1,
+   "grund": "Prüfung nicht bestanden: Statistikbegriffe (Werte wie -0,07 und 0,05 ohne Kontext bzw. als Effektstärken-Zahlen); Abkürzung ohne Erklärung bzw. unübersetzter englischer Fachbegriff (Bias-Risiko / Bias)"
+  },
   "38744142": {
    "versuche": 1,
    "grund": "Prüfung nicht bestanden: Übertreibung: Formulierung \"Ein höheres Trainingsvolumen bringt ... mehr Muskelwachstum\" ist sicherer als das im Abstract nur als \"suggests\" dargestellte Ergebnis.; Tipp, der nicht aus dem Abstract folgt: Hinweis auf \"mehr Gesamtwiederholungen und Sätze\" wird im Abstract nicht erwähnt."
@@ -3628,6 +3695,7 @@
   "37080388": "Patienten, Kinder oder Tiere",
   "37181154": "Patienten, Kinder oder Tiere",
   "37196876": "Patienten, Kinder oder Tiere",
+  "37229882": "Patienten, Kinder oder Tiere",
   "37254274": "Patienten, Kinder oder Tiere",
   "37386114": "Patienten, Kinder oder Tiere",
   "37400288": "Patienten, Kinder oder Tiere",
@@ -3741,7 +3809,7 @@
   "43227353": "Patienten, Kinder oder Tiere"
  },
  "rueckschau": {
-  "tag": "2027-01-01",
-  "start": 400
+  "tag": "2027-01-02",
+  "start": 480
  }
 }
